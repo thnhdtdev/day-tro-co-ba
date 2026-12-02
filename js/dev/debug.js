@@ -1,0 +1,59 @@
+// Công cụ thử nghiệm. Không ảnh hưởng người chơi thường.
+// Tham số trên địa chỉ (mở game có tham số thì KHÔNG lưu đè bản lưu thật):
+//   ?moi                 ván mới
+//   ?seed=123            ván mới với hạt giống cố định (chơi lại y hệt)
+//   ?tien=50000000       đặt số tiền
+//   ?thang=5             nhảy tới tháng thứ 5 của ván (1 = tháng 8)
+//   ?ngay=28             nhảy tới ngày trong tháng
+//   ?gio=19              nhảy tới giờ (6–24)
+//   ?nhanh               thêm tốc độ ×10
+// Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
+(function () {
+  const q = new URLSearchParams(location.search);
+  const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
+
+  DTC.Dev = {
+    params: {
+      moi: q.has('moi') || q.has('seed'),
+      seed: num('seed'),
+      tien: num('tien'),
+      thang: num('thang'),
+      ngay: num('ngay'),
+      gio: num('gio'),
+      nhanh: q.has('nhanh'),
+    },
+    get testing() { return [...q.keys()].length > 0; },
+
+    // main.js gọi sau khi đã có ván (mới hoặc tải)
+    apply() {
+      const p = this.params, s = DTC.state, T = DTC.CONFIG.time;
+      if (this.testing) DTC.Save.enabled = false;
+      if (p.tien !== null) s.money = p.tien;
+      if (p.thang !== null) s.time.m = DTC.util.clamp(p.thang - 1, 0, T.months - 1);
+      if (p.ngay !== null) s.time.day = DTC.util.clamp(p.ngay, 1, T.daysPerMonth);
+      if (p.gio !== null) s.time.t = DTC.util.clamp((p.gio - T.dayFrom) / (T.dayTo - T.dayFrom), 0, 0.999);
+      if (p.nhanh) T.speeds.push(10);
+      if (p.gio !== null || p.ngay !== null) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+    },
+  };
+
+  DTC.module('DevPanel', {
+    init() {
+      const el = document.getElementById('debug');
+      window.addEventListener('keydown', e => { if (e.key === '`') el.hidden = !el.hidden; });
+      this.el = el;
+    },
+    frame() {
+      if (this.el.hidden) return;
+      const s = DTC.state;
+      this.el.textContent = [
+        'seed ' + s.seed + (DTC.Save.enabled ? '' : '  (không lưu)'),
+        'tháng ' + DTC.Clock.month + ' (thứ ' + (s.time.m + 1) + ')  ngày ' + s.time.day + '  ' + DTC.Clock.clockText,
+        'chạy: ' + (DTC.Game.running ? 'có' : 'dừng vì ' + [...DTC.Game.holds].join(', ')),
+        'tiền ' + DTC.util.money(s.money) + '  nợ ' + DTC.util.money(s.debt) + '  sao ' + s.rep.toFixed(2),
+        ...s.rooms.map(r => r.id + ': ' + (r.tenant || 'trống') + '  bền ' + r.durability + '  ' + DTC.util.money(r.rent)),
+        'mô-đun: ' + DTC.modules.map(m => m.name).join(', '),
+      ].join('\n');
+    },
+  });
+})();

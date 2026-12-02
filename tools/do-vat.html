@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xem đồ vật — Dãy Trọ Cô Ba</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <style>
+    body { margin: 0; padding: 16px; background: #2b1d16; color: #fff3dd; font: 700 14px "Nunito", sans-serif; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    h2 { font-size: 16px; margin: 18px 0 6px; color: #ffd166; }
+    p.note { margin: 0 0 12px; color: #d9b48c; font-weight: 600; }
+    .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; margin: 6px 0; padding: 10px; background: #3a2a22; border-radius: 8px; }
+    .title { width: 130px; font-size: 15px; }
+    .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 120px; font-size: 12px; color: #d9b48c; text-align: center; }
+    canvas { image-rendering: pixelated; background: #e8eef2; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Xem đồ vật</h1>
+  <p class="note">Hình minh hoạ từng cấp nâng cấp (js/gfx/upgrade-art.js), phóng to ×5. Trang này chỉ để kiểm tra hình.</p>
+  <div id="out"></div>
+  <script src="../js/core/dtc.js"></script>
+  <script src="../js/core/config.js"></script>
+  <script src="../js/core/util.js"></script>
+  <script src="../data/upgrades.js"></script>
+  <script src="../js/gfx/palette.js"></script>
+  <script src="../js/gfx/upgrade-art.js"></script>
+  <script>
+    const out = document.getElementById('out'), Z = 5, U = DTC.util;
+    const big = src => { const c = document.createElement('canvas'); c.width = src.width * Z; c.height = src.height * Z; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, c.width, c.height); return c; };
+    const cell = (cv, text) => { const d = document.createElement('div'); d.className = 'cell'; d.appendChild(cv); d.appendChild(document.createTextNode(text)); return d; };
+    for (const [title, lines] of [['Nâng cấp từng phòng', DTC.data.upgrades.room], ['Nâng cấp chung', DTC.data.upgrades.shared]]) {
+      const h = document.createElement('h2'); h.textContent = title; out.appendChild(h);
+      for (const line of lines) {
+        const row = document.createElement('div'); row.className = 'row';
+        const t = document.createElement('div'); t.className = 'title'; t.textContent = line.name; row.appendChild(t);
+        line.levels.forEach((lv, i) => row.appendChild(cell(big(DTC.Art.icon(line.id, i + 1)), 'Cấp ' + (i + 1) + ': ' + lv.name + ' · ' + U.moneyShort(lv.price))));
+        out.appendChild(row);
+      }
+    }
+    const h = document.createElement('h2'); h.textContent = 'Sửa chữa'; out.appendChild(h);
+    const row = document.createElement('div'); row.className = 'row';
+    row.appendChild(cell(big(DTC.Art.icon('sua-co-ban')), 'Sửa chữa cơ bản'));
+    row.appendChild(cell(big(DTC.Art.icon('tran')), 'Trần dột'));
+    out.appendChild(row);
+  </script>
+</body>
+</html>

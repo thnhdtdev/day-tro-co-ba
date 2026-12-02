@@ -1,0 +1,109 @@
+// Hài lòng, nét riêng lộ ra, báo dọn đi, dọn đi, đánh giá hằng tháng. Chạy một lần mỗi cuối tháng
+// (Rent gọi trước khi trả ngân hàng), kết quả lưu vào state.monthEnd.report để bảng tổng kết hiện.
+//
+// Hài lòng cuối tháng = cũ + (điểm phòng − kỳ vọng) + nét riêng + hàng xóm (js/systems/neighbors.js) (+ tình huống ở Bước 6)
+//   điểm phòng: giá so với giá hợp lý, độ bền, trần dột
+//   kỳ vọng: kiểu người đòi hỏi cao (hưu trí, streamer) thì trừ nhiều hơn
+//   khó tính: phần trừ gấp đôi
+// Dưới 30: báo cuối tháng sau dọn đi. Lên lại từ 40 trước hạn: ở lại.
+// Mỗi người mỗi tháng tự chấm sao = hài lòng / 20; người dọn đi để lại review tính gấp 3.
+(function () {
+  const U = DTC.util;
+
+  // Các phần cộng/trừ hài lòng tháng này của một người: [{ v, why }]
+  function parts(t) {
+    const H = DTC.CONFIG.happy, D = DTC.CONFIG.durability;
+    const room = DTC.House.get(t.room), type = DTC.Tenants.typeOf(t);
+    const out = [];
+    const price = U.clamp(Math.round((DTC.House.fairPrice(t.room, true) - t.rent) / H.perPrice), -H.priceMax, H.priceMax);
+    if (price) out.push({ v: price, why: price > 0 ? 'giá rẻ' : 'giá cao' });
+    if (room.durability >= 70) out.push({ v: 2, why: 'phòng tốt' });
+    else if (room.durability < D.unrentableBelow) out.push({ v: -6, why: 'phòng tồi tàn' });
+    else if (room.durability < D.brokenBelow) out.push({ v: -3, why: 'phòng xuống cấp' });
+    out.push(...DTC.Upkeep.parts(t));
+    out.push(...DTC.Story.parts(t));
+    // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
+    const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);
+    if (settle > 0) out.push({ v: -settle, why: 'quen dần' });
+    if (room.leak) out.push({ v: -4, why: 'trần dột' });
+    if (type.expect > 1) out.push({ v: -(type.expect - 1), why: 'đòi hỏi cao' });
+    const nb = DTC.Neighbors.partFor(t).total;
+    if (nb) out.push({ v: nb, why: nb > 0 ? 'hàng xóm hợp' : 'hàng xóm kỵ' });
+    for (const tr of DTC.Tenants.traitsOf(t, true)) {
+      if (tr.monthly) out.push({ v: tr.monthly, why: tr.name.toLowerCase() });
+      if (tr.dirtyGripe && room.durability < 50) out.push({ v: -tr.dirtyGripe, why: 'chê bẩn' });
+    }
+    return out;
+  }
+
+  function delta(t, list) {
+    const H = DTC.CONFIG.happy;
+    let d = list.reduce((a, p) => a + p.v, 0) + U.int(-1, 1);
+    const mult = Math.max(1, ...DTC.Tenants.traitsOf(t, true).map(x => x.dropMult || 1));
+    if (d < 0) d *= mult;
+    return U.clamp(d, H.monthClamp[0], H.monthClamp[1]);
+  }
+
+  const starsOf = happy => U.clamp(Math.round(happy / 10) / 2, 1, 5);
+  const reviewKind = stars => (stars >= 3.5 ? 'reviewTot' : stars >= 2.5 ? 'reviewTB' : 'reviewXau');
+
+  DTC.module('Happiness', {
+    // Xem trước điểm tháng này (thẻ người thuê dùng để giải thích vì sao vui / buồn)
+    preview(t) { return parts(t); },
+
+    monthEnd() {
+      const s = DTC.state, H = DTC.CONFIG.happy, R = DTC.CONFIG.rep;
+      const rep = { changes: [], notices: [], stays: [], left: [], revealed: [], repFrom: s.rep };
+      const m = s.time.m;
+
+      for (const t of DTC.Tenants.list()) {
+        // 1. Hài lòng
+        const list = parts(t), d = delta(t, list), from = t.happy;
+        t.happy = U.clamp(t.happy + d, 0, 100);
+        rep.changes.push({ id: t.id, call: t.call, from, to: t.happy, why: list.filter(p => Math.sign(p.v) === Math.sign(d)).map(p => p.why) });
+
+        // 2. Nét riêng lộ ra dần. Nét ẩn (dị ứng mèo) chỉ lộ khi có chuyện: trong dãy có người nuôi mèo
+        const cat = DTC.Tenants.list().some(o => o.id !== t.id && o.traits.includes('nuoi-meo'));
+        for (const tr of DTC.Tenants.traitsOf(t, true)) {
+          if (t.revealed.includes(tr.id)) continue;
+          if (tr.id === 'di-ung-meo' && cat) {
+            t.revealed.push(tr.id);
+            rep.revealed.push({ id: t.id, call: t.call, trait: tr.name + ' (hắt xì cả tháng vì có mèo trong dãy)' });
+            continue;
+          }
+          if (tr.hidden || !U.chance(H.revealChance)) continue;
+          t.revealed.push(tr.id);
+          rep.revealed.push({ id: t.id, call: t.call, trait: tr.name });
+        }
+
+        // 3. Tự chấm sao tháng này
+        DTC.Reputation.addReview({ stars: starsOf(t.happy), by: t.id, quiet: true });
+
+        // 4. Báo dọn đi / đổi ý ở lại
+        // Đã hứa ở lâu (giảm giá) thì không báo đi — trừ khi khổ quá (dưới 15)
+        if (t.leavingAt == null && t.happy < H.leaveBelow && !(t.loyalUntil >= m && t.happy >= 15)) {
+          t.leavingAt = m + 1;
+          rep.notices.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'baoDonDi') });
+        } else if (t.leavingAt != null && !t.evicted && t.leavingAt > m && t.happy >= H.stayAbove) {
+          t.leavingAt = null;
+          rep.stays.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'oLai') });
+        }
+      }
+
+      // 5. Ai tới hạn thì dọn đi, để lại review gấp 3
+      for (const t of DTC.Tenants.list()) {
+        if (t.leavingAt == null || t.leavingAt > m) continue;
+        const stars = Math.max(1, starsOf(t.happy) - (t.evicted ? 1 : 0));
+        const review = { stars, by: t.id, call: t.call, type: t.type, weight: R.leaveWeight, text: DTC.Lines.pick([t.type], reviewKind(stars)) };
+        DTC.Reputation.addReview(review);
+        const bye = DTC.Lines.pick([t.id, t.type], t.happy >= 50 ? 'donDiVui' : 'donDiBuon');
+        const room = t.room, deposit = t.deposit, owed = t.owedAmount;
+        DTC.Tenants.remove(t.id, t.evicted ? 'biMoiDi' : 'khongHaiLong', review);
+        rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, refund: Math.max(0, deposit - owed), unpaid: Math.max(0, owed - deposit) });
+      }
+      rep.rels = DTC.Neighbors.monthDrift();
+      rep.repTo = s.rep;
+      return rep;
+    },
+  });
+})();

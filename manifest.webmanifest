@@ -1,0 +1,14 @@
+{
+  "name": "Dãy Trọ Cô Ba",
+  "short_name": "Dãy Trọ",
+  "description": "Game làm chủ dãy trọ pixel: chọn người thuê, xếp phòng, thu tiền, xử lý drama.",
+  "lang": "vi",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#2b1d16",
+  "theme_color": "#2b1d16",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

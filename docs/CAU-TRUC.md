@@ -1,0 +1,223 @@
+# Cấu trúc code — Dãy Trọ Cô Ba
+
+Đọc file này trước khi thêm tính năng. Mục tiêu: thêm gì mới thì **tạo file mới**, ít khi phải sửa file cũ.
+
+## Thư mục
+
+```
+index.html            khung HTML + thứ tự nạp script (quan trọng)
+style.css             giao diện HTML; màu chung ở :root
+assets/fonts, icons   phông chữ (chép từ Tiệm Trà Sữa), icon app
+
+data/                 NỘI DUNG game: chỉ dữ liệu, không logic
+  house.js            bố cục dãy trọ, tình trạng phòng lúc đầu
+  story.js            Cô Ba, anh Tuấn, bác Sáu
+  tenant-types.js     6 kiểu người thuê
+  traits.js           9 nét riêng
+  compat.js           bảng hợp nhau giữa các kiểu
+  upgrades.js         nâng cấp phòng và nâng cấp chung
+  months.js           12 tháng: mùa, mưa, nhiệm vụ Cô Ba
+  situations.js       tình huống (khung + 2 mẫu; Bước 6 viết đủ 16)
+  lines.js            thoại gốc
+  lines-trend.js      thoại hot trend (thay riêng khi trend cũ)
+  looks.js            ngoại hình: màu da/tóc/áo, kiểu theo nghề, ngoại hình Cô Ba, anh Tuấn, bác Sáu
+  names.js            tên người thuê ngẫu nhiên
+
+js/core/              LÕI: không biết gì về dãy trọ
+  dtc.js              namespace DTC, đăng ký mô-đun, bus sự kiện
+  config.js           mọi con số cân chỉnh
+  util.js             số ngẫu nhiên có seed, định dạng tiền...
+  state.js            tạo ván mới (DTC.state)
+  save.js             lưu / tải / nâng phiên bản bản lưu
+  game.js             tốc độ, dừng game theo "lý do"
+
+js/systems/           LOGIC game (không vẽ, không HTML)
+  clock.js            ngày → tháng, giờ, sáng tối
+  economy.js          tiền, nợ, sổ thu chi
+  reputation.js       danh tiếng, đánh giá
+  house.js            phòng, độ bền, giá hợp lý, sát vách
+  tenants.js          người thuê
+  lines.js            chọn câu thoại (trộn thoại gốc + hot trend)
+  viewing.js          người xem phòng: sinh theo mùa, đợi, mặc cả, cho thuê, tiền cọc
+  rent.js             cuối tháng: gõ cửa thu tiền, khất / né mặt / trừ cọc, trả ngân hàng, thua khi âm 2 tháng
+  neighbors.js        hàng xóm: điểm hợp nhau, quan hệ riêng từng cặp, đổi phòng, bác Sáu kể chuyện
+  upkeep.js           độ bền hao, hư vặt, người biết sửa tự sửa, sửa chữa, nâng cấp theo bậc (phòng + chung), wifi/máy giặt hằng tháng
+  happiness.js        hài lòng hằng tháng, nét riêng lộ ra, báo dọn đi, dọn đi, tự chấm sao
+  reviews.js          nhóm review: bài đăng, bình luận (mỗi bài là một đánh giá gấp 3)
+  story.js            cốt truyện + mùa: anh Tuấn, người bí ẩn, chia tay, tạm trú, Tết, sinh viên dọn đi, mùa nóng
+  situations.js       tình huống: bốc 2–4 cái mỗi tháng, áp dụng hệ quả, hạn 3 ngày
+  quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
+  endings.js          3 kết thúc, chế độ chơi tiếp
+  weather.js          mưa theo mùa
+  people.js           người đi lại, ngủ, ra vào cổng, nói bong bóng (không lưu)
+
+js/gfx/               HÌNH
+  palette.js          5 tông cho mỗi màu (lóe, sáng ấm, giữa, tối lạnh, viền)
+  sprites.js          nhân vật 16×26 ghép lớp, 4 hướng, tâm trạng, chân dung 48×48
+  looks.js            sinh ngoại hình ngẫu nhiên theo nghề
+  upgrade-art.js      hình minh hoạ nâng cấp: icon 16×16 từng cấp + vẽ từng cấp lên cảnh
+  render.js           khung nhìn, co giãn, kéo ngang, lớp vẽ
+  scene.js            trời, phố, dây điện, hẻm, 4 phòng có nội thất, mái tôn, cổng, sân phơi
+  icons.js            icon pixel cho HTML
+
+js/audio/sound.js     âm thanh 8-bit (chép từ Tiệm Trà Sữa)
+js/ui/                GIAO DIỆN HTML
+  ui.js               toast, hộp thoại dùng chung
+  hud.js              thanh trên, thanh dưới
+  upgrade-row.js      một dòng nâng cấp trong bảng (hình, chấm cấp, nút lên cấp)
+  room-panel.js       bảng phòng: độ bền, sự cố, sửa chữa, nâng cấp từng phòng
+  shared-panel.js     bảng nâng cấp chung (nút Nâng cấp)
+  month-end.js        bảng đi thu tiền + tổng kết tháng, màn thua
+  viewing-card.js     thẻ hồ sơ người xem phòng
+  book.js             sổ người thuê (đang ở + đã đi)
+  tenant-card.js      thẻ người thuê (bấm vào người)
+  coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
+  situation-ui.js     hộp tình huống, chip việc đang chờ, thanh nhiệm vụ
+  reviews-ui.js       màn hình nhóm review
+js/dev/debug.js       tham số thử nghiệm, bảng xem trạng thái
+js/main.js            khởi động + vòng lặp (nạp cuối cùng)
+docs/                 tài liệu
+tools/nhan-vat.html   xem thử mọi nhân vật: 4 hướng × 3 khung, 5 tâm trạng, chân dung
+tools/do-vat.html     xem thử hình minh hoạ mọi cấp nâng cấp
+```
+
+## 5 luật nhà
+
+1. **Nội dung ở `data/`, logic ở `js/`.** Thêm kiểu người thuê, nâng cấp, tình huống, thoại: chỉ sửa `data/`. Con số cân chỉnh: chỉ sửa `js/core/config.js`.
+2. **Cần lưu thì để trong `DTC.state`.** Chỉ số, chuỗi, mảng, object thường. Đồ tạm để vẽ (nhân vật đang đi tới đâu) thì để trong mô-đun, không lưu.
+3. **Mỗi mô-đun một phần của state**, tự tạo trong `newGame(state)`. Không ghi vào phần của mô-đun khác; muốn đổi thì gọi hàm của mô-đun đó (ví dụ tiền luôn qua `DTC.Economy.add()`).
+4. **Báo tin qua sự kiện**, không gọi chéo lung tung. Ví dụ hết tháng: Clock chỉ `emit('month:end')`, ai cần thì `on('month:end')`.
+5. **Dừng game bằng lý do:** `DTC.Game.hold('ten-ly-do')` / `release('ten-ly-do')`. Game chạy khi không còn lý do nào.
+
+Thêm: đồ chỉ để nhìn (người đi lại, mây trôi) dùng `Math.random`; logic ván chơi dùng `DTC.util.random` (có seed), để `?seed=` chơi lại y hệt.
+
+## Thêm một tính năng mới (ví dụ: wifi)
+
+1. Dữ liệu: thêm vào `data/upgrades.js` (đã có `wifi`).
+2. Logic: tạo `js/systems/wifi.js`:
+   ```js
+   DTC.module('Wifi', {
+     newGame(s) { s.wifi = { on: false }; },
+     init() { DTC.on('month:end', () => { if (DTC.state.wifi.on) DTC.Economy.add(-300000, 'Tiền wifi'); }); },
+   });
+   ```
+3. Thêm `<script src="js/systems/wifi.js">` vào `index.html` (đúng nhóm).
+4. Nếu người chơi đã có bản lưu cũ: tăng `DTC.Save.VERSION` và thêm hàm vào `DTC.Save.migrations` để bản cũ có `s.wifi`.
+5. Vẽ thêm gì thì `DTC.Render.layer('wifi', 46, ctx => {...})`.
+
+Không phải sửa `main.js`.
+
+## Hàm móc của mô-đun
+
+| Hàm | Khi nào chạy |
+| --- | --- |
+| `init()` | 1 lần lúc mở game, sau khi nạp mọi file |
+| `newGame(state)` | ván mới, theo thứ tự thẻ `<script>` |
+| `afterLoad(state)` | vừa tải bản lưu |
+| `update(dt)` | mỗi bước 1/60 giây, chỉ khi game đang chạy |
+| `frame()` | mỗi khung hình, kể cả lúc dừng (cập nhật HTML) |
+| `tap(x, y)` | người chơi bấm vào cảnh; trả `true` nếu đã nhận. Mô-đun nạp sau được hỏi trước |
+
+## Sự kiện
+
+| Sự kiện | Dữ liệu | Ai phát |
+| --- | --- | --- |
+| `game:new` / `game:loaded` | state | state.js / save.js |
+| `day:start` | `{ m, day }` | clock |
+| `month:end` | `{ m, month }` | clock — đồng hồ đứng chờ `DTC.Clock.nextMonth()` |
+| `month:start` | `{ m, month }` | clock |
+| `game:end` | `{}` | clock (hết 12 tháng) |
+| `money:change` | `{ amount, reason, money }` | economy |
+| `debt:change` | `{ paid, debt }` | economy |
+| `rep:change` | `{ rep, review }` | reputation |
+| `viewer:arrive` | `{ viewer }` | viewing (người xem phòng tới) |
+| `viewer:leave` | `{ viewer, reason, text, quiet }` | viewing (bỏ đi: tuChoi / boDi / hetPhong) |
+| `viewer:accepted` | `{ viewer, tenant }` | viewing (đồng ý thuê) |
+| `viewer:tap` | `{ id }` | people (bấm vào người xem phòng) |
+| `monthEnd:open` | state.monthEnd | rent (mở / chuyển bảng cuối tháng) |
+| `rent:knock` | `{ room, result }` | rent (gõ cửa xong một phòng) |
+| `game:lose` | `{ reason }` | rent (âm tiền 2 tháng) / endings (hết 12 tháng còn nợ: 'het-han') |
+| `game:ending` | `{ kind, rep, tenants }` | endings ('som' / 'dungHan') |
+| `situation:show` | `{ inst, sit, who, auto, result }` | situations |
+| `situation:result` / `situation:expired` | `{ inst, sit, who, text }` | situations |
+| `quest:done` | `{ quest, reward }` | quests |
+| `review:post` | `{ post }` | reviews |
+| `story:tuanPaid` / `story:mystery` / `story:news` | … | story |
+| `tenant:in` | `{ tenant }` | tenants |
+| `tenant:out` | `{ tenant, reason, refund }` | tenants (dọn đi) |
+| `tenant:price` | `{ tenant, delta }` | tenants (đổi giá thuê) |
+| `tenant:evict` | `{ tenant }` | tenants (mời dọn đi) |
+| `tenant:move` | `{ tenant, from, to }` | neighbors (đổi phòng) |
+| `rel:change` | `{ a, b, from, to }` | neighbors (quan hệ một cặp đổi) |
+| `trait:reveal` | `{ tenant, trait, by }` | neighbors (bác Sáu kể làm lộ nét riêng) |
+| `room:break` | `{ room, kind, tenant }` | upkeep (hư vặt) |
+| `room:fix` | `{ room, kind, by }` | upkeep (đã sửa; by = người thuê tự sửa) |
+| `room:upgrade` | `{ room, line, level, tenant }` | upkeep |
+| `shared:upgrade` | `{ line, level }` | upkeep (level 0 = ngưng wifi) |
+| `room:tap` | `{ id, x, y }` | house (bấm trúng phòng) |
+| `person:tap` | `{ id }` | people (bấm trúng người) |
+| `person:say` | `{ id, text, kind }` | people (ai đó vừa nói) |
+| `scene:tap` | `{ x, y }` | main (bấm chỗ không ai nhận) |
+
+Thêm sự kiện mới thì ghi vào bảng này.
+
+## Một tháng chạy thế nào
+
+1. `month:start` → Viewing sinh 1–3 người cho mỗi phòng trống, đến rải rác mấy ngày đầu (`state.viewing`).
+2. Người xem đi từ hẻm vào, đứng trước phòng, trên đầu có dấu "!". Bấm vào (hoặc nút Xem phòng) → thẻ hồ sơ. Đợi quá vài ngày thì đi.
+3. Hết ngày 30: Clock đứng ở 23:50 và báo `month:end` → Rent mở bảng thu tiền (`state.monthEnd`, game giữ lý do `month`).
+4. Gõ cửa từng phòng (trả / xin khất / né mặt) → `Happiness.monthEnd()` (hài lòng, nét riêng lộ, tự chấm sao, báo đi, ai tới hạn thì dọn đi) → trả ngân hàng 5 triệu → tổng kết (trả thêm nợ được) → `Rent.finish()` → `Clock.nextMonth()`.
+
+**Hài lòng** đổi mỗi cuối tháng theo `Happiness.preview(t)`: giá so với giá hợp lý, độ bền, trần dột, kỳ vọng của kiểu người, nét riêng. Thêm yếu tố mới (hàng xóm, tình huống): thêm một dòng `out.push({ v, why })` trong `parts()` của `js/systems/happiness.js`.
+Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu trong state).
+
+## Hàng xóm
+
+- Điểm một cặp = `data/compat.js` (bảng kiểu người) + `compatTraits` (nét riêng). Thêm nét riêng ảnh hưởng hàng xóm: thêm dòng vào `compatTraits`.
+- Phần hàng xóm trong hài lòng = Σ (điểm cặp + quan hệ × 0,3) × (sát vách 1 / xa 0,5), giới hạn ±8 mỗi tháng.
+- Quan hệ cặp (`state.rels`) trôi dần mỗi cuối tháng theo độ hợp; ≥ 5 là tim, ≤ −5 là giận. Tình huống ở Bước 6 đổi bằng `DTC.Neighbors.addRel(a, b, d)`.
+- Hiển thị cho người chơi (thẻ xem phòng) chỉ tính nét riêng **đã lộ** (`partFor(p, room, true)`), để không lộ bí mật.
+
+## Phòng & nâng cấp
+
+- Nâng cấp **theo bậc**: mỗi dòng (làm mát, nước nóng, wifi…) có 2–3 cấp trong `data/upgrades.js`. State: `rooms[].levels['lam-mat'] = 2`, `shared.wifi = { level, since }`.
+- Kiểu người thích dòng nào: `loves` trong `data/tenant-types.js` (mỗi cấp +1 hài lòng/tháng, lên cấp +6).
+- Cuối tháng: hài lòng tính trước (theo đồ hư, tiện nghi hiện tại), rồi mới hao độ bền (`Upkeep.monthEnd`), trả tiền wifi, thu tiền giặt.
+- Thêm cấp / dòng mới: thêm vào `data/upgrades.js`, rồi vẽ trong `js/gfx/upgrade-art.js`: icon ở `ICON[id][cấp − 1]`, trên cảnh ở `room()` / `roofItems()` / `shared()`. Mở `tools/do-vat.html` để xem.
+- Tình huống Bước 6 hỏi `DTC.Upkeep.guards('mat-xe' | 'mat-do' | 'xe-uot' | 'xe-chan')` để biết đã có nâng cấp chặn chưa.
+
+## Tình huống
+
+- Viết tình huống mới: thêm một mục vào `data/situations.js` (đầu file có giải thích đủ: ai liên quan, điều kiện, hạn, lựa chọn, hệ quả). Thường không cần sửa code.
+- Hệ quả mới (thao tác mới): thêm vào hàm `apply()` trong `js/systems/situations.js`.
+- Luật riêng của cốt truyện (anh Tuấn, người bí ẩn, Tết…): `js/systems/story.js`.
+
+## Lớp vẽ (z)
+
+0 trời, phố, dây điện · 10 nhà · 12 người đang ngủ · 15 khung chọn phòng · 18 xe máy · 19 mèo · 20 người · 36 mưa · 40 trời tối · 45 đèn phòng, đèn cổng · 46 đèn lồng tiệc · 50 bong bóng thoại, biểu tượng tâm trạng trên đầu, dấu "!" người xem phòng
+
+## Nhân vật
+
+- Một bộ ngoại hình (`look`) là JSON lưu cùng người thuê: da, kiểu tóc + màu, kiểu áo + màu, quần, giày, phụ kiện. Xem `data/looks.js`.
+- Vẽ: `DTC.Sprites.draw(ctx, look, x, y, 'down'|'up'|'left'|'right', khung 0–2, 'vui'|'binh'|'buon'|'gian'|'ngu')`. Chân dung: `DTC.Sprites.portrait(look, tâmTrạng)`.
+- Thêm kiểu tóc / áo / phụ kiện: vẽ lưới ký tự trong `js/gfx/sprites.js` (HAIR, TOP_DETAIL, GEAR), rồi thêm tên vào `byType` trong `data/looks.js`. Mở `tools/nhan-vat.html` để xem.
+- Thêm việc trong ngày cho người thuê: thêm hàm vào `ACTS` trong `js/systems/people.js` và trọng số vào `routine` của kiểu người.
+
+## Thử nghiệm
+
+- `index.html?ngay=30&gio=23` tới ngay cuối tháng · `?moi` ván mới · `?seed=123` ván mới chơi lại y hệt · `?tien=50000000` · `?thang=5` · `?ngay=28` · `?gio=19` · `?nhanh` (thêm ×10).
+- Có tham số trên địa chỉ thì **không lưu** để khỏi đè ván thật.
+- Phím `` ` `` bật bảng trạng thái. Console: `DTC.state`, `DTC.Clock.nextMonth()`, `DTC.Economy.add(1e6, 'thử')`.
+- Phím cách: dừng / chạy.
+
+## File sẽ thêm theo từng bước
+
+| Bước | File mới / thay |
+| --- | --- |
+| 1 Nhân vật | ✅ xong |
+| 2 Một tháng | ✅ xong |
+| 3 Tính cách | ✅ xong |
+| 4 Hàng xóm | ✅ xong |
+| 5 Nâng cấp | ✅ xong |
+| 6 Tình huống | ✅ xong |
+| 7 Hoàn thiện | `js/ui/title.js`, `js/ui/settings.js`, `js/systems/lines.js` |

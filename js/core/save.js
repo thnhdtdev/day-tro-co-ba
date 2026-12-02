@@ -1,0 +1,128 @@
+// Lưu game vào trình duyệt (localStorage). Chỉ lưu DTC.state, nên thêm tính năng mới
+// không phải sửa file này, trừ khi đổi cấu trúc state của bản lưu cũ (xem migrations).
+// Tự lưu mỗi vài giây, khi chuyển/đóng tab và khi hết tháng.
+(function () {
+  const C = DTC.CONFIG.save;
+
+  DTC.Save = {
+    VERSION: 8,
+    enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
+    lastSaved: 0,
+
+    // Nâng bản lưu cũ lên bản mới: migrations[n] nhận state phiên bản n, trả về state phiên bản n + 1.
+    // Ví dụ khi thêm hệ thống mạng wifi ở bản 2:
+    //   1: s => { s.wifi = { on: false }; return s; },
+    migrations: {
+      // Bản 1 (Bước 0) chưa có ngoại hình người thuê
+      1: s => {
+        for (const t of Object.values(s.tenants || {})) {
+          if (!t.look) t.look = DTC.Looks.fixed(t.id) || DTC.Looks.random(t.type);
+          if (t.id === 'tuan' && t.happy === 60) t.happy = 50;
+          if (t.id === 'bac-sau' && t.happy === 60) t.happy = 72;
+        }
+        return s;
+      },
+      // Bản 2 (Bước 1) chưa có người xem phòng, chưa có cuối tháng
+      2: s => {
+        s.viewing = { list: [], nextId: 1 };
+        s.monthEnd = null;
+        return s;
+      },
+      // Bản 3 (Bước 2) chưa có nét riêng đã lộ, tiền khất, dọn đi, đánh giá có sẵn
+      3: s => {
+        for (const t of Object.values(s.tenants || {})) {
+          const story = DTC.data.story.tenants.find(x => x.id === t.id);
+          if (story) t.traits = story.traits.slice();
+          t.revealed = story ? t.traits.slice() : [];
+          t.owedAmount = (t.owedMonths || 0) * t.rent;
+          t.leavingAt = null; t.evicted = false; t.priceChangedM = -1;
+        }
+        for (const v of (s.viewing && s.viewing.list) || []) { v.traits = []; v.hints = []; }
+        if (!s.reviews.length) for (let i = 0; i < DTC.CONFIG.rep.seedReviews; i++) s.reviews.push({ stars: 3, by: 'cu', m: -1, weight: 1 });
+        if (s.monthEnd && s.monthEnd.stage === 'summary' && !s.monthEnd.report) s.monthEnd.report = { changes: [], notices: [], stays: [], left: [], revealed: [], repFrom: s.rep, repTo: s.rep };
+        return s;
+      },
+      // Bản 4 (Bước 3) chưa có quan hệ hàng xóm
+      4: s => {
+        s.rels = {};
+        s.gossipM = -1;
+        return s;
+      },
+      // Bản 5 (Bước 4) chưa có hư vặt, nâng cấp chung
+      5: s => {
+        for (const r of s.rooms) { r.broken = []; r.painted = false; }
+        s.shared = {};
+        return s;
+      },
+      // Bản 6: nâng cấp mua 1 lần → nâng cấp theo bậc (giữ nguyên món đã mua, đổi sang cấp tương ứng)
+      6: s => {
+        const ROOM = { 'quat-tran': ['lam-mat', 1], 'may-lanh': ['lam-mat', 2], 'nuoc-nong': ['nuoc-nong', 1], 'gac-lung': ['khong-gian', 1], 'son-lai': ['noi-that', 1] };
+        const SHARED = { wifi: ['wifi', 1], camera: ['an-ninh', 2], 'may-giat': ['giat-phoi', 2], 'cay-xanh': ['cay-xanh', 2], 'mai-che': ['mai-che', 1] };
+        for (const r of s.rooms) {
+          r.levels = {};
+          for (const id of r.upgrades || []) { const m = ROOM[id]; if (m) r.levels[m[0]] = Math.max(r.levels[m[0]] || 0, m[1]); }
+          delete r.upgrades; delete r.painted;
+        }
+        const old = s.shared || {};
+        s.shared = {};
+        for (const [id, v] of Object.entries(old)) { const m = SHARED[id]; if (m && v) s.shared[m[0]] = { level: m[1], since: v.since != null ? v.since : -1 }; }
+        return s;
+      },
+      // Bản 7 (Bước 5) chưa có tình huống, nhiệm vụ, nhóm review, kết thúc, thời tiết
+      7: s => {
+        s.sit = { m: -1, queue: [], pending: [], done: s.time.m > 0 ? { 'tuan-no': [0] } : {}, doneWho: {}, ongoing: [], income: [], nextKey: 1 };
+        if (s.time.m > 0 && !s.flags.tuan) s.flags.tuan = 'khat';    // ván đang chơi dở: coi như đã cho anh Tuấn khất
+        s.posts = [];
+        s.quests = { done: {} };
+        s.ending = null; s.partyM = -1;
+        s.weather = { rain: false };
+        s.repMod = 0;
+        for (const t of Object.values(s.tenants)) t.registered = true;
+        return s;
+      },
+    },
+
+    has() {
+      try { return !!localStorage.getItem(C.key); } catch (e) { return false; }
+    },
+
+    save() {
+      if (!this.enabled || !DTC.state) return;
+      DTC.state.rng = DTC.util.rngState();
+      try {
+        localStorage.setItem(C.key, JSON.stringify(DTC.state));
+        this.lastSaved = performance.now();
+      } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
+    },
+
+    // Tải bản lưu. Trả về false nếu không có hoặc hỏng (khi đó main.js mở ván mới).
+    load() {
+      let s;
+      try { s = JSON.parse(localStorage.getItem(C.key)); } catch (e) { return false; }
+      if (!s || typeof s.v !== 'number' || s.v > this.VERSION) return false;
+      while (s.v < this.VERSION) {
+        const up = this.migrations[s.v];
+        if (!up) return false;
+        s = up(s);
+        s.v++;
+      }
+      DTC.state = s;
+      DTC.util.seed(s.rng);
+      DTC.call('afterLoad', s);
+      DTC.emit('game:loaded', s);
+      return true;
+    },
+
+    clear() {
+      try { localStorage.removeItem(C.key); } catch (e) { /* bỏ qua */ }
+    },
+
+    // main.js gọi mỗi khung hình
+    tick() {
+      if (performance.now() - this.lastSaved > C.autosaveSec * 1000) this.save();
+    },
+  };
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden) DTC.Save.save(); });
+  window.addEventListener('pagehide', () => DTC.Save.save());
+})();

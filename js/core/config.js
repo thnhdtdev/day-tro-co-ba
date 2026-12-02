@@ -1,0 +1,101 @@
+// Số cân chỉnh chung. Muốn đổi nhịp game, tiền, công thức: sửa ở đây, không đụng logic.
+// Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
+DTC.CONFIG = {
+  // ----- Khung hình (tính bằng "điểm" pixel art) -----
+  // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW
+  // (điện thoại dọc) thì phóng nhỏ lại; hẹp hơn cả dãy trọ thì kéo ngang để xem.
+  view: { minW: 124, H: 200 },   // minW 124 = điện thoại dọc thấy vừa 2 phòng
+
+  // ----- Thời gian -----
+  time: {
+    step: 1 / 60,           // bước cập nhật cố định
+    maxDt: 0.5,             // tối đa 0,5 giây mỗi khung (quay lại tab không nhảy cóc)
+    speeds: [1, 2],         // nút tốc độ xoay vòng
+    secPerDay: 20,          // 1 ngày = 20 giây thật ở ×1 (10–15 giây thì sáng tối đổi quá nhanh)
+    daysPerMonth: 30,       // → 1 tháng = 10 phút, cả ván 12 tháng ≈ 2 giờ (×2 thì 1 giờ)
+    months: 12,             // một ván V1
+    startMonth: 8,          // bắt đầu tháng 8, kết thúc tháng 7 năm sau
+    dayFrom: 6, dayTo: 24,  // một "ngày" trên màn hình chạy từ 6:00 tới 24:00
+    nightDark: 0.38,        // đêm tối tối đa bao nhiêu (0 = không tối, 1 = đen hẳn); để dịu cho đỡ mỏi mắt
+  },
+
+  // ----- Người đi lại trong dãy trọ -----
+  people: {
+    walkSpeed: 50,          // điểm / giây (trước là 32)
+    stepSec: 0.1,           // mỗi khung bước chân bao lâu; đi nhanh thì bước nhanh theo
+    hurry: 2.5,             // tối về ngủ thì đi nhanh gấp mấy lần
+  },
+
+  // ----- Tiền -----
+  money: {
+    start: 3000000,
+    debt: 60000000,
+    debtPerMonth: 5000000,
+    loseNegativeMonths: 2,  // âm tiền 2 tháng liền là thua
+  },
+
+  // ----- Giá phòng -----
+  rent: {
+    base: 1500000,          // giá hợp lý = base + tiện nghi + (sao − 3) × perStar
+    perStar: 150000,
+    acceptOverFair: 1.15,   // người xem chịu tối đa giá hợp lý × 1,15
+    brokenCut: 300000,      // phòng độ bền dưới durability.brokenBelow: giá hợp lý trừ bớt
+    step: 50000,            // nút +/− giá khi cho thuê
+    noDepositBonus: 1.08,   // không đòi cọc: người xem chịu giá cao hơn 8%
+    walkAwayOver: 1.3,      // đưa giá cao quá 30% so với mức họ chịu: bỏ đi luôn, không mặc cả
+  },
+
+  // ----- Người xem phòng -----
+  viewing: {
+    perRoom: [1, 3],        // đầu tháng mỗi phòng trống có 1–3 người đến xem
+    crowdAt: 3.5,           // danh tiếng từ 3,5 sao: đông hơn
+    stayDays: [3, 6],       // đợi bao nhiêu ngày thì đi xem chỗ khác
+    dailyChance: 0.1,       // giữa tháng, mỗi ngày mỗi phòng trống không ai xem: có thể có người tới
+  },
+
+  // ----- Danh tiếng, hài lòng, độ bền -----
+  rep: {
+    start: 3, window: 20,
+    leaveWeight: 3,         // người dọn đi để lại review tính gấp 3
+    seedReviews: 6,         // ván mới có sẵn vài đánh giá 3 sao (thời Cô Ba) để sao không nhảy vọt
+  },
+  happy: {
+    start: 60,
+    leaveBelow: 30,         // dưới 30: báo cuối tháng sau dọn đi
+    stayAbove: 40,          // đang báo dọn đi mà lên lại từ 40: ở lại
+    referAbove: 80,
+    perPrice: 100000,       // rẻ hơn giá hợp lý mỗi 100k: +1 hài lòng mỗi tháng (đắt hơn thì trừ)
+    priceMax: 5,
+    monthClamp: [-12, 8],   // mỗi tháng hài lòng đổi tối đa bao nhiêu
+    priceChange: 100000,    // nút giảm / tăng giá trên thẻ người thuê
+    discountJoy: 6, raiseGrief: 8,
+    revealChance: 0.5,      // mỗi tháng mỗi nét riêng chưa lộ có 50% lộ ra
+    settleAbove: 60,        // trên mức này: mỗi tháng "quen dần" tụt (hài lòng − 60) × settleRate
+    settleRate: 0.2,        // → người rất vui đứng quanh 80–90 thay vì mãi 100
+  },
+  durability: {
+    brokenBelow: 40,        // dưới 40: xuống cấp, hay hư vặt, giá hợp lý trừ bớt
+    unrentableBelow: 15,    // dưới 15: không cho thuê được
+    emptyWear: 1,           // phòng trống mỗi tháng hao bao nhiêu
+    wearRand: [0, 2],       // hao thêm ngẫu nhiên (cộng với hao theo kiểu người)
+    breakChance: [0.06, 0.02, 0.006],   // mỗi ngày: độ bền < 40 / < 65 / còn lại
+    maxBroken: 2,           // mỗi phòng tối đa bao nhiêu chỗ hư cùng lúc
+    brokenGrief: 2,         // mỗi chỗ hư chưa sửa: −2 hài lòng cuối tháng
+    selfFixChance: 0.5,     // người biết sửa đồ: mỗi ngày tự sửa chỗ hư phòng mình với tỉ lệ này
+    helpFixChance: 0.08,    // ... và sửa giúp một phòng khác (có khi giúp cả dãy)
+  },
+  neighbors: {
+    farFactor: 0.5,         // không sát vách thì tính một nửa
+    relWeight: 0.25,        // quan hệ riêng (−10..+10) cộng vào hài lòng mỗi tháng × 0,25
+    partClamp: [-8, 4],     // phần "hàng xóm" trong hài lòng mỗi tháng (hàng xóm xấu đau hơn hàng xóm tốt)
+    drift: 1,               // mỗi tháng quan hệ cặp sát vách trôi về phía hợp / kỵ bao nhiêu
+    love: 5, hate: -5,      // từ đây trở lên là thân (tim), trở xuống là ghét (mặt giận)
+    moveCost: 300000,       // hỗ trợ dọn đồ khi đổi phòng
+  },
+
+  // ----- Thoại -----
+  lines: { trendShare: 0.25 },     // khoảng 1/4 câu là câu hot trend
+
+  // ----- Lưu game -----
+  save: { key: 'day-tro-co-ba-save', autosaveSec: 10 },
+};

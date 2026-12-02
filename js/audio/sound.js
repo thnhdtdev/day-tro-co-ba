@@ -1,0 +1,129 @@
+// Âm thanh tạo bằng Web Audio (không cần file): hiệu ứng ngắn kiểu 8-bit và nhạc nền chiptune nhẹ.
+// Trình duyệt chỉ cho phát tiếng sau lần chạm/bấm đầu tiên, nên unlock() gọi ở nút màn hình đầu.
+// Bật/tắt nhạc nền và hiệu ứng lưu riêng trong trình duyệt.
+(function () {
+  const PREF = 'day-tro-co-ba-sound';
+  const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);   // số nốt MIDI → tần số
+
+  DTC.Sound = {
+    ctx: null,
+    sfxOn: true,
+    musicOn: true,
+    last: {},          // lần phát gần nhất của từng âm (để khỏi dồn dập)
+    musicTimer: null,
+    nextBeat: 0,
+    beat: 0,
+
+    init() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PREF));
+        if (p) { this.sfxOn = p.sfx !== false; this.musicOn = p.music !== false; }
+      } catch (e) { /* không đọc được thì để mặc định */ }
+    },
+
+    savePrefs() {
+      try { localStorage.setItem(PREF, JSON.stringify({ sfx: this.sfxOn, music: this.musicOn })); } catch (e) { /* bỏ qua */ }
+    },
+
+    // Tạo bộ phát âm khi người chơi chạm lần đầu
+    unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.6;
+        this.master.connect(this.ctx.destination);
+        this.musicBus = this.ctx.createGain();
+        this.musicBus.gain.value = this.musicOn ? 1 : 0;
+        this.musicBus.connect(this.master);
+      }
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+      if (this.musicOn) this.startMusic();
+    },
+
+    // Một nốt: dạng sóng, tần số (có thể trượt), độ dài, âm lượng, phát lúc nào
+    tone(freq, dur, type = 'square', vol = 0.1, at = 0, slideTo = null, bus = null) {
+      const c = this.ctx, t = c.currentTime + at;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(bus || this.master);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    },
+
+    play(name) {
+      if (!this.ctx || !this.sfxOn || this.ctx.state !== 'running') return;
+      const now = performance.now(), gap = { coin: 70, tip: 150, angry: 400, click: 40, place: 60, shutter: 120 }[name] || 0;
+      if (gap && now - (this.last[name] || 0) < gap) return;
+      this.last[name] = now;
+      const T = (...a) => this.tone(...a);
+      switch (name) {
+        case 'coin': T(988, 0.06, 'square', 0.05); T(1319, 0.12, 'square', 0.05, 0.05); break;
+        case 'tip': T(1319, 0.06, 'square', 0.05); T(1568, 0.06, 'square', 0.05, 0.06); T(2093, 0.14, 'square', 0.05, 0.12); break;
+        case 'click': T(660, 0.03, 'square', 0.03); break;
+        case 'buy': T(523, 0.07, 'square', 0.06); T(784, 0.07, 'square', 0.06, 0.07); T(1047, 0.16, 'triangle', 0.08, 0.14); break;
+        case 'place': T(180, 0.08, 'triangle', 0.12, 0, 90); break;
+        case 'door': T(180, 0.08, 'triangle', 0.12, 0, 90); T(240, 0.06, 'triangle', 0.08, 0.09, 120); break;   // gõ cửa cốc cốc
+        case 'reload': T(1047, 0.4, 'triangle', 0.09); T(1568, 0.5, 'triangle', 0.05, 0.08); break;
+        case 'angry': T(220, 0.18, 'sawtooth', 0.04, 0, 140); break;
+        case 'levelup': [523, 659, 784, 1047, 1319].forEach((f, i) => T(f, 0.14, 'square', 0.06, i * 0.09)); break;
+        case 'quest': [784, 988, 1175, 1568].forEach((f, i) => T(f, 0.12, 'triangle', 0.08, i * 0.07)); break;
+        case 'event': T(880, 0.15, 'triangle', 0.08); T(660, 0.25, 'triangle', 0.08, 0.16); break;
+        case 'summary': T(1568, 0.05, 'square', 0.05); T(2093, 0.3, 'triangle', 0.07, 0.05); T(196, 0.12, 'triangle', 0.08, 0); break;
+        case 'coba': T(1175, 0.08, 'triangle', 0.05); T(1175, 0.08, 'triangle', 0.05, 0.14); break;
+      }
+    },
+
+    // ----- Nhạc nền: 4 hợp âm lặp lại (Đô – La thứ – Fa – Sol), bass + giai điệu ngũ cung nhẹ nhàng -----
+    startMusic() {
+      if (!this.ctx || this.musicTimer) return;
+      this.nextBeat = this.ctx.currentTime + 0.1;
+      this.beat = 0;
+      this.musicTimer = setInterval(() => this.schedule(), 100);
+    },
+
+    stopMusic() {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    },
+
+    schedule() {
+      const c = this.ctx, step = 60 / 92 / 2;   // nhịp 92, nốt móc đơn
+      const roots = [48, 45, 41, 43];           // C3, A2, F2, G2
+      const chords = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
+      const melody = [72, -1, 76, 79, 76, -1, 74, 72, 69, -1, 72, 74, 76, 74, 72, -1,
+                      69, -1, 72, 77, 76, -1, 72, 69, 67, 69, 72, -1, 74, -1, 72, -1];
+      while (this.nextBeat < c.currentTime + 0.3) {
+        const at = this.nextBeat - c.currentTime, b = this.beat % 32, bar = Math.floor(b / 8);
+        if (b % 4 === 0) this.tone(NOTE(roots[bar]), step * 3.5, 'triangle', 0.07, at, null, this.musicBus);
+        if (b % 2 === 1) this.tone(NOTE(chords[bar][(b >> 1) % 3]), step * 0.8, 'square', 0.012, at, null, this.musicBus);
+        if (melody[b] > 0) this.tone(NOTE(melody[b]), step * 1.6, 'triangle', 0.035, at, null, this.musicBus);
+        this.nextBeat += step;
+        this.beat++;
+      }
+    },
+
+    setMusic(on) {
+      this.musicOn = on;
+      this.savePrefs();
+      if (this.musicBus) this.musicBus.gain.value = on ? 1 : 0;
+      if (on) this.startMusic(); else this.stopMusic();
+    },
+
+    setSfx(on) {
+      this.sfxOn = on;
+      this.savePrefs();
+    },
+  };
+
+  DTC.Sound.init();
+  // Lần chạm đầu tiên vào trang: bật bộ phát âm (trình duyệt bắt buộc phải có thao tác của người chơi)
+  document.addEventListener('pointerdown', () => { DTC.Sound.unlock(); });
+})();

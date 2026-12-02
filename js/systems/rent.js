@@ -1,0 +1,150 @@
+// Cuối tháng: gõ cửa thu tiền → hài lòng, đánh giá, dọn đi → trả ngân hàng → tổng kết → sang tháng mới.
+// state.monthEnd = null khi đang trong tháng; hết tháng thì:
+//   { m, stage: 'rent' | 'summary', results: { P1: { status, amount, text } }, debtPaid, report }
+//   status:  tra       trả đủ (kèm trả luôn tiền khất cũ nếu có: repaid)
+//            xinKhat   đang xin khất — chờ chủ trọ chọn: khat / doi / coc
+//            neMat     không mở cửa (hài lòng rất thấp) — chờ chủ trọ chọn: khat / coc
+//            khat      cho khất · doi đòi được · khongCo đòi mà hết tiền thật · coc trừ vào tiền cọc
+//            traTruoc  đã trả trước · mien miễn tháng này (làm việc phụ thay tiền) — xem js/systems/story.js
+//   report: kết quả js/systems/happiness.js (ai vui ai buồn, ai báo đi, ai đã đi, sao)
+//   upkeep: kết quả js/systems/upkeep.js (độ bền hao, tiền wifi, tiền máy giặt)
+// Lưu trong state nên tắt game giữa chừng mở lại vẫn tiếp tục đúng chỗ, không thu hai lần.
+(function () {
+  const U = DTC.util;
+  const PENDING = { xinKhat: 1, neMat: 1 };
+
+  // Tỉ lệ xin khất: theo kiểu người + nét riêng, buồn thì dễ khất hơn
+  function askChance(t) {
+    const traits = DTC.Tenants.traitsOf(t, true);
+    if (traits.some(x => x.neverAsk)) return 0;
+    if (t.id === 'tuan' && t.owedAmount > 0) return 1;       // anh Tuấn: chuyện riêng, giải quyết ở Bước 6
+    let p = DTC.Tenants.typeOf(t).askChance || 0.05;
+    for (const x of traits) p += x.askChance || 0;
+    if (t.happy < 40) p += 0.15;
+    return Math.min(0.9, p);
+  }
+
+  DTC.module('Rent', {
+    newGame(s) { s.monthEnd = null; },
+
+    init() {
+      DTC.on('month:end', () => this.begin());
+    },
+
+    begin() {
+      const s = DTC.state;
+      if (!s.monthEnd || s.monthEnd.m !== s.time.m) s.monthEnd = { m: s.time.m, stage: 'rent', results: {}, debtPaid: 0, report: null };
+      DTC.Game.hold('month');
+      DTC.emit('monthEnd:open', s.monthEnd);
+    },
+
+    // Phòng có người ở, theo thứ tự cổng → trong
+    rooms() { return DTC.state.rooms.filter(r => r.tenant).map(r => r.id); },
+
+    // Tiền phòng tháng này: dọn vào giữa tháng thì tính theo số ngày ở
+    due(t) {
+      const s = DTC.state, days = DTC.CONFIG.time.daysPerMonth;
+      const stayed = t.since === s.time.m && t.sinceDay ? days - t.sinceDay + 1 : days;
+      return Math.round(t.rent * stayed / days / 10000) * 10000;
+    },
+
+    knock(roomId) {
+      const me = DTC.state.monthEnd, t = DTC.Tenants.inRoom(roomId);
+      if (!me || me.results[roomId] || !t) return null;
+      const amount = this.due(t), who = [t.id, t.type];
+      let r = DTC.Story.rentOverride(t, amount, roomId);     // trả trước, thỏa thuận, chuyện anh Tuấn
+      if (r) { /* đã xử lý */ }
+      else if (t.happy < 25 && U.chance(0.5)) r = { status: 'neMat', amount, text: '(Gõ hoài không ai mở cửa…)' };
+      else if (U.chance(askChance(t))) r = { status: 'xinKhat', amount, text: DTC.Lines.pick(who, 'xinKhat') };
+      else {
+        const repaid = t.owedAmount;                          // trả luôn tiền khất cũ
+        DTC.Economy.add(amount + repaid, 'Tiền phòng ' + roomId, 'phong');
+        t.owedAmount = 0; t.owedMonths = 0;
+        r = { status: 'tra', amount: amount + repaid, repaid, text: DTC.Lines.pick(who, repaid ? 'traNo' : 'traTien') };
+      }
+      me.results[roomId] = r;
+      DTC.emit('rent:knock', { room: roomId, result: r });
+      return r;
+    },
+
+    // Chủ trọ chọn cách xử người xin khất / né mặt:
+    //   khat  cho khất (nợ thêm, vui hơn) · doi đòi bằng được (có thể hết tiền thật) · coc trừ vào tiền cọc
+    resolve(roomId, choice) {
+      const me = DTC.state.monthEnd, r = me && me.results[roomId], t = DTC.Tenants.inRoom(roomId);
+      if (!r || !PENDING[r.status] || !t) return;
+      const who = [t.id, t.type], bump = n => { t.happy = U.clamp(t.happy + n, 0, 100); };
+      const owe = () => { t.owedAmount += r.amount; t.owedMonths += 1; };
+      if (choice === 'khat') {
+        const dodged = r.status === 'neMat';
+        owe(); bump(dodged ? 0 : 5);
+        r.status = 'khat';
+        r.text = dodged ? 'Ghi sổ nợ, tháng sau tính.' : 'Cảm ơn chủ trọ nhiều nha!';
+      } else if (choice === 'coc') {
+        const take = Math.min(t.deposit, r.amount), short = r.amount - take;
+        t.deposit -= take;
+        if (short > 0) { t.owedAmount += short; t.owedMonths += 1; }
+        bump(-4);
+        r.status = 'coc'; r.amount = take;
+        r.text = 'Trừ ' + U.moneyShort(take) + ' vào tiền cọc' + (short > 0 ? ', còn nợ ' + U.moneyShort(short) : '') + '.';
+      } else {
+        const pays = DTC.Tenants.traitsOf(t, true).some(x => x.payOnPress) || U.chance(t.id === 'tuan' ? 0.5 : 0.6);
+        if (pays) {
+          DTC.Economy.add(r.amount, 'Tiền phòng ' + roomId, 'phong');
+          bump(-10);
+          r.status = 'doi';
+          r.text = DTC.Lines.pick(who, 'traTien') || 'Dạ… đây.';
+        } else {
+          owe(); bump(-12);
+          r.status = 'khongCo';
+          r.text = DTC.Lines.pick(who, 'khongCo');
+        }
+      }
+      DTC.emit('rent:knock', { room: roomId, result: r });
+    },
+
+    get rentDone() {
+      const me = DTC.state.monthEnd;
+      return !!me && this.rooms().every(id => me.results[id] && !PENDING[me.results[id].status]);
+    },
+
+    // Xong thu tiền: tính hài lòng / đánh giá / dọn đi, trả ngân hàng khoản bắt buộc, sang tổng kết
+    toSummary() {
+      const me = DTC.state.monthEnd;
+      if (!me || me.stage !== 'rent') return;
+      me.report = DTC.Happiness.monthEnd();
+      me.upkeep = DTC.Upkeep.monthEnd();                 // hao độ bền tháng này (ảnh hưởng tháng sau), wifi, máy giặt
+      me.extra = DTC.Story.monthEnd();                   // thu thêm từ tình huống (góc kho...)
+      me.debtPaid = DTC.Economy.payDebt(DTC.CONFIG.money.debtPerMonth);
+      me.quest = DTC.Quests.check(true);                 // nhiệm vụ Cô Ba chấm cuối tháng
+      me.stage = 'summary';
+      DTC.emit('monthEnd:open', me);
+    },
+
+    payExtra(amount) {
+      const s = DTC.state;
+      if (!s.monthEnd || amount > s.money) return 0;
+      const paid = DTC.Economy.payDebt(amount);
+      s.monthEnd.debtPaid += paid;
+      return paid;
+    },
+
+    // Thu chi tháng này theo nhóm (từ sổ thu chi)
+    totals() {
+      const t = { phong: 0, coc: 0, sua: 0, nangcap: 0, tinhhuong: 0, no: 0, khac: 0 };
+      for (const e of DTC.state.ledger) t[e.cat in t ? e.cat : 'khac'] += e.amount;
+      return t;
+    },
+
+    // Sang tháng mới. Âm tiền 2 tháng liền: thua.
+    finish() {
+      const s = DTC.state, C = DTC.CONFIG.money;
+      s.negMonths = s.money < 0 ? s.negMonths + 1 : 0;
+      s.monthEnd = null;
+      DTC.Game.release('month');
+      if (s.negMonths >= C.loseNegativeMonths) { DTC.emit('game:lose', { reason: 'am-tien' }); return; }
+      if (DTC.Endings.check()) return;                   // hết 12 tháng còn nợ: siết nhà
+      DTC.Clock.nextMonth();
+      DTC.Save.save();
+    },
+  });
+})();

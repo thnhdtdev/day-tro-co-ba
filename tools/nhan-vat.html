@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xem nhân vật — Dãy Trọ Cô Ba</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <style>
+    body { margin: 0; padding: 16px; background: #2b1d16; color: #fff3dd; font: 700 14px "Nunito", sans-serif; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p.note { margin: 0 0 12px; color: #d9b48c; font-weight: 600; }
+    button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 2px solid #b98a4f; background: #fff4dc; color: #2e211b; cursor: pointer; }
+    .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin: 10px 0 18px; padding: 10px; background: #3a2a22; border-radius: 8px; }
+    .cell { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #d9b48c; }
+    canvas { image-rendering: pixelated; background: #e8dcc6; border-radius: 4px; }
+    .title { width: 100%; font-size: 15px; color: #fff3dd; }
+    .moods { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <h1>Xem nhân vật</h1>
+  <p class="note">Mỗi hàng: 4 hướng × 3 khung (đứng, bước 1, bước 2) · 5 tâm trạng · chân dung 48×48. Trang này chỉ để kiểm tra hình, không phải game.</p>
+  <button id="again" type="button">Đổi ngẫu nhiên</button>
+  <div id="out"></div>
+
+  <script src="../js/core/dtc.js"></script>
+  <script src="../js/core/config.js"></script>
+  <script src="../js/core/util.js"></script>
+  <script src="../data/tenant-types.js"></script>
+  <script src="../data/looks.js"></script>
+  <script src="../js/gfx/palette.js"></script>
+  <script src="../js/gfx/sprites.js"></script>
+  <script src="../js/gfx/looks.js"></script>
+  <script>
+    const S = DTC.Sprites, out = document.getElementById('out');
+    const ZOOM = 4;
+
+    function big(src, z = ZOOM) {
+      const c = document.createElement('canvas');
+      c.width = src.width * z; c.height = src.height * z;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = false;
+      g.drawImage(src, 0, 0, c.width, c.height);
+      return c;
+    }
+    function cell(canvas, label) {
+      const d = document.createElement('div');
+      d.className = 'cell';
+      d.appendChild(canvas);
+      if (label) d.appendChild(document.createTextNode(label));
+      return d;
+    }
+    function row(title, look) {
+      const r = document.createElement('div');
+      r.className = 'row';
+      const t = document.createElement('div');
+      t.className = 'title';
+      t.textContent = title + ' — tóc ' + look.hair + ', áo ' + look.top + ', ' + look.bottom + (look.gear.length ? ', ' + look.gear.join(', ') : '');
+      r.appendChild(t);
+      for (const dir of S.DIRS) for (const f of [0, 1, 2]) r.appendChild(cell(big(S.get(look, dir, f, 'binh')), f === 0 ? dir : ''));
+      const moods = document.createElement('div');
+      moods.className = 'moods';
+      for (const m of S.MOODS) moods.appendChild(cell(big(S.get(look, 'down', 0, m)), m));
+      moods.appendChild(cell(big(S.get(look, 'right', 0, 'vui')), 'nghiêng vui'));
+      r.appendChild(moods);
+      r.appendChild(cell(big(S.portrait(look, 'binh'), 3), 'chân dung'));
+      r.appendChild(cell(big(S.portrait(look, 'vui'), 3), 'chân dung vui'));
+      out.appendChild(r);
+    }
+    function render() {
+      out.innerHTML = '';
+      row('Cô Ba', DTC.Looks.fixed('coBa'));
+      row('Anh Tuấn (P2)', DTC.Looks.fixed('tuan'));
+      row('Bác Sáu (P4)', DTC.Looks.fixed('bac-sau'));
+      for (const t of DTC.data.tenantTypes) row(t.name, DTC.Looks.random(t.id, Math.random));
+    }
+    document.getElementById('again').onclick = render;
+    render();
+  </script>
+</body>
+</html>

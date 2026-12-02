@@ -18,6 +18,6 @@ Cấu trúc code và cách thêm tính năng: [docs/CAU-TRUC.md](docs/CAU-TRUC.m
 - [x] Bước 3 — Người thuê có tính cách
 - [x] Bước 4 — Hàng xóm
 - [x] Bước 5 — Phòng & nâng cấp
-- [ ] Bước 6 — Tình huống & 12 tháng
+- [x] Bước 6 — Tình huống & 12 tháng
 - [ ] Bước 7 — Hoàn thiện
 # day-tro-co-ba

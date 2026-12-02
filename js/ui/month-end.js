@@ -1,0 +1,187 @@
+// Cuối tháng: bảng "Đi thu tiền" (gõ cửa từng phòng) rồi bảng "Tổng kết tháng".
+// Logic ở js/systems/rent.js; file này chỉ vẽ và nhận bấm. Thua (âm tiền 2 tháng) cũng hiện ở đây.
+// Bước 6 thêm: nhận xét của Cô Ba, nhiệm vụ tháng.
+(function () {
+  const $ = id => document.getElementById(id);
+  const U = DTC.util;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + U.money(Math.abs(n));
+
+  function render() {
+    const me = DTC.state.monthEnd, box = $('monthend');
+    if (!me) { box.hidden = true; return; }
+    box.hidden = false;
+    const card = $('monthend-card');
+    card.innerHTML = '';
+    if (me.stage === 'rent') rentStage(card, me); else summaryStage(card, me);
+  }
+
+  // ----- Đi thu tiền -----
+  function rentStage(card, me) {
+    card.appendChild(el('h2', null, 'Cuối tháng ' + DTC.Clock.month + ' · Đi thu tiền'));
+    const rooms = DTC.Rent.rooms();
+    if (!rooms.length) card.appendChild(el('p', 'me-note', 'Dãy trọ không có ai ở, không thu được đồng nào.'));
+    const list = el('div', 'me-rows');
+    for (const id of rooms) {
+      const t = DTC.Tenants.inRoom(id), r = me.results[id];
+      const row = el('div', 'me-row' + (r ? ' done' : ''));
+      const face = el('div', 'me-face');
+      face.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(t.look, !r ? 'binh' : r.status === 'tra' || r.status === 'khat' ? 'vui' : r.status === 'neMat' ? 'ngu' : 'buon'), 0.4));
+      row.appendChild(face);
+      const mid = el('div', 'me-mid');
+      mid.appendChild(el('div', 'me-name', id + ' · ' + cap(t.call)));
+      const due = DTC.Rent.due(t);
+      mid.appendChild(el('div', 'me-sub', r ? (['neMat', 'coc', 'traTruoc', 'mien'].includes(r.status) ? r.text : '“' + r.text + '”')
+        : 'Tiền phòng ' + U.money(due) + (t.owedAmount ? ' · đang nợ ' + U.moneyShort(t.owedAmount) : '')));
+      row.appendChild(mid);
+      const right = el('div', 'me-right');
+      if (!r) right.appendChild(btn('big-btn small', 'Gõ cửa', () => knock(id)));
+      else if (r.status === 'xinKhat' || r.status === 'neMat') {
+        const pick = c => () => { DTC.Rent.resolve(id, c); DTC.Sound.play(c === 'doi' && me.results[id].status === 'doi' ? 'coin' : 'click'); render(); };
+        right.appendChild(btn('big-btn small', r.status === 'neMat' ? 'Ghi nợ' : 'Cho khất', pick('khat')));
+        if (r.status === 'xinKhat') right.appendChild(btn('big-btn small warn', 'Đòi bằng được', pick('doi')));
+        if (t.deposit > 0) right.appendChild(btn('big-btn small alt', 'Trừ cọc', pick('coc')));
+      } else if (r.status === 'tra' || r.status === 'doi') right.appendChild(el('span', 'me-amt', '+' + U.moneyShort(r.amount)));
+      else right.appendChild(el('span', 'me-amt muted', { khat: 'Khất', khongCo: 'Không có', coc: 'Trừ cọc', traTruoc: 'Trả trước', mien: 'Miễn' }[r.status]));
+      row.appendChild(right);
+      list.appendChild(row);
+    }
+    card.appendChild(list);
+    const got = DTC.Rent.totals().phong;
+    card.appendChild(el('p', 'me-total', 'Tiền phòng thu được tháng này: ' + U.money(got)));
+    const foot = el('div', 'me-foot');
+    const left = rooms.filter(id => !me.results[id]);
+    if (left.length > 1) foot.appendChild(btn('big-btn alt', 'Gõ hết các phòng', () => { left.forEach((id, k) => setTimeout(() => knock(id), k * 350)); }));
+    const done = DTC.Rent.rentDone;
+    const go = btn('big-btn', done ? 'Trả ngân hàng & tổng kết' : 'Gõ cửa hết đã', () => { if (DTC.Rent.rentDone) { DTC.Rent.toSummary(); DTC.Sound.play('summary'); render(); } });
+    go.disabled = !done;
+    foot.appendChild(go);
+    card.appendChild(foot);
+  }
+
+  function knock(id) {
+    if (!DTC.state.monthEnd || DTC.state.monthEnd.results[id]) return;
+    DTC.Sound.play('door');
+    const r = DTC.Rent.knock(id);
+    if (r && r.status === 'tra') setTimeout(() => DTC.Sound.play('coin'), 180);
+    render();
+  }
+
+  // ----- Tổng kết -----
+  function summaryStage(card, me) {
+    const s = DTC.state, tot = DTC.Rent.totals();
+    card.appendChild(el('h2', null, 'Tổng kết tháng ' + DTC.Clock.month));
+    const tb = el('table', 'me-table');
+    const row = (label, val, cls) => {
+      const tr = el('tr', cls);
+      tr.appendChild(el('td', null, label));
+      tr.appendChild(el('td', 'num', val));
+      tb.appendChild(tr);
+    };
+    row('Tiền phòng', signed(tot.phong));
+    if (tot.coc) row('Tiền cọc', signed(tot.coc));
+    if (tot.sua) row('Sửa chữa', signed(tot.sua), 'bad');
+    if (tot.nangcap) row('Nâng cấp, wifi', signed(tot.nangcap), 'bad');
+    if (tot.tinhhuong) row('Tình huống', signed(tot.tinhhuong), tot.tinhhuong < 0 ? 'bad' : '');
+    if (tot.khac) row('Thu chi khác', signed(tot.khac));
+    row('Trả ngân hàng', signed(tot.no), 'bad');
+    row('Tiền trong túi', U.money(s.money), 'sum' + (s.money < 0 ? ' bad' : ''));
+    row('Nợ còn lại', U.money(s.debt), 'sum');
+    card.appendChild(tb);
+
+    report(card, me.report);
+    if (me.quest) card.appendChild(el('p', 'me-good', 'Xong nhiệm vụ Cô Ba: ' + me.quest.title.toLowerCase() + ' (+500k).'));
+    for (const x of me.extra || []) card.appendChild(el('p', 'me-info', x.label + ': +' + U.moneyShort(x.amount)));
+    // Cô Ba nhận xét
+    const d = me.report ? me.report.repTo - me.report.repFrom : 0;
+    const kind = s.money < 0 ? 'nhanXetXau' : d > 0.05 || (s.money > 3000000 && d >= 0) ? 'nhanXetTot' : d < -0.1 ? 'nhanXetXau' : 'nhanXetVua';
+    const cb = el('div', 'me-coba');
+    cb.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), kind === 'nhanXetXau' ? 'buon' : 'vui'), 0.3));
+    cb.appendChild(el('span', null, 'Cô Ba: “' + DTC.Lines.pick(['coBa'], kind) + '”'));
+    card.appendChild(cb);
+    if (me.upkeep && me.upkeep.wear.length) {
+      const w = el('p', 'me-info');
+      w.textContent = 'Độ bền sau tháng này: ' + me.upkeep.wear.map(x => x.room + ' ' + x.to + (x.to < DTC.CONFIG.durability.brokenBelow ? '!' : '')).join(' · ');
+      card.appendChild(w);
+    }
+
+    const who = el('div', 'me-who');
+    for (const r of s.rooms) {
+      const t = r.tenant && DTC.Tenants.get(r.tenant);
+      who.appendChild(el('div', null, r.id + ': ' + (t ? cap(t.call) + ' · ' + U.moneyShort(t.rent) + (t.owedAmount ? ' · nợ ' + U.moneyShort(t.owedAmount) : '') + (t.leavingAt != null ? ' · sắp dọn đi' : '') : 'trống')));
+    }
+    card.appendChild(who);
+
+    if (s.money < 0) card.appendChild(el('p', 'me-warn', s.negMonths >= 1
+      ? 'Âm tiền tháng thứ hai liền! Sang tháng là ngân hàng siết nhà.'
+      : 'Đang âm tiền! Tháng sau còn âm nữa là ngân hàng siết nhà.'));
+
+    if (s.debt > 0 && s.money > 0) {
+      const extra = el('div', 'me-extra');
+      extra.appendChild(el('span', null, 'Trả thêm nợ:'));
+      for (const n of [1000000, 5000000]) {
+        const b = btn('pill btn', '+' + U.moneyShort(n), () => { if (DTC.Rent.payExtra(n)) { DTC.Sound.play('coin'); render(); } });
+        b.disabled = n > s.money || s.debt <= 0;
+        extra.appendChild(b);
+      }
+      card.appendChild(extra);
+    }
+    const foot = el('div', 'me-foot');
+    const nextMonth = (DTC.CONFIG.time.startMonth + s.time.m) % 12 + 1;
+    foot.appendChild(btn('big-btn', 'Sang tháng ' + nextMonth, () => { DTC.Sound.play('click'); DTC.Rent.finish(); render(); }));
+    card.appendChild(foot);
+  }
+
+  const stars = n => n.toFixed(1).replace('.', ',') + '★';
+
+  // Ai vui ai buồn, nét riêng lộ ra, ai báo đi / ở lại / đã đi, danh tiếng
+  function report(card, rp) {
+    if (!rp) return;
+    if (rp.changes.length) {
+      card.appendChild(el('div', 'me-h', 'Người thuê tháng này'));
+      for (const c of rp.changes) {
+        const d = c.to - c.from, line = el('div', 'me-mood');
+        line.appendChild(el('span', null, cap(c.call) + ' '));
+        line.appendChild(el('b', d > 0 ? 'up' : d < 0 ? 'down' : '', c.from + ' → ' + c.to + (d ? (d > 0 ? ' ▲' : ' ▼') : '')));
+        if (c.why.length) line.appendChild(el('span', 'why', ' · ' + c.why.join(', ')));
+        card.appendChild(line);
+      }
+    }
+    for (const r of rp.revealed) card.appendChild(el('p', 'me-info', 'Lộ ra: ' + r.call + ' — ' + r.trait.toLowerCase() + '.'));
+    for (const r of rp.rels || []) {
+      const line = el('p', r.icon === 'tim' ? 'me-good' : 'me-warn small');
+      line.appendChild(DTC.Icons.html(r.icon));
+      line.appendChild(el('span', null, ' ' + cap(r.a) + ' và ' + r.b + (r.icon === 'tim' ? ' thân nhau rồi.' : ' ghét nhau ra mặt.')));
+      card.appendChild(line);
+    }
+    for (const n of rp.notices) card.appendChild(el('p', 'me-warn small', cap(n.call) + ' báo cuối tháng sau dọn đi: “' + n.text + '”'));
+    for (const n of rp.stays) card.appendChild(el('p', 'me-good', cap(n.call) + ' đổi ý, ở lại: “' + n.text + '”'));
+    for (const l of rp.left) {
+      card.appendChild(el('p', 'me-left', cap(l.call) + ' (' + l.room + ') đã dọn đi, để lại ' + stars(l.stars) + ': “' + l.text + '”'
+        + (l.refund ? ' · trả cọc ' + U.moneyShort(l.refund) : '') + (l.unpaid ? ' · quỵt ' + U.moneyShort(l.unpaid) : '')));
+    }
+    const d = rp.repTo - rp.repFrom;
+    card.appendChild(el('p', 'me-info', 'Danh tiếng: ' + stars(rp.repFrom) + ' → ' + stars(rp.repTo) + (Math.abs(d) >= 0.05 ? (d > 0 ? ' ▲' : ' ▼') : '')));
+  }
+
+  DTC.module('MonthEnd', {
+    init() {
+      DTC.on('monthEnd:open', () => { DTC.Sound.play('summary'); render(); });
+      DTC.on('game:new', render);
+      DTC.on('month:start', render);           // sang tháng bằng cách nào cũng đóng bảng
+      DTC.on('game:lose', ({ reason }) => {
+        $('monthend').hidden = true;
+        DTC.Game.hold('lose');
+        DTC.UI.modal({
+          face: DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'buon'),
+          title: 'Ngân hàng siết nhà',
+          text: [reason === 'het-han' ? 'Hết 12 tháng mà còn nợ ' + U.money(DTC.state.debt) + ', ngân hàng lấy lại dãy trọ rồi con ơi.' : 'Âm tiền hai tháng liền, ngân hàng lấy lại dãy trọ rồi con ơi.',
+            'Thôi không sao, làm lại từ đầu nha. Cô tin con mà.'],
+          buttons: [{ label: 'Chơi lại từ đầu', onClick: () => { DTC.Game.release('lose'); DTC.Save.clear(); DTC.State.newGame(); DTC.Save.save(); } }],
+        });
+      });
+    },
+  });
+})();

@@ -1,0 +1,60 @@
+// Cô Ba gọi video từ Đà Lạt. Ván mới: gọi chào và giới thiệu dãy trọ.
+// Bước 6 thêm: mẹo, kể chuyện cũ, nhận xét cuối tháng, giao nhiệm vụ.
+(function () {
+  DTC.module('CoBa', {
+    init() {
+      DTC.on('game:new', () => setTimeout(() => this.call('Cô Ba gọi video', [
+        'Alo con! Cô Ba nè, Đà Lạt lạnh ghê.',
+        'Dãy trọ cô giao con nha. Anh Tuấn phòng 2 đang nợ 2 tháng, bác Sáu phòng 4 ở với cô mười năm rồi.',
+        'Phòng 1 với phòng 3 còn trống. Ráng lên nghen con!',
+      ], 'Dạ, con biết rồi'), 400));   // chờ khung hình co giãn xong
+
+      // Đầu giai đoạn mới: Cô Ba gọi, giao nhiệm vụ, cho một mẹo
+      DTC.on('month:start', () => {
+        const md = DTC.Clock.monthData;
+        if (!md.call || DTC.state.ending) return;
+        setTimeout(() => this.call('Cô Ba gọi video · tháng ' + DTC.Clock.month, [md.call,
+          'Nhiệm vụ của cô: ' + md.quest.text.toLowerCase() + '. Làm được cô gửi thưởng!',
+          DTC.Lines.pick(['coBa'], 'meo')], 'Dạ, con nhớ rồi'), 300);
+      });
+      DTC.on('story:tuanPaid', ({ amount }) => setTimeout(() => this.call('Anh Tuấn trả đủ nợ!', [
+        'Anh Tuấn gửi đủ ' + DTC.util.money(amount) + ', còn hứa từ nay đóng tiền đúng ngày.',
+        'Cô nói rồi mà, thằng Tuấn tốt bụng lắm. Con giữ nó lại là đúng đó!'], 'Dạ'), 200));
+      DTC.on('story:mystery', ({ tenant, celeb }) => setTimeout(() => this.call(celeb ? 'Lộ mặt: ngôi sao trốn fan!' : 'Lộ mặt: trốn nợ!', celeb
+        ? ['Con ơi! Khách bí ẩn phòng ' + tenant.room + ' là ' + tenant.call + ' đó, trốn fan về đây ở!', 'Giờ fan kéo tới chụp hình dãy trọ mình, nổi tiếng luôn rồi!']
+        : ['Chủ nợ kéo tới đập cửa phòng ' + tenant.room + '! Khách bí ẩn trốn nợ, ôm đồ chạy mất rồi.', 'Thôi, may là tiền 6 tháng con cầm rồi. Mà tiếng xấu thì đồn xa lắm…'],
+      'Trời đất…'), 300));
+      DTC.on('story:news', ({ news }) => setTimeout(() => this.call('Tin trong dãy', news, 'Dạ'), 600));
+      DTC.on('game:ending', ({ kind, rep, tenants }) => setTimeout(() => {
+        const good = rep >= 3 && tenants > 0;
+        if (kind === 'som') this.call('Cô Ba về thăm!', ['Con trả hết nợ sớm rồi! Cô bắt xe từ Đà Lạt về liền nè.',
+          'Tối nay mở tiệc cả dãy, cô bao! Đèn lồng giăng đầy hành lang luôn.',
+          good ? 'Dãy trọ đông vui, tiếng tốt. Cô giao hẳn cho con đó nha.' : 'Nợ thì hết rồi, giờ lo cho người thuê vui hơn nữa nha con.',
+          'Từ giờ con cứ chơi tiếp, không giới hạn.'], 'Mở tiệc thôi!');
+        else this.call('Trả xong nợ!', ['Đúng hạn luôn, con giỏi lắm! Cô mừng muốn khóc.',
+          good ? 'Dãy trọ vẫn đông người, tiếng tốt. Cô yên tâm rồi.' : 'Nợ hết rồi, ráng giữ người thuê thêm nha con.',
+          'Con cứ tiếp tục làm chủ trọ nha, cô ở Đà Lạt cổ vũ.'], 'Chơi tiếp');
+      }, 400));
+
+      // Tăng giá bác Sáu: Cô Ba gọi liền
+      DTC.on('tenant:price', ({ tenant, delta }) => {
+        if (tenant.id !== 'bac-sau' || delta <= 0) return;
+        tenant.happy = Math.max(0, tenant.happy - 7);
+        setTimeout(() => this.call('Cô Ba gọi gấp', [
+          'Alo con! Bác Sáu mới gọi cô nè.',
+          'Con tăng giá bác hả? Bác ở với cô mười năm, chưa trễ tiền ngày nào đó con.',
+          'Thôi con tính sao thì tính, mà nhớ giữ tình làng nghĩa xóm nha.',
+        ], 'Dạ, con biết rồi'), 900);
+      });
+    },
+
+    call(title, text, ok) {
+      DTC.Sound.play('coba');
+      DTC.UI.modal({
+        face: DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'vui'),
+        title, text,
+        buttons: [{ label: ok || 'Dạ' }],
+      });
+    },
+  });
+})();

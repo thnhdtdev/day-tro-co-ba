@@ -1,0 +1,36 @@
+# Dãy Trọ Cô Ba — ghi chú cho Claude
+
+Đây là phần tiếp nối một phiên làm việc cũ (trong thư mục `~/Desktop/tiem-tra-sua`). Đọc file này và `KICH-BAN-V1.md` trước khi làm gì.
+
+## Người dùng
+
+- Viết tiếng Việt, trả lời bằng tiếng Việt, câu ngắn, dễ hiểu.
+- Muốn làm **từng bước một**, không làm hết một lần. Mỗi bước xong phải chơi thử được, rồi chờ họ bảo làm bước tiếp.
+- Thích thoại có câu nói hot trend (để riêng ở `data/lines-trend.js`).
+
+## Dự án
+
+- Game web pixel làm chủ dãy trọ 4 phòng. Kịch bản đầy đủ: `KICH-BAN-V1.md` (bản gốc trên claude.ai: https://claude.ai/artifact/Dvjw3orkZfccUHF5uA34Z1).
+- Tiến độ ghi trong `README.md`. Đã xong **Bước 0–6** (cấu trúc · nhân vật & dãy trọ · một tháng cho thuê · tính cách · hàng xóm · phòng & nâng cấp theo bậc · tình huống & 12 tháng). Đọc `docs/CAU-TRUC.md` trước khi thêm code. Việc tiếp theo là **Bước 7 — Hoàn thiện**.
+- Cân bằng đã chốt khi chạy thử 12 tháng: hài lòng có "quen dần" (trên 60 tự tụt), người đang ở so giá không tính danh tiếng; anh Tuấn được cho khất thì tháng 10 trả đủ.
+- Đã chốt với người dùng: 1 ngày = 20 giây (10 giây sáng tối chớp quá), đêm dịu; phòng hỏng (độ bền < 40) vẫn cho thuê nhưng giá hợp lý trừ 300k.
+- Vì sao làm game này: người dùng thấy khó cạnh tranh với Tiệm Nét Cỏ (game quán net pixel làm rất kỹ) nên chọn thể loại khác hẳn: người thuê ở lại nhiều tháng, ăn nhau ở tính cách, drama, xếp ai ở cạnh ai.
+
+## Kỹ thuật
+
+- HTML + Canvas 2D + JavaScript thuần, script thường (không module) để mở thẳng `index.html` qua file:// là chạy. Gom mọi thứ vào `window.TTS`-kiểu namespace riêng (ví dụ `window.DTC`).
+- Độ phân giải logic nhỏ, phóng theo số nguyên cho pixel sắc nét; vòng lặp bước cố định 1/60 giây, dt tối đa 0,5 giây, tốc độ ×1/×2.
+- **Dùng lại code từ `~/Desktop/tiem-tra-sua`.** Lưu ý: thư mục đó giờ là game **Tiệm Photobooth** (bản trà sữa cũ nằm trên nhánh `main` của repo đó), nên tên file khác bảng trong kịch bản: hiện có `js/main.js, clock.js, customer.js, sprites.js, economy.js, events.js, upgrades.js, save.js, sound.js, pixel.js, scene.js, ui.js, util.js, config.js` và phông chữ ở `assets/fonts/`. Chép sang rồi sửa, **không sửa thư mục cũ**.
+- Namespace `window.DTC`. Nội dung ở `data/`, logic ở `js/systems/`, mọi thứ cần lưu nằm trong `DTC.state`, mô-đun đăng ký bằng `DTC.module()` và báo nhau qua `DTC.on/emit`. Chi tiết và 5 luật: `docs/CAU-TRUC.md`.
+- Chạy thử: `python3 -m http.server 8731` trong thư mục này rồi mở http://127.0.0.1:8731 (cổng 5173–5175 đang có máy chủ của game khác).
+
+## Nhân vật (đã làm ở Bước 1: js/gfx/sprites.js, xem tools/nhan-vat.html)
+
+Học cách làm của các game pixel kỹ như Tiệm Nét Cỏ, **không chép hình hay code của họ**:
+- Giữ khung 16×26 chibi đầu to như `tiem-tra-sua/js/sprites.js`.
+- 4 hướng nhìn (trái = lật phải), khung đứng và 2 khung đi.
+- Viền theo màu (tông sẫm của chính màu bên trong) thay viền đen.
+- 5 tông mỗi màu: lóe, sáng ngả vàng ấm, giữa, tối ngả tím lạnh, viền.
+- Ghép lớp: tóc sau → người → đầu → tóc trước → mũ → kính → đồ đeo cổ/lưng/cầm tay.
+- Mắt/miệng theo tâm trạng; chân dung bán thân 48×48 cho thẻ hồ sơ.
+- Phụ kiện theo kiểu người thuê: xem mục "Nhân vật pixel" trong kịch bản.

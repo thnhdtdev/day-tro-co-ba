@@ -1,0 +1,202 @@
+// Tình huống trong tháng (KICH-BAN-V1.md, mục "Tình huống") + vài tình huống thêm (xe ướt, xe chắn lối, tất niên).
+// js/systems/situations.js đọc file này: mỗi tháng bốc 2–4 cái hợp với người đang ở, rải vào các ngày.
+//
+// Mỗi tình huống:
+//   id, title, say           tiêu đề và lời kể. {ai} = cách gọi người liên quan, {phong} = phòng của họ
+//   who                      ai liên quan:
+//                              'tenant:tuan'   đúng người đó          'type:cap-doi'  một người kiểu đó
+//                              'trait:nuoi-meo' người có nét đó (kể cả chưa lộ)   'any' bất kỳ ai
+//                              'worn' người ở phòng dột / độ bền < 50   'long' người ở lâu (từ 5 tháng, hoặc bác Sáu)
+//                              'none' không ai cụ thể
+//   fixed: { m, at }         luôn xảy ra ở tháng m (0 = tháng 8), lúc ngày at (3.5 = giữa ngày 3)
+//   minM / maxM              chỉ xảy ra từ tháng thứ … tới tháng thứ …
+//   season: ['mua']          chỉ vào mùa đó (data/months.js)
+//   once                     cả ván chỉ một lần · oncePer: 'who' mỗi người một lần · cooldown: n tháng mới lặp lại
+//   needEmpty                cần có phòng trống · notRoomFlag: phòng người đó chưa có cờ này (vd 'cachAm')
+//   skipIfGuard              bỏ qua nếu dãy đã có nâng cấp chặn ('xe-uot'…) · guard + guarded: có thì tự giải quyết đẹp
+//   deadline                 số ngày để chọn; quá hạn tự chọn lựa chọn có lazy: true
+//   auto                     không có lựa chọn: xảy ra là áp dụng luôn (effects ở ngoài)
+//   weight                   tỉ lệ được bốc (mặc định 1)
+//   choices: [{ label, cost, effects, result, lazy }]
+//
+// Hệ quả (effects) — danh sách thao tác, thêm tình huống không cần viết code:
+//   { money: n }                         cộng/trừ tiền
+//   { happy: n, to }                     to: 'who' | 'all' | 'others' | 'neighbors' | 'type:x' | 'trait:x'
+//   { rel: n, to: 'pairs' | 'neighbors' } quan hệ (mọi cặp / người đó với hàng xóm)
+//   { rep: n }                           đổi danh tiếng (một lần)
+//   { flag: 'ten', value }               cờ cốt truyện (state.flags)
+//   { evict: true } / { leaveAt: m }     người đó dọn đi cuối tháng này / cuối tháng m
+//   { rent: n }                          giá thuê người đó ±
+//   { dur: n } / { durAll: n }           độ bền phòng người đó / mọi phòng
+//   { fixLeak: true }                    sửa trần dột phòng người đó
+//   { reveal: 'nét' } / { removeTrait }  lộ / bỏ nét riêng
+//   { review: 'who' | 'good' | 'bad' }   có người đăng bài lên nhóm review
+//   { deal: 'khat' | 'work' }            tiền phòng tháng này của người đó: ghi nợ / làm việc phụ thay tiền
+//   { ongoing: { months, v, to, why } }  hài lòng cộng/trừ mỗi tháng trong vài tháng
+//   { income: { months, amount, label } } thu thêm mỗi tháng trong vài tháng
+//   { roomFlag: 'cachAm' }               gắn cờ cho phòng người đó
+//   { loyal: n }                         người đó hứa ở thêm ít nhất n tháng
+//   { split: 0 | 1 }                     cặp đôi chia tay: giữ người thứ nhất / thứ hai
+//   { mystery: true }                    cho người bí ẩn thuê phòng trống (trả trước 6 tháng)
+//   { registerCheck: true }              kiểm tra tạm trú: ai chưa đăng ký thì phạt
+//   { chance: p, yes: [...], no: [...] } ngẫu nhiên
+DTC.data.situations = [
+  {
+    id: 'tuan-no', title: 'Anh Tuấn xin khất', who: 'tenant:tuan', fixed: { m: 0, at: 1.15 }, once: true,
+    say: '“Chủ trọ ơi, em nợ 2 tháng rồi. Cho em khất thêm tháng này nha, tháng sau em gửi tiền tháng, tới tháng 10 em trả đủ hết!”',
+    choices: [
+      { label: 'Cho khất', effects: [{ happy: 15, to: 'who' }, { flag: 'tuan', value: 'khat' }], result: 'Anh Tuấn mừng rơn: “Em hứa, tháng 10 em trả đủ!”' },
+      { label: 'Trừ dần 500k mỗi tháng', effects: [{ happy: -3, to: 'who' }, { flag: 'tuan', value: 'tradan' }], result: '“Dạ, mỗi tháng em gửi thêm 500k trả nợ.”' },
+      { label: 'Đuổi', effects: [{ evict: true }, { rep: -0.3 }, { flag: 'tuan', value: 'duoi' }], result: 'Anh Tuấn cúi đầu, cuối tháng dọn đi. Hàng xóm xì xào.' },
+    ],
+  },
+  {
+    id: 'meo-len', title: 'Mèo lén trong phòng {phong}', who: 'trait:nuoi-meo', oncePer: 'who', deadline: 3, weight: 2,
+    say: 'Hàng xóm méc: “Phòng {phong} nuôi mèo đó chủ trọ, kêu meo meo cả đêm!”',
+    choices: [
+      { label: 'Cho nuôi, phụ phí 100k/tháng', effects: [{ reveal: 'nuoi-meo' }, { rent: 100000 }, { happy: 5, to: 'who' }, { happy: -10, to: 'trait:di-ung-meo' }], result: 'Mèo được ở lại. {ai} vui, ai dị ứng thì khổ.' },
+      { label: 'Bắt gửi mèo đi', effects: [{ removeTrait: 'nuoi-meo' }, { happy: -20, to: 'who' }, { happy: 2, to: 'others' }], result: '{ai} buồn thiu ôm mèo đi gửi.' },
+      { label: 'Lơ', lazy: true, effects: [{ reveal: 'nuoi-meo' }, { happy: -3, to: 'others' }, { happy: -8, to: 'trait:di-ung-meo' }], result: 'Mèo chạy khắp hành lang. Có người hắt xì cả đêm.' },
+    ],
+  },
+  {
+    id: 'cup-nuoc', title: 'Cúp nước 3 ngày', who: 'none', cooldown: 4,
+    say: 'Phường báo cúp nước 3 ngày để sửa đường ống. Cả dãy nhốn nháo.',
+    choices: [
+      { label: 'Mua nước bình cho cả dãy', cost: 400000, effects: [{ money: -400000 }, { happy: 5, to: 'all' }], result: 'Cả dãy khen chủ trọ chu đáo.' },
+      { label: 'Xin lỗi suông', effects: [{ happy: -8, to: 'all' }, { review: 'bad' }], result: 'Có người lên nhóm review chê dãy trọ.' },
+    ],
+  },
+  {
+    id: 'cap-doi-cai', title: 'Cãi nhau lúc nửa đêm', who: 'type:cap-doi', cooldown: 2, deadline: 3,
+    say: '{ai} cãi nhau, đập đồ loảng xoảng lúc nửa đêm. Hàng xóm không ngủ được.',
+    choices: [
+      { label: 'Gõ cửa nhắc', effects: [{ happy: -3, to: 'who' }, { happy: 3, to: 'neighbors' }], result: 'Hai người im re. Hàng xóm cảm ơn chủ trọ.' },
+      { label: 'Gọi tổ dân phố', effects: [{ happy: -15, to: 'who' }, { happy: 5, to: 'neighbors' }], result: 'Im ngay lập tức. {ai} quê độ lắm.' },
+      { label: 'Bịt tai ngủ', lazy: true, effects: [{ happy: -6, to: 'neighbors' }], result: 'Cả dãy mất ngủ, sáng ra ai cũng cau có.' },
+    ],
+  },
+  {
+    id: 'chia-tay', title: 'Chia tay rồi!', who: 'type:cap-doi', oncePer: 'who', minStay: 2,
+    say: '{ai} chia tay. Ai cũng muốn giữ phòng {phong}.',
+    choices: [
+      { label: 'Giữ {a}', effects: [{ split: 0 }], result: '{b} dọn đi, để lại một bài review.' },
+      { label: 'Giữ {b}', effects: [{ split: 1 }], result: '{a} dọn đi, để lại một bài review.' },
+      { label: 'Cho ở chung tới hết hợp đồng', effects: [{ happy: -10, to: 'who' }, { happy: -3, to: 'neighbors' }], result: 'Hai người ở chung mà không nhìn mặt nhau.' },
+    ],
+  },
+  {
+    id: 'sv-khat', title: 'Mẹ chưa gửi tiền', who: 'type:sinh-vien', cooldown: 3, weight: 2,
+    say: '“Chủ trọ ơi, mẹ em chưa gửi tiền. Cho em khất tháng này nha.”',
+    choices: [
+      { label: 'Cho khất', effects: [{ deal: 'khat' }, { happy: 5, to: 'who' }], result: 'Cuối tháng ghi nợ cho {ai}, khỏi hỏi lại.' },
+      { label: 'Đòi bằng được', effects: [{ happy: -8, to: 'who' }], result: '“Dạ… để em xoay.”' },
+      { label: 'Trả bằng việc: sơn hành lang', effects: [{ deal: 'work' }, { happy: 10, to: 'who' }, { durAll: 5 }], result: '{ai} hì hục sơn hành lang. Tháng này miễn tiền phòng, cả dãy sáng sủa hơn.' },
+    ],
+  },
+  {
+    id: 'hang-online', title: 'Hàng chất kín hành lang', who: 'type:ban-online', cooldown: 3,
+    say: 'Thùng hàng của {ai} chất kín hành lang, đi không lọt.',
+    choices: [
+      { label: 'Nhắc dọn', effects: [{ happy: -5, to: 'who' }, { happy: 2, to: 'others' }], result: '{ai} lầm bầm dọn hàng vô phòng.' },
+      { label: 'Cho thuê góc làm kho 200k/tháng', effects: [{ income: { months: 6, amount: 200000, label: 'Góc kho của {ai}' } }, { happy: 5, to: 'who' }, { happy: -5, to: 'type:huu-tri' }], result: 'Có thêm 200k mỗi tháng. Người già than lối đi chật.' },
+      { label: 'Lơ', lazy: true, effects: [{ ongoing: { months: 2, v: -4, to: 'others', why: 'hàng chất lối đi' } }], result: 'Hành lang thành kho. Cả dãy bực mình.' },
+    ],
+  },
+  {
+    id: 'streamer-on', title: 'La hét lúc 2 giờ sáng', who: 'type:streamer', cooldown: 2, deadline: 3, notRoomFlag: 'cachAm', weight: 2,
+    say: '{ai} vừa stream vừa la hét lúc 2 giờ sáng. Cả dãy mất ngủ!',
+    choices: [
+      { label: 'Nhắc', effects: [{ happy: -3, to: 'who' }, { happy: 2, to: 'neighbors' }], result: '{ai} hứa nói nhỏ lại… chắc vậy.' },
+      { label: 'Lắp cách âm phòng', cost: 1500000, effects: [{ money: -1500000 }, { roomFlag: 'cachAm' }, { happy: 3, to: 'neighbors' }, { happy: 3, to: 'who' }], result: 'Từ giờ phòng {phong} hét cỡ nào cũng không ai nghe.' },
+      { label: 'Thu “phí ồn” 200k/tháng', effects: [{ rent: 200000 }, { happy: -10, to: 'who' }, { happy: -2, to: 'neighbors' }], result: '{ai} cay cú nhưng vẫn ở.' },
+      { label: 'Kệ', lazy: true, effects: [{ happy: -6, to: 'neighbors' }], result: 'Hàng xóm thâm quầng mắt.' },
+    ],
+  },
+  {
+    id: 'mua-ngap', title: 'Mưa lớn, nước tràn vào phòng', who: 'any', season: ['mua'], cooldown: 2, weight: 2,
+    say: 'Mưa như trút, nước tràn vào phòng {phong}, ướt hết đồ của {ai}!',
+    choices: [
+      { label: 'Bơm nước + đền đồ', cost: 800000, effects: [{ money: -800000 }, { happy: 10, to: 'who' }, { rep: 0.1 }], result: '{ai} cảm động, kể khắp nơi chủ trọ có tâm.' },
+      { label: 'Chỉ bơm nước', cost: 200000, effects: [{ money: -200000 }, { happy: -5, to: 'who' }, { dur: -5 }], result: 'Nước rút, đồ đạc vẫn ẩm mốc.' },
+    ],
+  },
+  {
+    id: 'tran-tham', title: 'Trần thấm, nước nhỏ giọt', who: 'worn', cooldown: 2, deadline: 3, weight: 2,
+    say: 'Trần phòng {phong} thấm nước, nhỏ giọt lên giường {ai}!',
+    choices: [
+      { label: 'Sửa ngay', cost: 600000, effects: [{ money: -600000 }, { fixLeak: true }, { dur: 10 }, { happy: 3, to: 'who' }], result: 'Trần khô ráo, {ai} ngủ ngon.' },
+      { label: 'Để cuối tháng', lazy: true, effects: [{ happy: -8, to: 'who' }, { chance: 0.4, yes: [{ review: 'bad' }] }], result: '{ai} đặt thau hứng nước, mặt hầm hầm.' },
+    ],
+  },
+  {
+    id: 'review', title: 'Có bài mới trên nhóm review', who: 'any', cooldown: 2, auto: true,
+    say: '{ai} vừa đăng bài về dãy trọ lên nhóm “Review Phòng Trọ Hẻm 47”.',
+    effects: [{ review: 'who' }],
+  },
+  {
+    id: 'tam-tru', title: 'Phường kiểm tra tạm trú', who: 'none', minM: 1, cooldown: 4, auto: true,
+    say: 'Công an phường đi kiểm tra đăng ký tạm trú tạm vắng.',
+    effects: [{ registerCheck: true }],
+  },
+  {
+    id: 'sinh-nhat', title: 'Sinh nhật tới 1 giờ sáng', who: 'any', cooldown: 3,
+    say: '{ai} tổ chức sinh nhật tới 1 giờ sáng, mời cả dãy qua chung vui!',
+    choices: [
+      { label: 'Tham gia cho vui', effects: [{ happy: 5, to: 'all' }, { happy: -3, to: 'type:huu-tri' }, { rel: 1, to: 'pairs' }], result: 'Cả dãy hát karaoke tới khuya, thân nhau hơn. Người già vẫn than ồn.' },
+      { label: 'Nhắc giờ giấc', effects: [{ happy: -5, to: 'who' }, { happy: 3, to: 'type:huu-tri' }], result: 'Tiệc tan sớm, {ai} hơi quê.' },
+    ],
+  },
+  {
+    id: 'mat-xe', title: 'Mất xe đạp ngoài cổng', who: 'any', cooldown: 3, guard: 'mat-xe',
+    say: 'Xe đạp của {ai} để ngoài cổng bị trộm mất!',
+    guarded: { effects: [{ happy: 5, to: 'who' }, { rep: 0.05 }], result: 'Camera quay được kẻ trộm, tìm lại được xe cho {ai}!' },
+    choices: [
+      { label: 'Đền tiền', cost: 1000000, effects: [{ money: -1000000 }, { happy: 5, to: 'who' }], result: '{ai} cảm ơn rối rít.' },
+      { label: 'Không đền', effects: [{ happy: -15, to: 'who' }, { happy: -3, to: 'others' }], result: 'Cả dãy lo lắng, {ai} giận lắm.' },
+    ],
+  },
+  {
+    id: 'nguoi-bi-an', title: 'Người bí ẩn xin thuê', who: 'none', minM: 1, once: true, needEmpty: true,
+    say: 'Một người đeo kính râm, khẩu trang kín mít: “Cho thuê 6 tháng. Trả tiền mặt luôn.”',
+    choices: [
+      { label: 'Cho thuê', effects: [{ mystery: true }], result: 'Cầm cục tiền 6 tháng trong tay… người này là ai vậy trời?' },
+      { label: 'Từ chối', effects: [], result: 'Người đó lặng lẽ bỏ đi.' },
+    ],
+  },
+  {
+    id: 'giam-gia', title: 'Xin giảm giá vì lạm phát', who: 'long', minM: 3, oncePer: 'who',
+    say: '{ai}: “Vật giá leo thang quá, chủ trọ bớt 100k tiền phòng được hông?”',
+    choices: [
+      { label: 'Giảm 100k', effects: [{ rent: -100000 }, { happy: 8, to: 'who' }, { loyal: 6 }], result: '{ai} hứa ở thêm ít nhất 6 tháng.' },
+      { label: 'Giữ giá', effects: [{ happy: -6, to: 'who' }, { chance: 0.5, yes: [{ leaveAt: 11 }] }], result: '{ai} không nói gì, nhưng nhìn buồn buồn.' },
+    ],
+  },
+  // ----- Thêm: rủi ro của shipper trong bảng người thuê (nâng cấp mái che chặn được) -----
+  {
+    id: 'xe-uot', title: 'Xe ướt sũng', who: 'type:shipper', season: ['mua'], cooldown: 2, skipIfGuard: 'xe-uot',
+    say: 'Mưa cả đêm, xe của {ai} ướt sũng, sáng đề không nổ.',
+    choices: [
+      { label: 'Mua áo trùm xe tặng', cost: 150000, effects: [{ money: -150000 }, { happy: 4, to: 'who' }], result: '{ai} cảm ơn, mai làm mái che luôn đi chủ trọ!' },
+      { label: 'Kệ', effects: [{ happy: -5, to: 'who' }], result: '{ai} trễ đơn cả buổi sáng.' },
+    ],
+  },
+  {
+    id: 'xe-chan', title: 'Xe chắn lối đi', who: 'type:shipper', cooldown: 3, skipIfGuard: 'xe-chan',
+    say: 'Xe của {ai} chắn ngang hành lang, hàng xóm vấp té!',
+    choices: [
+      { label: 'Nhắc dời xe', effects: [{ happy: -3, to: 'who' }, { happy: 2, to: 'neighbors' }], result: '{ai} dời xe, lẩm bẩm không có chỗ để.' },
+      { label: 'Kệ', effects: [{ happy: -5, to: 'neighbors' }, { rel: -2, to: 'neighbors' }], result: 'Hàng xóm ghim {ai} rồi đó.' },
+    ],
+  },
+  // ----- Tết -----
+  {
+    id: 'tat-nien', title: 'Tất niên cả dãy', who: 'none', fixed: { m: 5, at: 22.3 }, once: true,
+    say: 'Sắp Tết rồi! Người thuê rủ nhau làm bữa tất niên trước khi về quê.',
+    choices: [
+      { label: 'Tổ chức tất niên', cost: 1000000, effects: [{ money: -1000000 }, { happy: 8, to: 'all' }, { rel: 1, to: 'pairs' }], result: 'Bữa tất niên vui ơi là vui, ai cũng hứa ra Tết quay lại.' },
+      { label: 'Lì xì mỗi người 200k', effects: [{ lixi: 200000 }, { happy: 5, to: 'all' }], result: 'Bao lì xì đỏ, ai cũng cười.' },
+      { label: 'Thôi', effects: [{ happy: -3, to: 'all' }], result: 'Tết năm nay buồn hiu.' },
+    ],
+  },
+];

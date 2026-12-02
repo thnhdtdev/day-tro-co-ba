@@ -1,0 +1,185 @@
+// Thẻ người thuê: bấm vào một người trong dãy trọ. Không dừng game; số liệu cập nhật liên tục.
+// Hiện: chân dung, nghề, giá thuê, nợ, nét riêng đã lộ, hài lòng và lý do tháng này, câu nói gần nhất.
+// Nút: giảm / tăng giá 100k (mỗi tháng 1 lần), mời dọn đi (cuối tháng dọn).
+// Hàng xóm: điểm hợp với từng người (sát vách tính đủ), quan hệ riêng (tim / bình thường / giận).
+// Nút: đổi sang phòng trống (tốn tiền, có thể bị từ chối); riêng bác Sáu: hỏi chuyện hàng xóm.
+(function () {
+  const $ = id => document.getElementById(id);
+  const U = DTC.util;
+  let openId = null, lastKey = '', confirmEvict = false, moveOpen = false;
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function render() {
+    const t = DTC.Tenants.get(openId);
+    if (!t) return close();
+    const box = $('tenant-card'), type = DTC.Tenants.typeOf(t), H = DTC.CONFIG.happy;
+    const mood = DTC.People.mood(openId), line = DTC.People.lastLine(openId);
+    box.innerHTML = '';
+    box.appendChild(btn('tcard-x', '✕', close));
+
+    const top = el('div', 'tcard-top');
+    const face = el('div', 'tcard-face');
+    face.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(t.look, mood)));
+    top.appendChild(face);
+    const info = el('div');
+    info.appendChild(el('h3', null, cap(t.call)));
+    info.appendChild(el('p', 'tcard-sub', type.name + ' · ' + t.age + ' tuổi · ' + t.room));
+    info.appendChild(el('p', 'tcard-sub', U.money(t.rent) + '/tháng' + (t.deposit ? ' · cọc ' + U.moneyShort(t.deposit) : ' · không cọc')));
+    if (t.owedAmount) info.appendChild(el('p', 'tcard-owe', 'Đang nợ ' + U.money(t.owedAmount)));
+    top.appendChild(info);
+    box.appendChild(top);
+
+    const story = DTC.data.story.tenants.find(s => s.id === openId);
+    box.appendChild(el('p', 'tcard-about', story ? story.about : 'Thích: ' + type.likes.toLowerCase() + '. Ghét: ' + type.hates.toLowerCase() + '.'));
+
+    // Nét riêng đã lộ; còn nét chưa biết thì hiện "?"
+    const tr = el('div', 'tcard-traits');
+    for (const x of DTC.Tenants.traitsOf(t)) tr.appendChild(el('span', 'chip', x.name));
+    const unknown = t.traits.length - (t.revealed || []).length;
+    if (unknown > 0) tr.appendChild(el('span', 'chip unknown', unknown === 1 ? '1 nét chưa rõ' : unknown + ' nét chưa rõ'));
+    if (tr.children.length) box.appendChild(tr);
+
+    // Hài lòng + lý do (dự tính cuối tháng này)
+    const hp = el('div', 'tcard-happy');
+    hp.appendChild(el('span', null, 'Hài lòng'));
+    const bar = el('span', 'bar'), fill = el('span', t.happy >= 70 ? 'good' : t.happy < 40 ? 'bad' : '');
+    fill.style.width = t.happy + '%';
+    bar.appendChild(fill);
+    hp.appendChild(bar);
+    hp.appendChild(el('span', null, String(t.happy)));
+    box.appendChild(hp);
+    const parts = DTC.Happiness.preview(t);
+    if (parts.length) box.appendChild(el('p', 'tcard-why', 'Cuối tháng: ' + parts.map(p => p.why + ' ' + (p.v > 0 ? '+' : '−') + Math.abs(p.v)).join(', ')));
+    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại.'));
+
+    // Hàng xóm
+    const nb = DTC.Neighbors.partFor(t);
+    if (nb.items.length) {
+      box.appendChild(el('div', 'tcard-h', 'Hàng xóm (' + (nb.total > 0 ? '+' : '') + nb.total + ' mỗi tháng)'));
+      const list = el('div', 'tcard-nb');
+      for (const x of nb.items.sort((a, b) => a.room.localeCompare(b.room))) {
+        const row = el('div', 'nb-row');
+        row.appendChild(DTC.Icons.html(DTC.Neighbors.icon(x.rel)));
+        row.appendChild(el('span', null, ' ' + x.room + ' ' + x.call + (x.near ? ' · sát vách' : '')));
+        row.appendChild(el('b', x.v > 0 ? 'up' : x.v < 0 ? 'down' : '', (x.v > 0 ? '+' : x.v < 0 ? '−' : '') + String(Math.abs(x.v)).replace('.', ',')));
+        list.appendChild(row);
+      }
+      box.appendChild(list);
+    }
+
+    const where = DTC.People.sleeping(openId) ? 'Đang ngủ' : DTC.People.isOut(openId) ? 'Đang ra ngoài' : '';
+    box.appendChild(el('p', 'tcard-say', line ? '“' + line + '”' : where || '…'));
+
+    // Nút
+    const act = el('div', 'tcard-actions');
+    const can = DTC.Tenants.canChangePrice(t) && !t.evicted;
+    const down = btn('pill btn', '− ' + U.moneyShort(H.priceChange), () => price(-H.priceChange));
+    const up = btn('pill btn', '+ ' + U.moneyShort(H.priceChange), () => price(H.priceChange));
+    down.disabled = up.disabled = !can;
+    down.title = 'Giảm giá: hài lòng +' + H.discountJoy;
+    up.title = 'Tăng giá: hài lòng −' + H.raiseGrief;
+    act.appendChild(el('span', 'lbl', 'Giá'));
+    act.appendChild(down); act.appendChild(up);
+    if (!t.evicted) act.appendChild(btn('pill btn warn' + (confirmEvict ? ' on' : ''), confirmEvict ? 'Chắc chưa?' : 'Mời dọn đi', evict));
+    box.appendChild(act);
+
+    const act2 = el('div', 'tcard-actions');
+    const empty = DTC.Viewing.emptyRooms();
+    if (empty.length && !t.evicted) act2.appendChild(btn('pill btn' + (moveOpen ? ' on' : ''), 'Đổi phòng (' + U.moneyShort(DTC.CONFIG.neighbors.moveCost) + ')', () => { moveOpen = !moveOpen; lastKey = ''; }));
+    if (openId === 'bac-sau') {
+      const g = btn('pill btn', 'Hỏi chuyện hàng xóm', gossip);
+      g.disabled = !DTC.Neighbors.canGossip();
+      g.title = 'Mỗi tháng hỏi được 1 lần';
+      act2.appendChild(g);
+    }
+    if (!t.registered) act2.appendChild(btn('pill btn on', 'Đăng ký tạm trú', () => { DTC.Tenants.register(openId); DTC.Sound.play('click'); DTC.UI.toast('Đã đăng ký tạm trú cho ' + t.call); lastKey = ''; }));
+    if (act2.children.length) box.appendChild(act2);
+    if (moveOpen) {
+      const mv = el('div', 'tcard-actions');
+      for (const id of empty) {
+        const nbv = DTC.Neighbors.partFor(t, id).total, r = DTC.House.get(id);
+        mv.appendChild(btn('pill btn', id + ' · hàng xóm ' + (nbv > 0 ? '+' : '') + nbv + (r.leak ? ' · dột' : ''), () => move(id)));
+      }
+      box.appendChild(mv);
+    }
+    if (!can && !t.evicted) box.appendChild(el('p', 'tcard-why', 'Tháng này đã đổi giá rồi.'));
+  }
+
+  function price(delta) {
+    const t = DTC.Tenants.get(openId);
+    if (!DTC.Tenants.changeRent(openId, delta)) return;
+    DTC.Sound.play(delta < 0 ? 'coin' : 'angry');
+    DTC.People.say(openId, DTC.Lines.pick([t.id, t.type], delta < 0 ? 'giamGia' : 'tangGia'), delta < 0 ? 'vui' : 'than');
+    lastKey = '';
+  }
+
+  function evict() {
+    if (!confirmEvict) { confirmEvict = true; lastKey = ''; return; }
+    const t = DTC.Tenants.get(openId);
+    DTC.Tenants.evict(openId);
+    DTC.Sound.play('angry');
+    DTC.People.say(openId, 'Vậy hả… cuối tháng em dọn.', 'than');
+    DTC.UI.toast(cap(t.call) + ' sẽ dọn đi cuối tháng này');
+    confirmEvict = false; lastKey = '';
+  }
+
+  function move(roomId) {
+    const t = DTC.Tenants.get(openId);
+    const r = DTC.Neighbors.moveRoom(openId, roomId);
+    DTC.People.say(openId, r.text, r.ok ? 'vui' : 'than');
+    DTC.Sound.play(r.ok ? 'buy' : 'angry');
+    DTC.UI.toast(r.ok ? cap(t.call) + ' chuyển sang ' + roomId : cap(t.call) + ' không chịu đổi phòng');
+    moveOpen = false; lastKey = '';
+  }
+
+  function gossip() {
+    const text = DTC.Neighbors.gossip();
+    if (!text) return;
+    DTC.Sound.play('coba');
+    DTC.People.say('bac-sau', text, 'vui');
+    lastKey = '';
+  }
+
+  function close() {
+    openId = null;
+    confirmEvict = false;
+    moveOpen = false;
+    $('tenant-card').hidden = true;
+  }
+
+  DTC.module('TenantCard', {
+    init() {
+      DTC.on('person:tap', ({ id }) => this.open(id));
+      DTC.on('room:tap', close);
+      DTC.on('scene:tap', close);
+      DTC.on('tenant:out', ({ tenant }) => { if (tenant.id === openId) close(); });
+    },
+
+    open(id) {
+      if (!DTC.Tenants.get(id)) return;
+      DTC.Sound.play('click');
+      openId = id;
+      lastKey = '';
+      confirmEvict = false;
+      moveOpen = false;
+      DTC.Scene.selected = null;
+      $('tenant-card').hidden = false;
+      this.frame();
+    },
+
+    frame() {
+      if (!openId) return;
+      const t = DTC.Tenants.get(openId);
+      if (!t) return close();
+      const key = [DTC.People.mood(openId), t.happy, t.rent, t.owedAmount, t.leavingAt, (t.revealed || []).length,
+        DTC.People.lastLine(openId), DTC.People.isOut(openId), DTC.People.sleeping(openId), confirmEvict, moveOpen, t.room,
+        DTC.Tenants.list().length, DTC.state.gossipM, DTC.state.time.m, t.registered].join('|');
+      if (key === lastKey) return;
+      lastKey = key;
+      render();
+    },
+  });
+})();

@@ -1,0 +1,215 @@
+// Tình huống trong tháng: đọc data/situations.js, mỗi tháng bốc 2–4 cái hợp với người đang ở, rải vào các ngày.
+// Tới lúc thì báo 'situation:show' (giao diện hiện hộp chọn, game dừng). Tình huống có hạn: để sau được,
+// quá hạn thì tự chọn lựa chọn lười (lazy). Hệ quả là danh sách thao tác (xem đầu data/situations.js).
+// state.sit = {
+//   m: tháng đã bốc, queue: [{ key, id, at }] chờ tới giờ, pending: [{ key, id, who, due }] đang chờ chủ trọ,
+//   done: { id: [tháng...] }, doneWho: { 'id|người': true },
+//   ongoing: [{ until, v, to, why, who }] hài lòng hằng tháng, income: [{ until, amount, label }] thu hằng tháng }
+(function () {
+  const U = DTC.util;
+  const S = () => DTC.state.sit;
+  const now = () => DTC.state.time.day + DTC.state.time.t;
+  const DATA = () => DTC.data.situations;
+  const byId = id => DATA().find(x => x.id === id);
+
+  // ----- Ai liên quan -----
+  function candidates(sit) {
+    const s = DTC.state, all = DTC.Tenants.list().filter(t => t.leavingAt == null);
+    const [kind, arg] = (sit.who || 'none').split(':');
+    let list;
+    switch (kind) {
+      case 'tenant': list = all.filter(t => t.id === arg); break;
+      case 'type': list = all.filter(t => t.type === arg); break;
+      case 'trait': list = all.filter(t => t.traits.includes(arg)); break;
+      case 'any': list = all; break;
+      case 'worn': list = all.filter(t => { const r = DTC.House.get(t.room); return r.leak || r.durability < 50; }); break;
+      case 'long': list = all.filter(t => t.id === 'bac-sau' || s.time.m - t.since >= 5); break;
+      default: return [null];
+    }
+    if (sit.minStay) list = list.filter(t => s.time.m - t.since >= sit.minStay);
+    if (sit.notRoomFlag) list = list.filter(t => !(DTC.House.get(t.room).flags || {})[sit.notRoomFlag]);
+    if (sit.oncePer === 'who') list = list.filter(t => !S().doneWho[sit.id + '|' + t.id]);
+    return list;
+  }
+
+  function eligible(sit) {
+    const s = DTC.state, m = s.time.m, md = DTC.Clock.monthData, done = S().done[sit.id] || [];
+    if (sit.fixed) return false;
+    if (sit.once && done.length) return false;
+    if (sit.cooldown && done.some(x => m - x < sit.cooldown)) return false;
+    if (sit.minM != null && m < sit.minM) return false;
+    if (sit.maxM != null && m > sit.maxM) return false;
+    if (sit.season && !sit.season.includes(md.season)) return false;
+    if (sit.needEmpty && !DTC.Viewing.emptyRooms().length) return false;
+    if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
+    return candidates(sit).length > 0;
+  }
+
+  // ----- Chữ: {ai} {phong} {a} {b} -----
+  function fill(text, who) {
+    if (!text) return '';
+    const parts = who && who.name.includes(' và ') ? who.name.split(' và ') : [];
+    return text.replace(/\{ai\}/g, who ? who.call : '').replace(/\{phong\}/g, who ? who.room : '')
+      .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
+      .replace(/^./, c => c.toUpperCase());
+  }
+
+  // ----- Áp dụng hệ quả -----
+  function targets(to, who) {
+    const all = DTC.Tenants.list();
+    if (!to || to === 'who') return who ? [who] : [];
+    if (to === 'all') return all;
+    if (to === 'others') return all.filter(t => !who || t.id !== who.id);
+    if (to === 'neighbors') return who ? all.filter(t => DTC.Neighbors.adjacent(who.room, t.room)) : [];
+    const [k, v] = to.split(':');
+    if (k === 'type') return all.filter(t => t.type === v);
+    if (k === 'trait') return all.filter(t => t.traits.includes(v) && (!who || t.id !== who.id));
+    return [];
+  }
+
+  function apply(effects, who, ctx) {
+    const s = DTC.state, m = s.time.m;
+    for (const e of effects || []) {
+      if (e.money) DTC.Economy.add(e.money, ctx.title, 'tinhhuong');
+      if (e.happy) for (const t of targets(e.to, who)) t.happy = U.clamp(t.happy + e.happy, 0, 100);
+      if (e.rel) {
+        if (e.to === 'pairs') { const L = DTC.Tenants.list(); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) DTC.Neighbors.addRel(L[i].id, L[j].id, e.rel); }
+        else if (who) for (const t of targets(e.to, who)) DTC.Neighbors.addRel(who.id, t.id, e.rel);
+      }
+      if (e.rep) DTC.Reputation.shift(e.rep);
+      if (e.flag) s.flags[e.flag] = e.value != null ? e.value : true;
+      if (e.evict && who) DTC.Tenants.evict(who.id);
+      if (e.leaveAt != null && who && !(who.loyalUntil > e.leaveAt)) who.leavingAt = Math.max(m, e.leaveAt);
+      if (e.rent && who) who.rent = Math.max(500000, who.rent + e.rent);
+      if (e.dur && who) { const r = DTC.House.get(who.room); r.durability = U.clamp(r.durability + e.dur, 0, 100); }
+      if (e.durAll) for (const r of s.rooms) r.durability = U.clamp(r.durability + e.durAll, 0, 100);
+      if (e.fixLeak && who) DTC.House.get(who.room).leak = false;
+      if (e.reveal && who && who.traits.includes(e.reveal) && !who.revealed.includes(e.reveal)) who.revealed.push(e.reveal);
+      if (e.removeTrait && who) { who.traits = who.traits.filter(x => x !== e.removeTrait); who.revealed = who.revealed.filter(x => x !== e.removeTrait); }
+      if (e.review) {
+        const by = e.review === 'who' ? who : U.pick(DTC.Tenants.list());
+        if (by) DTC.Reviews.post(by, e.review === 'good' ? 'tot' : e.review === 'bad' ? 'xau' : null);
+      }
+      if (e.deal && who) who.deal = { m, kind: e.deal };
+      if (e.ongoing) S().ongoing.push({ until: m + e.ongoing.months - 1, v: e.ongoing.v, to: e.ongoing.to, why: e.ongoing.why, who: who && who.id });
+      if (e.income) S().income.push({ until: m + e.income.months - 1, amount: e.income.amount, label: fill(e.income.label, who), who: who && who.id });
+      if (e.roomFlag && who) { const r = DTC.House.get(who.room); r.flags = Object.assign({}, r.flags, { [e.roomFlag]: true }); }
+      if (e.loyal && who) { who.loyalUntil = m + e.loyal; if (!who.evicted) who.leavingAt = null; }
+      if (e.split != null && who) DTC.Story.splitCouple(who, e.split);
+      if (e.mystery) DTC.Story.mysteryTenant();
+      if (e.lixi) DTC.Economy.add(-e.lixi * DTC.Tenants.list().length, 'Lì xì Tết', 'tinhhuong');
+      if (e.registerCheck) ctx.result = DTC.Story.registerCheck();
+      if (e.chance != null) apply(U.chance(e.chance) ? e.yes : e.no, who, ctx);
+    }
+  }
+
+  const newKey = () => (S().nextKey = (S().nextKey || 1) + 1);
+
+  DTC.module('Situations', {
+    newGame(s) {
+      s.sit = { m: -1, queue: [], pending: [], done: {}, doneWho: {}, ongoing: [], income: [], nextKey: 1 };
+      this.plan();
+    },
+
+    afterLoad() { this.plan(); },           // bản lưu cũ / tháng chưa bốc
+
+    init() {
+      DTC.on('month:start', () => this.plan());
+      DTC.on('day:start', () => this.checkDeadlines());
+      DTC.on('month:end', () => this.flushPending());
+    },
+
+    // Bốc tình huống cho tháng này (một lần mỗi tháng)
+    plan() {
+      const s = DTC.state, sit = S(), m = s.time.m;
+      if (sit.m === m) return;
+      sit.m = m;
+      sit.queue = [];
+      for (const x of DATA()) if (x.fixed && x.fixed.m === m && !(sit.done[x.id] || []).length) sit.queue.push({ key: newKey(), id: x.id, at: x.fixed.at });
+      const pool = DATA().filter(eligible);
+      const from = Math.max(3, s.time.day + 1);          // chỉ rải vào những ngày còn lại của tháng
+      let n = from > 25 ? 0 : U.int(2, 4);
+      const days = [];
+      while (n-- > 0 && pool.length) {
+        const w = pool.map(x => x.weight || 1);
+        let r = U.random() * w.reduce((a, b) => a + b, 0), i = 0;
+        for (; i < pool.length; i++) { r -= w[i]; if (r <= 0) break; }
+        const pick = pool.splice(Math.min(i, pool.length - 1), 1)[0];
+        let day;
+        for (let k = 0; k < 10; k++) { day = U.int(from, 27); if (!days.some(d => Math.abs(d - day) < 3)) break; }
+        days.push(day);
+        sit.queue.push({ key: newKey(), id: pick.id, at: day + U.rand(0.15, 0.6) });
+      }
+      sit.queue.sort((a, b) => a.at - b.at);
+    },
+
+    update() {
+      const sit = S();
+      if (!sit.queue.length || now() < sit.queue[0].at) return;
+      const q = sit.queue.shift(), x = byId(q.id);
+      if (!x) return;
+      // Ai liên quan: chọn lúc xảy ra (người có thể đã đổi); không còn ai hợp thì bỏ
+      const list = candidates(x);
+      if (!list.length) return;
+      const who = list[0] === null ? null : U.pick(list);
+      this.trigger(x, who);
+    },
+
+    trigger(x, who) {
+      const s = DTC.state, sit = S(), m = s.time.m;
+      (sit.done[x.id] = sit.done[x.id] || []).push(m);
+      if (who) sit.doneWho[x.id + '|' + who.id] = true;
+      const inst = { key: newKey(), id: x.id, who: who && who.id };
+      // Có nâng cấp chặn: tự giải quyết đẹp
+      if (x.guard && x.guarded && DTC.Upkeep.guards(x.guard)) {
+        const ctx = { title: fill(x.title, who), result: fill(x.guarded.result, who) };
+        apply(x.guarded.effects, who, ctx);
+        DTC.emit('situation:result', { inst, sit: x, who, text: ctx.result, good: true });
+        return;
+      }
+      if (x.auto) {
+        const ctx = { title: fill(x.title, who), result: '' };
+        apply(x.effects, who, ctx);
+        DTC.emit('situation:show', { inst, sit: x, who, auto: true, result: ctx.result });
+        return;
+      }
+      if (x.deadline) inst.due = s.time.day + x.deadline;
+      DTC.emit('situation:show', { inst, sit: x, who });
+    },
+
+    // Chủ trọ chọn lựa chọn thứ i. Trả câu kết quả.
+    choose(inst, i) {
+      const x = byId(inst.id), who = inst.who ? DTC.Tenants.get(inst.who) : null;
+      S().pending = S().pending.filter(p => p.key !== inst.key);
+      if (!x || (inst.who && !who)) return '';
+      const c = x.choices[i];
+      const ctx = { title: fill(x.title, who), result: fill(c.result, who) };
+      apply(c.effects, who, ctx);
+      DTC.emit('situation:result', { inst, sit: x, who, choice: i, text: ctx.result });
+      return ctx.result;
+    },
+
+    // Để sau (chỉ tình huống có hạn)
+    later(inst) {
+      if (!S().pending.some(p => p.key === inst.key)) S().pending.push(inst);
+      DTC.emit('situation:pending', inst);
+    },
+
+    // Quá hạn: tự chọn lựa chọn lười
+    checkDeadlines() {
+      const day = DTC.state.time.day;
+      for (const p of S().pending.slice()) if (day > p.due) this.autoLazy(p);
+    },
+    flushPending() { for (const p of S().pending.slice()) this.autoLazy(p); },
+    autoLazy(p) {
+      const x = byId(p.id), i = Math.max(0, x.choices.findIndex(c => c.lazy));
+      const text = this.choose(p, i);
+      DTC.emit('situation:expired', { inst: p, sit: x, text });
+    },
+
+    pending() { return S().pending; },
+    info(inst) { const x = byId(inst.id), who = inst.who ? DTC.Tenants.get(inst.who) : null; return { sit: x, who, title: fill(x.title, who), say: fill(x.say, who) }; },
+    label(x, c, who) { return fill(c.label, who) + (c.cost ? ' (' + U.moneyShort(c.cost) + ')' : ''); },
+    fill,
+  });
+})();

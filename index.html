@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>Dãy Trọ Cô Ba</title>
+  <meta name="theme-color" content="#2b1d16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Game làm chủ dãy trọ pixel: chọn người thuê, xếp phòng, thu tiền, xử lý drama.">
+  <link rel="icon" type="image/png" href="assets/icons/icon-64.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage">
+      <canvas id="game"></canvas>
+
+      <!-- Thanh trên: tháng/ngày · tiền · nợ · sao · dừng · tốc độ -->
+      <header id="hud">
+        <div class="pill time"><span id="hud-month">Tháng 8</span><span id="hud-day">Ngày 1</span><span id="hud-clock">06:00</span></div>
+        <div class="pill money"><span class="px-icon coin" aria-hidden="true"></span><span id="hud-money">0đ</span></div>
+        <div class="pill debt" title="Nợ ngân hàng còn lại"><span class="px-icon house" aria-hidden="true"></span><span class="bar"><span id="hud-debt-fill"></span></span><span id="hud-debt">60tr</span></div>
+        <div class="pill stat" title="Danh tiếng"><span class="px-icon star" aria-hidden="true"></span><span id="hud-rep">3,0</span></div>
+        <div class="hud-spacer"></div>
+        <button id="btn-pause" class="pill btn" type="button" title="Dừng (phím cách)">II</button>
+        <button id="btn-speed" class="pill btn" type="button" title="Tốc độ">×1</button>
+      </header>
+
+      <!-- Thông báo nhỏ -->
+      <div id="toasts"></div>
+
+      <!-- Thanh nhiệm vụ Cô Ba + việc đang chờ (js/ui/situation-ui.js) -->
+      <div id="notices"></div>
+
+      <!-- Thanh dưới -->
+      <nav id="bottom-bar">
+        <button id="btn-viewing" class="nav-btn" type="button">Xem phòng<span id="viewing-dot" class="dot" hidden>0</span></button>
+        <button id="btn-shared" class="nav-btn" type="button">Nâng cấp</button>
+        <button id="btn-book" class="nav-btn" type="button">Sổ người thuê</button>
+        <button id="btn-reviews" class="nav-btn" type="button">Nhóm review</button>
+      </nav>
+
+      <!-- Hộp thoại dùng chung (js/ui/ui.js) -->
+      <section id="modal" class="modal" hidden>
+        <div class="modal-card">
+          <div id="modal-face" class="modal-face" hidden></div>
+          <h2 id="modal-title"></h2>
+          <div id="modal-body"></div>
+          <div id="modal-buttons"></div>
+        </div>
+      </section>
+
+      <!-- Thẻ người thuê: bấm vào một người (js/ui/tenant-card.js) -->
+      <section id="tenant-card" class="tcard" hidden></section>
+
+      <!-- Thẻ hồ sơ người xem phòng (js/ui/viewing-card.js) -->
+      <section id="viewer-card" class="vcard" hidden></section>
+
+      <!-- Cuối tháng: đi thu tiền, tổng kết (js/ui/month-end.js) -->
+      <section id="monthend" class="modal" hidden>
+        <div id="monthend-card" class="modal-card me-card"></div>
+      </section>
+
+      <!-- Bảng phòng (js/ui/room-panel.js) -->
+      <section id="room-panel" class="vcard rpanel" hidden></section>
+
+      <!-- Nâng cấp chung (js/ui/shared-panel.js) -->
+      <section id="shared" class="modal" hidden>
+        <div id="shared-card" class="modal-card me-card"></div>
+      </section>
+
+      <!-- Nhóm review (js/ui/reviews-ui.js) -->
+      <section id="reviews" class="modal" hidden>
+        <div id="reviews-card" class="modal-card me-card rv-card"></div>
+      </section>
+
+      <!-- Sổ người thuê (js/ui/book.js) -->
+      <section id="book" class="modal" hidden>
+        <div id="book-card" class="modal-card me-card"></div>
+      </section>
+
+      <!-- Bảng thử nghiệm: phím ` -->
+      <pre id="debug" hidden></pre>
+    </div>
+  </div>
+
+  <!-- 1. Lõi: phải nạp trước -->
+  <script src="js/core/dtc.js"></script>
+  <script src="js/core/config.js"></script>
+  <script src="js/core/util.js"></script>
+
+  <!-- 2. Nội dung game (chỉ dữ liệu) -->
+  <script src="data/house.js"></script>
+  <script src="data/story.js"></script>
+  <script src="data/tenant-types.js"></script>
+  <script src="data/traits.js"></script>
+  <script src="data/compat.js"></script>
+  <script src="data/upgrades.js"></script>
+  <script src="data/months.js"></script>
+  <script src="data/situations.js"></script>
+  <script src="data/lines.js"></script>
+  <script src="data/lines-trend.js"></script>
+  <script src="data/looks.js"></script>
+  <script src="data/names.js"></script>
+
+  <!-- 3. Vẽ nhân vật (không phụ thuộc gì ngoài dữ liệu: dùng được cả ở tools/nhan-vat.html) -->
+  <script src="js/gfx/palette.js"></script>
+  <script src="js/gfx/sprites.js"></script>
+  <script src="js/gfx/looks.js"></script>
+
+  <!-- 4. Lõi chạy game -->
+  <script src="js/core/state.js"></script>
+  <script src="js/core/save.js"></script>
+  <script src="js/core/game.js"></script>
+
+  <!-- 5. Hệ thống logic (thứ tự = thứ tự gọi newGame/update) -->
+  <script src="js/systems/clock.js"></script>
+  <script src="js/systems/economy.js"></script>
+  <script src="js/systems/reputation.js"></script>
+  <script src="js/systems/house.js"></script>
+  <script src="js/systems/tenants.js"></script>
+  <script src="js/systems/lines.js"></script>
+  <script src="js/systems/viewing.js"></script>
+  <script src="js/systems/rent.js"></script>
+  <script src="js/systems/neighbors.js"></script>
+  <script src="js/systems/upkeep.js"></script>
+  <script src="js/systems/happiness.js"></script>
+  <script src="js/systems/reviews.js"></script>
+  <script src="js/systems/story.js"></script>
+  <script src="js/systems/situations.js"></script>
+  <script src="js/systems/quests.js"></script>
+  <script src="js/systems/endings.js"></script>
+  <script src="js/systems/weather.js"></script>
+  <script src="js/systems/people.js"></script>
+
+  <!-- 6. Cảnh, tiếng -->
+  <script src="js/gfx/render.js"></script>
+  <script src="js/gfx/icons.js"></script>
+  <script src="js/gfx/upgrade-art.js"></script>
+  <script src="js/gfx/scene.js"></script>
+  <script src="js/audio/sound.js"></script>
+
+  <!-- 7. Giao diện -->
+  <script src="js/ui/ui.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/ui/upgrade-row.js"></script>
+  <script src="js/ui/room-panel.js"></script>
+  <script src="js/ui/shared-panel.js"></script>
+  <script src="js/ui/month-end.js"></script>
+  <script src="js/ui/tenant-card.js"></script>
+  <script src="js/ui/viewing-card.js"></script>
+  <script src="js/ui/book.js"></script>
+  <script src="js/ui/situation-ui.js"></script>
+  <script src="js/ui/reviews-ui.js"></script>
+  <script src="js/ui/coba.js"></script>
+
+  <!-- 8. Thử nghiệm, rồi khởi động (luôn cuối cùng) -->
+  <script src="js/dev/debug.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
