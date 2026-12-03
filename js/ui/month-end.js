@@ -173,13 +173,14 @@
       DTC.on('month:start', render);           // sang tháng bằng cách nào cũng đóng bảng
       DTC.on('game:lose', ({ reason }) => {
         $('monthend').hidden = true;
+        DTC.Sound.play('lose');
         DTC.Game.hold('lose');
         DTC.UI.modal({
           face: DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'buon'),
           title: 'Ngân hàng siết nhà',
           text: [reason === 'het-han' ? 'Hết 12 tháng mà còn nợ ' + U.money(DTC.state.debt) + ', ngân hàng lấy lại dãy trọ rồi con ơi.' : 'Âm tiền hai tháng liền, ngân hàng lấy lại dãy trọ rồi con ơi.',
             'Thôi không sao, làm lại từ đầu nha. Cô tin con mà.'],
-          buttons: [{ label: 'Chơi lại từ đầu', onClick: () => { DTC.Game.release('lose'); DTC.Save.clear(); DTC.State.newGame(); DTC.Save.save(); } }],
+          buttons: [{ label: 'Chơi lại từ đầu', onClick: () => { DTC.Game.release('lose'); DTC.Save.clear(); DTC.Game.newGame(); DTC.Save.save(); } }],
         });
       });
     },

@@ -48,6 +48,17 @@
     },
     get modalOpen() { return !!current; },
 
+    // Đóng hết hộp thoại và bảng đang mở (ván mới, về màn hình đầu)
+    reset() {
+      queue.length = 0;
+      current = null;
+      for (const id of ['modal', 'viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'monthend', 'settings']) {
+        const e = document.getElementById(id);
+        if (e) e.hidden = true;
+      }
+      for (const r of ['modal', 'viewer', 'room', 'shared', 'book', 'reviews', 'settings', 'lose']) DTC.Game.release(r);
+    },
+
     // Ảnh pixel (canvas nhỏ) phóng theo số nguyên điểm ảnh màn hình cho sắc nét.
     // k: muốn mỗi điểm ảnh to bằng bao nhiêu điểm game (mặc định 0,7).
     pixelImage(src, k = 0.7) {

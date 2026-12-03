@@ -138,7 +138,13 @@
     // Sang tháng mới. Âm tiền 2 tháng liền: thua.
     finish() {
       const s = DTC.state, C = DTC.CONFIG.money;
-      s.negMonths = s.money < 0 ? s.negMonths + 1 : 0;
+      // Lần đầu âm tiền: Cô Ba gửi tiền cứu (cả ván một lần)
+      if (s.money < 0 && !s.flags.cobaLoan && s.debt > 0) {
+        s.flags.cobaLoan = true;
+        DTC.Economy.add(C.cobaLoan, 'Cô Ba gửi tiền cứu', 'khac');
+        DTC.emit('story:loan', { amount: C.cobaLoan });
+      }
+      s.negMonths = s.money < 0 && s.debt > 0 ? s.negMonths + 1 : 0;      // trả hết nợ rồi thì ngân hàng không siết nữa
       s.monthEnd = null;
       DTC.Game.release('month');
       if (s.negMonths >= C.loseNegativeMonths) { DTC.emit('game:lose', { reason: 'am-tien' }); return; }

@@ -67,6 +67,17 @@
     if (kind === 'vui') a.moodT = { m: 'vui', t: 3 };
     if (kind === 'than') a.moodT = { m: 'buon', t: 3 };
   }
+  // Nói về một hàng xóm mình thân / ghét (quan hệ từ ±2)
+  function sayAboutNeighbor(a, t) {
+    const others = DTC.Tenants.list().filter(o => o.id !== t.id && Math.abs(DTC.Neighbors.rel(t.id, o.id)) >= 2);
+    if (!others.length) return say(a, 'motMinh');
+    const o = others[Math.floor(rnd() * others.length)], good = DTC.Neighbors.rel(t.id, o.id) > 0;
+    const text = DTC.Lines.pick([t.id, t.type], good ? 'veHangXomTot' : 'veHangXomXau', rnd);
+    if (!text) return;
+    a.bubble = { text: text.replace('{ai}', o.call).replace(/^./, c => c.toUpperCase()), t: 2.8 };
+    a.last = a.bubble.text;
+    a.moodT = { m: good ? 'vui' : 'gian', t: 2.8 };
+  }
   const moodKind = t => (t.happy >= 70 ? 'vui' : t.happy < 40 ? 'than' : rnd() < 0.4 ? 'than' : 'motMinh');
 
   // ----- Các việc trong ngày -----
@@ -75,7 +86,7 @@
       walk(a, 'room', rr(room.x + 30, room.x + room.w - 7), () => {
         a.dir = ['down', 'left', 'right'][Math.floor(rnd() * 3)];
         a.wait = rr(2, 5);
-        if (rnd() < 0.35) say(a, 'motMinh');
+        if (rnd() < 0.35) { if (rnd() < 0.3) sayAboutNeighbor(a, t); else say(a, 'motMinh'); }
       });
     },
     ngoiCua(a, t, room) {

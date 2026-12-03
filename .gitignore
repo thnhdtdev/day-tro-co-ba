@@ -1,0 +1,31 @@
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Trình soạn thảo
+.vscode/
+.idea/
+*.swp
+*~
+
+# Cài đặt Claude Code riêng trên máy (CLAUDE.md vẫn được lưu)
+.claude/settings.local.json
+
+# Công cụ, gói cài thêm (nếu sau này dùng npm, Playwright để thử)
+node_modules/
+package-lock.json
+test-results/
+playwright-report/
+
+# Nhật ký, file tạm
+*.log
+*.tmp
+.cache/
+
+# Bản dựng để đưa lên web (Bước 7)
+dist/
+
+# Biến môi trường, khoá bí mật
+.env
+.env.*

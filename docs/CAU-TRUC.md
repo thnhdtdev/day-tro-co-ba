@@ -74,11 +74,14 @@ js/ui/                GIAO DIỆN HTML
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
   situation-ui.js     hộp tình huống, chip việc đang chờ, thanh nhiệm vụ
   reviews-ui.js       màn hình nhóm review
+  settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
+  title.js            màn hình đầu: Chơi tiếp / Ván mới
 js/dev/debug.js       tham số thử nghiệm, bảng xem trạng thái
 js/main.js            khởi động + vòng lặp (nạp cuối cùng)
 docs/                 tài liệu
 tools/nhan-vat.html   xem thử mọi nhân vật: 4 hướng × 3 khung, 5 tâm trạng, chân dung
 tools/do-vat.html     xem thử hình minh hoạ mọi cấp nâng cấp
+tools/icon.html       icon game 32×32 (xuất ra assets/icons/)
 ```
 
 ## 5 luật nhà
@@ -203,6 +206,11 @@ Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu
 - Thêm kiểu tóc / áo / phụ kiện: vẽ lưới ký tự trong `js/gfx/sprites.js` (HAIR, TOP_DETAIL, GEAR), rồi thêm tên vào `byType` trong `data/looks.js`. Mở `tools/nhan-vat.html` để xem.
 - Thêm việc trong ngày cho người thuê: thêm hàm vào `ACTS` trong `js/systems/people.js` và trọng số vào `routine` của kiểu người.
 
+## Khởi động
+
+`main.js`: chơi thường thì hiện màn hình đầu (`DTC.Title`). Có bản lưu thì dãy trọ phía sau là ván đó; chưa có thì là ván xem trước (không lưu) và chỉ khi bấm Bắt đầu mới tạo ván thật. Có tham số thử nghiệm thì vào thẳng game.
+Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo state).
+
 ## Thử nghiệm
 
 - `index.html?ngay=30&gio=23` tới ngay cuối tháng · `?moi` ván mới · `?seed=123` ván mới chơi lại y hệt · `?tien=50000000` · `?thang=5` · `?ngay=28` · `?gio=19` · `?nhanh` (thêm ×10).
@@ -220,4 +228,4 @@ Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu
 | 4 Hàng xóm | ✅ xong |
 | 5 Nâng cấp | ✅ xong |
 | 6 Tình huống | ✅ xong |
-| 7 Hoàn thiện | `js/ui/title.js`, `js/ui/settings.js`, `js/systems/lines.js` |
+| 7 Hoàn thiện | ✅ xong |

@@ -8,11 +8,19 @@
   const ctx = canvas.getContext('2d');
   const R = DTC.Render;
 
-  // 1. Khởi tạo mô-đun, rồi tải bản lưu hoặc mở ván mới
+  // 1. Khởi tạo mô-đun, rồi tải bản lưu hoặc mở ván mới.
+  //    Chơi thường: hiện màn hình đầu (có bản lưu thì dãy trọ phía sau là ván đó; chưa có thì là ván xem trước, không lưu).
+  //    Có tham số thử nghiệm (?moi, ?seed, ?tien...): vào thẳng game.
   DTC.call('init');
   const P = DTC.Dev.params;
-  if (P.moi || !DTC.Save.load()) DTC.State.newGame(P.seed);
-  DTC.Dev.apply();
+  if (DTC.Dev.testing) {
+    if (P.moi || !DTC.Save.load()) DTC.State.newGame(P.seed);
+    DTC.Dev.apply();
+  } else {
+    const saved = DTC.Save.load();
+    if (!saved) { DTC.Save.enabled = false; DTC.State.newGame(); }
+    DTC.Title.show(saved);
+  }
 
   // 2. Co giãn theo cửa sổ
   const resize = () => R.resize(canvas, stage);

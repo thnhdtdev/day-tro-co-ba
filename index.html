@@ -9,6 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="description" content="Game làm chủ dãy trọ pixel: chọn người thuê, xếp phòng, thu tiền, xử lý drama.">
   <link rel="icon" type="image/png" href="assets/icons/icon-64.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="assets/fonts/fonts.css">
   <link rel="stylesheet" href="style.css">
@@ -25,6 +26,7 @@
         <div class="pill debt" title="Nợ ngân hàng còn lại"><span class="px-icon house" aria-hidden="true"></span><span class="bar"><span id="hud-debt-fill"></span></span><span id="hud-debt">60tr</span></div>
         <div class="pill stat" title="Danh tiếng"><span class="px-icon star" aria-hidden="true"></span><span id="hud-rep">3,0</span></div>
         <div class="hud-spacer"></div>
+        <button id="btn-settings" class="pill btn" type="button" title="Cài đặt" aria-label="Cài đặt"><span class="px-icon gear" aria-hidden="true"></span></button>
         <button id="btn-pause" class="pill btn" type="button" title="Dừng (phím cách)">II</button>
         <button id="btn-speed" class="pill btn" type="button" title="Tốc độ">×1</button>
       </header>
@@ -80,6 +82,16 @@
       <!-- Sổ người thuê (js/ui/book.js) -->
       <section id="book" class="modal" hidden>
         <div id="book-card" class="modal-card me-card"></div>
+      </section>
+
+      <!-- Cài đặt (js/ui/settings.js) -->
+      <section id="settings" class="modal" hidden>
+        <div id="settings-card" class="modal-card settings-card"></div>
+      </section>
+
+      <!-- Màn hình đầu (js/ui/title.js) -->
+      <section id="title" class="title-screen" hidden>
+        <div id="title-box" class="title-box"></div>
       </section>
 
       <!-- Bảng thử nghiệm: phím ` -->
@@ -155,6 +167,8 @@
   <script src="js/ui/book.js"></script>
   <script src="js/ui/situation-ui.js"></script>
   <script src="js/ui/reviews-ui.js"></script>
+  <script src="js/ui/settings.js"></script>
+  <script src="js/ui/title.js"></script>
   <script src="js/ui/coba.js"></script>
 
   <!-- 8. Thử nghiệm, rồi khởi động (luôn cuối cùng) -->

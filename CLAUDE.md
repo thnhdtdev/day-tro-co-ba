@@ -11,7 +11,8 @@
 ## Dự án
 
 - Game web pixel làm chủ dãy trọ 4 phòng. Kịch bản đầy đủ: `KICH-BAN-V1.md` (bản gốc trên claude.ai: https://claude.ai/artifact/Dvjw3orkZfccUHF5uA34Z1).
-- Tiến độ ghi trong `README.md`. Đã xong **Bước 0–6** (cấu trúc · nhân vật & dãy trọ · một tháng cho thuê · tính cách · hàng xóm · phòng & nâng cấp theo bậc · tình huống & 12 tháng). Đọc `docs/CAU-TRUC.md` trước khi thêm code. Việc tiếp theo là **Bước 7 — Hoàn thiện**.
+- Tiến độ ghi trong `README.md`. Đã xong **cả 7 bước V1**. Đọc `docs/CAU-TRUC.md` trước khi thêm code. Việc tiếp theo: người dùng chơi thử, sửa theo góp ý; đưa lên web bằng GitHub Pages (repo `origin` trên GitHub, hướng dẫn trong README).
+- Cô Ba cứu 3 triệu một lần khi âm tiền lần đầu; đã trả hết nợ thì không còn thua vì âm tiền.
 - Cân bằng đã chốt khi chạy thử 12 tháng: hài lòng có "quen dần" (trên 60 tự tụt), người đang ở so giá không tính danh tiếng; anh Tuấn được cho khất thì tháng 10 trả đủ.
 - Đã chốt với người dùng: 1 ngày = 20 giây (10 giây sáng tối chớp quá), đêm dịu; phòng hỏng (độ bền < 40) vẫn cho thuê nhưng giá hợp lý trừ 300k.
 - Vì sao làm game này: người dùng thấy khó cạnh tranh với Tiệm Nét Cỏ (game quán net pixel làm rất kỹ) nên chọn thể loại khác hẳn: người thuê ở lại nhiều tháng, ăn nhau ở tính cách, drama, xếp ai ở cạnh ai.

@@ -16,6 +16,13 @@
     release(reason) { this.holds.delete(reason); },
     get running() { return this.holds.size === 0; },
 
+    // Ván mới: đóng mọi bảng, tạo state mới (Cô Ba sẽ gọi chào)
+    newGame(seed) {
+      DTC.UI.reset();
+      this.holds.delete('month');
+      DTC.State.newGame(seed);
+    },
+
     // Nút dừng của người chơi
     get paused() { return this.holds.has('player'); },
     togglePause() { this.paused ? this.release('player') : this.hold('player'); },

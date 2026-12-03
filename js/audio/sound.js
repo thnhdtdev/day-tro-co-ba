@@ -77,11 +77,15 @@
         case 'quest': [784, 988, 1175, 1568].forEach((f, i) => T(f, 0.12, 'triangle', 0.08, i * 0.07)); break;
         case 'event': T(880, 0.15, 'triangle', 0.08); T(660, 0.25, 'triangle', 0.08, 0.16); break;
         case 'summary': T(1568, 0.05, 'square', 0.05); T(2093, 0.3, 'triangle', 0.07, 0.05); T(196, 0.12, 'triangle', 0.08, 0); break;
-        case 'coba': T(1175, 0.08, 'triangle', 0.05); T(1175, 0.08, 'triangle', 0.05, 0.14); break;
+        case 'coba': T(1175, 0.08, 'triangle', 0.05); T(1175, 0.08, 'triangle', 0.05, 0.14); break;      // chuông gọi video
+        case 'party': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => T(f, 0.16, 'square', 0.05, i * 0.11)); break;
+        case 'lose': [392, 349, 311, 262].forEach((f, i) => T(f, 0.3, 'triangle', 0.08, i * 0.25)); break;
+        case 'meo': T(900, 0.12, 'triangle', 0.04, 0, 1300); T(1300, 0.18, 'triangle', 0.03, 0.12, 800); break;
       }
     },
 
-    // ----- Nhạc nền: 4 hợp âm lặp lại (Đô – La thứ – Fa – Sol), bass + giai điệu ngũ cung nhẹ nhàng -----
+    // ----- Nhạc nền Dãy Trọ: chiều trong hẻm, chậm và ấm. Rê thứ ngũ cung, 4 hợp âm lặp (Rê thứ – Si giáng – Đô – La),
+    //       bass đánh nốt gốc, đàn rải hợp âm nhẹ, giai điệu ngân dài; mỗi vòng thứ hai đổi câu cuối cho đỡ nhàm -----
     startMusic() {
       if (!this.ctx || this.musicTimer) return;
       this.nextBeat = this.ctx.currentTime + 0.1;
@@ -95,16 +99,20 @@
     },
 
     schedule() {
-      const c = this.ctx, step = 60 / 92 / 2;   // nhịp 92, nốt móc đơn
-      const roots = [48, 45, 41, 43];           // C3, A2, F2, G2
-      const chords = [[60, 64, 67], [57, 60, 64], [53, 57, 60], [55, 59, 62]];
-      const melody = [72, -1, 76, 79, 76, -1, 74, 72, 69, -1, 72, 74, 76, 74, 72, -1,
-                      69, -1, 72, 77, 76, -1, 72, 69, 67, 69, 72, -1, 74, -1, 72, -1];
+      const c = this.ctx, step = 60 / 80 / 2;   // nhịp 80, nốt móc đơn
+      const roots = [38, 46, 48, 45];           // D2, Bb2, C3, A2
+      const chords = [[62, 65, 69], [58, 62, 65], [60, 64, 67], [57, 61, 64]];
+      const A = [74, -1, -1, 77, 79, -1, 77, 74, 70, -1, -1, 74, 72, -1, 70, -1,
+                 72, -1, -1, 76, 79, -1, 77, 76, 73, -1, 76, -1, 74, -1, -1, -1];
+      const B = [81, -1, 79, -1, 77, -1, 74, -1, 74, -1, 77, -1, 79, -1, 77, -1,
+                 76, -1, 74, -1, 72, -1, 69, -1, 73, -1, 74, -1, -1, -1, -1, -1];
       while (this.nextBeat < c.currentTime + 0.3) {
         const at = this.nextBeat - c.currentTime, b = this.beat % 32, bar = Math.floor(b / 8);
-        if (b % 4 === 0) this.tone(NOTE(roots[bar]), step * 3.5, 'triangle', 0.07, at, null, this.musicBus);
-        if (b % 2 === 1) this.tone(NOTE(chords[bar][(b >> 1) % 3]), step * 0.8, 'square', 0.012, at, null, this.musicBus);
-        if (melody[b] > 0) this.tone(NOTE(melody[b]), step * 1.6, 'triangle', 0.035, at, null, this.musicBus);
+        const melody = Math.floor(this.beat / 32) % 2 ? B : A;
+        if (b % 8 === 0) this.tone(NOTE(roots[bar]), step * 6, 'triangle', 0.075, at, null, this.musicBus);
+        if (b % 8 === 4) this.tone(NOTE(roots[bar] + 7), step * 3, 'triangle', 0.04, at, null, this.musicBus);
+        if (b % 2 === 1) this.tone(NOTE(chords[bar][(b >> 1) % 3]), step * 1.2, 'sine', 0.02, at, null, this.musicBus);
+        if (melody[b] > 0) this.tone(NOTE(melody[b]), step * 2.4, 'triangle', 0.032, at, null, this.musicBus);
         this.nextBeat += step;
         this.beat++;
       }

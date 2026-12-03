@@ -3,7 +3,7 @@
 (function () {
   DTC.module('CoBa', {
     init() {
-      DTC.on('game:new', () => setTimeout(() => this.call('Cô Ba gọi video', [
+      DTC.on('game:new', () => setTimeout(() => !(DTC.Title && DTC.Title.isOpen) && this.call('Cô Ba gọi video', [
         'Alo con! Cô Ba nè, Đà Lạt lạnh ghê.',
         'Dãy trọ cô giao con nha. Anh Tuấn phòng 2 đang nợ 2 tháng, bác Sáu phòng 4 ở với cô mười năm rồi.',
         'Phòng 1 với phòng 3 còn trống. Ráng lên nghen con!',
@@ -15,7 +15,7 @@
         if (!md.call || DTC.state.ending) return;
         setTimeout(() => this.call('Cô Ba gọi video · tháng ' + DTC.Clock.month, [md.call,
           'Nhiệm vụ của cô: ' + md.quest.text.toLowerCase() + '. Làm được cô gửi thưởng!',
-          DTC.Lines.pick(['coBa'], 'meo')], 'Dạ, con nhớ rồi'), 300);
+          DTC.Lines.pick(['coBa'], DTC.util.chance(0.5) ? 'meo' : 'chuyenCu')], 'Dạ, con nhớ rồi'), 300);
       });
       DTC.on('story:tuanPaid', ({ amount }) => setTimeout(() => this.call('Anh Tuấn trả đủ nợ!', [
         'Anh Tuấn gửi đủ ' + DTC.util.money(amount) + ', còn hứa từ nay đóng tiền đúng ngày.',
@@ -24,8 +24,11 @@
         ? ['Con ơi! Khách bí ẩn phòng ' + tenant.room + ' là ' + tenant.call + ' đó, trốn fan về đây ở!', 'Giờ fan kéo tới chụp hình dãy trọ mình, nổi tiếng luôn rồi!']
         : ['Chủ nợ kéo tới đập cửa phòng ' + tenant.room + '! Khách bí ẩn trốn nợ, ôm đồ chạy mất rồi.', 'Thôi, may là tiền 6 tháng con cầm rồi. Mà tiếng xấu thì đồn xa lắm…'],
       'Trời đất…'), 300));
+      DTC.on('story:loan', ({ amount }) => setTimeout(() => this.call('Cô Ba gửi tiền', ['Con ơi, cô nghe nói tháng này con kẹt tiền.',
+        'Cô gửi con ' + DTC.util.money(amount) + ' nè. Chỉ lần này thôi nha, lần sau âm tiền hai tháng liền là ngân hàng siết nhà đó.'], 'Dạ, con cảm ơn cô'), 300));
       DTC.on('story:news', ({ news }) => setTimeout(() => this.call('Tin trong dãy', news, 'Dạ'), 600));
       DTC.on('game:ending', ({ kind, rep, tenants }) => setTimeout(() => {
+        DTC.Sound.play('party');
         const good = rep >= 3 && tenants > 0;
         if (kind === 'som') this.call('Cô Ba về thăm!', ['Con trả hết nợ sớm rồi! Cô bắt xe từ Đà Lạt về liền nè.',
           'Tối nay mở tiệc cả dãy, cô bao! Đèn lồng giăng đầy hành lang luôn.',

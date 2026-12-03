@@ -1,23 +1,48 @@
 # Dãy Trọ Cô Ba
 
-Game làm chủ dãy trọ pixel, chạy trên trình duyệt.
+Game làm chủ dãy trọ pixel, chạy trên trình duyệt (máy tính và điện thoại).
+
+Bạn vừa mất việc thì Cô Ba giao lại dãy trọ 4 phòng trong hẻm 47, kèm khoản nợ ngân hàng 60 triệu. Chọn người thuê, xếp ai ở cạnh ai, thu tiền, sửa nhà, xử lý drama, trả hết nợ trong 12 tháng.
 
 Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: https://claude.ai/artifact/Dvjw3orkZfccUHF5uA34Z1)
 
-## Chạy thử
+## Cách chơi
 
-`python3 -m http.server 8731` trong thư mục này rồi mở http://127.0.0.1:8731 (cổng 5173 đang dùng cho game khác). Hoặc mở thẳng `index.html`.
+- **Xem phòng**: người đến xem đứng trước phòng trống, trên đầu có dấu "!". Bấm vào để xem hồ sơ, chọn phòng, chỉnh giá, lấy cọc hay không. Đưa giá cao quá thì họ mặc cả hoặc bỏ đi.
+- **Bấm vào người thuê**: xem hài lòng, nét riêng, hàng xóm; giảm/tăng giá, đổi phòng, mời dọn đi, đăng ký tạm trú. Bác Sáu kể chuyện hàng xóm.
+- **Bấm vào phòng** (hoặc nút Nâng cấp): sửa chỗ hư, sửa trần dột, nâng cấp theo bậc.
+- **Tình huống** hiện giữa tháng: chọn cách xử lý. Có cái để sau được 3 ngày.
+- **Cuối tháng**: gõ cửa thu tiền → trả ngân hàng 5 triệu → tổng kết. Dư tiền thì trả thêm nợ.
+- Âm tiền 2 tháng liền, hoặc hết 12 tháng còn nợ: ngân hàng siết nhà. Trả xong nợ sớm: Cô Ba về thăm, chơi tiếp không giới hạn.
+- Phím: **cách** dừng / chạy · **F** toàn màn hình. Game tự lưu.
+
+## Chạy trên máy
+
+`python3 -m http.server 8731` trong thư mục này rồi mở http://127.0.0.1:8731. Không cần cài gì thêm.
+
+Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10). Phím `` ` `` mở bảng xem trạng thái.
+
+Trang xem hình: [tools/nhan-vat.html](tools/nhan-vat.html) (nhân vật) · [tools/do-vat.html](tools/do-vat.html) (nâng cấp) · [tools/icon.html](tools/icon.html) (icon game).
 
 Cấu trúc code và cách thêm tính năng: [docs/CAU-TRUC.md](docs/CAU-TRUC.md)
+
+## Đưa lên web
+
+Game là file tĩnh (HTML, JS, CSS, phông chữ), không cần máy chủ riêng. Dùng GitHub Pages:
+
+1. Đẩy code lên GitHub (`git push`).
+2. Vào repo trên GitHub → **Settings** → **Pages** → **Build and deployment**: Source = *Deploy from a branch*, Branch = `main`, thư mục `/ (root)` → **Save**.
+3. Đợi 1–2 phút, game có ở `https://<tên-tài-khoản>.github.io/day-tro-co-ba/`.
+
+Mỗi lần `git push` lên `main` là trang tự cập nhật. Trên điện thoại: mở link rồi "Thêm vào màn hình chính" để chơi như app.
 
 ## Tiến độ V1
 
 - [x] Bước 0 — Cấu trúc: lõi, dữ liệu từ kịch bản, lưu game, khung nhìn, thanh trên/dưới, lịch tháng
-- [x] Bước 1 — Khung, dãy trọ & hệ thống nhân vật mới (xem thử nhân vật: `tools/nhan-vat.html`)
+- [x] Bước 1 — Khung, dãy trọ & hệ thống nhân vật mới
 - [x] Bước 2 — Một tháng cho thuê
 - [x] Bước 3 — Người thuê có tính cách
 - [x] Bước 4 — Hàng xóm
-- [x] Bước 5 — Phòng & nâng cấp
+- [x] Bước 5 — Phòng & nâng cấp (theo bậc, có hình minh hoạ)
 - [x] Bước 6 — Tình huống & 12 tháng
-- [ ] Bước 7 — Hoàn thiện
-# day-tro-co-ba
+- [x] Bước 7 — Hoàn thiện: thoại đầy đủ, màn hình đầu, cài đặt, nhạc mới, cân chỉnh tiền, icon, hướng dẫn đưa lên web

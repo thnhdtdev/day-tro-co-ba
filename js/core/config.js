@@ -32,6 +32,7 @@ DTC.CONFIG = {
     debt: 60000000,
     debtPerMonth: 5000000,
     loseNegativeMonths: 2,  // âm tiền 2 tháng liền là thua
+    cobaLoan: 3000000,      // lần đầu âm tiền cuối tháng: Cô Ba gửi cứu (cả ván 1 lần)
   },
 
   // ----- Giá phòng -----
