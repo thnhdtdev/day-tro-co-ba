@@ -21,6 +21,7 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   situations.js       tình huống (khung + 2 mẫu; Bước 6 viết đủ 16)
   life.js             cuộc đời người thuê (V2): các lần sang giai đoạn + tình huống hẹn (scheduled)
   specials.js         người đặc biệt (V2): 8 người, chương nào ghé, các bước chuỗi chuyện + tình huống của chuỗi
+  tasks.js            nhiệm vụ theo chương (V2): nhóm nhiệm vụ (chỉ số / đếm việc / giữ n tháng liền) + việc trong tháng
   lines.js            thoại gốc
   lines-trend.js      thoại hot trend (thay riêng khi trend cũ)
   looks.js            ngoại hình: màu da/tóc/áo, kiểu theo nghề, ngoại hình Cô Ba, anh Tuấn, bác Sáu
@@ -55,6 +56,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   situations.js       tình huống: bốc 2–4 cái mỗi tháng, áp dụng hệ quả, hạn 3 ngày; schedule() hẹn đúng người
   life.js             cuộc đời (V2): sang giai đoạn cuối tháng, ở chung, người cũ quay lại, album (t.life)
   specials.js         người đặc biệt (V2): ghé xem phòng theo chương, chuỗi chuyện riêng (t.special), việc riêng từng chuỗi (OPS)
+  tasks.js            nhiệm vụ theo chương (V2): đếm việc qua sự kiện, chấm điều kiện cuối tháng, thưởng (state.tasks)
   quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
   endings.js          3 kết thúc, chế độ chơi tiếp
   weather.js          mưa theo mùa
@@ -81,7 +83,8 @@ js/ui/                GIAO DIỆN HTML
   book.js             album người thuê: đang ở / đã đi / quan hệ, dòng thời gian từng người
   tenant-card.js      thẻ người thuê (bấm vào người)
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
-  situation-ui.js     hộp tình huống, chip việc đang chờ, thanh nhiệm vụ
+  situation-ui.js     hộp tình huống (thanh thời gian tự chọn, ô "không hỏi lại"), chip việc đang chờ
+  task-card.js        khung nhiệm vụ góc trái dưới: nhiệm vụ Cô Ba (Chương 1) / nhóm nhiệm vụ + việc trong tháng + mục tiêu chương
   reviews-ui.js       màn hình nhóm review
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
@@ -161,6 +164,7 @@ Không phải sửa `main.js`.
 | `utility:rate` | `{ rate }` | utility |
 | `life:change` / `life:merge` | `{ tenant, change, other }` / `{ tenant, other }` | life |
 | `special:arrive` / `special:runaway` | `{ viewer }` / `{ tenants }` | specials (người đặc biệt ghé / anh Đạt bỏ trốn) |
+| `task:goal` / `task:group` / `task:month` | `{ group, goal, text }` / `{ group, reward, next }` / `{ reward }` | tasks (xong một mục / xong nhóm / đủ việc trong tháng) |
 | `title:close` | — | title (đóng màn hình đầu) |
 | `tenant:in` | `{ tenant }` | tenants |
 | `tenant:out` | `{ tenant, reason, refund }` | tenants (dọn đi) |
@@ -262,6 +266,7 @@ Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo
 
 - Tính năng mới của V2 hỏi `DTC.Chapters.has('ten')` trước khi chạy, để V1 (Chương 1) giữ nguyên. Thêm tính năng cho chương: ghi tên vào `unlocks` trong `data/chapters.js`.
 - Kiểu người, nét riêng có `chapter: n` chỉ xuất hiện từ chương đó (viewing.js lọc).
+- Nhiệm vụ chương (`data/tasks.js`): thêm nhóm cho chương n vào `groups[n]`. Chỉ số / việc / điều kiện mới: thêm vào `NOW` / `COUNT` / `END` trong `js/systems/tasks.js`.
 - Người đặc biệt (`data/specials.js`): thêm người mới = thêm một mục + các tình huống `scheduled: true` của chuỗi. Việc không làm được bằng thao tác có sẵn thì viết vào `OPS` trong `js/systems/specials.js` (khoá `'id.ten'`), gọi bằng `{ sp: 'id', op: 'ten' }`.
 - Vào chương mới: `Save.checkpoint()` chụp bản đầu chương (khoá `day-tro-co-ba-save-chuong`). Thua thì `Game.restartChapter()`.
 - Trả ngân hàng mỗi tháng theo `Chapters.debtPerMonth`. Thanh nợ vẽ theo `state.debtPeak` (khoản lớn nhất của đợt vay đang trả).

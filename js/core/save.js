@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 12,
+    VERSION: 13,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -109,6 +109,11 @@
       11: s => {
         s.specials = { seen: {}, nextM: s.chapter.n >= 2 ? s.time.m + 1 : null, paintings: 0, mural: false, suaRe: false, viralUntil: -1, runaway: [] };
         for (const id of ['tuan', 'bac-sau']) if (s.tenants[id] && !s.tenants[id].gender) s.tenants[id].gender = 'nam';   // bản cũ thiếu giới tính
+        return s;
+      },
+      // Nhiệm vụ theo chương (tasks.js): đang ở Chương 2 thì afterLoad mở nhóm đầu
+      12: s => {
+        s.tasks = { ch: 0, g: 0, c: {}, st: {}, ok: {}, log: [], month: null };
         return s;
       },
     },

@@ -95,6 +95,7 @@
 
     report(card, me.report);
     if (me.quest) card.appendChild(el('p', 'me-good', 'Xong nhiệm vụ Cô Ba: ' + me.quest.title.toLowerCase() + ' (+500k).'));
+    if (me.tasks && me.tasks.month) card.appendChild(el('p', 'me-good', 'Làm đủ việc trong tháng: thưởng ' + U.moneyShort(me.tasks.month) + '.'));
     for (const x of me.extra || []) card.appendChild(el('p', 'me-info', x.label + ': +' + U.moneyShort(x.amount)));
     if (me.utility && me.utility.cost) card.appendChild(el('p', 'me-info', 'Điện nước: thu ' + U.moneyShort(me.utility.got) + ', trả công ty ' + U.moneyShort(me.utility.cost)
       + ' (' + me.utility.kwh + ' số · ' + (me.utility.rate === 'cao' ? 'thu giá cao' : 'thu giá nhà nước') + ').'));

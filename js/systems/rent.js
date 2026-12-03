@@ -124,6 +124,7 @@
       if (!me || me.stage !== 'rent') return;
       me.report = DTC.Happiness.monthEnd();
       me.life = DTC.Life.monthEnd();                     // V2: ai sang giai đoạn mới (ra trường, cưới, có con…)
+      me.tasks = DTC.Tasks.monthEnd(me);                 // V2: nhiệm vụ chương (điều kiện liền tháng, việc trong tháng)
       me.upkeep = DTC.Upkeep.monthEnd();                 // hao độ bền tháng này (ảnh hưởng tháng sau), wifi, máy giặt
       me.extra = DTC.Story.monthEnd();                   // thu thêm từ tình huống (góc kho...)
       me.utility = DTC.Utility.monthEnd(me);             // V2: trả công ty điện nước
