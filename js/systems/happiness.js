@@ -22,6 +22,7 @@
     else if (room.durability < D.brokenBelow) out.push({ v: -3, why: 'phòng xuống cấp' });
     out.push(...DTC.Upkeep.parts(t));
     out.push(...DTC.Story.parts(t));
+    out.push(...DTC.Construction.parts(t));
     // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
     const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);
     if (settle > 0) out.push({ v: -settle, why: 'quen dần' });

@@ -39,6 +39,18 @@
           'Con cứ tiếp tục làm chủ trọ nha, cô ở Đà Lạt cổ vũ.'], 'Chơi tiếp');
       }, 400));
 
+      // Xây dựng
+      DTC.on('build:start', ({ key, loan }) => DTC.UI.toast('Đã nộp hồ sơ xin phép xây ' + DTC.data.house.builds[key].name.toLowerCase() + (loan ? '. Khoản vay cộng vào nợ.' : '.'), 4500));
+      DTC.on('build:stage', () => setTimeout(() => this.call('Bắt đầu thi công!', ['Giấy phép có rồi con. Thợ dựng giàn giáo sáng nay.',
+        'Hai tháng này cả dãy sẽ ồn với bụi, người già với cặp đôi than nhiều nhất. Ráng chiều tụi nó chút nha.'], 'Dạ'), 300));
+      DTC.on('build:done', ({ key }) => {
+        DTC.Render.resize();                     // nhà cao lên: tính lại mức vừa khít
+        DTC.Viewing.batch(DTC.data.house.rooms.filter(r => r.requires === key).map(r => r.id));
+        DTC.Sound.play('party');
+        setTimeout(() => this.call('Tầng 2 xong rồi!', ['Đẹp quá con ơi! Bốn phòng mới tinh, có ban công với sân thượng phơi đồ.',
+          'Người ta tới xem phòng liền nè. Tầng trên giá cao hơn chút mà không lo ngập.'], 'Mở cửa đón khách!'), 400);
+      });
+
       // Tăng giá bác Sáu: Cô Ba gọi liền
       DTC.on('tenant:price', ({ tenant, delta }) => {
         if (tenant.id !== 'bac-sau' || delta <= 0) return;

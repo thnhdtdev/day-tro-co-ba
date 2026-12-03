@@ -19,9 +19,9 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 
 ## Chạy trên máy
 
-`python3 -m http.server 8731` trong thư mục này rồi mở http://127.0.0.1:8731. Không cần cài gì thêm.
+`python3 tools/serve.py` trong thư mục này rồi mở http://127.0.0.1:8731. Không cần cài gì thêm. (Máy chủ này dặn trình duyệt không lưu tạm file, nên sửa code xong tải lại là thấy bản mới.)
 
-Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10). Phím `` ` `` mở bảng xem trạng thái.
+Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10) · `?xaytang` (mở xây tầng 2 ngay) · `?tang2` (có sẵn tầng 2). Phím `` ` `` mở bảng xem trạng thái.
 
 Trang xem hình: [tools/nhan-vat.html](tools/nhan-vat.html) (nhân vật) · [tools/do-vat.html](tools/do-vat.html) (nâng cấp) · [tools/icon.html](tools/icon.html) (icon game).
 

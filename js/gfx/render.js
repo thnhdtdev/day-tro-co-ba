@@ -8,7 +8,8 @@
 (function () {
   const C = DTC.CONFIG.view;
   const PREF = 'day-tro-co-ba-view';
-  const B = () => DTC.data.house.bounds;
+  // Giới hạn kéo: mép trên tự nâng lên khi có thêm tầng (mái tầng cao nhất + chút trời)
+  const B = () => { const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36) }) : b; };
   const house = () => DTC.data.house;
 
   let canvasEl = null, stageEl = null;
@@ -36,12 +37,17 @@
     init(canvas, stage) {
       canvasEl = canvas; stageEl = stage;
       try { const p = JSON.parse(localStorage.getItem(PREF)); if (p && Number.isFinite(p.zoom)) this.zoom = p.zoom; } catch (e) { /* bỏ qua */ }
+      // Ván mới / tải ván: nhà có thể cao thấp khác nhau, tính lại mức vừa khít
+      for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { if (canvasEl.width) this.resize(); });
     },
 
     resize() {
       const dpr = window.devicePixelRatio || 1;
       const pw = Math.floor(window.innerWidth * dpr), ph = Math.floor(window.innerHeight * dpr);
-      let fit = Math.max(1, Math.floor(ph / C.H));
+      // Vừa khít: cao đủ thấy từ mái / sân thượng (cả bồn nước, dây phơi) xuống tới hẻm, chừa chỗ thanh trên.
+      // Nhà một tầng: đúng 200 điểm như V1; có thêm tầng thì tự lùi xa ra.
+      const need = DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.roofTop() - 30) + 16) : C.H;
+      let fit = Math.max(1, Math.floor(ph / need));
       if (pw / fit < C.minW) fit = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
       this.fit = fit;
       const r = this.zoomRange;

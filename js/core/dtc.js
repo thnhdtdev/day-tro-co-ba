@@ -1,6 +1,18 @@
 // Gốc của game: namespace DTC, sổ đăng ký mô-đun và bus sự kiện.
 // Mọi file khác chỉ gắn thêm vào DTC, không tạo biến toàn cục mới.
 // File này phải nạp đầu tiên (xem thứ tự <script> trong index.html).
+// Game lỗi lúc chạy: hiện hộp báo lỗi (thay vì màn hình đứng im) để biết lỗi gì và cách tải lại.
+window.addEventListener('error', e => {
+  if (document.getElementById('crash')) return;
+  const box = document.createElement('div');
+  box.id = 'crash';
+  box.style.cssText = 'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:99;max-width:90%;padding:12px 16px;'
+    + 'background:#fff3dd;color:#3a2a22;border:2px solid #c8553d;border-radius:8px;font:14px/1.4 sans-serif;white-space:pre-wrap';
+  box.textContent = 'Game bị lỗi rồi 😢\n' + (e.message || e) + (e.filename ? '\n' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno : '')
+    + '\n\nThử tải lại hẳn: Cmd + Shift + R (Windows: Ctrl + F5). Còn lỗi thì chụp hộp này gửi lại.';
+  document.body.appendChild(box);
+});
+
 window.DTC = (function () {
   const listeners = {};
 

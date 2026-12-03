@@ -42,6 +42,10 @@ DTC.data.looks = {
       skin: '#cf9668', hair: 'ngan', hairColor: '#2e2630', top: 'khoac', topColor: '#3f9b5f',
       bottom: 'dai', bottomColor: '#3d4a66', shoes: '#3a2a22', gear: ['mu-bao-hiem'], acc: '#f2b705',
     },
+    chiHang: {
+      skin: '#efc39f', hair: 'buoc', hairColor: '#2e2630', top: 'so-mi', topColor: '#3d4a66',
+      bottom: 'vay', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [],
+    },
     'bac-sau': {
       skin: '#e2ad84', hair: 'hoi', hairColor: '#c9c6cf', top: 'so-mi', topColor: '#d9cba8',
       bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#5a4636', gear: ['kinh-lao'],

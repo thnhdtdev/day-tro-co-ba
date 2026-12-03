@@ -55,9 +55,9 @@ Cô Ba ở Đà Lạt đã yên tâm, giờ đóng vai **người cố vấn** v
 ### Xây tầng
 
 - **Tầng 2:** 4 phòng, giá xây 100tr. **Tầng 3:** 4 phòng, 120tr (Chương 3).
-- Cần **chú Bảy ký giấy** (uy tín khu phố từ 40) và một tháng xin phép.
+- Cần **chú Bảy ký giấy** (uy tín khu phố từ 40, thêm ở Bước 5; hiện giấy phép tự có sau 1 tháng) và một tháng xin phép.
 - **Thi công 2 tháng:** giàn giáo, tiếng khoan. Cả dãy −3 hài lòng mỗi tháng, hưu trí và cặp đôi −6. Phòng tầng trệt vẫn cho thuê bình thường.
-- Cầu thang sắt ở đầu dãy (cạnh cổng), hành lang tầng trên có lan can, **sân thượng** trên cùng (dời sân phơi lên đó, thêm chỗ ngồi chơi).
+- Cầu thang sắt ngoài đầu sân phơi (bên phải dãy), hành lang tầng trên là ban công có lan can (che luôn sân phơi), **sân thượng** trên cùng (dây phơi dời lên đó, có bồn nước).
 
 **Mỗi tầng một tính chất:**
 
@@ -67,7 +67,7 @@ Cô Ba ở Đà Lạt đã yên tâm, giờ đóng vai **người cố vấn** v
 | 2 | +10% | Không ngập, thoáng | Leo cầu thang |
 | 3 (trên cùng) | +5% | View đẹp, yên tĩnh | Nóng mùa hè (−2 hài lòng nếu không có làm mát), hưu trí ngại leo |
 
-**Hàng xóm theo tầng:** cùng tầng kề nhau tính đủ (×1), ngay trên/dưới tính ×0,7, còn lại ×0,3 (V1 là ×0,5). Người ở trên đi lại ồn thì người tầng dưới than.
+**Hàng xóm theo tầng:** cùng tầng kề nhau tính đủ (×1), ngay trên/dưới tính ×0,7, còn lại ×0,5 như V1 (giữ để không lệch cân bằng V1). Người ở trên đi lại ồn thì người tầng dưới than.
 
 ### Căn hộ mini
 
@@ -246,7 +246,7 @@ Mỗi bước xong chơi thử được ngay, như V1.
    - Thế giới chia theo tầng: vị trí tính theo tầng (tầng → độ cao), để thêm tầng 2 chỉ cần thêm dữ liệu.
    - Hẻm dài hơn, vỉa hè hai bên, chừa chỗ cho các nhà khu phố.
    - Nút "về dãy trọ": kéo đi xa thì bấm một cái là về.
-1. **Nhà hai tầng.** Cầu thang, hành lang trên, sân thượng; người đi lên xuống; hàng xóm trên/dưới; xây tầng 2 (vay, xin giấy, thi công 2 tháng); khung nhìn nhiều tầng.
+1. ✅ **Nhà hai tầng.** Cầu thang, hành lang trên, sân thượng; người đi lên xuống; hàng xóm trên/dưới; xây tầng 2 (vay, xin giấy, thi công 2 tháng); khung nhìn nhiều tầng.
 2. **Chương 2 & kiểu người mới.** 5 kiểu người mới, bảng hợp nhau mở rộng, nét riêng mới, hợp đồng, điện nước theo đồng hồ, chương và khoản vay theo chương.
 3. **Người thuê có cuộc đời.** Vòng đời, yêu nhau, cưới, có con, mất việc; người cũ quay lại, giới thiệu bạn; album người thuê.
 4. **Người đặc biệt.** 8 chuỗi chuyện.

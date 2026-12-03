@@ -123,7 +123,7 @@
 
   // Đồ nằm trên mái (vẽ sau mái tôn): cục nóng máy lạnh inverter, pin mặt trời, kính cửa sổ trời
   function roofItems(g, r, st) {
-    const L = st.levels || {}, H = D(), x = r.x;
+    const L = st.levels || {}, x = r.x, H = { roofY: DTC.House.roofTop(), fasciaY: DTC.House.roofTop() + 9 };   // mái tầng cao nhất
     if ((L['khong-gian'] || 0) >= 2) { R(g, x + r.w - 18, H.roofY + 1, 12, H.fasciaY - H.roofY - 2, '#bfe6f5'); R(g, x + r.w - 18, H.roofY + 1, 12, 1, '#ffffff'); R(g, x + r.w - 13, H.roofY + 1, 1, H.fasciaY - H.roofY - 2, '#9fc6d6'); }
     if ((L['lam-mat'] || 0) >= 3) { box(g, x + 4, H.roofY - 6, 9, 6, '#c9d1d8'); R(g, x + 6, H.roofY - 5, 4, 4, '#9aa3ad'); R(g, x + 7, H.roofY - 4, 2, 2, '#6b6f78'); }
     if ((L['nuoc-nong'] || 0) >= 3) {

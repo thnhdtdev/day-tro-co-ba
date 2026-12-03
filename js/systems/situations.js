@@ -27,6 +27,7 @@
       default: return [null];
     }
     if (sit.minStay) list = list.filter(t => s.time.m - t.since >= sit.minStay);
+    if (sit.groundOnly) list = list.filter(t => DTC.House.floorOf(t.room) === 0);
     if (sit.notRoomFlag) list = list.filter(t => !(DTC.House.get(t.room).flags || {})[sit.notRoomFlag]);
     if (sit.oncePer === 'who') list = list.filter(t => !S().doneWho[sit.id + '|' + t.id]);
     return list;

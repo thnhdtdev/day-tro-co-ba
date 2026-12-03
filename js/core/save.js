@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 8,
+    VERSION: 9,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -78,6 +78,12 @@
         s.weather = { rain: false };
         s.repMod = 0;
         for (const t of Object.values(s.tenants)) t.registered = true;
+        return s;
+      },
+      // Bản 8 (V1 xong) chưa có tầng, xây dựng
+      8: s => {
+        s.built = {};
+        s.construction = null;
         return s;
       },
     },

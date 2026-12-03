@@ -12,7 +12,7 @@
 
 - Game web pixel làm chủ dãy trọ 4 phòng. Kịch bản đầy đủ: `KICH-BAN-V1.md` (bản gốc trên claude.ai: https://claude.ai/artifact/Dvjw3orkZfccUHF5uA34Z1).
 - Tiến độ ghi trong `README.md`. Đã xong **cả 7 bước V1**. Đọc `docs/CAU-TRUC.md` trước khi thêm code. Việc tiếp theo: người dùng chơi thử, sửa theo góp ý; đưa lên web bằng GitHub Pages (repo `origin` trên GitHub, hướng dẫn trong README).
-- Kịch bản V2 (4 chương, nhà nhiều tầng, người thuê có cuộc đời, khu phố, dãy thứ hai): `KICH-BAN-V2.md`, chia 10 bước (0–9). Làm trên nhánh git `v2`. Đã xong Bước 0 (khung nhìn: phóng theo nấc, kéo 2 chiều, dữ liệu tầng, hẻm dài có nhà phố). Tiếp theo: Bước 1 — Nhà hai tầng.
+- Kịch bản V2 (4 chương, nhà nhiều tầng, người thuê có cuộc đời, khu phố, dãy thứ hai): `KICH-BAN-V2.md`, chia 10 bước (0–9). Làm trên nhánh git `v2`. Đã xong Bước 0 (khung nhìn) và Bước 1 (nhà hai tầng: cầu thang, ban công, sân thượng, xây tầng 2 bằng vay hoặc tự bỏ tiền, mở khi trả xong nợ V1). Tiếp theo: Bước 2 — Chương 2 & kiểu người mới.
 - Cô Ba cứu 3 triệu một lần khi âm tiền lần đầu; đã trả hết nợ thì không còn thua vì âm tiền.
 - Cân bằng đã chốt khi chạy thử 12 tháng: hài lòng có "quen dần" (trên 60 tự tụt), người đang ở so giá không tính danh tiếng; anh Tuấn được cho khất thì tháng 10 trả đủ.
 - Đã chốt với người dùng: 1 ngày = 20 giây (10 giây sáng tối chớp quá), đêm dịu; phòng hỏng (độ bền < 40) vẫn cho thuê nhưng giá hợp lý trừ 300k.
@@ -24,7 +24,7 @@
 - Độ phân giải logic nhỏ, phóng theo số nguyên cho pixel sắc nét; vòng lặp bước cố định 1/60 giây, dt tối đa 0,5 giây, tốc độ ×1/×2.
 - **Dùng lại code từ `~/Desktop/tiem-tra-sua`.** Lưu ý: thư mục đó giờ là game **Tiệm Photobooth** (bản trà sữa cũ nằm trên nhánh `main` của repo đó), nên tên file khác bảng trong kịch bản: hiện có `js/main.js, clock.js, customer.js, sprites.js, economy.js, events.js, upgrades.js, save.js, sound.js, pixel.js, scene.js, ui.js, util.js, config.js` và phông chữ ở `assets/fonts/`. Chép sang rồi sửa, **không sửa thư mục cũ**.
 - Namespace `window.DTC`. Nội dung ở `data/`, logic ở `js/systems/`, mọi thứ cần lưu nằm trong `DTC.state`, mô-đun đăng ký bằng `DTC.module()` và báo nhau qua `DTC.on/emit`. Chi tiết và 5 luật: `docs/CAU-TRUC.md`.
-- Chạy thử: `python3 -m http.server 8731` trong thư mục này rồi mở http://127.0.0.1:8731 (cổng 5173–5175 đang có máy chủ của game khác).
+- Chạy thử: `python3 tools/serve.py` (cổng 8731, không cho trình duyệt lưu tạm file) rồi mở http://127.0.0.1:8731. Cổng 5173–5175 đang có máy chủ của game khác. Dùng `python3 -m http.server` thì trình duyệt có thể lẫn file cũ/mới sau khi sửa code.
 
 ## Nhân vật (đã làm ở Bước 1: js/gfx/sprites.js, xem tools/nhan-vat.html)
 

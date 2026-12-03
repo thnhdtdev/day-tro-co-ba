@@ -63,7 +63,7 @@
       for (const x of nb.items.sort((a, b) => a.room.localeCompare(b.room))) {
         const row = el('div', 'nb-row');
         row.appendChild(DTC.Icons.html(DTC.Neighbors.icon(x.rel)));
-        row.appendChild(el('span', null, ' ' + x.room + ' ' + x.call + (x.near ? ' · sát vách' : '')));
+        row.appendChild(el('span', null, ' ' + x.room + ' ' + x.call + (x.place ? ' · ' + x.place : '')));
         row.appendChild(el('b', x.v > 0 ? 'up' : x.v < 0 ? 'down' : '', (x.v > 0 ? '+' : x.v < 0 ? '−' : '') + String(Math.abs(x.v)).replace('.', ',')));
         list.appendChild(row);
       }
