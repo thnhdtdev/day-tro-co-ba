@@ -7,6 +7,7 @@
 - Viết tiếng Việt, trả lời bằng tiếng Việt, câu ngắn, dễ hiểu.
 - Muốn làm **từng bước một**, không làm hết một lần. Mỗi bước xong phải chơi thử được, rồi chờ họ bảo làm bước tiếp.
 - Thích thoại có câu nói hot trend (để riêng ở `data/lines-trend.js`).
+- Commit: **không thêm dòng `Co-Authored-By: Claude`** (không muốn Claude hiện trong Contributors trên GitHub). Message commit tiếng Anh, có emoji đầu kiểu `✨ feat:`, `📝 docs:`, `🔧 chore:`.
 
 ## Dự án
 
