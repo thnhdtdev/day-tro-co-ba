@@ -8,7 +8,7 @@ V1 là một năm trả nợ cho dãy trọ 4 phòng, chơi khoảng 1,5–2 gi�
 
 - **Thời lượng:** 4 chương (4 năm trong game), khoảng 6–9 giờ ở ×1, sau đó chơi tiếp không giới hạn.
 - **Ba trụ cột:**
-  1. **Mở rộng dãy trọ:** xây tầng 2, tầng 3, căn hộ mini, rồi dãy trọ thứ hai ở khu khác.
+  1. **Mở rộng dãy trọ:** xây tầng 2, tầng 3, căn hộ mini, ki-ốt mặt bằng cho thuê, rồi dãy trọ thứ hai ở khu khác.
   2. **Người thuê có cuộc đời:** ra trường, đi làm, yêu nhau, cưới, có con, mất việc; người đặc biệt có chuỗi chuyện riêng.
   3. **Khu phố hẻm 47:** hàng xóm ngoài dãy, uy tín với khu phố, dãy trọ đối thủ, sự kiện lớn (metro, mở đường).
 - **Rải nhỏ thêm:** hợp đồng, điện nước theo đồng hồ, thuê người làm, nội thất theo bộ, lễ trong năm, thành tựu.
@@ -22,7 +22,7 @@ V1 trở thành **Chương 1**. Người chơi V1 đã trả xong nợ thì vào
 | --- | --- | --- | --- | --- |
 | 1. Về tiếp quản | 1 | Trả 60 triệu Cô Ba nợ (V1) | Như V1 | 60tr, trả 5tr/tháng |
 | 2. Lên tầng | 2 | Xây tầng 2, lấp đầy 8 phòng, giữ 3,5 sao | Xây tầng, kiểu người mới, hợp đồng, khu phố | 100tr, trả 5tr/tháng trong 20 tháng |
-| 3. Metro về hẻm | 3 | Giữ khách qua 6 tháng thi công metro, thắng đối thủ Trọ Xanh | Tầng 3, căn hộ mini, thuê người, sự kiện lớn | 120tr, trả 6tr/tháng trong 20 tháng |
+| 3. Metro về hẻm | 3 | Giữ khách qua 6 tháng thi công metro, thắng đối thủ Trọ Xanh | Tầng 3, căn hộ mini, ki-ốt mặt bằng, thuê người, sự kiện lớn | 120tr, trả 6tr/tháng trong 20 tháng |
 | 4. Dãy thứ hai | 4 | Sang lại một dãy trọ ở khu khác và vận hành cả hai | Bản đồ, quản lý dãy, kết thúc lớn | 150tr, trả 7,5tr/tháng trong 20 tháng |
 
 Mỗi chương kết thúc bằng một bảng tổng kết năm và cuộc gọi của Cô Ba. Không đạt mục tiêu chương vẫn chơi tiếp được, chỉ mất phần thưởng chương. Phá sản (âm tiền 2 tháng liền khi còn nợ) vẫn là thua như V1.
@@ -75,6 +75,42 @@ Cô Ba ở Đà Lạt đã yên tâm, giờ đóng vai **người cố vấn** v
 - Giá 4,5–7tr/tháng. Chỉ gia đình có con, người nước ngoài, dân văn phòng khá giả, cặp đôi sắp cưới thuê.
 - Ít người hơn nên ít drama hơn, nhưng mất một phòng; trống một tháng là mất nhiều tiền.
 - Tách lại thành 2 phòng được (10tr).
+
+### Ki-ốt mặt bằng (Chương 3)
+
+Biến phòng tầng trệt sát hẻm thành ki-ốt cho người ta thuê mở tiệm. **Mình chỉ làm chủ mặt bằng**: chọn ai thuê, giá bao nhiêu, ký mấy tháng. Không bán hàng, không chọn món, để game vẫn là game chủ trọ.
+
+- **Cải tạo:** chỉ P1 (phòng gần cổng hẻm nhất). Đục tường lắp cửa cuốn ra hẻm, 15tr, 1 tháng thi công. Muốn trả lại thành phòng thì tốn 8tr.
+- **Tiền thuê:** 3–6tr/tháng, tuỳ người qua hẻm đông hay vắng. Ký hợp đồng 6 hoặc 12 tháng, cọc 2 tháng.
+- **Metro ăn theo:** lúc thi công metro thì hẻm vắng, tiệm kêu ế. Metro chạy rồi thì hẻm đông, giá mặt bằng lên ×1,5. Giữ chân tiệm qua lúc khó là một lựa chọn chiến thuật.
+- **Người hỏi thuê** đến xem như người xem phòng, có thẻ hồ sơ riêng: nghề, vốn, tính cách (chịu khó, làm ẩu, hay nợ...).
+
+**Mỗi loại tiệm ảnh hưởng tới cả dãy:**
+
+| Tiệm | Ai thích | Ai không thích | Ghi chú |
+| --- | --- | --- | --- |
+| Giặt sấy | Dân văn phòng, cả dãy +1 | — | Bỏ được nâng cấp máy giặt chung |
+| Cà phê mang đi | Sinh viên, streamer | Hưu trí (ồn sáng sớm) | Trùng nghề anh Sơn |
+| Bánh mì / xôi sáng | Shipper, công nhân | Phòng cạnh (khói, dậy sớm) | — |
+| Sửa xe | Shipper +2 | Phòng cạnh (ồn, dầu nhớt) | Xe đậu ra hẻm, dễ bị nhắc |
+| Tạp hoá mini | Cả dãy (tiện) | — | Trùng nghề cô Tư |
+| Tiệm tóc / nail | Cặp đôi, dân văn phòng | — | Khách nữ đông, hay hỏi phòng |
+
+**Chuyện với hàng xóm:**
+
+- Cho mở **trùng nghề** cô Tư hay anh Sơn thì họ giận: uy tín khu phố −10, mất ưu đãi của người đó. Khác nghề thì họ vui, có khi giới thiệu khách.
+- Chú Hai Lúa (Trọ Xanh) có thể mở ki-ốt bên kia để giành khách.
+- Tiệm cũng đem khách thuê phòng tới: khách tiệm hỏi "còn phòng không", thỉnh thoảng thành người xem phòng.
+
+**Tình huống mới:**
+
+- Tiệm bày hàng lấn vỉa hè, chú Bảy nhắc. Nhắc hoài không sửa thì phường phạt chủ nhà.
+- Khách tiệm đậu xe chắn cổng, người trọ than.
+- Chủ tiệm ế hai tháng liền, xin giảm giá hoặc khất. Cho khất thì tiệm có thể vượt qua và nhớ ơn, hoặc dọn đi luôn.
+- Chủ tiệm xin bán tới khuya: tiền thuê cao hơn nhưng phòng cạnh mất ngủ.
+- Tiệm đông quá, chủ tiệm xin thuê luôn phòng P2 làm kho.
+
+**Hình:** cửa cuốn, bảng hiệu pixel theo loại tiệm, khách đứng trước tiệm, xe đậu, đèn tiệm bật buổi tối.
 
 ### Dãy trọ thứ hai (Chương 4)
 
@@ -252,7 +288,7 @@ Mỗi bước xong chơi thử được ngay, như V1.
 4. **Người đặc biệt.** 8 chuỗi chuyện.
 5. **Khu phố.** Hẻm mở rộng, cô Tư, anh Sơn, chú Bảy, uy tín khu phố, người đi lại trong hẻm.
 6. **Đối thủ & sự kiện lớn.** Trọ Xanh và chú Hai Lúa, tin đồn metro, thi công, metro chạy, mở đường, ngập lịch sử.
-7. **Chương 3.** Tầng 3, căn hộ mini, thuê người làm, nội thất theo bộ, quảng cáo.
+7. **Chương 3.** Tầng 3, căn hộ mini, ki-ốt mặt bằng (6 loại tiệm), thuê người làm, nội thất theo bộ, quảng cáo.
 8. **Chương 4: dãy thứ hai.** Ba khu, sang lại dãy, bản đồ, quản lý dãy không đứng.
 9. **Hoàn thiện V2.** Kết thúc lớn, lễ trong năm, thành tựu, độ khó, thoại cho mọi thứ mới (kèm hot trend), cân chỉnh tiền 4 năm, âm thanh.
 
