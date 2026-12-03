@@ -52,6 +52,12 @@ button { font: inherit; cursor: pointer; background: none; color: inherit; borde
 .px-icon.coin  { width: calc(var(--u) * 6px); height: calc(var(--u) * 6px); background-image: var(--px-coin); }
 .px-icon.star  { width: calc(var(--u) * 7px); height: calc(var(--u) * 7px); background-image: var(--px-star); }
 .px-icon.house { width: calc(var(--u) * 7px); height: calc(var(--u) * 6.3px); background-image: var(--px-house); }
+/* Icon trước chữ trên thanh dưới (mỗi điểm ảnh icon = 0,65 đơn vị). Chữ dài quá thì rút gọn "…" */
+.nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.px-icon.key    { width: calc(var(--u) * 6.5px); height: calc(var(--u) * 3.9px); background-image: var(--px-key); }
+.px-icon.hammer { width: calc(var(--u) * 5.85px); height: calc(var(--u) * 5.85px); background-image: var(--px-hammer); }
+.px-icon.book   { width: calc(var(--u) * 5.2px); height: calc(var(--u) * 5.85px); background-image: var(--px-book); }
+.px-icon.chat   { width: calc(var(--u) * 5.85px); height: calc(var(--u) * 3.9px); background-image: var(--px-chat); }
 
 /* ---------- Ô chỉ số và nút ---------- */
 .pill {
@@ -119,6 +125,9 @@ button.pill.on, .big-btn { --b-line: var(--good); --b-face: #7fcf98; --b-lip: #5
   padding: 0 calc(var(--u) * 2px);
 }
 .nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.5px);
   flex: 0 1 auto;
   min-width: 0;
   height: calc(var(--u) * 12px);
@@ -454,3 +463,9 @@ b.down { color: var(--bad); }
 .tl-item canvas, .tl-item img { flex: none; border-radius: calc(var(--u) * 1px); background: #f3e4c8; }
 .tcard-stage { color: #6a4fb3; font-weight: 800; }
 .tcard-special, .vc-special { color: #b5651d; font-weight: 800; }
+
+/* ---------- Thanh dưới trên điện thoại (để cuối file cho đè quy tắc gốc) ---------- */
+@media (max-width: 480px) {          /* điện thoại: icon ở trên, chữ nhỏ ở dưới */
+  #bottom-bar .nav-btn { flex: 1 1 0; flex-direction: column; justify-content: center; gap: calc(var(--u) * 0.6px); padding: 0 calc(var(--u) * 1px); font-size: calc(var(--u) * 3.2px); line-height: 1.1; padding-bottom: calc(var(--u) * 1.5px); }
+  #bottom-bar .nav-btn .px-icon { height: calc(var(--u) * 4.5px); background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+}
