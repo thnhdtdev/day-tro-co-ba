@@ -1,7 +1,9 @@
 // Người xem phòng: sinh người theo mùa và danh tiếng, đợi vài ngày, mặc cả, thuê hoặc bỏ đi.
 // state.viewing = { list: [người xem], nextId }
 // Người xem: { id, name, call, gender, type, age, budget, budgetHint: [thấp, cao], intro, look, traits, hints (gợi ý nét riêng),
-//              room (phòng đang để ý), arrive / leave (ngày + phần ngày, ví dụ 3.4), arrived, bargained, counter }
+//              room (phòng đang để ý), arrive / leave (ngày + phần ngày, ví dụ 3.4), arrived, bargained, counter,
+//              friendOf: { id, call } (V2: bạn của người đang ở, do nét "hiếu khách" dẫn tới) }
+// V2: kiểu người / nét riêng có 'chapter' chỉ xuất hiện từ chương đó; cho thuê có thể kèm hợp đồng (contracts.js).
 // Sự kiện: viewer:arrive { viewer } · viewer:leave { viewer, reason, text } · viewer:accepted { viewer, tenant }
 (function () {
   const U = DTC.util, CV = DTC.CONFIG.viewing, CR = DTC.CONFIG.rent;
@@ -9,8 +11,10 @@
   const round = (n, step) => Math.round(n / step) * step;
   const fill = (text, gia) => (text || '').replace('{gia}', U.moneyShort(gia));
 
+  const open = x => (x.chapter || 1) <= DTC.Chapters.n;     // kiểu người / nét riêng đã mở ở chương này
+
   function pickType() {
-    const md = DTC.Clock.monthData, types = DTC.data.tenantTypes;
+    const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open);
     const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1));
     let r = U.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < types.length; i++) { r -= w[i]; if (r <= 0) return types[i]; }
@@ -24,7 +28,7 @@
     return U.pick(list);
   }
 
-  function makeViewer(room, arrive) {
+  function makeViewer(room, arrive, friend) {
     const s = DTC.state, N = DTC.data.names, type = pickType();
     const gender = U.chance(0.5) ? 'nam' : 'nu';
     const age = U.int(type.age[0], type.age[1]);
@@ -33,15 +37,19 @@
     else if (type.id === 'cap-doi') {
       const a = freshName(N[gender]), b = U.pick(N[gender === 'nam' ? 'nu' : 'nam']);
       name = a + ' và ' + b; call = a + ' và ' + b;
-    } else {
+    } else if (type.id === 'gia-dinh') {
       name = freshName(N[gender]);
+      call = 'nhà ' + (gender === 'nam' ? 'anh ' : 'chị ') + name;
+    } else {
+      name = freshName(type.id === 'nuoc-ngoai' ? N.tay : N[gender]);
       call = (age < 24 ? 'em ' : gender === 'nam' ? 'anh ' : 'chị ') + name;
     }
-    const budget = round(U.int(type.budget[0], type.budget[1]), 50000);
+    let budget = round(U.int(type.budget[0], type.budget[1]), 50000);
+    if (friend) budget = round(budget * 1.1, 50000);        // bạn giới thiệu: tin chỗ này, chịu chi hơn chút
     // 1–2 nét riêng, không lấy hai nét kỵ nhau
-    const traits = [];
+    const traits = [], pool = DTC.data.traits.filter(open);
     for (let k = 0, n = U.chance(0.4) ? 2 : 1; k < 20 && traits.length < n; k++) {
-      const tr = U.pick(DTC.data.traits);
+      const tr = U.pick(pool);
       if (!traits.includes(tr.id) && !traits.some(x => (tr.clash || []).includes(x))) traits.push(tr.id);
     }
     const lo = Math.floor(budget / 100000) * 100000 - U.int(0, 2) * 100000;
@@ -49,10 +57,11 @@
       id: 'v' + s.viewing.nextId++, name, call, gender, type: type.id, age, budget, traits,
       hints: traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
       budgetHint: [lo, lo + 300000],
-      intro: DTC.Lines.pick([type.id], 'gioiThieu'),
+      intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.' : DTC.Lines.pick([type.id], 'gioiThieu'),
       look: DTC.Looks.random(type.id, U.random, gender),
       room, arrive, leave: arrive + U.rand(CV.stayDays[0], CV.stayDays[1]),
       arrived: false, bargained: false, counter: null,
+      friendOf: friend ? { id: friend.id, call: friend.call } : null,
     };
   }
 
@@ -66,6 +75,7 @@
       DTC.on('month:start', () => {
         for (const v of DTC.state.viewing.list.slice()) this.remove(v, 'tuChoi', true);
         this.batch();
+        this.friends();
       });
       DTC.on('day:start', () => this.trickle());
     },
@@ -88,6 +98,17 @@
           s.viewing.list.push(makeViewer(room, at));
           at += U.rand(0.6, 2.4);
         }
+      }
+    },
+
+    // V2: người "hiếu khách" thỉnh thoảng dẫn bạn tới xem phòng (đầu tháng)
+    friends() {
+      const s = DTC.state, empty = this.emptyRooms();
+      if (!empty.length) return;
+      for (const t of DTC.Tenants.list()) {
+        const refer = Math.max(0, ...DTC.Tenants.traitsOf(t, true).map(x => x.refer || 0));
+        if (!refer || !U.chance(refer) || s.viewing.list.length >= CV.maxWaiting) continue;
+        s.viewing.list.push(makeViewer(U.pick(empty), now() + U.rand(0.3, 2), t));
       }
     },
 
@@ -122,17 +143,17 @@
       if (v.arrived) DTC.emit('viewer:leave', { viewer: v, reason, quiet, text: text || DTC.Lines.pick([v.type], reason) });
     },
 
-    // Mức giá cao nhất người này chịu cho phòng đó
-    maxPrice(v, roomId, deposit) {
+    // Mức giá cao nhất người này chịu cho phòng đó. contract: số tháng hợp đồng (0 = không)
+    maxPrice(v, roomId, deposit, contract) {
       const fair = DTC.House.fairPrice(roomId);
-      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair) * (deposit ? 1 : CR.noDepositBonus) / 10000) * 10000;
+      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair) * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
     },
 
     // Chủ trọ đưa giá. Trả về { result: 'dongY' | 'mac' | 'boDi', price, text }
-    offer(v, roomId, price, deposit) {
-      const max = this.maxPrice(v, roomId, deposit);
+    offer(v, roomId, price, deposit, contract) {
+      const max = this.maxPrice(v, roomId, deposit, contract);
       if (price <= max || (v.counter && price <= v.counter)) {
-        const tenant = this.accept(v, roomId, price, deposit);
+        const tenant = this.accept(v, roomId, price, deposit, contract);
         return { result: 'dongY', price, tenant, text: DTC.Lines.pick([v.type], 'dongY') };
       }
       if (v.bargained || price > max * CR.walkAwayOver) {
@@ -148,7 +169,7 @@
       return { result: 'mac', price: counter, text: fill(DTC.Lines.pick([v.type], 'mac'), counter) };
     },
 
-    accept(v, roomId, price, deposit) {
+    accept(v, roomId, price, deposit, contract) {
       const s = DTC.state, fair = DTC.House.fairPrice(roomId);
       const L = s.viewing.list;
       L.splice(L.indexOf(v), 1);
@@ -157,8 +178,10 @@
         room: roomId, rent: price, owedMonths: 0, traits: v.traits || [], revealed: [], look: v.look, intro: v.intro,
         happy: U.clamp(Math.round(60 + (fair - price) / 20000), 30, 85),
         deposit: deposit ? price : 0, sinceDay: s.time.day,
+        contract: DTC.Contracts.on ? contract || 0 : 0, friendOf: v.friendOf ? v.friendOf.id : null,
       });
       if (deposit) DTC.Economy.add(price, 'Tiền cọc ' + roomId, 'coc');
+      if (v.friendOf && DTC.Tenants.get(v.friendOf.id)) DTC.Neighbors.addRel(t.id, v.friendOf.id, 3);   // bạn bè: thân sẵn
       DTC.emit('viewer:accepted', { viewer: v, tenant: t });
       // Người khác đang xem phòng này: chuyển sang phòng trống khác, hết phòng thì về
       const left = this.emptyRooms();

@@ -200,4 +200,41 @@ DTC.data.situations = [
       { label: 'Thôi', effects: [{ happy: -3, to: 'all' }], result: 'Tết năm nay buồn hiu.' },
     ],
   },
+  // ----- V2: kiểu người mới (Chương 2) -----
+  {
+    id: 'cn-tang-ca', title: 'Tăng ca về khuya', who: 'type:cong-nhan', cooldown: 3, deadline: 3,
+    say: '{ai} gõ cổng lúc 11 giờ đêm: “Chủ trọ ơi, tháng này em tăng ca hoài, cho em xin chìa khoá cổng nha?”',
+    choices: [
+      { label: 'Đưa chìa khoá cổng riêng', effects: [{ happy: 6, to: 'who' }, { chance: 0.3, yes: [{ happy: -2, to: 'others' }], no: [] }], result: '“Cảm ơn chủ trọ, em ra vào nhẹ nhàng lắm!”' },
+      { label: 'Dậy mở cổng giùm', effects: [{ happy: 4, to: 'who' }], result: '{ai} cảm động: “Chủ trọ thức khuya vì em luôn.”' },
+      { label: 'Mười giờ khoá cổng, ráng về sớm', lazy: true, effects: [{ happy: -6, to: 'who' }], result: '{ai} thở dài, đứng ngoài cổng hoài.' },
+    ],
+  },
+  {
+    id: 'gd-be-khoc', title: 'Em bé khóc đêm', who: 'type:gia-dinh', cooldown: 2, deadline: 3, notRoomFlag: 'cachAm', weight: 2,
+    say: 'Hàng xóm than: “Bé phòng {phong} khóc cả đêm, tụi em ngủ không được chủ trọ ơi!”',
+    choices: [
+      { label: 'Dán cách âm phòng {phong}', cost: 1500000, effects: [{ roomFlag: 'cachAm' }, { happy: 3, to: 'neighbors' }, { happy: 3, to: 'who' }], result: 'Dán mút cách âm xong, cả dãy ngủ ngon.' },
+      { label: 'Tặng cả dãy bịt tai', cost: 200000, effects: [{ happy: 1, to: 'others' }], result: 'Ai cũng cười: “Chủ trọ chu đáo ghê.”' },
+      { label: 'Con nít mà, thông cảm', lazy: true, effects: [{ happy: -3, to: 'neighbors' }, { happy: 2, to: 'who' }], result: '{ai} cảm ơn, mà hàng xóm thì mắt thâm quầng.' },
+    ],
+  },
+  {
+    id: 'nn-giay-to', title: 'Giấy tờ tạm trú người nước ngoài', who: 'type:nuoc-ngoai', oncePer: 'who', deadline: 4,
+    say: '{ai} cầm xấp giấy: “Chủ trọ ơi, phường nói tôi phải khai báo tạm trú… tôi không hiểu gì hết.”',
+    choices: [
+      { label: 'Chở lên phường làm giùm', cost: 300000, effects: [{ happy: 8, to: 'who' }, { rep: 0.05 }], result: '“Cảm ơn chủ trọ! Bạn bè tôi sẽ biết chỗ này tốt lắm.”' },
+      { label: 'Chỉ đường cho tự đi', effects: [{ happy: 1, to: 'who' }], result: '{ai} đi lạc hai vòng mới tới phường.' },
+      { label: 'Tự lo đi', lazy: true, effects: [{ happy: -8, to: 'who' }], result: '{ai} buồn: “Giấy tờ ở đây khó quá…”' },
+    ],
+  },
+  {
+    id: 'ns-tra-tranh', title: 'Xin trả tiền phòng bằng tranh', who: 'type:nghe-si', cooldown: 4,
+    say: '{ai} ôm bức tranh: “Tháng này chưa ai mua tranh… chủ trọ nhận bức này thay tiền phòng được hông?”',
+    choices: [
+      { label: 'Nhận tranh, treo hành lang', effects: [{ deal: 'work' }, { happy: 10, to: 'who' }, { rep: 0.05 }], result: 'Tranh treo hành lang, ai đi ngang cũng khen.' },
+      { label: 'Cho khất sang tháng sau', effects: [{ deal: 'khat' }, { happy: 4, to: 'who' }], result: '“Tháng sau bán được tranh em gửi liền!”' },
+      { label: 'Tiền mặt thôi em', lazy: true, effects: [{ happy: -6, to: 'who' }], result: '{ai} ôm tranh về phòng, buồn thiu.' },
+    ],
+  },
 ];

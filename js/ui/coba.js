@@ -33,10 +33,30 @@
         if (kind === 'som') this.call('Cô Ba về thăm!', ['Con trả hết nợ sớm rồi! Cô bắt xe từ Đà Lạt về liền nè.',
           'Tối nay mở tiệc cả dãy, cô bao! Đèn lồng giăng đầy hành lang luôn.',
           good ? 'Dãy trọ đông vui, tiếng tốt. Cô giao hẳn cho con đó nha.' : 'Nợ thì hết rồi, giờ lo cho người thuê vui hơn nữa nha con.',
-          'Từ giờ con cứ chơi tiếp, không giới hạn.'], 'Mở tiệc thôi!');
+          'Tháng sau cô gọi bàn chuyện năm mới nha. Có chuyện lớn lắm!'], 'Mở tiệc thôi!');
         else this.call('Trả xong nợ!', ['Đúng hạn luôn, con giỏi lắm! Cô mừng muốn khóc.',
           good ? 'Dãy trọ vẫn đông người, tiếng tốt. Cô yên tâm rồi.' : 'Nợ hết rồi, ráng giữ người thuê thêm nha con.',
-          'Con cứ tiếp tục làm chủ trọ nha, cô ở Đà Lạt cổ vũ.'], 'Chơi tiếp');
+          'Tháng sau cô gọi bàn chuyện năm mới nha. Có chuyện lớn lắm!'], 'Chơi tiếp');
+      }, 400));
+
+      // Chương (V2): vào chương mới thì Cô Ba gọi giới thiệu (chờ màn hình đầu đóng nếu đang mở)
+      const intro = () => {
+        const c = DTC.state && DTC.state.chapter;
+        if (!c || c.intro || (DTC.Title && DTC.Title.isOpen)) return;
+        const d = DTC.Chapters.data;
+        if (!d.intro) { c.intro = true; return; }
+        c.intro = true;
+        this.call('Cô Ba gọi · Chương ' + d.n + ': ' + d.name, d.intro.concat([DTC.Lines.pick(['coBa'], 'meo2')]), 'Dạ, con làm liền!');
+      };
+      DTC.on('chapter:start', () => setTimeout(intro, 700));
+      DTC.on('title:close', () => setTimeout(intro, 500));
+      DTC.on('game:loaded', () => setTimeout(intro, 600));
+      DTC.on('chapter:end', ({ chapter, ok, goals, reward, next }) => setTimeout(() => {
+        DTC.Sound.play(ok ? 'party' : 'summary');
+        const list = goals.map(g => (g.ok ? '✓ ' : '✗ ') + g.title + ' (' + g.text + ')').join(' · ');
+        this.call('Hết Chương ' + chapter.n + ': ' + chapter.name, (ok ? chapter.outroGood : chapter.outroBad).concat([list],
+          next && next.soon ? ['Chương ' + next.n + ' (' + next.name + ') sẽ có ở bản sau. Giờ con cứ làm chủ trọ tiếp, không giới hạn nha!'] : []),
+        ok ? 'Cảm ơn cô!' : 'Dạ, con sẽ cố');
       }, 400));
 
       // Xây dựng

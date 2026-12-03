@@ -283,7 +283,7 @@ Mỗi bước xong chơi thử được ngay, như V1.
    - Hẻm dài hơn, vỉa hè hai bên, chừa chỗ cho các nhà khu phố.
    - Nút "về dãy trọ": kéo đi xa thì bấm một cái là về.
 1. ✅ **Nhà hai tầng.** Cầu thang, hành lang trên, sân thượng; người đi lên xuống; hàng xóm trên/dưới; xây tầng 2 (vay, xin giấy, thi công 2 tháng); khung nhìn nhiều tầng.
-2. **Chương 2 & kiểu người mới.** 5 kiểu người mới, bảng hợp nhau mở rộng, nét riêng mới, hợp đồng, điện nước theo đồng hồ, chương và khoản vay theo chương.
+2. ✅ **Chương 2 & kiểu người mới.** 5 kiểu người mới, bảng hợp nhau mở rộng, nét riêng mới, hợp đồng, điện nước theo đồng hồ, chương và khoản vay theo chương.
 3. **Người thuê có cuộc đời.** Vòng đời, yêu nhau, cưới, có con, mất việc; người cũ quay lại, giới thiệu bạn; album người thuê.
 4. **Người đặc biệt.** 8 chuỗi chuyện.
 5. **Khu phố.** Hẻm mở rộng, cô Tư, anh Sơn, chú Bảy, uy tín khu phố, người đi lại trong hẻm.

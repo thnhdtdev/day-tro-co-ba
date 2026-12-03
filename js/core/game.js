@@ -23,6 +23,13 @@
       DTC.State.newGame(seed);
     },
 
+    // Thua ở Chương 2 trở đi: tải lại bản đầu chương (core/save.js)
+    restartChapter() {
+      DTC.UI.reset();
+      this.holds.delete('month');
+      return DTC.Save.loadCheckpoint();
+    },
+
     // Nút dừng của người chơi
     get paused() { return this.holds.has('player'); },
     togglePause() { this.paused ? this.release('player') : this.hold('player'); },

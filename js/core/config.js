@@ -86,6 +86,26 @@ DTC.CONFIG = {
     selfFixChance: 0.5,     // người biết sửa đồ: mỗi ngày tự sửa chỗ hư phòng mình với tỉ lệ này
     helpFixChance: 0.08,    // ... và sửa giúp một phòng khác (có khi giúp cả dãy)
   },
+  // V2 · hợp đồng khi cho thuê (js/systems/contracts.js)
+  contract: {
+    options: [0, 6, 12],    // không hợp đồng (như V1), 6 tháng, 12 tháng
+    priceFactor: { 6: 0.97, 12: 0.95 },   // ký hợp đồng thì người thuê chịu giá thấp hơn chút
+    holdAbove: 15,          // đang có hợp đồng: buồn tới đâu cũng ráng ở, trừ khi dưới 15 (bỏ ngang, mất cọc)
+    signHappy: 50,          // người đang ở chịu ký hợp đồng khi hài lòng từ 50
+    signJoy: 3,             // ký xong yên tâm: +3 hài lòng
+  },
+  // V2 · điện nước theo đồng hồ (js/systems/utility.js). Người thuê trả theo số; chủ trọ trả công ty giá gốc.
+  utility: {
+    cost: 2500,             // chủ trọ trả công ty điện mỗi số (kWh) — rẻ hơn giá nhà nước chút: bù tháng ai khất, ai được bao
+    rates: { nhaNuoc: 2800, cao: 4000 },          // chủ trọ thu người thuê mỗi số
+    waterCost: 90000,       // nước mỗi người mỗi tháng (chủ trọ trả)
+    water: { nhaNuoc: 100000, cao: 150000 },      // nước mỗi người (chủ trọ thu)
+    acKwh: 90, inverterKwh: 50, fanKwh: 10, heaterKwh: 25,   // điện thêm theo đồ trong phòng
+    hotSeason: 1.3,         // mùa nóng máy lạnh chạy nhiều hơn
+    caoGrief: 2,            // thu giá cao: −2 hài lòng mỗi tháng
+    highBill: 800000,       // hoá đơn trên mức này: −1 hài lòng (than tiền điện)
+  },
+
   neighbors: {
     farFactor: 0.5,         // không ở gần thì tính một nửa
     verticalFactor: 0.7,    // ở ngay tầng trên / dưới: × 0,7 (người trên đi lại, người dưới nghe)

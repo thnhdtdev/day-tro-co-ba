@@ -24,7 +24,7 @@
     } else if (hasSave) {
       const s = DTC.state;
       box.appendChild(el('p', 'title-save', 'Tháng ' + DTC.Clock.month + ' · ngày ' + s.time.day + ' · ' + U.money(s.money) + ' · còn nợ ' + U.moneyShort(s.debt)
-        + (s.ending ? ' · đã trả xong nợ' : '')));
+        + (s.chapter && s.chapter.n >= 2 ? ' · Chương ' + s.chapter.n : s.ending ? ' · đã trả xong nợ' : '')));
       box.appendChild(btn('big-btn', 'Chơi tiếp', () => start(false)));
       box.appendChild(btn('big-btn alt', 'Ván mới', () => { confirming = true; render(); }));
     } else {
@@ -49,6 +49,7 @@
     open = false;
     $('title').hidden = true;
     DTC.Game.release('title');
+    DTC.emit('title:close');
   }
 
   DTC.module('Title', {

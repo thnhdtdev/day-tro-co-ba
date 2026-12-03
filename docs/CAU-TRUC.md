@@ -11,9 +11,10 @@ assets/fonts, icons   phông chữ (chép từ Tiệm Trà Sữa), icon app
 
 data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   house.js            bố cục dãy trọ, tình trạng phòng lúc đầu
+  chapters.js         4 chương V2: mở tính năng gì, mục tiêu, thưởng, Cô Ba gọi
   story.js            Cô Ba, anh Tuấn, bác Sáu
-  tenant-types.js     6 kiểu người thuê
-  traits.js           9 nét riêng
+  tenant-types.js     11 kiểu người thuê (5 kiểu V2 có chapter: 2)
+  traits.js           14 nét riêng (5 nét V2 có chapter: 2)
   compat.js           bảng hợp nhau giữa các kiểu
   upgrades.js         nâng cấp phòng và nâng cấp chung
   months.js           12 tháng: mùa, mưa, nhiệm vụ Cô Ba
@@ -34,11 +35,14 @@ js/core/              LÕI: không biết gì về dãy trọ
 js/systems/           LOGIC game (không vẽ, không HTML)
   clock.js            ngày → tháng, giờ, sáng tối
   economy.js          tiền, nợ, sổ thu chi
+  chapters.js         chương V2: has('tính năng'), mục tiêu, hết chương, bản lưu đầu chương
   reputation.js       danh tiếng, đánh giá
   house.js            phòng, độ bền, giá hợp lý, sát vách
+  contracts.js        hợp đồng 6/12 tháng: giá thấp hơn, ráng ở, bỏ ngang mất cọc, đuổi thì đền
   tenants.js          người thuê
   lines.js            chọn câu thoại (trộn thoại gốc + hot trend)
   viewing.js          người xem phòng: sinh theo mùa, đợi, mặc cả, cho thuê, tiền cọc
+  utility.js          điện nước theo đồng hồ: số điện theo kiểu người + đồ trong phòng, thu giá nhà nước / giá cao
   rent.js             cuối tháng: gõ cửa thu tiền, khất / né mặt / trừ cọc, trả ngân hàng, thua khi âm 2 tháng
   neighbors.js        hàng xóm: điểm hợp nhau, quan hệ riêng từng cặp, đổi phòng, bác Sáu kể chuyện
   construction.js     xây thêm (tầng 2): vay / tự bỏ tiền, xin giấy, thi công, phòng mới
@@ -148,6 +152,10 @@ Không phải sửa `main.js`.
 | `quest:done` | `{ quest, reward }` | quests |
 | `review:post` | `{ post }` | reviews |
 | `story:tuanPaid` / `story:mystery` / `story:news` | … | story |
+| `chapter:start` / `chapter:end` | `{ chapter }` / `{ chapter, ok, goals, reward, next }` | chapters |
+| `contract:sign` | `{ tenant, months }` | contracts |
+| `utility:rate` | `{ rate }` | utility |
+| `title:close` | — | title (đóng màn hình đầu) |
 | `tenant:in` | `{ tenant }` | tenants |
 | `tenant:out` | `{ tenant, reason, refund }` | tenants (dọn đi) |
 | `tenant:price` | `{ tenant, delta }` | tenants (đổi giá thuê) |
@@ -243,3 +251,10 @@ Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo
 | 5 Nâng cấp | ✅ xong |
 | 6 Tình huống | ✅ xong |
 | 7 Hoàn thiện | ✅ xong |
+
+## Chương (V2)
+
+- Tính năng mới của V2 hỏi `DTC.Chapters.has('ten')` trước khi chạy, để V1 (Chương 1) giữ nguyên. Thêm tính năng cho chương: ghi tên vào `unlocks` trong `data/chapters.js`.
+- Kiểu người, nét riêng có `chapter: n` chỉ xuất hiện từ chương đó (viewing.js lọc).
+- Vào chương mới: `Save.checkpoint()` chụp bản đầu chương (khoá `day-tro-co-ba-save-chuong`). Thua thì `Game.restartChapter()`.
+- Trả ngân hàng mỗi tháng theo `Chapters.debtPerMonth`. Thanh nợ vẽ theo `state.debtPeak` (khoản lớn nhất của đợt vay đang trả).

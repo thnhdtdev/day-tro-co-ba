@@ -4,7 +4,8 @@
 //   owedAmount (tiền đang khất, đ), owedMonths (số tháng khất, để hiện),
 //   since (tháng dọn vào), sinceDay (ngày dọn vào; 0 = từ đầu tháng), intro, look,
 //   leavingAt (tháng sẽ dọn đi, hoặc null), evicted (bị mời đi), priceChangedM (tháng đổi giá gần nhất),
-//   registered (đã đăng ký tạm trú), loyalUntil, deal, prepaidUntil, mysteryAt (cốt truyện: js/systems/story.js) } }
+//   registered (đã đăng ký tạm trú), loyalUntil, deal, prepaidUntil, mysteryAt (cốt truyện: js/systems/story.js),
+//   contract, contractUntil, breaking (hợp đồng V2: js/systems/contracts.js), friendOf (bạn của ai giới thiệu) } }
 // look: ngoại hình pixel (data/looks.js), lưu cùng người thuê để mở lại vẫn y hệt
 // state.book = [] sổ người thuê đã đi: { id, name, call, type, look, room, from, to, reason, review }
 // Hài lòng, đánh giá, quyết định dọn đi: js/systems/happiness.js
@@ -32,7 +33,9 @@
         look: src.look || DTC.Looks.fixed(src.id) || DTC.Looks.random(src.type),
         leavingAt: null, evicted: false, priceChangedM: -1,
         registered: src.registered != null ? src.registered : false,
+        contract: 0, contractUntil: -1, breaking: false, friendOf: src.friendOf || null,
       };
+      if (src.contract) DTC.Contracts.sign(t, src.contract);
       s.tenants[t.id] = t;
       if (t.room) DTC.House.get(t.room).tenant = t.id;
       DTC.emit('tenant:in', { tenant: t });
@@ -43,11 +46,11 @@
     remove(id, reason, review) {
       const s = DTC.state, t = this.get(id);
       if (!t) return;
-      const refund = Math.max(0, t.deposit - t.owedAmount);
+      const refund = t.breaking ? 0 : Math.max(0, t.deposit - t.owedAmount);   // bỏ ngang hợp đồng: mất cọc
       if (refund > 0) DTC.Economy.add(-refund, 'Trả cọc ' + t.room, 'coc');
       s.book.push({
         id: t.id, name: t.name, call: t.call, type: t.type, look: t.look, room: t.room,
-        from: t.since, to: s.time.m, reason, review: review || null, unpaid: Math.max(0, t.owedAmount - t.deposit),
+        from: t.since, to: s.time.m, reason, review: review || null, unpaid: Math.max(0, t.owedAmount - t.deposit), broke: !!t.breaking,
       });
       const room = DTC.House.get(t.room);
       if (room && room.tenant === id) room.tenant = null;
@@ -60,6 +63,7 @@
     changeRent(id, delta) {
       const t = this.get(id), H = DTC.CONFIG.happy;
       if (!t || !this.canChangePrice(t) || t.rent + delta < 500000) return false;
+      if (delta > 0 && DTC.Contracts.active(t)) return false;              // đang trong hợp đồng: không tăng giá
       t.rent += delta;
       t.priceChangedM = DTC.state.time.m;
       t.happy = U.clamp(t.happy + (delta < 0 ? H.discountJoy : -H.raiseGrief), 0, 100);
@@ -71,6 +75,8 @@
     evict(id) {
       const t = this.get(id);
       if (!t) return;
+      const fine = DTC.Contracts.evictCost(t);                           // đuổi giữa hợp đồng: đền 1 tháng
+      if (fine) { DTC.Economy.add(-fine, 'Đền hợp đồng ' + t.call, 'khac'); DTC.Contracts.sign(t, 0); }
       t.leavingAt = DTC.state.time.m;
       t.evicted = true;
       DTC.emit('tenant:evict', { tenant: t });

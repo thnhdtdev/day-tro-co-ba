@@ -38,7 +38,7 @@
       $('hud-money').textContent = U.money(s.money);
       $('hud-money').parentElement.classList.toggle('neg', s.money < 0);
       $('hud-debt').textContent = U.moneyShort(s.debt);
-      $('hud-debt-fill').style.width = (100 * (1 - s.debt / C.money.debt)) + '%';
+      $('hud-debt-fill').style.width = (100 * (s.debtPeak > 0 ? 1 - s.debt / s.debtPeak : 1)) + '%';
       $('hud-rep').textContent = s.rep.toFixed(1).replace('.', ',');
       $('btn-pause').textContent = DTC.Game.paused ? '▶' : 'II';
       $('btn-pause').classList.toggle('on', DTC.Game.paused);

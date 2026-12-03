@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 9,
+    VERSION: 10,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -86,6 +86,16 @@
         s.construction = null;
         return s;
       },
+      // Bản 9 (V2 Bước 1) chưa có chương, hợp đồng, điện nước. Đã trả xong nợ V1 thì vào thẳng Chương 2.
+      9: s => {
+        s.chapter = s.ending
+          ? { n: 2, startM: s.time.m, intro: false, pending: null, done: {} }
+          : { n: 1, startM: 0, intro: true, pending: null, done: {} };
+        s.utility = { rate: 'nhaNuoc' };
+        s.debtPeak = s.debt > 0 ? Math.max(DTC.CONFIG.money.debt, s.debt) : 0;
+        for (const t of Object.values(s.tenants)) { t.contract = 0; t.contractUntil = -1; t.breaking = false; t.friendOf = null; }
+        return s;
+      },
     },
 
     has() {
@@ -101,10 +111,26 @@
       } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
     },
 
-    // Tải bản lưu. Trả về false nếu không có hoặc hỏng (khi đó main.js mở ván mới).
-    load() {
+    // Bản "đầu chương" (V2): chụp lúc vào chương mới. Thua thì chơi lại từ đây thay vì từ đầu game.
+    checkpoint() {
+      if (!this.enabled || !DTC.state) return;
+      DTC.state.rng = DTC.util.rngState();
+      try { localStorage.setItem(C.key + '-chuong', JSON.stringify(DTC.state)); } catch (e) { /* bỏ qua */ }
+    },
+    // Chương của bản đầu chương (0 = không có)
+    checkpointChapter() {
+      try { const s = JSON.parse(localStorage.getItem(C.key + '-chuong')); return s && s.chapter ? s.chapter.n : 0; } catch (e) { return 0; }
+    },
+    loadCheckpoint() {
+      let raw = null;
+      try { raw = localStorage.getItem(C.key + '-chuong'); } catch (e) { return false; }
+      return !!raw && this.load(raw);
+    },
+
+    // Tải bản lưu (raw: chuỗi JSON khác, ví dụ bản đầu chương). Trả về false nếu không có hoặc hỏng (khi đó main.js mở ván mới).
+    load(raw) {
       let s;
-      try { s = JSON.parse(localStorage.getItem(C.key)); } catch (e) { return false; }
+      try { s = JSON.parse(raw != null ? raw : localStorage.getItem(C.key)); } catch (e) { return false; }
       if (!s || typeof s.v !== 'number' || s.v > this.VERSION) return false;
       while (s.v < this.VERSION) {
         const up = this.migrations[s.v];
@@ -120,7 +146,7 @@
     },
 
     clear() {
-      try { localStorage.removeItem(C.key); } catch (e) { /* bỏ qua */ }
+      try { localStorage.removeItem(C.key); localStorage.removeItem(C.key + '-chuong'); } catch (e) { /* bỏ qua */ }
     },
 
     // main.js gọi mỗi khung hình

@@ -41,9 +41,13 @@
       return '';
     },
 
+    // Người "ngại giao tiếp": không thân ai, không ghét ai
+    muted(p, known) { return traitsOf(p, known).some(id => (DTC.data.compatTraits[id] || {}).mute); },
+
     // Điểm hợp nhau theo kiểu + nét riêng (đối xứng). p, q: người thuê hoặc người xem phòng ({ type, traits })
     pairScore(p, q, known) {
       const T = DTC.data.compatTraits;
+      if (this.muted(p, known) || this.muted(q, known)) return 0;
       let v = (DTC.data.compat[p.type] || {})[q.type] || 0;
       for (const [x, y] of [[p, q], [q, p]]) {
         for (const id of traitsOf(x, known)) {
@@ -51,6 +55,7 @@
           if (!e) continue;
           if (e.all) v += e.all;
           if (e.with) for (const [other, n] of Object.entries(e.with)) if (traitsOf(y, known).includes(other)) v += n;
+          if (e.withType && e.withType[y.type]) v += e.withType[y.type];
         }
       }
       return v;
@@ -63,10 +68,10 @@
       for (const q of DTC.Tenants.list()) {
         if (q.id === p.id) continue;
         const f = DTC.House.closeness(roomId, q.room), near = f === 1, place = this.where(roomId, q.room);
-        const rel = this.rel(p.id, q.id);
+        const rel = this.rel(p.id, q.id), mute = this.muted(p, known) || this.muted(q, known);
         let v = this.pairScore(p, q, known);
-        for (const id of traitsOf(q, known)) { const e = DTC.data.compatTraits[id]; if (e && e.feeds && near) v += e.feeds; }
-        items.push({ id: q.id, call: q.call, room: q.room, near, place, rel, v: Math.round((v + rel * C.relWeight) * f * 10) / 10 });
+        for (const id of traitsOf(q, known)) { const e = DTC.data.compatTraits[id]; if (e && e.feeds && near && !mute) v += e.feeds; }
+        items.push({ id: q.id, call: q.call, room: q.room, near, place, rel, v: mute ? 0 : Math.round((v + rel * C.relWeight) * f * 10) / 10 });
       }
       const total = U.clamp(Math.round(items.reduce((a, x) => a + x.v, 0)), C.partClamp[0], C.partClamp[1]);
       return { total, items };
@@ -78,6 +83,7 @@
       const list = DTC.Tenants.list(), news = [];
       for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
         const p = list[i], q = list[j], score = this.pairScore(p, q), near = this.adjacent(p.room, q.room);
+        if (this.muted(p) || this.muted(q)) continue;      // ngại giao tiếp: quan hệ đứng yên
         let d = 0;
         if (score > 0) d = near ? C.drift : U.chance(0.5) ? 1 : 0;
         else if (score < 0) d = near ? -C.drift : U.chance(0.5) ? -1 : 0;

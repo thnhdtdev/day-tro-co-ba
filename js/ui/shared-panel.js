@@ -12,6 +12,7 @@
 
     // Xây dựng (V2): tầng 2...
     build(card);
+    utility(card);
 
     // Từng phòng: mỗi phòng một nút, hiện số cấp đã nâng; bấm là mở bảng phòng đó
     card.appendChild(el('div', 'tcard-h', 'Từng phòng'));
@@ -38,6 +39,24 @@
     const foot = el('div', 'me-foot');
     foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
     card.appendChild(foot);
+  }
+
+  // Điện nước theo đồng hồ (V2, Chương 2): chọn giá thu
+  function utility(card) {
+    if (!DTC.Utility.on) return;
+    const C = DTC.CONFIG.utility, rate = DTC.Utility.rate, est = DTC.Utility.estimate();
+    card.appendChild(el('div', 'tcard-h', 'Điện nước'));
+    const box = el('div', 'build-box');
+    const row = el('div', 'tcard-actions');
+    row.appendChild(btn('pill btn' + (rate === 'nhaNuoc' ? ' on' : ''), 'Giá nhà nước · ' + U.money(C.rates.nhaNuoc) + '/số', () => { DTC.Utility.setRate('nhaNuoc'); DTC.Sound.play('click'); render(); }));
+    row.appendChild(btn('pill btn' + (rate === 'cao' ? ' on' : ''), 'Giá cao · ' + U.money(C.rates.cao) + '/số', () => { DTC.Utility.setRate('cao'); DTC.Sound.play('click'); render(); }));
+    box.appendChild(row);
+    box.appendChild(el('div', 'rp-note', rate === 'cao'
+      ? 'Thu cao hơn giá gốc: dư tiền, nhưng ai cũng than (−' + C.caoGrief + ' hài lòng mỗi tháng).'
+      : 'Thu đúng giá nhà nước: lời chút đỉnh, người thuê không than.'));
+    box.appendChild(el('div', 'rp-note', 'Tháng này ước thu ' + U.moneyShort(est.got) + ', trả công ty ' + U.moneyShort(est.cost)
+      + ' (' + (est.got - est.cost >= 0 ? 'lời ' : 'lỗ ') + U.moneyShort(Math.abs(est.got - est.cost)) + ').'));
+    card.appendChild(box);
   }
 
   function build(card) {

@@ -15,6 +15,7 @@
 //   Thu tiền:  traTien  trả đủ   xinKhat  xin khất   khongCo  hết tiền thật   traNo  trả luôn nợ cũ
 //   Ở / đi:    baoDonDi  báo dọn đi   oLai  đổi ý ở lại   donDiVui / donDiBuon  chào khi đi
 //              giamGia / tangGia  được giảm / bị tăng giá   doiPhongOk / doiPhongKhong  được mời đổi phòng
+//              hopDongOk / hopDongKhong  được mời ký hợp đồng (V2)
 //   Review:    reviewTot / reviewTB / reviewXau  câu đăng lên nhóm review
 //   Cô Ba:     chao, meo (mẹo), chuyenCu (kể chuyện cũ), nhanXetTot / nhanXetVua / nhanXetXau (cuối tháng)
 DTC.data.lines = {
@@ -49,6 +50,8 @@ DTC.data.lines = {
     thanThiet: ['Ê, chiều nay đi ăn hông?', 'Có đồ ăn để phần nè!', 'Bữa nay vui hông?'],
     doiPhongOk: ['Ok, chuyển liền chủ trọ ơi!', 'Phòng đó được đó, em chịu.'],
     doiPhongKhong: ['Phòng đó tệ hơn, em hổng chịu.', 'Thôi em ở đây quen rồi.'],
+    hopDongOk: ['Ký luôn, ở đây yên tâm rồi.', 'Dạ được, em ở dài dài.', 'Có giấy tờ đàng hoàng, em thích.'],
+    hopDongKhong: ['Để em suy nghĩ thêm đã.', 'Thôi, em chưa muốn ràng buộc.', 'Ở đây chưa ưng lắm, khoan ký.'],
     hatXi: ['Hắt xì! Mèo ai vậy trời!', 'Hắt xì… ngứa mũi quá.'],
     reviewTot: ['Chủ trọ dễ thương, phòng ổn áp, 10 điểm!', 'Ở mấy tháng mà như nhà mình.', 'Hàng xóm tốt, giá mềm, nên thuê.'],
     reviewTB: ['Cũng được, giá vậy là tạm.', 'Không có gì để chê, cũng không gì để khen.'],
@@ -121,6 +124,70 @@ DTC.data.lines = {
     reviewXau: ['Mạng như rùa, stream giật lag.', 'Hàng xóm khó tính, nói chút la liền.'],
   },
 
+  // ----- V2: kiểu người mới (Chương 2) -----
+  'van-phong': {
+    gioiThieu: ['Em làm văn phòng, đi sáng về chiều.', 'Em cần chỗ yên tĩnh để ngủ thôi.', 'Phòng có máy lạnh hông chủ trọ?', 'Em ký hợp đồng dài cũng được.', 'Cuối tuần em hay làm ở nhà.'],
+    vui: ['Về tới nhà mát rượi, đã ghê.', 'Được tăng lương rồi nè!', 'Nay họp ít, sướng ghê.'],
+    than: ['Mai họp sớm mà ồn quá.', 'Cúp điện, laptop hết pin rồi.', 'Sếp nhắn lúc 11 giờ đêm…'],
+    motMinh: ['Còn ba cái báo cáo nữa.', 'Thứ hai lại tới rồi.', 'Ăn trưa gì đây ta?'],
+    diLam: ['Đi làm đây, kẹt xe nữa rồi.', 'Lên công ty chút nha.'],
+    veNha: ['Tan ca rồi, mệt muốn xỉu.', 'Về nhà nằm cái đã.'],
+    sang: ['Bảy giờ rồi, trễ giờ chấm công!', 'Cà phê, phải có cà phê.'],
+    xinKhat: ['Công ty trễ lương, khất vài bữa nha.', 'Lương về là em gửi liền.'],
+    reviewTot: ['Yên tĩnh, có máy lạnh, đi làm về là ngủ ngon.', 'Chủ trọ chuyên nghiệp, hợp đồng rõ ràng.'],
+    reviewXau: ['Đêm ồn quá, sáng đi làm như zombie.', 'Cúp điện hoài, làm việc không nổi.'],
+  },
+  'cong-nhan': {
+    gioiThieu: ['Em làm công nhân khu chế xuất.', 'Em ở đâu cũng được, rẻ là được.', 'Có chỗ phơi đồ hông chủ trọ?', 'Em hay tăng ca về khuya á.', 'Em ở với người cùng quê cũng được.'],
+    vui: ['Tháng này tăng ca, có thêm tiền!', 'Chủ nhật được nghỉ, sướng ghê.', 'Ở đây như nhà mình.'],
+    than: ['Tăng ca mỏi lưng quá trời.', 'Lương chưa về, kẹt ghê.', 'Cổng khoá rồi, về trễ chút thôi mà.'],
+    motMinh: ['Gửi tiền về quê cho má.', 'Mai ca sáng hay ca chiều ta?', 'Mua gói mì ăn tạm.'],
+    diLam: ['Vô ca rồi, đi nha!', 'Xe đưa đón tới rồi.'],
+    veNha: ['Tan ca rồi, đói bụng quá.', 'Mười giờ mới về tới, mệt ghê.'],
+    sang: ['Năm giờ sáng rồi, dậy thôi.', 'Ca sáng, ráng lên.'],
+    xinKhat: ['Công ty chưa phát lương, khất xíu nha.', 'Em gửi tiền về quê rồi, kẹt quá.'],
+    reviewTot: ['Giá mềm, chủ trọ dễ, công nhân ở hợp lắm.', 'Có chỗ phơi đồ, cổng mở khuya, ưng.'],
+    reviewXau: ['Về trễ là bị khoá cổng ngoài đường.', 'Giá đội lên hoài, công nhân chịu không nổi.'],
+  },
+  'gia-dinh': {
+    gioiThieu: ['Vợ chồng em có bé hai tuổi.', 'Phòng có an toàn cho con nít hông?', 'Nhà em cần nước nóng tắm cho bé.', 'Tụi em ở lâu dài, ổn định lắm.', 'Bé nhà em ngoan, ít khóc lắm.'],
+    vui: ['Bé cười suốt, ở đây hợp ghê.', 'Có cây xanh cho bé chơi rồi.', 'Hàng xóm ai cũng thương bé.'],
+    than: ['Ồn quá, bé giật mình khóc.', 'Sữa bỉm tốn quá trời.', 'Nước nóng hư rồi, bé tắm sao?'],
+    motMinh: ['Tới giờ bé ngủ trưa rồi.', 'Mai đưa bé đi chích ngừa.', 'Đồ chơi bé vứt khắp nơi.'],
+    chao: ['Bé ơi, chào cô chú đi con!', 'Ăn cơm chưa chủ trọ?'],
+    diLam: ['Gửi bé đi nhà trẻ cái.', 'Đưa bé ra công viên chơi.'],
+    veNha: ['Đón bé về rồi nè.', 'Bé ngủ quên trên xe luôn.'],
+    sang: ['Bé dậy từ năm giờ…', 'Pha sữa cho bé cái đã.'],
+    reviewTot: ['An toàn, sạch sẽ, có nước nóng, gia đình ở rất ưng.', 'Hàng xóm thương con nít, chủ trọ chu đáo.'],
+    reviewXau: ['Ồn tới khuya, con nít ngủ không được.', 'Không an toàn cho trẻ nhỏ chút nào.'],
+  },
+  'nuoc-ngoai': {
+    gioiThieu: ['Xin chào! Tôi thích Việt Nam lắm.', 'Tôi dạy tiếng Anh ở gần đây.', 'Phòng có máy lạnh không ạ?', 'Tôi nói tiếng Việt… một chút xíu.', 'Wifi mạnh không? Tôi gọi video về nhà.'],
+    chao: ['Xin chào! Khỏe không?', 'Chào buổi sáng chủ trọ!', 'Ăn cơm chưa? Tôi biết nói rồi!'],
+    vui: ['Phở ở đây ngon quá trời!', 'Tôi thích hẻm này, rất vui.', 'Cà phê sữa đá, number one!'],
+    than: ['Nóng quá, tôi tan chảy.', 'Giấy tờ khó hiểu quá.', 'Cúp nước, tôi chưa tắm…'],
+    motMinh: ['“Cảm ơn”… “xin lỗi”… học tiếp.', 'Gọi video về cho mẹ cái.', 'Hôm nay ăn bánh mì nữa.'],
+    diLam: ['Tôi đi dạy học nhé.', 'Đi khám phá thành phố!'],
+    veNha: ['Xe máy nhiều quá trời!', 'Mệt nhưng vui lắm.'],
+    xinKhat: ['Thẻ ngân hàng tôi bị khoá, đợi chút nhé?'],
+    baoDonDi: ['Công ty cho tôi về nước gấp, xin lỗi nhé.', 'Visa sắp hết, tôi phải về rồi.'],
+    donDiVui: ['Tôi sẽ nhớ hẻm này lắm!', 'Cảm ơn chủ trọ, hẹn gặp lại!'],
+    reviewTot: ['Chủ trọ rất tốt, hàng xóm thân thiện. 10/10!', 'Sạch sẽ, có máy lạnh, tôi giới thiệu bạn bè.'],
+    reviewXau: ['Giấy tờ rắc rối, không ai giúp.', 'Cúp nước hoài, tôi không chịu nổi.'],
+  },
+  'nghe-si': {
+    gioiThieu: ['Em vẽ tranh, làm tự do.', 'Phòng có cửa sổ sáng hông chủ trọ?', 'Em cần yên tĩnh để sáng tác.', 'Tháng nào bán được tranh là dư dả.', 'Em thích chỗ có cây có gió.'],
+    vui: ['Ánh sáng chiều nay đẹp quá!', 'Bán được bức tranh rồi!', 'Cảm hứng tới rồi nè.'],
+    than: ['Ồn quá, mất hết cảm hứng.', 'Tháng này chưa ai mua tranh.', 'Đừng làm phiền em lúc vẽ mà…'],
+    motMinh: ['Màu này pha chưa tới.', 'Vẽ con mèo ngoài hẻm cái.', 'Nghệ thuật là đói, mà vui.'],
+    diLam: ['Ra phố ký họa chút.', 'Đi giao tranh cho khách.'],
+    veNha: ['Về vẽ tiếp thôi.', 'Mua thêm màu rồi nè.'],
+    sang: ['Trưa rồi hả? Vẽ tới sáng mà.', 'Sáng nay sương đẹp ghê.'],
+    xinKhat: ['Tranh chưa bán được, khất em nha.', 'Khách chưa trả tiền tranh, chủ trọ ơi.'],
+    reviewTot: ['Phòng sáng, yên tĩnh, vẽ hoài không chán.', 'Chủ trọ thông cảm cho dân nghệ sĩ.'],
+    reviewXau: ['Ồn ào, không sáng tác nổi.', 'Chủ trọ đòi tiền gắt quá.'],
+  },
+
   // ----- Người cố định -----
   tuan: {
     xinKhat: ['Cho em khất thêm tháng nữa nha.', 'Tháng sau em trả đủ, hứa luôn.'],
@@ -142,6 +209,9 @@ DTC.data.lines = {
       'Mẹo nè: bác Sáu biết hết chuyện trong dãy, hỏi bác đi.', 'Mẹo nè: nhớ đăng ký tạm trú cho người mới, phường hay kiểm tra.',
       'Mẹo nè: sinh viên với shipper hợp nhau lắm đó.', 'Mẹo nè: đồ hư thì sửa liền, để lâu người ta buồn.',
       'Mẹo nè: mặc cả thì đưa giá nhích hơn chút, đừng hét giá.', 'Mẹo nè: dư tiền thì trả thêm nợ, đỡ lãi đỡ lo.'],
+    meo2: ['Mẹo nè: gia đình có con nhỏ mà ở sát streamer là khổ lắm đó.', 'Mẹo nè: người nước ngoài với dân văn phòng hợp nhau ghê.',
+      'Mẹo nè: ký hợp đồng thì người ta ít bỏ đi, mà con không tăng giá được.', 'Mẹo nè: thu điện giá cao thì dư tiền, mà người thuê than đó.',
+      'Mẹo nè: công nhân với shipper hay nhậu chung, hợp nhau lắm.', 'Mẹo nè: nghệ sĩ hay kẹt tiền, mà ở lâu với người hiểu họ.'],
     chuyenCu: ['Hồi cô mới xây dãy này, hẻm còn là đường đất.', 'Bác Sáu dọn vô đầu tiên, phụ cô sơn tường đó.',
       'Năm đó mưa ngập tới gối, cả dãy ngồi trên giường ăn mì.', 'Thằng Tuấn hồi mới lên chở cô đi chợ hoài, tốt bụng lắm.',
       'Hồi xưa có cặp cưới nhau ở đây, giờ con tụi nó lớn rồi.'],

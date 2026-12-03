@@ -26,4 +26,15 @@ DTC.data.linesTrend = [
   { text: 'Tuổi trẻ bây giờ toàn flex.',           who: 'huu-tri', kind: 'than', year: 2026 },
   { text: 'Like share ủng hộ mình nha!',           who: 'streamer', kind: 'vui', year: 2026 },
   { text: 'Anh em ơi, gánh team giùm cái!',        who: 'streamer', kind: 'motMinh', year: 2026 },
+  // V2
+  { text: 'Đi làm vì đam mê… đam mê lương.',       who: 'van-phong', kind: 'diLam', year: 2026 },
+  { text: 'Thứ hai mà như thứ… hai mươi.',         who: 'van-phong', kind: 'than', year: 2026 },
+  { text: 'Tăng ca xong mới thấy mình là main.',  who: 'cong-nhan', kind: 'veNha', year: 2026 },
+  { text: 'Lương về, flex nhẹ tô hủ tiếu.',        who: 'cong-nhan', kind: 'vui', year: 2026 },
+  { text: 'Bé nhà mình là chân ái.',               who: 'gia-dinh', kind: 'vui', year: 2026 },
+  { text: 'Nuôi con mới thấy mình là siêu nhân.',  who: 'gia-dinh', kind: 'than', year: 2026 },
+  { text: 'Hẻm này… rất là “chill” nha!',          who: 'nuoc-ngoai', kind: 'vui', year: 2026 },
+  { text: 'Tôi biết nói “hết nước chấm” rồi!',     who: 'nuoc-ngoai', kind: 'motMinh', year: 2026 },
+  { text: 'Tranh này là cả một bầu trời cảm xúc.', who: 'nghe-si', kind: 'motMinh', year: 2026 },
+  { text: 'Nghèo mà có “vibe”.',                   who: 'nghe-si', kind: 'vui', year: 2026 },
 ];

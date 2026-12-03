@@ -29,6 +29,9 @@
     info.appendChild(el('p', 'tcard-sub', type.name + ' · ' + t.age + ' tuổi · ' + t.room));
     info.appendChild(el('p', 'tcard-sub', U.money(t.rent) + '/tháng' + (t.deposit ? ' · cọc ' + U.moneyShort(t.deposit) : ' · không cọc')));
     if (t.owedAmount) info.appendChild(el('p', 'tcard-owe', 'Đang nợ ' + U.money(t.owedAmount)));
+    if (DTC.Contracts.on) info.appendChild(el('p', 'tcard-sub', DTC.Contracts.active(t)
+      ? 'Hợp đồng ' + t.contract + ' tháng · còn ' + DTC.Contracts.monthsLeft(t) + ' tháng' : 'Không hợp đồng'));
+    if (DTC.Utility.on) { const b = DTC.Utility.bill(t); info.appendChild(el('p', 'tcard-sub', 'Điện nước ~' + U.moneyShort(b.amount) + '/tháng · ' + b.kwh + ' số')); }
     top.appendChild(info);
     box.appendChild(top);
 
@@ -75,16 +78,29 @@
 
     // Nút
     const act = el('div', 'tcard-actions');
-    const can = DTC.Tenants.canChangePrice(t) && !t.evicted;
+    const can = DTC.Tenants.canChangePrice(t) && !t.evicted, bound = DTC.Contracts.active(t);
     const down = btn('pill btn', '− ' + U.moneyShort(H.priceChange), () => price(-H.priceChange));
     const up = btn('pill btn', '+ ' + U.moneyShort(H.priceChange), () => price(H.priceChange));
-    down.disabled = up.disabled = !can;
+    down.disabled = !can;
+    up.disabled = !can || bound;
     down.title = 'Giảm giá: hài lòng +' + H.discountJoy;
-    up.title = 'Tăng giá: hài lòng −' + H.raiseGrief;
+    up.title = bound ? 'Đang trong hợp đồng: không tăng giá được' : 'Tăng giá: hài lòng −' + H.raiseGrief;
     act.appendChild(el('span', 'lbl', 'Giá'));
     act.appendChild(down); act.appendChild(up);
-    if (!t.evicted) act.appendChild(btn('pill btn warn' + (confirmEvict ? ' on' : ''), confirmEvict ? 'Chắc chưa?' : 'Mời dọn đi', evict));
+    const fine = DTC.Contracts.evictCost(t);
+    if (!t.evicted) act.appendChild(btn('pill btn warn' + (confirmEvict ? ' on' : ''), confirmEvict ? (fine ? 'Chắc chưa? Đền ' + U.moneyShort(fine) : 'Chắc chưa?') : 'Mời dọn đi', evict));
     box.appendChild(act);
+    // Ký hợp đồng với người đang ở (V2)
+    if (DTC.Contracts.on && !bound && !t.evicted && t.leavingAt == null) {
+      const ct = el('div', 'tcard-actions');
+      ct.appendChild(el('span', 'lbl', 'Hợp đồng'));
+      for (const n of DTC.CONFIG.contract.options.filter(Boolean)) {
+        const b = btn('pill btn', 'Ký ' + n + ' tháng', () => sign(n));
+        b.title = 'Hài lòng từ ' + DTC.CONFIG.contract.signHappy + ' mới chịu ký. Có hợp đồng thì ráng ở, nhưng không tăng giá được.';
+        ct.appendChild(b);
+      }
+      box.appendChild(ct);
+    }
 
     const act2 = el('div', 'tcard-actions');
     const empty = DTC.Viewing.emptyRooms();
@@ -113,6 +129,15 @@
     if (!DTC.Tenants.changeRent(openId, delta)) return;
     DTC.Sound.play(delta < 0 ? 'coin' : 'angry');
     DTC.People.say(openId, DTC.Lines.pick([t.id, t.type], delta < 0 ? 'giamGia' : 'tangGia'), delta < 0 ? 'vui' : 'than');
+    lastKey = '';
+  }
+
+  function sign(months) {
+    const t = DTC.Tenants.get(openId), r = DTC.Contracts.ask(t, months);
+    if (!r.text) return;
+    DTC.People.say(openId, r.text, r.ok ? 'vui' : 'than');
+    DTC.Sound.play(r.ok ? 'buy' : 'click');
+    DTC.UI.toast(r.ok ? cap(t.call) + ' ký hợp đồng ' + months + ' tháng' : cap(t.call) + ' chưa chịu ký (cần hài lòng từ ' + DTC.CONFIG.contract.signHappy + ')');
     lastKey = '';
   }
 
@@ -176,7 +201,7 @@
       if (!t) return close();
       const key = [DTC.People.mood(openId), t.happy, t.rent, t.owedAmount, t.leavingAt, (t.revealed || []).length,
         DTC.People.lastLine(openId), DTC.People.isOut(openId), DTC.People.sleeping(openId), confirmEvict, moveOpen, t.room,
-        DTC.Tenants.list().length, DTC.state.gossipM, DTC.state.time.m, t.registered].join('|');
+        DTC.Tenants.list().length, DTC.state.gossipM, DTC.state.time.m, t.registered, t.contractUntil, DTC.state.utility && DTC.state.utility.rate].join('|');
       if (key === lastKey) return;
       lastKey = key;
       render();

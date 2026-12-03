@@ -9,6 +9,7 @@
 //   ?nhanh               thêm tốc độ ×10
 //   ?xaytang             mở xây tầng ngay (không cần trả xong nợ)
 //   ?tang2               có sẵn tầng 2 (4 phòng trống)
+//   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
 (function () {
   const q = new URLSearchParams(location.search);
@@ -25,6 +26,7 @@
       nhanh: q.has('nhanh'),
       xaytang: q.has('xaytang'),
       tang2: q.has('tang2'),
+      chuong: num('chuong'),
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -38,8 +40,13 @@
       if (p.gio !== null) s.time.t = DTC.util.clamp((p.gio - T.dayFrom) / (T.dayTo - T.dayFrom), 0, 0.999);
       if (p.nhanh) T.speeds.push(10);
       if (p.xaytang) s.flags.xayTang = true;
+      if (p.chuong >= 2 && s.chapter.n < p.chuong) {
+        DTC.Chapters.jump(p.chuong);
+        s.viewing.list = s.viewing.list.filter(v => v.arrived);         // người xem mới theo kiểu người của chương
+        DTC.Viewing.batch();
+      }
       if (p.tang2 && !s.built.tang2) { DTC.House.addBuilt('tang2', { durability: 100, rent: 1700000 }); DTC.Viewing.batch(['P5', 'P6', 'P7', 'P8']); }
-      if (p.gio !== null || p.ngay !== null || p.tang2) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+      if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
 

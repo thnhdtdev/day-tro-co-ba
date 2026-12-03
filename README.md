@@ -14,6 +14,7 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 - **Tình huống** hiện giữa tháng: chọn cách xử lý. Có cái để sau được 3 ngày.
 - **Cuối tháng**: gõ cửa thu tiền → trả ngân hàng 5 triệu → tổng kết. Dư tiền thì trả thêm nợ.
 - Âm tiền 2 tháng liền, hoặc hết 12 tháng còn nợ: ngân hàng siết nhà. Trả xong nợ sớm: Cô Ba về thăm, chơi tiếp không giới hạn.
+- **Chương 2 (V2)**: trả xong nợ thì tháng sau vào Chương 2 "Lên tầng". Mục tiêu 12 tháng: xây tầng 2, lấp đầy 8 phòng, giữ 3,5 sao (thưởng 10tr). Mở thêm 5 kiểu người (văn phòng, công nhân, gia đình có con nhỏ, người nước ngoài, nghệ sĩ), 5 nét riêng mới, **hợp đồng** 6/12 tháng khi cho thuê, **điện nước** theo đồng hồ (Nâng cấp → Điện nước: thu giá nhà nước hay giá cao). Thua ở Chương 2 thì chơi lại từ đầu chương.
 - Xem: **kéo** (hoặc **vuốt hai ngón trên trackpad**) để dời khung nhìn · **lăn chuột / chụm hai ngón / nút + −** để phóng · nút ⌂ hoặc phím **0** về dãy trọ.
 - Phím: **cách** dừng / chạy · **F** toàn màn hình · **+ −** phóng · **mũi tên** dời khung nhìn. Game tự lưu.
 
@@ -21,7 +22,7 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 
 `python3 tools/serve.py` trong thư mục này rồi mở http://127.0.0.1:8731. Không cần cài gì thêm. (Máy chủ này dặn trình duyệt không lưu tạm file, nên sửa code xong tải lại là thấy bản mới.)
 
-Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10) · `?xaytang` (mở xây tầng 2 ngay) · `?tang2` (có sẵn tầng 2). Phím `` ` `` mở bảng xem trạng thái.
+Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10) · `?xaytang` (mở xây tầng 2 ngay) · `?tang2` (có sẵn tầng 2) · `?chuong=2` (vào thẳng Chương 2). Phím `` ` `` mở bảng xem trạng thái.
 
 Trang xem hình: [tools/nhan-vat.html](tools/nhan-vat.html) (nhân vật) · [tools/do-vat.html](tools/do-vat.html) (nâng cấp) · [tools/icon.html](tools/icon.html) (icon game).
 
@@ -47,3 +48,16 @@ Mỗi lần `git push` lên `main` là trang tự cập nhật. Trên điện th
 - [x] Bước 5 — Phòng & nâng cấp (theo bậc, có hình minh hoạ)
 - [x] Bước 6 — Tình huống & 12 tháng
 - [x] Bước 7 — Hoàn thiện: thoại đầy đủ, màn hình đầu, cài đặt, nhạc mới, cân chỉnh tiền, icon, hướng dẫn đưa lên web
+
+## Tiến độ V2 (nhánh `v2`)
+
+- [x] Bước 0 — Khung nhìn mở rộng: kéo 2 chiều, phóng theo nấc, trackpad
+- [x] Bước 1 — Nhà hai tầng: cầu thang, ban công, sân thượng, xây tầng 2
+- [x] Bước 2 — Chương 2 & kiểu người mới: 5 kiểu người, 5 nét riêng, bảng hợp nhau 11 kiểu, hợp đồng, điện nước, chương và khoản vay theo chương
+- [ ] Bước 3 — Người thuê có cuộc đời
+- [ ] Bước 4 — Người đặc biệt
+- [ ] Bước 5 — Khu phố
+- [ ] Bước 6 — Đối thủ & sự kiện lớn
+- [ ] Bước 7 — Chương 3
+- [ ] Bước 8 — Chương 4: dãy thứ hai
+- [ ] Bước 9 — Hoàn thiện V2

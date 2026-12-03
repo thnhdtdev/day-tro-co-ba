@@ -1,6 +1,7 @@
 // Tiền và nợ. MỌI thay đổi tiền phải đi qua DTC.Economy.add() để sổ thu chi tháng
 // (dùng cho bảng tổng kết) luôn đúng, và để giao diện nhận sự kiện 'money:change'.
-// state: money, debt, ledger (thu chi tháng này), history (tổng thu chi các tháng trước), negMonths
+// state: money, debt, ledger (thu chi tháng này), history (tổng thu chi các tháng trước), negMonths,
+//        debtPeak (khoản nợ lớn nhất của đợt vay đang trả, để vẽ thanh nợ; trả hết thì về 0)
 (function () {
   const C = DTC.CONFIG.money;
 
@@ -11,6 +12,7 @@
       s.ledger = [];
       s.history = [];
       s.negMonths = 0;
+      s.debtPeak = C.debt;
     },
 
     init() {
@@ -21,6 +23,11 @@
         const out = s.ledger.filter(e => e.amount < 0).reduce((a, e) => a + e.amount, 0);
         s.history.push({ m: s.time.m - 1, income: inc, spend: out });
         s.ledger = [];
+      });
+      DTC.on('debt:change', () => {
+        const s = DTC.state;
+        if (s.debt <= 0) s.debtPeak = 0;
+        else if (s.debt > s.debtPeak) s.debtPeak = s.debt;
       });
     },
 

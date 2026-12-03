@@ -43,7 +43,8 @@
   let lastChips = '';
   function renderChips() {
     const box = $('notices'), list = DTC.Situations.pending(), q = DTC.Quests.current(), day = DTC.state.time.day;
-    const key = list.map(p => p.key + ':' + (p.due - day)).join() + '|' + (q ? q.id + q.text + q.done : '');
+    const ch = DTC.Chapters.bar();
+    const key = list.map(p => p.key + ':' + (p.due - day)).join() + '|' + (q ? q.id + q.text + q.done : '') + '|' + (ch ? ch.text : '');
     if (key === lastChips) return;
     lastChips = key;
     box.innerHTML = '';
@@ -53,6 +54,16 @@
       bar.appendChild(el('b', null, q.done ? '✓ ' : 'Cô Ba giao: '));
       bar.appendChild(el('span', null, q.title + ' · ' + (q.done ? 'xong, đã nhận thưởng' : q.text)));
       bar.addEventListener('click', () => DTC.UI.toast('Nhiệm vụ Cô Ba: ' + q.title + '. Làm xong được thưởng 500k.'));
+      box.appendChild(bar);
+    }
+    // Mục tiêu chương (V2)
+    if (ch && !q) {
+      const bar = el('button', 'quest' + (ch.done ? ' done' : ''));
+      bar.type = 'button';
+      bar.appendChild(el('b', null, (ch.done ? '✓ ' : '') + ch.title + ': '));
+      bar.appendChild(el('span', null, ch.text));
+      bar.addEventListener('click', () => DTC.UI.toast(ch.done ? ch.title + ': ' + ch.text + '.'
+        : ch.title + ' — ' + ch.goals.map(g => (g.ok ? '✓ ' : '') + g.title.toLowerCase() + ' (' + g.text + ')').join(', ') + '. Đạt hết được Cô Ba thưởng ' + U.moneyShort(DTC.Chapters.data.reward) + '.', 6000));
       box.appendChild(bar);
     }
     for (const p of list) {
