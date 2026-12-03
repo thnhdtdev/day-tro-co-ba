@@ -3,6 +3,12 @@
 (function () {
   const D = DTC.data.house;
 
+  // Vị trí theo tầng: gắn top (trần), bottom (sàn), feet (chỗ đặt chân) vào bố cục từng phòng
+  for (const r of D.rooms) {
+    const f = D.floors[r.floor || 0];
+    Object.assign(r, { floor: r.floor || 0, top: f.ceilY, bottom: f.floorY, feet: f.feet });
+  }
+
   DTC.module('House', {
     newGame(s) {
       s.rooms = D.rooms.map(r => Object.assign({ id: r.id, levels: {}, broken: [], tenant: null }, D.start[r.id]));
@@ -20,10 +26,10 @@
 
     // Phòng nằm ở toạ độ (x, y) trong cảnh, hoặc null
     at(x, y) {
-      if (y < D.ceilY || y > D.floorY) return null;
-      const r = D.rooms.find(r => x >= r.x && x < r.x + r.w);
+      const r = D.rooms.find(r => x >= r.x && x < r.x + r.w && y >= r.top && y <= r.bottom);
       return r ? r.id : null;
     },
+    floorOf(id) { return this.layout(id).floor; },
 
     // Bấm vào cảnh: main.js hỏi từng mô-đun (mô-đun nạp sau hỏi trước), ai nhận thì dừng
     tap(x, y) {

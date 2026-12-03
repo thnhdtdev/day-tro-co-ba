@@ -240,7 +240,7 @@ Người xem phòng thấy bộ hợp thì chịu giá cao hơn 10%, ở thì +1
 
 Mỗi bước xong chơi thử được ngay, như V1.
 
-0. **Khung nhìn mở rộng.** Làm trước mọi thứ vì V2 cần nhiều chỗ: dãy trọ cao 2–3 tầng, hẻm dài gấp đôi cho khu phố. Luật chơi V1 giữ nguyên, chỉ đổi cách nhìn:
+0. ✅ **Khung nhìn mở rộng.** Làm trước mọi thứ vì V2 cần nhiều chỗ: dãy trọ cao 2–3 tầng, hẻm dài gấp đôi cho khu phố. Luật chơi V1 giữ nguyên, chỉ đổi cách nhìn:
    - Kéo khung nhìn 2 chiều (ngang và dọc) bằng chuột hoặc vuốt, có giới hạn để không kéo ra ngoài.
    - Phóng to / thu nhỏ theo nấc số nguyên để pixel luôn sắc: lăn chuột, chụm hai ngón tay, hoặc nút +/−. Nhớ nấc người chơi chọn.
    - Thế giới chia theo tầng: vị trí tính theo tầng (tầng → độ cao), để thêm tầng 2 chỉ cần thêm dữ liệu.

@@ -1,16 +1,25 @@
-// Khung nhìn (co giãn, kéo ngang) và các lớp vẽ.
-// Cảnh vẽ theo lớp, lớp z nhỏ vẽ trước. Mô-đun nào cần vẽ thì tự đăng ký lớp của mình:
-//   DTC.Render.layer('nguoi', 20, ctx => { ... })
-// Lớp đang dùng: 0 trời · 10 nhà · 15 khung chọn · 20 người (Bước 1) · 40 đêm · 45 đèn · 50 hiệu ứng
+// Khung nhìn (camera) và các lớp vẽ.
+//   - Phóng theo số nguyên (s = số điểm ảnh màn hình cho mỗi điểm game) để pixel luôn sắc.
+//     "Vừa khít" (fit): cảnh cao 200 điểm vừa chiều cao màn hình (điện thoại dọc: vừa 2 phòng bề ngang).
+//     Người chơi phóng to / thu nhỏ theo nấc quanh mức vừa khít; nấc được nhớ trong trình duyệt.
+//   - Kéo khung nhìn 2 chiều trong giới hạn data/house.js (bounds). Mặc định canh giữa dãy trọ, mặt hẻm ở đáy.
+//   - Toạ độ trong cảnh không đổi theo khung nhìn: mọi thứ vẽ theo toạ độ cảnh, Render lo dịch và phóng.
+// Cảnh vẽ theo lớp, lớp z nhỏ vẽ trước. Mô-đun nào cần vẽ thì tự đăng ký: DTC.Render.layer('ten', z, (ctx, view) => ...)
 (function () {
   const C = DTC.CONFIG.view;
-  const worldW = () => DTC.data.house.world.W;
+  const PREF = 'day-tro-co-ba-view';
+  const B = () => DTC.data.house.bounds;
+  const house = () => DTC.data.house;
+
+  let canvasEl = null, stageEl = null;
 
   DTC.Render = {
-    // W, H: kích thước khung nhìn (điểm); left/right: mép trái/phải trong cảnh;
-    // oy: phần dư phía trên khi màn hình cao hơn cảnh; s: hệ số phóng canvas; u: pixel CSS mỗi điểm
-    view: { W: C.minW, H: C.H, left: 0, right: C.minW, oy: 0, s: 1, u: 1 },
-    camLeft: null,          // null = tự canh giữa
+    // W, H: kích thước khung nhìn (điểm); left/top/right/bottom: mép khung nhìn trong cảnh;
+    // oy = −top (giữ cho code cũ); s: hệ số phóng canvas; u: pixel CSS mỗi điểm cảnh; ui: đơn vị giao diện HTML (--u)
+    view: { W: C.minW, H: C.H, left: 0, top: 0, right: C.minW, bottom: C.H, oy: 0, s: 1, u: 1 },
+    zoom: 0,                // nấc phóng so với vừa khít (âm: xa hơn, dương: gần hơn)
+    fit: 1,
+    cam: null,              // { cx, cy } tâm khung nhìn trong cảnh; null = mặc định (canh giữa dãy trọ)
     layers: [],
 
     layer(name, z, draw) {
@@ -18,49 +27,92 @@
       this.layers.sort((a, b) => a.z - b.z);
     },
 
-    get pannable() { return this.view.W < worldW(); },
+    // Kéo được theo chiều nào
+    get canPanX() { const b = B(); return this.view.W < b.x1 - b.x0; },
+    get canPanY() { const b = B(); return this.view.H < b.bottom - b.top; },
+    get pannable() { return this.canPanX || this.canPanY; },
+    get zoomRange() { return { min: Math.max(1, Math.ceil(this.fit / 2)) - this.fit, max: this.fit * 2 - this.fit }; },
 
-    // Phóng theo số nguyên để pixel không nhoè. Màn hình cao hơn cảnh thì phần dư dồn lên trời.
-    resize(canvas, stage) {
+    init(canvas, stage) {
+      canvasEl = canvas; stageEl = stage;
+      try { const p = JSON.parse(localStorage.getItem(PREF)); if (p && Number.isFinite(p.zoom)) this.zoom = p.zoom; } catch (e) { /* bỏ qua */ }
+    },
+
+    resize() {
       const dpr = window.devicePixelRatio || 1;
-      const pw = Math.floor(window.innerWidth * dpr);
-      const ph = Math.floor(window.innerHeight * dpr);
-      let s = Math.max(1, Math.floor(ph / C.H));
-      if (pw / s < C.minW) s = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
-      const W = Math.floor(pw / s), H = Math.max(C.H, Math.floor(ph / s)), u = s / dpr;
-
-      canvas.width = W * s;
-      canvas.height = H * s;
-      stage.style.width = W * u + 'px';
-      stage.style.height = H * u + 'px';
-      stage.style.setProperty('--u', u);
-      this.view = Object.assign(this.view, { W, H, oy: H - C.H, s, u });
-      stage.classList.toggle('pannable', this.pannable);
-      this.setLeft(this.camLeft === null ? null : this.camLeft);
+      const pw = Math.floor(window.innerWidth * dpr), ph = Math.floor(window.innerHeight * dpr);
+      let fit = Math.max(1, Math.floor(ph / C.H));
+      if (pw / fit < C.minW) fit = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
+      this.fit = fit;
+      const r = this.zoomRange;
+      this.zoom = DTC.util.clamp(this.zoom, r.min, r.max);
+      const s = fit + this.zoom, u = s / dpr, ui = fit / dpr;   // giao diện HTML theo mức vừa khít, không phóng theo cảnh
+      const W = Math.floor(pw / s), H = Math.floor(ph / s);
+      canvasEl.width = W * s;
+      canvasEl.height = H * s;
+      stageEl.style.width = W * u + 'px';
+      stageEl.style.height = H * u + 'px';
+      stageEl.style.setProperty('--u', ui);
+      Object.assign(this.view, { W, H, s, u, ui });
+      this.place();
     },
 
-    // left = null: canh giữa cả dãy
-    setLeft(left) {
-      const v = this.view, ww = worldW();
-      if (!this.pannable) { left = -Math.floor((v.W - ww) / 2); this.camLeft = null; }
-      else {
-        if (left === null) left = Math.floor((ww - v.W) / 2);
-        left = Math.round(DTC.util.clamp(left, 0, ww - v.W));
-        this.camLeft = left;
-      }
-      v.left = left;
-      v.right = left + v.W;
+    // Đặt khung nhìn theo tâm cam (hoặc mặc định), rồi giữ trong giới hạn
+    place() {
+      const v = this.view, b = B(), D = house();
+      let left, top;
+      if (this.cam) { left = this.cam.cx - v.W / 2; top = this.cam.cy - v.H / 2; }
+      else { left = D.gate.x + (D.yard.x + D.yard.w - D.gate.x) / 2 - v.W / 2; top = b.bottom - v.H; }
+      left = v.W >= b.x1 - b.x0 ? (b.x0 + b.x1 - v.W) / 2 : DTC.util.clamp(left, b.x0, b.x1 - v.W);
+      top = DTC.util.clamp(top, Math.min(b.top, b.bottom - v.H), b.bottom - v.H);   // màn hình cao hơn cảnh: phần dư là trời
+      left = Math.round(left); top = Math.round(top);
+      Object.assign(v, { left, top, right: left + v.W, bottom: top + v.H, oy: -top });
+      if (this.cam) this.cam = { cx: left + v.W / 2, cy: top + v.H / 2 };
+      stageEl.classList.toggle('pannable', this.pannable);
     },
+
+    // Kéo khung nhìn theo số điểm cảnh
+    panBy(dx, dy) {
+      const v = this.view;
+      this.cam = { cx: v.left + v.W / 2 + dx, cy: v.top + v.H / 2 + dy };
+      this.place();
+    },
+
+    // Phóng to (+1) / thu nhỏ (−1) một nấc, giữ yên điểm dưới con trỏ (clientX, clientY) nếu có
+    zoomBy(step, clientX, clientY) {
+      const r = this.zoomRange, z = DTC.util.clamp(this.zoom + step, r.min, r.max);
+      if (z === this.zoom) return false;
+      const rect = canvasEl.getBoundingClientRect();
+      const px = clientX == null ? rect.width / 2 : clientX - rect.left, py = clientY == null ? rect.height / 2 : clientY - rect.top;
+      const before = this.toWorld(canvasEl, rect.left + px, rect.top + py);
+      if (!this.cam) this.cam = { cx: this.view.left + this.view.W / 2, cy: this.view.top + this.view.H / 2 };
+      this.zoom = z;
+      this.resize();
+      // Dịch để điểm cảnh dưới con trỏ vẫn nằm dưới con trỏ
+      const after = this.toWorld(canvasEl, rect.left + px, rect.top + py);
+      this.panBy(before.x - after.x, before.y - after.y);
+      try { localStorage.setItem(PREF, JSON.stringify({ zoom: this.zoom })); } catch (e) { /* bỏ qua */ }
+      DTC.emit('view:zoom', { zoom: this.zoom });
+      return true;
+    },
+
+    // Về dãy trọ: nấc vừa khít, canh giữa
+    home() {
+      this.cam = null;
+      if (this.zoom !== 0) { this.zoom = 0; this.resize(); try { localStorage.setItem(PREF, JSON.stringify({ zoom: 0 })); } catch (e) { /* bỏ qua */ } }
+      else this.place();
+    },
+    get atHome() { return !this.cam && this.zoom === 0; },
 
     // Toạ độ chuột/ngón tay → toạ độ trong cảnh
     toWorld(canvas, clientX, clientY) {
       const r = canvas.getBoundingClientRect(), v = this.view;
-      return { x: (clientX - r.left) / v.u + v.left, y: (clientY - r.top) / v.u - v.oy };
+      return { x: (clientX - r.left) / v.u + v.left, y: (clientY - r.top) / v.u + v.top };
     },
 
     draw(ctx) {
       const v = this.view;
-      ctx.setTransform(v.s, 0, 0, v.s, -v.left * v.s, v.oy * v.s);
+      ctx.setTransform(v.s, 0, 0, v.s, -v.left * v.s, -v.top * v.s);
       ctx.imageSmoothingEnabled = false;
       for (const l of this.layers) l.draw(ctx, v);
     },

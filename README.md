@@ -14,7 +14,8 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 - **Tình huống** hiện giữa tháng: chọn cách xử lý. Có cái để sau được 3 ngày.
 - **Cuối tháng**: gõ cửa thu tiền → trả ngân hàng 5 triệu → tổng kết. Dư tiền thì trả thêm nợ.
 - Âm tiền 2 tháng liền, hoặc hết 12 tháng còn nợ: ngân hàng siết nhà. Trả xong nợ sớm: Cô Ba về thăm, chơi tiếp không giới hạn.
-- Phím: **cách** dừng / chạy · **F** toàn màn hình. Game tự lưu.
+- Xem: **kéo** (hoặc **vuốt hai ngón trên trackpad**) để dời khung nhìn · **lăn chuột / chụm hai ngón / nút + −** để phóng · nút ⌂ hoặc phím **0** về dãy trọ.
+- Phím: **cách** dừng / chạy · **F** toàn màn hình · **+ −** phóng · **mũi tên** dời khung nhìn. Game tự lưu.
 
 ## Chạy trên máy
 

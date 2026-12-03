@@ -56,7 +56,7 @@ js/gfx/               HÌNH
   sprites.js          nhân vật 16×26 ghép lớp, 4 hướng, tâm trạng, chân dung 48×48
   looks.js            sinh ngoại hình ngẫu nhiên theo nghề
   upgrade-art.js      hình minh hoạ nâng cấp: icon 16×16 từng cấp + vẽ từng cấp lên cảnh
-  render.js           khung nhìn, co giãn, kéo ngang, lớp vẽ
+  render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ
   scene.js            trời, phố, dây điện, hẻm, 4 phòng có nội thất, mái tôn, cổng, sân phơi
   icons.js            icon pixel cho HTML
 
@@ -74,6 +74,7 @@ js/ui/                GIAO DIỆN HTML
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
   situation-ui.js     hộp tình huống, chip việc đang chờ, thanh nhiệm vụ
   reviews-ui.js       màn hình nhóm review
+  view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
   title.js            màn hình đầu: Chơi tiếp / Ván mới
 js/dev/debug.js       tham số thử nghiệm, bảng xem trạng thái
@@ -205,6 +206,13 @@ Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu
 - Vẽ: `DTC.Sprites.draw(ctx, look, x, y, 'down'|'up'|'left'|'right', khung 0–2, 'vui'|'binh'|'buon'|'gian'|'ngu')`. Chân dung: `DTC.Sprites.portrait(look, tâmTrạng)`.
 - Thêm kiểu tóc / áo / phụ kiện: vẽ lưới ký tự trong `js/gfx/sprites.js` (HAIR, TOP_DETAIL, GEAR), rồi thêm tên vào `byType` trong `data/looks.js`. Mở `tools/nhan-vat.html` để xem.
 - Thêm việc trong ngày cho người thuê: thêm hàm vào `ACTS` trong `js/systems/people.js` và trọng số vào `routine` của kiểu người.
+
+## Khung nhìn (V2 Bước 0)
+
+- Toạ độ cảnh cố định; `DTC.Render.view` cho biết đang nhìn chỗ nào: `left, top, right, bottom, W, H` (điểm cảnh), `s` (điểm ảnh mỗi điểm cảnh), `u` (pixel CSS mỗi điểm cảnh), `ui` (đơn vị giao diện HTML = `--u`, không đổi khi phóng).
+- Phóng theo nấc số nguyên quanh mức vừa khít (`Render.zoom`, nhớ trong trình duyệt). Kéo trong `data/house.js → bounds`. Mặc định canh giữa dãy trọ, mặt hẻm ở đáy.
+- Vẽ cái gì phủ cả màn hình thì dùng `view.left / top / W / H` (đừng giả định khung nhìn bắt đầu ở y = 0).
+- Tầng: `data/house.js → floors`; mỗi phòng có `floor`, và `House.layout(id)` có sẵn `top` (trần), `bottom` (sàn), `feet` theo tầng. Vẽ trong phòng dùng các số này, không dùng `D.ceilY / D.floorY` của tầng trệt.
 
 ## Khởi động
 

@@ -77,7 +77,7 @@
   // ================= Vẽ lên cảnh: trong phòng =================
   // r: bố cục phòng (data/house.js), st: trạng thái phòng, lit: đèn đang bật, now: giây
   function room(g, r, st, lit, now) {
-    const L = st.levels || {}, H = D(), x = r.x, top = H.ceilY, fl = H.floorY, cx = x + Math.floor(r.w / 2);
+    const L = st.levels || {}, H = D(), x = r.x, top = r.top, fl = r.bottom, cx = x + Math.floor(r.w / 2);   // theo tầng
     const lm = L['lam-mat'] || 0, nn = L['nuoc-nong'] || 0, nt = L['noi-that'] || 0, kg = L['khong-gian'] || 0;
 
     if (kg >= 2) {                                               // cửa sổ trời: vệt nắng rọi xuống (kính vẽ ở roofItems)

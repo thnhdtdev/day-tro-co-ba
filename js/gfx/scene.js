@@ -119,10 +119,41 @@
     R(g, hx0, D.groundY - 2, hx1 - hx0, 2, '#8f8170');
   }
 
+  // ---------- Nhà phố hai bên hẻm (V2: sẽ thành tạp hoá, cà phê, nhà tổ trưởng, Trọ Xanh) ----------
+  function lots(g, v) {
+    const d = dark();
+    for (const [k, L] of D.lots.entries()) {
+      if (L.x > v.right || L.x + L.w < v.left) continue;
+      const fh = 24, top = D.floorY - L.floors * fh - 4, pr = ramp(L.color);
+      R(g, L.x, top, L.w, D.floorY - top, L.color);
+      R(g, L.x, top - 3, L.w, 3, pr[3]); R(g, L.x - 1, top - 4, L.w + 2, 1, pr[4]);          // mép mái bằng
+      R(g, L.x + L.w - 3, top, 3, D.floorY - top, pr[3]);
+      // Tầng trên: cửa sổ, ban công, cục nóng máy lạnh
+      for (let f = 1; f < L.floors; f++) {
+        const y = D.floorY - (f + 1) * fh + 2;
+        for (let wx = L.x + 6; wx < L.x + L.w - 12; wx += 18) {
+          const lit = d > 0.5 && hash(k * 31 + f * 7 + wx) > 0.4;
+          R(g, wx, y + 3, 10, 12, '#6d4c35'); R(g, wx + 1, y + 4, 8, 10, lit ? '#ffd98a' : rgb(mixRGB([170, 214, 230], [40, 52, 90], d)));
+          R(g, wx + 5, y + 4, 1, 10, '#6d4c35');
+        }
+        R(g, L.x + 3, y + 16, L.w - 7, 1, pr[4]); for (let x = L.x + 4; x < L.x + L.w - 4; x += 3) R(g, x, y + 16, 1, 4, pr[4]);   // lan can
+        if (hash(k + f) > 0.5) { R(g, L.x + L.w - 14, y + 5, 8, 5, '#e6eaee'); R(g, L.x + L.w - 12, y + 6, 4, 3, '#9aa3ad'); }
+        R(g, L.x + 6, y + 12, 3, 4, '#b0563c'); R(g, L.x + 5, y + 9, 5, 3, '#5f9e58');
+      }
+      // Tầng trệt: biển hiệu trống + cửa cuốn đóng
+      const gy = D.floorY - fh + 2;
+      R(g, L.x + 4, gy - 2, L.w - 10, 6, pr[4]); R(g, L.x + 5, gy - 1, L.w - 12, 4, '#f4f1ea');
+      for (let x = L.x + 9; x < L.x + L.w - 10; x += 6) R(g, x, gy, 3, 2, '#c9c2b0');
+      R(g, L.x + 5, gy + 5, L.w - 12, D.floorY - gy - 5, '#9aa3ad');
+      for (let y = gy + 6; y < D.floorY; y += 2) R(g, L.x + 5, y, L.w - 12, 1, '#7f8894');
+      R(g, L.x + (L.w >> 1) - 3, D.floorY - 3, 6, 1, '#4b4f5a');                                  // tay nắm cửa cuốn
+    }
+  }
+
   // ---------- Một phòng ----------
   function room(g, r, i) {
     const st = DTC.House.get(r.id), t = st && st.tenant ? DTC.Tenants.get(st.tenant) : null;
-    const pr = ramp(r.paint), x = r.x, top = D.ceilY, fl = D.floorY;
+    const pr = ramp(r.paint), x = r.x, top = r.top, fl = r.bottom;   // theo tầng của phòng
     R(g, x, top, r.w, fl - top, r.paint);
     R(g, x, top, r.w, 2, pr[3]);                                 // bóng trần
     R(g, x, fl - 10, r.w, 1, pr[3]);                             // nẹp chân tường
@@ -197,17 +228,17 @@
   // Đồ trong phòng theo kiểu người thuê. Thêm kiểu mới: thêm một hàm ở đây.
   const DECOR = {
     shipper(g, r, t) {
-      const x = r.x + r.w - 17, fl = D.floorY;
+      const x = r.x + r.w - 17, fl = r.bottom;
       R(g, x, fl - 14, 12, 11, '#d9883e'); R(g, x, fl - 14, 12, 2, '#efa65e'); R(g, x + 11, fl - 12, 1, 9, '#b0652a');   // thùng giao hàng
       R(g, x + 3, fl - 10, 6, 3, '#f4f1ea');
       if (!(P() && P().isOut(t.id))) {                           // mũ bảo hiểm treo tường khi anh ở nhà
         const c = ramp(t.look.acc || '#f2b705');
-        R(g, r.x + r.w - 9, D.ceilY + 14, 1, 2, '#5b4636');
-        R(g, r.x + r.w - 12, D.ceilY + 16, 7, 3, c[2]); R(g, r.x + r.w - 11, D.ceilY + 15, 5, 1, c[1]); R(g, r.x + r.w - 13, D.ceilY + 19, 9, 1, c[3]);
+        R(g, r.x + r.w - 9, r.top + 14, 1, 2, '#5b4636');
+        R(g, r.x + r.w - 12, r.top + 16, 7, 3, c[2]); R(g, r.x + r.w - 11, r.top + 15, 5, 1, c[1]); R(g, r.x + r.w - 13, r.top + 19, 9, 1, c[3]);
       }
     },
     'huu-tri'(g, r) {
-      const x = r.x, fl = D.floorY, top = D.ceilY;
+      const x = r.x, fl = r.bottom, top = r.top;
       R(g, x + r.w - 17, top + 6, 12, 2, '#a8362f'); R(g, x + r.w - 16, top + 8, 10, 1, '#7a241f');   // bàn thờ nhỏ
       R(g, x + r.w - 14, top + 2, 4, 4, '#e8d9b0'); R(g, x + r.w - 9, top + 4, 2, 2, '#c9a24a');
       R(g, x + 30, fl - 8, 15, 2, '#8a5a3c'); R(g, x + 31, fl - 6, 1, 3, '#6b4430'); R(g, x + 43, fl - 6, 1, 3, '#6b4430');   // bàn trà
@@ -216,7 +247,7 @@
       R(g, x + r.w - 9, fl - 7, 5, 4, '#b0563c'); R(g, x + r.w - 10, fl - 12, 7, 5, '#5f9e58'); R(g, x + r.w - 8, fl - 14, 3, 2, '#77b86e');   // chậu cây
     },
     chung(g, r) {
-      const x = r.x + r.w - 14, fl = D.floorY;
+      const x = r.x + r.w - 14, fl = r.bottom;
       R(g, x, fl - 9, 10, 2, '#8a5a3c'); R(g, x + 1, fl - 7, 1, 4, '#6b4430'); R(g, x + 8, fl - 7, 1, 4, '#6b4430');
     },
   };
@@ -298,6 +329,7 @@
   DTC.Render.layer('troi', 0, (g, v) => { sky(g, v); city(g, v); wires(g, v); });
   DTC.Render.layer('nha', 10, (g, v) => {
     ground(g, v);
+    lots(g, v);
     D.rooms.forEach((r, i) => room(g, r, i));
     walls(g); roof(g);
     D.rooms.forEach(r => DTC.Art.roofItems(g, r, DTC.House.get(r.id)));   // đồ trên mái
@@ -306,8 +338,8 @@
   DTC.Render.layer('chon', 15, g => {
     const r = DTC.Scene.selected && DTC.House.layout(DTC.Scene.selected);
     if (!r) return;
-    const c = '#fff4a8', h = D.floorY - D.ceilY;
-    R(g, r.x, D.ceilY, r.w, 1, c); R(g, r.x, D.floorY - 1, r.w, 1, c); R(g, r.x, D.ceilY, 1, h, c); R(g, r.x + r.w - 1, D.ceilY, 1, h, c);
+    const c = '#fff4a8', h = r.bottom - r.top;
+    R(g, r.x, r.top, r.w, 1, c); R(g, r.x, r.bottom - 1, r.w, 1, c); R(g, r.x, r.top, 1, h, c); R(g, r.x + r.w - 1, r.top, 1, h, c);
   });
   // ----- Lớp 36: mưa (trời xám, hạt mưa xiên) · lớp 37: đèn lồng khi có tiệc -----
   DTC.Render.layer('mua', 36, (g, v) => {

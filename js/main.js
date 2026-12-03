@@ -22,22 +22,44 @@
     DTC.Title.show(saved);
   }
 
-  // 2. Co giãn theo cửa sổ
-  const resize = () => R.resize(canvas, stage);
-  window.addEventListener('resize', resize);
-  resize();
+  // 2. Co giãn theo cửa sổ (khung nhìn: js/gfx/render.js)
+  R.init(canvas, stage);
+  window.addEventListener('resize', () => R.resize());
+  R.resize();
 
-  // 3. Chạm / kéo: kéo ngang để xem dãy trọ khi màn hình hẹp; chạm (không kéo) là bấm vào cảnh
-  let drag = null;
+  // 3. Chạm / kéo / phóng:
+  //    kéo (chuột hoặc một ngón) = dời khung nhìn · chạm không kéo = bấm vào cảnh
+  //    lăn chuột / chụm hai ngón / phím + − = phóng to thu nhỏ · phím 0 = về dãy trọ
+  const pts = new Map();               // ngón tay / chuột đang chạm
+  let drag = null, pinch = null;
   canvas.addEventListener('pointerdown', e => {
-    drag = { x: e.clientX, y: e.clientY, left: R.view.left, moved: false };
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {                               // bắt đầu chụm hai ngón
+      const [a, b] = [...pts.values()];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) };
+      drag = null;
+      return;
+    }
+    drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
   });
   canvas.addEventListener('pointermove', e => {
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size >= 2) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d / pinch.d > 1.3 || d / pinch.d < 0.77) {
+        R.zoomBy(d > pinch.d ? 1 : -1, (a.x + b.x) / 2, (a.y + b.y) / 2);
+        pinch.d = d;
+      }
+      return;
+    }
     if (!drag) return;
     if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) > 6) drag.moved = true;
-    if (drag.moved && R.pannable) R.setLeft(drag.left - (e.clientX - drag.x) / R.view.u);
+    if (drag.moved && R.pannable) R.panBy(-(e.clientX - drag.lx) / R.view.u, -(e.clientY - drag.ly) / R.view.u);
+    drag.lx = e.clientX; drag.ly = e.clientY;
   });
+  const lift = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
   canvas.addEventListener('pointerup', e => {
+    lift(e);
     if (drag && !drag.moved) {
       const w = R.toWorld(canvas, e.clientX, e.clientY);
       // Mô-đun nạp sau (vẽ đè lên trên) được hỏi trước; ai có hàm tap() trả về true là đã nhận
@@ -50,7 +72,42 @@
     }
     drag = null;
   });
-  window.addEventListener('pointercancel', () => { drag = null; });
+  window.addEventListener('pointercancel', e => { lift(e); drag = null; });
+  window.addEventListener('pointerup', e => { lift(e); if (e.target !== canvas) drag = null; });
+  // Bánh xe / trackpad:
+  //   chụm hai ngón trên trackpad (trình duyệt gửi kèm ctrlKey) hoặc Ctrl + lăn  → phóng
+  //   con lăn chuột (từng nấc ±120)                                              → phóng
+  //   vuốt hai ngón trên trackpad (trái/phải, lên/xuống)                          → dời khung nhìn
+  let wheel = 0;
+  const isMouseWheel = e => e.deltaMode !== 0 || (e.deltaX === 0 && e.wheelDeltaY && e.wheelDeltaY % 120 === 0);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    if (e.ctrlKey || isMouseWheel(e)) {
+      wheel += e.deltaY;
+      const need = e.ctrlKey ? 25 : 60;                 // chụm trackpad gửi số nhỏ: nhạy hơn
+      if (Math.abs(wheel) >= need) { R.zoomBy(wheel < 0 ? 1 : -1, e.clientX, e.clientY); wheel = 0; }
+      return;
+    }
+    R.panBy(e.deltaX / R.view.u, e.deltaY / R.view.u);
+  }, { passive: false });
+  // Safari trên Mac: chụm trackpad đi qua sự kiện gesture riêng
+  let gesture = 1;
+  canvas.addEventListener('gesturestart', e => { e.preventDefault(); gesture = 1; });
+  canvas.addEventListener('gesturechange', e => {
+    e.preventDefault();
+    if (e.scale / gesture > 1.25) { R.zoomBy(1, e.clientX, e.clientY); gesture = e.scale; }
+    else if (e.scale / gesture < 0.8) { R.zoomBy(-1, e.clientX, e.clientY); gesture = e.scale; }
+  });
+  window.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || DTC.UI.modalOpen) return;
+    if (e.key === '+' || e.key === '=') R.zoomBy(1);
+    else if (e.key === '-' || e.key === '_') R.zoomBy(-1);
+    else if (e.key === '0') R.home();
+    else if (e.key.startsWith('Arrow')) {
+      const k = 12 / Math.max(1, R.view.s / R.fit);
+      R.panBy(e.key === 'ArrowLeft' ? -k : e.key === 'ArrowRight' ? k : 0, e.key === 'ArrowUp' ? -k : e.key === 'ArrowDown' ? k : 0);
+    }
+  });
 
   // 4. Vòng lặp: cập nhật theo bước cố định 1/60 giây, tối đa 0,5 giây mỗi khung
   let last = performance.now();

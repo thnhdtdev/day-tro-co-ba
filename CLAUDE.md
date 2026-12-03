@@ -12,7 +12,7 @@
 
 - Game web pixel làm chủ dãy trọ 4 phòng. Kịch bản đầy đủ: `KICH-BAN-V1.md` (bản gốc trên claude.ai: https://claude.ai/artifact/Dvjw3orkZfccUHF5uA34Z1).
 - Tiến độ ghi trong `README.md`. Đã xong **cả 7 bước V1**. Đọc `docs/CAU-TRUC.md` trước khi thêm code. Việc tiếp theo: người dùng chơi thử, sửa theo góp ý; đưa lên web bằng GitHub Pages (repo `origin` trên GitHub, hướng dẫn trong README).
-- Kịch bản V2 (4 chương, nhà nhiều tầng, người thuê có cuộc đời, khu phố, dãy thứ hai): `KICH-BAN-V2.md`, chia 9 bước. Chưa bắt đầu làm.
+- Kịch bản V2 (4 chương, nhà nhiều tầng, người thuê có cuộc đời, khu phố, dãy thứ hai): `KICH-BAN-V2.md`, chia 10 bước (0–9). Làm trên nhánh git `v2`. Đã xong Bước 0 (khung nhìn: phóng theo nấc, kéo 2 chiều, dữ liệu tầng, hẻm dài có nhà phố). Tiếp theo: Bước 1 — Nhà hai tầng.
 - Cô Ba cứu 3 triệu một lần khi âm tiền lần đầu; đã trả hết nợ thì không còn thua vì âm tiền.
 - Cân bằng đã chốt khi chạy thử 12 tháng: hài lòng có "quen dần" (trên 60 tự tụt), người đang ở so giá không tính danh tiếng; anh Tuấn được cho khất thì tháng 10 trả đủ.
 - Đã chốt với người dùng: 1 ngày = 20 giây (10 giây sáng tối chớp quá), đêm dịu; phòng hỏng (độ bền < 40) vẫn cho thuê nhưng giá hợp lý trừ 300k.
