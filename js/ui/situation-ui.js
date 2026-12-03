@@ -22,7 +22,7 @@
       return;
     }
     const buttons = x.choices.map((c, i) => ({
-      label: DTC.Situations.label(x, c, who),
+      label: DTC.Situations.label(x, c, who, info.other),
       kind: c.lazy ? 'alt' : i === 0 ? '' : 'alt',
       onClick: () => done(inst, i),
     }));

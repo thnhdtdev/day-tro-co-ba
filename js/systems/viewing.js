@@ -2,7 +2,8 @@
 // state.viewing = { list: [người xem], nextId }
 // Người xem: { id, name, call, gender, type, age, budget, budgetHint: [thấp, cao], intro, look, traits, hints (gợi ý nét riêng),
 //              room (phòng đang để ý), arrive / leave (ngày + phần ngày, ví dụ 3.4), arrived, bargained, counter,
-//              friendOf: { id, call } (V2: bạn của người đang ở, do nét "hiếu khách" dẫn tới) }
+//              friendOf: { id, call } (V2: bạn của người đang ở, do nét "hiếu khách" hoặc người rất vui dẫn tới),
+//              returning: { room } (V2: người cũ quay lại, nét riêng biết sẵn), priceMul (chịu giá cao hơn) }
 // V2: kiểu người / nét riêng có 'chapter' chỉ xuất hiện từ chương đó; cho thuê có thể kèm hợp đồng (contracts.js).
 // Sự kiện: viewer:arrive { viewer } · viewer:leave { viewer, reason, text } · viewer:accepted { viewer, tenant }
 (function () {
@@ -101,15 +102,34 @@
       }
     },
 
-    // V2: người "hiếu khách" thỉnh thoảng dẫn bạn tới xem phòng (đầu tháng)
+    // V2: người "hiếu khách", hoặc người đang rất vui (trên 80, từ Bước 3), thỉnh thoảng dẫn bạn tới xem phòng (đầu tháng)
     friends() {
       const s = DTC.state, empty = this.emptyRooms();
       if (!empty.length) return;
       for (const t of DTC.Tenants.list()) {
-        const refer = Math.max(0, ...DTC.Tenants.traitsOf(t, true).map(x => x.refer || 0));
+        const happy = DTC.Life.on && t.happy > DTC.CONFIG.happy.referAbove ? 0.1 : 0;
+        const refer = Math.max(happy, ...DTC.Tenants.traitsOf(t, true).map(x => x.refer || 0));
         if (!refer || !U.chance(refer) || s.viewing.list.length >= CV.maxWaiting) continue;
         s.viewing.list.push(makeViewer(U.pick(empty), now() + U.rand(0.3, 2), t));
       }
+    },
+
+    // V2: người cũ quay lại xem phòng (life.js gọi). b: dòng trong sổ người thuê
+    addReturning(b) {
+      const s = DTC.state, type = DTC.data.tenantTypes.find(x => x.id === b.type), empty = this.emptyRooms();
+      if (!type || !empty.length) return null;
+      const v = {
+        id: 'v' + s.viewing.nextId++, name: b.name, call: b.call, gender: b.gender || 'nam', type: b.type,
+        age: (b.age || type.age[0]) + Math.max(1, Math.round((s.time.m - b.to) / 12)),
+        budget: Math.round(type.budget[1] * 1.1 / 50000) * 50000, traits: (b.traits || []).slice(), hints: [],
+        budgetHint: [type.budget[0], Math.round(type.budget[1] * 1.1 / 100000) * 100000],
+        intro: DTC.Lines.pick([b.type], 'quayLai'), look: JSON.parse(JSON.stringify(b.look)),
+        room: empty.includes(b.room) ? b.room : U.pick(empty), arrive: now() + U.rand(0.3, 2), arrived: false, bargained: false, counter: null,
+        returning: { room: b.room, bookId: b.id }, priceMul: 1.1, friendOf: null,
+      };
+      v.leave = v.arrive + U.rand(CV.stayDays[0], CV.stayDays[1]);
+      s.viewing.list.push(v);
+      return v;
     },
 
     // Giữa tháng: phòng trống mà không ai đang xem thì thỉnh thoảng có người ghé
@@ -146,7 +166,7 @@
     // Mức giá cao nhất người này chịu cho phòng đó. contract: số tháng hợp đồng (0 = không)
     maxPrice(v, roomId, deposit, contract) {
       const fair = DTC.House.fairPrice(roomId);
-      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair) * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
+      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
     },
 
     // Chủ trọ đưa giá. Trả về { result: 'dongY' | 'mac' | 'boDi', price, text }
@@ -175,7 +195,8 @@
       L.splice(L.indexOf(v), 1);
       const t = DTC.Tenants.add({
         id: v.id, name: v.name, call: v.call, gender: v.gender, type: v.type, age: v.age,
-        room: roomId, rent: price, owedMonths: 0, traits: v.traits || [], revealed: [], look: v.look, intro: v.intro,
+        room: roomId, rent: price, owedMonths: 0, traits: v.traits || [], revealed: v.returning ? (v.traits || []).slice() : [], look: v.look, intro: v.intro,
+        returning: !!v.returning,
         happy: U.clamp(Math.round(60 + (fair - price) / 20000), 30, 85),
         deposit: deposit ? price : 0, sinceDay: s.time.day,
         contract: DTC.Contracts.on ? contract || 0 : 0, friendOf: v.friendOf ? v.friendOf.id : null,

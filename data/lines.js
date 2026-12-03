@@ -50,6 +50,7 @@ DTC.data.lines = {
     thanThiet: ['Ê, chiều nay đi ăn hông?', 'Có đồ ăn để phần nè!', 'Bữa nay vui hông?'],
     doiPhongOk: ['Ok, chuyển liền chủ trọ ơi!', 'Phòng đó được đó, em chịu.'],
     doiPhongKhong: ['Phòng đó tệ hơn, em hổng chịu.', 'Thôi em ở đây quen rồi.'],
+    quayLai: ['Chủ trọ còn phòng hông? Em quay lại nè!', 'Nhớ dãy trọ quá, cho em ở lại nha.', 'Em với bạn gái muốn thuê lại đó chủ trọ.', 'Đi đâu cũng không bằng ở đây.'],
     hopDongOk: ['Ký luôn, ở đây yên tâm rồi.', 'Dạ được, em ở dài dài.', 'Có giấy tờ đàng hoàng, em thích.'],
     hopDongKhong: ['Để em suy nghĩ thêm đã.', 'Thôi, em chưa muốn ràng buộc.', 'Ở đây chưa ưng lắm, khoan ký.'],
     hatXi: ['Hắt xì! Mèo ai vậy trời!', 'Hắt xì… ngứa mũi quá.'],

@@ -12,7 +12,8 @@
 //   minM / maxM              chỉ xảy ra từ tháng thứ … tới tháng thứ …
 //   season: ['mua']          chỉ vào mùa đó (data/months.js)
 //   once                     cả ván chỉ một lần · oncePer: 'who' mỗi người một lần · cooldown: n tháng mới lặp lại
-//   groundOnly               chỉ người ở tầng trệt (ngập nước)
+//   groundOnly               chỉ người ở tầng trệt (ngập nước) · unmarried: chỉ cặp chưa cưới · couple: phòng còn đủ hai người (V2)
+//   scheduled                không bốc ngẫu nhiên, chỉ hiện khi được hẹn (cuộc đời: data/life.js)
 //   needEmpty                cần có phòng trống · notRoomFlag: phòng người đó chưa có cờ này (vd 'cachAm')
 //   skipIfGuard              bỏ qua nếu dãy đã có nâng cấp chặn ('xe-uot'…) · guard + guarded: có thì tự giải quyết đẹp
 //   deadline                 số ngày để chọn; quá hạn tự chọn lựa chọn có lazy: true
@@ -78,7 +79,7 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'chia-tay', title: 'Chia tay rồi!', who: 'type:cap-doi', oncePer: 'who', minStay: 2,
+    id: 'chia-tay', title: 'Chia tay rồi!', who: 'type:cap-doi', oncePer: 'who', minStay: 2, unmarried: true, couple: true,
     say: '{ai} chia tay. Ai cũng muốn giữ phòng {phong}.',
     choices: [
       { label: 'Giữ {a}', effects: [{ split: 0 }], result: '{b} dọn đi, để lại một bài review.' },
@@ -214,8 +215,8 @@ DTC.data.situations = [
     id: 'gd-be-khoc', title: 'Em bé khóc đêm', who: 'type:gia-dinh', cooldown: 2, deadline: 3, notRoomFlag: 'cachAm', weight: 2,
     say: 'Hàng xóm than: “Bé phòng {phong} khóc cả đêm, tụi em ngủ không được chủ trọ ơi!”',
     choices: [
-      { label: 'Dán cách âm phòng {phong}', cost: 1500000, effects: [{ roomFlag: 'cachAm' }, { happy: 3, to: 'neighbors' }, { happy: 3, to: 'who' }], result: 'Dán mút cách âm xong, cả dãy ngủ ngon.' },
-      { label: 'Tặng cả dãy bịt tai', cost: 200000, effects: [{ happy: 1, to: 'others' }], result: 'Ai cũng cười: “Chủ trọ chu đáo ghê.”' },
+      { label: 'Dán cách âm phòng {phong}', cost: 1500000, effects: [{ money: -1500000 }, { roomFlag: 'cachAm' }, { happy: 3, to: 'neighbors' }, { happy: 3, to: 'who' }], result: 'Dán mút cách âm xong, cả dãy ngủ ngon.' },
+      { label: 'Tặng cả dãy bịt tai', cost: 200000, effects: [{ money: -200000 }, { happy: 1, to: 'others' }], result: 'Ai cũng cười: “Chủ trọ chu đáo ghê.”' },
       { label: 'Con nít mà, thông cảm', lazy: true, effects: [{ happy: -3, to: 'neighbors' }, { happy: 2, to: 'who' }], result: '{ai} cảm ơn, mà hàng xóm thì mắt thâm quầng.' },
     ],
   },
@@ -223,7 +224,7 @@ DTC.data.situations = [
     id: 'nn-giay-to', title: 'Giấy tờ tạm trú người nước ngoài', who: 'type:nuoc-ngoai', oncePer: 'who', deadline: 4,
     say: '{ai} cầm xấp giấy: “Chủ trọ ơi, phường nói tôi phải khai báo tạm trú… tôi không hiểu gì hết.”',
     choices: [
-      { label: 'Chở lên phường làm giùm', cost: 300000, effects: [{ happy: 8, to: 'who' }, { rep: 0.05 }], result: '“Cảm ơn chủ trọ! Bạn bè tôi sẽ biết chỗ này tốt lắm.”' },
+      { label: 'Chở lên phường làm giùm', cost: 300000, effects: [{ money: -300000 }, { happy: 8, to: 'who' }, { rep: 0.05 }], result: '“Cảm ơn chủ trọ! Bạn bè tôi sẽ biết chỗ này tốt lắm.”' },
       { label: 'Chỉ đường cho tự đi', effects: [{ happy: 1, to: 'who' }], result: '{ai} đi lạc hai vòng mới tới phường.' },
       { label: 'Tự lo đi', lazy: true, effects: [{ happy: -8, to: 'who' }], result: '{ai} buồn: “Giấy tờ ở đây khó quá…”' },
     ],

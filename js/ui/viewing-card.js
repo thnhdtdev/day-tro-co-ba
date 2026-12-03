@@ -28,6 +28,7 @@
     info.appendChild(el('p', 'vc-sub', type.name + ' · ' + v.age + ' tuổi'));
     info.appendChild(el('p', 'vc-sub', 'Ngân sách: khoảng ' + U.moneyShort(v.budgetHint[0]) + '–' + U.moneyShort(v.budgetHint[1])));
     if (v.friendOf) info.appendChild(el('p', 'vc-sub vc-friend', 'Bạn của ' + v.friendOf.call));
+    if (v.returning) info.appendChild(el('p', 'vc-sub vc-friend', 'Người cũ, từng ở ' + v.returning.room + ' · chịu giá cao hơn 10%'));
     head.appendChild(info);
     if (list.length > 1) {
       const i = list.indexOf(v), nav = el('div', 'vc-nav');
@@ -41,6 +42,7 @@
     box.appendChild(el('p', 'vc-say' + (cur.reply ? ' reply' : ''), '“' + (cur.reply || v.intro) + '”'));
     if (!cur.reply) {
       for (const h of v.hints || []) box.appendChild(el('p', 'vc-trait', '“' + h + '”'));
+      if (v.returning && v.traits.length) box.appendChild(el('p', 'vc-trait', 'Đã biết: ' + v.traits.map(id => DTC.data.traits.find(x => x.id === id).name.toLowerCase()).join(', ')));
       box.appendChild(el('p', 'vc-hint', 'Thích: ' + type.likes.toLowerCase() + ' · Ghét: ' + type.hates.toLowerCase()));
     }
 

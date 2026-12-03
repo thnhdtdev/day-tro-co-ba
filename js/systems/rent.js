@@ -19,7 +19,7 @@
     const traits = DTC.Tenants.traitsOf(t, true);
     if (traits.some(x => x.neverAsk)) return 0;
     if (t.id === 'tuan' && t.owedAmount > 0) return 1;       // anh Tuấn: chuyện riêng, giải quyết ở Bước 6
-    let p = DTC.Tenants.typeOf(t).askChance || 0.05;
+    let p = (DTC.Tenants.typeOf(t).askChance || 0.05) + DTC.Life.askBonus(t);
     for (const x of traits) p += x.askChance || 0;
     if (t.happy < 40) p += 0.15;
     return Math.min(0.9, p);
@@ -64,6 +64,7 @@
       const amount = rent + (bill ? bill.amount : 0);
       let r = DTC.Story.rentOverride(t, rent, roomId);       // trả trước, thỏa thuận, chuyện anh Tuấn
       if (r) { if (bill) r.bill = Object.assign({}, bill, { amount: 0 }); }   // chủ trọ bao điện nước tháng đó
+      else if ((r = DTC.Life.rentOverride(t, amount))) { if (bill) r.bill = Object.assign({}, bill, { amount: 0 }); }   // thất nghiệp, đã hứa cho khất (ghi nợ cả điện nước)
       else if (t.happy < 25 && U.chance(0.5)) r = { status: 'neMat', amount, bill, text: '(Gõ hoài không ai mở cửa…)' };
       else if (U.chance(askChance(t))) r = { status: 'xinKhat', amount, bill, text: DTC.Lines.pick(who, 'xinKhat') };
       else {
@@ -122,6 +123,7 @@
       const me = DTC.state.monthEnd;
       if (!me || me.stage !== 'rent') return;
       me.report = DTC.Happiness.monthEnd();
+      me.life = DTC.Life.monthEnd();                     // V2: ai sang giai đoạn mới (ra trường, cưới, có con…)
       me.upkeep = DTC.Upkeep.monthEnd();                 // hao độ bền tháng này (ảnh hưởng tháng sau), wifi, máy giặt
       me.extra = DTC.Story.monthEnd();                   // thu thêm từ tình huống (góc kho...)
       me.utility = DTC.Utility.monthEnd(me);             // V2: trả công ty điện nước

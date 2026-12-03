@@ -44,6 +44,8 @@
     // Tháng ngoài đời (8, 9, ... 12, 1, ... 7)
     get month() { return this.monthOf(DTC.state.time.m); },
     monthOf(m) { return (C.startMonth - 1 + m) % 12 + 1; },
+    // Nhãn ngắn cho album: "T8 · năm 1". Ván bắt đầu tháng 8 năm 1; qua tháng 1 là sang năm 2.
+    label(m) { return 'T' + this.monthOf(m) + ' · năm ' + (Math.floor((C.startMonth - 1 + m) / 12) + 1); },
     // Thông tin tháng trong data/months.js
     get monthData() { return DTC.data.months[DTC.state.time.m % DTC.data.months.length]; },
 

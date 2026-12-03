@@ -162,6 +162,7 @@
     }
     for (const n of rp.notices) card.appendChild(el('p', 'me-warn small', cap(n.call) + ' báo cuối tháng sau dọn đi: “' + n.text + '”' + (n.broke ? ' (bỏ ngang hợp đồng: mất cọc)' : '')));
     for (const n of rp.held || []) card.appendChild(el('p', 'me-warn small', cap(n.call) + ' buồn lắm, muốn đi mà còn hợp đồng ' + n.left + ' tháng nên ráng ở.'));
+    for (const n of DTC.state.monthEnd.life || []) card.appendChild(el('p', n.good ? 'me-good' : 'me-info', '✦ ' + n.text));
     for (const n of rp.contracts || []) card.appendChild(el('p', 'me-info', 'Hợp đồng ' + n.months + ' tháng của ' + n.call + ' hết hạn. Muốn ký lại thì bấm vào người đó.'));
     for (const n of rp.stays) card.appendChild(el('p', 'me-good', cap(n.call) + ' đổi ý, ở lại: “' + n.text + '”'));
     for (const l of rp.left) {

@@ -24,6 +24,7 @@
     out.push(...DTC.Story.parts(t));
     out.push(...DTC.Construction.parts(t));
     out.push(...DTC.Utility.parts(t));
+    out.push(...DTC.Life.parts(t));
     // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
     const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);
     if (settle > 0) out.push({ v: -settle, why: 'quen dần' });

@@ -131,10 +131,14 @@
       const names = t.name.split(' và ');
       if (names.length < 2) return;
       const keep = names[k], gone = names[1 - k];
-      const g = k === 0 ? t.gender : t.gender === 'nam' ? 'nu' : 'nam';
+      const g = k === 0 ? t.gender : t.gender2 || (t.gender === 'nam' ? 'nu' : 'nam');
       t.name = keep;
       t.call = (t.age < 24 ? 'em ' : g === 'nam' ? 'anh ' : 'chị ') + keep;
       t.gender = g;
+      t.gender2 = null;
+      t.married = false;
+      if (t.prevType) { DTC.Life.become(t, t.prevType); t.prevType = null; }     // cặp ghép từ hai người độc thân: về kiểu cũ
+      if (t.life) t.life.push({ m: DTC.state.time.m, text: 'Chia tay ' + gone, look: JSON.parse(JSON.stringify(t.look)) });
       t.happy = U.clamp(t.happy - 5, 0, 100);
       DTC.Reviews.post({ id: t.id + '-cu', call: gone, type: t.type, look: DTC.Looks.random(t.type, U.random, g === 'nam' ? 'nu' : 'nam'), happy: t.happy - 10 }, null);
     },

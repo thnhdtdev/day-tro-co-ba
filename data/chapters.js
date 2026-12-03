@@ -3,7 +3,7 @@
 //   debtPerMonth  mỗi cuối tháng trả ngân hàng bắt buộc bao nhiêu
 //   unlocks       mở tính năng gì (các hệ thống hỏi DTC.Chapters.has('...')):
 //                   xayTang  xây tầng 2 · types2 / traits2  kiểu người, nét riêng mới
-//                   hopDong  hợp đồng 6/12 tháng · dienNuoc  điện nước theo đồng hồ
+//                   hopDong  hợp đồng 6/12 tháng · dienNuoc  điện nước theo đồng hồ · cuocDoi  người thuê có cuộc đời (life.js)
 //   goals         mục tiêu chương: id do chapters.js kiểm tra (đạt hết thì nhận thưởng cuối chương)
 //   reward        thưởng khi đạt hết mục tiêu
 //   intro / outro Cô Ba gọi lúc vào chương / hết chương
@@ -15,7 +15,7 @@ DTC.data.chapters = [
   },
   {
     n: 2, name: 'Lên tầng', months: 12, debtPerMonth: 5000000,
-    unlocks: ['xayTang', 'types2', 'traits2', 'hopDong', 'dienNuoc'],
+    unlocks: ['xayTang', 'types2', 'traits2', 'hopDong', 'dienNuoc', 'cuocDoi'],
     goals: [
       { id: 'tang2', text: 'Xây xong tầng 2' },
       { id: 'full', text: 'Lấp đầy cả dãy' },

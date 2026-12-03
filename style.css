@@ -444,3 +444,12 @@ b.down { color: var(--bad); }
 /* ---------- V2 Bước 1: xây dựng ---------- */
 .build-box { padding: calc(var(--u) * 2px); border: calc(var(--u) * 0.5px) solid #c9a24a; border-radius: calc(var(--u) * 2px); background: #fff6dc; margin-bottom: calc(var(--u) * 2px); }
 .build-box .tcard-actions .big-btn.small { flex: 1; }
+
+/* Album người thuê (V2 Bước 3): dòng thời gian từng người */
+.album-tabs { margin-bottom: calc(var(--u) * 2px); }
+.album-row { align-items: flex-start; }
+.tl { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1px) calc(var(--u) * 3px); margin-top: calc(var(--u) * 1.5px); padding-top: calc(var(--u) * 1.5px); border-top: calc(var(--u) * 0.5px) dashed #d9c3a3; }
+.tl-item { display: flex; align-items: center; gap: calc(var(--u) * 1px); color: #6b5545; font-size: calc(var(--u) * 3.6px); line-height: 1.2; }
+.tl-item b { color: #8a6d55; font-weight: 800; }
+.tl-item canvas, .tl-item img { flex: none; border-radius: calc(var(--u) * 1px); background: #f3e4c8; }
+.tcard-stage { color: #6a4fb3; font-weight: 800; }

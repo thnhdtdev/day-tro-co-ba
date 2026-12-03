@@ -19,6 +19,7 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   upgrades.js         nâng cấp phòng và nâng cấp chung
   months.js           12 tháng: mùa, mưa, nhiệm vụ Cô Ba
   situations.js       tình huống (khung + 2 mẫu; Bước 6 viết đủ 16)
+  life.js             cuộc đời người thuê (V2): các lần sang giai đoạn + tình huống hẹn (scheduled)
   lines.js            thoại gốc
   lines-trend.js      thoại hot trend (thay riêng khi trend cũ)
   looks.js            ngoại hình: màu da/tóc/áo, kiểu theo nghề, ngoại hình Cô Ba, anh Tuấn, bác Sáu
@@ -50,7 +51,8 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   happiness.js        hài lòng hằng tháng, nét riêng lộ ra, báo dọn đi, dọn đi, tự chấm sao
   reviews.js          nhóm review: bài đăng, bình luận (mỗi bài là một đánh giá gấp 3)
   story.js            cốt truyện + mùa: anh Tuấn, người bí ẩn, chia tay, tạm trú, Tết, sinh viên dọn đi, mùa nóng
-  situations.js       tình huống: bốc 2–4 cái mỗi tháng, áp dụng hệ quả, hạn 3 ngày
+  situations.js       tình huống: bốc 2–4 cái mỗi tháng, áp dụng hệ quả, hạn 3 ngày; schedule() hẹn đúng người
+  life.js             cuộc đời (V2): sang giai đoạn cuối tháng, ở chung, người cũ quay lại, album (t.life)
   quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
   endings.js          3 kết thúc, chế độ chơi tiếp
   weather.js          mưa theo mùa
@@ -74,7 +76,7 @@ js/ui/                GIAO DIỆN HTML
   shared-panel.js     bảng nâng cấp chung (nút Nâng cấp)
   month-end.js        bảng đi thu tiền + tổng kết tháng, màn thua
   viewing-card.js     thẻ hồ sơ người xem phòng
-  book.js             sổ người thuê (đang ở + đã đi)
+  book.js             album người thuê: đang ở / đã đi / quan hệ, dòng thời gian từng người
   tenant-card.js      thẻ người thuê (bấm vào người)
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
   situation-ui.js     hộp tình huống, chip việc đang chờ, thanh nhiệm vụ
@@ -155,6 +157,7 @@ Không phải sửa `main.js`.
 | `chapter:start` / `chapter:end` | `{ chapter }` / `{ chapter, ok, goals, reward, next }` | chapters |
 | `contract:sign` | `{ tenant, months }` | contracts |
 | `utility:rate` | `{ rate }` | utility |
+| `life:change` / `life:merge` | `{ tenant, change, other }` / `{ tenant, other }` | life |
 | `title:close` | — | title (đóng màn hình đầu) |
 | `tenant:in` | `{ tenant }` | tenants |
 | `tenant:out` | `{ tenant, reason, refund }` | tenants (dọn đi) |

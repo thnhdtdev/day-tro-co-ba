@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 10,
+    VERSION: 11,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -94,6 +94,15 @@
         s.utility = { rate: 'nhaNuoc' };
         s.debtPeak = s.debt > 0 ? Math.max(DTC.CONFIG.money.debt, s.debt) : 0;
         for (const t of Object.values(s.tenants)) { t.contract = 0; t.contractUntil = -1; t.breaking = false; t.friendOf = null; }
+        return s;
+      },
+      // Bản 10 (V2 Bước 2) chưa có cuộc đời người thuê, album
+      10: s => {
+        s.lifeNext = [];
+        for (const t of Object.values(s.tenants)) {
+          t.life = [{ m: t.since, text: 'Dọn vào ' + t.room, look: JSON.parse(JSON.stringify(t.look)) }];
+          t.stage = null; t.married = false; t.returning = false;
+        }
         return s;
       },
     },

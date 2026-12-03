@@ -5,7 +5,8 @@
 //   since (tháng dọn vào), sinceDay (ngày dọn vào; 0 = từ đầu tháng), intro, look,
 //   leavingAt (tháng sẽ dọn đi, hoặc null), evicted (bị mời đi), priceChangedM (tháng đổi giá gần nhất),
 //   registered (đã đăng ký tạm trú), loyalUntil, deal, prepaidUntil, mysteryAt (cốt truyện: js/systems/story.js),
-//   contract, contractUntil, breaking (hợp đồng V2: js/systems/contracts.js), friendOf (bạn của ai giới thiệu) } }
+//   contract, contractUntil, breaking (hợp đồng V2: js/systems/contracts.js), friendOf (bạn của ai giới thiệu),
+//   life (album), stage, married, marriedM, gender2, returning (cuộc đời V2: js/systems/life.js) } }
 // look: ngoại hình pixel (data/looks.js), lưu cùng người thuê để mở lại vẫn y hệt
 // state.book = [] sổ người thuê đã đi: { id, name, call, type, look, room, from, to, reason, review }
 // Hài lòng, đánh giá, quyết định dọn đi: js/systems/happiness.js
@@ -34,6 +35,7 @@
         leavingAt: null, evicted: false, priceChangedM: -1,
         registered: src.registered != null ? src.registered : false,
         contract: 0, contractUntil: -1, breaking: false, friendOf: src.friendOf || null,
+        life: [], stage: null, married: false, returning: !!src.returning,
       };
       if (src.contract) DTC.Contracts.sign(t, src.contract);
       s.tenants[t.id] = t;
@@ -49,7 +51,7 @@
       const refund = t.breaking ? 0 : Math.max(0, t.deposit - t.owedAmount);   // bỏ ngang hợp đồng: mất cọc
       if (refund > 0) DTC.Economy.add(-refund, 'Trả cọc ' + t.room, 'coc');
       s.book.push({
-        id: t.id, name: t.name, call: t.call, type: t.type, look: t.look, room: t.room,
+        id: t.id, name: t.name, call: t.call, type: t.type, look: t.look, room: t.room, age: t.age, gender: t.gender, traits: t.traits.slice(),
         from: t.since, to: s.time.m, reason, review: review || null, unpaid: Math.max(0, t.owedAmount - t.deposit), broke: !!t.breaking,
       });
       const room = DTC.House.get(t.room);
@@ -66,7 +68,7 @@
       if (delta > 0 && DTC.Contracts.active(t)) return false;              // đang trong hợp đồng: không tăng giá
       t.rent += delta;
       t.priceChangedM = DTC.state.time.m;
-      t.happy = U.clamp(t.happy + (delta < 0 ? H.discountJoy : -H.raiseGrief), 0, 100);
+      t.happy = U.clamp(t.happy + (delta < 0 ? H.discountJoy : -Math.round(H.raiseGrief * DTC.Life.raiseGriefMul(t))), 0, 100);
       DTC.emit('tenant:price', { tenant: t, delta });
       return true;
     },

@@ -10,6 +10,7 @@
 //   ?xaytang             mở xây tầng ngay (không cần trả xong nợ)
 //   ?tang2               có sẵn tầng 2 (4 phòng trống)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
+//   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
 (function () {
   const q = new URLSearchParams(location.search);
@@ -27,6 +28,7 @@
       xaytang: q.has('xaytang'),
       tang2: q.has('tang2'),
       chuong: num('chuong'),
+      doi: q.has('doi'),
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -40,6 +42,7 @@
       if (p.gio !== null) s.time.t = DTC.util.clamp((p.gio - T.dayFrom) / (T.dayTo - T.dayFrom), 0, 0.999);
       if (p.nhanh) T.speeds.push(10);
       if (p.xaytang) s.flags.xayTang = true;
+      if (p.doi) DTC.Life.boost = 8;
       if (p.chuong >= 2 && s.chapter.n < p.chuong) {
         DTC.Chapters.jump(p.chuong);
         s.viewing.list = s.viewing.list.filter(v => v.arrived);         // người xem mới theo kiểu người của chương
