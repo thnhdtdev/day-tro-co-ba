@@ -416,7 +416,19 @@ b.down { color: var(--bad); }
   box-shadow: 0 calc(var(--u) * 0.8px) 0 rgba(90, 60, 20, 0.35);
   font-size: calc(var(--u) * 3.7px);
 }
-.tk-card.small { width: auto; max-width: min(calc(var(--u) * 118px), calc(100vw - var(--u) * 4px)); }
+/* Thu gọn: chỉ dòng tiêu đề. Rê chuột vào (máy tính) hoặc chạm tiêu đề (.open) thì hiện đầy đủ */
+.tk-card:not(.open) { width: auto; max-width: min(calc(var(--u) * 118px), calc(100vw - var(--u) * 4px)); }
+#notices .tk-card:not(.open) > :not(.tk-head) { display: none; }
+.tk-card .tk-count.full, .tk-card.open .tk-count.short { display: none; }
+.tk-card.open .tk-count.full { display: inline; }
+.tk-month { display: flex; align-items: center; gap: calc(var(--u) * 1.5px); }
+@media (hover: hover) {
+  .tk-card:hover { width: min(calc(var(--u) * 118px), calc(100vw - var(--u) * 4px)); }
+  #notices .tk-card:hover > :not(.tk-head) { display: block; }
+  #notices .tk-card:hover > .tk-month { display: flex; }
+  .tk-card:hover .tk-count.short { display: none; }
+  .tk-card:hover .tk-count.full { display: inline; }
+}
 #notices .tk-card button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: calc(var(--u) * 1.5px); width: 100%; }
 .tk-head { font-size: calc(var(--u) * 4.3px); }
 .tk-head .px-icon.star { width: calc(var(--u) * 4.5px); height: calc(var(--u) * 4.5px); }

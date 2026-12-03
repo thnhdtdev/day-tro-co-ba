@@ -1,16 +1,13 @@
 // Khung nhiệm vụ (góc trái dưới, trên các chip việc đang chờ).
 //   Chương 1: nhiệm vụ Cô Ba theo tháng (quests.js).
-//   Từ Chương 2: nhóm nhiệm vụ đang làm (tasks.js) — từng mục có đếm tiến độ, mục xong gạch ngang, dòng thưởng;
-//               "Việc trong tháng" (bấm để mở / đóng); dòng mục tiêu chương (bấm xem chi tiết).
-//   Bấm tiêu đề: thu gọn / mở ra (nhớ trong trình duyệt). Điện thoại mặc định thu gọn.
+//   Từ Chương 2: nhóm nhiệm vụ đang làm (tasks.js) — từng mục có đếm tiến độ, mục xong gạch ngang, dòng thưởng,
+//               việc trong tháng, dòng mục tiêu chương (bấm xem chi tiết).
+//   Bình thường thu gọn một dòng; rê chuột vào thì hiện đầy đủ (CSS :hover). Điện thoại: chạm tiêu đề để mở / đóng.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const KEY = 'day-tro-co-ba-nhiem-vu';
-  const pref = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
-  if (pref.small == null) pref.small = window.innerWidth < 600;
-  const savePref = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) { /* trình duyệt chặn lưu: thôi */ } };
+  let open = false;            // chạm tiêu đề (điện thoại): giữ mở
   let last = '';
 
   const icon = name => { const s = el('span', 'px-icon ' + name); s.setAttribute('aria-hidden', 'true'); return s; };
@@ -35,7 +32,7 @@
   function render(m) {
     const box = $('task-card');
     box.innerHTML = '';
-    const card = el('div', 'tk-card' + (pref.small ? ' small' : ''));
+    const card = el('div', 'tk-card' + (open ? ' open' : ''));
     const head = el('button', 'tk-head');
     head.type = 'button';
     head.appendChild(icon('star'));
@@ -55,35 +52,32 @@
     } else if (m.view) {
       const v = m.view, left = v.goals.filter(g => !g.done).length;
       head.appendChild(el('b', 'tk-title', v.title));
-      head.appendChild(el('span', 'tk-count', pref.small ? (v.goals.length - left) + '/' + v.goals.length + ' mục' : v.index + '/' + v.total));
+      head.appendChild(el('span', 'tk-count short', (v.goals.length - left) + '/' + v.goals.length + ' mục'));   // thu gọn: bao nhiêu mục xong
+      head.appendChild(el('span', 'tk-count full', v.index + '/' + v.total));                                  // mở ra: nhóm thứ mấy
       body = el('div', 'tk-body');
       for (const g of v.goals) body.appendChild(row(g.done, g.text + (g.streak && !g.done ? ' (cuối tháng tính)' : ''), g.show));
       body.appendChild(el('div', 'tk-reward', 'Thưởng: ' + rewardText(v.reward)));
     }
     if (!head.querySelector('.tk-title') && m.ch) head.appendChild(el('b', 'tk-title', m.ch.title));
-    head.addEventListener('click', () => { DTC.Sound.play('click'); pref.small = !pref.small; savePref(); last = ''; });
+    head.addEventListener('click', () => { DTC.Sound.play('click'); open = !open; card.classList.toggle('open', open); });
     card.appendChild(head);
-    if (body && !pref.small) card.appendChild(body);
+    if (body) card.appendChild(body);
 
     // Việc trong tháng
-    if (m.month && !pref.small) {
-      const mo = m.month, line = el('button', 'tk-month' + (mo.paid ? ' done' : ''));
-      line.type = 'button';
+    if (m.month) {
+      const mo = m.month, line = el('div', 'tk-month' + (mo.paid ? ' done' : ''));
       line.appendChild(icon('book'));
       line.appendChild(el('b', null, 'Việc trong tháng'));
       line.appendChild(el('span', 'tk-num', mo.done + '/' + mo.total));
       line.appendChild(el('span', 'tk-gift', mo.paid ? '· đã nhận ' + U.moneyShort(mo.reward) : '· thưởng ' + U.moneyShort(mo.reward)));
-      line.addEventListener('click', () => { DTC.Sound.play('click'); pref.month = !pref.month; savePref(); last = ''; });
       card.appendChild(line);
-      if (pref.month) {
-        const list = el('div', 'tk-body tk-month-list');
-        for (const x of mo.items) list.appendChild(row(x.done, x.text, x.show));
-        card.appendChild(list);
-      }
+      const list = el('div', 'tk-body tk-month-list');
+      for (const x of mo.items) list.appendChild(row(x.done, x.text, x.show));
+      card.appendChild(list);
     }
 
     // Mục tiêu chương
-    if (m.ch && !pref.small) {
+    if (m.ch) {
       const c = el('button', 'tk-chapter' + (m.ch.done ? ' done' : ''));
       c.type = 'button';
       c.appendChild(el('b', null, (m.ch.done ? '✓ ' : '') + m.ch.title + ': '));
@@ -107,7 +101,7 @@
     },
     frame() {
       if (!DTC.state) return;
-      const m = model(), key = JSON.stringify(m) + pref.small + pref.month;
+      const m = model(), key = JSON.stringify(m);
       if (key === last) return;
       last = key;
       render(m);
