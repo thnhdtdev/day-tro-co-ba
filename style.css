@@ -58,6 +58,7 @@ button { font: inherit; cursor: pointer; background: none; color: inherit; borde
 .px-icon.hammer { width: calc(var(--u) * 5.85px); height: calc(var(--u) * 5.85px); background-image: var(--px-hammer); }
 .px-icon.book   { width: calc(var(--u) * 5.2px); height: calc(var(--u) * 5.85px); background-image: var(--px-book); }
 .px-icon.chat   { width: calc(var(--u) * 5.85px); height: calc(var(--u) * 3.9px); background-image: var(--px-chat); }
+.px-icon.hood   { width: calc(var(--u) * 7.15px); height: calc(var(--u) * 5.85px); background-image: var(--px-hood); }
 
 /* ---------- Ô chỉ số và nút ---------- */
 .pill {
@@ -557,8 +558,58 @@ b.down { color: var(--bad); }
 .mg-tsub { margin-top: calc(var(--u) * 0.8px); color: #8a6d55; font-size: calc(var(--u) * 3.2px); line-height: 1.25; }
 @media (max-width: 600px) { .mg-grid { grid-template-columns: repeat(2, 1fr); } .mg-owner { flex-wrap: wrap; } }
 
+/* ---------- Khu phố (js/ui/hood-panel.js) ---------- */
+#hud-hood-pill.bad { color: var(--bad); }
+.hd-rep { padding: calc(var(--u) * 3px); border: calc(var(--u) * 0.5px) solid #ead9b8; border-radius: calc(var(--u) * 3px); background: #fffaf0; }
+.hd-num b { font-size: calc(var(--u) * 10px); font-weight: 900; line-height: 1; }
+.hd-num span { color: #8a6d55; font-weight: 800; font-size: calc(var(--u) * 4px); margin-left: calc(var(--u) * 0.5px); }
+.hd-bar { position: relative; height: calc(var(--u) * 3.5px); margin: calc(var(--u) * 1.5px) 0; border-radius: 999px; background: #e5d3b3; overflow: visible; }
+.hd-bar.small { height: calc(var(--u) * 2px); flex: 1; margin: 0; }
+.hd-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--good); }
+.hd-bar.bad .hd-fill { background: var(--bad); }
+.hd-mark { position: absolute; top: calc(var(--u) * -0.8px); bottom: calc(var(--u) * -0.8px); width: calc(var(--u) * 0.6px); margin-left: calc(var(--u) * -0.3px); background: #8a6d55; }
+.hd-mark.on { background: #3a2a22; }
+.hd-levels { display: grid; gap: calc(var(--u) * 0.8px); margin-top: calc(var(--u) * 1.5px); }
+.hd-level { display: flex; gap: calc(var(--u) * 1.5px); color: #8a6d55; font-size: calc(var(--u) * 3.5px); line-height: 1.3; }
+.hd-level b { flex: none; min-width: calc(var(--u) * 15px); }
+.hd-level.on { color: #2f6e3f; }
+.hd-level.warn.on { color: var(--bad); font-weight: 800; }
+.hd-tip { margin: calc(var(--u) * 1.5px) 0 0; color: #8a6d55; font-size: calc(var(--u) * 3.3px); line-height: 1.35; }
+.hd-people { display: grid; gap: calc(var(--u) * 2px); margin: calc(var(--u) * 2.5px) 0; }
+.hd-person { display: flex; align-items: center; gap: calc(var(--u) * 2.5px); padding: calc(var(--u) * 2px) calc(var(--u) * 2.5px); border: calc(var(--u) * 0.5px) solid #ead9b8; border-radius: calc(var(--u) * 2.5px); background: #fffaf0; }
+.hd-name { font-weight: 900; font-size: calc(var(--u) * 5px); line-height: 1.15; }
+.hd-close { display: flex; align-items: center; gap: calc(var(--u) * 1.5px); color: #8a6d55; font-weight: 800; font-size: calc(var(--u) * 3.3px); }
+.hd-close.big { margin-top: calc(var(--u) * 2px); font-size: calc(var(--u) * 3.6px); }
+.hd-close.big .hd-bar { flex: 1; margin: 0; }
+.hd-perk { color: #8a6d55; font-size: calc(var(--u) * 3.3px); line-height: 1.3; margin-top: calc(var(--u) * 0.6px); }
+.hd-perk.on { color: #2f6e3f; font-weight: 800; }
+.hd-job { margin-top: calc(var(--u) * 0.6px); color: #8a6d55; font-size: calc(var(--u) * 3.3px); line-height: 1.3; }
+.hd-job.offer { color: #b5651d; font-weight: 900; }
+.hd-job.busy { color: #23507a; font-weight: 800; }
+.hd-acts { display: flex; flex-direction: column; gap: calc(var(--u) * 1.2px); flex: none; }
+.hd-acts .mg-btn { min-height: calc(var(--u) * 7.5px); }
+.hd-say { margin-top: calc(var(--u) * 0.8px); font-size: calc(var(--u) * 3.8px); line-height: 1.3; font-style: italic; }
+.hd-quote { margin: calc(var(--u) * 1px) 0; font-size: calc(var(--u) * 3.6px); line-height: 1.35; font-style: italic; }
+.hd-jobbox { padding: calc(var(--u) * 2.5px); border: calc(var(--u) * 0.5px) dashed #d9a441; border-radius: calc(var(--u) * 2.5px); background: #fff6e0; }
+.hd-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(var(--u) * 1.5px); }
+.hd-act { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: calc(var(--u) * 0.5px); padding: calc(var(--u) * 2px) calc(var(--u) * 2.5px);
+  border: calc(var(--u) * 0.6px) solid #3a2a22; border-radius: calc(var(--u) * 2px); background: #fffaf0; box-shadow: 0 calc(var(--u) * 0.8px) 0 #3a2a22; }
+.hd-act b { font-size: calc(var(--u) * 3.6px); line-height: 1.25; }
+.hd-act span { color: #2f6e3f; font-size: calc(var(--u) * 3.2px); font-weight: 800; }
+.hd-act:hover:not(:disabled) { background: #fff1cf; }
+.hd-act:disabled { cursor: default; opacity: 0.55; box-shadow: none; }
+.hd-act:disabled span { color: #8a6d55; }
+.hd-log { display: grid; gap: calc(var(--u) * 0.6px); }
+.hd-logrow { display: flex; gap: calc(var(--u) * 1.5px); font-size: calc(var(--u) * 3.3px); line-height: 1.3; }
+.hd-logrow b { flex: none; min-width: calc(var(--u) * 7px); }
+.hd-logrow b.good { color: var(--good); } .hd-logrow b.bad { color: var(--bad); }
+.hd-card .mg-btn.orange { margin-top: 0; }
+@media (max-width: 600px) { .hd-actions { grid-template-columns: 1fr; } .hd-person { flex-wrap: wrap; } .hd-acts { flex-direction: row; width: 100%; } .hd-acts .mg-btn { flex: 1; } }
+
 /* ---------- Thanh dưới trên điện thoại (để cuối file cho đè quy tắc gốc) ---------- */
 @media (max-width: 480px) {          /* điện thoại: icon ở trên, chữ nhỏ ở dưới */
   #bottom-bar .nav-btn { flex: 1 1 0; flex-direction: column; justify-content: center; gap: calc(var(--u) * 0.6px); padding: 0 calc(var(--u) * 1px); font-size: calc(var(--u) * 3.2px); line-height: 1.1; padding-bottom: calc(var(--u) * 1.5px); }
   #bottom-bar .nav-btn .px-icon { height: calc(var(--u) * 4.5px); background-size: contain; background-repeat: no-repeat; background-position: center bottom; }
+  #hud { gap: calc(var(--u) * 1.5px); }                     /* thêm ô uy tín khu phố: thu hẹp cho thanh trên vẫn 2 dòng */
+  #hud .debt .bar { width: calc(var(--u) * 9px); }
 }

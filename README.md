@@ -60,7 +60,7 @@ Mỗi lần `git push` lên `main` là trang tự cập nhật. Trên điện th
 - [x] Bước 2 — Chương 2 & kiểu người mới: 5 kiểu người, 5 nét riêng, bảng hợp nhau 11 kiểu, hợp đồng, điện nước, chương và khoản vay theo chương
 - [x] Bước 3 — Người thuê có cuộc đời: vòng đời, yêu nhau ở chung, cưới, có con, mất việc, người cũ quay lại, giới thiệu bạn, album
 - [x] Bước 4 — Người đặc biệt: 8 chuỗi chuyện (data/specials.js), tranh tường, ve chai, gọi vốn, clip nổi, se duyên
-- [ ] Bước 5 — Khu phố
+- [x] Bước 5 — Khu phố: tạp hoá cô Tư, cà phê anh Sơn, nhà chú Bảy; uy tín khu phố (từ 40 mới được xây tầng), thân từng người, việc hàng xóm nhờ, người đi lại trong hẻm. Thử nhanh: `?khupho=70`
 - [ ] Bước 6 — Đối thủ & sự kiện lớn
 - [ ] Bước 7 — Chương 3
 - [ ] Bước 8 — Chương 4: dãy thứ hai

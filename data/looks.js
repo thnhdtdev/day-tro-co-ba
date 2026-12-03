@@ -63,5 +63,26 @@ DTC.data.looks = {
       skin: '#e2ad84', hair: 'hoi', hairColor: '#c9c6cf', top: 'so-mi', topColor: '#d9cba8',
       bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#5a4636', gear: ['kinh-lao'],
     },
+    // V2 Bước 5: hàng xóm trong hẻm (data/hood.js) và người đi ngoài hẻm
+    coTu: {
+      skin: '#e2ad84', hair: 'bui', hairColor: '#4a3230', top: 'ba-ba', topColor: '#9b7fe0',
+      bottom: 'dai', bottomColor: '#2b2b33', shoes: '#d94c3d', gear: [],
+    },
+    anhSon: {
+      skin: '#cf9668', hair: 'xu', hairColor: '#2e2630', top: 'thun', topColor: '#2b2b33',
+      bottom: 'short', bottomColor: '#6b5a4a', shoes: '#f0efe9', gear: [],
+    },
+    chuBay: {
+      skin: '#e2ad84', hair: 'hoi', hairColor: '#a9a5b0', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'dai', bottomColor: '#3d4a66', shoes: '#3a2a22', gear: ['kinh-lao'],
+    },
+    baXoi: {
+      skin: '#cf9668', hair: 'bui', hairColor: '#c9c6cf', top: 'ba-ba', topColor: '#6cc08b',
+      bottom: 'dai', bottomColor: '#2b2b33', shoes: '#3a2a22', gear: [],
+    },
+    xeRac: {
+      skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'dong-phuc', topColor: '#e8833a',
+      bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#3a2a22', gear: ['khau-trang'],
+    },
   },
 };

@@ -25,7 +25,7 @@
 
     start(key, loan) {
       const s = DTC.state, b = B()[key];
-      if (!b || s.built[key] || s.construction || !this.unlocked()) return false;
+      if (!b || s.built[key] || s.construction || !this.unlocked() || !DTC.Hood.canPermit) return false;   // V2 Bước 5: chú Bảy ký giấy (uy tín khu phố từ 40)
       if (loan) {
         s.debt += b.price;
         DTC.emit('debt:change', { paid: 0, debt: s.debt });

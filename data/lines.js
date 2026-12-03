@@ -1,6 +1,7 @@
 // Thoại gốc (không trend). Dưới 12 chữ mỗi câu, giọng miền Nam, gọi người chơi là "chủ trọ".
 // Cấu trúc: DTC.data.lines[ai][loại] = [câu...]
 //   ai: id kiểu người trong data/tenant-types.js, id người cố định ('tuan', 'bac-sau'), 'chung' hoặc 'coBa'
+//        V2: hàng xóm trong hẻm coTu, anhSon, chuBay, baXoi (bà bán xôi), xeRac (người đẩy xe rác)
 // Tìm câu theo thứ tự: người cụ thể → kiểu người → 'chung'. Câu hot trend để riêng ở data/lines-trend.js.
 //
 // Các loại thoại (theo danh sách "Loại thoại cần viết cho V1" trong kịch bản):
@@ -203,6 +204,28 @@ DTC.data.lines = {
     chao: ['Tuấn ơi, ăn gì chưa con?', 'Chủ trọ mới đó hả?', 'Con lại đây bác nói nghe.'],
     motMinh: ['Hồi xưa con Ba hiền lắm.', 'Ở đây mười năm rồi đó.', 'Dãy này hồi xưa toàn ruộng.'],
   },
+
+  // ----- V2 Bước 5: hàng xóm trong hẻm (data/hood.js). tinDon: chuyện kể khi ghé · rao: rao hàng ngoài hẻm -----
+  coTu: {
+    chao: ['Ghé chơi nè con!', 'Mua gì hông con?', 'Nay dãy trọ êm hông?', 'Vô đây cô kể nghe nè.'],
+    motMinh: ['Nước ngọt lạnh đây!', 'Trứng gà mới về nè.', 'Ế quá trời ế.', 'Hết mì gói rồi, mai nhập.'],
+    tinDon: ['Nhà số 12 mới đổi xe, chắc trúng số.', 'Con mèo nhà bà Năm lại đi lạc nữa rồi.', 'Nghe nói giá điện sắp tăng đó con.',
+      'Thằng nhỏ đầu hẻm đậu đại học rồi, mừng ghê.', 'Dạo này hẻm mình đông người lạ lắm.', 'Chợ sáng nay rau lên giá quá trời.'],
+  },
+  anhSon: {
+    chao: ['Ly như cũ hả chủ trọ?', 'Ngồi chơi nè!', 'Nay quán đông ghê.', 'Ghé làm ly đá nha.'],
+    motMinh: ['Cà phê sữa đá đây!', 'Hôm nay pha đậm nha.', 'Wifi quán mạnh nhất hẻm.', 'Bạc xỉu hết đá rồi.'],
+    tinDon: ['Sáng nay có hai người ghé hỏi phòng đó.', 'Bên kia đường mới mở tiệm trà sữa.', 'Khách quán khen dãy trọ mình sạch.',
+      'Dân văn phòng thích ngồi đây làm việc lắm.', 'Có ông khách hỏi thuê mặt bằng cuối hẻm.'],
+  },
+  chuBay: {
+    chao: ['Chủ trọ đó hả? Lại đây.', 'Giấy tờ đủ hết chưa con?', 'Tối nay họp tổ nha.', 'Ăn cơm chưa con?'],
+    motMinh: ['Sổ quỹ tháng này…', 'Đèn hẻm lại cháy nữa.', 'Phường mới gửi công văn.', 'Hẻm này phải sạch, phải đẹp.'],
+    tinDon: ['Phường sắp làm lại đường cống đó.', 'Tổ mình năm nay thi đua khu phố văn hoá.', 'Nhớ nhắc người thuê đổ rác đúng giờ.',
+      'Ai mới dọn tới thì khai báo liền nha.', 'Cuối năm tổ mình làm tiệc, dãy trọ góp vui.'],
+  },
+  baXoi: { rao: ['Xôi nóng đâyyy!', 'Xôi mặn xôi ngọt đây!', 'Xôi gấc xôi đậu nè!'] },
+  xeRac: { rao: ['Rác đâyyy!', 'Đổ rác nè bà con ơi!', 'Leng keng… rác đây!'] },
 
   coBa: {
     chao: ['Alo con! Cô Ba nè.', 'Đà Lạt lạnh ghê con ơi.'],

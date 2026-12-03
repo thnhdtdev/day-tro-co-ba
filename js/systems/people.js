@@ -406,6 +406,8 @@
       for (const v of DTC.Viewing.present()) spawnVisitor(v, false);
     },
 
+    drawBubble: bubble,                 // khu phố (js/gfx/hood-scene.js) vẽ bong bóng thoại cùng kiểu
+
     // Cho người này nói một câu (giao diện dùng khi mặc cả, thu tiền...)
     say(id, text, kind) { const a = this.get(id); if (a) sayText(a, text, kind); },
 

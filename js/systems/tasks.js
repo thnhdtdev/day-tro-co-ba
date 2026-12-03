@@ -5,7 +5,7 @@
 // state.tasks = { ch (chương đang làm), g (nhóm thứ mấy), c: { việc: số lần từ khi mở nhóm }, st: { điều kiện: số tháng liền },
 //                 ok: { mục thứ i: true } (mục đã xong, không tụt lại), log: [{ id, m }] (nhóm đã xong),
 //                 month: { m, list: [{ id, c, ok }], paid } }
-// Sự kiện: task:goal { group, goal } · task:group { group, reward } · task:month { reward }
+// Sự kiện: task:goal { group, goal } · task:group { group, reward } · task:month { reward } · task:count { keys } (mỗi lần đếm việc)
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.tasks;
@@ -24,6 +24,7 @@
     happyAvg: () => { const L = DTC.Tenants.list(); return L.length ? Math.round(L.reduce((a, t) => a + t.happy, 0) / L.length) : 0; },
     durOk: () => rooms().filter(r => r.durability >= 60).length,
     contracts: () => DTC.Tenants.list().filter(t => DTC.Contracts.active(t)).length,
+    hood: () => DTC.Hood.rep,
   };
   const SHOW = { money: n => U.moneyShort(n) };      // cách hiện số
 
@@ -53,6 +54,8 @@
     'life:change': e => (e.change && e.change.id === 'cuoi' ? ['couple'] : []),
     'review:post': e => (e.post.stars >= 4 ? ['goodReview'] : []),
     'tenant:register': () => ['register'],
+    'hood:job': e => (e.ok ? ['hoodJob'] : []),
+    'hood:fund': () => ['hoodFund'],
   };
 
   const fillText = g => g.text.replace('{n}', g.now === 'money' ? U.moneyShort(g.n) : g.n);
@@ -86,6 +89,7 @@
     // ----- Đếm việc -----
     count(keys) {
       if (!this.on || !keys.length) return;
+      DTC.emit('task:count', { keys });                    // khu phố (hood.js) đếm việc hàng xóm nhờ
       const t = T();
       for (const k of keys) t.c[k] = (t.c[k] || 0) + 1;
       if (t.month && t.month.m === DTC.state.time.m) {

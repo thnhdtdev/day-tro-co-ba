@@ -22,6 +22,7 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   life.js             cuộc đời người thuê (V2): các lần sang giai đoạn + tình huống hẹn (scheduled)
   specials.js         người đặc biệt (V2): 8 người, chương nào ghé, các bước chuỗi chuyện + tình huống của chuỗi
   tasks.js            nhiệm vụ theo chương (V2): nhóm nhiệm vụ (chỉ số / đếm việc / giữ n tháng liền) + việc trong tháng
+  hood.js             khu phố (V2): cô Tư, anh Sơn, chú Bảy, mốc uy tín, việc làm ở từng nhà, việc hàng xóm nhờ, tiệc mời hẻm
   lines.js            thoại gốc
   lines-trend.js      thoại hot trend (thay riêng khi trend cũ)
   looks.js            ngoại hình: màu da/tóc/áo, kiểu theo nghề, ngoại hình Cô Ba, anh Tuấn, bác Sáu
@@ -57,6 +58,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   life.js             cuộc đời (V2): sang giai đoạn cuối tháng, ở chung, người cũ quay lại, album (t.life)
   specials.js         người đặc biệt (V2): ghé xem phòng theo chương, chuỗi chuyện riêng (t.special), việc riêng từng chuỗi (OPS)
   tasks.js            nhiệm vụ theo chương (V2): đếm việc qua sự kiện, chấm điều kiện cuối tháng, thưởng (state.tasks)
+  hood.js             khu phố (V2): uy tín, thân, việc nhờ, ưu đãi; bấm vào nhà trong hẻm (state.hood)
   profile.js          hồ sơ chủ trọ: tên chủ trọ, tên dãy trọ (bảng hiệu ở cổng), tài sản ước tính (state.profile)
   quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
   endings.js          3 kết thúc, chế độ chơi tiếp
@@ -71,6 +73,7 @@ js/gfx/               HÌNH
   render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ
   scene.js            trời, phố, dây điện, hẻm, 4 phòng có nội thất, mái tôn, cổng, sân phơi
   icons.js            icon pixel cho HTML
+  hood-scene.js       khu phố (chỉ để nhìn): mặt tiền tạp hoá / cà phê / nhà tổ trưởng, hàng xóm đứng trước nhà, bà bán xôi, xe rác, con nít, người đi ngang
 
 js/audio/sound.js     âm thanh 8-bit (chép từ Tiệm Trà Sữa)
 js/ui/                GIAO DIỆN HTML
@@ -86,6 +89,7 @@ js/ui/                GIAO DIỆN HTML
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
   situation-ui.js     hộp tình huống (thanh thời gian tự chọn, ô "không hỏi lại"), chip việc đang chờ
   task-card.js        khung nhiệm vụ góc trái dưới: nhiệm vụ Cô Ba (Chương 1) / nhóm nhiệm vụ + việc trong tháng + mục tiêu chương
+  hood-panel.js       bảng Khu phố (nút Khu phố, ô uy tín trên thanh trên, bấm nhà trong hẻm): uy tín, hàng xóm, ghé từng nhà
   manage.js           bảng Quản lý dãy trọ (bấm avatar góc trái thanh trên): thẻ chủ trọ, đổi tên, bảng hiệu, ô chỉ số
   reviews-ui.js       màn hình nhóm review
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
@@ -168,6 +172,9 @@ Không phải sửa `main.js`.
 | `special:arrive` / `special:runaway` | `{ viewer }` / `{ tenants }` | specials (người đặc biệt ghé / anh Đạt bỏ trốn) |
 | `profile:change` | `{}` | profile (đổi tên chủ trọ / dãy trọ) |
 | `task:goal` / `task:group` / `task:month` | `{ group, goal, text }` / `{ group, reward, next }` / `{ reward }` | tasks (xong một mục / xong nhóm / đủ việc trong tháng) |
+| `hood:change` / `hood:offer` / `hood:job` | `{ rep, delta, why }` / `{ from, job }` / `{ from, job, ok, text }` | hood (uy tín đổi / hàng xóm nhờ việc / xong hoặc hỏng việc nhờ) |
+| `hood:fund` / `hood:warn` / `hood:refer` / `hood:tap` | `{}` / `{ from, text }` / `{ from }` / `{ id }` | hood (góp quỹ / cô Tư báo trước / anh Sơn giới thiệu khách / bấm vào nhà trong hẻm) |
+| `task:count` | `{ keys }` | tasks (mỗi lần đếm việc; hood.js dùng cho việc nhờ kiểu đếm) |
 | `title:close` | — | title (đóng màn hình đầu) |
 | `tenant:in` | `{ tenant }` | tenants |
 | `tenant:out` | `{ tenant, reason, refund }` | tenants (dọn đi) |
@@ -221,7 +228,7 @@ Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu
 
 ## Lớp vẽ (z)
 
-0 trời, phố, dây điện · 10 nhà (gồm hành lang tầng trên, sân thượng, cầu thang) · 12 người đang ngủ · 15 khung chọn phòng · 18 xe máy · 19 mèo · 20 người · 22 lan can ban công · 23 giàn giáo · 36 mưa · 40 trời tối · 45 đèn phòng, đèn cổng · 46 đèn lồng tiệc · 50 bong bóng thoại, biểu tượng tâm trạng trên đầu, dấu "!" người xem phòng
+0 trời, phố, dây điện · 10 nhà (gồm hành lang tầng trên, sân thượng, cầu thang, mặt tiền nhà trong hẻm) · 12 người đang ngủ · 15 khung chọn phòng · 18 xe máy · 19 mèo, hàng xóm trong hẻm · 20 người · 21 người ngoài hẻm · 22 lan can ban công · 23 giàn giáo · 36 mưa · 40 trời tối · 45 đèn phòng, đèn cổng, đèn tiệm · 46 đèn lồng tiệc · 50 bong bóng thoại, biểu tượng tâm trạng trên đầu, dấu "!" người xem phòng / hàng xóm nhờ việc
 
 ## Nhân vật
 
@@ -248,7 +255,7 @@ Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo
 
 ## Thử nghiệm
 
-- `index.html?ngay=30&gio=23` tới ngay cuối tháng · `?moi` ván mới · `?seed=123` ván mới chơi lại y hệt · `?tien=50000000` · `?thang=5` · `?ngay=28` · `?gio=19` · `?nhanh` (thêm ×10).
+- `index.html?ngay=30&gio=23` tới ngay cuối tháng · `?moi` ván mới · `?seed=123` ván mới chơi lại y hệt · `?tien=50000000` · `?thang=5` · `?ngay=28` · `?gio=19` · `?nhanh` (thêm ×10). · `?khupho=70` (vào Chương 2, uy tín khu phố 70, hàng xóm nhờ việc ngay). · `?full` (bật hết: Chương 2, tầng 2, 200 triệu, uy tín 70, thân 60, ×10; thêm tham số khác để đổi).
 - Có tham số trên địa chỉ thì **không lưu** để khỏi đè ván thật.
 - Phím `` ` `` bật bảng trạng thái. Console: `DTC.state`, `DTC.Clock.nextMonth()`, `DTC.Economy.add(1e6, 'thử')`.
 - Phím cách: dừng / chạy.
@@ -270,6 +277,7 @@ Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo
 - Tính năng mới của V2 hỏi `DTC.Chapters.has('ten')` trước khi chạy, để V1 (Chương 1) giữ nguyên. Thêm tính năng cho chương: ghi tên vào `unlocks` trong `data/chapters.js`.
 - Kiểu người, nét riêng có `chapter: n` chỉ xuất hiện từ chương đó (viewing.js lọc).
 - Nhiệm vụ chương (`data/tasks.js`): thêm nhóm cho chương n vào `groups[n]`. Chỉ số / việc / điều kiện mới: thêm vào `NOW` / `COUNT` / `END` trong `js/systems/tasks.js`.
+- Khu phố (`data/hood.js`): thêm việc hàng xóm nhờ = thêm một mục vào `jobs` (kind pay / wait / count / now / quiet). Thêm việc làm ở một nhà: `actions[người]`; việc cần code riêng viết vào `OPS` trong `js/systems/hood.js`. Tình huống đổi uy tín: `{ hood: n }`, chỉ xảy ra khi có khu phố: `unlock: 'khuPho'`, khi uy tín thấp: `hoodBelow: n`.
 - Người đặc biệt (`data/specials.js`): thêm người mới = thêm một mục + các tình huống `scheduled: true` của chuỗi. Việc không làm được bằng thao tác có sẵn thì viết vào `OPS` trong `js/systems/specials.js` (khoá `'id.ten'`), gọi bằng `{ sp: 'id', op: 'ten' }`.
 - Vào chương mới: `Save.checkpoint()` chụp bản đầu chương (khoá `day-tro-co-ba-save-chuong`). Thua thì `Game.restartChapter()`.
 - Trả ngân hàng mỗi tháng theo `Chapters.debtPerMonth`. Thanh nợ vẽ theo `state.debtPeak` (khoản lớn nhất của đợt vay đang trả).

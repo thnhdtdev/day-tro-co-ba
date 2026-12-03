@@ -37,4 +37,11 @@ DTC.data.linesTrend = [
   { text: 'Tôi biết nói “hết nước chấm” rồi!',     who: 'nuoc-ngoai', kind: 'motMinh', year: 2026 },
   { text: 'Tranh này là cả một bầu trời cảm xúc.', who: 'nghe-si', kind: 'motMinh', year: 2026 },
   { text: 'Nghèo mà có “vibe”.',                   who: 'nghe-si', kind: 'vui', year: 2026 },
+  // V2 Bước 5: hàng xóm trong hẻm
+  { text: 'Hóng drama hông con? Cô có nè.',        who: 'coTu', kind: 'chao', year: 2026 },
+  { text: 'Tin này nóng hổi vừa thổi vừa nghe.',   who: 'coTu', kind: 'tinDon', year: 2026 },
+  { text: 'Ly này pha bằng cả trái tim.',          who: 'anhSon', kind: 'motMinh', year: 2026 },
+  { text: 'Quán anh view “chill” nhất hẻm.',       who: 'anhSon', kind: 'chao', year: 2026 },
+  { text: 'Sống ở hẻm này phải có tâm.',           who: 'chuBay', kind: 'motMinh', year: 2026 },
+  { text: 'Tổ mình phải “ăn chắc mặc bền”.',      who: 'chuBay', kind: 'tinDon', year: 2026 },
 ];

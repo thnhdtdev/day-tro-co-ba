@@ -119,7 +119,7 @@
     R(g, hx0, D.groundY - 2, hx1 - hx0, 2, '#8f8170');
   }
 
-  // ---------- Nhà phố hai bên hẻm (V2: sẽ thành tạp hoá, cà phê, nhà tổ trưởng, Trọ Xanh) ----------
+  // ---------- Nhà phố hai bên hẻm (V2 Bước 5: tạp hoá cô Tư, cà phê anh Sơn, nhà chú Bảy vẽ ở hood-scene.js) ----------
   function lots(g, v) {
     const d = dark();
     for (const [k, L] of D.lots.entries()) {
@@ -140,8 +140,9 @@
         if (hash(k + f) > 0.5) { R(g, L.x + L.w - 14, y + 5, 8, 5, '#e6eaee'); R(g, L.x + L.w - 12, y + 6, 4, 3, '#9aa3ad'); }
         R(g, L.x + 6, y + 12, 3, 4, '#b0563c'); R(g, L.x + 5, y + 9, 5, 3, '#5f9e58');
       }
-      // Tầng trệt: biển hiệu trống + cửa cuốn đóng
+      // Tầng trệt: tiệm / nhà hàng xóm (js/gfx/hood-scene.js), còn lại là biển hiệu trống + cửa cuốn đóng
       const gy = D.floorY - fh + 2;
+      if (DTC.HoodScene && DTC.HoodScene.front(g, k, L, gy)) continue;
       R(g, L.x + 4, gy - 2, L.w - 10, 6, pr[4]); R(g, L.x + 5, gy - 1, L.w - 12, 4, '#f4f1ea');
       for (let x = L.x + 9; x < L.x + L.w - 10; x += 6) R(g, x, gy, 3, 2, '#c9c2b0');
       R(g, L.x + 5, gy + 5, L.w - 12, D.floorY - gy - 5, '#9aa3ad');

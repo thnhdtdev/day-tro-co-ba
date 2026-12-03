@@ -9,10 +9,11 @@
 //   text: chữ hiện, {n} = số cần đạt
 // Chỉ số (now):   tenants số phòng có người · money tiền trong túi · tang2 xây xong tầng 2 · registered người đã đăng ký tạm trú
 //                 ac phòng có máy lạnh · maxStay người ở lâu nhất (tháng) · happyAvg hài lòng trung bình · durOk phòng độ bền ≥ 60
-//                 hotWater phòng có nước nóng · contracts người đang có hợp đồng
+//                 hotWater phòng có nước nóng · contracts người đang có hợp đồng · hood uy tín khu phố
 // Việc (count):   contract ký hợp đồng · contract12 ký hợp đồng 12 tháng · fix sửa đồ hư · upgrade nâng cấp · rent cho thuê
 //                 rentNew cho kiểu người mới (Chương 2) thuê · rentSpecial cho người đặc biệt thuê · situation giải quyết tình huống
 //                 couple có cặp về ở chung / đám cưới · goodReview bài review tốt · register đăng ký tạm trú
+//                 hoodJob giúp xong một việc hàng xóm nhờ · hoodFund góp quỹ khu phố
 // Điều kiện cuối tháng (streak / end): noOwe không ai khất, né, trừ cọc · nhaNuoc thu điện nước giá nhà nước · nobodyLeft không ai dọn đi
 //                 rep35 từ 3,5 sao · fullHouse kín phòng · happy70 hài lòng trung bình từ 70
 //
@@ -35,6 +36,7 @@ DTC.data.tasks = {
           { now: 'money', n: 30000000, text: 'Có 30 triệu trong túi' },
           { count: 'fix', n: 3, text: 'Sửa {n} đồ hư' },
           { streak: 'noOwe', n: 2, text: 'Không ai nợ tiền nhà {n} tháng liền' },
+          { now: 'hood', n: 40, text: 'Uy tín khu phố từ {n} (chú Bảy ký giấy xây tầng)' },
         ],
       },
       {
@@ -81,6 +83,7 @@ DTC.data.tasks = {
         goals: [
           { streak: 'rep35', n: 3, text: 'Giữ từ 3,5 sao {n} tháng liền' },
           { count: 'goodReview', n: 5, text: 'Có {n} bài review tốt' },
+          { count: 'hoodJob', n: 3, text: 'Giúp hàng xóm {n} việc' },
         ],
       },
       {
@@ -111,5 +114,7 @@ DTC.data.tasks = {
     { id: 'hop-dong', count: 'contract', n: 1, text: 'Ký {n} hợp đồng', need: 'empty' },
     { id: 'tra-du', end: 'noOwe', text: 'Cả dãy trả đủ tiền nhà' },
     { id: 'khong-di', end: 'nobodyLeft', text: 'Không ai dọn đi tháng này' },
+    { id: 'giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm {n} việc' },
+    { id: 'gop-quy', count: 'hoodFund', n: 1, text: 'Góp quỹ khu phố (nhà chú Bảy)' },
   ],
 };

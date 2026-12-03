@@ -1,6 +1,6 @@
 // Bảng Quản lý dãy trọ (bấm avatar chủ trọ ở góc trái thanh trên). Dừng game khi mở.
 //   Tổng quan: thẻ chủ trọ (chân dung, tên, đổi tên) · bảng hiệu dãy trọ (đổi tên, cổng trên cảnh đổi theo) · các ô chỉ số.
-//   Ô nào bấm được thì mở bảng liên quan (người thuê → album, danh tiếng → nhóm review, nhiệm vụ → khung nhiệm vụ).
+//   Ô nào bấm được thì mở bảng liên quan (người thuê → album, danh tiếng → nhóm review, uy tín khu phố → bảng Khu phố).
 // Các tab khác (tài sản, thu chi, nhiệm vụ) làm sau.
 (function () {
   const $ = id => document.getElementById(id);
@@ -29,6 +29,11 @@
     out.push({ label: 'Người thuê', value: L.length + '/' + rooms.length + ' phòng', sub: empty ? empty + ' phòng trống' : 'Kín phòng!', open: () => DTC.Book.open() });
 
     out.push({ label: 'Danh tiếng', value: s.rep.toFixed(1).replace('.', ',') + '★', sub: s.posts.length + ' bài trên nhóm review', open: () => DTC.ReviewsUI.open() });
+    if (DTC.Hood.on) {                                         // V2 Bước 5
+      const L = DTC.data.hood.levels, r = DTC.Hood.rep;
+      out.push({ label: 'Uy tín khu phố', value: r + '/100', sub: r < L.permit ? 'Từ ' + L.permit + ' chú Bảy ký giấy xây tầng' : r < L.perks ? 'Từ ' + L.perks + ' hàng xóm giúp nhiều hơn' : 'Cả hẻm quý dãy trọ',
+        cls: r < L.bad ? 'bad' : r >= L.perks ? 'good' : '', open: () => DTC.HoodPanel.open() });
+    }
 
     if (L.length) {
       const avg = Math.round(L.reduce((a, t) => a + t.happy, 0) / L.length), best = L.slice().sort((a, b) => b.happy - a.happy)[0];

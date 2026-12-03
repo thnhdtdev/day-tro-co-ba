@@ -162,9 +162,14 @@
     // ----- Kiểm tra tạm trú: ai chưa đăng ký thì phạt 1 triệu -----
     registerCheck() {
       const missing = DTC.Tenants.list().filter(t => !t.registered);
-      if (!missing.length) { DTC.Reputation.shift(0.05); return 'Giấy tờ đủ hết. Công an phường khen dãy trọ đàng hoàng.'; }
+      if (!missing.length) { DTC.Reputation.shift(0.05); DTC.Hood.shift(2, 'Phường khen giấy tờ đủ'); return 'Giấy tờ đủ hết. Công an phường khen dãy trọ đàng hoàng.'; }
+      if (DTC.Hood.bayHelps) {                                   // V2: thân chú Bảy, chú nói giúp
+        for (const t of missing) DTC.Tenants.register(t.id);
+        return 'Còn ' + missing.map(t => t.call).join(', ') + ' chưa đăng ký. Chú Bảy tổ trưởng nói giúp, phường chỉ nhắc rồi khai báo luôn, không phạt.';
+      }
       DTC.Economy.add(-1000000, 'Phạt chưa đăng ký tạm trú', 'tinhhuong');
       for (const t of missing) t.registered = true;
+      DTC.Hood.shift(DTC.data.hood.fined, 'Bị phường phạt tạm trú');
       return 'Chưa đăng ký tạm trú cho ' + missing.map(t => t.call).join(', ') + ': phạt 1.000.000đ. (Phường đăng ký giùm luôn.)';
     },
   });

@@ -55,7 +55,7 @@ Cô Ba ở Đà Lạt đã yên tâm, giờ đóng vai **người cố vấn** v
 ### Xây tầng
 
 - **Tầng 2:** 4 phòng, giá xây 100tr. **Tầng 3:** 4 phòng, 120tr (Chương 3).
-- Cần **chú Bảy ký giấy** (uy tín khu phố từ 40, thêm ở Bước 5; hiện giấy phép tự có sau 1 tháng) và một tháng xin phép.
+- Cần **chú Bảy ký giấy** (uy tín khu phố từ 40) và một tháng xin phép.
 - **Thi công 2 tháng:** giàn giáo, tiếng khoan. Cả dãy −3 hài lòng mỗi tháng, hưu trí và cặp đôi −6. Phòng tầng trệt vẫn cho thuê bình thường.
 - Cầu thang sắt ngoài đầu sân phơi (bên phải dãy), hành lang tầng trên là ban công có lan can (che luôn sân phơi), **sân thượng** trên cùng (dây phơi dời lên đó, có bồn nước).
 
@@ -286,7 +286,7 @@ Mỗi bước xong chơi thử được ngay, như V1.
 2. ✅ **Chương 2 & kiểu người mới.** 5 kiểu người mới, bảng hợp nhau mở rộng, nét riêng mới, hợp đồng, điện nước theo đồng hồ, chương và khoản vay theo chương.
 3. ✅ **Người thuê có cuộc đời.** Vòng đời, yêu nhau, cưới, có con, mất việc; người cũ quay lại, giới thiệu bạn; album người thuê.
 4. ✅ **Người đặc biệt.** 8 chuỗi chuyện.
-5. **Khu phố.** Hẻm mở rộng, cô Tư, anh Sơn, chú Bảy, uy tín khu phố, người đi lại trong hẻm.
+5. ✅ **Khu phố.** Hẻm mở rộng, cô Tư, anh Sơn, chú Bảy, uy tín khu phố, người đi lại trong hẻm.
 6. **Đối thủ & sự kiện lớn.** Trọ Xanh và chú Hai Lúa, tin đồn metro, thi công, metro chạy, mở đường, ngập lịch sử.
 7. **Chương 3.** Tầng 3, căn hộ mini, ki-ốt mặt bằng (6 loại tiệm), thuê người làm, nội thất theo bộ, quảng cáo.
 8. **Chương 4: dãy thứ hai.** Ba khu, sang lại dãy, bản đồ, quản lý dãy không đứng.

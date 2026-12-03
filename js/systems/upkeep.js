@@ -67,7 +67,7 @@
 
     // ----- Sửa -----
     // Giá sửa hư vặt (V2: ông Năm dạy sửa đồ thì rẻ hơn)
-    breakCost(kind) { return kind ? Math.round(kind.cost * DTC.Specials.repairMul / 10000) * 10000 : 0; },
+    breakCost(kind) { return kind ? Math.round(kind.cost * DTC.Specials.repairMul * DTC.Hood.repairMul / 10000) * 10000 : 0; },   // ông Năm dạy sửa · thân cô Tư
     fixBreak(roomId, kindId) {
       const r = DTC.House.get(roomId), kind = UP.breakdowns.find(b => b.id === kindId);
       const cost = this.breakCost(kind);

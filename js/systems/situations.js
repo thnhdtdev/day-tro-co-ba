@@ -47,6 +47,8 @@
     if (sit.season && !sit.season.includes(md.season)) return false;
     if (sit.needEmpty && !DTC.Viewing.emptyRooms().length) return false;
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
+    if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
+    if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
     return candidates(sit).length > 0;
   }
 
@@ -79,6 +81,7 @@
     for (const e of effects || []) {
       if (DTC.Life.effect(e, who, ctx)) continue;              // thao tác cuộc đời (V2): merge, helped, rentCut, party, contract
       if (DTC.Specials.effect(e, who, ctx)) continue;          // chuỗi chuyện người đặc biệt (V2): { sp, set / add / end / op }
+      if (DTC.Hood.effect(e, who, ctx)) continue;              // khu phố (V2): { hood: n } uy tín · { close: { người: n } } thân
       if (e.money) DTC.Economy.add(e.money, ctx.title, 'tinhhuong');
       if (e.happy) for (const t of targets(e.to, who, ctx.other)) t.happy = U.clamp(t.happy + e.happy, 0, 100);
       if (e.rel) {
@@ -236,6 +239,8 @@
       const x = byId(inst.id), who = inst.who ? DTC.Tenants.get(inst.who) : null, other = inst.other ? DTC.Tenants.get(inst.other) : null;
       return { sit: x, who, other, title: fill(x.title, who, other), say: fill(x.say, who, other) };
     },
+    // Áp dụng một danh sách thao tác (khu phố, tiệc… dùng chung)
+    apply(effects, who, ctx) { apply(effects, who, ctx || { title: '', result: '' }); },
     label(x, c, who, other) { return fill(c.label, who, other) + (c.cost ? ' (' + U.moneyShort(c.cost) + ')' : ''); },
     fill,
   });

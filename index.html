@@ -26,6 +26,7 @@
         <div class="pill money"><span class="px-icon coin" aria-hidden="true"></span><span id="hud-money">0đ</span></div>
         <div class="pill debt" title="Nợ ngân hàng còn lại"><span class="px-icon house" aria-hidden="true"></span><span class="bar"><span id="hud-debt-fill"></span></span><span id="hud-debt">60tr</span></div>
         <div class="pill stat" title="Danh tiếng"><span class="px-icon star" aria-hidden="true"></span><span id="hud-rep">3,0</span></div>
+        <button id="hud-hood-pill" class="pill btn stat" type="button" title="Uy tín khu phố" hidden><span class="px-icon hood" aria-hidden="true"></span><span id="hud-hood">30</span></button>
         <div class="hud-spacer"></div>
         <button id="btn-settings" class="pill btn" type="button" title="Cài đặt" aria-label="Cài đặt"><span class="px-icon gear" aria-hidden="true"></span></button>
         <button id="btn-pause" class="pill btn" type="button" title="Dừng (phím cách)">II</button>
@@ -51,6 +52,7 @@
         <button id="btn-shared" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span></button>
         <button id="btn-book" class="nav-btn" type="button"><span class="px-icon book" aria-hidden="true"></span><span class="nav-label">Sổ người thuê</span></button>
         <button id="btn-reviews" class="nav-btn" type="button"><span class="px-icon chat" aria-hidden="true"></span><span class="nav-label">Nhóm review</span></button>
+        <button id="btn-hood" class="nav-btn" type="button" hidden><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Khu phố</span><span id="hood-dot" class="dot" hidden>0</span></button>
       </nav>
 
       <!-- Hộp thoại dùng chung (js/ui/ui.js) -->
@@ -82,6 +84,11 @@
       <!-- Quản lý dãy trọ: hồ sơ chủ trọ, bảng hiệu, chỉ số (js/ui/manage.js) -->
       <section id="manage" class="modal" hidden>
         <div id="manage-card" class="modal-card me-card mg-card"></div>
+      </section>
+
+      <!-- Khu phố hẻm 47: uy tín, hàng xóm, việc nhờ (js/ui/hood-panel.js) -->
+      <section id="hood" class="modal" hidden>
+        <div id="hood-card" class="modal-card me-card mg-card hd-card"></div>
       </section>
 
       <!-- Nâng cấp chung (js/ui/shared-panel.js) -->
@@ -132,6 +139,7 @@
   <script src="data/life.js"></script>
   <script src="data/specials.js"></script>
   <script src="data/tasks.js"></script>
+  <script src="data/hood.js"></script>
   <script src="data/lines.js"></script>
   <script src="data/lines-trend.js"></script>
   <script src="data/looks.js"></script>
@@ -169,6 +177,7 @@
   <script src="js/systems/life.js"></script>
   <script src="js/systems/specials.js"></script>
   <script src="js/systems/tasks.js"></script>
+  <script src="js/systems/hood.js"></script>
   <script src="js/systems/profile.js"></script>
   <script src="js/systems/quests.js"></script>
   <script src="js/systems/endings.js"></script>
@@ -180,6 +189,7 @@
   <script src="js/gfx/icons.js"></script>
   <script src="js/gfx/upgrade-art.js"></script>
   <script src="js/gfx/scene.js"></script>
+  <script src="js/gfx/hood-scene.js"></script>
   <script src="js/audio/sound.js"></script>
 
   <!-- 7. Giao diện -->
@@ -195,6 +205,7 @@
   <script src="js/ui/situation-ui.js"></script>
   <script src="js/ui/task-card.js"></script>
   <script src="js/ui/manage.js"></script>
+  <script src="js/ui/hood-panel.js"></script>
   <script src="js/ui/reviews-ui.js"></script>
   <script src="js/ui/view-ctrl.js"></script>
   <script src="js/ui/settings.js"></script>

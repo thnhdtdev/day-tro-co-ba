@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 14,
+    VERSION: 15,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -119,6 +119,13 @@
       // Hồ sơ chủ trọ (profile.js)
       13: s => {
         s.profile = { name: DTC.CONFIG.profile.name, house: DTC.CONFIG.profile.house };
+        return s;
+      },
+      // V2 Bước 5: khu phố (hood.js). Đang ở Chương 2 thì afterLoad mở khu phố (uy tín bắt đầu 30)
+      14: s => {
+        const H = DTC.data.hood, close = {};
+        for (const p of H.places) close[p.id] = H.closeStart;
+        s.hood = { started: false, met: false, rep: H.start, close, offer: {}, job: {}, next: {}, used: {}, log: [], warned: {}, sonM: -1, lastJob: null };
         return s;
       },
     },

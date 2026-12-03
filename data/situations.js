@@ -16,6 +16,7 @@
 //   scheduled                không bốc ngẫu nhiên, chỉ hiện khi được hẹn (cuộc đời: data/life.js)
 //   needEmpty                cần có phòng trống · notRoomFlag: phòng người đó chưa có cờ này (vd 'cachAm')
 //   skipIfGuard              bỏ qua nếu dãy đã có nâng cấp chặn ('xe-uot'…) · guard + guarded: có thì tự giải quyết đẹp
+//   unlock: 'khuPho'         chỉ khi chương đã mở tính năng đó · hoodBelow: n  chỉ khi uy tín khu phố dưới n
 //   deadline                 số ngày để chọn; quá hạn tự chọn lựa chọn có lazy: true
 //   auto                     không có lựa chọn: xảy ra là áp dụng luôn (effects ở ngoài)
 //   weight                   tỉ lệ được bốc (mặc định 1)
@@ -41,6 +42,7 @@
 //   { split: 0 | 1 }                     cặp đôi chia tay: giữ người thứ nhất / thứ hai
 //   { mystery: true }                    cho người bí ẩn thuê phòng trống (trả trước 6 tháng)
 //   { registerCheck: true }              kiểm tra tạm trú: ai chưa đăng ký thì phạt
+//   { hood: n }                          uy tín khu phố ± (V2 Bước 5, chỉ tính từ Chương 2) · { close: { coTu: n } } thân với hàng xóm
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
   {
@@ -74,8 +76,8 @@ DTC.data.situations = [
     say: '{ai} cãi nhau, đập đồ loảng xoảng lúc nửa đêm. Hàng xóm không ngủ được.',
     choices: [
       { label: 'Gõ cửa nhắc', effects: [{ happy: -3, to: 'who' }, { happy: 3, to: 'neighbors' }], result: 'Hai người im re. Hàng xóm cảm ơn chủ trọ.' },
-      { label: 'Gọi tổ dân phố', effects: [{ happy: -15, to: 'who' }, { happy: 5, to: 'neighbors' }], result: 'Im ngay lập tức. {ai} quê độ lắm.' },
-      { label: 'Bịt tai ngủ', lazy: true, effects: [{ happy: -6, to: 'neighbors' }], result: 'Cả dãy mất ngủ, sáng ra ai cũng cau có.' },
+      { label: 'Gọi tổ dân phố', effects: [{ happy: -15, to: 'who' }, { happy: 5, to: 'neighbors' }, { close: { chuBay: 2 } }], result: 'Im ngay lập tức. {ai} quê độ lắm.' },
+      { label: 'Bịt tai ngủ', lazy: true, effects: [{ happy: -6, to: 'neighbors' }, { hood: -3 }], result: 'Cả dãy mất ngủ, hàng xóm bên kia hẻm cũng nghe. Sáng ra ai cũng cau có.' },
     ],
   },
   {
@@ -112,14 +114,14 @@ DTC.data.situations = [
       { label: 'Nhắc', effects: [{ happy: -3, to: 'who' }, { happy: 2, to: 'neighbors' }], result: '{ai} hứa nói nhỏ lại… chắc vậy.' },
       { label: 'Lắp cách âm phòng', cost: 1500000, effects: [{ money: -1500000 }, { roomFlag: 'cachAm' }, { happy: 3, to: 'neighbors' }, { happy: 3, to: 'who' }], result: 'Từ giờ phòng {phong} hét cỡ nào cũng không ai nghe.' },
       { label: 'Thu “phí ồn” 200k/tháng', effects: [{ rent: 200000 }, { happy: -10, to: 'who' }, { happy: -2, to: 'neighbors' }], result: '{ai} cay cú nhưng vẫn ở.' },
-      { label: 'Kệ', lazy: true, effects: [{ happy: -6, to: 'neighbors' }], result: 'Hàng xóm thâm quầng mắt.' },
+      { label: 'Kệ', lazy: true, effects: [{ happy: -6, to: 'neighbors' }, { hood: -3 }], result: 'Hàng xóm thâm quầng mắt, cả hẻm cũng nghe.' },
     ],
   },
   {
     id: 'mua-ngap', title: 'Mưa lớn, nước tràn vào phòng', who: 'any', groundOnly: true, season: ['mua'], cooldown: 2, weight: 2,
     say: 'Mưa như trút, nước tràn vào phòng {phong}, ướt hết đồ của {ai}!',
     choices: [
-      { label: 'Bơm nước + đền đồ', cost: 800000, effects: [{ money: -800000 }, { happy: 10, to: 'who' }, { rep: 0.1 }], result: '{ai} cảm động, kể khắp nơi chủ trọ có tâm.' },
+      { label: 'Bơm nước + đền đồ', cost: 800000, effects: [{ money: -800000 }, { happy: 10, to: 'who' }, { rep: 0.1 }, { hood: 1 }], result: '{ai} cảm động, kể khắp nơi chủ trọ có tâm.' },
       { label: 'Chỉ bơm nước', cost: 200000, effects: [{ money: -200000 }, { happy: -5, to: 'who' }, { dur: -5 }], result: 'Nước rút, đồ đạc vẫn ẩm mốc.' },
     ],
   },
@@ -145,7 +147,7 @@ DTC.data.situations = [
     id: 'sinh-nhat', title: 'Sinh nhật tới 1 giờ sáng', who: 'any', cooldown: 3,
     say: '{ai} tổ chức sinh nhật tới 1 giờ sáng, mời cả dãy qua chung vui!',
     choices: [
-      { label: 'Tham gia cho vui', effects: [{ happy: 5, to: 'all' }, { happy: -3, to: 'type:huu-tri' }, { rel: 1, to: 'pairs' }], result: 'Cả dãy hát karaoke tới khuya, thân nhau hơn. Người già vẫn than ồn.' },
+      { label: 'Tham gia cho vui', effects: [{ happy: 5, to: 'all' }, { happy: -3, to: 'type:huu-tri' }, { rel: 1, to: 'pairs' }, { hood: -2 }], result: 'Cả dãy hát karaoke tới khuya, thân nhau hơn. Người già với hàng xóm vẫn than ồn.' },
       { label: 'Nhắc giờ giấc', effects: [{ happy: -5, to: 'who' }, { happy: 3, to: 'type:huu-tri' }], result: 'Tiệc tan sớm, {ai} hơi quê.' },
     ],
   },
@@ -188,7 +190,7 @@ DTC.data.situations = [
     say: 'Xe của {ai} chắn ngang hành lang, hàng xóm vấp té!',
     choices: [
       { label: 'Nhắc dời xe', effects: [{ happy: -3, to: 'who' }, { happy: 2, to: 'neighbors' }], result: '{ai} dời xe, lẩm bẩm không có chỗ để.' },
-      { label: 'Kệ', effects: [{ happy: -5, to: 'neighbors' }, { rel: -2, to: 'neighbors' }], result: 'Hàng xóm ghim {ai} rồi đó.' },
+      { label: 'Kệ', effects: [{ happy: -5, to: 'neighbors' }, { rel: -2, to: 'neighbors' }, { hood: -2 }], result: 'Hàng xóm ghim {ai} rồi đó. Người trong hẻm đi ngang cũng lắc đầu.' },
     ],
   },
   // ----- Tết -----
@@ -196,7 +198,7 @@ DTC.data.situations = [
     id: 'tat-nien', title: 'Tất niên cả dãy', who: 'none', fixed: { m: 5, at: 22.3 }, once: true,
     say: 'Sắp Tết rồi! Người thuê rủ nhau làm bữa tất niên trước khi về quê.',
     choices: [
-      { label: 'Tổ chức tất niên', cost: 1000000, effects: [{ money: -1000000 }, { happy: 8, to: 'all' }, { rel: 1, to: 'pairs' }], result: 'Bữa tất niên vui ơi là vui, ai cũng hứa ra Tết quay lại.' },
+      { label: 'Tổ chức tất niên', cost: 1000000, effects: [{ money: -1000000 }, { happy: 8, to: 'all' }, { rel: 1, to: 'pairs' }, { hood: 3 }], result: 'Bữa tất niên vui ơi là vui, mời luôn hàng xóm trong hẻm. Ai cũng hứa ra Tết quay lại.' },
       { label: 'Lì xì mỗi người 200k', effects: [{ lixi: 200000 }, { happy: 5, to: 'all' }], result: 'Bao lì xì đỏ, ai cũng cười.' },
       { label: 'Thôi', effects: [{ happy: -3, to: 'all' }], result: 'Tết năm nay buồn hiu.' },
     ],
@@ -217,7 +219,7 @@ DTC.data.situations = [
     choices: [
       { label: 'Dán cách âm phòng {phong}', cost: 1500000, effects: [{ money: -1500000 }, { roomFlag: 'cachAm' }, { happy: 3, to: 'neighbors' }, { happy: 3, to: 'who' }], result: 'Dán mút cách âm xong, cả dãy ngủ ngon.' },
       { label: 'Tặng cả dãy bịt tai', cost: 200000, effects: [{ money: -200000 }, { happy: 1, to: 'others' }], result: 'Ai cũng cười: “Chủ trọ chu đáo ghê.”' },
-      { label: 'Con nít mà, thông cảm', lazy: true, effects: [{ happy: -3, to: 'neighbors' }, { happy: 2, to: 'who' }], result: '{ai} cảm ơn, mà hàng xóm thì mắt thâm quầng.' },
+      { label: 'Con nít mà, thông cảm', lazy: true, effects: [{ happy: -3, to: 'neighbors' }, { happy: 2, to: 'who' }, { hood: -1 }], result: '{ai} cảm ơn, mà hàng xóm thì mắt thâm quầng.' },
     ],
   },
   {
@@ -236,6 +238,57 @@ DTC.data.situations = [
       { label: 'Nhận tranh, treo hành lang', effects: [{ deal: 'work' }, { happy: 10, to: 'who' }, { rep: 0.05 }], result: 'Tranh treo hành lang, ai đi ngang cũng khen.' },
       { label: 'Cho khất sang tháng sau', effects: [{ deal: 'khat' }, { happy: 4, to: 'who' }], result: '“Tháng sau bán được tranh em gửi liền!”' },
       { label: 'Tiền mặt thôi em', lazy: true, effects: [{ happy: -6, to: 'who' }], result: '{ai} ôm tranh về phòng, buồn thiu.' },
+    ],
+  },
+  // ----- V2 Bước 5: khu phố hẻm 47 (unlock: 'khuPho', từ Chương 2). { hood: n } đổi uy tín khu phố -----
+  {
+    id: 'hood-mec', title: 'Hàng xóm méc phường', who: 'none', unlock: 'khuPho', hoodBelow: 20, cooldown: 1, auto: true, weight: 3,
+    say: 'Hàng xóm trong hẻm méc phường dãy trọ ồn ào, xả rác. Cán bộ phường xuống nhắc nhở, lập biên bản phạt 500.000đ.',
+    effects: [{ money: -500000 }, { happy: -2, to: 'all' }],
+  },
+  {
+    id: 'hood-nhau', title: 'Nhậu ồn khuya', who: 'any', unlock: 'khuPho', cooldown: 3, deadline: 3,
+    say: '{ai} rủ bạn về nhậu, hát hò tới 12 giờ đêm. Nhà bên kia hẻm gõ cổng phàn nàn.',
+    choices: [
+      { label: 'Nhắc {ai} dẹp sớm', effects: [{ happy: -4, to: 'who' }, { happy: 2, to: 'neighbors' }], result: '{ai} lầm bầm dẹp bàn. Hẻm yên trở lại.' },
+      { label: 'Qua xin lỗi, biếu hàng xóm giỏ trái cây', cost: 200000, effects: [{ money: -200000 }, { hood: 2 }], result: 'Hàng xóm nguôi giận: “Thôi, tụi nhỏ vui thì vui, lần sau nhỏ nhỏ chút.”' },
+      { label: 'Kệ, nhậu thì ồn chút', lazy: true, effects: [{ happy: 2, to: 'who' }, { happy: -3, to: 'neighbors' }, { hood: -5 }], result: 'Cả hẻm mất ngủ. Sáng ra cô Tư kể chuyện này cho cả hẻm nghe.' },
+    ],
+  },
+  {
+    id: 'hood-xe-hem', title: 'Xe đậu chắn ngang hẻm', who: 'any', unlock: 'khuPho', cooldown: 3,
+    say: 'Xe của bạn {ai} đậu chắn ngang hẻm, xe ba gác chở hàng cho cô Tư không vô được.',
+    choices: [
+      { label: 'Nhắc dời xe ngay', effects: [{ happy: -2, to: 'who' }, { close: { coTu: 2 } }], result: '{ai} chạy ra dời xe. Cô Tư cảm ơn.' },
+      { label: 'Làm bảng “Không đậu xe chắn hẻm”', cost: 150000, effects: [{ money: -150000 }, { hood: 2 }], result: 'Bảng treo ngay cổng. Chú Bảy đi ngang gật gù.' },
+      { label: 'Kệ', lazy: true, effects: [{ hood: -4 }, { close: { coTu: -5 } }], result: 'Xe ba gác phải lùi ra đầu hẻm. Cô Tư càm ràm cả buổi.' },
+    ],
+  },
+  {
+    id: 'hood-quyen-gop', title: 'Chú Bảy đi quyên góp', who: 'none', unlock: 'khuPho', cooldown: 4,
+    say: 'Chú Bảy cầm sổ ghé cổng: “Tổ dân phố quyên góp sửa đoạn cống đầu hẻm, mưa là ngập. Dãy trọ góp bao nhiêu tuỳ tâm nha.”',
+    choices: [
+      { label: 'Góp 1 triệu', cost: 1000000, effects: [{ money: -1000000 }, { hood: 8 }, { close: { chuBay: 6 } }], result: 'Chú Bảy ghi tên dãy trọ đầu sổ: “Quý hoá quá!”' },
+      { label: 'Góp 300k', cost: 300000, effects: [{ money: -300000 }, { hood: 3 }, { close: { chuBay: 2 } }], result: 'Chú Bảy gật đầu ghi sổ.' },
+      { label: 'Kẹt quá, để đợt sau', lazy: true, effects: [{ hood: -2 }], result: 'Chú Bảy đi qua nhà khác, mặt hơi buồn.' },
+    ],
+  },
+  {
+    id: 'hood-ngap-hem', title: 'Hẻm ngập, tiệm cô Tư vô nước', who: 'none', unlock: 'khuPho', season: ['mua'], cooldown: 3,
+    say: 'Mưa lớn, nước tràn vào tiệm tạp hoá cô Tư. Cô một mình bê hàng không xuể.',
+    choices: [
+      { label: 'Kêu người thuê qua phụ bê hàng', effects: [{ happy: -2, to: 'all' }, { hood: 6 }, { close: { coTu: 10 } }], result: 'Cả dãy xắn quần lội nước bê hàng. Cô Tư cảm động, kể khắp hẻm.' },
+      { label: 'Cho mượn máy bơm', cost: 300000, effects: [{ money: -300000 }, { hood: 3 }, { close: { coTu: 5 } }], result: 'Máy bơm chạy ầm ầm, nước rút nhanh.' },
+      { label: 'Lo phòng mình trước', lazy: true, effects: [{ close: { coTu: -3 } }], result: 'Cô Tư một mình bê hàng tới tối.' },
+    ],
+  },
+  {
+    id: 'hood-con-nit', title: 'Bóng bay vô sân', who: 'none', unlock: 'khuPho', cooldown: 4,
+    say: 'Con nít trong hẻm đá banh, trái banh bay trúng chậu cây ở sân phơi, bể chậu.',
+    choices: [
+      { label: 'Trả banh, dặn chơi chỗ khác', effects: [{ hood: 1 }], result: 'Tụi nhỏ dạ ran rồi chạy mất. Mấy bà mẹ trong hẻm khen chủ trọ dễ tính.' },
+      { label: 'Qua mách phụ huynh', effects: [{ hood: -1 }], result: 'Phụ huynh bồi thường chậu cây mà mặt không vui.' },
+      { label: 'Giữ banh luôn', lazy: true, effects: [{ hood: -3 }], result: 'Tụi nhỏ đứng ngoài cổng khóc. Cả hẻm xì xào chủ trọ khó tính.' },
     ],
   },
 ];

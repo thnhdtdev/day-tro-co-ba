@@ -49,11 +49,12 @@
   }
 
   // Treo máy không chọn: có hạn thì "Để sau" (tới hạn tự chọn lười), không thì lựa chọn lười, không có thì lựa chọn rẻ nhất
+  // (bằng giá nhau thì lấy lựa chọn đầu: thường là cách nhẹ nhàng, không phải "Đuổi")
   function autoIndex(x, inst) {
     if (inst.due != null) return x.choices.length;
     const lazy = x.choices.findIndex(c => c.lazy);
     if (lazy >= 0) return lazy;
-    let best = x.choices.length - 1;
+    let best = 0;
     x.choices.forEach((c, i) => { if ((c.cost || 0) < (x.choices[best].cost || 0)) best = i; });
     return best;
   }

@@ -13,6 +13,9 @@
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
 //   ?dacbiet=khoa        người đặc biệt tới xem phòng ngay (nhiều người: ?dacbiet=khoa,mai,dat), chuỗi chuyện mỗi bước cách 1 tháng
 //                        id: khoa, mai, dat, hanh, nam, minjun, vyvan, linh (data/specials.js). Cần có phòng trống (thêm &tang2)
+//   ?khupho=70           vào Chương 2, uy tín khu phố = 70; hàng xóm nhờ việc ngay (không có số: giữ 30)
+//   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, có thêm ×10, 9 giờ sáng
+//                        (ghi thêm tham số khác để đổi, ví dụ ?full&khupho=30&tien=5000000)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
 (function () {
   const q = new URLSearchParams(location.search);
@@ -32,6 +35,8 @@
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
+      khupho: q.has('khupho') ? (q.get('khupho') === '' ? -1 : Number(q.get('khupho'))) : null,
+      full: q.has('full'),
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -39,6 +44,13 @@
     apply() {
       const p = this.params, s = DTC.state, T = DTC.CONFIG.time;
       if (this.testing) DTC.Save.enabled = false;
+      if (p.full) {                                   // bật hết (tham số ghi riêng thì giữ của bạn)
+        if (p.chuong === null) p.chuong = 2;
+        if (p.tien === null) p.tien = 200000000;
+        if (p.khupho === null) p.khupho = 70;
+        if (p.gio === null) p.gio = 9;
+        p.tang2 = true; p.nhanh = true;
+      }
       if (p.tien !== null) s.money = p.tien;
       if (p.thang !== null) s.time.m = DTC.util.clamp(p.thang - 1, 0, T.months - 1);
       if (p.ngay !== null) s.time.day = DTC.util.clamp(p.ngay, 1, T.daysPerMonth);
@@ -56,6 +68,14 @@
         DTC.Specials.fast = true;
         if (s.chapter.n < 2) DTC.Chapters.jump(2);
         for (const id of p.dacbiet) { const d = DTC.Specials.data(id); if (d) DTC.Specials.arrive(d); }
+      }
+      if (p.khupho !== null) {
+        if (s.chapter.n < 2) DTC.Chapters.jump(2);
+        DTC.Hood.start();
+        if (p.khupho >= 0) s.hood.rep = p.khupho;
+        s.hood.met = true;
+        for (const pl of DTC.Hood.places()) { s.hood.next[pl.id] = 0; if (p.full) s.hood.close[pl.id] = 60; }
+        DTC.Hood.day();
       }
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },

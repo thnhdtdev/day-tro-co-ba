@@ -48,6 +48,19 @@
     '.KKKKKKKK.',
   ];
 
+  // Tiệm có mái hiên sọc (khu phố)
+  const SHOP = [
+    '.KKKKKKKKK.',
+    'KRWRWRWRWRK',
+    'KRWRWRWRWRK',
+    '.KKKKKKKKK.',
+    '.KWWWWWWWK.',
+    '.KWBBWDDWK.',
+    '.KWBBWDDWK.',
+    '.KWWWWDDWK.',
+    '.KKKKKKKKK.',
+  ];
+
   // Biểu tượng tâm trạng / quan hệ (7×7): vẽ trên đầu nhân vật và trong thẻ người thuê
   const FACE = [
     '.KKKKK.',
@@ -155,6 +168,7 @@
     star: [STAR, { K: '#9a6b00', Y: '#f2b705', L: '#ffe27a' }],
     gear: [GEAR, { K: INK, G: '#9aa3ad' }],
     house: [HOUSE, { K: INK, R: '#c8553d', W: '#f3e2c0', B: '#7fc8f8', D: '#8b5a3c' }],
+    hood: [SHOP, { K: INK, R: '#e5534b', W: '#f3e2c0', B: '#7fc8f8', D: '#8b5a3c' }],
   };
 
   const canvases = {};
