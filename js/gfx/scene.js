@@ -377,14 +377,30 @@
   }
 
   // ---------- Cổng ----------
+  // Chia tên dãy trọ thành 2 dòng gần bằng nhau ('DÃY TRỌ CÔ BA' → 'DÃY TRỌ' / 'CÔ BA')
+  function signLines(text) {
+    const w = text.split(' ');
+    if (w.length < 2) return [text, ''];
+    let best = 1, diff = 1e9;
+    for (let i = 1; i < w.length; i++) {
+      const d = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length);
+      if (d < diff) { diff = d; best = i; }
+    }
+    return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
+  }
   function gate(g) {
     const G = D.gate, y0 = D.ceilY - 12;
     for (const px of [G.x, G.x + G.w - 5]) {
       R(g, px, y0, 5, D.groundY - y0, '#dccaa8'); R(g, px + 4, y0, 1, D.groundY - y0, '#b8a684'); R(g, px - 1, y0 - 2, 7, 2, '#c4b08c');
     }
-    R(g, G.x + 5, y0, G.w - 10, 13, '#2f6e5a'); R(g, G.x + 5, y0, G.w - 10, 1, '#4f9a80'); R(g, G.x + 5, y0 + 12, G.w - 10, 1, '#1f4f40');
-    g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffd166';
-    g.fillText('DÃY TRỌ', G.x + G.w / 2, y0 + 6); g.fillText('CÔ BA', G.x + G.w / 2, y0 + 11.5);
+    // Bảng hiệu: tên dãy trọ (đổi trong bảng Quản lý), chia 2 dòng; dài quá thì bảng rộng ra hai bên, chữ nhỏ lại
+    const [l1, l2] = signLines(DTC.Profile.house.toUpperCase());
+    g.font = '6px ' + TEXT;
+    const tw = Math.max(g.measureText(l1).width, g.measureText(l2).width), fs = tw > 40 ? 5 : 6;
+    const sw = Math.max(G.w - 10, Math.min(52, Math.ceil(tw * fs / 6) + 4)), sx = G.x + G.w / 2 - sw / 2;
+    R(g, sx, y0, sw, 13, '#2f6e5a'); R(g, sx, y0, sw, 1, '#4f9a80'); R(g, sx, y0 + 12, sw, 1, '#1f4f40');
+    g.font = fs + 'px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffd166';
+    g.fillText(l1, G.x + G.w / 2, y0 + 6); g.fillText(l2, G.x + G.w / 2, y0 + 11.5);
     const bar = '#4b4f5a', top = D.ceilY + 4, bot = D.groundY - 1;
     if (DTC.Scene.gateOpen) {                                     // cổng mở: cánh cổng xếp gọn bên phải
       for (let x = G.x + G.w - 10; x < G.x + G.w - 5; x += 2) R(g, x, top, 1, bot - top, bar);

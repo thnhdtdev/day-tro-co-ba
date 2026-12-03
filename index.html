@@ -21,6 +21,7 @@
 
       <!-- Thanh trên: tháng/ngày · tiền · nợ · sao · dừng · tốc độ -->
       <header id="hud">
+        <button id="btn-profile" class="pill btn hud-face" type="button" title="Quản lý dãy trọ" aria-label="Quản lý dãy trọ"></button>
         <div class="pill time"><span id="hud-month">Tháng 8</span><span id="hud-day">Ngày 1</span><span id="hud-clock">06:00</span></div>
         <div class="pill money"><span class="px-icon coin" aria-hidden="true"></span><span id="hud-money">0đ</span></div>
         <div class="pill debt" title="Nợ ngân hàng còn lại"><span class="px-icon house" aria-hidden="true"></span><span class="bar"><span id="hud-debt-fill"></span></span><span id="hud-debt">60tr</span></div>
@@ -77,6 +78,11 @@
 
       <!-- Bảng phòng (js/ui/room-panel.js) -->
       <section id="room-panel" class="vcard rpanel" hidden></section>
+
+      <!-- Quản lý dãy trọ: hồ sơ chủ trọ, bảng hiệu, chỉ số (js/ui/manage.js) -->
+      <section id="manage" class="modal" hidden>
+        <div id="manage-card" class="modal-card me-card mg-card"></div>
+      </section>
 
       <!-- Nâng cấp chung (js/ui/shared-panel.js) -->
       <section id="shared" class="modal" hidden>
@@ -163,6 +169,7 @@
   <script src="js/systems/life.js"></script>
   <script src="js/systems/specials.js"></script>
   <script src="js/systems/tasks.js"></script>
+  <script src="js/systems/profile.js"></script>
   <script src="js/systems/quests.js"></script>
   <script src="js/systems/endings.js"></script>
   <script src="js/systems/weather.js"></script>
@@ -187,6 +194,7 @@
   <script src="js/ui/book.js"></script>
   <script src="js/ui/situation-ui.js"></script>
   <script src="js/ui/task-card.js"></script>
+  <script src="js/ui/manage.js"></script>
   <script src="js/ui/reviews-ui.js"></script>
   <script src="js/ui/view-ctrl.js"></script>
   <script src="js/ui/settings.js"></script>

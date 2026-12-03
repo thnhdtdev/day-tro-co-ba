@@ -57,6 +57,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   life.js             cuộc đời (V2): sang giai đoạn cuối tháng, ở chung, người cũ quay lại, album (t.life)
   specials.js         người đặc biệt (V2): ghé xem phòng theo chương, chuỗi chuyện riêng (t.special), việc riêng từng chuỗi (OPS)
   tasks.js            nhiệm vụ theo chương (V2): đếm việc qua sự kiện, chấm điều kiện cuối tháng, thưởng (state.tasks)
+  profile.js          hồ sơ chủ trọ: tên chủ trọ, tên dãy trọ (bảng hiệu ở cổng), tài sản ước tính (state.profile)
   quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
   endings.js          3 kết thúc, chế độ chơi tiếp
   weather.js          mưa theo mùa
@@ -85,6 +86,7 @@ js/ui/                GIAO DIỆN HTML
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
   situation-ui.js     hộp tình huống (thanh thời gian tự chọn, ô "không hỏi lại"), chip việc đang chờ
   task-card.js        khung nhiệm vụ góc trái dưới: nhiệm vụ Cô Ba (Chương 1) / nhóm nhiệm vụ + việc trong tháng + mục tiêu chương
+  manage.js           bảng Quản lý dãy trọ (bấm avatar góc trái thanh trên): thẻ chủ trọ, đổi tên, bảng hiệu, ô chỉ số
   reviews-ui.js       màn hình nhóm review
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
@@ -164,6 +166,7 @@ Không phải sửa `main.js`.
 | `utility:rate` | `{ rate }` | utility |
 | `life:change` / `life:merge` | `{ tenant, change, other }` / `{ tenant, other }` | life |
 | `special:arrive` / `special:runaway` | `{ viewer }` / `{ tenants }` | specials (người đặc biệt ghé / anh Đạt bỏ trốn) |
+| `profile:change` | `{}` | profile (đổi tên chủ trọ / dãy trọ) |
 | `task:goal` / `task:group` / `task:month` | `{ group, goal, text }` / `{ group, reward, next }` / `{ reward }` | tasks (xong một mục / xong nhóm / đủ việc trong tháng) |
 | `title:close` | — | title (đóng màn hình đầu) |
 | `tenant:in` | `{ tenant }` | tenants |

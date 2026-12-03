@@ -54,6 +54,11 @@ DTC.data.looks = {
       skin: '#efc39f', hair: 'buoc', hairColor: '#2e2630', top: 'so-mi', topColor: '#3d4a66',
       bottom: 'vay', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [],
     },
+    // Chủ trọ (người chơi): V1 cố định một nhân vật nam, sau này cho tự ghép
+    chuTro: {
+      skin: '#efc39f', hair: 'ngan', hairColor: '#2e2630', top: 'thun', topColor: '#4fa3a5',
+      bottom: 'dai', bottomColor: '#3d4a66', shoes: '#f0efe9', gear: [],
+    },
     'bac-sau': {
       skin: '#e2ad84', hair: 'hoi', hairColor: '#c9c6cf', top: 'so-mi', topColor: '#d9cba8',
       bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#5a4636', gear: ['kinh-lao'],

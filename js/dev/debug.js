@@ -64,7 +64,7 @@
   DTC.module('DevPanel', {
     init() {
       const el = document.getElementById('debug');
-      window.addEventListener('keydown', e => { if (e.key === '`') el.hidden = !el.hidden; });
+      window.addEventListener('keydown', e => { if (e.key === '`' && !/INPUT|TEXTAREA/.test(e.target.tagName)) el.hidden = !el.hidden; });
       this.el = el;
     },
     frame() {

@@ -20,7 +20,7 @@
         $(id).addEventListener('click', () => { DTC.Sound.play('click'); DTC.UI.toast(msg); });
       }
       window.addEventListener('keydown', e => {
-        if (e.key === ' ' && !DTC.UI.modalOpen) { e.preventDefault(); DTC.Game.togglePause(); }
+        if (e.key === ' ' && !DTC.UI.modalOpen && !/INPUT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); DTC.Game.togglePause(); }
       });
     },
 

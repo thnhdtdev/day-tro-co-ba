@@ -55,6 +55,13 @@ DTC.CONFIG = {
     maxWaiting: 8,          // mỗi đợt (đầu tháng / xây xong) tối đa bao nhiêu người xem, nhiều phòng trống thì khỏi đông nghẹt
   },
 
+  // ----- Hồ sơ chủ trọ (js/systems/profile.js) -----
+  profile: {
+    name: 'Chủ trọ', house: 'Dãy Trọ Cô Ba',   // tên mặc định
+    nameMax: 18, houseMax: 20,                // dài tối đa (bảng hiệu ở cổng nhỏ)
+    roomMonths: 36,                           // giá trị một phòng ≈ 3 năm tiền thuê hợp lý
+  },
+
   // ----- Tình huống -----
   situations: {
     autoSec: 20,            // hộp tình huống mở mà không chọn: sau bao nhiêu giây (giờ thật) tự chọn (người treo máy)
