@@ -210,6 +210,16 @@ button.pill.on, .big-btn { --b-line: var(--good); --b-face: #7fcf98; --b-lip: #5
   overflow: hidden;
 }
 #modal-buttons { clear: both; }
+/* Ô "không hỏi lại" (hộp tình huống) */
+.modal-check { display: flex; align-items: center; gap: calc(var(--u) * 1.5px); margin-top: calc(var(--u) * 2.5px); font-size: calc(var(--u) * 3.8px); color: #6b5545; cursor: pointer; user-select: none; }
+.modal-check[hidden] { display: none; }
+.modal-check input { width: calc(var(--u) * 4px); height: calc(var(--u) * 4px); margin: 0; accent-color: #e8a33a; cursor: pointer; }
+/* Thanh thời gian tự chọn (hộp tình huống) */
+.modal-timer { margin-top: calc(var(--u) * 3px); }
+.modal-timer-bar { height: calc(var(--u) * 2px); border-radius: calc(var(--u) * 1px); background: #ead9b8; overflow: hidden; }
+#modal-timer-fill { display: block; height: 100%; width: 100%; background: #e8a33a; }
+#modal-timer-text { margin-top: calc(var(--u) * 1.5px); font-size: calc(var(--u) * 3.6px); color: #8a6d55; text-align: center; }
+.big-btn.auto-pick { outline: calc(var(--u) * 0.6px) dashed #e8a33a; outline-offset: calc(var(--u) * 0.8px); }
 
 /* ---------- Thẻ người thuê ---------- */
 .tcard {

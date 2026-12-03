@@ -8,8 +8,12 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-  function show(inst, auto, autoResult) {
+  // "Không hỏi lại": lần chơi này (tới khi tải lại trang, không lưu) tình huống đó tự chọn như lần trước. { id tình huống: số thứ tự lựa chọn }
+  const remember = {};
+
+  function show(inst, auto, autoResult, fromChip) {
     const info = DTC.Situations.info(inst), x = info.sit, who = info.who;
+    if (!auto && !fromChip && remember[x.id] != null) return replay(inst, x, remember[x.id]);
     DTC.Sound.play('event');
     const face = who ? DTC.Sprites.portrait(who.look, 'buon') : null;
     if (auto) {
@@ -21,16 +25,37 @@
       });
       return;
     }
+    const keep = (checked, i) => { if (checked) remember[x.id] = i; };
     const buttons = x.choices.map((c, i) => ({
       label: DTC.Situations.label(x, c, who, info.other),
       kind: c.lazy ? 'alt' : i === 0 ? '' : 'alt',
-      onClick: () => done(inst, i),
+      onClick: checked => { keep(checked, i); done(inst, i); },
     }));
     if (inst.due != null) {
       const left = inst.due - DTC.state.time.day;
-      buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: () => { DTC.Situations.later(inst); renderChips(); } });
+      buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: checked => { keep(checked, -1); DTC.Situations.later(inst); renderChips(); } });
     }
-    DTC.UI.modal({ face, title: info.title, text: [info.say], buttons });
+    DTC.UI.modal({ face, title: info.title, text: [info.say], buttons, auto: { sec: DTC.CONFIG.situations.autoSec, index: autoIndex(x, inst) },
+      check: x.once || x.fixed || x.id.startsWith('sp-') ? null : { label: 'Không hỏi lại (lần chơi này tự chọn như vậy)' } });   // chuyện chỉ xảy ra một lần: khỏi hỏi
+  }
+
+  // Đã chọn "không hỏi lại": không hiện hộp, chọn luôn như lần trước (-1 = để sau: vào danh sách việc chờ)
+  function replay(inst, x, i) {
+    if (i === -1 && inst.due != null) { DTC.Situations.later(inst); renderChips(); return; }
+    if (i < 0 || i >= x.choices.length) i = Math.max(0, x.choices.findIndex(c => c.lazy));
+    const text = DTC.Situations.choose(inst, i);
+    renderChips();
+    DTC.UI.toast('Tự chọn “' + DTC.Situations.label(x, x.choices[i], null).replace(/ \(.*\)$/, '') + '”' + (text ? ': ' + text : ''), 4500);
+  }
+
+  // Treo máy không chọn: có hạn thì "Để sau" (tới hạn tự chọn lười), không thì lựa chọn lười, không có thì lựa chọn rẻ nhất
+  function autoIndex(x, inst) {
+    if (inst.due != null) return x.choices.length;
+    const lazy = x.choices.findIndex(c => c.lazy);
+    if (lazy >= 0) return lazy;
+    let best = x.choices.length - 1;
+    x.choices.forEach((c, i) => { if ((c.cost || 0) < (x.choices[best].cost || 0)) best = i; });
+    return best;
   }
 
   function done(inst, i) {
@@ -72,7 +97,7 @@
       chip.type = 'button';
       chip.appendChild(el('b', null, '! '));
       chip.appendChild(el('span', null, info.title + ' · ' + (left <= 0 ? 'hôm nay hết hạn' : 'còn ' + left + ' ngày')));
-      chip.addEventListener('click', () => { DTC.Sound.play('click'); DTC.state.sit.pending = DTC.state.sit.pending.filter(x => x.key !== p.key); show(p); lastChips = ''; });
+      chip.addEventListener('click', () => { DTC.Sound.play('click'); DTC.state.sit.pending = DTC.state.sit.pending.filter(x => x.key !== p.key); show(p, false, null, true); lastChips = ''; });
       box.appendChild(chip);
     }
   }

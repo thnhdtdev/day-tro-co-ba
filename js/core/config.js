@@ -55,6 +55,11 @@ DTC.CONFIG = {
     maxWaiting: 8,          // mỗi đợt (đầu tháng / xây xong) tối đa bao nhiêu người xem, nhiều phòng trống thì khỏi đông nghẹt
   },
 
+  // ----- Tình huống -----
+  situations: {
+    autoSec: 20,            // hộp tình huống mở mà không chọn: sau bao nhiêu giây (giờ thật) tự chọn (người treo máy)
+  },
+
   // ----- Người đặc biệt (V2 Bước 4: js/systems/specials.js) -----
   specials: {
     every: 4,               // mỗi chương: cách bao nhiêu tháng có một người đặc biệt ghé (2–3 người mỗi chương)
