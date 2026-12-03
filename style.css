@@ -453,3 +453,4 @@ b.down { color: var(--bad); }
 .tl-item b { color: #8a6d55; font-weight: 800; }
 .tl-item canvas, .tl-item img { flex: none; border-radius: calc(var(--u) * 1px); background: #f3e4c8; }
 .tcard-stage { color: #6a4fb3; font-weight: 800; }
+.tcard-special, .vc-special { color: #b5651d; font-weight: 800; }

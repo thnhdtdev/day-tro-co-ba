@@ -114,7 +114,7 @@
         DTC.Reputation.addReview(review);
         const bye = DTC.Lines.pick([t.id, t.type], t.happy >= 50 ? 'donDiVui' : 'donDiBuon');
         const room = t.room, deposit = t.deposit, owed = t.owedAmount, broke = t.breaking;
-        DTC.Tenants.remove(t.id, t.evicted ? 'biMoiDi' : 'khongHaiLong', review);
+        DTC.Tenants.remove(t.id, t.evicted ? 'biMoiDi' : t.leaveReason || 'khongHaiLong', review);
         rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, refund: broke ? 0 : Math.max(0, deposit - owed),
           unpaid: Math.max(0, owed - deposit), kept: broke ? deposit : 0 });
       }

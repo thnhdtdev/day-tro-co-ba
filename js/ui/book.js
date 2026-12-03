@@ -8,7 +8,8 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const REASON = { khongHaiLong: 'không hài lòng', biMoiDi: 'bị mời đi', veQue: 'về quê không quay lại', tronNo: 'trốn nợ', oChung: 'dọn sang ở chung với người yêu' };
+  const REASON = { khongHaiLong: 'không hài lòng', biMoiDi: 'bị mời đi', veQue: 'về quê không quay lại', tronNo: 'trốn nợ', oChung: 'dọn sang ở chung với người yêu',
+    vanPhongMoi: 'dọn sang văn phòng lớn', chuyenDi: 'chuyển đi gần chỗ làm' };
   const stars = n => n.toFixed(1).replace('.', ',') + '★';
   let tab = 'now';
 

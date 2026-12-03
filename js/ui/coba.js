@@ -71,6 +71,15 @@
           'Người ta tới xem phòng liền nè. Tầng trên giá cao hơn chút mà không lo ngập.'], 'Mở cửa đón khách!'), 400);
       });
 
+      // Người đặc biệt (V2 Bước 4)
+      DTC.on('viewer:arrive', ({ viewer }) => {
+        if (viewer.special) { DTC.Sound.play('event'); DTC.UI.toast('★ Người đặc biệt tới xem phòng: ' + viewer.call + '. Chỉ ghé một lần thôi!', 5000); }
+      });
+      DTC.on('special:runaway', ({ tenants }) => setTimeout(() => this.call('Phòng trống trơn!', [
+        'Con ơi, sáng nay hàng xóm thấy ' + tenants.map(x => x.call + ' (' + x.room + ')').join(' với ') + ' ôm máy tính đi từ 4 giờ sáng.',
+        'Gọi vốn thất bại nên bỏ trốn rồi. Tiền cọc thì mình giữ lại, phòng trống thì đón khách mới thôi con.',
+      ], 'Dạ…'), 400));
+
       // Tăng giá bác Sáu: Cô Ba gọi liền
       DTC.on('tenant:price', ({ tenant, delta }) => {
         if (tenant.id !== 'bac-sau' || delta <= 0) return;

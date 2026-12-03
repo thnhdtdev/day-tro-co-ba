@@ -55,6 +55,22 @@ DTC.CONFIG = {
     maxWaiting: 8,          // mỗi đợt (đầu tháng / xây xong) tối đa bao nhiêu người xem, nhiều phòng trống thì khỏi đông nghẹt
   },
 
+  // ----- Người đặc biệt (V2 Bước 4: js/systems/specials.js) -----
+  specials: {
+    every: 4,               // mỗi chương: cách bao nhiêu tháng có một người đặc biệt ghé (2–3 người mỗi chương)
+    stayDays: 8,            // người đặc biệt đợi lâu hơn người thường (chỉ ghé một lần)
+    tries: 3,               // bước cần phòng trống / người phù hợp: đợi tối đa mấy tháng rồi bỏ bước
+    paintingPrice: 10000000, paintingMax: 30000000, sellChance: 0.5,   // tranh anh Khoa: mỗi bức 10tr, tối đa 30tr, 50% bán được
+    fundChance: 0.5,        // anh Đạt gọi vốn thành công
+    officeMonths: 6,        // thành công: trả gấp đôi mấy tháng rồi dọn sang văn phòng lớn
+    investBack: 15000000,   // góp 5 triệu, thành công trả gấp ba
+    refer: 3,               // anh Đạt thành công: giới thiệu mấy người tới thuê
+    repairMul: 0.6,         // ông Năm dạy sửa đồ: hư vặt sửa còn 60% giá
+    viralMonths: 3,         // clip Vy – Vân nổi: người xem phòng đông hơn trong mấy tháng
+    matchChance: 0.55,      // chị Linh se duyên trúng
+    loveMul: 3,             // chị Linh đang mai mối: yêu nhau dễ gấp mấy lần
+  },
+
   // ----- Danh tiếng, hài lòng, độ bền -----
   rep: {
     start: 3, window: 20,

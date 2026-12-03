@@ -36,7 +36,7 @@
 
     // Hoá đơn tháng: { kwh, people, amount (người thuê trả), cost (chủ trọ trả công ty) }
     bill(t, rnd) {
-      const kwh = this.kwh(t, rnd), people = DTC.Tenants.typeOf(t).people || 1, rate = this.rate;
+      const kwh = this.kwh(t, rnd), people = t.people || DTC.Tenants.typeOf(t).people || 1, rate = this.rate;
       return {
         kwh, people,
         amount: roundK(kwh * C.rates[rate] + people * C.water[rate]),

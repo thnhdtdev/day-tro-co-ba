@@ -29,6 +29,7 @@
     info.appendChild(el('p', 'vc-sub', 'Ngân sách: khoảng ' + U.moneyShort(v.budgetHint[0]) + '–' + U.moneyShort(v.budgetHint[1])));
     if (v.friendOf) info.appendChild(el('p', 'vc-sub vc-friend', 'Bạn của ' + v.friendOf.call));
     if (v.returning) info.appendChild(el('p', 'vc-sub vc-friend', 'Người cũ, từng ở ' + v.returning.room + ' · chịu giá cao hơn 10%'));
+    if (v.special) info.appendChild(el('p', 'vc-sub vc-special', '★ Người đặc biệt · chỉ ghé một lần'));
     head.appendChild(info);
     if (list.length > 1) {
       const i = list.indexOf(v), nav = el('div', 'vc-nav');
@@ -42,6 +43,7 @@
     box.appendChild(el('p', 'vc-say' + (cur.reply ? ' reply' : ''), '“' + (cur.reply || v.intro) + '”'));
     if (!cur.reply) {
       for (const h of v.hints || []) box.appendChild(el('p', 'vc-trait', '“' + h + '”'));
+      if (v.teaser) box.appendChild(el('p', 'vc-trait vc-special', v.teaser));
       if (v.returning && v.traits.length) box.appendChild(el('p', 'vc-trait', 'Đã biết: ' + v.traits.map(id => DTC.data.traits.find(x => x.id === id).name.toLowerCase()).join(', ')));
       box.appendChild(el('p', 'vc-hint', 'Thích: ' + type.likes.toLowerCase() + ' · Ghét: ' + type.hates.toLowerCase()));
     }
@@ -183,7 +185,7 @@
   DTC.module('ViewingCard', {
     init() {
       DTC.on('viewer:tap', ({ id }) => { DTC.Sound.play('click'); open(id); });
-      DTC.on('viewer:arrive', ({ viewer }) => DTC.UI.toast('Có người đến xem phòng ' + viewer.room + '!'));
+      DTC.on('viewer:arrive', ({ viewer }) => !viewer.special && DTC.UI.toast('Có người đến xem phòng ' + viewer.room + '!'));   // người đặc biệt: coba.js báo riêng
       DTC.on('viewer:leave', ({ viewer, reason, quiet }) => {
         if (!quiet && reason === 'tuChoi' && !(cur && cur.id === viewer.id)) DTC.UI.toast(cap(viewer.call) + ' đợi lâu quá, đi xem chỗ khác rồi');
         if (cur && cur.id === viewer.id && !cur.busy) close();

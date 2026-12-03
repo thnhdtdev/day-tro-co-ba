@@ -66,10 +66,13 @@
     },
 
     // ----- Sửa -----
+    // Giá sửa hư vặt (V2: ông Năm dạy sửa đồ thì rẻ hơn)
+    breakCost(kind) { return kind ? Math.round(kind.cost * DTC.Specials.repairMul / 10000) * 10000 : 0; },
     fixBreak(roomId, kindId) {
       const r = DTC.House.get(roomId), kind = UP.breakdowns.find(b => b.id === kindId);
-      if (!r || !kind || !r.broken.includes(kindId) || DTC.state.money < kind.cost) return false;
-      DTC.Economy.add(-kind.cost, 'Sửa ' + kind.name.toLowerCase() + ' ' + roomId, 'sua');
+      const cost = this.breakCost(kind);
+      if (!r || !kind || !r.broken.includes(kindId) || DTC.state.money < cost) return false;
+      DTC.Economy.add(-cost, 'Sửa ' + kind.name.toLowerCase() + ' ' + roomId, 'sua');
       r.broken = r.broken.filter(x => x !== kindId);
       bump(r.tenant && DTC.Tenants.get(r.tenant), 1);
       DTC.emit('room:fix', { room: roomId, kind, by: null });

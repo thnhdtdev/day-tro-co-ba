@@ -34,6 +34,8 @@
     const stage = DTC.Life.stageText(t);
     if (stage) info.appendChild(el('p', 'tcard-sub tcard-stage', stage + (DTC.Life.jobless(t) && t.stage.helped ? ' · được cho khất' : '')));
     if (t.married && !stage) info.appendChild(el('p', 'tcard-sub tcard-stage', 'Vợ chồng, cưới từ ' + DTC.Clock.label(t.marriedM)));
+    const teaser = DTC.Specials.teaser(t);
+    if (teaser) info.appendChild(el('p', 'tcard-sub tcard-special', '★ ' + teaser));
     if (DTC.Utility.on) { const b = DTC.Utility.bill(t); info.appendChild(el('p', 'tcard-sub', 'Điện nước ~' + U.moneyShort(b.amount) + '/tháng · ' + b.kwh + ' số')); }
     top.appendChild(info);
     box.appendChild(top);
@@ -204,7 +206,7 @@
       if (!t) return close();
       const key = [DTC.People.mood(openId), t.happy, t.rent, t.owedAmount, t.leavingAt, (t.revealed || []).length,
         DTC.People.lastLine(openId), DTC.People.isOut(openId), DTC.People.sleeping(openId), confirmEvict, moveOpen, t.room,
-        DTC.Tenants.list().length, DTC.state.gossipM, DTC.state.time.m, t.registered, t.contractUntil, t.type, t.call, t.stage && t.stage.id, DTC.state.utility && DTC.state.utility.rate].join('|');
+        DTC.Tenants.list().length, DTC.state.gossipM, DTC.state.time.m, t.registered, t.contractUntil, t.type, t.call, t.stage && t.stage.id, t.special && t.special.done, DTC.state.utility && DTC.state.utility.rate].join('|');
       if (key === lastKey) return;
       lastKey = key;
       render();

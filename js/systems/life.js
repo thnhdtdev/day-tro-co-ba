@@ -31,7 +31,7 @@
     if (typeId === 'gia-dinh') t.call = 'nhà ' + t.name.split(' và ')[0];
   }
 
-  const single = t => !['cap-doi', 'gia-dinh', 'huu-tri'].includes(t.type) && t.id !== 'bac-sau' && !t.married && t.leavingAt == null;
+  const single = t => !['cap-doi', 'gia-dinh', 'huu-tri'].includes(t.type) && t.id !== 'bac-sau' && !t.married && t.leavingAt == null && !t.name.includes(' và ');
   const fixedIds = () => DTC.data.story.tenants.map(x => x.id);
 
   DTC.module('Life', {
@@ -126,11 +126,12 @@
       for (const c of L().changes) {
         if (c.pair) {
           // Yêu nhau: mỗi tháng tối đa một cặp
-          const list = DTC.Tenants.list().filter(t => single(t) && !changed.has(t.id));
+          const list = DTC.Tenants.list().filter(t => single(t) && !changed.has(t.id) && !DTC.Specials.busy(t));   // người đặc biệt: đang có chuyện riêng
           let done = false;
           for (let i = 0; i < list.length && !done; i++) for (let j = i + 1; j < list.length && !done; j++) {
             const a = list[i], b = list[j];
-            if (DTC.Neighbors.rel(a.id, b.id) < c.relAt || !U.chance(c.chance * k)) continue;
+            if ((a.kin || []).includes(b.id)) continue;           // người nhà (chị em Vy – Vân, anh Đạt với em Bin)
+            if (DTC.Neighbors.rel(a.id, b.id) < c.relAt || !U.chance(c.chance * k * DTC.Specials.loveMul())) continue;   // chị Linh mai mối: dễ hơn
             changed.add(a.id); changed.add(b.id);
             note(a, fill(c.mark, a, b)); note(b, fill(c.mark, b, a));
             news.push({ id: a.id, good: true, text: fill(c.news, a, b) });
@@ -141,7 +142,7 @@
           continue;
         }
         for (const t of DTC.Tenants.list()) {
-          if (changed.has(t.id) || t.leavingAt != null || !c.from.includes(t.type)) continue;
+          if (changed.has(t.id) || t.leavingAt != null || !c.from.includes(t.type) || DTC.Specials.busy(t)) continue;
           const since = t.type === 'cap-doi' && t.coupleM != null ? t.coupleM : t.since;   // cặp mới thành đôi: tính từ lúc ở chung
           if (c.minStay && m - since < c.minStay) continue;
           if (c.notMarried && t.married) continue;
@@ -160,6 +161,8 @@
     },
 
     become,
+    note,
+    single,
 
     // Đổi giai đoạn ngay (cuối tháng)
     apply(t, c) {

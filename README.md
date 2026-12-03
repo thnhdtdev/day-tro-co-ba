@@ -16,6 +16,7 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 - Âm tiền 2 tháng liền, hoặc hết 12 tháng còn nợ: ngân hàng siết nhà. Trả xong nợ sớm: Cô Ba về thăm, chơi tiếp không giới hạn.
 - **Chương 2 (V2)**: trả xong nợ thì tháng sau vào Chương 2 "Lên tầng". Mục tiêu 12 tháng: xây tầng 2, lấp đầy 8 phòng, giữ 3,5 sao (thưởng 10tr). Mở thêm 5 kiểu người (văn phòng, công nhân, gia đình có con nhỏ, người nước ngoài, nghệ sĩ), 5 nét riêng mới, **hợp đồng** 6/12 tháng khi cho thuê, **điện nước** theo đồng hồ (Nâng cấp → Điện nước: thu giá nhà nước hay giá cao). Thua ở Chương 2 thì chơi lại từ đầu chương.
 - **Người thuê có cuộc đời (Chương 2)**: ra trường, thăng chức, mất việc, yêu nhau rồi dọn về ở chung, cưới, có em bé, về quê, con cái đón về. Mỗi chuyện có tình huống để chủ trọ phản ứng. Người cũ đi vui có thể quay lại; người đang rất vui hay dẫn bạn tới thuê. **Sổ người thuê** thành album có dòng thời gian từng người.
+- **Người đặc biệt (Chương 2)**: mỗi chương có 2–3 người đặc biệt ghé xem phòng, chỉ ghé một lần. Cho thuê thì mở chuỗi chuyện riêng 3–4 tình huống qua nhiều tháng: anh Khoa họa sĩ trả tiền phòng bằng tranh, chị Mai mẹ đơn thân, anh Đạt khởi nghiệp (gọi vốn thành công hay bỏ trốn). Chương 3, 4 thêm cô Hạnh, ông Năm, Min-jun, chị em Vy – Vân, chị Linh "bà mối".
 - Xem: **kéo** (hoặc **vuốt hai ngón trên trackpad**) để dời khung nhìn · **lăn chuột / chụm hai ngón / nút + −** để phóng · nút ⌂ hoặc phím **0** về dãy trọ.
 - Phím: **cách** dừng / chạy · **F** toàn màn hình · **+ −** phóng · **mũi tên** dời khung nhìn. Game tự lưu.
 
@@ -23,7 +24,7 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 
 `python3 tools/serve.py` trong thư mục này rồi mở http://127.0.0.1:8731. Không cần cài gì thêm. (Máy chủ này dặn trình duyệt không lưu tạm file, nên sửa code xong tải lại là thấy bản mới.)
 
-Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10) · `?xaytang` (mở xây tầng 2 ngay) · `?tang2` (có sẵn tầng 2) · `?chuong=2` (vào thẳng Chương 2) · `?doi` (cuộc đời người thuê nhanh ×8). Phím `` ` `` mở bảng xem trạng thái.
+Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10) · `?xaytang` (mở xây tầng 2 ngay) · `?tang2` (có sẵn tầng 2) · `?chuong=2` (vào thẳng Chương 2) · `?doi` (cuộc đời người thuê nhanh ×8) · `?dacbiet=khoa,mai` (người đặc biệt tới ngay, chuỗi chuyện mỗi bước 1 tháng; id: khoa, mai, dat, hanh, nam, minjun, vyvan, linh). Phím `` ` `` mở bảng xem trạng thái.
 
 Trang xem hình: [tools/nhan-vat.html](tools/nhan-vat.html) (nhân vật) · [tools/do-vat.html](tools/do-vat.html) (nâng cấp) · [tools/icon.html](tools/icon.html) (icon game).
 
@@ -56,7 +57,7 @@ Mỗi lần `git push` lên `main` là trang tự cập nhật. Trên điện th
 - [x] Bước 1 — Nhà hai tầng: cầu thang, ban công, sân thượng, xây tầng 2
 - [x] Bước 2 — Chương 2 & kiểu người mới: 5 kiểu người, 5 nét riêng, bảng hợp nhau 11 kiểu, hợp đồng, điện nước, chương và khoản vay theo chương
 - [x] Bước 3 — Người thuê có cuộc đời: vòng đời, yêu nhau ở chung, cưới, có con, mất việc, người cũ quay lại, giới thiệu bạn, album
-- [ ] Bước 4 — Người đặc biệt
+- [x] Bước 4 — Người đặc biệt: 8 chuỗi chuyện (data/specials.js), tranh tường, ve chai, gọi vốn, clip nổi, se duyên
 - [ ] Bước 5 — Khu phố
 - [ ] Bước 6 — Đối thủ & sự kiện lớn
 - [ ] Bước 7 — Chương 3

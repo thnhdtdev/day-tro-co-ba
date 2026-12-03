@@ -51,7 +51,7 @@
     if (r.leak) box.appendChild(row('Trần dột', 'Người ở −4 hài lòng mỗi tháng', buy(UP.leakFix, () => act(DTC.Upkeep.fixLeak(r.id), 'Đã sửa trần dột ' + r.id))));
     for (const id of r.broken) {
       const k = UP.breakdowns.find(b => b.id === id);
-      box.appendChild(row(k.name, 'Chưa sửa: −' + CD.brokenGrief + ' hài lòng cuối tháng', buy(k.cost, () => act(DTC.Upkeep.fixBreak(r.id, id), 'Đã sửa ' + k.name.toLowerCase()))));
+      box.appendChild(row(k.name, 'Chưa sửa: −' + CD.brokenGrief + ' hài lòng cuối tháng', buy(DTC.Upkeep.breakCost(k), () => act(DTC.Upkeep.fixBreak(r.id, id), 'Đã sửa ' + k.name.toLowerCase()))));
     }
     if (!r.leak && !r.broken.length) box.appendChild(el('p', 'rp-note', 'Không có gì hư.'));
 

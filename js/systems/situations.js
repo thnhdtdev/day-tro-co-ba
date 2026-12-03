@@ -78,11 +78,12 @@
     const s = DTC.state, m = s.time.m;
     for (const e of effects || []) {
       if (DTC.Life.effect(e, who, ctx)) continue;              // thao tác cuộc đời (V2): merge, helped, rentCut, party, contract
+      if (DTC.Specials.effect(e, who, ctx)) continue;          // chuỗi chuyện người đặc biệt (V2): { sp, set / add / end / op }
       if (e.money) DTC.Economy.add(e.money, ctx.title, 'tinhhuong');
       if (e.happy) for (const t of targets(e.to, who, ctx.other)) t.happy = U.clamp(t.happy + e.happy, 0, 100);
       if (e.rel) {
         if (e.to === 'pairs') { const L = DTC.Tenants.list(); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) DTC.Neighbors.addRel(L[i].id, L[j].id, e.rel); }
-        else if (who) for (const t of targets(e.to, who)) DTC.Neighbors.addRel(who.id, t.id, e.rel);
+        else if (who) for (const t of targets(e.to, who, ctx.other)) DTC.Neighbors.addRel(who.id, t.id, e.rel);
       }
       if (e.rep) DTC.Reputation.shift(e.rep);
       if (e.flag) s.flags[e.flag] = e.value != null ? e.value : true;

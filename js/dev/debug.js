@@ -11,6 +11,8 @@
 //   ?tang2               có sẵn tầng 2 (4 phòng trống)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
+//   ?dacbiet=khoa        người đặc biệt tới xem phòng ngay (nhiều người: ?dacbiet=khoa,mai,dat), chuỗi chuyện mỗi bước cách 1 tháng
+//                        id: khoa, mai, dat, hanh, nam, minjun, vyvan, linh (data/specials.js). Cần có phòng trống (thêm &tang2)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
 (function () {
   const q = new URLSearchParams(location.search);
@@ -29,6 +31,7 @@
       tang2: q.has('tang2'),
       chuong: num('chuong'),
       doi: q.has('doi'),
+      dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -49,7 +52,12 @@
         DTC.Viewing.batch();
       }
       if (p.tang2 && !s.built.tang2) { DTC.House.addBuilt('tang2', { durability: 100, rent: 1700000 }); DTC.Viewing.batch(['P5', 'P6', 'P7', 'P8']); }
-      if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+      if (p.dacbiet) {
+        DTC.Specials.fast = true;
+        if (s.chapter.n < 2) DTC.Chapters.jump(2);
+        for (const id of p.dacbiet) { const d = DTC.Specials.data(id); if (d) DTC.Specials.arrive(d); }
+      }
+      if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
 

@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 11,
+    VERSION: 12,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -103,6 +103,12 @@
           t.life = [{ m: t.since, text: 'Dọn vào ' + t.room, look: JSON.parse(JSON.stringify(t.look)) }];
           t.stage = null; t.married = false; t.returning = false;
         }
+        return s;
+      },
+      // V2 Bước 4: người đặc biệt. Đang ở Chương 2 thì tháng sau người đầu tiên ghé
+      11: s => {
+        s.specials = { seen: {}, nextM: s.chapter.n >= 2 ? s.time.m + 1 : null, paintings: 0, mural: false, suaRe: false, viralUntil: -1, runaway: [] };
+        for (const id of ['tuan', 'bac-sau']) if (s.tenants[id] && !s.tenants[id].gender) s.tenants[id].gender = 'nam';   // bản cũ thiếu giới tính
         return s;
       },
     },

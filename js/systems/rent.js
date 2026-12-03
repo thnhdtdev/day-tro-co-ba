@@ -62,7 +62,7 @@
       const rent = this.due(t), who = [t.id, t.type];
       const bill = DTC.Utility.on ? DTC.Utility.bill(t, U.random) : null;   // V2: điện nước theo đồng hồ
       const amount = rent + (bill ? bill.amount : 0);
-      let r = DTC.Story.rentOverride(t, rent, roomId);       // trả trước, thỏa thuận, chuyện anh Tuấn
+      let r = DTC.Story.rentOverride(t, rent, roomId) || DTC.Specials.rentOverride(t);   // trả trước, thỏa thuận, anh Tuấn, anh Khoa trả bằng tranh
       if (r) { if (bill) r.bill = Object.assign({}, bill, { amount: 0 }); }   // chủ trọ bao điện nước tháng đó
       else if ((r = DTC.Life.rentOverride(t, amount))) { if (bill) r.bill = Object.assign({}, bill, { amount: 0 }); }   // thất nghiệp, đã hứa cho khất (ghi nợ cả điện nước)
       else if (t.happy < 25 && U.chance(0.5)) r = { status: 'neMat', amount, bill, text: '(Gõ hoài không ai mở cửa…)' };
