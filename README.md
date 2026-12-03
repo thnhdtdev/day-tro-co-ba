@@ -4,7 +4,7 @@ Game làm chủ dãy trọ pixel, chạy trên trình duyệt (máy tính và đ
 
 Bạn vừa mất việc thì Cô Ba giao lại dãy trọ 4 phòng trong hẻm 47, kèm khoản nợ ngân hàng 60 triệu. Chọn người thuê, xếp ai ở cạnh ai, thu tiền, sửa nhà, xử lý drama, trả hết nợ trong 12 tháng.
 
-Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: https://claude.ai/artifact/Dvjw3orkZfccUHF5uA34Z1)
+Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: https://claude.ai/artifact/Dvjw3orkZfccUHF5uA34Z1) · Kịch bản V2: [KICH-BAN-V2.md](KICH-BAN-V2.md)
 
 ## Cách chơi
 
