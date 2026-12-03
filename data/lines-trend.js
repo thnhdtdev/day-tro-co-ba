@@ -44,4 +44,6 @@ DTC.data.linesTrend = [
   { text: 'Quán anh view “chill” nhất hẻm.',       who: 'anhSon', kind: 'chao', year: 2026 },
   { text: 'Sống ở hẻm này phải có tâm.',           who: 'chuBay', kind: 'motMinh', year: 2026 },
   { text: 'Tổ mình phải “ăn chắc mặc bền”.',      who: 'chuBay', kind: 'tinDon', year: 2026 },
+  { text: 'Trọ Xanh là “best choice” nha.',        who: 'chuHai', kind: 'motMinh', year: 2026 },
+  { text: 'Cạnh tranh lành mạnh, “no cap”.',       who: 'chuHai', kind: 'khoe', year: 2026 },
 ];

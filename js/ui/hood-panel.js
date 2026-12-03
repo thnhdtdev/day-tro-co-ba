@@ -1,6 +1,7 @@
 // Bảng Khu phố (V2 Bước 5): nút "Khu phố" ở thanh dưới, ô uy tín trên thanh trên, hoặc bấm vào nhà trong hẻm.
 //   Tổng quan: uy tín khu phố + các mốc, ba người hàng xóm (thân, ưu đãi, việc đang nhờ), làm tiệc mời cả hẻm, chuyện gần đây.
 //   Ghé một nhà: chân dung, câu chào, việc nhờ (nhận / từ chối / tiến độ), việc làm được ở đó.
+//   V2 Bước 6: Trọ Xanh (danh tiếng hai bên, quan hệ chú Hai, mời cà phê) · chuyện lớn trong hẻm (metro, ngập, mất điện).
 // Logic ở js/systems/hood.js. Dừng game khi mở (lý do 'hood').
 (function () {
   const $ = id => document.getElementById(id);
@@ -88,6 +89,8 @@
       list.appendChild(c);
     }
     card.appendChild(list);
+    rivalCard(card);
+    newsBox(card);
 
     // Tiệc mời cả hẻm
     const P = HD().party, ps = DTC.Hood.partyState();
@@ -113,7 +116,96 @@
   }
 
   // ----- Ghé một nhà -----
+  // ----- Trọ Xanh (V2 Bước 6) -----
+  const repTxt = n => n.toFixed(1).replace('.', ',') + '★';
+  function rivalInfo(box) {
+    const RD = DTC.data.rival, R = DTC.Rival, s = DTC.state;
+    box.appendChild(el('div', 'hd-job', 'Danh tiếng: Trọ Xanh ' + repTxt(R.rep) + ' · dãy mình ' + repTxt(s.rep) + ' · ' + s.rival.full + '/' + RD.rooms + ' phòng có người · rẻ hơn ' + Math.round(RD.priceCut * 100) + '%'));
+    box.appendChild(el('div', 'hd-job', 'Chú Hai: ' + R.relText() + ' (' + (R.rel > 0 ? '+' : '') + R.rel + ') · ' + RD.modeText[R.mode]));
+    box.appendChild(el('div', 'hd-perk' + (R.stealing ? '' : ' on'), R.stealing
+      ? '⚠ Trọ Xanh hơn sao: bớt người xem phòng. Người thuê đang buồn (dưới ' + RD.poachBelow + ') dễ nhảy qua bển.'
+      : R.mode === 'hoa' ? '✓ Bạn làm ăn: không giành khách, chú Hai hết phòng là dẫn khách qua.'
+      : '✓ Dãy mình hơn sao: khách vẫn ghé đông. Người thuê đang buồn vẫn có thể nhảy qua bển.'));
+    if (s.rival.poached) box.appendChild(el('div', 'hd-job', 'Đã có ' + s.rival.poached + ' người thuê nhảy sang Trọ Xanh.'));
+  }
+  function rivalCard(card) {
+    const r = DTC.state.rival;
+    if (!DTC.Rival.open) {
+      if (r.teased) card.appendChild(el('p', 'hd-tip', '🏚 Nhà cuối hẻm đang sửa sang. Nghe nói sắp mở dãy trọ mới.'));
+      return;
+    }
+    const c = el('div', 'hd-person hd-rival');
+    const f = el('div', 'mg-face');
+    f.appendChild(face('chuHai', DTC.Rival.rel >= 1 ? 'vui' : DTC.Rival.rel <= -6 ? 'gian' : 'binh'));
+    c.appendChild(f);
+    const info = el('div', 'mg-info');
+    info.appendChild(el('div', 'mg-role', 'Đối thủ cuối hẻm'));
+    info.appendChild(el('div', 'hd-name', 'Trọ Xanh · chú Hai Lúa'));
+    rivalInfo(info);
+    c.appendChild(info);
+    const acts = el('div', 'hd-acts');
+    acts.appendChild(btn('big-btn small mg-btn green', 'Ghé', () => { DTC.Sound.play('click'); visit('troXanh'); }));
+    acts.appendChild(btn('big-btn small alt mg-btn', 'Đi tới', () => { DTC.Sound.play('click'); close(); goTo('troXanh'); }));
+    c.appendChild(acts);
+    card.appendChild(c);
+  }
+  function rivalPlace(card) {
+    head(card, 'Trọ Xanh', true);
+    const box = el('div', 'mg-owner');
+    const f = el('div', 'mg-face');
+    f.appendChild(face('chuHai', DTC.Rival.rel >= 1 ? 'vui' : DTC.Rival.rel <= -6 ? 'gian' : 'binh', 0.55));
+    box.appendChild(f);
+    const info = el('div', 'mg-info');
+    info.appendChild(el('div', 'mg-role', 'Chủ Trọ Xanh'));
+    info.appendChild(el('div', 'mg-name', 'Chú Hai Lúa'));
+    info.appendChild(el('div', 'hd-say', '“' + (note || greet.troXanh) + '”'));
+    box.appendChild(info);
+    card.appendChild(box);
+    const st = el('div', 'hd-rep');
+    rivalInfo(st);
+    card.appendChild(st);
+    card.appendChild(el('div', 'tcard-h', 'Làm gì ở đây'));
+    const acts = el('div', 'hd-actions');
+    const cost = 25000, ok = DTC.Rival.canChat && DTC.state.money >= cost;
+    const b = btn('hd-act', null, () => {
+      const say = DTC.Rival.chat();
+      if (!say) return;
+      DTC.Economy.add(-cost, 'Mời chú Hai ly cà phê', 'khac');
+      DTC.Sound.play('click'); note = say; render();
+    });
+    b.appendChild(el('b', null, 'Mời chú Hai ly cà phê (25k)'));
+    b.appendChild(el('span', null, DTC.Rival.canChat ? '+1 quan hệ' : 'Mới mời rồi, vài bữa nữa'));
+    b.disabled = !ok;
+    acts.appendChild(b);
+    if (DTC.Rival.canPeace) {                                   // chú Hai đã mời bắt tay mà mình chưa nhận lời
+      const need = DTC.data.rival.peaceRel, can = DTC.Rival.rel >= need;
+      const pb = btn('hd-act', null, () => {
+        if (!DTC.Rival.makePeace()) return;
+        DTC.Sound.play('quest'); note = 'Vậy là bạn làm ăn nghen! Bên chú hết phòng là dẫn khách qua.'; render();
+      });
+      pb.appendChild(el('b', null, 'Bắt tay làm hoà'));
+      pb.appendChild(el('span', null, can ? 'Thôi giành khách, giới thiệu khách cho nhau · +3 uy tín' : 'Chú Hai còn giận: cần quan hệ từ ' + need));
+      pb.disabled = !can;
+      acts.appendChild(pb);
+    }
+    card.appendChild(acts);
+    card.appendChild(el('p', 'hd-tip', 'Quan hệ với chú Hai tốt thì nói chuyện dễ (lúc chú câu khách). Giữ danh tiếng cao hơn Trọ Xanh thì khách không bị giành.'));
+  }
+
+  // ----- Chuyện lớn trong hẻm (V2 Bước 6) -----
+  function newsBox(card) {
+    const list = DTC.BigEvents.news();
+    if (DTC.BigEvents.flooding) list.unshift('🌊 Hẻm đang ngập, mấy bữa nữa nước mới rút');
+    if (DTC.BigEvents.blackout) list.unshift('🔌 Cả hẻm đang mất điện' + (DTC.state.events.gen ? ' (dãy mình chạy máy phát)' : ''));
+    if (!list.length) return;
+    card.appendChild(el('div', 'tcard-h', 'Chuyện lớn trong hẻm'));
+    const box = el('div', 'hd-log');
+    for (const x of list) box.appendChild(el('div', 'hd-logrow', x));
+    card.appendChild(box);
+  }
+
   function place(card, id) {
+    if (id === 'troXanh') return rivalPlace(card);
     const p = DTC.Hood.place(id);
     head(card, p.shop, true);
     const box = el('div', 'mg-owner');
@@ -196,14 +288,14 @@
 
   function visit(id) {
     view = id; note = null;
-    greet[id] = DTC.Lines.pick([id], 'chao') || 'Chào con!';
+    greet[id] = DTC.Lines.pick([id === 'troXanh' ? 'chuHai' : id], 'chao') || 'Chào con!';
     render();
   }
 
   // Kéo khung nhìn tới nhà đó
   function goTo(id) {
-    const p = DTC.Hood.place(id), v = DTC.Render.view;
-    DTC.Render.cam = { cx: p.x, cy: v.top + v.H / 2 };
+    const v = DTC.Render.view, x = id === 'troXanh' ? DTC.data.rival.x : DTC.Hood.place(id).x;
+    DTC.Render.cam = { cx: x, cy: v.top + v.H / 2 };
     DTC.Render.place();
   }
 
@@ -252,6 +344,11 @@
       });
       DTC.on('hood:warn', ({ from, text }) => DTC.UI.toast('Cô Tư mách: “' + text + '”', 6000));
       DTC.on('hood:refer', () => DTC.UI.toast('Anh Sơn giới thiệu một người ghé xem phòng.', 4000));
+      // V2 Bước 6: Trọ Xanh
+      DTC.on('rival:teaser', ({ text }) => DTC.UI.toast('Cô Tư mách: “' + text + '”', 6000));
+      DTC.on('rival:open', () => DTC.UI.toast('Trọ Xanh khai trương ở cuối hẻm! Xem trong bảng Khu phố.', 5000));
+      DTC.on('rival:refer', () => DTC.UI.toast('Chú Hai giới thiệu khách: “Bên chú hết phòng, qua bên chủ trọ coi nha.”', 4500));
+      DTC.on('rival:mode', ({ mode }) => { lastHud = ''; if (mode === 'canh') DTC.UI.toast('Trọ Xanh tuyên chiến: hạ giá, giành khách dữ hơn!', 4500); });
       DTC.on('hood:change', ({ delta, why }) => { if (Math.abs(delta) >= 3) DTC.UI.toast('Uy tín khu phố ' + (delta > 0 ? '+' : '−') + Math.abs(delta) + ': ' + why, 3500); });
       DTC.on('trait:reveal', ({ by }) => { if (by === 'coTu') lastHud = ''; });
     },

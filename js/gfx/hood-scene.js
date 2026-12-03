@@ -3,7 +3,7 @@
 //     Nhà cuối hẻm còn đóng cửa, dán giấy cho thuê (Bước 6: Trọ Xanh).
 //   - Hàng xóm đứng trước nhà lúc mở cửa, thỉnh thoảng nói; có việc nhờ thì "!" vàng trên đầu (bấm nhà để ghé: hood.js tap).
 //   - Người ngoài hẻm: bà bán xôi buổi sáng, xe rác buổi tối, con nít đá banh ban ngày, người đi ngang.
-// Lớp vẽ: 19 hàng xóm · 21 người ngoài hẻm · 45 đèn tiệm ban đêm · 50 bong bóng, dấu "!"
+// Lớp vẽ: 11 mặt nước ngập · 19 hàng xóm · 21 người ngoài hẻm · 35 nước ngập tới gối từng người · 45 đèn tiệm ban đêm · 50 bong bóng, dấu "!"
 (function () {
   const D = DTC.data.house;
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -130,10 +130,70 @@
     g.fillText('CHO THUÊ', px + 13, py + 7);
   }
 
+  // ---------- Trọ Xanh (V2 Bước 6, js/systems/rival.js): cổng sắt, bảng hiệu xanh, băng rôn khai trương ----------
+  function troXanh(g, L, gy) {
+    const RD = DTC.data.rival, r = DTC.state.rival, x0 = L.x + 4, w = L.w - 10, pr = DTC.Palette.ramp(RD.color);
+    sign(g, x0 + 10, gy - 3, w - 20, 7, '#2f7a4c', '#1f4f40', '#ffd166', 'TRỌ XANH · PHÒNG MỚI');
+    R(g, x0, gy + 5, w, D.floorY - gy - 5, pr[1]);
+    // Hai phòng tầng trệt nhìn qua cửa sổ, cổng ở giữa
+    for (const wx of [x0 + 6, x0 + w - 30]) {
+      R(g, wx, gy + 8, 24, 11, '#2f5a46'); R(g, wx + 1, gy + 9, 22, 9, DTC.Clock.night > 0.5 && !DTC.BigEvents.blackout ? '#ffd98a' : '#a9d6c0');
+      for (let i = 1; i < 6; i++) R(g, wx + i * 4, gy + 9, 1, 9, '#2f5a46');
+    }
+    const gx = x0 + (w >> 1) - 11;
+    R(g, gx, gy + 6, 22, D.floorY - gy - 6, '#24342c');
+    for (let i = 0; i < 8; i++) R(g, gx + 1 + i * 3, gy + 6, 1, D.floorY - gy - 6, '#5b6a62');
+    // Băng rôn khai trương (2 tháng đầu) hoặc bảng giá
+    if (DTC.state.time.m - r.openM < 2) {
+      R(g, L.x + 2, gy - 12, L.w - 6, 7, '#c8443a'); R(g, L.x + 2, gy - 12, L.w - 6, 1, '#e5534b');
+      g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffd166';
+      g.fillText('KHAI TRƯƠNG · RẺ HƠN 15%', L.x + L.w / 2 - 1, gy - 7);
+    } else {
+      R(g, x0 + w - 12, D.floorY - 12, 10, 8, '#f4f1ea'); R(g, x0 + w - 8, D.floorY - 4, 1, 4, '#5b4636');
+      R(g, x0 + w - 10, D.floorY - 10, 6, 1, '#c8443a'); R(g, x0 + w - 10, D.floorY - 8, 4, 1, '#c8443a');
+    }
+    // Hai chậu cây trước cổng
+    for (const px of [gx - 6, gx + 23]) { R(g, px, D.floorY - 5, 5, 5, '#b0563c'); R(g, px - 1, D.floorY - 10, 7, 5, '#4f9e6a'); }
+  }
+
+  // ---------- Nước ngập (V2 Bước 6: ngập lịch sử) ----------
+  // Mặt nước vẽ DƯỚI người (lớp 11): hẻm, vỉa hè, hành lang và sàn phòng tầng trệt thành mặt nước.
+  // Rồi vẽ nước đè lên chân từng người (lớp 35): ai cũng chỉ ngập tới gối, có gợn sóng quanh chân.
+  const WATER = 'rgba(64, 120, 165, ', WADE = 7;
+  function floodGround(g, v) {
+    if (!DTC.BigEvents.flooding) return;
+    const t = performance.now() / 1000, top = D.floorY + 3;
+    g.fillStyle = WATER + '0.8)';
+    g.fillRect(v.left, top, v.W, v.bottom - top);
+    for (const r of DTC.House.builtLayouts()) if (r.floor === 0) g.fillRect(r.x + 1, r.bottom - 3, r.w - 2, 3);   // nước tràn vô phòng tầng trệt
+    g.fillStyle = 'rgba(210, 235, 250, 0.8)';
+    for (let x = Math.floor(v.left / 9) * 9; x < v.right; x += 9) {
+      const y = top + 3 + ((x / 9) % 4) * 8 + Math.round(Math.sin(t * 2 + x * 0.3));
+      g.fillRect(x + Math.round(Math.sin(t + x) * 2), y, 4, 1);
+    }
+    R(g, v.left, top, v.W, 1, 'rgba(220, 240, 250, 0.8)');
+  }
+  function wade(g, x, y, t) {
+    x = Math.round(x); y = Math.round(y);
+    g.fillStyle = WATER + '0.85)';
+    g.fillRect(x - 6, y - WADE, 13, WADE + 1);
+    const k = Math.round(Math.sin(t * 3 + x) * 1);
+    g.fillStyle = 'rgba(220, 240, 250, 0.9)';
+    g.fillRect(x - 7 - k, y - WADE, 4, 1); g.fillRect(x + 4 + k, y - WADE, 4, 1);    // gợn sóng quanh chân
+  }
+  function floodWade(g, v) {
+    if (!DTC.BigEvents.flooding) return;
+    const t = performance.now() / 1000, top = D.floorY + 3;
+    for (const a of DTC.People.actors) if (!a.out && !a.sleeping && a.y > top && onScreen(a.x, 10)) wade(g, a.x, a.y, t);
+    for (const w of walkers) if (w.kind !== 'ball' && w.y > top && onScreen(w.x, 10)) wade(g, w.x, w.y, t);
+    for (const p of HD().places) if (isOpen(p) && onScreen(p.x, 10)) wade(g, p.x, KEEP_Y, t);
+    if (DTC.Rival.open && onScreen(DTC.data.rival.x, 10)) wade(g, DTC.data.rival.x, KEEP_Y, t);
+  }
+
   // ---------- Đèn tiệm ban đêm ----------
   function glow(g) {
     const d = DTC.Clock.night;
-    if (d <= 0.15) return;
+    if (d <= 0.15 || DTC.BigEvents.blackout) return;              // mất điện: cả hẻm tối
     g.save();
     g.globalCompositeOperation = 'lighter';
     for (const p of HD().places) {
@@ -175,19 +235,31 @@
         if (isOpen(p) && onScreen(p.x) && !DTC.UI.modalOpen) k.bubble = { text: DTC.Lines.pick([p.id], rnd() < 0.6 ? 'motMinh' : 'chao', rnd), t: 3 };
       }
     }
+    if (DTC.Rival.open) {                                           // chú Hai rao phòng trước Trọ Xanh
+      const RD = DTC.data.rival, k = keeper('chuHai');
+      if (k.bubble && (k.bubble.t -= dt) <= 0) k.bubble = null;
+      if ((k.turnT -= dt) <= 0) { k.turnT = rr(2, 7); k.dir = rnd() < 0.5 ? 'down' : rnd() < 0.5 ? 'left' : 'right'; }
+      if ((k.sayT -= dt) <= 0) {
+        k.sayT = rr(12, 26);
+        if (hour() >= RD.open[0] && hour() < RD.open[1] && onScreen(RD.x) && !DTC.UI.modalOpen) k.bubble = { text: DTC.Lines.pick(['chuHai'], rnd() < 0.6 ? 'motMinh' : 'khoe', rnd), t: 3 };
+      }
+    }
+    // Ngập: không ai ra đường chơi, bán, đổ rác; con nít đang chơi thì chạy về
+    const wet = DTC.BigEvents.flooding;
+    if (wet) { xoiDone = racDone = true; nextPasser = Math.max(nextPasser, 5); nextKids = Math.max(nextKids, 10); for (const w of walkers) if ((w.kind === 'kid' || w.kind === 'ball') && w.life > 0) w.life = 0; }
     // Bà bán xôi: sáng sớm đi từ cuối hẻm ra đầu hẻm
     if (!xoiDone && h >= 6.2 && h < 8) { xoiDone = true; spawn('xoi', { id: 'baXoi', look: DTC.Looks.fixed('baXoi'), x: b.x1 + 12, y: LANES[0], to: D.outX - 10, speed: 20 }); }
     // Xe rác: tối, đẩy từ đầu hẻm vào cuối hẻm
     if (!racDone && h >= 19 && h < 20.5) { racDone = true; spawn('rac', { id: 'xeRac', look: DTC.Looks.fixed('xeRac'), x: D.outX - 20, y: LANES[2], to: b.x1 + 30, speed: 16 }); }
     // Người đi ngang ban ngày
-    if (h >= 6.5 && h < 21 && (nextPasser -= dt) <= 0) {
+    if (!wet && h >= 6.5 && h < 21 && (nextPasser -= dt) <= 0) {
       nextPasser = rr(6, 16);
       const left = rnd() < 0.5, types = ['sinh-vien', 'van-phong', 'shipper', 'huu-tri', 'cong-nhan', 'ban-online'];
       const ty = types[Math.floor(rnd() * types.length)];
       spawn('qua', { look: DTC.Looks.random(ty, rnd), x: left ? D.outX - 10 : b.x1 + 12, y: LANES[1] + Math.round(rr(-2, 2)), to: left ? b.x1 + 12 : D.outX - 10, speed: rr(30, 44) });
     }
     // Con nít đá banh
-    if (h >= 8 && h < 17.5 && !walkers.some(w => w.kind === 'kid') && (nextKids -= dt) <= 0) {
+    if (!wet && h >= 8 && h < 17.5 && !walkers.some(w => w.kind === 'kid') && (nextKids -= dt) <= 0) {
       nextKids = rr(25, 60);
       const cx = rr(-70, 320), life = rr(18, 35);
       const colors = [['#2e2630', '#e5534b', '#3d4a66'], ['#5b3b2c', '#f2b705', '#2f7a4c'], ['#2e2630', '#5bb8f0', '#6b5a4a']];
@@ -270,6 +342,11 @@
   }
   function drawKeepers(g) {
     if (!DTC.state) return;
+    const RD = DTC.data.rival;
+    if (DTC.Rival.open && hour() >= RD.open[0] && hour() < RD.open[1] && onScreen(RD.x, 20)) {
+      const k = keeper('chuHai');
+      DTC.Sprites.draw(g, k.look, RD.x, KEEP_Y, k.dir, 0, DTC.Rival.rel >= 1 ? 'vui' : DTC.Rival.rel <= -6 ? 'gian' : 'binh');
+    }
     for (const p of HD().places) {
       if (!isOpen(p) || !onScreen(p.x, 20)) continue;
       const k = keeper(p.id), close = DTC.Hood.close(p.id);
@@ -287,6 +364,8 @@
         R(g, x, y, 5, 8, '#3a2a22'); R(g, x + 1, y + 1, 3, 6, '#ffd166'); R(g, x + 2, y + 2, 1, 2, '#3a2a22'); R(g, x + 2, y + 5, 1, 1, '#3a2a22');
       }
     }
+    const kh = keepers.chuHai;
+    if (kh && kh.bubble && DTC.Rival.open) DTC.People.drawBubble(g, kh.bubble.text, DTC.data.rival.x, KEEP_Y - 27, v, placed);
     for (const w of walkers) if (w.bubble && onScreen(w.x)) DTC.People.drawBubble(g, w.bubble.text, w.x, w.y - 27, v, placed);
   }
 
@@ -294,13 +373,19 @@
     // Vẽ tầng trệt của nhà phố thứ k (scene.js gọi). Trả true nếu đã vẽ (không vẽ cửa cuốn mặc định)
     front(g, k, L, gy) {
       const p = placeAt(k);
-      if (!p) { if (k === 3) { choThue(g, L, gy); return true; } return false; }
+      if (!p) {
+        if (k !== DTC.data.rival.lot) return false;
+        if (DTC.Rival.open) troXanh(g, L, gy); else choThue(g, L, gy);
+        return true;
+      }
       const open = isOpen(p);
       if (p.id === 'coTu') tapHoa(g, L, gy, open, k);
       else if (p.id === 'anhSon') caPhe(g, L, gy, open);
       else nhaBay(g, L, gy, open);
       return true;
     },
+    // Màu sơn nhà phố thứ k (null = giữ màu gốc): Trọ Xanh mở thì sơn xanh
+    lotColor(k) { return k === DTC.data.rival.lot && DTC.Rival.open ? DTC.data.rival.color : null; },
     // Hàng xóm nói một câu (bấm vào nhà lúc chưa mở khu phố)
     say(id, text) { if (text) keeper(id).bubble = { text, t: 3.2 }; },
     walkers,
@@ -309,6 +394,8 @@
       DTC.Render.layer('hang-xom', 19, drawKeepers);
       DTC.Render.layer('ngoai-hem', 21, drawWalkers);
       DTC.Render.layer('den-tiem', 45, glow);
+      DTC.Render.layer('mat-nuoc', 11, floodGround);
+      DTC.Render.layer('nuoc-ngap', 35, floodWade);
       DTC.Render.layer('hang-xom-noi', 50, drawTop);
     },
     newGame() { walkers.length = 0; dayKey = -1; },

@@ -49,7 +49,8 @@
   }
 
   function step(a, dt) {
-    const p = a.path[0], dx = p.x - a.x, dy = p.y - a.y, dist = Math.hypot(dx, dy), s = CP.walkSpeed * dt * (a.hurry ? CP.hurry : 1);
+    const wet = DTC.BigEvents.flooding && !inRoomY(a.y) ? 0.55 : 1;      // ngập: lội nước đi chậm
+    const p = a.path[0], dx = p.x - a.x, dy = p.y - a.y, dist = Math.hypot(dx, dy), s = CP.walkSpeed * dt * (a.hurry ? CP.hurry : 1) * wet;
     if (Math.abs(dx) >= Math.abs(dy)) a.dir = dx > 0 ? 'right' : 'left'; else a.dir = dy > 0 ? 'down' : 'up';
     if (dist <= s) { a.x = p.x; a.y = p.y; a.path.shift(); } else { a.x += dx / dist * s; a.y += dy / dist * s; }
     a.walkT += dt;
@@ -465,7 +466,7 @@
     mood(id) { const a = this.get(id); return a ? mood(a, tenantOf(a)) : 'binh'; },
     // Đèn phòng bật khi tối và người thuê đang ở nhà, còn thức
     lampOn(roomId) {
-      return actors.some(a => !a.visitor && tenantOf(a).room === roomId && !a.out && !a.sleeping) && DTC.Clock.hour >= 17.5;
+      return actors.some(a => !a.visitor && tenantOf(a).room === roomId && !a.out && !a.sleeping) && DTC.Clock.hour >= 17.5 && !DTC.BigEvents.lightsOut;   // mất điện: tối thui
     },
   });
 })();

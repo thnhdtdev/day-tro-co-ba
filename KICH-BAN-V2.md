@@ -287,7 +287,7 @@ Mỗi bước xong chơi thử được ngay, như V1.
 3. ✅ **Người thuê có cuộc đời.** Vòng đời, yêu nhau, cưới, có con, mất việc; người cũ quay lại, giới thiệu bạn; album người thuê.
 4. ✅ **Người đặc biệt.** 8 chuỗi chuyện.
 5. ✅ **Khu phố.** Hẻm mở rộng, cô Tư, anh Sơn, chú Bảy, uy tín khu phố, người đi lại trong hẻm.
-6. **Đối thủ & sự kiện lớn.** Trọ Xanh và chú Hai Lúa, tin đồn metro, thi công, metro chạy, mở đường, ngập lịch sử.
+6. ✅ **Đối thủ & sự kiện lớn.** Trọ Xanh và chú Hai Lúa, tin đồn metro, thi công, metro chạy, mở đường, ngập lịch sử.
 7. **Chương 3.** Tầng 3, căn hộ mini, ki-ốt mặt bằng (6 loại tiệm), thuê người làm, nội thất theo bộ, quảng cáo.
 8. **Chương 4: dãy thứ hai.** Ba khu, sang lại dãy, bản đồ, quản lý dãy không đứng.
 9. **Hoàn thiện V2.** Kết thúc lớn, lễ trong năm, thành tựu, độ khó, thoại cho mọi thứ mới (kèm hot trend), cân chỉnh tiền 4 năm, âm thanh.

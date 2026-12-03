@@ -46,7 +46,7 @@
       name = freshName(type.id === 'nuoc-ngoai' ? N.tay : N[gender]);
       call = (age < 24 ? 'em ' : gender === 'nam' ? 'anh ' : 'chị ') + name;
     }
-    let budget = round(U.int(type.budget[0], type.budget[1]), 50000);
+    let budget = round(U.int(type.budget[0], type.budget[1]) * DTC.BigEvents.budgetMul, 50000);   // metro chạy: người có tiền tới xem
     if (friend) budget = round(budget * 1.1, 50000);        // bạn giới thiệu: tin chỗ này, chịu chi hơn chút
     // 1–2 nét riêng, không lấy hai nét kỵ nhau
     const traits = [], pool = DTC.data.traits.filter(open);
@@ -96,6 +96,7 @@
         if (s.rep >= CV.crowdAt) n = Math.min(CV.perRoom[1], n + 1);
         if (s.rep < 2.5) n = Math.max(1, n - 1);
         if (DTC.Specials.viral) n += 1;                    // V2: clip Vy – Vân đang nổi
+        n = Math.max(1, n - DTC.Rival.viewerCut);          // V2 Bước 6: Trọ Xanh hơn sao thì giành bớt khách
         let at = start + U.rand(0.08, 0.4);
         for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
           s.viewing.list.push(makeViewer(room, at));
@@ -166,7 +167,7 @@
       const s = DTC.state;
       for (const room of this.emptyRooms()) {
         if (s.viewing.list.some(v => v.room === room)) continue;
-        if (U.chance(CV.dailyChance * s.rep / 3 * (DTC.Specials.viral ? 2 : 1))) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
+        if (U.chance(CV.dailyChance * s.rep / 3 * (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
       }
     },
 

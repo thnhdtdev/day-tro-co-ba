@@ -604,6 +604,8 @@ b.down { color: var(--bad); }
 .hd-logrow b { flex: none; min-width: calc(var(--u) * 7px); }
 .hd-logrow b.good { color: var(--good); } .hd-logrow b.bad { color: var(--bad); }
 .hd-card .mg-btn.orange { margin-top: 0; }
+.hd-rival { border-color: #6cc08b; background: #f1fbf3; margin-bottom: calc(var(--u) * 2.5px); }
+.hd-rival .mg-face { border-color: #4f9e6a; }
 @media (max-width: 600px) { .hd-actions { grid-template-columns: 1fr; } .hd-person { flex-wrap: wrap; } .hd-acts { flex-direction: row; width: 100%; } .hd-acts .mg-btn { flex: 1; } }
 
 /* ---------- Thanh dưới trên điện thoại (để cuối file cho đè quy tắc gốc) ---------- */

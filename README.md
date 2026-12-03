@@ -61,7 +61,7 @@ Mỗi lần `git push` lên `main` là trang tự cập nhật. Trên điện th
 - [x] Bước 3 — Người thuê có cuộc đời: vòng đời, yêu nhau ở chung, cưới, có con, mất việc, người cũ quay lại, giới thiệu bạn, album
 - [x] Bước 4 — Người đặc biệt: 8 chuỗi chuyện (data/specials.js), tranh tường, ve chai, gọi vốn, clip nổi, se duyên
 - [x] Bước 5 — Khu phố: tạp hoá cô Tư, cà phê anh Sơn, nhà chú Bảy; uy tín khu phố (từ 40 mới được xây tầng), thân từng người, việc hàng xóm nhờ, người đi lại trong hẻm. Thử nhanh: `?khupho=70`
-- [ ] Bước 6 — Đối thủ & sự kiện lớn
+- [x] Bước 6 — Đối thủ & sự kiện lớn: Trọ Xanh của chú Hai Lúa (mở giữa Chương 2, giành khách, review giả, câu khách, bắt tay hay cạnh tranh tới cùng), tin đồn metro, ngập lịch sử, mất điện; thi công metro / metro chạy / mở đường có sẵn cho Chương 3–4. Thử nhanh: `?doithu`, `?sukien=ngap`
 - [ ] Bước 7 — Chương 3
 - [ ] Bước 8 — Chương 4: dãy thứ hai
 - [ ] Bước 9 — Hoàn thiện V2

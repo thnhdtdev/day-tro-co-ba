@@ -70,7 +70,7 @@
       const extra = DTC.Upkeep.rentAdd(id);
       const broken = room.durability < DTC.CONFIG.durability.brokenBelow ? R.brokenCut : 0;
       const mul = D.floors[lay.floor].priceMul || 1;
-      return Math.round((R.base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul / 10000) * 10000;
+      return Math.round((R.base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul * DTC.BigEvents.priceMul / 10000) * 10000;   // tin metro: giá lên
     },
   });
 })();

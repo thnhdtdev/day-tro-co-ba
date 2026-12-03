@@ -82,6 +82,13 @@
       if (DTC.Life.effect(e, who, ctx)) continue;              // thao tác cuộc đời (V2): merge, helped, rentCut, party, contract
       if (DTC.Specials.effect(e, who, ctx)) continue;          // chuỗi chuyện người đặc biệt (V2): { sp, set / add / end / op }
       if (DTC.Hood.effect(e, who, ctx)) continue;              // khu phố (V2): { hood: n } uy tín · { close: { người: n } } thân
+      if (DTC.Rival.effect(e, who, ctx)) continue;             // Trọ Xanh (V2 Bước 6): { rival: { rep, rel, mode } } · { loseViewers }
+      if (DTC.BigEvents.effect(e, who, ctx)) continue;         // sự kiện lớn (V2 Bước 6): { event } · { flood } · { blackout, gen } · { rentAll }
+      // Rẽ nhánh theo uy tín khu phố / thân với hàng xóm / quan hệ chú Hai; { result } đổi câu kết quả
+      if (e.ifHood != null) { apply(DTC.Hood.rep >= e.ifHood ? e.yes : e.no, who, ctx); continue; }
+      if (e.ifClose) { apply(DTC.Hood.close(e.ifClose[0]) >= e.ifClose[1] ? e.yes : e.no, who, ctx); continue; }
+      if (e.ifRel != null) { apply(DTC.Rival.rel >= e.ifRel ? e.yes : e.no, who, ctx); continue; }
+      if (e.result != null) { ctx.result = fill(e.result, who, ctx.other); continue; }
       if (e.money) DTC.Economy.add(e.money, ctx.title, 'tinhhuong');
       if (e.happy) for (const t of targets(e.to, who, ctx.other)) t.happy = U.clamp(t.happy + e.happy, 0, 100);
       if (e.rel) {

@@ -1,7 +1,7 @@
 // Thoại gốc (không trend). Dưới 12 chữ mỗi câu, giọng miền Nam, gọi người chơi là "chủ trọ".
 // Cấu trúc: DTC.data.lines[ai][loại] = [câu...]
 //   ai: id kiểu người trong data/tenant-types.js, id người cố định ('tuan', 'bac-sau'), 'chung' hoặc 'coBa'
-//        V2: hàng xóm trong hẻm coTu, anhSon, chuBay, baXoi (bà bán xôi), xeRac (người đẩy xe rác)
+//        V2: hàng xóm trong hẻm coTu, anhSon, chuBay, baXoi (bà bán xôi), xeRac (người đẩy xe rác), chuHai (chủ Trọ Xanh; khoe: khoe khoang)
 // Tìm câu theo thứ tự: người cụ thể → kiểu người → 'chung'. Câu hot trend để riêng ở data/lines-trend.js.
 //
 // Các loại thoại (theo danh sách "Loại thoại cần viết cho V1" trong kịch bản):
@@ -223,6 +223,11 @@ DTC.data.lines = {
     motMinh: ['Sổ quỹ tháng này…', 'Đèn hẻm lại cháy nữa.', 'Phường mới gửi công văn.', 'Hẻm này phải sạch, phải đẹp.'],
     tinDon: ['Phường sắp làm lại đường cống đó.', 'Tổ mình năm nay thi đua khu phố văn hoá.', 'Nhớ nhắc người thuê đổ rác đúng giờ.',
       'Ai mới dọn tới thì khai báo liền nha.', 'Cuối năm tổ mình làm tiệc, dãy trọ góp vui.'],
+  },
+  chuHai: {
+    chao: ['Chủ trọ khoẻ hông?', 'Làm ly cà phê hông?', 'Bên chú hết phòng rồi.', 'Hai dãy mình hên ghê.'],
+    motMinh: ['Phòng mới tinh nè!', 'Giá rẻ nhất hẻm nè!', 'Khách ơi, ghé coi phòng!', 'Mới sơn lại, đẹp chưa?'],
+    khoe: ['Bên chú mới lắp máy lạnh hết.', 'Tháng này bên chú kín phòng.', 'Làm ăn mà, ai rẻ người ta ở.', 'Chú làm trọ ba chục năm rồi.'],
   },
   baXoi: { rao: ['Xôi nóng đâyyy!', 'Xôi mặn xôi ngọt đây!', 'Xôi gấc xôi đậu nè!'] },
   xeRac: { rao: ['Rác đâyyy!', 'Đổ rác nè bà con ơi!', 'Leng keng… rác đây!'] },

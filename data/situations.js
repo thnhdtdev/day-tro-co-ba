@@ -20,6 +20,7 @@
 //   deadline                 số ngày để chọn; quá hạn tự chọn lựa chọn có lazy: true
 //   auto                     không có lựa chọn: xảy ra là áp dụng luôn (effects ở ngoài)
 //   weight                   tỉ lệ được bốc (mặc định 1)
+//   face: 'chuHai'           chân dung người ngoài dãy hiện trong hộp (data/looks.js → people), khi không có người thuê liên quan
 //   choices: [{ label, cost, effects, result, lazy }]
 //
 // Hệ quả (effects) — danh sách thao tác, thêm tình huống không cần viết code:
@@ -42,6 +43,10 @@
 //   { split: 0 | 1 }                     cặp đôi chia tay: giữ người thứ nhất / thứ hai
 //   { mystery: true }                    cho người bí ẩn thuê phòng trống (trả trước 6 tháng)
 //   { registerCheck: true }              kiểm tra tạm trú: ai chưa đăng ký thì phạt
+//   { ifHood: n, yes, no } / { ifClose: ['anhSon', 50], yes, no } / { ifRel: n, yes, no }  rẽ nhánh theo uy tín / thân / quan hệ chú Hai
+//   { result: 'câu' }                    đổi câu kết quả (dùng trong nhánh yes/no)
+//   { rival: { rep, rel, mode } } · { loseViewers: n }   Trọ Xanh (V2 Bước 6, js/systems/rival.js)
+//   { event } · { flood } · { blackout: n, gen } · { rentAll: n }   sự kiện lớn (V2 Bước 6, js/systems/events.js)
 //   { hood: n }                          uy tín khu phố ± (V2 Bước 5, chỉ tính từ Chương 2) · { close: { coTu: n } } thân với hàng xóm
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
@@ -265,7 +270,7 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'hood-quyen-gop', title: 'Chú Bảy đi quyên góp', who: 'none', unlock: 'khuPho', cooldown: 4,
+    id: 'hood-quyen-gop', face: 'chuBay', title: 'Chú Bảy đi quyên góp', who: 'none', unlock: 'khuPho', cooldown: 4,
     say: 'Chú Bảy cầm sổ ghé cổng: “Tổ dân phố quyên góp sửa đoạn cống đầu hẻm, mưa là ngập. Dãy trọ góp bao nhiêu tuỳ tâm nha.”',
     choices: [
       { label: 'Góp 1 triệu', cost: 1000000, effects: [{ money: -1000000 }, { hood: 8 }, { close: { chuBay: 6 } }], result: 'Chú Bảy ghi tên dãy trọ đầu sổ: “Quý hoá quá!”' },
@@ -274,7 +279,7 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'hood-ngap-hem', title: 'Hẻm ngập, tiệm cô Tư vô nước', who: 'none', unlock: 'khuPho', season: ['mua'], cooldown: 3,
+    id: 'hood-ngap-hem', face: 'coTu', title: 'Hẻm ngập, tiệm cô Tư vô nước', who: 'none', unlock: 'khuPho', season: ['mua'], cooldown: 3,
     say: 'Mưa lớn, nước tràn vào tiệm tạp hoá cô Tư. Cô một mình bê hàng không xuể.',
     choices: [
       { label: 'Kêu người thuê qua phụ bê hàng', effects: [{ happy: -2, to: 'all' }, { hood: 6 }, { close: { coTu: 10 } }], result: 'Cả dãy xắn quần lội nước bê hàng. Cô Tư cảm động, kể khắp hẻm.' },
@@ -289,6 +294,97 @@ DTC.data.situations = [
       { label: 'Trả banh, dặn chơi chỗ khác', effects: [{ hood: 1 }], result: 'Tụi nhỏ dạ ran rồi chạy mất. Mấy bà mẹ trong hẻm khen chủ trọ dễ tính.' },
       { label: 'Qua mách phụ huynh', effects: [{ hood: -1 }], result: 'Phụ huynh bồi thường chậu cây mà mặt không vui.' },
       { label: 'Giữ banh luôn', lazy: true, effects: [{ hood: -3 }], result: 'Tụi nhỏ đứng ngoài cổng khóc. Cả hẻm xì xào chủ trọ khó tính.' },
+    ],
+  },
+  // ----- V2 Bước 6: Trọ Xanh và chú Hai Lúa (data/rival.js hẹn theo tháng sau khi mở) -----
+  {
+    id: 'tx-khai-truong', face: 'chuHai', title: 'Trọ Xanh khai trương', who: 'none', scheduled: true,
+    say: 'Cuối hẻm treo băng rôn đỏ rực: “TRỌ XANH KHAI TRƯƠNG – phòng mới tinh, rẻ hơn 15%!”. Chú Hai Lúa, chủ Trọ Xanh, ghé cổng cười cười: “Làm ăn mà chủ trọ, ai rẻ người ta ở.”',
+    choices: [
+      { label: 'Mang giỏ trái cây qua chúc mừng', cost: 300000, effects: [{ money: -300000 }, { rival: { rel: 3 } }, { hood: 2 }], result: 'Chú Hai hơi bất ngờ: “Ờ… cảm ơn nghen.” Cả hẻm khen chủ trọ biết điều.' },
+      { label: 'Giảm 100k tiền phòng cả dãy để giữ người', effects: [{ rentAll: -100000 }, { happy: 6, to: 'all' }], result: 'Người thuê mừng rỡ: “Chủ trọ chịu chơi ghê!” Ai cũng hứa ở lại.' },
+      { label: 'Kệ, ai giỏi người đó thắng', lazy: true, effects: [{ rival: { rel: -1 } }], result: 'Chú Hai liếc dãy trọ một cái rồi đi về.' },
+    ],
+  },
+  {
+    id: 'tx-review-gia', title: 'Bài chê dãy trọ, nghi review giả', who: 'none', scheduled: true,
+    say: 'Nhóm review có bài: “Dãy trọ này dơ, chủ trọ khó chịu, né gấp!”. Tài khoản mới lập hôm qua, chỉ đăng mỗi bài này. Người trong hẻm xì xào là người của Trọ Xanh.',
+    choices: [
+      { label: 'Tố lên nhóm, nhờ hàng xóm làm chứng', effects: [{ ifHood: 50,
+        yes: [{ rival: { rep: -0.4, rel: -3 } }, { rep: 0.1 }, { result: 'Cô Tư, chú Bảy vô bình luận bênh dãy trọ. Cả nhóm quay ra chê Trọ Xanh chơi xấu.' }],
+        no: [{ rep: -0.15 }, { rival: { rel: -3 } }, { result: 'Hàng xóm chưa ai đứng ra nói giùm. Người ta nói chủ trọ cãi cùn, bài chê còn nổi hơn. (Cần uy tín khu phố từ 50)' }] }] },
+      { label: 'Im lặng, làm tốt thì người ta biết', lazy: true, effects: [{ rep: -0.1 }], result: 'Bài chê trôi dần. Mất chút tiếng, mà thôi.' },
+      { label: 'Đăng bài chê lại Trọ Xanh', effects: [{ rep: -0.1 }, { rival: { rep: -0.2, rel: -5, mode: 'canh' } }, { hood: -2 }], result: 'Hai bên chửi nhau trên nhóm. Ai đọc cũng ngán cả hai. Chú Hai tuyên bố “chơi tới cùng”.' },
+    ],
+  },
+  {
+    id: 'tx-cau-khach', face: 'chuHai', title: 'Chú Hai đứng đầu hẻm câu khách', who: 'none', scheduled: true, deadline: 2,
+    say: 'Người tới xem phòng dãy mình vừa vô hẻm là bị chú Hai kéo lại: “Qua bên chú coi nè, phòng mới, rẻ hơn!”',
+    choices: [
+      { label: 'Nhờ anh Sơn mời khách vô quán ngồi chờ', effects: [{ ifClose: ['anhSon', 50],
+        yes: [{ close: { anhSon: 3 } }, { result: 'Khách ngồi quán anh Sơn, nghe anh kể dãy trọ mình tử tế, quay lại xem phòng.' }],
+        no: [{ loseViewers: 1 }, { result: 'Anh Sơn chưa thân lắm, chỉ cười trừ. Mất một khách. (Cần thân anh Sơn từ 50)' }] }] },
+      { label: 'Qua nói chuyện thẳng với chú Hai', effects: [{ ifRel: 0,
+        yes: [{ rival: { rel: 1 } }, { result: 'Chú Hai gãi đầu: “Thôi được, chú đứng xa xa ra.”' }],
+        no: [{ loseViewers: 2 }, { rival: { rel: -2 } }, { hood: -2 }, { result: 'Hai bên to tiếng giữa hẻm. Khách sợ quá bỏ đi luôn.' }] }] },
+      { label: 'Kệ', lazy: true, effects: [{ loseViewers: 2 }], result: 'Mấy người xem phòng đi theo chú Hai mất.' },
+    ],
+  },
+  {
+    id: 'tx-bat-tay', face: 'chuHai', title: 'Chú Hai mời cà phê', who: 'none', scheduled: true,
+    say: 'Chú Hai mời ra quán anh Sơn: “Giành khách hoài mệt quá chủ trọ. Hay mình bắt tay: bên nào hết phòng thì giới thiệu khách qua bên kia, khỏi giành nhau?”',
+    choices: [
+      { label: 'Bắt tay làm hoà', effects: [{ rival: { mode: 'hoa', rel: 5 } }, { hood: 3 }], result: 'Hai dãy trọ thành bạn làm ăn. Từ giờ chú Hai hết phòng là dẫn khách qua. Cả hẻm mừng.' },
+      { label: 'Cạnh tranh tới cùng', effects: [{ rival: { mode: 'canh', rel: -3 } }], result: 'Chú Hai đứng dậy: “Vậy thì chơi tới cùng nha.” Từ giờ Trọ Xanh hạ giá liên tục, mà phòng cũng xuống cấp dần.' },
+      { label: 'Để suy nghĩ thêm', lazy: true, effects: [], result: 'Chú Hai nhún vai: “Lúc nào nghĩ xong thì qua kiếm chú.”' },
+    ],
+  },
+  // ----- V2 Bước 6: sự kiện lớn (data/events.js hẹn) -----
+  {
+    id: 'ev-metro-tin', face: 'coTu', title: 'Tin đồn metro!', who: 'none', scheduled: true, auto: true,
+    say: 'Cô Tư hớt hải chạy qua: “Nghe gì chưa con? Sắp có tuyến metro làm ngay đầu đường! Giá nhà đất hẻm mình lên rồi đó!”',
+    effects: [{ event: 'metroTin' }, { result: 'Giá hợp lý các phòng tăng 5%. Nghe nói năm sau metro thi công, bụi với ồn lắm.' }],
+  },
+  {
+    id: 'ev-metro-thi-cong', title: 'Metro bắt đầu thi công', who: 'none', scheduled: true,
+    say: 'Máy khoan, xe ủi rầm rầm đầu đường. Bụi bay vô tận trong hẻm. Thi công kéo dài nửa năm.',
+    choices: [
+      { label: 'Lắp kính + máy lọc không khí cả dãy', cost: 4000000, effects: [{ money: -4000000 }, { event: 'metroThiCong' }, { ongoing: { months: 6, v: -1, to: 'all', why: 'thi công metro' } }], result: 'Đóng cửa kính lại là đỡ bụi hẳn. Người thuê than ít hơn.' },
+      { label: 'Ráng chịu', lazy: true, effects: [{ event: 'metroThiCong' }, { ongoing: { months: 6, v: -3, to: 'all', why: 'thi công metro' } }], result: 'Sáu tháng bụi bặm. Ai cũng ho, ai cũng than.' },
+    ],
+  },
+  {
+    id: 'ev-metro-chay', title: 'Metro chạy rồi!', who: 'none', scheduled: true, auto: true,
+    say: 'Tuyến metro khánh thành, ga cách hẻm năm phút đi bộ. Cả hẻm ra coi đoàn tàu chạy thử.',
+    effects: [{ event: 'metroChay' }, { happy: 4, to: 'all' }, { result: 'Giá hợp lý +20% luôn. Người đi làm xa, người có tiền kéo tới hỏi phòng đông hơn.' }],
+  },
+  {
+    id: 'ev-mo-duong', face: 'chuBay', title: 'Phường mở rộng đường', who: 'none', scheduled: true,
+    say: 'Phường cắm mốc mở rộng đường: cổng dãy trọ bị cắt vô 1 mét. Phường đưa bồi thường 20 triệu.',
+    choices: [
+      { label: 'Nhận bồi thường 20 triệu', effects: [{ money: 20000000 }, { event: 'moDuong' }], result: 'Cổng nhỏ lại chút, mà có 20 triệu trong tay.' },
+      { label: 'Làm đơn khiếu nại, nhờ cả hẻm ký tên', effects: [{ ifHood: 60,
+        yes: [{ money: 5000000 }, { hood: 3 }, { result: 'Cả hẻm ký đơn ủng hộ. Phường dời mốc, cổng giữ nguyên, còn hỗ trợ 5 triệu sửa vỉa hè.' }],
+        no: [{ money: 15000000 }, { event: 'moDuong' }, { result: 'Ít người ký đơn, khiếu nại không thành. Vẫn bị cắt, còn nhận bồi thường trễ, ít hơn. (Cần uy tín khu phố từ 60)' }] }] },
+    ],
+  },
+  {
+    id: 'ev-ngap', title: 'Ngập lịch sử!', who: 'none', scheduled: true,
+    say: 'Mưa suốt đêm, triều cường lên. Nước ngập tới gối, tràn vô các phòng tầng trệt. Cả hẻm bì bõm, tiệm cô Tư nước vô tới quầy.',
+    choices: [
+      { label: 'Lo người thuê xong, qua giúp cả hẻm', cost: 1500000, effects: [{ money: -1500000 }, { flood: true }, { happy: 3, to: 'all' }, { hood: 12 },
+        { close: { coTu: 8, anhSon: 8, chuBay: 8 } }, { rep: 0.1 }], result: 'Chủ trọ lội nước khiêng đồ giúp từng nhà tới khuya. Cả hẻm nhớ ơn, kể mãi.' },
+      { label: 'Bơm nước, kê đồ cho dãy mình', cost: 800000, effects: [{ money: -800000 }, { flood: true }, { happy: 1, to: 'all' }], result: 'Dãy mình rút nước nhanh. Hàng xóm nhìn qua, hơi buồn.' },
+      { label: 'Đợi nước tự rút', lazy: true, effects: [{ flood: true }, { happy: -6, to: 'all' }, { hood: -2 }], result: 'Ba ngày nước mới rút. Đồ đạc ẩm mốc, người thuê than trời.' },
+    ],
+  },
+  {
+    id: 'ev-mat-dien', title: 'Mất điện cả tuần', who: 'none', scheduled: true,
+    say: 'Trạm biến áp đầu hẻm cháy giữa mùa nóng. Điện lực báo sửa gần một tuần. Cả hẻm nóng như lò.',
+    choices: [
+      { label: 'Thuê máy phát điện cho cả dãy', cost: 3000000, effects: [{ money: -3000000 }, { blackout: 6, gen: true }, { happy: 4, to: 'all' }, { rep: 0.05 }], result: 'Cả hẻm tối thui, chỉ dãy mình sáng đèn. Người thuê khoe khắp nơi.' },
+      { label: 'Phát mỗi phòng một quạt tích điện', cost: 1000000, effects: [{ money: -1000000 }, { blackout: 6 }, { happy: -2, to: 'all' }], result: 'Có quạt đỡ hơn chút. Tối vẫn phải thắp nến.' },
+      { label: 'Ráng chịu', lazy: true, effects: [{ blackout: 6 }, { happy: -7, to: 'all' }], result: 'Một tuần nóng muốn xỉu. Có người ra quán anh Sơn ngủ nhờ.' },
     ],
   },
 ];

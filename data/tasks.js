@@ -10,6 +10,7 @@
 // Chỉ số (now):   tenants số phòng có người · money tiền trong túi · tang2 xây xong tầng 2 · registered người đã đăng ký tạm trú
 //                 ac phòng có máy lạnh · maxStay người ở lâu nhất (tháng) · happyAvg hài lòng trung bình · durOk phòng độ bền ≥ 60
 //                 hotWater phòng có nước nóng · contracts người đang có hợp đồng · hood uy tín khu phố
+//                 beatRival danh tiếng cao hơn Trọ Xanh (Trọ Xanh đã mở)
 // Việc (count):   contract ký hợp đồng · contract12 ký hợp đồng 12 tháng · fix sửa đồ hư · upgrade nâng cấp · rent cho thuê
 //                 rentNew cho kiểu người mới (Chương 2) thuê · rentSpecial cho người đặc biệt thuê · situation giải quyết tình huống
 //                 couple có cặp về ở chung / đám cưới · goodReview bài review tốt · register đăng ký tạm trú
@@ -84,6 +85,7 @@ DTC.data.tasks = {
           { streak: 'rep35', n: 3, text: 'Giữ từ 3,5 sao {n} tháng liền' },
           { count: 'goodReview', n: 5, text: 'Có {n} bài review tốt' },
           { count: 'hoodJob', n: 3, text: 'Giúp hàng xóm {n} việc' },
+          { now: 'beatRival', n: 1, text: 'Danh tiếng cao hơn Trọ Xanh (mở giữa Chương 2)' },
         ],
       },
       {

@@ -124,8 +124,9 @@
     const d = dark();
     for (const [k, L] of D.lots.entries()) {
       if (L.x > v.right || L.x + L.w < v.left) continue;
-      const fh = 24, top = D.floorY - L.floors * fh - 4, pr = ramp(L.color);
-      R(g, L.x, top, L.w, D.floorY - top, L.color);
+      const color = (DTC.HoodScene && DTC.HoodScene.lotColor(k)) || L.color;      // Trọ Xanh sơn lại màu xanh
+      const fh = 24, top = D.floorY - L.floors * fh - 4, pr = ramp(color);
+      R(g, L.x, top, L.w, D.floorY - top, color);
       R(g, L.x, top - 3, L.w, 3, pr[3]); R(g, L.x - 1, top - 4, L.w + 2, 1, pr[4]);          // mép mái bằng
       R(g, L.x + L.w - 3, top, 3, D.floorY - top, pr[3]);
       // Tầng trên: cửa sổ, ban công, cục nóng máy lạnh

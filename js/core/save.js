@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 15,
+    VERSION: 16,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -122,6 +122,12 @@
         return s;
       },
       // V2 Bước 5: khu phố (hood.js). Đang ở Chương 2 thì afterLoad mở khu phố (uy tín bắt đầu 30)
+      // V2 Bước 6: Trọ Xanh (rival.js: đang ở Chương 2 thì afterLoad hẹn ngày mở) + sự kiện lớn (events.js)
+      15: s => {
+        s.rival = { planM: null, open: false, openM: null, rep: DTC.data.rival.rep, rel: 0, mode: 'chua', full: 0, teased: false, chain: {}, chatDay: -9, poached: 0 };
+        s.events = { done: {}, price: null, news: [], floodUntil: -1, blackoutUntil: -1, gen: false };
+        return s;
+      },
       14: s => {
         const H = DTC.data.hood, close = {};
         for (const p of H.places) close[p.id] = H.closeStart;

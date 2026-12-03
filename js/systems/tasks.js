@@ -25,6 +25,7 @@
     durOk: () => rooms().filter(r => r.durability >= 60).length,
     contracts: () => DTC.Tenants.list().filter(t => DTC.Contracts.active(t)).length,
     hood: () => DTC.Hood.rep,
+    beatRival: () => (DTC.Rival.open && DTC.state.rep > DTC.Rival.rep ? 1 : 0),
   };
   const SHOW = { money: n => U.moneyShort(n) };      // cách hiện số
 

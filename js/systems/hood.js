@@ -316,10 +316,9 @@
     // ----- Bấm vào nhà / người trong hẻm -----
     hit(x, y) {
       const L = DTC.data.house.lots, F = DTC.data.house;
-      for (const p of D().places) {
-        const lot = L[p.lot], top = F.floorY - lot.floors * 24 - 4;
-        if (x >= lot.x && x < lot.x + lot.w && y >= top && y <= F.groundY) return p.id;
-      }
+      const inLot = lot => x >= lot.x && x < lot.x + lot.w && y >= F.floorY - lot.floors * 24 - 4 && y <= F.groundY;
+      for (const p of D().places) if (inLot(L[p.lot])) return p.id;
+      if (DTC.Rival.open && inLot(L[DTC.data.rival.lot])) return 'troXanh';       // V2 Bước 6
       return null;
     },
     tap(x, y) {
