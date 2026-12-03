@@ -41,6 +41,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   viewing.js          người xem phòng: sinh theo mùa, đợi, mặc cả, cho thuê, tiền cọc
   rent.js             cuối tháng: gõ cửa thu tiền, khất / né mặt / trừ cọc, trả ngân hàng, thua khi âm 2 tháng
   neighbors.js        hàng xóm: điểm hợp nhau, quan hệ riêng từng cặp, đổi phòng, bác Sáu kể chuyện
+  construction.js     xây thêm (tầng 2): vay / tự bỏ tiền, xin giấy, thi công, phòng mới
   upkeep.js           độ bền hao, hư vặt, người biết sửa tự sửa, sửa chữa, nâng cấp theo bậc (phòng + chung), wifi/máy giặt hằng tháng
   happiness.js        hài lòng hằng tháng, nét riêng lộ ra, báo dọn đi, dọn đi, tự chấm sao
   reviews.js          nhóm review: bài đăng, bình luận (mỗi bài là một đánh giá gấp 3)
@@ -56,7 +57,7 @@ js/gfx/               HÌNH
   sprites.js          nhân vật 16×26 ghép lớp, 4 hướng, tâm trạng, chân dung 48×48
   looks.js            sinh ngoại hình ngẫu nhiên theo nghề
   upgrade-art.js      hình minh hoạ nâng cấp: icon 16×16 từng cấp + vẽ từng cấp lên cảnh
-  render.js           khung nhìn, co giãn, kéo ngang, lớp vẽ
+  render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ
   scene.js            trời, phố, dây điện, hẻm, 4 phòng có nội thất, mái tôn, cổng, sân phơi
   icons.js            icon pixel cho HTML
 
@@ -74,6 +75,7 @@ js/ui/                GIAO DIỆN HTML
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
   situation-ui.js     hộp tình huống, chip việc đang chờ, thanh nhiệm vụ
   reviews-ui.js       màn hình nhóm review
+  view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
   title.js            màn hình đầu: Chơi tiếp / Ván mới
 js/dev/debug.js       tham số thử nghiệm, bảng xem trạng thái
@@ -157,6 +159,7 @@ Không phải sửa `main.js`.
 | `room:fix` | `{ room, kind, by }` | upkeep (đã sửa; by = người thuê tự sửa) |
 | `room:upgrade` | `{ room, line, level, tenant }` | upkeep |
 | `shared:upgrade` | `{ line, level }` | upkeep (level 0 = ngưng wifi) |
+| `build:start` / `build:stage` / `build:done` | `{ key, loan, stage }` | construction (xây tầng) |
 | `room:tap` | `{ id, x, y }` | house (bấm trúng phòng) |
 | `person:tap` | `{ id }` | people (bấm trúng người) |
 | `person:say` | `{ id, text, kind }` | people (ai đó vừa nói) |
@@ -197,7 +200,7 @@ Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu
 
 ## Lớp vẽ (z)
 
-0 trời, phố, dây điện · 10 nhà · 12 người đang ngủ · 15 khung chọn phòng · 18 xe máy · 19 mèo · 20 người · 36 mưa · 40 trời tối · 45 đèn phòng, đèn cổng · 46 đèn lồng tiệc · 50 bong bóng thoại, biểu tượng tâm trạng trên đầu, dấu "!" người xem phòng
+0 trời, phố, dây điện · 10 nhà (gồm hành lang tầng trên, sân thượng, cầu thang) · 12 người đang ngủ · 15 khung chọn phòng · 18 xe máy · 19 mèo · 20 người · 22 lan can ban công · 23 giàn giáo · 36 mưa · 40 trời tối · 45 đèn phòng, đèn cổng · 46 đèn lồng tiệc · 50 bong bóng thoại, biểu tượng tâm trạng trên đầu, dấu "!" người xem phòng
 
 ## Nhân vật
 
@@ -205,6 +208,17 @@ Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu
 - Vẽ: `DTC.Sprites.draw(ctx, look, x, y, 'down'|'up'|'left'|'right', khung 0–2, 'vui'|'binh'|'buon'|'gian'|'ngu')`. Chân dung: `DTC.Sprites.portrait(look, tâmTrạng)`.
 - Thêm kiểu tóc / áo / phụ kiện: vẽ lưới ký tự trong `js/gfx/sprites.js` (HAIR, TOP_DETAIL, GEAR), rồi thêm tên vào `byType` trong `data/looks.js`. Mở `tools/nhan-vat.html` để xem.
 - Thêm việc trong ngày cho người thuê: thêm hàm vào `ACTS` trong `js/systems/people.js` và trọng số vào `routine` của kiểu người.
+
+## Khung nhìn (V2 Bước 0)
+
+- Toạ độ cảnh cố định; `DTC.Render.view` cho biết đang nhìn chỗ nào: `left, top, right, bottom, W, H` (điểm cảnh), `s` (điểm ảnh mỗi điểm cảnh), `u` (pixel CSS mỗi điểm cảnh), `ui` (đơn vị giao diện HTML = `--u`, không đổi khi phóng).
+- Phóng theo nấc số nguyên quanh mức vừa khít (`Render.zoom`, nhớ trong trình duyệt). Kéo trong `data/house.js → bounds`. Mặc định canh giữa dãy trọ, mặt hẻm ở đáy.
+- Vẽ cái gì phủ cả màn hình thì dùng `view.left / top / W / H` (đừng giả định khung nhìn bắt đầu ở y = 0).
+- Tầng: `data/house.js → floors` (trần, sàn, `feet` trong phòng, `walk` ngoài hành lang, `priceMul`, `requires`). Mỗi phòng có `floor`; `House.layout(id)` có sẵn `top`, `bottom`, `feet`, `walk`. Vẽ trong phòng dùng các số này, không dùng `D.ceilY / D.floorY` của tầng trệt.
+- Phòng chưa xây (`requires`) không có trong `state.rooms`; `House.builtLayouts()` để vẽ / bấm; `House.addBuilt(key)` khi xây xong. Tầng cao nhất: `House.topFloor()`, mép mái: `House.roofTop()`.
+- Người đi: `walk(a, zone, x, then, floor)` trong `people.js` tự ra hành lang, đi cầu thang (`data/house.js → stairs`) khi khác tầng, rồi vào phòng.
+- Ai ở gần ai: `House.closeness(a, b)` → 1 sát vách · 0,7 ngay trên/dưới · 0,5 còn lại. `Neighbors.where(a, b)` cho chữ 'sát vách' / 'tầng trên' / 'tầng dưới'.
+- Khung nhìn: mức vừa khít tự lùi xa khi nhà cao lên (thấy trọn từ sân thượng xuống hẻm).
 
 ## Khởi động
 

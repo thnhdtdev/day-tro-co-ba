@@ -76,14 +76,15 @@
     },
 
     // Đầu tháng: mỗi phòng trống 1–3 người, đến rải rác trong mấy ngày đầu
-    batch() {
+    batch(only) {
       const s = DTC.state, start = now();
-      for (const room of this.emptyRooms()) {
+      let added = 0;                                       // mỗi đợt tối đa maxWaiting người
+      for (const room of this.emptyRooms().filter(id => !only || only.includes(id))) {
         let n = U.int(CV.perRoom[0], CV.perRoom[1]);
         if (s.rep >= CV.crowdAt) n = Math.min(CV.perRoom[1], n + 1);
         if (s.rep < 2.5) n = Math.max(1, n - 1);
         let at = start + U.rand(0.08, 0.4);
-        for (let k = 0; k < n; k++) {
+        for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
           s.viewing.list.push(makeViewer(room, at));
           at += U.rand(0.6, 2.4);
         }

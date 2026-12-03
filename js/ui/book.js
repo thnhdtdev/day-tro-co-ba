@@ -43,10 +43,10 @@
     if (now.length > 1) {
       card.appendChild(el('div', 'me-h', 'Quan hệ trong dãy'));
       for (let i = 0; i < now.length; i++) for (let j = i + 1; j < now.length; j++) {
-        const a = now[i], b = now[j], rel = DTC.Neighbors.rel(a.id, b.id), near = DTC.Neighbors.adjacent(a.room, b.room);
+        const a = now[i], b = now[j], rel = DTC.Neighbors.rel(a.id, b.id), place = DTC.Neighbors.where(a.room, b.room);
         const line = el('div', 'me-mood');
         line.appendChild(DTC.Icons.html(DTC.Neighbors.icon(rel)));
-        line.appendChild(el('span', null, ' ' + a.room + ' ' + cap(a.call) + ' — ' + b.room + ' ' + b.call + (near ? ' · sát vách' : '')));
+        line.appendChild(el('span', null, ' ' + a.room + ' ' + cap(a.call) + ' — ' + b.room + ' ' + b.call + (place ? ' · ' + place : '')));
         line.appendChild(el('span', 'why', ' · quan hệ ' + (rel > 0 ? '+' : '') + rel));
         card.appendChild(line);
       }

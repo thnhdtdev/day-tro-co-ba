@@ -1,0 +1,68 @@
+// Xây thêm (V2): tầng 2, sau này tầng 3, căn hộ mini. Số liệu ở data/house.js → builds.
+//   Bắt đầu: vay ngân hàng (cộng vào nợ, trả 5tr/tháng như khoản nợ V1) hoặc tự bỏ tiền.
+//   1 tháng xin giấy phép → 2 tháng thi công (giàn giáo, ồn: cả dãy buồn) → xong: các phòng mới có trong state.
+//   Mở khi: đã trả xong nợ năm 1 (Chương 2) — hoặc chơi thử với ?xaytang.
+// state.construction = null | { key, stage: 'giayPhep' | 'thiCong', untilM, loan }
+// Sự kiện: build:start { key, loan } · build:stage { key, stage } · build:done { key }
+(function () {
+  const B = () => DTC.data.house.builds;
+
+  DTC.module('Construction', {
+    newGame(s) { s.construction = null; },
+
+    init() {
+      DTC.on('month:start', () => this.monthStart());
+    },
+
+    // Hạng mục kế tiếp có thể xây (hiện tại chỉ tầng 2)
+    next() {
+      const s = DTC.state;
+      for (const key of Object.keys(B())) if (!s.built[key]) return key;
+      return null;
+    },
+    unlocked() { return !!(DTC.state.ending || DTC.state.flags.xayTang); },
+    get busy() { return !!DTC.state.construction; },
+
+    start(key, loan) {
+      const s = DTC.state, b = B()[key];
+      if (!b || s.built[key] || s.construction || !this.unlocked()) return false;
+      if (loan) {
+        s.debt += b.price;
+        DTC.emit('debt:change', { paid: 0, debt: s.debt });
+      } else {
+        if (s.money < b.price) return false;
+        DTC.Economy.add(-b.price, 'Xây ' + b.name.toLowerCase(), 'nangcap');
+      }
+      s.construction = { key, stage: 'giayPhep', untilM: s.time.m + b.permitMonths, loan };
+      DTC.emit('build:start', { key, loan });
+      return true;
+    },
+
+    monthStart() {
+      const s = DTC.state, c = s.construction;
+      if (!c || s.time.m < c.untilM) return;
+      const b = B()[c.key];
+      if (c.stage === 'giayPhep') {
+        c.stage = 'thiCong';
+        c.untilM = s.time.m + b.buildMonths;
+        DTC.emit('build:stage', { key: c.key, stage: 'thiCong' });
+      } else {
+        s.construction = null;
+        DTC.House.addBuilt(c.key, { durability: b.durability, rent: b.rent });
+        DTC.emit('build:done', { key: c.key });
+      }
+    },
+
+    // Đang thi công: ồn, bụi. Tầng trên: người già ngại leo, shipper xa cổng. [{ v, why }]
+    parts(t) {
+      const out = [], c = DTC.state.construction, f = DTC.House.floorOf(t.room);
+      if (c && c.stage === 'thiCong') {
+        const sensitive = t.type === 'huu-tri' || t.type === 'cap-doi';
+        out.push({ v: sensitive ? -6 : -3, why: 'thi công ồn' });
+      }
+      if (f > 0 && t.type === 'huu-tri') out.push({ v: -1, why: 'leo cầu thang' });
+      if (f > 0 && t.type === 'shipper') out.push({ v: -1, why: 'xa chỗ để xe' });
+      return out;
+    },
+  });
+})();

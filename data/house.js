@@ -3,9 +3,30 @@
 // Nhìn như nhà búp bê: thấy bên trong 4 phòng, trước phòng là hành lang chung, dưới cùng là hẻm.
 // Đổi số phòng / kích thước phòng: chỉ sửa ở đây, scene.js, house.js, people.js tự theo.
 DTC.data.house = {
-  world: { W: 330 },          // bề ngang cả cảnh (cổng + 4 phòng + sân phơi)
+  world: { W: 330 },          // bề ngang dãy trọ (cổng + 4 phòng + sân phơi), dùng để canh giữa
 
-  // Chiều dọc (từ trên xuống)
+  // Giới hạn khung nhìn được kéo tới (V2: hẻm dài ra hai bên cho khu phố, trên cao chừa chỗ cho tầng)
+  bounds: { x0: -190, x1: 600, top: 20, bottom: 200 },   // top tự nâng lên khi có tầng (House.roofTop)
+
+  // Nhà phố hai bên hẻm: giờ đóng cửa cuốn, sau này thành tạp hoá, quán cà phê, nhà tổ trưởng, Trọ Xanh (V2)
+  lots: [
+    { x: -182, w: 82, color: '#d9a48f', floors: 3 },
+    { x: -96,  w: 84, color: '#a5b9cc', floors: 2 },
+    { x: 376,  w: 96, color: '#c9c08f', floors: 2 },
+    { x: 478,  w: 112, color: '#b3a3c4', floors: 3 },
+  ],
+
+  // Tầng (V2): mỗi tầng có trần, sàn, chỗ đặt chân trong phòng (feet), chỗ đặt chân ngoài hành lang (walk).
+  // Tầng 0 là tầng trệt (hành lang là nền gạch trước phòng). Tầng trên: hành lang là ban công có lan can,
+  // nằm đúng chỗ mái tầng dưới. requires: cần xây xong (state.built) mới có. priceMul: giá hợp lý nhân thêm.
+  floors: [
+    { ceilY: 114, floorY: 160, feet: 158, walk: 170, priceMul: 1 },
+    { ceilY: 51, floorY: 97, feet: 95, walk: 107, priceMul: 1.1, requires: 'tang2', walkX: [34, 344] },
+  ],
+  // Cầu thang sắt ngoài đầu sân phơi: chân thang ở tầng dưới (x0), đầu thang ở tầng trên (x1)
+  stairs: [{ from: 0, to: 1, x0: 358, x1: 336 }],
+
+  // Chiều dọc của tầng trệt (từ trên xuống)
   roofY: 98,                  // mép trên mái tôn
   fasciaY: 107,               // diềm mái (gắn biển số phòng)
   ceilY: 114,                 // trần phòng
@@ -17,17 +38,27 @@ DTC.data.house = {
 
   gate: { x: 0, w: 34 },      // cổng bên trái; đi qua cổng sang trái là ra hẻm
   yard: { x: 274, w: 56 },    // sân phơi cuối dãy, bên phải
-  outX: -26,                  // ra khỏi cổng đi tới đây là khuất
+  outX: -205,                 // ra khỏi cổng đi dọc hẻm tới đây là khuất (ngoài mép trái bounds)
 
   // Phòng xếp ngang từ cổng vào trong (phòng sát vách = phòng kề nhau trong danh sách).
   // bed: giường kê sát vách trái, tính từ mép trái phòng
   rooms: [
-    { id: 'P1', x: 34,  w: 60, note: 'Sát cổng, nghe tiếng xe', paint: '#f1dfbc' },
-    { id: 'P2', x: 94,  w: 60, note: '', paint: '#dfe8cc' },
-    { id: 'P3', x: 154, w: 60, note: 'Trần thấm nước', paint: '#eed6cb' },
-    { id: 'P4', x: 214, w: 60, note: 'Trong cùng, yên tĩnh', paint: '#d9e1ec' },
+    { id: 'P1', x: 34,  w: 60, floor: 0, note: 'Sát cổng, nghe tiếng xe', paint: '#f1dfbc' },
+    { id: 'P2', x: 94,  w: 60, floor: 0, note: '', paint: '#dfe8cc' },
+    { id: 'P3', x: 154, w: 60, floor: 0, note: 'Trần thấm nước', paint: '#eed6cb' },
+    { id: 'P4', x: 214, w: 60, floor: 0, note: 'Trong cùng, yên tĩnh', paint: '#d9e1ec' },
+    // Tầng 2 (xây ở Chương 2): ngay trên P1–P4
+    { id: 'P5', x: 34,  w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2: thoáng, không ngập', paint: '#e9e0f0' },
+    { id: 'P6', x: 94,  w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2', paint: '#f3e6c8' },
+    { id: 'P7', x: 154, w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2', paint: '#d8ecde' },
+    { id: 'P8', x: 214, w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2: trong cùng, yên tĩnh', paint: '#f0dccf' },
   ],
   bed: { x: 4, w: 22 },
+
+  // Xây thêm (js/systems/construction.js): giá, tháng xin giấy, tháng thi công, phòng mới bắt đầu với độ bền này
+  builds: {
+    tang2: { name: 'Tầng 2 (4 phòng)', price: 100000000, permitMonths: 1, buildMonths: 2, durability: 100, rent: 1700000 },
+  },
 
   // Tình trạng lúc bắt đầu (KICH-BAN-V1.md, mục "Phòng và nâng cấp")
   start: {

@@ -52,6 +52,7 @@ DTC.CONFIG = {
     crowdAt: 3.5,           // danh tiếng từ 3,5 sao: đông hơn
     stayDays: [3, 6],       // đợi bao nhiêu ngày thì đi xem chỗ khác
     dailyChance: 0.1,       // giữa tháng, mỗi ngày mỗi phòng trống không ai xem: có thể có người tới
+    maxWaiting: 8,          // mỗi đợt (đầu tháng / xây xong) tối đa bao nhiêu người xem, nhiều phòng trống thì khỏi đông nghẹt
   },
 
   // ----- Danh tiếng, hài lòng, độ bền -----
@@ -86,7 +87,8 @@ DTC.CONFIG = {
     helpFixChance: 0.08,    // ... và sửa giúp một phòng khác (có khi giúp cả dãy)
   },
   neighbors: {
-    farFactor: 0.5,         // không sát vách thì tính một nửa
+    farFactor: 0.5,         // không ở gần thì tính một nửa
+    verticalFactor: 0.7,    // ở ngay tầng trên / dưới: × 0,7 (người trên đi lại, người dưới nghe)
     relWeight: 0.25,        // quan hệ riêng (−10..+10) cộng vào hài lòng mỗi tháng × 0,25
     partClamp: [-8, 4],     // phần "hàng xóm" trong hài lòng mỗi tháng (hàng xóm xấu đau hơn hàng xóm tốt)
     drift: 1,               // mỗi tháng quan hệ cặp sát vách trôi về phía hợp / kỵ bao nhiêu

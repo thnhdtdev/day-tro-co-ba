@@ -66,7 +66,7 @@
       nbl.appendChild(el('span', null, 'Hàng xóm ở ' + cur.room + ': '));
       guess.items.sort((a, b) => b.near - a.near || a.room.localeCompare(b.room)).forEach((x, i) => {
         if (i) nbl.appendChild(el('span', null, ' · '));
-        nbl.appendChild(el('span', null, x.call + (x.near ? ' (sát vách) ' : ' ')));
+        nbl.appendChild(el('span', null, x.call + (x.place ? ' (' + x.place + ') ' : ' ')));
         nbl.appendChild(el('b', x.v > 0 ? 'up' : x.v < 0 ? 'down' : '', (x.v > 0 ? '+' : x.v < 0 ? '−' : '') + String(Math.abs(x.v)).replace('.', ',')));
       });
       nbl.appendChild(el('span', null, ' → ' + (guess.total > 0 ? '+' : '') + guess.total + ' hài lòng/tháng'));

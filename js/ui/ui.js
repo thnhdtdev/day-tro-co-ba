@@ -66,7 +66,7 @@
       c.width = src.width; c.height = src.height;
       c.getContext('2d').drawImage(src, 0, 0);
       const dpr = window.devicePixelRatio || 1;
-      const s = Math.max(1, Math.floor(DTC.Render.view.u * k * dpr)) / dpr;
+      const s = Math.max(1, Math.floor((DTC.Render.view.ui || DTC.Render.view.u) * k * dpr)) / dpr;
       c.style.width = src.width * s + 'px';
       c.style.height = src.height * s + 'px';
       c.className = 'pixel-img';

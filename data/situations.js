@@ -12,6 +12,7 @@
 //   minM / maxM              chỉ xảy ra từ tháng thứ … tới tháng thứ …
 //   season: ['mua']          chỉ vào mùa đó (data/months.js)
 //   once                     cả ván chỉ một lần · oncePer: 'who' mỗi người một lần · cooldown: n tháng mới lặp lại
+//   groundOnly               chỉ người ở tầng trệt (ngập nước)
 //   needEmpty                cần có phòng trống · notRoomFlag: phòng người đó chưa có cờ này (vd 'cachAm')
 //   skipIfGuard              bỏ qua nếu dãy đã có nâng cấp chặn ('xe-uot'…) · guard + guarded: có thì tự giải quyết đẹp
 //   deadline                 số ngày để chọn; quá hạn tự chọn lựa chọn có lazy: true
@@ -114,7 +115,7 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'mua-ngap', title: 'Mưa lớn, nước tràn vào phòng', who: 'any', season: ['mua'], cooldown: 2, weight: 2,
+    id: 'mua-ngap', title: 'Mưa lớn, nước tràn vào phòng', who: 'any', groundOnly: true, season: ['mua'], cooldown: 2, weight: 2,
     say: 'Mưa như trút, nước tràn vào phòng {phong}, ướt hết đồ của {ai}!',
     choices: [
       { label: 'Bơm nước + đền đồ', cost: 800000, effects: [{ money: -800000 }, { happy: 10, to: 'who' }, { rep: 0.1 }], result: '{ai} cảm động, kể khắp nơi chủ trọ có tâm.' },

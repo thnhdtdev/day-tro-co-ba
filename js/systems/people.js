@@ -12,9 +12,13 @@
   const MAX_BUBBLES = 2;
   const actors = [];
 
+  const FL = D.floors;
   const roomOf = t => DTC.House.layout(t.room);
   const bedX = room => room.x + D.bed.x + 9;
-  const roomAtX = x => D.rooms.find(r => x >= r.x && x < r.x + r.w);
+  // Tầng đang đứng (tầng có chỗ đặt chân gần y nhất) và có đang ở trong phòng không
+  const floorAt = y => { let best = 0, bd = 1e9; FL.forEach((f, i) => { const d = Math.min(Math.abs(y - f.feet), Math.abs(y - f.walk)); if (d < bd) { bd = d; best = i; } }); return best; };
+  const inRoomY = y => Math.abs(y - FL[floorAt(y)].feet) < 1;
+  const roomAt = (x, f) => D.rooms.find(r => r.floor === f && x >= r.x && x < r.x + r.w);
   const tenantOf = a => a.visitor || DTC.Tenants.get(a.id);     // người xem phòng: hồ sơ người xem
   const night = h => h >= 21.2 || h < 6.3;          // giờ ngủ
 
@@ -25,14 +29,21 @@
     return keys[0];
   }
 
-  // ----- Đi tới một chỗ: tự đi ra hành lang rồi vào phòng nếu cần -----
-  function walk(a, zone, x, then) {
-    const pts = [];
-    const inRoom = a.y <= F.room + 0.5;
-    const same = inRoom && zone === 'room' && roomAtX(a.x) === roomAtX(x);
-    if (inRoom && !same) pts.push({ x: a.x, y: F.corridor });
-    if (zone === 'room') { if (!same) pts.push({ x, y: F.corridor }); pts.push({ x, y: F.room }); }
-    else pts.push({ x, y: F.corridor });
+  // ----- Đi tới một chỗ: ra hành lang, đổi tầng bằng cầu thang nếu cần, rồi vào phòng -----
+  // zone: 'room' | 'corridor'; floor: tầng của chỗ cần tới (mặc định tầng trệt)
+  function walk(a, zone, x, then, floor = 0) {
+    const pts = [], cf = floorAt(a.y), inRoom = inRoomY(a.y);
+    const same = inRoom && zone === 'room' && cf === floor && roomAt(a.x, cf) === roomAt(x, floor);
+    if (inRoom && !same) pts.push({ x: a.x, y: FL[cf].walk });
+    for (let f = cf; f !== floor && !same;) {                 // leo / xuống từng tầng qua cầu thang
+      const up = floor > f, st = D.stairs.find(s => (up ? s.from === f : s.to === f));
+      if (!st) break;
+      pts.push({ x: up ? st.x0 : st.x1, y: FL[f].walk });
+      f = up ? st.to : st.from;
+      pts.push({ x: up ? st.x1 : st.x0, y: FL[f].walk });
+    }
+    if (zone === 'room') { if (!same) pts.push({ x, y: FL[floor].walk }); pts.push({ x, y: FL[floor].feet }); }
+    else pts.push({ x, y: FL[floor].walk });
     a.path = pts;
     a.then = then || null;
   }
@@ -87,14 +98,14 @@
         a.dir = ['down', 'left', 'right'][Math.floor(rnd() * 3)];
         a.wait = rr(2, 5);
         if (rnd() < 0.35) { if (rnd() < 0.3) sayAboutNeighbor(a, t); else say(a, 'motMinh'); }
-      });
+      }, room.floor);
     },
     ngoiCua(a, t, room) {
       walk(a, 'corridor', room.x + room.w / 2 + rr(-8, 8), () => {
         a.dir = 'down';
         a.wait = rr(3, 6);
         if (rnd() < 0.5) say(a, moodKind(t));
-      });
+      }, room.floor);
     },
     phoiDo(a) {
       walk(a, 'corridor', rr(D.yard.x + 8, D.yard.x + D.yard.w - 10), () => {
@@ -118,7 +129,7 @@
             a.dir = 'down';
             a.wait = rr(1, 2);
             if (rnd() < 0.5) say(a, 'veNha');
-          });
+          }, room.floor);
         };
       });
     },
@@ -140,12 +151,13 @@
         if (!b.path.length) { b.dir = a.x > b.x ? 'right' : 'left'; b.wait = Math.max(b.wait, 3); }
         b.reply = 1.3;                                // trả lời sau 1,3 giây
         b.replyKind = kind;
-      });
+      }, broom.floor);
     },
   };
 
   // ----- Người xem phòng -----
   // Chỗ đứng: hành lang trước phòng đang để ý; nhiều người cùng xem thì đứng giãn ra
+  const spotFloor = v => DTC.House.layout(v.room).floor;
   function spotX(v) {
     const room = DTC.House.layout(v.room);
     const same = DTC.state.viewing.list.filter(o => o.arrived && o.room === v.room);
@@ -157,7 +169,7 @@
     if (actors.some(a => a.id === v.id)) return;
     const away = night(DTC.Clock.hour) || DTC.Clock.hour >= 20.5;
     const a = {
-      id: v.id, visitor: v, x: walkIn || away ? D.outX : spotX(v), y: F.corridor,
+      id: v.id, visitor: v, x: walkIn || away ? D.outX : spotX(v), y: walkIn || away ? F.corridor : FL[spotFloor(v)].walk,
       dir: 'up', frame: 0, walkT: 0, path: [], then: null, wait: rr(0.5, 2),
       out: away, outfit: false, hurry: false, sleeping: false, bubble: null, moodT: null, reply: 0, last: null,
     };
@@ -167,7 +179,7 @@
         a.dir = 'up';
         a.wait = rr(1.5, 3);
         sayText(a, DTC.Viewing.roomRemark(v, v.room) || DTC.Lines.pick([v.type], 'xemPhong', rnd), 'than');
-      });
+      }, spotFloor(v));
     }
   }
 
@@ -180,10 +192,10 @@
     }
     if (a.out) {
       a.out = false; a.x = D.outX; a.y = F.corridor;
-      walk(a, 'corridor', spotX(v), () => { a.dir = 'up'; a.wait = rr(1, 2); });
+      walk(a, 'corridor', spotX(v), () => { a.dir = 'up'; a.wait = rr(1, 2); }, spotFloor(v));
       return;
     }
-    if (Math.abs(a.x - spotX(v)) > 2) { walk(a, 'corridor', spotX(v)); return; }
+    if (Math.abs(a.x - spotX(v)) > 2 || floorAt(a.y) !== spotFloor(v)) { walk(a, 'corridor', spotX(v), null, spotFloor(v)); return; }
     a.dir = rnd() < 0.5 ? 'up' : rnd() < 0.5 ? 'left' : 'right';
     a.wait = rr(2, 4);
     if (rnd() < 0.15) say(a, 'xemPhong');
@@ -196,16 +208,16 @@
     const room = roomOf(t), h = DTC.Clock.hour;
     if (night(h)) {
       if (a.sleeping) { a.wait = 0.5; return; }
-      if (roomAtX(a.x) === room && a.y <= F.room + 0.5 && Math.abs(a.x - bedX(room)) < 1) {
+      if (roomAt(a.x, floorAt(a.y)) === room && inRoomY(a.y) && Math.abs(a.x - bedX(room)) < 1) {
         a.sleeping = true; a.dir = 'down'; a.bubble = null; a.wait = 0.5;
         return;
       }
-      walk(a, 'room', bedX(room));
+      walk(a, 'room', bedX(room), null, room.floor);
       return;
     }
     if (a.sleeping) {                                  // sáng: dậy, đứng cạnh giường
       a.sleeping = false;
-      a.x = bedX(room) + 18; a.y = F.room; a.dir = 'down';
+      a.x = bedX(room) + 18; a.y = room.feet; a.dir = 'down';
       a.wait = rr(0.6, 1.5);
       if (rnd() < 0.3) say(a, 'sang');
       return;
@@ -219,7 +231,7 @@
     if (actors.some(a => a.id === t.id) || !t.room) return;
     const room = roomOf(t), sleep = night(DTC.Clock.hour);
     actors.push({
-      id: t.id, x: sleep ? bedX(room) : rr(room.x + 30, room.x + room.w - 7), y: F.room,
+      id: t.id, x: sleep ? bedX(room) : rr(room.x + 30, room.x + room.w - 7), y: room.feet,
       dir: 'down', frame: 0, walkT: 0, path: [], then: null, wait: rr(0.3, 2.5),
       out: false, outfit: false, hurry: false, sleeping: sleep, bubble: null, moodT: null, reply: 0, last: null,
     });
@@ -249,10 +261,11 @@
       if (!a.sleeping) continue;
       const t = tenantOf(a), room = roomOf(t), bx = room.x + D.bed.x;
       const cv = DTC.Sprites.get(t.look, 'down', 0, 'ngu', OUTDOOR);
-      g.drawImage(cv, 0, 0, cv.width, 17, bx - 3, D.floorY - 28, cv.width, 17);
+      const fl = room.bottom;
+      g.drawImage(cv, 0, 0, cv.width, 17, bx - 3, fl - 28, cv.width, 17);
       const c = DTC.Palette.ramp(t.look.acc || '#5bb8f0');
-      R(g, bx + 1, D.floorY - 13, D.bed.w - 1, 4, c[2]); R(g, bx + 1, D.floorY - 13, D.bed.w - 1, 1, c[1]);
-      R(g, bx + 1, D.floorY - 9, D.bed.w - 1, 1, c[3]);
+      R(g, bx + 1, fl - 13, D.bed.w - 1, 4, c[2]); R(g, bx + 1, fl - 13, D.bed.w - 1, 1, c[1]);
+      R(g, bx + 1, fl - 9, D.bed.w - 1, 1, c[3]);
     }
   }
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -303,7 +316,7 @@
       if (!(t.revealed || []).includes('nuoi-meo')) continue;
       const room = roomOf(t), n = 1 + (t.id.charCodeAt(t.id.length - 1) % 3);
       for (let k = 0; k < n; k++) {
-        const c = CAT[(t.id.length + k) % CAT.length], x = room.x + 8 + k * 9, y = F.corridor - 1;
+        const c = CAT[(t.id.length + k) % CAT.length], x = room.x + 8 + k * 9, y = room.walk - 1;
         const tail = Math.floor(t0 * 2 + k) % 2;
         R(g, x, y - 4, 5, 4, c); R(g, x + 3, y - 7, 3, 3, c);               // mình, đầu
         R(g, x + 3, y - 8, 1, 1, c); R(g, x + 5, y - 8, 1, 1, c);           // tai
@@ -321,7 +334,7 @@
       if (!a.sleeping) continue;
       const room = roomOf(tenantOf(a)), k = (zz + a.x * 0.01) % 2;
       g.fillStyle = 'rgba(255, 255, 255, ' + (1 - k / 2) + ')';
-      g.fillText('z', room.x + D.bed.x + 12 + k * 2, D.floorY - 30 - k * 4);
+      g.fillText('z', room.x + D.bed.x + 12 + k * 2, room.bottom - 30 - k * 4);
     }
     for (const a of actors.slice().sort((p, q) => q.y - p.y)) {
       if (a.bubble && !a.out && !a.sleeping) bubble(g, a.bubble.text, a.x, a.y - 27, v, placed);
@@ -348,7 +361,7 @@
         if (!a || a.out) return;
         const room = roomOf(tenant);
         a.sleeping = false; a.hurry = false; a.path = []; a.wait = 0;
-        walk(a, 'room', rr(room.x + 30, room.x + room.w - 7), () => { a.dir = 'down'; a.wait = rr(1, 2); });
+        walk(a, 'room', rr(room.x + 30, room.x + room.w - 7), () => { a.dir = 'down'; a.wait = rr(1, 2); }, room.floor);
       });
       DTC.on('tenant:out', ({ tenant }) => {
         const a = this.get(tenant.id);
@@ -377,7 +390,7 @@
         if (a.x === D.outX) a.y = F.corridor;
         a.path = []; a.wait = 0;
         sayText(a, DTC.Lines.pick([tenant.type], 'dongY', rnd), 'vui');
-        walk(a, 'room', rr(room.x + 30, room.x + room.w - 7), () => { a.dir = 'down'; a.wait = rr(1, 2); });
+        walk(a, 'room', rr(room.x + 30, room.x + room.w - 7), () => { a.dir = 'down'; a.wait = rr(1, 2); }, room.floor);
       });
       DTC.Render.layer('ngu', 12, drawSleepers);
       DTC.Render.layer('xe', 18, drawBikes);
@@ -407,7 +420,7 @@
           a.replyKind = null;
         }
         // Gặp người mình ghét đứng gần ngoài hành lang: thỉnh thoảng cãi nhau
-        if (!a.visitor && !a.leaving && !a.out && !a.sleeping && !a.bubble && a.y > F.room + 1 && rnd() < dt * 0.15) {
+        if (!a.visitor && !a.leaving && !a.out && !a.sleeping && !a.bubble && !inRoomY(a.y) && rnd() < dt * 0.15) {
           const foe = actors.find(b => b !== a && !b.visitor && !b.out && !b.sleeping && Math.abs(b.x - a.x) < 20 && Math.abs(b.y - a.y) < 4
             && DTC.Neighbors.rel(a.id, b.id) <= DTC.CONFIG.neighbors.hate);
           if (foe) { a.dir = foe.x > a.x ? 'right' : 'left'; say(a, 'caiNhau', true); a.moodT = { m: 'gian', t: 3 }; foe.reply = 1.2; foe.replyKind = 'caiNhau'; }
@@ -416,7 +429,7 @@
         if (!a.visitor && !a.hurry && !a.sleeping && !a.out && night(DTC.Clock.hour)) {
           const room = roomOf(tenantOf(a));
           a.hurry = true; a.wait = 0; a.outfit = false;
-          walk(a, 'room', bedX(room), () => { a.hurry = false; a.sleeping = true; a.dir = 'down'; a.bubble = null; a.wait = 0.5; });
+          walk(a, 'room', bedX(room), () => { a.hurry = false; a.sleeping = true; a.dir = 'down'; a.bubble = null; a.wait = 0.5; }, room.floor);
           continue;
         }
         if (a.path.length) { step(a, dt); continue; }
@@ -435,8 +448,8 @@
         if (a.out || a.leaving) continue;
         let hit;
         if (a.sleeping) {
-          const bx = roomOf(tenantOf(a)).x + D.bed.x;
-          hit = x >= bx && x < bx + D.bed.w && y >= D.floorY - 26 && y < D.floorY;
+          const rm = roomOf(tenantOf(a)), bx = rm.x + D.bed.x;
+          hit = x >= bx && x < bx + D.bed.w && y >= rm.bottom - 26 && y < rm.bottom;
         } else hit = Math.abs(x - a.x) <= 7 && y >= a.y - 26 && y <= a.y + 1;
         if (hit) { DTC.emit(a.visitor ? 'viewer:tap' : 'person:tap', { id: a.id }); return true; }
       }

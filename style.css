@@ -432,3 +432,15 @@ b.down { color: var(--bad); }
 .set-row { display: flex; justify-content: space-between; align-items: center; padding: calc(var(--u) * 2px) calc(var(--u) * 3px); border: calc(var(--u) * 0.5px) solid #d9c3a3; border-radius: calc(var(--u) * 2px); background: #fffaf0; color: var(--ink); font-weight: 800; }
 .set-row b { color: #a08a76; }
 .set-row b.on { color: var(--good); }
+
+/* ---------- V2 Bước 0: nút khung nhìn ---------- */
+#view-ctrl {
+  position: absolute; right: calc(var(--u) * 2px); bottom: calc(var(--u) * 16px); z-index: 5;
+  display: flex; flex-direction: column; gap: calc(var(--u) * 1.2px);
+}
+#view-ctrl .pill { width: calc(var(--u) * 10px); height: calc(var(--u) * 10px); justify-content: center; padding: 0; font-size: calc(var(--u) * 6px); line-height: 1; }
+#stage.pannable #game:active { cursor: grabbing; }
+
+/* ---------- V2 Bước 1: xây dựng ---------- */
+.build-box { padding: calc(var(--u) * 2px); border: calc(var(--u) * 0.5px) solid #c9a24a; border-radius: calc(var(--u) * 2px); background: #fff6dc; margin-bottom: calc(var(--u) * 2px); }
+.build-box .tcard-actions .big-btn.small { flex: 1; }

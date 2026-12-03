@@ -1,6 +1,6 @@
 // Hàng xóm: xếp ai ở cạnh ai.
 //   Điểm hợp nhau của một cặp = bảng theo kiểu người (data/compat.js) + nét riêng (compatTraits).
-//   Sát vách tính đủ, không sát vách tính một nửa (CONFIG.neighbors.farFactor).
+//   Sát vách tính đủ, ngay trên/dưới × verticalFactor, còn lại × farFactor (House.closeness).
 //   Quan hệ riêng từng cặp −10..+10 (state.rels), trôi dần theo độ hợp mỗi tháng, tình huống (Bước 6) đổi thêm.
 //   Phần "hàng xóm" trong hài lòng mỗi tháng = Σ (điểm hợp + quan hệ × relWeight) × khoảng cách.
 // Cũng ở đây: đổi phòng (tốn tiền, người thuê có thể từ chối), bác Sáu kể chuyện hàng xóm.
@@ -31,7 +31,15 @@
     // 'tim' thân · 'binh' bình thường · 'gian' ghét
     icon(v) { return v >= C.love ? 'tim' : v <= C.hate ? 'gian' : 'binh'; },
 
-    adjacent(roomA, roomB) { return DTC.House.neighbors(roomA).includes(roomB); },
+    // Gần: sát vách cùng tầng hoặc ngay trên / dưới
+    adjacent(roomA, roomB) { return DTC.House.closeness(roomA, roomB) >= C.verticalFactor; },
+    // Chữ mô tả vị trí: 'sát vách' | 'tầng trên' | 'tầng dưới' | ''
+    where(roomA, roomB) {
+      const c = DTC.House.closeness(roomA, roomB);
+      if (c === 1) return 'sát vách';
+      if (c === C.verticalFactor) return DTC.House.floorOf(roomB) > DTC.House.floorOf(roomA) ? 'tầng trên' : 'tầng dưới';
+      return '';
+    },
 
     // Điểm hợp nhau theo kiểu + nét riêng (đối xứng). p, q: người thuê hoặc người xem phòng ({ type, traits })
     pairScore(p, q, known) {
@@ -54,11 +62,11 @@
       const items = [];
       for (const q of DTC.Tenants.list()) {
         if (q.id === p.id) continue;
-        const near = this.adjacent(roomId, q.room), f = near ? 1 : C.farFactor;
+        const f = DTC.House.closeness(roomId, q.room), near = f === 1, place = this.where(roomId, q.room);
         const rel = this.rel(p.id, q.id);
         let v = this.pairScore(p, q, known);
         for (const id of traitsOf(q, known)) { const e = DTC.data.compatTraits[id]; if (e && e.feeds && near) v += e.feeds; }
-        items.push({ id: q.id, call: q.call, room: q.room, near, rel, v: Math.round((v + rel * C.relWeight) * f * 10) / 10 });
+        items.push({ id: q.id, call: q.call, room: q.room, near, place, rel, v: Math.round((v + rel * C.relWeight) * f * 10) / 10 });
       }
       const total = U.clamp(Math.round(items.reduce((a, x) => a + x.v, 0)), C.partClamp[0], C.partClamp[1]);
       return { total, items };

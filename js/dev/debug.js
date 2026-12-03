@@ -7,6 +7,8 @@
 //   ?ngay=28             nhảy tới ngày trong tháng
 //   ?gio=19              nhảy tới giờ (6–24)
 //   ?nhanh               thêm tốc độ ×10
+//   ?xaytang             mở xây tầng ngay (không cần trả xong nợ)
+//   ?tang2               có sẵn tầng 2 (4 phòng trống)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
 (function () {
   const q = new URLSearchParams(location.search);
@@ -21,6 +23,8 @@
       ngay: num('ngay'),
       gio: num('gio'),
       nhanh: q.has('nhanh'),
+      xaytang: q.has('xaytang'),
+      tang2: q.has('tang2'),
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -33,7 +37,9 @@
       if (p.ngay !== null) s.time.day = DTC.util.clamp(p.ngay, 1, T.daysPerMonth);
       if (p.gio !== null) s.time.t = DTC.util.clamp((p.gio - T.dayFrom) / (T.dayTo - T.dayFrom), 0, 0.999);
       if (p.nhanh) T.speeds.push(10);
-      if (p.gio !== null || p.ngay !== null) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+      if (p.xaytang) s.flags.xayTang = true;
+      if (p.tang2 && !s.built.tang2) { DTC.House.addBuilt('tang2', { durability: 100, rent: 1700000 }); DTC.Viewing.batch(['P5', 'P6', 'P7', 'P8']); }
+      if (p.gio !== null || p.ngay !== null || p.tang2) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
 
