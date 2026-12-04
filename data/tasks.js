@@ -44,7 +44,7 @@ DTC.data.tasks = {
       {
         id: 'xay-tang', title: 'Xây tầng 2', reward: { money: 3000000, rep: 0.1 },
         goals: [
-          { now: 'tang2', n: 1, text: 'Xây xong tầng 2 (Nâng cấp → Xây thêm)' },
+          { now: 'tang2', n: 1, text: 'Xây xong tầng 2 (Nâng cấp → Xây dựng)' },
           { now: 'registered', n: 6, text: '{n} người đã đăng ký tạm trú' },
         ],
       },

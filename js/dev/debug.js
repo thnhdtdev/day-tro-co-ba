@@ -22,6 +22,7 @@
 //   ?ct=bien,xe,angten   người hỏi thuê chỗ trống tới ngay (biển quảng cáo / xe bánh mì / cột ăng-ten) · ?ct=thue: cho thuê sẵn cả ba (biển app vay)
 //   ?hui                 cô Tư rủ chơi hụi ngay · ?hui=1000000: đã vô dây góp 1tr · ?hui=be: đã vô dây chênh vênh, tin đồn tới ngay
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
+//   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
 //                        (ghi thêm tham số khác để đổi, ví dụ ?full&khupho=30&tien=5000000)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
@@ -49,6 +50,7 @@
       sukien: q.get('sukien'),
       kiot: q.has('kiot') ? q.get('kiot') || '' : null,
       huongdan: q.has('huongdan'),
+      chidan: q.has('chidan'),
       hui: q.has('hui') ? q.get('hui') || '' : null,
       ct: q.has('ct') ? (q.get('ct') || 'bien,xe,angten').split(',').filter(Boolean) : null,
       ks: q.has('ks') ? (q.get('ks') || '').split(',').filter(Boolean) : null,

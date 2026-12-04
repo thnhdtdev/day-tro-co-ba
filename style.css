@@ -748,3 +748,46 @@ b.down { color: var(--bad); }
 @media (max-width: 480px) { .tut-text { font-size: 14px; } .tut-bubble { padding: 10px; gap: 8px; } }
 .tut-bubble.side { left: 16px; transform: none; width: 300px; flex-direction: column; }
 #notices .tk-card .tk-swap { display: inline; width: auto; margin-left: calc(var(--u) * 2px); color: #b0444f; font-weight: 800; text-decoration: underline; }
+
+/* ---------- Chỉ dẫn đúng lúc (js/ui/tips.js) — dùng lại khung lời Cô Ba của hướng dẫn ---------- */
+.tip { position: fixed; inset: 0; z-index: 37; pointer-events: none; }
+.tip[hidden] { display: none; }
+.tip-bubble { top: 70px; animation: tip-in 0.25s ease-out; }
+.tip-bubble.side { top: 72px; }
+.tip-bubble .tut-row { flex-wrap: wrap; justify-content: flex-end; }
+.tip-bubble .tip-off { margin-left: 0; margin-right: auto; }
+@keyframes tip-in { from { opacity: 0; margin-top: -10px; } }
+@media (max-width: 700px) { .tip-bubble { top: 96px; } }
+
+/* ---------- Sổ tay chủ trọ (js/ui/handbook.js) ---------- */
+#btn-help { font-weight: 900; min-width: calc(var(--u) * 9px); justify-content: center; }
+.hb-card { width: min(94vw, 760px); max-height: 88vh; display: flex; flex-direction: column; }
+.hb-wrap { display: grid; grid-template-columns: 220px 1fr; gap: 14px; min-height: 0; flex: 1 1 auto; overflow: hidden; }
+.hb-nav { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; padding-right: 4px; }
+.hb-tab { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; cursor: pointer;
+  font-weight: 800; font-size: 15px; color: #5a4636; border: 2px solid transparent; }
+.hb-tab:hover { background: #f3e2c0; }
+.hb-tab.on { background: #ffe9b0; border-color: #d9a441; color: #3a2a22; }
+.hb-tab.locked { color: #a89580; }
+.hb-tab .px-icon { flex: none; width: 22px; height: 20px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.hb-tab.locked .px-icon { opacity: 0.45; }
+.hb-lock { margin-left: auto; font-size: 12px; }
+.hb-body { overflow-y: auto; padding: 4px 6px 4px 2px; }
+.hb-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 19px; color: #b0444f; }
+.hb-h .px-icon { width: 28px; height: 26px; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.hb-lines { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: #3a2a22; font-size: 15.5px; line-height: 1.45; font-weight: 600; }
+.hb-locked { color: #8a6d55; font-weight: 700; font-size: 15px; }
+.hb-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+@media (max-width: 700px) {
+  .hb-wrap { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .hb-nav { flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 0 0 6px; }
+  .hb-tab { flex: none; padding: 6px 9px; font-size: 14px; }
+  .hb-lines { font-size: 14.5px; }
+}
+.hb-foot .big-btn { width: auto; flex: none; padding-left: 16px; padding-right: 16px; }
+.tip-bubble.side { width: 270px; }
+@media (max-width: 480px) {          /* thêm nút ? (Sổ tay): thu hẹp các ô thanh trên cho vẫn 2 dòng khi tiền dài */
+  #hud .pill { padding: 0 calc(var(--u) * 1.6px); gap: calc(var(--u) * 1.4px); }
+  #hud { padding-left: calc(var(--u) * 2px); padding-right: calc(var(--u) * 2px); gap: calc(var(--u) * 1.2px); }
+  #btn-help { min-width: 0; }
+}

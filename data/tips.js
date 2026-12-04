@@ -1,0 +1,140 @@
+// Chỉ dẫn đúng lúc + Sổ tay chủ trọ (js/ui/tips.js, js/ui/handbook.js đọc file này).
+//
+// tips[id]: lần đầu gặp chuyện gì thì Cô Ba nhắn một lần. Khi nào hiện: xem WHEN trong js/ui/tips.js (cùng id).
+//   { text, book: id mục Sổ tay để bấm "Xem sổ tay" (không bắt buộc), ch: chương có chuyện này (ván cũ nâng bản lưu: chương đã qua coi như đã biết) }
+// book: các mục Sổ tay (nút ? trên thanh trên). { id, title, icon (px-icon), lock: tính năng chưa mở thì khoá (DTC.Chapters.has),
+//   lockRival: khoá tới khi Trọ Xanh mở, lines: [dòng] }
+DTC.data.tips = {
+  tips: {
+    'tinh-huong': { ch: 1, book: 'tinh-huong',
+      text: 'Có chuyện rồi con! Đọc kỹ rồi chọn: mỗi cách làm người ta vui hay buồn khác nhau, có cách tốn tiền, có cách mất sao. Để lâu không chọn thì hộp tự chọn giùm.' },
+    'thu-tien': { ch: 1, book: 'thu-tien',
+      text: 'Cuối tháng rồi, đi thu tiền nè! Bấm Gõ cửa từng phòng. Ai xin khất thì chọn cho khất (người ta nhớ ơn) hay đòi bằng được (người ta buồn). Thu xong bấm Trả ngân hàng, nợ tự trừ 5 triệu.' },
+    'bao-don-di': { ch: 1, book: 'hai-long',
+      text: 'Có người báo cuối tháng sau dọn đi đó con. Hài lòng dưới 30 là người ta muốn đi. Trong tháng này mà làm họ vui lại từ 40 (giảm giá, sửa đồ, nâng cấp, chọn khéo tình huống) thì họ ở lại.' },
+    'buon': { ch: 1, book: 'hai-long',
+      text: 'Có người đang buồn (hài lòng dưới 40). Bấm vào người đó: dòng "Cuối tháng" trên thẻ cho biết vì sao vui buồn (giá, phòng, hàng xóm, chuyện riêng).' },
+    'do-hu': { ch: 1, book: 'sua-chua',
+      text: 'Có đồ hư trong phòng rồi! Bấm vào phòng có cờ-lê nhấp nháy để sửa. Để lâu mỗi chỗ hư làm người ở bực thêm mỗi tháng.' },
+    'ky-nhau': { ch: 1, book: 'hang-xom',
+      text: 'Hai người trong dãy kỵ nhau rồi (mặt giận trên thẻ). Ở sát vách thì càng ngày càng ghét. Có phòng trống thì cho một người đổi phòng ra xa. Hỏi bác Sáu để biết tính nết từng người.' },
+    'review': { ch: 1, book: 'sao',
+      text: 'Có người viết review về dãy trọ mình! Người xem phòng coi review trước khi tới. Sao cao thì đông khách, chịu giá cao. Bấm Nhóm review ở thanh dưới để đọc.' },
+    'cho-trong': { ch: 1, book: 'kiem-them',
+      text: 'Có người hỏi thuê chỗ trống quanh dãy! Đây là tiền kiếm thêm ngoài tiền phòng, không tốn công. Coi kỹ: có cái ảnh hưởng người ở (ồn, xấu, sợ). Ký rồi thì quản ở Nâng cấp → Kiếm thêm.' },
+    'hui': { ch: 1, book: 'kiem-them',
+      text: 'Cô Tư rủ chơi hụi: mỗi tháng góp một khoản, tới lượt thì hốt cả dây. Hốt sớm được ít hơn (gỡ lúc kẹt tiền), hốt trễ được nhiều hơn. Nghe đồn bể hụi thì hốt liền cho chắc!' },
+    'tien-it': { ch: 1, book: 'muc-tieu',
+      text: 'Tiền trong túi sắp hết rồi con! Cuối tháng còn trả ngân hàng 5 triệu. Bớt nâng cấp lại, lo cho thuê kín phòng. Âm tiền 2 tháng liền là thua đó.' },
+    'chuong-2': { ch: 2, book: 'hop-dong',
+      text: 'Chương 2 nhiều cái mới lắm: hợp đồng thuê, điện nước theo đồng hồ, khu phố, xây tầng 2, ki-ốt. Khi gặp cô chỉ từng cái. Mở Sổ tay (nút ? trên thanh trên) coi lại lúc nào cũng được.' },
+    'hop-dong': { ch: 2, book: 'hop-dong',
+      text: 'Giờ ký hợp đồng 6 hoặc 12 tháng được rồi. Có hợp đồng thì người ta ráng ở dù hơi buồn, nhưng trong hợp đồng không tăng giá được. Người đang ở chịu ký khi hài lòng từ 50.' },
+    'dien-nuoc': { ch: 2, book: 'hop-dong',
+      text: 'Từ giờ thu điện nước theo đồng hồ. Thu giá nhà nước thì người ta vui; thu giá cao thì lời hơn mà mỗi tháng người ta bực thêm. Đổi giá trong bảng Nâng cấp.' },
+    'khu-pho': { ch: 2, book: 'khu-pho',
+      text: 'Đây là khu phố hẻm 47. Uy tín khu phố là hàng xóm nghĩ gì về dãy mình. Ghé chơi, giúp việc hàng xóm nhờ (dấu !) là uy tín lên. Từ 40 thì chú Bảy ký giấy xây tầng.' },
+    'xay-tang': { ch: 2, book: 'xay-tang',
+      text: 'Uy tín khu phố đủ 40 rồi, chú Bảy chịu ký giấy xây tầng! Vào Nâng cấp → Xây dựng để xây tầng 2: vay ngân hàng hoặc tự bỏ tiền.' },
+    'ki-ot': { ch: 2, book: 'ki-ot',
+      text: 'Phòng 1 sát mặt hẻm, cải tạo thành ki-ốt cho người ta mở tiệm được. Tiền mặt bằng cao hơn tiền phòng, nhưng tiệm đắt hay ế cũng ảnh hưởng tới mình.' },
+    'doi-thu': { ch: 2, book: 'doi-thu',
+      text: 'Cuối hẻm mở Trọ Xanh rồi! Bên đó rẻ, sẽ giành khách, dụ người của mình qua. Giữ người ở vui, giữ sao cao là không sợ.' },
+  },
+
+  book: [
+    { id: 'muc-tieu', title: 'Mục tiêu', icon: 'house', lines: [
+      'Chương 1: trả hết 60 triệu nợ ngân hàng trong 12 tháng. Cuối mỗi tháng ngân hàng tự trừ 5 triệu.',
+      'Tiền chủ yếu từ tiền phòng. Thêm tiền thưởng Cô Ba, cho thuê chỗ trống, chơi hụi.',
+      'Lần đầu âm tiền, Cô Ba gửi cứu 3 triệu (cả ván 1 lần). Âm tiền 2 tháng liền là thua.',
+      'Trả xong nợ thì tháng sau vào Chương 2.',
+    ] },
+    { id: 'cho-thue', title: 'Cho thuê phòng', icon: 'key', lines: [
+      'Người xem phòng có dấu ! trên đầu. Bấm vào để xem hồ sơ: nghề, tính, chịu giá bao nhiêu.',
+      'Giá hợp lý tuỳ tiện nghi và số sao. Đưa giá cao hơn thì người ta mặc cả, cao quá thì bỏ đi luôn.',
+      'Lấy cọc thì đỡ lo người ta bỏ ngang; không lấy cọc thì người ta chịu giá cao hơn chút.',
+      'Nút Xem phòng ở thanh dưới: ai đang chờ, sắp tới.',
+    ] },
+    { id: 'hai-long', title: 'Hài lòng & dọn đi', icon: 'star', lines: [
+      'Mỗi người có thanh hài lòng 0–100. Cuối tháng tính lại theo giá, phòng, hàng xóm, chuyện trong tháng.',
+      'Dưới 30: báo cuối tháng sau dọn đi. Vui lại từ 40 trước lúc đó thì ở lại.',
+      'Trên 60 thì tụt dần (quen rồi, hết thấy mới). Muốn giữ cao phải lo thường xuyên.',
+      'Bấm vào người để xem thẻ: dòng "Cuối tháng" cho biết cuối tháng này vui lên hay buồn đi vì gì.',
+    ] },
+    { id: 'hang-xom', title: 'Hàng xóm', icon: 'book', lines: [
+      'Ở sát vách ảnh hưởng nhau nhiều nhất, tầng trên tầng dưới ít hơn, xa thì một nửa.',
+      'Hợp tính thì thân dần (trái tim), kỵ thì ghét dần (mặt giận). Hàng xóm xấu làm buồn nhiều hơn hàng xóm tốt làm vui.',
+      'Đổi phòng: bấm người → Đổi phòng (hỗ trợ dọn đồ 300k). Người ta có thể không chịu.',
+      'Bác Sáu là tai mắt của dãy: mỗi tháng hỏi chuyện được 1 lần, bác kể nét riêng của người khác.',
+    ] },
+    { id: 'tinh-huong', title: 'Tình huống', icon: 'chat', lines: [
+      'Trong tháng hay có chuyện: cãi nhau, xin khất, nhờ vả, đồ hư… Cô Ba gọi, con chọn cách làm.',
+      'Mỗi cách làm đổi hài lòng, tiền, sao, quan hệ hàng xóm khác nhau.',
+      'Để lâu không chọn thì hộp tự chọn. Có ô "Không hỏi lại" để lần sau tự chọn như lần này.',
+      'Chưa giải quyết thì chuyện nằm ở góc trái dưới, bấm vào để mở lại.',
+    ] },
+    { id: 'thu-tien', title: 'Thu tiền cuối tháng', icon: 'coin', lines: [
+      'Hết ngày 30 là đi gõ cửa thu tiền từng phòng.',
+      'Người xin khất: cho khất (họ nhớ ơn, tháng sau trả) hoặc đòi bằng được (họ buồn). Người có cọc thì trừ cọc được.',
+      'Người né mặt: ghi nợ. Cứ né hoài thì tính chuyện khác.',
+      'Thu xong thì trả ngân hàng và xem tổng kết: thu chi, ai vui ai buồn, ai báo dọn đi.',
+    ] },
+    { id: 'sua-chua', title: 'Sửa & nâng cấp', icon: 'hammer', lines: [
+      'Phòng có độ bền, dùng lâu thì giảm. Dưới 40 hay hư vặt, giá hợp lý trừ 300k.',
+      'Đồ hư (cờ-lê nhấp nháy): bấm vào phòng để sửa. Để lâu mỗi chỗ hư làm người ở bực thêm.',
+      'Nâng cấp từng phòng (quạt, máy lạnh, nước nóng…): bấm vào phòng. Nâng cấp cả dãy (wifi, cây xanh…): nút Nâng cấp.',
+      'Nâng cấp thì giá hợp lý tăng, người ở vui hơn, nhưng tốn tiền. Coi chừng tiền trả nợ.',
+    ] },
+    { id: 'sao', title: 'Sao & review', icon: 'chat', lines: [
+      'Sao (danh tiếng) 1–5 trên thanh trên. Sao cao thì đông người xem, chịu giá cao.',
+      'Người ở vui viết review tốt; người dọn đi trong bực bội hay viết review xấu.',
+      'Bấm Nhóm review ở thanh dưới để đọc người ta nói gì.',
+    ] },
+    { id: 'kiem-them', title: 'Kiếm thêm', icon: 'coin', lines: [
+      'Cho thuê chỗ trống: biển quảng cáo trên tường, chỗ đậu xe bánh mì, ăng-ten trên mái. Có người hỏi thì Cô Ba báo.',
+      'Mỗi chỗ có cái lợi cái hại: ồn, xấu, người ở sợ sóng điện thoại… Quản ở Nâng cấp → Kiếm thêm.',
+      'Hụi cô Tư: góp mỗi tháng, tới lượt thì hốt. Hốt sớm được ít, hốt trễ được nhiều. Hụi có thể bể, nghe đồn thì hốt liền.',
+      'Chương 2: cải tạo phòng 1 thành ki-ốt cho thuê mặt bằng.',
+    ] },
+    { id: 'nhiem-vu', title: 'Việc Cô Ba giao', icon: 'star', lines: [
+      'Khung góc trái dưới. Chương 1: nhiệm vụ theo mùa (thưởng 500k) và việc thêm (xong là có việc mới).',
+      'Việc khó làm lúc đó thì bấm Đổi việc (mỗi ngày 1 lần). 30 ngày chưa làm được thì Cô Ba tự đổi.',
+      'Chương 2: nhóm nhiệm vụ làm lần lượt, thêm 3 việc nhỏ mỗi tháng.',
+    ] },
+    { id: 'thoi-gian', title: 'Thời gian & lưu', icon: 'gear', lines: [
+      'Một ngày 20 giây. Nút ×1/×2 để chạy nhanh, II (hoặc phím cách) để tạm dừng.',
+      'Đang mở bảng, hộp thoại thì thời gian đứng yên.',
+      'Game tự lưu. Đăng nhập Google (Cài đặt) để lưu lên mạng, đổi máy vẫn chơi tiếp.',
+    ] },
+    { id: 'hop-dong', title: 'Hợp đồng & điện nước', icon: 'book', lock: 'hopDong', lines: [
+      'Cho thuê hoặc bấm người đang ở để ký hợp đồng 6 / 12 tháng. Hài lòng từ 50 mới chịu ký.',
+      'Có hợp đồng thì người ta ráng ở dù buồn (trừ khi dưới 15 thì bỏ ngang, mất cọc). Trong hợp đồng không tăng giá được.',
+      'Điện nước theo đồng hồ: giá nhà nước thì người ta vui; giá cao thì lời hơn mà mỗi tháng người ta bực thêm.',
+    ] },
+    { id: 'khu-pho', title: 'Khu phố', icon: 'hood', lock: 'khuPho', lines: [
+      'Nút Khu phố ở thanh dưới. Uy tín khu phố 0–100 (bắt đầu 30).',
+      'Ghé chơi, mua đồ, giúp việc hàng xóm nhờ (dấu !) là uy tín và độ thân lên.',
+      'Từ 40: chú Bảy ký giấy xây tầng. Từ 70: cô Tư báo tin, anh Sơn giới thiệu khách. Dưới 20: hàng xóm méc phường.',
+      'Trên 50 thì tự tụt dần mỗi tháng nếu không lo.',
+    ] },
+    { id: 'xay-tang', title: 'Xây tầng 2', icon: 'hammer', lock: 'xayTang', lines: [
+      'Cần uy tín khu phố từ 40 (chú Bảy ký giấy).',
+      'Nâng cấp → Xây dựng: vay ngân hàng (nợ thêm, trả dần) hoặc tự bỏ tiền.',
+      'Xây xong có thêm phòng, cầu thang, ban công, sân thượng.',
+    ] },
+    { id: 'ki-ot', title: 'Ki-ốt mặt bằng', icon: 'key', lock: 'kiot', lines: [
+      'Phòng 1 cải tạo thành ki-ốt: Nâng cấp → Kiếm thêm → Ki-ốt, hoặc bấm vào phòng 1. Phòng phải trống mới cải tạo được.',
+      'Người hỏi thuê mở tiệm: giặt sấy, cà phê, bánh mì… Coi tính họ: chịu khó, làm ẩu, hay nợ.',
+      'Đầu tháng tiệm đắt / bình thường / ế. Ế lâu thì xin giảm giá, nợ tiền, có khi dẹp tiệm.',
+    ] },
+    { id: 'cuoc-doi', title: 'Cuộc đời người thuê', icon: 'star', lock: 'cuocDoi', lines: [
+      'Người ở lâu có chuyện đời: đổi việc, yêu nhau, cưới, có em bé, về quê…',
+      'Có người hẹn trước chuyện sẽ tới. Hai người yêu nhau có thể dọn về ở chung một phòng.',
+      'Người đặc biệt (★) có chuỗi chuyện riêng qua nhiều tháng.',
+    ] },
+    { id: 'doi-thu', title: 'Trọ Xanh', icon: 'house', lockRival: true, lines: [
+      'Dãy trọ của chú Hai ở cuối hẻm, mở giữa Chương 2. Rẻ hơn, hay giành khách, dụ người của mình.',
+      'Người ở vui, sao cao thì ít bị dụ. Chú Hai có lúc chơi xấu, có lúc muốn bắt tay: cạnh tranh tới cùng hay làm hoà là do con chọn.',
+    ] },
+  ],
+};

@@ -28,6 +28,7 @@
         <div class="pill stat" title="Danh tiếng"><span class="px-icon star" aria-hidden="true"></span><span id="hud-rep">3,0</span></div>
         <button id="hud-hood-pill" class="pill btn stat" type="button" title="Uy tín khu phố" hidden><span class="px-icon hood" aria-hidden="true"></span><span id="hud-hood">30</span></button>
         <div class="hud-spacer"></div>
+        <button id="btn-help" class="pill btn" type="button" title="Sổ tay chủ trọ" aria-label="Sổ tay chủ trọ">?</button>
         <button id="btn-settings" class="pill btn" type="button" title="Cài đặt" aria-label="Cài đặt"><span class="px-icon gear" aria-hidden="true"></span></button>
         <button id="btn-pause" class="pill btn" type="button" title="Dừng (phím cách)">II</button>
         <button id="btn-speed" class="pill btn" type="button" title="Tốc độ">×1</button>
@@ -111,6 +112,11 @@
         <div id="book-card" class="modal-card me-card"></div>
       </section>
 
+      <!-- Sổ tay chủ trọ (js/ui/handbook.js) -->
+      <section id="handbook" class="modal" hidden>
+        <div id="handbook-card" class="modal-card hb-card"></div>
+      </section>
+
       <!-- Cài đặt (js/ui/settings.js) -->
       <section id="settings" class="modal" hidden>
         <div id="settings-card" class="modal-card settings-card"></div>
@@ -118,6 +124,8 @@
 
       <!-- Hướng dẫn tháng đầu: che màn hình, chừa ô sáng, lời Cô Ba (js/ui/tutorial.js) -->
       <div id="tut" class="tut" hidden></div>
+      <!-- Chỉ dẫn đúng lúc: lần đầu gặp chuyện gì thì Cô Ba nhắn (js/ui/tips.js) -->
+      <div id="tip" class="tip" hidden></div>
 
       <!-- Đoạn mở đầu khi bắt đầu ván mới (js/ui/intro.js) -->
       <section id="intro" class="intro" hidden>
@@ -156,6 +164,7 @@
   <script src="data/life.js?v=0.2.1"></script>
   <script src="data/specials.js?v=0.2.1"></script>
   <script src="data/tasks.js?v=0.2.1"></script>
+  <script src="data/tips.js?v=0.2.1"></script>
   <script src="data/hood.js?v=0.2.1"></script>
   <script src="data/rival.js?v=0.2.1"></script>
   <script src="data/events.js?v=0.2.1"></script>
@@ -243,6 +252,8 @@
   <script src="js/ui/title.js?v=0.2.1"></script>
   <script src="js/ui/intro.js?v=0.2.1"></script>
   <script src="js/ui/tutorial.js?v=0.2.1"></script>
+  <script src="js/ui/tips.js?v=0.2.1"></script>
+  <script src="js/ui/handbook.js?v=0.2.1"></script>
   <script src="js/ui/cloud.js?v=0.2.1"></script>
   <script src="js/ui/coba.js?v=0.2.1"></script>
 

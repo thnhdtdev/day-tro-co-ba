@@ -91,11 +91,11 @@
       stopTimer();
       queue.length = 0;
       current = null;
-      for (const id of ['modal', 'viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'monthend', 'settings', 'manage', 'hood', 'kiosk']) {
+      for (const id of ['modal', 'viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'monthend', 'settings', 'manage', 'hood', 'kiosk', 'handbook']) {
         const e = document.getElementById(id);
         if (e) e.hidden = true;
       }
-      for (const r of ['modal', 'viewer', 'room', 'shared', 'book', 'reviews', 'settings', 'lose', 'manage', 'hood', 'kiosk']) DTC.Game.release(r);
+      for (const r of ['modal', 'viewer', 'room', 'shared', 'book', 'reviews', 'settings', 'lose', 'manage', 'hood', 'kiosk', 'handbook']) DTC.Game.release(r);
     },
 
     // Ảnh pixel (canvas nhỏ) phóng theo số nguyên điểm ảnh màn hình cho sắc nét.
