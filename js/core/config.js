@@ -13,7 +13,9 @@ DTC.CONFIG = {
     messagingSenderId: '526415160445',
     appId: '1:526415160445:web:cd0f76bc1f8d82eb67fd14',
   },
-  cloud: { sdk: '10.12.2', uploadEverySec: 120 },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
+  cloud: { sdk: '10.12.2', uploadEverySec: 120 },
+  // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: ảnh VietQR đã cắt gọn (bản gốc assets/vietqr.png)
+  support: { qr: 'assets/ung-ho-qr.png', bank: 'Techcombank', name: 'VO THANH DAT', account: '9472727979', note: 'Ung ho Day Tro Co Ba' },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW

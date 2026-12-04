@@ -112,6 +112,7 @@ js/ui/                GIAO DIỆN HTML
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
   tips.js             chỉ dẫn đúng lúc: lần đầu gặp chuyện gì thì Cô Ba nhắn một lần (WHEN: theo sự kiện hoặc xét điều kiện), tắt được (state.tips)
+  support.js          Ủng hộ chủ trọ: bảng VietQR + số tài khoản (nút chép), mở từ màn hình đầu và Cài đặt (CONFIG.support)
   handbook.js         Sổ tay chủ trọ (nút ? thanh trên): mục bên trái, nội dung bên phải; mục chưa mở thì khoá
   tutorial.js         hướng dẫn tháng đầu (sau intro + cuộc gọi Cô Ba, ván mới; xem lại trong Cài đặt): 11 bước, che màn hình chừa ô sáng + mũi tên + lời Cô Ba, bấm đúng chỗ mới sang bước (state.tut)
   intro.js            đoạn mở đầu khi bắt đầu ván mới (xem lại trong Cài đặt): 5 cảnh vẽ pixel trên canvas riêng 256×144 (văn phòng, dọn đồ, chất đồ lên xe, chạy qua Sài Gòn có Landmark 81, vào hẻm 47), chữ thoại HTML, chạm để tua, Bỏ qua
