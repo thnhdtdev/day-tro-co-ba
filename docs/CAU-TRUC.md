@@ -107,6 +107,7 @@ js/ui/                GIAO DIỆN HTML
   reviews-ui.js       màn hình nhóm review
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
+  intro.js            đoạn mở đầu khi bắt đầu ván mới (xem lại trong Cài đặt): 5 cảnh vẽ pixel trên canvas riêng 256×144 (văn phòng, dọn đồ, chất đồ lên xe, chạy qua Sài Gòn có Landmark 81, vào hẻm 47), chữ thoại HTML, chạm để tua, Bỏ qua
   title.js            màn hình đầu: Chơi tiếp / Ván mới
 js/dev/debug.js       tham số thử nghiệm, bảng xem trạng thái
 js/main.js            khởi động + vòng lặp (nạp cuối cùng)
@@ -114,6 +115,7 @@ docs/                 tài liệu
 tools/nhan-vat.html   xem thử mọi nhân vật: 4 hướng × 3 khung, 5 tâm trạng, chân dung
 tools/do-vat.html     xem thử hình minh hoạ mọi cấp nâng cấp
 tools/icon.html       icon game 32×32 (xuất ra assets/icons/)
+tools/version.py      đổi số phiên bản (màn hình đầu) + gắn ?v= cho file JS / CSS trong index.html trước khi đưa lên web (docs/DEPLOY.md)
 ```
 
 ## 5 luật nhà

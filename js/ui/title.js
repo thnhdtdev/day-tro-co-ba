@@ -31,10 +31,16 @@
       box.appendChild(btn('big-btn', 'Bắt đầu', () => start(true)));
     }
     box.appendChild(el('p', 'title-foot', 'Có âm thanh · Phím cách: dừng · F: toàn màn hình'));
+    box.appendChild(el('p', 'title-ver', 'Phiên bản ' + DTC.CONFIG.version + ' · ' + DTC.CONFIG.versionNote + ' · chương sau sẽ có ở bản cập nhật'));
   }
 
+  // Ván mới: chiếu đoạn mở đầu (js/ui/intro.js) trước, xong mới vào game (Cô Ba gọi sau đó)
   function start(fresh) {
     DTC.Sound.unlock();
+    if (fresh && DTC.Intro) { $('title').hidden = true; DTC.Intro.play(() => go(fresh)); return; }
+    go(fresh);
+  }
+  function go(fresh) {
     DTC.Sound.play('coba');
     close();
     if (fresh) {

@@ -1,6 +1,9 @@
 // Số cân chỉnh chung. Muốn đổi nhịp game, tiền, công thức: sửa ở đây, không đụng logic.
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
+  // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
+  version: '0.2.0', versionNote: 'Chương 1–2',
+
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW
   // (điện thoại dọc) thì phóng nhỏ lại; hẹp hơn cả dãy trọ thì kéo ngang để xem.

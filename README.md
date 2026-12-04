@@ -22,6 +22,7 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 - **Quản lý dãy trọ**: bấm avatar chủ trọ góc trái thanh trên. Đặt tên chủ trọ, đổi tên dãy trọ (bảng hiệu ở cổng đổi theo), xem nhanh tiền, tổng tài sản, người thuê, sao, hài lòng, phòng cần sửa, nợ, chương, nhiệm vụ.
 - **Nhiệm vụ chương (Chương 2)**: khung nhiệm vụ góc trái dưới. Cô Ba giao 10 nhóm nhiệm vụ làm lần lượt (có mục làm nhanh, có mục phải giữ nhiều tháng liền), xong nhóm được thưởng. Mỗi tháng thêm 3 việc nhỏ, làm đủ thưởng 600k. Bấm tiêu đề để thu gọn.
 - **Người đặc biệt (Chương 2)**: mỗi chương có 2–3 người đặc biệt ghé xem phòng, chỉ ghé một lần. Cho thuê thì mở chuỗi chuyện riêng 3–4 tình huống qua nhiều tháng: anh Khoa họa sĩ trả tiền phòng bằng tranh, chị Mai mẹ đơn thân, anh Đạt khởi nghiệp (gọi vốn thành công hay bỏ trốn). Chương 3, 4 thêm cô Hạnh, ông Năm, Min-jun, chị em Vy – Vân, chị Linh "bà mối".
+- **Đoạn mở đầu**: bấm Bắt đầu / Ván mới thì xem chủ trọ nghỉ việc văn phòng, dọn đồ, chạy xe qua Sài Gòn (Landmark 81) về hẻm 47 nhận dãy trọ (~37 giây, chạm để tua, có nút Bỏ qua; xem lại trong Cài đặt).
 - Xem: **kéo** (hoặc **vuốt hai ngón trên trackpad**) để dời khung nhìn · **lăn chuột / chụm hai ngón / nút + −** để phóng · nút ⌂ hoặc phím **0** về dãy trọ.
 - Phím: **cách** dừng / chạy · **F** toàn màn hình · **+ −** phóng · **mũi tên** dời khung nhìn. Game tự lưu.
 
@@ -43,7 +44,7 @@ Game là file tĩnh (HTML, JS, CSS, phông chữ), không cần máy chủ riên
 2. Vào repo trên GitHub → **Settings** → **Pages** → **Build and deployment**: Source = *Deploy from a branch*, Branch = `main`, thư mục `/ (root)` → **Save**.
 3. Đợi 1–2 phút, game có ở `https://<tên-tài-khoản>.github.io/day-tro-co-ba/`.
 
-Mỗi lần `git push` lên `main` là trang tự cập nhật. Trên điện thoại: mở link rồi "Thêm vào màn hình chính" để chơi như app.
+Mỗi lần `git push` lên `main` là trang tự cập nhật. Trước khi đưa bản mới lên: kiểm tra, đổi số phiên bản (`python3 tools/version.py 0.2.1`), rồi gộp `v2` vào `main`. Làm theo danh sách trong [docs/DEPLOY.md](docs/DEPLOY.md). Trên điện thoại: mở link rồi "Thêm vào màn hình chính" để chơi như app.
 
 ## Tiến độ V1
 

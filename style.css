@@ -632,3 +632,15 @@ b.down { color: var(--bad); }
 .ks-biz.dat { border-color: #6cc08b; background: #f1fbf3; }
 .ks-biz.e { border-color: #e5534b; background: #fff1ef; }
 .build-box.sp-spot.on { border-color: #6cc08b; background: #f1fbf3; }
+.title-ver { margin: calc(var(--u) * 1px) 0 0; color: #a08a72; font-size: calc(var(--u) * 3px); font-weight: 700; }
+
+/* ---------- Đoạn mở đầu (js/ui/intro.js) ---------- */
+.intro { position: absolute; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 3px);
+  background: #0b0a10; cursor: pointer; user-select: none; }
+.intro[hidden] { display: none; }
+#intro-canvas { image-rendering: pixelated; display: block; }
+.intro-cap { min-height: calc(var(--u) * 12px); max-width: min(92vw, 760px); margin: 0; padding: 0 calc(var(--u) * 3px); text-align: center;
+  color: #fff4d6; font-size: calc(var(--u) * 4.6px); line-height: 1.35; }
+.intro-cap b { color: #ffd166; }
+.intro-hint { position: absolute; bottom: calc(var(--u) * 3px); margin: 0; color: #6b6478; font-size: calc(var(--u) * 3.2px); }
+.intro-skip { position: absolute; top: calc(var(--u) * 3px); right: calc(var(--u) * 3px); }
