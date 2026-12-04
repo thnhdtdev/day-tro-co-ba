@@ -159,9 +159,11 @@
     save() {
       if (!this.enabled || !DTC.state) return;
       DTC.state.rng = DTC.util.rngState();
+      DTC.state.savedAt = Date.now();                 // giờ lưu thật: so ván trên máy với ván trên mạng (js/ui/cloud.js)
       try {
         localStorage.setItem(C.key, JSON.stringify(DTC.state));
         this.lastSaved = performance.now();
+        DTC.emit('save:done', {});
       } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
     },
 

@@ -108,13 +108,16 @@ js/ui/                GIAO DIỆN HTML
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
   intro.js            đoạn mở đầu khi bắt đầu ván mới (xem lại trong Cài đặt): 5 cảnh vẽ pixel trên canvas riêng 256×144 (văn phòng, dọn đồ, chất đồ lên xe, chạy qua Sài Gòn có Landmark 81, vào hẻm 47), chữ thoại HTML, chạm để tua, Bỏ qua
-  title.js            màn hình đầu: Chơi tiếp / Ván mới
+  cloud.js            đăng nhập Google + lưu ván lên mạng (Firebase Auth + Firestore saves/{uid}): nạp thư viện trong nền khi mở trên web, gửi ván lên tối đa mỗi 2 phút / cuối tháng / khi rời trang, so giờ lưu hai bên và hỏi chơi ván nào; cấu hình ở CONFIG.firebase
+  title.js            màn hình đầu: bảng hiệu, "Sổ chủ trọ" (đồng ý điều khoản → Đăng nhập bằng Google, hoặc chơi không đăng nhập), Chơi tiếp / Ván mới
 js/dev/debug.js       tham số thử nghiệm, bảng xem trạng thái
 js/main.js            khởi động + vòng lặp (nạp cuối cùng)
 docs/                 tài liệu
 tools/nhan-vat.html   xem thử mọi nhân vật: 4 hướng × 3 khung, 5 tâm trạng, chân dung
 tools/do-vat.html     xem thử hình minh hoạ mọi cấp nâng cấp
 tools/icon.html       icon game 32×32 (xuất ra assets/icons/)
+privacy.html          Điều khoản & Chính sách bảo mật (màn hình đầu trỏ tới)
+firestore.rules       quy tắc bảo mật Firestore (dán vào Firebase Console): mỗi người chỉ đọc / ghi ván của mình
 tools/version.py      đổi số phiên bản (màn hình đầu) + gắn ?v= cho file JS / CSS trong index.html trước khi đưa lên web (docs/DEPLOY.md)
 ```
 
