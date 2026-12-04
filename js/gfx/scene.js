@@ -119,13 +119,14 @@
     R(g, hx0, D.groundY - 2, hx1 - hx0, 2, '#8f8170');
   }
 
-  // ---------- Nhà phố hai bên hẻm (V2: sẽ thành tạp hoá, cà phê, nhà tổ trưởng, Trọ Xanh) ----------
+  // ---------- Nhà phố hai bên hẻm (V2 Bước 5: tạp hoá cô Tư, cà phê anh Sơn, nhà chú Bảy vẽ ở hood-scene.js) ----------
   function lots(g, v) {
     const d = dark();
     for (const [k, L] of D.lots.entries()) {
       if (L.x > v.right || L.x + L.w < v.left) continue;
-      const fh = 24, top = D.floorY - L.floors * fh - 4, pr = ramp(L.color);
-      R(g, L.x, top, L.w, D.floorY - top, L.color);
+      const color = (DTC.HoodScene && DTC.HoodScene.lotColor(k)) || L.color;      // Trọ Xanh sơn lại màu xanh
+      const fh = 24, top = D.floorY - L.floors * fh - 4, pr = ramp(color);
+      R(g, L.x, top, L.w, D.floorY - top, color);
       R(g, L.x, top - 3, L.w, 3, pr[3]); R(g, L.x - 1, top - 4, L.w + 2, 1, pr[4]);          // mép mái bằng
       R(g, L.x + L.w - 3, top, 3, D.floorY - top, pr[3]);
       // Tầng trên: cửa sổ, ban công, cục nóng máy lạnh
@@ -140,8 +141,9 @@
         if (hash(k + f) > 0.5) { R(g, L.x + L.w - 14, y + 5, 8, 5, '#e6eaee'); R(g, L.x + L.w - 12, y + 6, 4, 3, '#9aa3ad'); }
         R(g, L.x + 6, y + 12, 3, 4, '#b0563c'); R(g, L.x + 5, y + 9, 5, 3, '#5f9e58');
       }
-      // Tầng trệt: biển hiệu trống + cửa cuốn đóng
+      // Tầng trệt: tiệm / nhà hàng xóm (js/gfx/hood-scene.js), còn lại là biển hiệu trống + cửa cuốn đóng
       const gy = D.floorY - fh + 2;
+      if (DTC.HoodScene && DTC.HoodScene.front(g, k, L, gy)) continue;
       R(g, L.x + 4, gy - 2, L.w - 10, 6, pr[4]); R(g, L.x + 5, gy - 1, L.w - 12, 4, '#f4f1ea');
       for (let x = L.x + 9; x < L.x + L.w - 10; x += 6) R(g, x, gy, 3, 2, '#c9c2b0');
       R(g, L.x + 5, gy + 5, L.w - 12, D.floorY - gy - 5, '#9aa3ad');
@@ -377,14 +379,30 @@
   }
 
   // ---------- Cổng ----------
+  // Chia tên dãy trọ thành 2 dòng gần bằng nhau ('DÃY TRỌ CÔ BA' → 'DÃY TRỌ' / 'CÔ BA')
+  function signLines(text) {
+    const w = text.split(' ');
+    if (w.length < 2) return [text, ''];
+    let best = 1, diff = 1e9;
+    for (let i = 1; i < w.length; i++) {
+      const d = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length);
+      if (d < diff) { diff = d; best = i; }
+    }
+    return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
+  }
   function gate(g) {
     const G = D.gate, y0 = D.ceilY - 12;
     for (const px of [G.x, G.x + G.w - 5]) {
       R(g, px, y0, 5, D.groundY - y0, '#dccaa8'); R(g, px + 4, y0, 1, D.groundY - y0, '#b8a684'); R(g, px - 1, y0 - 2, 7, 2, '#c4b08c');
     }
-    R(g, G.x + 5, y0, G.w - 10, 13, '#2f6e5a'); R(g, G.x + 5, y0, G.w - 10, 1, '#4f9a80'); R(g, G.x + 5, y0 + 12, G.w - 10, 1, '#1f4f40');
-    g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffd166';
-    g.fillText('DÃY TRỌ', G.x + G.w / 2, y0 + 6); g.fillText('CÔ BA', G.x + G.w / 2, y0 + 11.5);
+    // Bảng hiệu: tên dãy trọ (đổi trong bảng Quản lý), chia 2 dòng; dài quá thì bảng rộng ra hai bên, chữ nhỏ lại
+    const [l1, l2] = signLines(DTC.Profile.house.toUpperCase());
+    g.font = '6px ' + TEXT;
+    const tw = Math.max(g.measureText(l1).width, g.measureText(l2).width), fs = tw > 40 ? 5 : 6;
+    const sw = Math.max(G.w - 10, Math.min(52, Math.ceil(tw * fs / 6) + 4)), sx = G.x + G.w / 2 - sw / 2;
+    R(g, sx, y0, sw, 13, '#2f6e5a'); R(g, sx, y0, sw, 1, '#4f9a80'); R(g, sx, y0 + 12, sw, 1, '#1f4f40');
+    g.font = fs + 'px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffd166';
+    g.fillText(l1, G.x + G.w / 2, y0 + 6); g.fillText(l2, G.x + G.w / 2, y0 + 11.5);
     const bar = '#4b4f5a', top = D.ceilY + 4, bot = D.groundY - 1;
     if (DTC.Scene.gateOpen) {                                     // cổng mở: cánh cổng xếp gọn bên phải
       for (let x = G.x + G.w - 10; x < G.x + G.w - 5; x += 2) R(g, x, top, 1, bot - top, bar);
@@ -407,6 +425,32 @@
     R(g, Y.x + 25, D.feet.corridor - 5, 4, 4, '#b0563c'); R(g, Y.x + 24, D.feet.corridor - 11, 6, 6, '#5f9e58'); R(g, Y.x + 26, D.feet.corridor - 13, 2, 2, '#77b86e');   // chậu cây
   }
 
+  // ----- V2 Bước 4: dấu vết người đặc biệt (js/systems/specials.js) -----
+  // Tranh tường anh Khoa vẽ trên vách sân phơi: trời, mặt trời, đồi, con hẻm, hoa
+  function mural(g) {
+    if (!(DTC.state.specials && DTC.state.specials.mural)) return;
+    const x = D.yard.x + 3, y = D.ceilY + 20, w = D.yard.w - 6, h = 20;
+    R(g, x - 1, y - 1, w + 2, h + 2, '#5b4636');
+    R(g, x, y, w, 8, '#7fc8f8'); R(g, x, y + 8, w, 4, '#b8e0f8');
+    R(g, x + w - 11, y + 2, 5, 5, '#ffd166'); R(g, x + w - 10, y + 1, 3, 7, '#ffd166'); R(g, x + w - 12, y + 3, 7, 3, '#ffd166');
+    R(g, x, y + 10, 18, 10, '#6cc08b'); R(g, x + 3, y + 8, 12, 2, '#6cc08b'); R(g, x + 16, y + 12, 22, 8, '#4f9e6a'); R(g, x + 19, y + 10, 15, 2, '#4f9e6a');
+    R(g, x + 30, y + 9, 8, 7, '#f28bc0'); R(g, x + 29, y + 7, 10, 2, '#e5534b'); R(g, x + 33, y + 12, 2, 4, '#5b4636');   // nhà nhỏ
+    R(g, x + 38, y + 14, w - 38, 6, '#e8c48a');
+    for (let k = 0; k < w; k += 6) { R(g, x + k + 1, y + 17, 2, 2, ['#e5534b', '#f2b705', '#f4f1ea', '#9b7fe0'][(k / 6) % 4]); }
+  }
+  // Ve chai của ông Năm: dồn góc sân phơi, hoặc bừa trước phòng
+  function junk(g) {
+    const j = DTC.Specials.junk();
+    if (!j) return;
+    let x, y;
+    if (j.at === 'yard') { x = D.yard.x + D.yard.w - 14; y = D.feet.corridor; }
+    else { const l = DTC.House.layout(j.room); x = l.x + l.w - 20; y = l.walk; }
+    R(g, x, y - 7, 9, 7, '#c79a5b'); R(g, x, y - 7, 9, 1, '#e0b878'); R(g, x + 3, y - 7, 3, 7, '#a87d45');   // thùng giấy
+    R(g, x + 2, y - 12, 7, 5, '#b8895a'); R(g, x + 2, y - 12, 7, 1, '#d6a86e');
+    R(g, x + 10, y - 6, 2, 6, '#7fc8f8'); R(g, x + 10, y - 7, 2, 1, '#3d6fa8'); R(g, x + 12, y - 5, 2, 5, '#6cc08b'); R(g, x + 13, y - 6, 1, 1, '#2f7a4c');   // chai nhựa
+    R(g, x - 4, y - 9, 4, 4, '#8a8f99'); R(g, x - 3, y - 8, 2, 2, '#c9c6cf'); R(g, x - 3, y - 5, 1, 5, '#5b4636');   // quạt hư
+  }
+
   // ================= Các lớp =================
   DTC.Render.layer('troi', 0, (g, v) => { sky(g, v); city(g, v); wires(g, v); });
   DTC.Render.layer('nha', 10, (g, v) => {
@@ -415,7 +459,7 @@
     DTC.House.builtLayouts().forEach(r => room(g, r, D.rooms.indexOf(r)));
     walls(g); walkways(g); roof(g);
     DTC.House.builtLayouts().forEach(r => DTC.Art.roofItems(g, r, DTC.House.get(r.id)));   // đồ trên mái
-    gate(g); yard(g); stairs(g); DTC.Art.shared(g, performance.now() / 1000);
+    gate(g); yard(g); mural(g); stairs(g); DTC.Art.shared(g, performance.now() / 1000); junk(g);
   });
   DTC.Render.layer('lan-can', 22, railings);                 // lan can ban công che bớt chân người tầng trên
   DTC.Render.layer('gian-giao', 23, scaffold);

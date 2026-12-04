@@ -1,0 +1,122 @@
+// Nhiệm vụ theo chương (V2, từ Chương 2). js/systems/tasks.js đọc file này. Chương 1 vẫn dùng nhiệm vụ Cô Ba theo tháng (data/months.js).
+//
+// groups[chương]: các nhóm nhiệm vụ làm lần lượt. Xong hết mục trong nhóm thì nhận thưởng, mở nhóm kế.
+//   { id, title, reward: { money, rep }, goals: [mục] }
+// Mục (goal):
+//   { now: 'chỉ số', n }      chỉ số hiện tại đạt n (đạt một lần là xong, tụt lại cũng không sao)
+//   { count: 'việc', n }      làm việc đó n lần kể từ khi mở nhóm
+//   { streak: 'điều kiện', n } cuối tháng đạt điều kiện n tháng liền (cần thời gian)
+//   text: chữ hiện, {n} = số cần đạt
+// Chỉ số (now):   tenants số phòng có người · money tiền trong túi · tang2 xây xong tầng 2 · registered người đã đăng ký tạm trú
+//                 ac phòng có máy lạnh · maxStay người ở lâu nhất (tháng) · happyAvg hài lòng trung bình · durOk phòng độ bền ≥ 60
+//                 hotWater phòng có nước nóng · contracts người đang có hợp đồng · hood uy tín khu phố
+//                 beatRival danh tiếng cao hơn Trọ Xanh (Trọ Xanh đã mở)
+// Việc (count):   contract ký hợp đồng · contract12 ký hợp đồng 12 tháng · fix sửa đồ hư · upgrade nâng cấp · rent cho thuê
+//                 rentNew cho kiểu người mới (Chương 2) thuê · rentSpecial cho người đặc biệt thuê · situation giải quyết tình huống
+//                 couple có cặp về ở chung / đám cưới · goodReview bài review tốt · register đăng ký tạm trú
+//                 hoodJob giúp xong một việc hàng xóm nhờ · hoodFund góp quỹ khu phố
+// Điều kiện cuối tháng (streak / end): noOwe không ai khất, né, trừ cọc · nhaNuoc thu điện nước giá nhà nước · nobodyLeft không ai dọn đi
+//                 rep35 từ 3,5 sao · fullHouse kín phòng · happy70 hài lòng trung bình từ 70
+//
+// monthly: mỗi tháng bốc 3 việc nhỏ, làm đủ 3 được monthlyReward.
+//   { id, text, count | end, n, need: 'empty' (cần phòng trống đầu tháng) | 'unregistered' (cần có người chưa đăng ký tạm trú) | 'broken' (cần có đồ hư) }
+DTC.data.tasks = {
+  groups: {
+    2: [
+      {
+        id: 'luat-moi', title: 'Làm quen luật mới', reward: { money: 1500000 },
+        goals: [
+          { count: 'contract', n: 2, text: 'Ký {n} hợp đồng thuê' },
+          { count: 'rentNew', n: 2, text: 'Cho {n} người kiểu mới thuê (văn phòng, công nhân, gia đình…)' },
+          { streak: 'nhaNuoc', n: 1, text: 'Thu điện nước giá nhà nước hết 1 tháng' },
+        ],
+      },
+      {
+        id: 'chuan-bi', title: 'Chuẩn bị lên tầng', reward: { money: 2000000 },
+        goals: [
+          { now: 'money', n: 30000000, text: 'Có 30 triệu trong túi' },
+          { count: 'fix', n: 3, text: 'Sửa {n} đồ hư' },
+          { streak: 'noOwe', n: 2, text: 'Không ai nợ tiền nhà {n} tháng liền' },
+          { now: 'hood', n: 40, text: 'Uy tín khu phố từ {n} (chú Bảy ký giấy xây tầng)' },
+        ],
+      },
+      {
+        id: 'xay-tang', title: 'Xây tầng 2', reward: { money: 3000000, rep: 0.1 },
+        goals: [
+          { now: 'tang2', n: 1, text: 'Xây xong tầng 2 (Nâng cấp → Xây thêm)' },
+          { now: 'registered', n: 6, text: '{n} người đã đăng ký tạm trú' },
+        ],
+      },
+      {
+        id: 'lap-tang', title: 'Lấp tầng mới', reward: { money: 3000000 },
+        goals: [
+          { now: 'tenants', n: 6, text: 'Có {n} phòng có người' },
+          { count: 'contract12', n: 3, text: 'Ký {n} hợp đồng 12 tháng' },
+          { now: 'ac', n: 2, text: '{n} phòng có máy lạnh' },
+        ],
+      },
+      {
+        id: 'co-tinh', title: 'Dãy trọ có tình', reward: { money: 2500000, rep: 0.1 },
+        goals: [
+          { count: 'situation', n: 8, text: 'Giải quyết {n} tình huống' },
+          { count: 'rentSpecial', n: 1, text: 'Cho một người đặc biệt (★) thuê' },
+          { count: 'couple', n: 1, text: 'Có một cặp về ở chung hoặc đám cưới trong dãy' },
+        ],
+      },
+      {
+        id: 'tien-nghi', title: 'Tiện nghi đầy đủ', reward: { money: 3000000 },
+        goals: [
+          { now: 'hotWater', n: 4, text: '{n} phòng có nước nóng' },
+          { count: 'upgrade', n: 5, text: 'Nâng cấp {n} lần' },
+          { now: 'durOk', n: 8, text: '{n} phòng có độ bền từ 60' },
+        ],
+      },
+      {
+        id: 'giu-chan', title: 'Giữ chân người thuê', reward: { money: 4000000 },
+        goals: [
+          { streak: 'nobodyLeft', n: 3, text: 'Không ai dọn đi {n} tháng liền' },
+          { now: 'happyAvg', n: 70, text: 'Hài lòng trung bình từ {n}' },
+          { now: 'maxStay', n: 12, text: 'Có người ở đủ {n} tháng' },
+        ],
+      },
+      {
+        id: 'tieng-thom', title: 'Tiếng thơm cả hẻm', reward: { money: 4000000, rep: 0.1 },
+        goals: [
+          { streak: 'rep35', n: 3, text: 'Giữ từ 3,5 sao {n} tháng liền' },
+          { count: 'goodReview', n: 5, text: 'Có {n} bài review tốt' },
+          { count: 'hoodJob', n: 3, text: 'Giúp hàng xóm {n} việc' },
+          { now: 'beatRival', n: 1, text: 'Danh tiếng cao hơn Trọ Xanh (mở giữa Chương 2)' },
+        ],
+      },
+      {
+        id: 'kin-phong', title: 'Kín phòng quanh năm', reward: { money: 5000000 },
+        goals: [
+          { streak: 'fullHouse', n: 3, text: 'Kín phòng {n} tháng liền' },
+          { now: 'contracts', n: 5, text: '{n} người đang có hợp đồng' },
+        ],
+      },
+      {
+        id: 'chu-tro-gioi', title: 'Chủ trọ giỏi nhất hẻm', reward: { money: 6000000, rep: 0.2 },
+        goals: [
+          { streak: 'happy70', n: 4, text: 'Hài lòng trung bình từ 70 suốt {n} tháng liền' },
+          { streak: 'noOwe', n: 4, text: 'Không ai nợ tiền nhà {n} tháng liền' },
+          { now: 'money', n: 80000000, text: 'Có 80 triệu trong túi' },
+        ],
+      },
+    ],
+  },
+
+  monthlyReward: 600000,
+  monthly: [
+    { id: 'sua', count: 'fix', n: 2, text: 'Sửa {n} đồ hư', need: 'broken' },
+    { id: 'tinh-huong', count: 'situation', n: 2, text: 'Giải quyết {n} tình huống' },
+    { id: 'cho-thue', count: 'rent', n: 1, text: 'Cho thuê {n} phòng', need: 'empty' },
+    { id: 'nang-cap', count: 'upgrade', n: 1, text: 'Nâng cấp {n} lần' },
+    { id: 'tam-tru', count: 'register', n: 1, text: 'Đăng ký tạm trú {n} người', need: 'unregistered' },
+    { id: 'hop-dong', count: 'contract', n: 1, text: 'Ký {n} hợp đồng', need: 'empty' },
+    { id: 'tra-du', end: 'noOwe', text: 'Cả dãy trả đủ tiền nhà' },
+    { id: 'khong-di', end: 'nobodyLeft', text: 'Không ai dọn đi tháng này' },
+    { id: 'giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm {n} việc' },
+    { id: 'gop-quy', count: 'hoodFund', n: 1, text: 'Góp quỹ khu phố (nhà chú Bảy)' },
+  ],
+};

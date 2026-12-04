@@ -1,6 +1,7 @@
 // Tiền và nợ. MỌI thay đổi tiền phải đi qua DTC.Economy.add() để sổ thu chi tháng
 // (dùng cho bảng tổng kết) luôn đúng, và để giao diện nhận sự kiện 'money:change'.
-// state: money, debt, ledger (thu chi tháng này), history (tổng thu chi các tháng trước), negMonths
+// state: money, debt, ledger (thu chi tháng này), history (tổng thu chi các tháng trước), negMonths,
+//        debtPeak (khoản nợ lớn nhất của đợt vay đang trả, để vẽ thanh nợ; trả hết thì về 0)
 (function () {
   const C = DTC.CONFIG.money;
 
@@ -11,6 +12,7 @@
       s.ledger = [];
       s.history = [];
       s.negMonths = 0;
+      s.debtPeak = C.debt;
     },
 
     init() {
@@ -22,10 +24,15 @@
         s.history.push({ m: s.time.m - 1, income: inc, spend: out });
         s.ledger = [];
       });
+      DTC.on('debt:change', () => {
+        const s = DTC.state;
+        if (s.debt <= 0) s.debtPeak = 0;
+        else if (s.debt > s.debtPeak) s.debtPeak = s.debt;
+      });
     },
 
     // amount > 0 là thu, < 0 là chi. reason: chữ ngắn hiện trong sổ ("Tiền phòng P2", "Sửa trần P3")
-    // cat: nhóm để tổng kết — phong (tiền phòng), coc (tiền cọc), sua (sửa chữa), nangcap, no (trả ngân hàng), khac
+    // cat: nhóm để tổng kết — phong (tiền phòng), coc (tiền cọc), sua (sửa chữa), nangcap, matbang (tiền ki-ốt), chothue (biển quảng cáo, xe bánh mì, ăng-ten), hui (góp / hốt hụi), no (trả ngân hàng), khac
     add(amount, reason, cat = 'khac') {
       const s = DTC.state;
       s.money += amount;

@@ -1,7 +1,7 @@
 // Xây thêm (V2): tầng 2, sau này tầng 3, căn hộ mini. Số liệu ở data/house.js → builds.
 //   Bắt đầu: vay ngân hàng (cộng vào nợ, trả 5tr/tháng như khoản nợ V1) hoặc tự bỏ tiền.
 //   1 tháng xin giấy phép → 2 tháng thi công (giàn giáo, ồn: cả dãy buồn) → xong: các phòng mới có trong state.
-//   Mở khi: đã trả xong nợ năm 1 (Chương 2) — hoặc chơi thử với ?xaytang.
+//   Mở khi: vào Chương 2 (js/systems/chapters.js) — hoặc chơi thử với ?xaytang.
 // state.construction = null | { key, stage: 'giayPhep' | 'thiCong', untilM, loan }
 // Sự kiện: build:start { key, loan } · build:stage { key, stage } · build:done { key }
 (function () {
@@ -20,12 +20,12 @@
       for (const key of Object.keys(B())) if (!s.built[key]) return key;
       return null;
     },
-    unlocked() { return !!(DTC.state.ending || DTC.state.flags.xayTang); },
+    unlocked() { return DTC.Chapters.has('xayTang'); },
     get busy() { return !!DTC.state.construction; },
 
     start(key, loan) {
       const s = DTC.state, b = B()[key];
-      if (!b || s.built[key] || s.construction || !this.unlocked()) return false;
+      if (!b || s.built[key] || s.construction || !this.unlocked() || !DTC.Hood.canPermit) return false;   // V2 Bước 5: chú Bảy ký giấy (uy tín khu phố từ 40)
       if (loan) {
         s.debt += b.price;
         DTC.emit('debt:change', { paid: 0, debt: s.debt });

@@ -131,10 +131,14 @@
       const names = t.name.split(' và ');
       if (names.length < 2) return;
       const keep = names[k], gone = names[1 - k];
-      const g = k === 0 ? t.gender : t.gender === 'nam' ? 'nu' : 'nam';
+      const g = k === 0 ? t.gender : t.gender2 || (t.gender === 'nam' ? 'nu' : 'nam');
       t.name = keep;
       t.call = (t.age < 24 ? 'em ' : g === 'nam' ? 'anh ' : 'chị ') + keep;
       t.gender = g;
+      t.gender2 = null;
+      t.married = false;
+      if (t.prevType) { DTC.Life.become(t, t.prevType); t.prevType = null; }     // cặp ghép từ hai người độc thân: về kiểu cũ
+      if (t.life) t.life.push({ m: DTC.state.time.m, text: 'Chia tay ' + gone, look: JSON.parse(JSON.stringify(t.look)) });
       t.happy = U.clamp(t.happy - 5, 0, 100);
       DTC.Reviews.post({ id: t.id + '-cu', call: gone, type: t.type, look: DTC.Looks.random(t.type, U.random, g === 'nam' ? 'nu' : 'nam'), happy: t.happy - 10 }, null);
     },
@@ -158,9 +162,14 @@
     // ----- Kiểm tra tạm trú: ai chưa đăng ký thì phạt 1 triệu -----
     registerCheck() {
       const missing = DTC.Tenants.list().filter(t => !t.registered);
-      if (!missing.length) { DTC.Reputation.shift(0.05); return 'Giấy tờ đủ hết. Công an phường khen dãy trọ đàng hoàng.'; }
+      if (!missing.length) { DTC.Reputation.shift(0.05); DTC.Hood.shift(2, 'Phường khen giấy tờ đủ'); return 'Giấy tờ đủ hết. Công an phường khen dãy trọ đàng hoàng.'; }
+      if (DTC.Hood.bayHelps) {                                   // V2: thân chú Bảy, chú nói giúp
+        for (const t of missing) DTC.Tenants.register(t.id);
+        return 'Còn ' + missing.map(t => t.call).join(', ') + ' chưa đăng ký. Chú Bảy tổ trưởng nói giúp, phường chỉ nhắc rồi khai báo luôn, không phạt.';
+      }
       DTC.Economy.add(-1000000, 'Phạt chưa đăng ký tạm trú', 'tinhhuong');
       for (const t of missing) t.registered = true;
+      DTC.Hood.shift(DTC.data.hood.fined, 'Bị phường phạt tạm trú');
       return 'Chưa đăng ký tạm trú cho ' + missing.map(t => t.call).join(', ') + ': phạt 1.000.000đ. (Phường đăng ký giùm luôn.)';
     },
   });

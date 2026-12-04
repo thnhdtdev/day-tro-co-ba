@@ -1,4 +1,4 @@
-// Bảng Nâng cấp (nút "Nâng cấp" ở thanh dưới): nút vào từng phòng P1–P4 (mở bảng phòng) + nâng cấp chung cả dãy.
+// Bảng Nâng cấp (nút "Nâng cấp" ở thanh dưới): Kiếm thêm (cho thuê chỗ trống, ki-ốt) · xây dựng · điện nước · từng phòng · nâng cấp chung cả dãy.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util, UP = DTC.data.upgrades;
@@ -10,8 +10,10 @@
     card.innerHTML = '';
     card.appendChild(el('h2', null, 'Nâng cấp'));
 
+    earn(card);                                       // Kiếm thêm: cho thuê chỗ trống quanh dãy, ki-ốt (Chương 2)
     // Xây dựng (V2): tầng 2...
     build(card);
+    utility(card);
 
     // Từng phòng: mỗi phòng một nút, hiện số cấp đã nâng; bấm là mở bảng phòng đó
     card.appendChild(el('div', 'tcard-h', 'Từng phòng'));
@@ -40,6 +42,97 @@
     card.appendChild(foot);
   }
 
+  // Ki-ốt mặt bằng (V2, Chương 2): tình hình ngắn + nút mở bảng Ki-ốt
+  // Kiếm thêm ngoài tiền phòng: biển quảng cáo, xe bánh mì, cột ăng-ten (người ta tự tới hỏi thuê), ki-ốt
+  function earn(card) {
+    const SP = DTC.Spots, m = DTC.state.time.m, sg = v => (v > 0 ? '+' : '−') + Math.abs(v);
+    card.appendChild(el('div', 'tcard-h', 'Kiếm thêm ngoài tiền phòng'));
+    for (const d of DTC.data.spots.list) {
+      const x = SP.get(d.id), cur = x.cur, box = el('div', 'build-box sp-spot' + (cur ? ' on' : ''));
+      box.appendChild(el('div', 'rp-name', d.name));
+      if (cur) {
+        const k = SP.kindOf(d.id, cur.kind), left = cur.endM - m;
+        box.appendChild(el('div', 'rp-note', 'Đang cho ' + k.who + ' thuê · ' + U.moneyShort(cur.price) + '/tháng · còn ' + left + ' tháng' + (cur.night ? ' · bán cả buổi tối' : '') + (cur.torn ? ' · biển đang rách' : '')));
+        const eff = SP.preview(d.id, cur.kind);
+        box.appendChild(el('div', 'rp-note', k.effect + (eff.length ? '. Người đang ở: ' + eff.map(e => e.t.call + ' ' + sg(e.v)).join(', ') : '') + '.'));
+        const fee = SP.cancelFee(d.id), row = el('div', 'tcard-actions');
+        row.appendChild(btn('big-btn small alt', 'Chấm dứt' + (fee ? ' (phạt ' + U.moneyShort(fee) + ')' : ''), () => {
+          if (fee && DTC.state.money < fee) { DTC.UI.toast('Không đủ tiền phạt.'); return; }
+          SP.end(d.id, true); DTC.Sound.play('click'); DTC.UI.toast('Đã chấm dứt cho thuê ' + d.short + '.'); render();
+        }));
+        box.appendChild(row);
+      } else if (x.offer) box.appendChild(el('div', 'rp-note', 'Đang có người hỏi thuê, sắp ghé nói chuyện.'));
+      else box.appendChild(el('div', 'rp-note', m < x.next ? 'Chưa ai hỏi. Khoảng ' + (x.next - m) + ' tháng nữa sẽ có người tới hỏi thuê.' : 'Đang chờ người tới hỏi thuê.'));
+      card.appendChild(box);
+    }
+    hui(card);
+    kiosk(card);
+  }
+
+  // Hụi cô Tư: đang góp bao nhiêu, hốt bây giờ được bao nhiêu, nút hốt
+  function hui(card) {
+    const H = DTC.Hui, h = DTC.state.hui, l = h.line, m = DTC.state.time.m, P = DTC.data.hui.parts;
+    const box = el('div', 'build-box sp-spot' + (l ? ' on' : ''));
+    box.appendChild(el('div', 'rp-name', 'Chơi hụi với cô Tư'));
+    if (!l) {
+      box.appendChild(el('div', 'rp-note', h.next > m + 50 ? 'Cô Tư đang rủ, sắp ghé nói chuyện.' : m < h.next ? 'Khoảng ' + (h.next - m) + ' tháng nữa cô Tư rủ chơi hụi.' : 'Cô Tư sắp ghé rủ chơi hụi.'));
+      box.appendChild(el('div', 'rp-note', 'Mỗi tháng góp một ít, cần tiền thì hốt trước một cục. Hốt càng trễ càng lời, nhưng có thể bể hụi.'));
+      card.appendChild(box);
+      return;
+    }
+    box.appendChild(el('div', 'rp-note', 'Dây ' + U.moneyShort(l.size) + '/tháng · đã góp ' + l.paid + '/' + P + ' tháng (' + U.moneyShort(l.size * l.paid) + ')'));
+    if (l.took != null) box.appendChild(el('div', 'rp-note', 'Đã hốt tháng ' + l.took + ', nhận ' + U.moneyShort(l.got) + ' · còn góp ' + (P - l.paid) + ' tháng nữa (bể hụi thì khỏi góp).'));
+    else {
+      box.appendChild(el('div', 'rp-note', 'Hốt bây giờ (tháng ' + H.k + ') nhận ' + U.moneyShort(H.takeNow()) + ' · ráng đợi hốt cuối nhận ' + U.moneyShort(H.takeLast()) + '. Bể hụi mà chưa hốt thì mất tiền đã góp.'));
+      const row = el('div', 'tcard-actions');
+      row.appendChild(btn('big-btn small', 'Hốt hụi ngay · nhận ' + U.moneyShort(H.takeNow()), () => {
+        close();
+        DTC.UI.modal({
+          face: DTC.Sprites.portrait(DTC.Looks.fixed('coTu'), 'vui'), title: 'Hốt hụi',
+          text: ['Hốt bây giờ nhận ' + U.moneyShort(H.takeNow()) + '. Hốt rồi vẫn góp ' + U.moneyShort(l.size) + ' mỗi tháng tới hết dây (còn ' + (P - l.paid) + ' tháng).'],
+          buttons: [{ label: 'Hốt luôn', onClick: () => { const a = H.take(); DTC.Sound.play('coin'); DTC.UI.toast('Cô Tư đưa ' + U.moneyShort(a) + '. “Tiêu cho khéo nha con!”', 4000); } }, { label: 'Để suy nghĩ', kind: 'alt' }],
+        });
+      }));
+      box.appendChild(row);
+    }
+    if (l.rumored) box.appendChild(el('div', 'rp-note sv-warn', 'Đang có tin đồn: ' + DTC.Hui.text('tin')));
+    card.appendChild(box);
+  }
+
+  function kiosk(card) {
+    if (!DTC.Kiosk.on) return;
+    const K = DTC.Kiosk, d = DTC.data.kiosk, sh = K.shop;
+    const box = el('div', 'build-box');
+    box.appendChild(el('div', 'rp-name', 'Ki-ốt mặt bằng ' + d.room));
+    const text = { none: 'Đục tường ' + d.room + ' làm ki-ốt cho người ta thuê mở tiệm (' + U.moneyShort(d.cost) + ').',
+      build: 'Đang thi công ki-ốt, xong đầu tháng sau.',
+      empty: 'Ki-ốt trống' + (K.apps().length ? ': ' + K.apps().length + ' người đang hỏi thuê.' : ', đang chờ người hỏi thuê.'),
+      shop: sh ? 'Tiệm ' + K.shopData(sh.type).name.toLowerCase() + ' của ' + sh.call + ', ' + U.moneyShort(sh.rent) + '/tháng.' : '' }[K.stage];
+    box.appendChild(el('div', 'rp-note', text));
+    const row = el('div', 'tcard-actions');
+    row.appendChild(btn('big-btn small', 'Xem ki-ốt', () => { DTC.Sound.play('click'); close(); DTC.KioskPanel.open(); }));
+    box.appendChild(row);
+    card.appendChild(box);
+  }
+
+  // Điện nước theo đồng hồ (V2, Chương 2): chọn giá thu
+  function utility(card) {
+    if (!DTC.Utility.on) return;
+    const C = DTC.CONFIG.utility, rate = DTC.Utility.rate, est = DTC.Utility.estimate();
+    card.appendChild(el('div', 'tcard-h', 'Điện nước'));
+    const box = el('div', 'build-box');
+    const row = el('div', 'tcard-actions');
+    row.appendChild(btn('pill btn' + (rate === 'nhaNuoc' ? ' on' : ''), 'Giá nhà nước · ' + U.money(C.rates.nhaNuoc) + '/số', () => { DTC.Utility.setRate('nhaNuoc'); DTC.Sound.play('click'); render(); }));
+    row.appendChild(btn('pill btn' + (rate === 'cao' ? ' on' : ''), 'Giá cao · ' + U.money(C.rates.cao) + '/số', () => { DTC.Utility.setRate('cao'); DTC.Sound.play('click'); render(); }));
+    box.appendChild(row);
+    box.appendChild(el('div', 'rp-note', rate === 'cao'
+      ? 'Thu cao hơn giá gốc: dư tiền, nhưng ai cũng than (−' + C.caoGrief + ' hài lòng mỗi tháng).'
+      : 'Thu đúng giá nhà nước: lời chút đỉnh, người thuê không than.'));
+    box.appendChild(el('div', 'rp-note', 'Tháng này ước thu ' + U.moneyShort(est.got) + ', trả công ty ' + U.moneyShort(est.cost)
+      + ' (' + (est.got - est.cost >= 0 ? 'lời ' : 'lỗ ') + U.moneyShort(Math.abs(est.got - est.cost)) + ').'));
+    card.appendChild(box);
+  }
+
   function build(card) {
     const C = DTC.Construction, s = DTC.state, c = s.construction, key = c ? c.key : C.next();
     if (!key) return;
@@ -52,6 +145,12 @@
       box.appendChild(el('div', 'rp-note', c.stage === 'giayPhep' ? 'Đang xin giấy phép xây dựng · còn ' + left + ' tháng' : 'Đang thi công: cả dãy ồn, bụi · còn ' + left + ' tháng'));
     } else if (!C.unlocked()) {
       box.appendChild(el('div', 'rp-note', 'Mở khi trả xong nợ năm đầu (Chương 2).'));
+    } else if (!DTC.Hood.canPermit) {                         // V2 Bước 5: chú Bảy chưa chịu ký giấy
+      box.appendChild(el('div', 'rp-note', 'Chú Bảy tổ trưởng chưa chịu ký giấy xây tầng: cần uy tín khu phố từ ' + DTC.data.hood.levels.permit
+        + ' (đang ' + DTC.Hood.rep + '). Góp quỹ, giúp hàng xóm, đăng ký tạm trú đủ để lên uy tín.'));
+      const row = el('div', 'tcard-actions');
+      row.appendChild(btn('big-btn small', 'Ghé chú Bảy', () => { close(); DTC.HoodPanel.open('chuBay'); }));
+      box.appendChild(row);
     } else {
       box.appendChild(el('div', 'rp-note', U.money(b.price) + ' · ' + b.permitMonths + ' tháng xin giấy + ' + b.buildMonths + ' tháng thi công. Tầng 2 giá cao hơn 10%, không ngập. Lúc thi công cả dãy than ồn.'));
       const row = el('div', 'tcard-actions');

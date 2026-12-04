@@ -1,0 +1,192 @@
+// Nhiệm vụ theo chương (V2, từ Chương 2). Dữ liệu: data/tasks.js. Chương 1 vẫn là nhiệm vụ Cô Ba theo tháng (quests.js).
+//   - Nhóm nhiệm vụ: làm lần lượt; mỗi nhóm 2–3 mục (chỉ số đạt tới / làm việc n lần / giữ điều kiện n tháng liền).
+//     Xong hết mục thì Cô Ba gửi thưởng, mở nhóm kế.
+//   - Việc trong tháng: mỗi đầu tháng bốc 3 việc nhỏ, làm đủ 3 được thưởng.
+// state.tasks = { ch (chương đang làm), g (nhóm thứ mấy), c: { việc: số lần từ khi mở nhóm }, st: { điều kiện: số tháng liền },
+//                 ok: { mục thứ i: true } (mục đã xong, không tụt lại), log: [{ id, m }] (nhóm đã xong),
+//                 month: { m, list: [{ id, c, ok }], paid } }
+// Sự kiện: task:goal { group, goal } · task:group { group, reward } · task:month { reward } · task:count { keys } (mỗi lần đếm việc)
+(function () {
+  const U = DTC.util;
+  const D = () => DTC.data.tasks;
+  const T = () => DTC.state.tasks;
+
+  // ----- Chỉ số hiện tại -----
+  const rooms = () => DTC.state.rooms;
+  const NOW = {
+    tenants: () => rooms().filter(r => r.tenant).length,
+    money: () => DTC.state.money,
+    tang2: () => (DTC.state.built.tang2 ? 1 : 0),
+    registered: () => DTC.Tenants.list().filter(t => t.registered).length,
+    ac: () => rooms().filter(r => (r.levels['lam-mat'] || 0) >= 2).length,
+    hotWater: () => rooms().filter(r => (r.levels['nuoc-nong'] || 0) >= 1).length,
+    maxStay: () => Math.max(0, ...DTC.Tenants.list().map(t => DTC.state.time.m - t.since)),
+    happyAvg: () => { const L = DTC.Tenants.list(); return L.length ? Math.round(L.reduce((a, t) => a + t.happy, 0) / L.length) : 0; },
+    durOk: () => rooms().filter(r => r.durability >= 60).length,
+    contracts: () => DTC.Tenants.list().filter(t => DTC.Contracts.active(t)).length,
+    hood: () => DTC.Hood.rep,
+    beatRival: () => (DTC.Rival.open && DTC.state.rep > DTC.Rival.rep ? 1 : 0),
+  };
+  const SHOW = { money: n => U.moneyShort(n) };      // cách hiện số
+
+  // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
+  const BAD = { khat: 1, khongCo: 1, coc: 1, neMat: 1, xinKhat: 1 };
+  const END = {
+    noOwe: me => !Object.values(me.results || {}).some(r => BAD[r.status]),
+    nhaNuoc: () => DTC.Utility.on && DTC.Utility.rate === 'nhaNuoc',
+    nobodyLeft: me => !(me.report && me.report.left.length),
+    rep35: () => DTC.state.rep >= 3.5,
+    fullHouse: () => rooms().every(r => r.tenant),
+    happy70: () => NOW.happyAvg() >= 70,
+  };
+
+  // ----- Sự kiện → việc được đếm -----
+  const COUNT = {
+    'contract:sign': e => (e.months > 0 ? ['contract'].concat(e.months >= 12 ? ['contract12'] : []) : []),
+    'room:fix': e => (e.by ? [] : ['fix']),
+    'room:upgrade': () => ['upgrade'],
+    'shared:upgrade': e => (e.level > 0 ? ['upgrade'] : []),
+    'viewer:accepted': e => {
+      const type = DTC.data.tenantTypes.find(x => x.id === e.viewer.type);
+      return ['rent'].concat(type && type.chapter >= 2 ? ['rentNew'] : [], e.viewer.special ? ['rentSpecial'] : []);
+    },
+    'situation:result': e => (e.choice != null ? ['situation'] : []),
+    'life:merge': () => ['couple'],
+    'life:change': e => (e.change && e.change.id === 'cuoi' ? ['couple'] : []),
+    'review:post': e => (e.post.stars >= 4 ? ['goodReview'] : []),
+    'tenant:register': () => ['register'],
+    'hood:job': e => (e.ok ? ['hoodJob'] : []),
+    'hood:fund': () => ['hoodFund'],
+  };
+
+  const fillText = g => g.text.replace('{n}', g.now === 'money' ? U.moneyShort(g.n) : g.n);
+
+  DTC.module('Tasks', {
+    newGame(s) { s.tasks = { ch: 0, g: 0, c: {}, st: {}, ok: {}, log: [], month: null }; },
+
+    get on() { return DTC.Chapters.n >= 2; },
+    groups() { return D().groups[DTC.Chapters.n] || []; },
+    get group() { return this.on ? this.groups()[T().g] || null : null; },
+
+    init() {
+      for (const ev of Object.keys(COUNT)) DTC.on(ev, e => this.count(COUNT[ev](e)));
+      DTC.on('chapter:start', () => this.startChapter());
+      DTC.on('month:start', () => this.newMonth());
+      DTC.on('day:start', () => this.check());
+    },
+
+    // Bản lưu cũ đang ở Chương 2 (chưa có việc tháng này): bốc luôn
+    afterLoad(s) {
+      if (this.on && s.tasks.ch !== DTC.Chapters.n) this.startChapter();
+      else if (this.on && (!s.tasks.month || s.tasks.month.m !== s.time.m)) this.newMonth();
+    },
+
+    startChapter() {
+      const t = T();
+      Object.assign(t, { ch: DTC.Chapters.n, g: 0, c: {}, st: {}, ok: {} });
+      this.newMonth();
+    },
+
+    // ----- Đếm việc -----
+    count(keys) {
+      if (!this.on || !keys.length) return;
+      DTC.emit('task:count', { keys });                    // khu phố (hood.js) đếm việc hàng xóm nhờ
+      const t = T();
+      for (const k of keys) t.c[k] = (t.c[k] || 0) + 1;
+      if (t.month && t.month.m === DTC.state.time.m) {
+        for (const x of t.month.list) { const d = this.monthDef(x.id); if (d.count && keys.includes(d.count)) x.c++; }
+      }
+      this.check();
+    },
+
+    // Tiến độ một mục của nhóm đang làm: { have, n, done, text, show }
+    progress(g, i) {
+      const t = T(), done = !!t.ok[i];
+      const have = g.now ? NOW[g.now]() : g.count ? t.c[g.count] || 0 : t.st[g.streak] || 0;
+      const fmt = SHOW[g.now] || (x => String(x));
+      const ok = done || have >= g.n;
+      return { text: fillText(g), have, n: g.n, done: ok, show: fmt(ok ? g.n : Math.min(have, g.n)) + '/' + fmt(g.n), streak: !!g.streak };
+    },
+
+    // Xét mục nào xong, nhóm xong thì thưởng. Gọi mỗi ngày, mỗi khi đếm việc, cuối tháng
+    check() {
+      const grp = this.group;
+      if (!grp) return;
+      const t = T();
+      grp.goals.forEach((g, i) => {
+        if (t.ok[i] || this.progress(g, i).have < g.n) return;
+        t.ok[i] = true;
+        DTC.emit('task:goal', { group: grp, goal: g, text: fillText(g) });
+      });
+      if (!grp.goals.every((g, i) => t.ok[i])) return;
+      const rw = grp.reward || {};
+      if (rw.money) DTC.Economy.add(rw.money, 'Cô Ba thưởng: ' + grp.title.toLowerCase(), 'khac');
+      if (rw.rep) DTC.Reputation.shift(rw.rep);
+      t.log.push({ id: grp.id, m: DTC.state.time.m });
+      t.g++; t.c = {}; t.st = {}; t.ok = {};
+      DTC.emit('task:group', { group: grp, reward: rw, next: this.group });
+    },
+
+    // ----- Việc trong tháng -----
+    monthDef(id) { return D().monthly.find(x => x.id === id); },
+    newMonth() {
+      if (!this.on) return;
+      const t = T(), m = DTC.state.time.m;
+      if (t.month && t.month.m === m) return;
+      const has = {
+        empty: () => DTC.Viewing.emptyRooms().length > 0,
+        unregistered: () => DTC.Tenants.list().some(x => !x.registered),
+        broken: () => rooms().some(r => r.broken && r.broken.length),
+      };
+      const pool = D().monthly.filter(x => !x.need || has[x.need]());
+      const list = [];
+      while (list.length < 3 && pool.length) list.push(pool.splice(U.int(0, pool.length - 1), 1)[0]);
+      t.month = { m, list: list.map(x => ({ id: x.id, c: 0, ok: false })), paid: false };
+    },
+    // Việc trong tháng để hiện: [{ text, show, done, endOnly }]
+    monthView() {
+      const t = T();
+      if (!this.on || !t.month) return null;
+      const items = t.month.list.map(x => {
+        const d = this.monthDef(x.id), n = d.n || 1;
+        return { text: d.text.replace('{n}', n), done: x.ok || (d.count && x.c >= n), show: d.end ? (x.ok ? '✓' : 'cuối tháng') : Math.min(x.c, n) + '/' + n, endOnly: !!d.end };
+      });
+      return { items, done: items.filter(x => x.done).length, total: items.length, paid: t.month.paid, reward: D().monthlyReward };
+    },
+
+    // ----- Cuối tháng (rent.js gọi sau khi tính hài lòng): điều kiện liền tháng, việc chấm cuối tháng, thưởng tháng -----
+    monthEnd(me) {
+      if (!this.on) return null;
+      const t = T(), out = { goals: [], group: null, month: null };
+      const grp = this.group;
+      if (grp) {
+        for (const g of grp.goals) if (g.streak) t.st[g.streak] = END[g.streak](me) ? (t.st[g.streak] || 0) + 1 : 0;
+      }
+      const mo = t.month;
+      if (mo && !mo.paid) {
+        for (const x of mo.list) { const d = this.monthDef(x.id); x.ok = d.end ? END[d.end](me) : x.c >= (d.n || 1); }
+        if (mo.list.length && mo.list.every(x => x.ok)) {
+          mo.paid = true;
+          DTC.Economy.add(D().monthlyReward, 'Thưởng việc trong tháng', 'khac');
+          out.month = D().monthlyReward;
+          DTC.emit('task:month', { reward: D().monthlyReward });
+        }
+      }
+      const before = t.log.length;
+      this.check();
+      if (t.log.length > before) out.group = t.log[t.log.length - 1].id;
+      return out;
+    },
+
+    // Cho giao diện: nhóm đang làm
+    view() {
+      const grp = this.group, all = this.groups();
+      if (!this.on) return null;
+      if (!grp) return all.length ? { finished: true, total: all.length } : null;
+      return {
+        title: grp.title, index: T().g + 1, total: all.length, reward: grp.reward || {},
+        goals: grp.goals.map((g, i) => this.progress(g, i)),
+      };
+    },
+  });
+})();

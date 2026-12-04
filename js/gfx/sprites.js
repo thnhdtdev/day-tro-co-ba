@@ -30,7 +30,7 @@
     ribbon: '#e5534b', frame: '#c09a5c', dark: '#2f3442', screen: '#8fd3ff',
   };
   // Áo dài tay / quần dài: F, f (cẳng tay) và J, j (cẳng chân) đổi thành vải hay da
-  const LONG_TOPS = { khoac: 1, 'ba-ba': 1, len: 1 };
+  const LONG_TOPS = { khoac: 1, 'ba-ba': 1, len: 1, 'dong-phuc': 1 };
 
   // ================= ĐẦU =================
   const HEAD = { y: 1, rows: [
@@ -141,6 +141,7 @@
     len: { down: [{ ring: false, px: [[6, 13, 'T'], [7, 13, 'T'], [8, 13, 'T'], [9, 13, 'T'],
       [4, 15, 'U'], [6, 15, 'U'], [8, 15, 'U'], [10, 15, 'U'], [5, 17, 't'], [7, 17, 't'], [9, 17, 't']] }] },
     doi: { down: [{ ring: false, px: [[6, 15, 'W'], [8, 15, 'W'], [6, 16, 'W'], [7, 16, 'W'], [8, 16, 'W'], [7, 17, 'W']] }] },
+    'dong-phuc': { down: [{ ring: false, px: [[5, 13, 'U'], [6, 13, 'U'], [9, 13, 'U'], [10, 13, 'U'], [7, 14, 't'], [7, 16, 't'], [10, 15, 'W'], [11, 15, 'W']] }] },
   };
 
   // ================= TÓC =================
@@ -338,6 +339,41 @@
         { layer: 'hat', ring: 'over', y: 5, rows: ['.ZAA........AAa.', '.ZAA........AAa.', '.ZAA........AAa.', '.aaa........aaa.'] }],
       right: [{ layer: 'hat', ring: false, y: 0, rows: ['......AAA.......', '.......A........', '.......A........', '.......A........', '.......A........'] },
         { layer: 'hat', ring: 'over', y: 5, rows: ['......ZAAa......', '......ZAAa......', '......ZAAa......', '......aaaa......'] }],
+    },
+    // ----- V2 -----
+    'ca-vat': {                                   // dân văn phòng: cà vạt
+      down: [{ layer: 'top', ring: false, px: [[7, 13, 'A'], [8, 13, 'a'], [7, 14, 'A'], [8, 14, 'a'], [7, 15, 'A'], [8, 15, 'a'], [7, 16, 'a']] }],
+      up: [],
+      right: [{ layer: 'top', ring: false, px: [[10, 13, 'A'], [10, 14, 'a'], [10, 15, 'a']] }],
+    },
+    'cap-tap': {                                  // cặp táp xách tay
+      down: [{ layer: 'top', x: 12, y: 18, rows: ['.XX.', 'XXXX', 'XGXX', 'XXXX'] }],
+      up: [{ layer: 'top', x: 0, y: 18, rows: ['.XX.', 'XXXX', 'XXGX', 'XXXX'] }],
+      right: [{ layer: 'top', x: 6, y: 19, rows: ['XXXX', 'XGXX', 'XXXX'] }],
+    },
+    'khau-trang': {                               // công nhân: khẩu trang
+      down: [{ layer: 'face', ring: false, px: [[3, 8, 'W'], [12, 8, 'W']] },
+        { layer: 'face', ring: false, x: 4, y: 9, rows: ['WWWWWWWW', 'WWWWWWWW', '.WWWWWW.'] }],
+      up: [{ layer: 'face', ring: false, px: [[2, 8, 'W'], [13, 8, 'W']] }],
+      right: [{ layer: 'face', ring: false, px: [[7, 8, 'W'], [8, 9, 'W']] },
+        { layer: 'face', ring: false, x: 9, y: 9, rows: ['WWWWW', 'WWWWW', 'WWWW.'] }],
+    },
+    'dia-em-be': {                                // gia đình: địu em bé trước ngực
+      down: [{ layer: 'top', ring: false, px: [[3, 13, 'A'], [12, 13, 'A']] },
+        { layer: 'top', ring: 'over', x: 4, y: 13, rows: ['..HHHH..', '.ASSSSA.', '.AEssEA.', '.ASSSSA.', 'AAAAAAAA', '.aAAAAa.'] }],
+      up: [{ layer: 'top', ring: false, px: [[5, 14, 'A'], [6, 15, 'A'], [7, 16, 'A'], [8, 16, 'A'], [9, 15, 'A'], [10, 14, 'A']] }],
+      right: [{ layer: 'top', ring: 'over', x: 10, y: 13, rows: ['.HHH.', 'ASSSA', 'ASSSA', 'AAAAA', '.aaa.'] }],
+    },
+    'may-anh': {                                  // người nước ngoài: máy ảnh đeo cổ
+      down: [{ layer: 'top', ring: false, px: [[5, 13, 'X'], [10, 13, 'X'], [5, 14, 'X'], [10, 14, 'X']] },
+        { layer: 'top', ring: false, x: 6, y: 15, rows: ['XXXX', 'XxGX', 'XXXX'] }],
+      up: [{ layer: 'top', ring: false, px: [[5, 13, 'X'], [10, 13, 'X']] }],
+      right: [{ layer: 'top', ring: false, px: [[9, 13, 'X'], [10, 14, 'X']] }, { layer: 'top', ring: false, x: 10, y: 15, rows: ['XX', 'xX'] }],
+    },
+    'mu-beret': {                                 // nghệ sĩ: mũ nồi lệch
+      down: [{ layer: 'hat', ring: 'over', y: -1, rows: ['........Y.......', '....ZAAAAAAAA...', '...ZAAAAAAAAAAa.', '...aaaaaaaaaaa..'] }],
+      up: [{ layer: 'hat', ring: 'over', y: -1, rows: ['.......Y........', '...AAAAAAAAZ....', '.aAAAAAAAAAAZ...', '..aaaaaaaaaaa...'] }],
+      right: [{ layer: 'hat', ring: 'over', y: -1, rows: ['.......Y........', '...ZAAAAAAA.....', '..ZAAAAAAAAAa...', '..aaaaaaaaaa....'] }],
     },
   };
 

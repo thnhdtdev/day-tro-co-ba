@@ -48,6 +48,19 @@
     '.KKKKKKKK.',
   ];
 
+  // Tiệm có mái hiên sọc (khu phố)
+  const SHOP = [
+    '.KKKKKKKKK.',
+    'KRWRWRWRWRK',
+    'KRWRWRWRWRK',
+    '.KKKKKKKKK.',
+    '.KWWWWWWWK.',
+    '.KWBBWDDWK.',
+    '.KWBBWDDWK.',
+    '.KWWWWDDWK.',
+    '.KKKKKKKKK.',
+  ];
+
   // Biểu tượng tâm trạng / quan hệ (7×7): vẽ trên đầu nhân vật và trong thẻ người thuê
   const FACE = [
     '.KKKKK.',
@@ -99,7 +112,51 @@
     '..KKK..',
   ];
 
+  // Thanh dưới: xem phòng (chìa khoá), nâng cấp (búa), sổ người thuê (cuốn sổ), nhóm review (bong bóng chat)
+  const KEY = [
+    '.KKK......',
+    'KYLYK.....',
+    'KY.YKKKKKK',
+    'KYYYYYYYYK',
+    '.KKKKKYKYK',
+    '.....KKKKK',
+  ];
+  const HAMMER = [
+    '.KKKKKKK.',
+    'KLLGGGGGK',
+    'KGGGGGGDK',
+    '.KKKBKKK.',
+    '...KBK...',
+    '...KBK...',
+    '...KBK...',
+    '...KBK...',
+    '...KKK...',
+  ];
+  const BOOK = [
+    '.KKKKKKK',
+    'KDRRRRRK',
+    'KDRLLLRK',
+    'KDRRRRRK',
+    'KDRLLRRK',
+    'KDRRRRRK',
+    'KDRRRRRK',
+    'KDWWWWWK',
+    '.KKKKKKK',
+  ];
+  const CHAT = [
+    '.KKKKKKK.',
+    'KBBBBBBBK',
+    'KBWBWBWBK',
+    'KBBBBBBBK',
+    '.KBKKKKK.',
+    '.KK......',
+  ];
+
   const ICONS = {
+    key: [KEY, { K: '#7a5200', Y: '#f2b705', L: '#ffe27a' }],
+    hammer: [HAMMER, { K: INK, G: '#9aa3ad', L: '#d7dde3', D: '#6b7480', B: '#b07a45' }],
+    book: [BOOK, { K: INK, D: '#8a2f2a', R: '#c8443a', L: '#f0a070', W: '#f3e2c0' }],
+    chat: [CHAT, { K: '#23507a', B: '#5bb8f0', W: '#ffffff' }],
     sua: [WRENCH, { K: '#3a2a22', W: '#ffd166' }],
     vui: [FACE_HAPPY, { K: '#2f6e3f', Y: '#7fd08f', E: '#1f3f28', M: '#1f3f28' }],
     binh: [FACE_FLAT, { K: '#8a6a10', Y: '#ffd166', E: '#5a4010', M: '#5a4010' }],
@@ -111,6 +168,7 @@
     star: [STAR, { K: '#9a6b00', Y: '#f2b705', L: '#ffe27a' }],
     gear: [GEAR, { K: INK, G: '#9aa3ad' }],
     house: [HOUSE, { K: INK, R: '#c8553d', W: '#f3e2c0', B: '#7fc8f8', D: '#8b5a3c' }],
+    hood: [SHOP, { K: INK, R: '#e5534b', W: '#f3e2c0', B: '#7fc8f8', D: '#8b5a3c' }],
   };
 
   const canvases = {};

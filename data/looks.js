@@ -1,15 +1,17 @@
 // Ngoại hình nhân vật pixel. Một bộ ngoại hình (look) là object JSON, lưu cùng người thuê:
 //   { skin, hair, hairColor, top, topColor, bottom, bottomColor, shoes, gear: [...], acc, acc2 }
 //   hair    kiểu tóc: ngan, dai, buoc, xu, bui, hoi           (vẽ ở js/gfx/sprites.js)
-//   top     kiểu áo: thun, so-mi, khoac, ba-ba, len, doi
+//   top     kiểu áo: thun, so-mi, khoac, ba-ba, len, doi, dong-phuc (đồng phục công nhân)
 //   bottom  dai (quần dài), short, vay
-//   gear    phụ kiện: ba-lo, tai-nghe-day, mu-bao-hiem, tui-hang, dien-thoai, kinh-lao, tai-nghe-chup
+//   gear    phụ kiện: ba-lo, tai-nghe-day, mu-bao-hiem, tui-hang, dien-thoai, kinh-lao, tai-nghe-chup,
+//           ca-vat, cap-tap, khau-trang, dia-em-be, may-anh, mu-beret (V2)
 //   acc     màu phụ kiện chính (ba lô, mũ bảo hiểm, tai nghe); acc2 màu phụ (túi hàng)
 // Thêm kiểu tóc / áo / phụ kiện mới: vẽ trong sprites.js rồi thêm tên vào byType ở đây.
 DTC.data.looks = {
   skin: ['#f6d5b8', '#efc39f', '#e2ad84', '#cf9668', '#b57a52'],
   hair: ['#2e2630', '#2e2630', '#4a3230', '#5b3b2c', '#8a5a3b'],
   grey: ['#c9c6cf', '#a9a5b0', '#e2e0e6'],
+  fair: ['#e8c86a', '#d9a441', '#b5651d', '#8a5a3b', '#c94f2c', '#2e2630'],   // người nước ngoài
   dyed: ['#ef7fb8', '#7e8cf2', '#b783ec', '#5fd0c0', '#f0a050'],
   tops: ['#e5534b', '#f2b705', '#5bb8f0', '#6cc08b', '#f28bc0', '#9b7fe0', '#f4f1ea', '#3d4a66', '#e8833a', '#4fa3a5'],
   bottoms: ['#3d4a66', '#2f3a4f', '#6b5a4a', '#8a8f99', '#4a6fa5', '#2b2b33'],
@@ -30,6 +32,12 @@ DTC.data.looks = {
     'ban-online': { hair: ['dai', 'buoc', 'ngan'], top: ['thun', 'so-mi'], bottom: ['vay', 'dai'], gear: ['tui-hang', 'dien-thoai'] },
     'huu-tri':    { hair: ['hoi', 'ngan', 'bui'], top: ['ba-ba', 'so-mi'], bottom: ['dai'], gear: ['kinh-lao'], greyHair: true },
     streamer:     { hair: ['xu', 'ngan', 'dai'], top: ['thun', 'khoac'], bottom: ['short', 'dai'], gear: ['tai-nghe-chup'], dyedHair: true },
+    // V2. topColors: chỉ chọn màu áo trong danh sách này · fairHair: tóc màu người nước ngoài
+    'van-phong':  { hair: ['ngan', 'buoc', 'dai'], top: ['so-mi'], bottom: ['dai', 'vay'], gear: ['ca-vat', 'cap-tap'], topColors: ['#f4f1ea', '#5bb8f0', '#f4f1ea', '#9b7fe0'] },
+    'cong-nhan':  { hair: ['ngan', 'buoc', 'xu'], top: ['dong-phuc'], bottom: ['dai'], gear: ['khau-trang'], topColors: ['#4a6fa5', '#3d6fa8', '#8a8f99', '#4fa3a5'] },
+    'gia-dinh':   { hair: ['ngan', 'buoc', 'dai'], top: ['thun', 'so-mi'], bottom: ['dai', 'vay'], gear: ['dia-em-be'] },
+    'nuoc-ngoai': { hair: ['ngan', 'dai', 'buoc', 'xu'], top: ['thun', 'so-mi'], bottom: ['short', 'dai', 'vay'], gear: ['may-anh'], fairHair: true },
+    'nghe-si':    { hair: ['dai', 'xu', 'buoc', 'ngan'], top: ['len', 'thun'], bottom: ['dai', 'vay'], gear: ['mu-beret'] },
   },
 
   // Nhân vật cố định
@@ -46,9 +54,39 @@ DTC.data.looks = {
       skin: '#efc39f', hair: 'buoc', hairColor: '#2e2630', top: 'so-mi', topColor: '#3d4a66',
       bottom: 'vay', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [],
     },
+    // Chủ trọ (người chơi): V1 cố định một nhân vật nam, sau này cho tự ghép
+    chuTro: {
+      skin: '#efc39f', hair: 'ngan', hairColor: '#2e2630', top: 'thun', topColor: '#4fa3a5',
+      bottom: 'dai', bottomColor: '#3d4a66', shoes: '#f0efe9', gear: [],
+    },
     'bac-sau': {
       skin: '#e2ad84', hair: 'hoi', hairColor: '#c9c6cf', top: 'so-mi', topColor: '#d9cba8',
       bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#5a4636', gear: ['kinh-lao'],
+    },
+    // V2 Bước 5: hàng xóm trong hẻm (data/hood.js) và người đi ngoài hẻm
+    coTu: {
+      skin: '#e2ad84', hair: 'bui', hairColor: '#4a3230', top: 'ba-ba', topColor: '#9b7fe0',
+      bottom: 'dai', bottomColor: '#2b2b33', shoes: '#d94c3d', gear: [],
+    },
+    anhSon: {
+      skin: '#cf9668', hair: 'xu', hairColor: '#2e2630', top: 'thun', topColor: '#2b2b33',
+      bottom: 'short', bottomColor: '#6b5a4a', shoes: '#f0efe9', gear: [],
+    },
+    chuBay: {
+      skin: '#e2ad84', hair: 'hoi', hairColor: '#a9a5b0', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'dai', bottomColor: '#3d4a66', shoes: '#3a2a22', gear: ['kinh-lao'],
+    },
+    chuHai: {
+      skin: '#cf9668', hair: 'ngan', hairColor: '#a9a5b0', top: 'so-mi', topColor: '#3f9b5f',
+      bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: ['dien-thoai'],
+    },
+    baXoi: {
+      skin: '#cf9668', hair: 'bui', hairColor: '#c9c6cf', top: 'ba-ba', topColor: '#6cc08b',
+      bottom: 'dai', bottomColor: '#2b2b33', shoes: '#3a2a22', gear: [],
+    },
+    xeRac: {
+      skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'dong-phuc', topColor: '#e8833a',
+      bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#3a2a22', gear: ['khau-trang'],
     },
   },
 };

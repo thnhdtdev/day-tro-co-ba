@@ -8,6 +8,7 @@
 //            traTruoc  đã trả trước · mien miễn tháng này (làm việc phụ thay tiền) — xem js/systems/story.js
 //   report: kết quả js/systems/happiness.js (ai vui ai buồn, ai báo đi, ai đã đi, sao)
 //   upkeep: kết quả js/systems/upkeep.js (độ bền hao, tiền wifi, tiền máy giặt)
+//   V2: mỗi kết quả có bill (điện nước, js/systems/utility.js): amount gồm tiền phòng + bill.amount; utility: chủ trọ trả công ty
 // Lưu trong state nên tắt game giữa chừng mở lại vẫn tiếp tục đúng chỗ, không thu hai lần.
 (function () {
   const U = DTC.util;
@@ -18,7 +19,7 @@
     const traits = DTC.Tenants.traitsOf(t, true);
     if (traits.some(x => x.neverAsk)) return 0;
     if (t.id === 'tuan' && t.owedAmount > 0) return 1;       // anh Tuấn: chuyện riêng, giải quyết ở Bước 6
-    let p = DTC.Tenants.typeOf(t).askChance || 0.05;
+    let p = (DTC.Tenants.typeOf(t).askChance || 0.05) + DTC.Life.askBonus(t);
     for (const x of traits) p += x.askChance || 0;
     if (t.happy < 40) p += 0.15;
     return Math.min(0.9, p);
@@ -48,19 +49,29 @@
       return Math.round(t.rent * stayed / days / 10000) * 10000;
     },
 
+    // Ghi tiền thu được: phần điện nước vào nhóm 'diennuoc', còn lại là tiền phòng
+    collect(roomId, total, bill) {
+      const b = bill ? Math.min(bill.amount, total) : 0;
+      if (total - b) DTC.Economy.add(total - b, 'Tiền phòng ' + roomId, 'phong');
+      if (b) DTC.Economy.add(b, 'Điện nước ' + roomId, 'diennuoc');
+    },
+
     knock(roomId) {
       const me = DTC.state.monthEnd, t = DTC.Tenants.inRoom(roomId);
       if (!me || me.results[roomId] || !t) return null;
-      const amount = this.due(t), who = [t.id, t.type];
-      let r = DTC.Story.rentOverride(t, amount, roomId);     // trả trước, thỏa thuận, chuyện anh Tuấn
-      if (r) { /* đã xử lý */ }
-      else if (t.happy < 25 && U.chance(0.5)) r = { status: 'neMat', amount, text: '(Gõ hoài không ai mở cửa…)' };
-      else if (U.chance(askChance(t))) r = { status: 'xinKhat', amount, text: DTC.Lines.pick(who, 'xinKhat') };
+      const rent = this.due(t), who = [t.id, t.type];
+      const bill = DTC.Utility.on ? DTC.Utility.bill(t, U.random) : null;   // V2: điện nước theo đồng hồ
+      const amount = rent + (bill ? bill.amount : 0);
+      let r = DTC.Story.rentOverride(t, rent, roomId) || DTC.Specials.rentOverride(t);   // trả trước, thỏa thuận, anh Tuấn, anh Khoa trả bằng tranh
+      if (r) { if (bill) r.bill = Object.assign({}, bill, { amount: 0 }); }   // chủ trọ bao điện nước tháng đó
+      else if ((r = DTC.Life.rentOverride(t, amount))) { if (bill) r.bill = Object.assign({}, bill, { amount: 0 }); }   // thất nghiệp, đã hứa cho khất (ghi nợ cả điện nước)
+      else if (t.happy < 25 && U.chance(0.5)) r = { status: 'neMat', amount, bill, text: '(Gõ hoài không ai mở cửa…)' };
+      else if (U.chance(askChance(t))) r = { status: 'xinKhat', amount, bill, text: DTC.Lines.pick(who, 'xinKhat') };
       else {
         const repaid = t.owedAmount;                          // trả luôn tiền khất cũ
-        DTC.Economy.add(amount + repaid, 'Tiền phòng ' + roomId, 'phong');
+        this.collect(roomId, amount + repaid, bill);
         t.owedAmount = 0; t.owedMonths = 0;
-        r = { status: 'tra', amount: amount + repaid, repaid, text: DTC.Lines.pick(who, repaid ? 'traNo' : 'traTien') };
+        r = { status: 'tra', amount: amount + repaid, repaid, bill, text: DTC.Lines.pick(who, repaid ? 'traNo' : 'traTien') };
       }
       me.results[roomId] = r;
       DTC.emit('rent:knock', { room: roomId, result: r });
@@ -89,7 +100,7 @@
       } else {
         const pays = DTC.Tenants.traitsOf(t, true).some(x => x.payOnPress) || U.chance(t.id === 'tuan' ? 0.5 : 0.6);
         if (pays) {
-          DTC.Economy.add(r.amount, 'Tiền phòng ' + roomId, 'phong');
+          this.collect(roomId, r.amount, r.bill);
           bump(-10);
           r.status = 'doi';
           r.text = DTC.Lines.pick(who, 'traTien') || 'Dạ… đây.';
@@ -112,9 +123,12 @@
       const me = DTC.state.monthEnd;
       if (!me || me.stage !== 'rent') return;
       me.report = DTC.Happiness.monthEnd();
+      me.life = DTC.Life.monthEnd();                     // V2: ai sang giai đoạn mới (ra trường, cưới, có con…)
+      me.tasks = DTC.Tasks.monthEnd(me);                 // V2: nhiệm vụ chương (điều kiện liền tháng, việc trong tháng)
       me.upkeep = DTC.Upkeep.monthEnd();                 // hao độ bền tháng này (ảnh hưởng tháng sau), wifi, máy giặt
       me.extra = DTC.Story.monthEnd();                   // thu thêm từ tình huống (góc kho...)
-      me.debtPaid = DTC.Economy.payDebt(DTC.CONFIG.money.debtPerMonth);
+      me.utility = DTC.Utility.monthEnd(me);             // V2: trả công ty điện nước
+      me.debtPaid = DTC.Economy.payDebt(DTC.Chapters.debtPerMonth);
       me.quest = DTC.Quests.check(true);                 // nhiệm vụ Cô Ba chấm cuối tháng
       me.stage = 'summary';
       DTC.emit('monthEnd:open', me);
@@ -130,7 +144,7 @@
 
     // Thu chi tháng này theo nhóm (từ sổ thu chi)
     totals() {
-      const t = { phong: 0, coc: 0, sua: 0, nangcap: 0, tinhhuong: 0, no: 0, khac: 0 };
+      const t = { phong: 0, diennuoc: 0, matbang: 0, chothue: 0, hui: 0, coc: 0, sua: 0, nangcap: 0, tinhhuong: 0, no: 0, khac: 0 };
       for (const e of DTC.state.ledger) t[e.cat in t ? e.cat : 'khac'] += e.amount;
       return t;
     },

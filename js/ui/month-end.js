@@ -32,9 +32,10 @@
       row.appendChild(face);
       const mid = el('div', 'me-mid');
       mid.appendChild(el('div', 'me-name', id + ' · ' + cap(t.call)));
-      const due = DTC.Rent.due(t);
+      const due = DTC.Rent.due(t), est = DTC.Utility.on ? DTC.Utility.bill(t) : null;
       mid.appendChild(el('div', 'me-sub', r ? (['neMat', 'coc', 'traTruoc', 'mien'].includes(r.status) ? r.text : '“' + r.text + '”')
-        : 'Tiền phòng ' + U.money(due) + (t.owedAmount ? ' · đang nợ ' + U.moneyShort(t.owedAmount) : '')));
+          + (r.bill && r.bill.amount ? ' · điện nước ' + U.moneyShort(r.bill.amount) + ' (' + r.bill.kwh + ' số)' : '')
+        : 'Tiền phòng ' + U.money(due) + (est ? ' + điện nước ~' + U.moneyShort(est.amount) : '') + (t.owedAmount ? ' · đang nợ ' + U.moneyShort(t.owedAmount) : '')));
       row.appendChild(mid);
       const right = el('div', 'me-right');
       if (!r) right.appendChild(btn('big-btn small', 'Gõ cửa', () => knock(id)));
@@ -49,8 +50,8 @@
       list.appendChild(row);
     }
     card.appendChild(list);
-    const got = DTC.Rent.totals().phong;
-    card.appendChild(el('p', 'me-total', 'Tiền phòng thu được tháng này: ' + U.money(got)));
+    const got = DTC.Rent.totals();
+    card.appendChild(el('p', 'me-total', 'Tiền phòng thu được tháng này: ' + U.money(got.phong) + (got.diennuoc ? ' · điện nước ' + U.money(got.diennuoc) : '')));
     const foot = el('div', 'me-foot');
     const left = rooms.filter(id => !me.results[id]);
     if (left.length > 1) foot.appendChild(btn('big-btn alt', 'Gõ hết các phòng', () => { left.forEach((id, k) => setTimeout(() => knock(id), k * 350)); }));
@@ -81,6 +82,10 @@
       tb.appendChild(tr);
     };
     row('Tiền phòng', signed(tot.phong));
+    if (me.utility) row('Điện nước (thu − trả)', signed(tot.diennuoc), tot.diennuoc < 0 ? 'bad' : '');
+    if (tot.matbang) row('Tiền mặt bằng (ki-ốt)', signed(tot.matbang));
+    if (tot.hui) row('Hụi cô Tư (hốt − góp)', signed(tot.hui), tot.hui < 0 ? 'bad' : '');
+    if (tot.chothue) row('Cho thuê chỗ (biển, xe, ăng-ten)', signed(tot.chothue), tot.chothue < 0 ? 'bad' : '');
     if (tot.coc) row('Tiền cọc', signed(tot.coc));
     if (tot.sua) row('Sửa chữa', signed(tot.sua), 'bad');
     if (tot.nangcap) row('Nâng cấp, wifi', signed(tot.nangcap), 'bad');
@@ -93,7 +98,10 @@
 
     report(card, me.report);
     if (me.quest) card.appendChild(el('p', 'me-good', 'Xong nhiệm vụ Cô Ba: ' + me.quest.title.toLowerCase() + ' (+500k).'));
+    if (me.tasks && me.tasks.month) card.appendChild(el('p', 'me-good', 'Làm đủ việc trong tháng: thưởng ' + U.moneyShort(me.tasks.month) + '.'));
     for (const x of me.extra || []) card.appendChild(el('p', 'me-info', x.label + ': +' + U.moneyShort(x.amount)));
+    if (me.utility && me.utility.cost) card.appendChild(el('p', 'me-info', 'Điện nước: thu ' + U.moneyShort(me.utility.got) + ', trả công ty ' + U.moneyShort(me.utility.cost)
+      + ' (' + me.utility.kwh + ' số · ' + (me.utility.rate === 'cao' ? 'thu giá cao' : 'thu giá nhà nước') + ').'));
     // Cô Ba nhận xét
     const d = me.report ? me.report.repTo - me.report.repFrom : 0;
     const kind = s.money < 0 ? 'nhanXetXau' : d > 0.05 || (s.money > 3000000 && d >= 0) ? 'nhanXetTot' : d < -0.1 ? 'nhanXetXau' : 'nhanXetVua';
@@ -156,11 +164,14 @@
       line.appendChild(el('span', null, ' ' + cap(r.a) + ' và ' + r.b + (r.icon === 'tim' ? ' thân nhau rồi.' : ' ghét nhau ra mặt.')));
       card.appendChild(line);
     }
-    for (const n of rp.notices) card.appendChild(el('p', 'me-warn small', cap(n.call) + ' báo cuối tháng sau dọn đi: “' + n.text + '”'));
+    for (const n of rp.notices) card.appendChild(el('p', 'me-warn small', cap(n.call) + ' báo cuối tháng sau dọn đi: “' + n.text + '”' + (n.broke ? ' (bỏ ngang hợp đồng: mất cọc)' : '')));
+    for (const n of rp.held || []) card.appendChild(el('p', 'me-warn small', cap(n.call) + ' buồn lắm, muốn đi mà còn hợp đồng ' + n.left + ' tháng nên ráng ở.'));
+    for (const n of DTC.state.monthEnd.life || []) card.appendChild(el('p', n.good ? 'me-good' : 'me-info', '✦ ' + n.text));
+    for (const n of rp.contracts || []) card.appendChild(el('p', 'me-info', 'Hợp đồng ' + n.months + ' tháng của ' + n.call + ' hết hạn. Muốn ký lại thì bấm vào người đó.'));
     for (const n of rp.stays) card.appendChild(el('p', 'me-good', cap(n.call) + ' đổi ý, ở lại: “' + n.text + '”'));
     for (const l of rp.left) {
       card.appendChild(el('p', 'me-left', cap(l.call) + ' (' + l.room + ') đã dọn đi, để lại ' + stars(l.stars) + ': “' + l.text + '”'
-        + (l.refund ? ' · trả cọc ' + U.moneyShort(l.refund) : '') + (l.unpaid ? ' · quỵt ' + U.moneyShort(l.unpaid) : '')));
+        + (l.refund ? ' · trả cọc ' + U.moneyShort(l.refund) : '') + (l.kept ? ' · giữ cọc ' + U.moneyShort(l.kept) + ' (bỏ ngang hợp đồng)' : '') + (l.unpaid ? ' · quỵt ' + U.moneyShort(l.unpaid) : '')));
     }
     const d = rp.repTo - rp.repFrom;
     card.appendChild(el('p', 'me-info', 'Danh tiếng: ' + stars(rp.repFrom) + ' → ' + stars(rp.repTo) + (Math.abs(d) >= 0.05 ? (d > 0 ? ' ▲' : ' ▼') : '')));
@@ -175,12 +186,17 @@
         $('monthend').hidden = true;
         DTC.Sound.play('lose');
         DTC.Game.hold('lose');
+        // Thua từ Chương 2: chơi lại từ đầu chương (bản lưu đầu chương), hoặc từ đầu game
+        const ch = DTC.Save.checkpointChapter();
+        const buttons = [];
+        if (ch >= 2) buttons.push({ label: 'Chơi lại từ đầu Chương ' + ch, onClick: () => { DTC.Game.release('lose'); if (DTC.Game.restartChapter()) DTC.Save.save(); else { DTC.Save.clear(); DTC.Game.newGame(); DTC.Save.save(); } } });
+        buttons.push({ label: 'Chơi lại từ đầu', kind: ch >= 2 ? 'alt' : '', onClick: () => { DTC.Game.release('lose'); DTC.Save.clear(); DTC.Game.newGame(); DTC.Save.save(); } });
         DTC.UI.modal({
           face: DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'buon'),
           title: 'Ngân hàng siết nhà',
           text: [reason === 'het-han' ? 'Hết 12 tháng mà còn nợ ' + U.money(DTC.state.debt) + ', ngân hàng lấy lại dãy trọ rồi con ơi.' : 'Âm tiền hai tháng liền, ngân hàng lấy lại dãy trọ rồi con ơi.',
-            'Thôi không sao, làm lại từ đầu nha. Cô tin con mà.'],
-          buttons: [{ label: 'Chơi lại từ đầu', onClick: () => { DTC.Game.release('lose'); DTC.Save.clear(); DTC.Game.newGame(); DTC.Save.save(); } }],
+            ch >= 2 ? 'Thôi không sao, mình làm lại từ đầu chương nha. Cô tin con mà.' : 'Thôi không sao, làm lại từ đầu nha. Cô tin con mà.'],
+          buttons,
         });
       });
     },

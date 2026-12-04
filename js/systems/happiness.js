@@ -23,6 +23,10 @@
     out.push(...DTC.Upkeep.parts(t));
     out.push(...DTC.Story.parts(t));
     out.push(...DTC.Construction.parts(t));
+    out.push(...DTC.Utility.parts(t));
+    out.push(...DTC.Life.parts(t));
+    out.push(...DTC.Kiosk.parts(t));
+    out.push(...DTC.Spots.parts(t));                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
     // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
     const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);
     if (settle > 0) out.push({ v: -settle, why: 'quen dần' });
@@ -54,8 +58,9 @@
 
     monthEnd() {
       const s = DTC.state, H = DTC.CONFIG.happy, R = DTC.CONFIG.rep;
-      const rep = { changes: [], notices: [], stays: [], left: [], revealed: [], repFrom: s.rep };
-      const m = s.time.m;
+      const rep = { changes: [], notices: [], stays: [], left: [], revealed: [], held: [], repFrom: s.rep };
+      const m = s.time.m, CC = DTC.CONFIG.contract;
+      rep.contracts = DTC.Contracts.monthEnd();          // hợp đồng hết hạn tháng này
 
       for (const t of DTC.Tenants.list()) {
         // 1. Hài lòng
@@ -82,11 +87,29 @@
 
         // 4. Báo dọn đi / đổi ý ở lại
         // Đã hứa ở lâu (giảm giá) thì không báo đi — trừ khi khổ quá (dưới 15)
-        if (t.leavingAt == null && t.happy < H.leaveBelow && !(t.loyalUntil >= m && t.happy >= 15)) {
+        // Đang có hợp đồng: ráng ở; dưới holdAbove thì bỏ ngang (mất cọc)
+        const bound = DTC.Contracts.active(t), type = DTC.Tenants.typeOf(t);
+        if (t.leavingAt == null && t.happy < H.leaveBelow && bound && t.happy >= CC.holdAbove) {
+          rep.held.push({ id: t.id, call: t.call, left: DTC.Contracts.monthsLeft(t) });
+        } else if (t.leavingAt == null && t.happy < H.leaveBelow && !(t.loyalUntil >= m && t.happy >= 15)) {
           t.leavingAt = m + 1;
-          rep.notices.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'baoDonDi') });
-        } else if (t.leavingAt != null && !t.evicted && t.leavingAt > m && t.happy >= H.stayAbove) {
+          t.breaking = bound;
+          rep.notices.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'baoDonDi'), broke: bound });
+        } else if (t.leavingAt == null && !bound && DTC.Rival.poach(t)) {
+          // V2 Bước 6: không vui mà bên Trọ Xanh rẻ hơn → nhảy trọ (vui lại từ 40 trước hạn thì ở lại)
+          t.leavingAt = m + 1;
+          t.leaveReason = 'troXanh';
+          rep.notices.push({ id: t.id, call: t.call, text: 'Bên Trọ Xanh rẻ hơn 15%, chắc em qua bển.', rival: true });
+        } else if (t.leavingAt == null && type.leaveChance && U.chance(type.leaveChance)) {
+          // Người nước ngoài: về nước bất ngờ, vui cũng phải đi
+          t.leavingAt = m + 1;
+          t.breaking = bound;
+          t.sudden = true;
+          rep.notices.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'baoDonDi'), broke: bound, sudden: true });
+        } else if (t.leavingAt != null && !t.evicted && !t.sudden && t.leavingAt > m && t.happy >= H.stayAbove) {
           t.leavingAt = null;
+          t.breaking = false;
+          if (t.leaveReason === 'troXanh') t.leaveReason = null;
           rep.stays.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'oLai') });
         }
       }
@@ -98,9 +121,11 @@
         const review = { stars, by: t.id, call: t.call, type: t.type, weight: R.leaveWeight, text: DTC.Lines.pick([t.type], reviewKind(stars)) };
         DTC.Reputation.addReview(review);
         const bye = DTC.Lines.pick([t.id, t.type], t.happy >= 50 ? 'donDiVui' : 'donDiBuon');
-        const room = t.room, deposit = t.deposit, owed = t.owedAmount;
-        DTC.Tenants.remove(t.id, t.evicted ? 'biMoiDi' : 'khongHaiLong', review);
-        rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, refund: Math.max(0, deposit - owed), unpaid: Math.max(0, owed - deposit) });
+        const room = t.room, deposit = t.deposit, owed = t.owedAmount, broke = t.breaking;
+        if (t.leaveReason === 'troXanh' && !t.evicted) DTC.Rival.poached(t);
+        DTC.Tenants.remove(t.id, t.evicted ? 'biMoiDi' : t.leaveReason || 'khongHaiLong', review);
+        rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, refund: broke ? 0 : Math.max(0, deposit - owed),
+          unpaid: Math.max(0, owed - deposit), kept: broke ? deposit : 0 });
       }
       rep.rels = DTC.Neighbors.monthDrift();
       rep.repTo = s.rep;

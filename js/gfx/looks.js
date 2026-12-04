@@ -14,9 +14,9 @@
       const look = {
         skin: pick(L.skin),
         hair,
-        hairColor: T.greyHair ? pick(L.grey) : T.dyedHair && rnd() < 0.8 ? pick(L.dyed) : pick(L.hair),
+        hairColor: T.greyHair ? pick(L.grey) : T.dyedHair && rnd() < 0.8 ? pick(L.dyed) : T.fairHair ? pick(L.fair) : pick(L.hair),
         top: pick(T.top),
-        topColor: pick(L.tops),
+        topColor: pick(T.topColors || L.tops),
         bottom: pick(fit(T.bottom)),
         bottomColor: pick(L.bottoms),
         shoes: pick(L.shoes),

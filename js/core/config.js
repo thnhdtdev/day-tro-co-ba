@@ -1,6 +1,9 @@
 // Số cân chỉnh chung. Muốn đổi nhịp game, tiền, công thức: sửa ở đây, không đụng logic.
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
+  // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
+  version: '0.2.0', versionNote: 'Chương 1–2',
+
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW
   // (điện thoại dọc) thì phóng nhỏ lại; hẹp hơn cả dãy trọ thì kéo ngang để xem.
@@ -55,6 +58,34 @@ DTC.CONFIG = {
     maxWaiting: 8,          // mỗi đợt (đầu tháng / xây xong) tối đa bao nhiêu người xem, nhiều phòng trống thì khỏi đông nghẹt
   },
 
+  // ----- Hồ sơ chủ trọ (js/systems/profile.js) -----
+  profile: {
+    name: 'Chủ trọ', house: 'Dãy Trọ Cô Ba',   // tên mặc định
+    nameMax: 18, houseMax: 20,                // dài tối đa (bảng hiệu ở cổng nhỏ)
+    roomMonths: 36,                           // giá trị một phòng ≈ 3 năm tiền thuê hợp lý
+  },
+
+  // ----- Tình huống -----
+  situations: {
+    autoSec: 20,            // hộp tình huống mở mà không chọn: sau bao nhiêu giây (giờ thật) tự chọn (người treo máy)
+  },
+
+  // ----- Người đặc biệt (V2 Bước 4: js/systems/specials.js) -----
+  specials: {
+    every: 4,               // mỗi chương: cách bao nhiêu tháng có một người đặc biệt ghé (2–3 người mỗi chương)
+    stayDays: 8,            // người đặc biệt đợi lâu hơn người thường (chỉ ghé một lần)
+    tries: 3,               // bước cần phòng trống / người phù hợp: đợi tối đa mấy tháng rồi bỏ bước
+    paintingPrice: 10000000, paintingMax: 30000000, sellChance: 0.5,   // tranh anh Khoa: mỗi bức 10tr, tối đa 30tr, 50% bán được
+    fundChance: 0.5,        // anh Đạt gọi vốn thành công
+    officeMonths: 6,        // thành công: trả gấp đôi mấy tháng rồi dọn sang văn phòng lớn
+    investBack: 15000000,   // góp 5 triệu, thành công trả gấp ba
+    refer: 3,               // anh Đạt thành công: giới thiệu mấy người tới thuê
+    repairMul: 0.6,         // ông Năm dạy sửa đồ: hư vặt sửa còn 60% giá
+    viralMonths: 3,         // clip Vy – Vân nổi: người xem phòng đông hơn trong mấy tháng
+    matchChance: 0.55,      // chị Linh se duyên trúng
+    loveMul: 3,             // chị Linh đang mai mối: yêu nhau dễ gấp mấy lần
+  },
+
   // ----- Danh tiếng, hài lòng, độ bền -----
   rep: {
     start: 3, window: 20,
@@ -86,6 +117,26 @@ DTC.CONFIG = {
     selfFixChance: 0.5,     // người biết sửa đồ: mỗi ngày tự sửa chỗ hư phòng mình với tỉ lệ này
     helpFixChance: 0.08,    // ... và sửa giúp một phòng khác (có khi giúp cả dãy)
   },
+  // V2 · hợp đồng khi cho thuê (js/systems/contracts.js)
+  contract: {
+    options: [0, 6, 12],    // không hợp đồng (như V1), 6 tháng, 12 tháng
+    priceFactor: { 6: 0.97, 12: 0.95 },   // ký hợp đồng thì người thuê chịu giá thấp hơn chút
+    holdAbove: 15,          // đang có hợp đồng: buồn tới đâu cũng ráng ở, trừ khi dưới 15 (bỏ ngang, mất cọc)
+    signHappy: 50,          // người đang ở chịu ký hợp đồng khi hài lòng từ 50
+    signJoy: 3,             // ký xong yên tâm: +3 hài lòng
+  },
+  // V2 · điện nước theo đồng hồ (js/systems/utility.js). Người thuê trả theo số; chủ trọ trả công ty giá gốc.
+  utility: {
+    cost: 2500,             // chủ trọ trả công ty điện mỗi số (kWh) — rẻ hơn giá nhà nước chút: bù tháng ai khất, ai được bao
+    rates: { nhaNuoc: 2800, cao: 4000 },          // chủ trọ thu người thuê mỗi số
+    waterCost: 90000,       // nước mỗi người mỗi tháng (chủ trọ trả)
+    water: { nhaNuoc: 100000, cao: 150000 },      // nước mỗi người (chủ trọ thu)
+    acKwh: 90, inverterKwh: 50, fanKwh: 10, heaterKwh: 25,   // điện thêm theo đồ trong phòng
+    hotSeason: 1.3,         // mùa nóng máy lạnh chạy nhiều hơn
+    caoGrief: 2,            // thu giá cao: −2 hài lòng mỗi tháng
+    highBill: 800000,       // hoá đơn trên mức này: −1 hài lòng (than tiền điện)
+  },
+
   neighbors: {
     farFactor: 0.5,         // không ở gần thì tính một nửa
     verticalFactor: 0.7,    // ở ngay tầng trên / dưới: × 0,7 (người trên đi lại, người dưới nghe)

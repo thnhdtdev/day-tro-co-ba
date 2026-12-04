@@ -11,13 +11,23 @@ assets/fonts, icons   phông chữ (chép từ Tiệm Trà Sữa), icon app
 
 data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   house.js            bố cục dãy trọ, tình trạng phòng lúc đầu
+  chapters.js         4 chương V2: mở tính năng gì, mục tiêu, thưởng, Cô Ba gọi
   story.js            Cô Ba, anh Tuấn, bác Sáu
-  tenant-types.js     6 kiểu người thuê
-  traits.js           9 nét riêng
+  tenant-types.js     11 kiểu người thuê (5 kiểu V2 có chapter: 2)
+  traits.js           14 nét riêng (5 nét V2 có chapter: 2)
   compat.js           bảng hợp nhau giữa các kiểu
   upgrades.js         nâng cấp phòng và nâng cấp chung
   months.js           12 tháng: mùa, mưa, nhiệm vụ Cô Ba
   situations.js       tình huống (khung + 2 mẫu; Bước 6 viết đủ 16)
+  life.js             cuộc đời người thuê (V2): các lần sang giai đoạn + tình huống hẹn (scheduled)
+  specials.js         người đặc biệt (V2): 8 người, chương nào ghé, các bước chuỗi chuyện + tình huống của chuỗi
+  tasks.js            nhiệm vụ theo chương (V2): nhóm nhiệm vụ (chỉ số / đếm việc / giữ n tháng liền) + việc trong tháng
+  hood.js             khu phố (V2): cô Tư, anh Sơn, chú Bảy, mốc uy tín, việc làm ở từng nhà, việc hàng xóm nhờ, tiệc mời hẻm
+  rival.js            Trọ Xanh (V2): tháng mở, danh tiếng, giành khách, nhảy trọ, chuỗi chuyện chú Hai (tình huống 'tx-…')
+  events.js           sự kiện lớn (V2): metro (tin đồn / thi công / chạy), mở rộng đường, ngập lịch sử, mất điện (tình huống 'ev-…')
+  spots.js            cho thuê chỗ trống quanh dãy (từ Chương 1): biển quảng cáo (3 bên), xe bánh mì, cột ăng-ten; giá, số tháng, ảnh hưởng người thuê, phạt chấm dứt, chuyện đi kèm
+  hui.js              chơi hụi với cô Tư (từ Chương 1): tháng rủ, số phần, mức góp, hệ số hốt sớm / trễ, tỉ lệ dây chênh vênh, tin đồn, bể
+  kiosk.js            ki-ốt mặt bằng (V2, từ Chương 2): giá cải tạo P1, 6 loại tiệm (ai thích / ai không, giờ mở cửa), tính cách chủ tiệm, giá mặt bằng
   lines.js            thoại gốc
   lines-trend.js      thoại hot trend (thay riêng khi trend cũ)
   looks.js            ngoại hình: màu da/tóc/áo, kiểu theo nghề, ngoại hình Cô Ba, anh Tuấn, bác Sáu
@@ -34,11 +44,14 @@ js/core/              LÕI: không biết gì về dãy trọ
 js/systems/           LOGIC game (không vẽ, không HTML)
   clock.js            ngày → tháng, giờ, sáng tối
   economy.js          tiền, nợ, sổ thu chi
+  chapters.js         chương V2: has('tính năng'), mục tiêu, hết chương, bản lưu đầu chương
   reputation.js       danh tiếng, đánh giá
   house.js            phòng, độ bền, giá hợp lý, sát vách
+  contracts.js        hợp đồng 6/12 tháng: giá thấp hơn, ráng ở, bỏ ngang mất cọc, đuổi thì đền
   tenants.js          người thuê
   lines.js            chọn câu thoại (trộn thoại gốc + hot trend)
   viewing.js          người xem phòng: sinh theo mùa, đợi, mặc cả, cho thuê, tiền cọc
+  utility.js          điện nước theo đồng hồ: số điện theo kiểu người + đồ trong phòng, thu giá nhà nước / giá cao
   rent.js             cuối tháng: gõ cửa thu tiền, khất / né mặt / trừ cọc, trả ngân hàng, thua khi âm 2 tháng
   neighbors.js        hàng xóm: điểm hợp nhau, quan hệ riêng từng cặp, đổi phòng, bác Sáu kể chuyện
   construction.js     xây thêm (tầng 2): vay / tự bỏ tiền, xin giấy, thi công, phòng mới
@@ -46,7 +59,17 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   happiness.js        hài lòng hằng tháng, nét riêng lộ ra, báo dọn đi, dọn đi, tự chấm sao
   reviews.js          nhóm review: bài đăng, bình luận (mỗi bài là một đánh giá gấp 3)
   story.js            cốt truyện + mùa: anh Tuấn, người bí ẩn, chia tay, tạm trú, Tết, sinh viên dọn đi, mùa nóng
-  situations.js       tình huống: bốc 2–4 cái mỗi tháng, áp dụng hệ quả, hạn 3 ngày
+  situations.js       tình huống: bốc 2–4 cái mỗi tháng, áp dụng hệ quả, hạn 3 ngày; schedule() hẹn đúng người
+  life.js             cuộc đời (V2): sang giai đoạn cuối tháng, ở chung, người cũ quay lại, album (t.life)
+  specials.js         người đặc biệt (V2): ghé xem phòng theo chương, chuỗi chuyện riêng (t.special), việc riêng từng chuỗi (OPS)
+  tasks.js            nhiệm vụ theo chương (V2): đếm việc qua sự kiện, chấm điều kiện cuối tháng, thưởng (state.tasks)
+  hood.js             khu phố (V2): uy tín, thân, việc nhờ, ưu đãi; bấm vào nhà trong hẻm (state.hood)
+  rival.js            Trọ Xanh (V2): mở giữa Chương 2, danh tiếng riêng, giành khách, người buồn nhảy trọ, chuỗi chuyện chú Hai (state.rival)
+  events.js           sự kiện lớn (V2, mô-đun BigEvents): hẹn theo chương / ngẫu nhiên theo mùa, giá metro, ngập, mất điện (state.events)
+  spots.js            cho thuê chỗ trống: người hỏi thuê theo lịch, đồng ý / đòi thêm / từ chối (tình huống 'ct-…'), thu tiền cuối tháng (nhóm sổ 'chothue'), ảnh hưởng hài lòng, ăng-ten làm người xem phòng sợ (state.spots)
+  hui.js              chơi hụi: cô Tư rủ ('hui-moi'), góp cuối tháng (nhóm sổ 'hui'), hốt (Nâng cấp → Kiếm thêm), tin đồn ('hui-tin-don'), bể ('hui-be'), hết dây tự hốt cuối (state.hui)
+  kiosk.js            ki-ốt mặt bằng (V2): cải tạo P1 (P1 rời state.rooms, cất trong state.kiosk.saved), người hỏi thuê, mặc cả, thu tiền mặt bằng cuối tháng, ảnh hưởng hài lòng, hết hợp đồng, đổi lại thành phòng; bước B: đầu tháng chấm tiệm đắt / ế, hẹn tình huống 'ks-…', trùng nghề hàng xóm, khách quen hỏi phòng (state.kiosk)
+  profile.js          hồ sơ chủ trọ: tên chủ trọ, tên dãy trọ (bảng hiệu ở cổng), tài sản ước tính (state.profile)
   quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
   endings.js          3 kết thúc, chế độ chơi tiếp
   weather.js          mưa theo mùa
@@ -60,6 +83,9 @@ js/gfx/               HÌNH
   render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ
   scene.js            trời, phố, dây điện, hẻm, 4 phòng có nội thất, mái tôn, cổng, sân phơi
   icons.js            icon pixel cho HTML
+  spots-scene.js      biển quảng cáo, cột ăng-ten trên mái, xe bánh mì ngoài hẻm (giờ bán / trùm bạt), đèn ban đêm; bấm: mở bảng Nâng cấp
+  kiosk-scene.js      ki-ốt ở ô P1: đang thi công, cửa cuốn dán giấy cho thuê, 6 kiểu tiệm (chủ tiệm, quầy, đồ theo loại), người hỏi thuê có "!", khách ghé mua; bấm: mở bảng Ki-ốt
+  hood-scene.js       khu phố (chỉ để nhìn): mặt tiền tạp hoá / cà phê / nhà tổ trưởng, hàng xóm đứng trước nhà, bà bán xôi, xe rác, con nít, người đi ngang
 
 js/audio/sound.js     âm thanh 8-bit (chép từ Tiệm Trà Sữa)
 js/ui/                GIAO DIỆN HTML
@@ -67,16 +93,21 @@ js/ui/                GIAO DIỆN HTML
   hud.js              thanh trên, thanh dưới
   upgrade-row.js      một dòng nâng cấp trong bảng (hình, chấm cấp, nút lên cấp)
   room-panel.js       bảng phòng: độ bền, sự cố, sửa chữa, nâng cấp từng phòng
-  shared-panel.js     bảng nâng cấp chung (nút Nâng cấp)
+  shared-panel.js     bảng Nâng cấp (nút Nâng cấp): Kiếm thêm (cho thuê chỗ, ki-ốt) · xây dựng · điện nước · từng phòng · nâng cấp chung
   month-end.js        bảng đi thu tiền + tổng kết tháng, màn thua
   viewing-card.js     thẻ hồ sơ người xem phòng
-  book.js             sổ người thuê (đang ở + đã đi)
+  book.js             album người thuê: đang ở / đã đi / quan hệ, dòng thời gian từng người
   tenant-card.js      thẻ người thuê (bấm vào người)
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
-  situation-ui.js     hộp tình huống, chip việc đang chờ, thanh nhiệm vụ
+  situation-ui.js     hộp tình huống (thanh thời gian tự chọn, ô "không hỏi lại"), chip việc đang chờ
+  task-card.js        khung nhiệm vụ góc trái dưới: nhiệm vụ Cô Ba (Chương 1) / nhóm nhiệm vụ + việc trong tháng + mục tiêu chương
+  kiosk-panel.js      bảng Ki-ốt mặt bằng (bấm ki-ốt, hoặc Nâng cấp → Ki-ốt): cải tạo, người hỏi thuê (giá, 6/12 tháng, cho thuê / từ chối), tiệm đang thuê; cô Tư giới thiệu lần đầu
+  hood-panel.js       bảng Khu phố (nút Khu phố, ô uy tín trên thanh trên, bấm nhà trong hẻm): uy tín, hàng xóm, ghé từng nhà
+  manage.js           bảng Quản lý dãy trọ (bấm avatar góc trái thanh trên): thẻ chủ trọ, đổi tên, bảng hiệu, ô chỉ số
   reviews-ui.js       màn hình nhóm review
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
+  intro.js            đoạn mở đầu khi bắt đầu ván mới (xem lại trong Cài đặt): 5 cảnh vẽ pixel trên canvas riêng 256×144 (văn phòng, dọn đồ, chất đồ lên xe, chạy qua Sài Gòn có Landmark 81, vào hẻm 47), chữ thoại HTML, chạm để tua, Bỏ qua
   title.js            màn hình đầu: Chơi tiếp / Ván mới
 js/dev/debug.js       tham số thử nghiệm, bảng xem trạng thái
 js/main.js            khởi động + vòng lặp (nạp cuối cùng)
@@ -84,6 +115,7 @@ docs/                 tài liệu
 tools/nhan-vat.html   xem thử mọi nhân vật: 4 hướng × 3 khung, 5 tâm trạng, chân dung
 tools/do-vat.html     xem thử hình minh hoạ mọi cấp nâng cấp
 tools/icon.html       icon game 32×32 (xuất ra assets/icons/)
+tools/version.py      đổi số phiên bản (màn hình đầu) + gắn ?v= cho file JS / CSS trong index.html trước khi đưa lên web (docs/DEPLOY.md)
 ```
 
 ## 5 luật nhà
@@ -148,6 +180,23 @@ Không phải sửa `main.js`.
 | `quest:done` | `{ quest, reward }` | quests |
 | `review:post` | `{ post }` | reviews |
 | `story:tuanPaid` / `story:mystery` / `story:news` | … | story |
+| `chapter:start` / `chapter:end` | `{ chapter }` / `{ chapter, ok, goals, reward, next }` | chapters |
+| `contract:sign` | `{ tenant, months }` | contracts |
+| `utility:rate` | `{ rate }` | utility |
+| `life:change` / `life:merge` | `{ tenant, change, other }` / `{ tenant, other }` | life |
+| `special:arrive` / `special:runaway` | `{ viewer }` / `{ tenants }` | specials (người đặc biệt ghé / anh Đạt bỏ trốn) |
+| `profile:change` | `{}` | profile (đổi tên chủ trọ / dãy trọ) |
+| `task:goal` / `task:group` / `task:month` | `{ group, goal, text }` / `{ group, reward, next }` / `{ reward }` | tasks (xong một mục / xong nhóm / đủ việc trong tháng) |
+| `hood:change` / `hood:offer` / `hood:job` | `{ rep, delta, why }` / `{ from, job }` / `{ from, job, ok, text }` | hood (uy tín đổi / hàng xóm nhờ việc / xong hoặc hỏng việc nhờ) |
+| `hood:fund` / `hood:warn` / `hood:refer` / `hood:tap` | `{}` / `{ from, text }` / `{ from }` / `{ id }` | hood (góp quỹ / cô Tư báo trước / anh Sơn giới thiệu khách / bấm vào nhà trong hẻm) |
+| `rival:open` / `rival:teaser` / `rival:refer` / `rival:poach` / `rival:mode` | `{}` / `{ text }` / `{}` / `{ tenant }` / `{ mode }` | rival (Trọ Xanh mở / cô Tư kể trước / chú Hai giới thiệu khách / người thuê nhảy sang / đổi chế độ) |
+| `kiosk:build` / `kiosk:ready` / `kiosk:arrive` / `kiosk:gone` | `{}` / `{}` / `{ app }` / `{ app, why }` | kiosk (bắt đầu cải tạo / làm xong / người hỏi thuê tới / đi) |
+| `kiosk:rent` / `kiosk:pay` / `kiosk:leave` / `kiosk:revert` / `kiosk:tap` | `{ shop }` / `{ shop, amount, late }` / `{ shop, refund, quit }` / `{}` / `{ app }` | kiosk (ký thuê / trả tiền mặt bằng / dọn đi: hết hạn hoặc bỏ ngang / đổi lại thành phòng), kiosk-scene (bấm ki-ốt) |
+| `kiosk:biz` / `kiosk:rival` / `kiosk:refer` / `kiosk:change` | `{ shop, biz }` / `{ shop, who }` / `{ shop }` / `{ shop, what }` | kiosk (đầu tháng: đắt / bình thường / ế · trùng nghề cô Tư / anh Sơn · khách quen hỏi phòng · tình huống đổi hợp đồng) |
+| `spot:offer` / `spot:rent` / `spot:end` / `spot:pay` | `{ id }` / `{ id, cur }` / `{ id, cur, cancel }` / `{ id, amount }` | spots (có người hỏi thuê chỗ / ký / hết hạn hoặc chấm dứt / thu tiền) |
+| `hui:join` / `hui:pay` / `hui:take` / `hui:bust` / `hui:end` | `{ line }` / `{ line }` / `{ line, amount, auto }` / `{ line, lost }` / `{ line }` | hui (vô dây / góp / hốt / bể / hết dây) |
+| `task:count` | `{ keys }` | tasks (mỗi lần đếm việc; hood.js dùng cho việc nhờ kiểu đếm) |
+| `title:close` | — | title (đóng màn hình đầu) |
 | `tenant:in` | `{ tenant }` | tenants |
 | `tenant:out` | `{ tenant, reason, refund }` | tenants (dọn đi) |
 | `tenant:price` | `{ tenant, delta }` | tenants (đổi giá thuê) |
@@ -200,7 +249,7 @@ Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu
 
 ## Lớp vẽ (z)
 
-0 trời, phố, dây điện · 10 nhà (gồm hành lang tầng trên, sân thượng, cầu thang) · 12 người đang ngủ · 15 khung chọn phòng · 18 xe máy · 19 mèo · 20 người · 22 lan can ban công · 23 giàn giáo · 36 mưa · 40 trời tối · 45 đèn phòng, đèn cổng · 46 đèn lồng tiệc · 50 bong bóng thoại, biểu tượng tâm trạng trên đầu, dấu "!" người xem phòng
+0 trời, phố, dây điện · 10 nhà (gồm hành lang tầng trên, sân thượng, cầu thang, mặt tiền nhà trong hẻm) · 10.3 ki-ốt P1 · 10.4 biển quảng cáo, cột ăng-ten · 11 mặt nước ngập · 12 người đang ngủ · 15 khung chọn phòng · 18 xe máy · 19 mèo, hàng xóm trong hẻm · 20 người · 20.4 người hỏi thuê ki-ốt, khách mua · 21 người ngoài hẻm · 21.3 xe bánh mì · 22 lan can ban công · 23 giàn giáo · 35 nước ngập tới gối từng người · 36 mưa · 40 trời tối · 45 đèn phòng, đèn cổng, đèn tiệm · 46 đèn lồng tiệc · 50 bong bóng thoại, biểu tượng tâm trạng trên đầu, dấu "!" người xem phòng / hàng xóm nhờ việc
 
 ## Nhân vật
 
@@ -227,7 +276,7 @@ Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo
 
 ## Thử nghiệm
 
-- `index.html?ngay=30&gio=23` tới ngay cuối tháng · `?moi` ván mới · `?seed=123` ván mới chơi lại y hệt · `?tien=50000000` · `?thang=5` · `?ngay=28` · `?gio=19` · `?nhanh` (thêm ×10).
+- `index.html?ngay=30&gio=23` tới ngay cuối tháng · `?moi` ván mới · `?seed=123` ván mới chơi lại y hệt · `?tien=50000000` · `?thang=5` · `?ngay=28` · `?gio=19` · `?nhanh` (thêm ×10). · `?khupho=70` (vào Chương 2, uy tín khu phố 70, hàng xóm nhờ việc ngay). · `?full` (bật hết: Chương 2, tầng 2, 200 triệu, uy tín 70, thân 60, Trọ Xanh mở, ×10; thêm tham số khác để đổi) · `?doithu` (Trọ Xanh mở, chuỗi chuyện chú Hai trong vài ngày) · `?sukien=ngap` (ngap, matdien, metrotin, thicong, metrochay, moduong). · `?kiot` (P1 thành ki-ốt trống, có người hỏi thuê) · `?kiot=banh-mi` (có sẵn tiệm: giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail) · `&ks=giam-gia` (tình huống ki-ốt hiện ngay: giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don) · `&ksbiz=e` (ép tiệm ế / dat / tb). · `?ct=bien,xe,angten` (người hỏi thuê chỗ tới ngay) · `?ct=thue` (cho thuê sẵn cả ba). · `?hui` (cô Tư rủ chơi hụi ngay) · `?hui=1000000` (đã vô dây) · `?hui=be` (dây chênh vênh, tin đồn ngay).
 - Có tham số trên địa chỉ thì **không lưu** để khỏi đè ván thật.
 - Phím `` ` `` bật bảng trạng thái. Console: `DTC.state`, `DTC.Clock.nextMonth()`, `DTC.Economy.add(1e6, 'thử')`.
 - Phím cách: dừng / chạy.
@@ -243,3 +292,17 @@ Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo
 | 5 Nâng cấp | ✅ xong |
 | 6 Tình huống | ✅ xong |
 | 7 Hoàn thiện | ✅ xong |
+
+## Chương (V2)
+
+- Tính năng mới của V2 hỏi `DTC.Chapters.has('ten')` trước khi chạy, để V1 (Chương 1) giữ nguyên. Thêm tính năng cho chương: ghi tên vào `unlocks` trong `data/chapters.js`.
+- Kiểu người, nét riêng có `chapter: n` chỉ xuất hiện từ chương đó (viewing.js lọc).
+- Nhiệm vụ chương (`data/tasks.js`): thêm nhóm cho chương n vào `groups[n]`. Chỉ số / việc / điều kiện mới: thêm vào `NOW` / `COUNT` / `END` trong `js/systems/tasks.js`.
+- Khu phố (`data/hood.js`): thêm việc hàng xóm nhờ = thêm một mục vào `jobs` (kind pay / wait / count / now / quiet). Thêm việc làm ở một nhà: `actions[người]`; việc cần code riêng viết vào `OPS` trong `js/systems/hood.js`. Tình huống đổi uy tín: `{ hood: n }`, chỉ xảy ra khi có khu phố: `unlock: 'khuPho'`, khi uy tín thấp: `hoodBelow: n`.
+- Cho thuê chỗ (`data/spots.js`): thêm bên hỏi thuê = thêm một mục `offers` (price, months, all / like / fear / near, scare, rep); thêm chỗ mới = thêm một mục `list` + tình huống `ct-<chỗ>` + vẽ trong js/gfx/spots-scene.js. Chữ trong tình huống `{ct:<chỗ>:ai|ben|gia|giaCao|thang|hieuUng|loi|ten}`, chân dung `face: 'ct:<chỗ>'`.
+- Hụi (`data/hui.js`): số trong file; tình huống `hui-…`, chữ `{hui:hot | cuoi | gop | mat | tin | p1}`, thao tác `{ hui: 'join' | 'decline' | 'take' }` · `{ huiTrue, yes, no }`.
+- Ki-ốt (`data/kiosk.js`): thêm loại tiệm = thêm một mục `shops` (like / all / near / open / rentMul) và vẽ đồ trong tiệm ở `GOODS` (js/gfx/kiosk-scene.js). Ki-ốt làm từ P1: P1 không còn trong `state.rooms` (mọi hệ thống phòng tự bỏ qua), tiền ghi sổ nhóm `matbang`. Mục tiêu "lấp đầy cả dãy" tính ki-ốt có tiệm như một phòng (`Kiosk.fillCount`). Điểm đắt / ế: `biz` trong data/kiosk.js, lý do từng phần ở `Kiosk.bizParts()`. Chuyện của tiệm: tình huống `ks-…` (`face: 'kiosk'` = chân dung chủ tiệm, chữ `{chuTiem}` `{tiem}`), thao tác `{ kiosk: 'cut' | 'raise' | 'extend' | 'leaveEnd' | 'quit' | 'sidewalk' | 'calm' | 'payDeposit' }` và `{ kioskChance: { dat, tb, e }, yes, no }`.
+- Trọ Xanh (`data/rival.js`): con số giành khách, nhảy trọ, danh tiếng; bước chuỗi chuyện trong `chain` (tình huống `tx-…`). Sự kiện lớn (`data/events.js`): thêm một mục (theo chương: `chapter` + `at`; ngẫu nhiên: `random` + `season` + `chance`) và một tình huống `ev-…` có `scheduled: true`. Tình huống không có người thuê liên quan thì `face: 'chuHai'` để hiện chân dung.
+- Người đặc biệt (`data/specials.js`): thêm người mới = thêm một mục + các tình huống `scheduled: true` của chuỗi. Việc không làm được bằng thao tác có sẵn thì viết vào `OPS` trong `js/systems/specials.js` (khoá `'id.ten'`), gọi bằng `{ sp: 'id', op: 'ten' }`.
+- Vào chương mới: `Save.checkpoint()` chụp bản đầu chương (khoá `day-tro-co-ba-save-chuong`). Thua thì `Game.restartChapter()`.
+- Trả ngân hàng mỗi tháng theo `Chapters.debtPerMonth`. Thanh nợ vẽ theo `state.debtPeak` (khoản lớn nhất của đợt vay đang trả).

@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 9,
+    VERSION: 19,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -86,6 +86,70 @@
         s.construction = null;
         return s;
       },
+      // Bản 9 (V2 Bước 1) chưa có chương, hợp đồng, điện nước. Đã trả xong nợ V1 thì vào thẳng Chương 2.
+      9: s => {
+        s.chapter = s.ending
+          ? { n: 2, startM: s.time.m, intro: false, pending: null, done: {} }
+          : { n: 1, startM: 0, intro: true, pending: null, done: {} };
+        s.utility = { rate: 'nhaNuoc' };
+        s.debtPeak = s.debt > 0 ? Math.max(DTC.CONFIG.money.debt, s.debt) : 0;
+        for (const t of Object.values(s.tenants)) { t.contract = 0; t.contractUntil = -1; t.breaking = false; t.friendOf = null; }
+        return s;
+      },
+      // Bản 10 (V2 Bước 2) chưa có cuộc đời người thuê, album
+      10: s => {
+        s.lifeNext = [];
+        for (const t of Object.values(s.tenants)) {
+          t.life = [{ m: t.since, text: 'Dọn vào ' + t.room, look: JSON.parse(JSON.stringify(t.look)) }];
+          t.stage = null; t.married = false; t.returning = false;
+        }
+        return s;
+      },
+      // V2 Bước 4: người đặc biệt. Đang ở Chương 2 thì tháng sau người đầu tiên ghé
+      11: s => {
+        s.specials = { seen: {}, nextM: s.chapter.n >= 2 ? s.time.m + 1 : null, paintings: 0, mural: false, suaRe: false, viralUntil: -1, runaway: [] };
+        for (const id of ['tuan', 'bac-sau']) if (s.tenants[id] && !s.tenants[id].gender) s.tenants[id].gender = 'nam';   // bản cũ thiếu giới tính
+        return s;
+      },
+      // Nhiệm vụ theo chương (tasks.js): đang ở Chương 2 thì afterLoad mở nhóm đầu
+      12: s => {
+        s.tasks = { ch: 0, g: 0, c: {}, st: {}, ok: {}, log: [], month: null };
+        return s;
+      },
+      // Hồ sơ chủ trọ (profile.js)
+      13: s => {
+        s.profile = { name: DTC.CONFIG.profile.name, house: DTC.CONFIG.profile.house };
+        return s;
+      },
+      // V2 Bước 5: khu phố (hood.js). Đang ở Chương 2 thì afterLoad mở khu phố (uy tín bắt đầu 30)
+      // V2 Bước 6: Trọ Xanh (rival.js: đang ở Chương 2 thì afterLoad hẹn ngày mở) + sự kiện lớn (events.js)
+      15: s => {
+        s.rival = { planM: null, open: false, openM: null, rep: DTC.data.rival.rep, rel: 0, mode: 'chua', full: 0, teased: false, chain: {}, chatDay: -9, poached: 0 };
+        s.events = { done: {}, price: null, news: [], floodUntil: -1, blackoutUntil: -1, gen: false };
+        return s;
+      },
+      14: s => {
+        const H = DTC.data.hood, close = {};
+        for (const p of H.places) close[p.id] = H.closeStart;
+        s.hood = { started: false, met: false, rep: H.start, close, offer: {}, job: {}, next: {}, used: {}, log: [], warned: {}, sonM: -1, lastJob: null };
+        return s;
+      },
+      // Ki-ốt mặt bằng (kiosk.js, mở từ Chương 2)
+      16: s => {
+        s.kiosk = { stage: 'none', untilM: null, saved: null, apps: [], nextId: 1, shop: null, paidM: -1, met: false, log: [] };
+        return s;
+      },
+      // Cho thuê chỗ trống quanh dãy (spots.js): người hỏi đầu tiên tới từ tháng sau (afterLoad điền các chỗ)
+      17: s => {
+        s.spots = { log: [] };
+        for (const d of DTC.data.spots.list) s.spots[d.id] = { next: Math.max(d.firstM, s.time.m + 1), offer: null, cur: null, paidM: -1 };
+        return s;
+      },
+      // Chơi hụi với cô Tư (hui.js): cô Tư rủ từ tháng sau
+      18: s => {
+        s.hui = { next: Math.max(DTC.data.hui.firstM, s.time.m + 1), invited: false, line: null, busts: 0, log: [] };
+        return s;
+      },
     },
 
     has() {
@@ -101,10 +165,26 @@
       } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
     },
 
-    // Tải bản lưu. Trả về false nếu không có hoặc hỏng (khi đó main.js mở ván mới).
-    load() {
+    // Bản "đầu chương" (V2): chụp lúc vào chương mới. Thua thì chơi lại từ đây thay vì từ đầu game.
+    checkpoint() {
+      if (!this.enabled || !DTC.state) return;
+      DTC.state.rng = DTC.util.rngState();
+      try { localStorage.setItem(C.key + '-chuong', JSON.stringify(DTC.state)); } catch (e) { /* bỏ qua */ }
+    },
+    // Chương của bản đầu chương (0 = không có)
+    checkpointChapter() {
+      try { const s = JSON.parse(localStorage.getItem(C.key + '-chuong')); return s && s.chapter ? s.chapter.n : 0; } catch (e) { return 0; }
+    },
+    loadCheckpoint() {
+      let raw = null;
+      try { raw = localStorage.getItem(C.key + '-chuong'); } catch (e) { return false; }
+      return !!raw && this.load(raw);
+    },
+
+    // Tải bản lưu (raw: chuỗi JSON khác, ví dụ bản đầu chương). Trả về false nếu không có hoặc hỏng (khi đó main.js mở ván mới).
+    load(raw) {
       let s;
-      try { s = JSON.parse(localStorage.getItem(C.key)); } catch (e) { return false; }
+      try { s = JSON.parse(raw != null ? raw : localStorage.getItem(C.key)); } catch (e) { return false; }
       if (!s || typeof s.v !== 'number' || s.v > this.VERSION) return false;
       while (s.v < this.VERSION) {
         const up = this.migrations[s.v];
@@ -120,7 +200,7 @@
     },
 
     clear() {
-      try { localStorage.removeItem(C.key); } catch (e) { /* bỏ qua */ }
+      try { localStorage.removeItem(C.key); localStorage.removeItem(C.key + '-chuong'); } catch (e) { /* bỏ qua */ }
     },
 
     // main.js gọi mỗi khung hình

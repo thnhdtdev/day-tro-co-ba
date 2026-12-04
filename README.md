@@ -14,6 +14,15 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 - **Tình huống** hiện giữa tháng: chọn cách xử lý. Có cái để sau được 3 ngày.
 - **Cuối tháng**: gõ cửa thu tiền → trả ngân hàng 5 triệu → tổng kết. Dư tiền thì trả thêm nợ.
 - Âm tiền 2 tháng liền, hoặc hết 12 tháng còn nợ: ngân hàng siết nhà. Trả xong nợ sớm: Cô Ba về thăm, chơi tiếp không giới hạn.
+- **Chương 2 (V2)**: trả xong nợ thì tháng sau vào Chương 2 "Lên tầng". Mục tiêu 12 tháng: xây tầng 2, lấp đầy 8 phòng, giữ 3,5 sao (thưởng 10tr). Mở thêm 5 kiểu người (văn phòng, công nhân, gia đình có con nhỏ, người nước ngoài, nghệ sĩ), 5 nét riêng mới, **hợp đồng** 6/12 tháng khi cho thuê, **điện nước** theo đồng hồ (Nâng cấp → Điện nước: thu giá nhà nước hay giá cao). Thua ở Chương 2 thì chơi lại từ đầu chương.
+- **Người thuê có cuộc đời (Chương 2)**: ra trường, thăng chức, mất việc, yêu nhau rồi dọn về ở chung, cưới, có em bé, về quê, con cái đón về. Mỗi chuyện có tình huống để chủ trọ phản ứng. Người cũ đi vui có thể quay lại; người đang rất vui hay dẫn bạn tới thuê. **Sổ người thuê** thành album có dòng thời gian từng người.
+- **Cho thuê chỗ trống (từ Chương 1)**: người ta tự tới hỏi thuê (hộp tình huống): **biển quảng cáo** trên mái (nhà mạng 400k, nước ngọt 300k, app vay tiền 800k nhưng mất danh tiếng), **xe bánh mì** trước cổng (500k, shipper / công nhân / sinh viên thích, phòng sát cổng than ồn), **cột ăng-ten** (2tr/tháng, ký 12 tháng, gỡ sớm phạt 5tr, người già và gia đình sợ sóng, vài người xem phòng bỏ đi). Đồng ý / đòi thêm 30% (có thể mất khách) / từ chối. Cuối tháng tự thu, bảng tổng kết có dòng riêng. Xem và chấm dứt ở Nâng cấp → Kiếm thêm. Lâu lâu có chuyện: xe bánh mì xin bán buổi tối, gió làm rách biển, người thuê ký đơn phản đối ăng-ten.
+- **Chơi hụi với cô Tư (từ Chương 1)**: tháng 9 cô Tư rủ vô dây hụi 10 phần, góp 500k / 1tr / 2tr mỗi tháng (tự trừ cuối tháng). Cần tiền thì **hốt** trước một cục (Nâng cấp → Kiếm thêm → Hốt hụi ngay), hốt càng trễ càng lời (góp 500k: hốt tháng đầu 4tr, tháng cuối 5,75tr); hốt rồi vẫn góp tới hết dây. Có dây chênh vênh: cô Tư kể tin đồn (hốt ngay / mua bánh hỏi kỹ / ở lại), rồi có thể **bể hụi**: chưa hốt thì mất tiền đã góp, đã hốt thì khỏi góp tiếp. Hết dây chưa hốt thì tự hốt tháng cuối; vài tháng sau cô Tư rủ dây mới.
+- **Ki-ốt mặt bằng (Chương 2)**: Nâng cấp → Ki-ốt mặt bằng. Đục tường P1 (phải đang trống) thành ki-ốt: 15 triệu, thi công 1 tháng. Xong thì người ta tới hỏi thuê mở tiệm (giặt sấy, cà phê, bánh mì, sửa xe, tạp hoá, tóc nail): xem lời giới thiệu, gợi ý tính cách, tiệm đó làm người đang ở vui hay buồn ra sao, rồi chỉnh giá, chọn 6 / 12 tháng, cho thuê (có thể bị mặc cả). Cọc 2 tháng, cuối tháng tự thu tiền mặt bằng. Đổi lại thành phòng: 8 triệu. Mỗi đầu tháng tiệm **đắt / bình thường / ế** (uy tín khu phố, tính chủ tiệm, người trong dãy hay mua, metro, ngập, kê bàn ra hẻm…; bảng Ki-ốt ghi rõ vì sao), kéo theo chuyện: tiệm ế xin giảm giá hoặc bỏ ngang, tiệm đắt xin gia hạn sớm, xin kê bàn ra hẻm, người thuê than khói / ồn, chủ tiệm xin khất. Sắp hết hợp đồng thì hỏi gia hạn (giá cũ / tăng giá / không). Cho mở tạp hoá hay cà phê là trùng nghề cô Tư, anh Sơn: họ giận. Tiệm đắt thì khách quen hay hỏi phòng.
+- **Quản lý dãy trọ**: bấm avatar chủ trọ góc trái thanh trên. Đặt tên chủ trọ, đổi tên dãy trọ (bảng hiệu ở cổng đổi theo), xem nhanh tiền, tổng tài sản, người thuê, sao, hài lòng, phòng cần sửa, nợ, chương, nhiệm vụ.
+- **Nhiệm vụ chương (Chương 2)**: khung nhiệm vụ góc trái dưới. Cô Ba giao 10 nhóm nhiệm vụ làm lần lượt (có mục làm nhanh, có mục phải giữ nhiều tháng liền), xong nhóm được thưởng. Mỗi tháng thêm 3 việc nhỏ, làm đủ thưởng 600k. Bấm tiêu đề để thu gọn.
+- **Người đặc biệt (Chương 2)**: mỗi chương có 2–3 người đặc biệt ghé xem phòng, chỉ ghé một lần. Cho thuê thì mở chuỗi chuyện riêng 3–4 tình huống qua nhiều tháng: anh Khoa họa sĩ trả tiền phòng bằng tranh, chị Mai mẹ đơn thân, anh Đạt khởi nghiệp (gọi vốn thành công hay bỏ trốn). Chương 3, 4 thêm cô Hạnh, ông Năm, Min-jun, chị em Vy – Vân, chị Linh "bà mối".
+- **Đoạn mở đầu**: bấm Bắt đầu / Ván mới thì xem chủ trọ nghỉ việc văn phòng, dọn đồ, chạy xe qua Sài Gòn (Landmark 81) về hẻm 47 nhận dãy trọ (~37 giây, chạm để tua, có nút Bỏ qua; xem lại trong Cài đặt).
 - Xem: **kéo** (hoặc **vuốt hai ngón trên trackpad**) để dời khung nhìn · **lăn chuột / chụm hai ngón / nút + −** để phóng · nút ⌂ hoặc phím **0** về dãy trọ.
 - Phím: **cách** dừng / chạy · **F** toàn màn hình · **+ −** phóng · **mũi tên** dời khung nhìn. Game tự lưu.
 
@@ -21,7 +30,7 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 
 `python3 tools/serve.py` trong thư mục này rồi mở http://127.0.0.1:8731. Không cần cài gì thêm. (Máy chủ này dặn trình duyệt không lưu tạm file, nên sửa code xong tải lại là thấy bản mới.)
 
-Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10) · `?xaytang` (mở xây tầng 2 ngay) · `?tang2` (có sẵn tầng 2). Phím `` ` `` mở bảng xem trạng thái.
+Thử nhanh (không lưu đè ván thật): `?moi` ván mới · `?seed=123` · `?tien=50000000` · `?thang=5` · `?ngay=30&gio=23` (tới cuối tháng) · `?nhanh` (thêm ×10) · `?xaytang` (mở xây tầng 2 ngay) · `?tang2` (có sẵn tầng 2) · `?chuong=2` (vào thẳng Chương 2) · `?doi` (cuộc đời người thuê nhanh ×8) · `?dacbiet=khoa,mai` (người đặc biệt tới ngay, chuỗi chuyện mỗi bước 1 tháng; id: khoa, mai, dat, hanh, nam, minjun, vyvan, linh). Phím `` ` `` mở bảng xem trạng thái.
 
 Trang xem hình: [tools/nhan-vat.html](tools/nhan-vat.html) (nhân vật) · [tools/do-vat.html](tools/do-vat.html) (nâng cấp) · [tools/icon.html](tools/icon.html) (icon game).
 
@@ -35,7 +44,7 @@ Game là file tĩnh (HTML, JS, CSS, phông chữ), không cần máy chủ riên
 2. Vào repo trên GitHub → **Settings** → **Pages** → **Build and deployment**: Source = *Deploy from a branch*, Branch = `main`, thư mục `/ (root)` → **Save**.
 3. Đợi 1–2 phút, game có ở `https://<tên-tài-khoản>.github.io/day-tro-co-ba/`.
 
-Mỗi lần `git push` lên `main` là trang tự cập nhật. Trên điện thoại: mở link rồi "Thêm vào màn hình chính" để chơi như app.
+Mỗi lần `git push` lên `main` là trang tự cập nhật. Trước khi đưa bản mới lên: kiểm tra, đổi số phiên bản (`python3 tools/version.py 0.2.1`), rồi gộp `v2` vào `main`. Làm theo danh sách trong [docs/DEPLOY.md](docs/DEPLOY.md). Trên điện thoại: mở link rồi "Thêm vào màn hình chính" để chơi như app.
 
 ## Tiến độ V1
 
@@ -47,3 +56,20 @@ Mỗi lần `git push` lên `main` là trang tự cập nhật. Trên điện th
 - [x] Bước 5 — Phòng & nâng cấp (theo bậc, có hình minh hoạ)
 - [x] Bước 6 — Tình huống & 12 tháng
 - [x] Bước 7 — Hoàn thiện: thoại đầy đủ, màn hình đầu, cài đặt, nhạc mới, cân chỉnh tiền, icon, hướng dẫn đưa lên web
+
+## Tiến độ V2 (nhánh `v2`)
+
+- [x] Bước 0 — Khung nhìn mở rộng: kéo 2 chiều, phóng theo nấc, trackpad
+- [x] Bước 1 — Nhà hai tầng: cầu thang, ban công, sân thượng, xây tầng 2
+- [x] Bước 2 — Chương 2 & kiểu người mới: 5 kiểu người, 5 nét riêng, bảng hợp nhau 11 kiểu, hợp đồng, điện nước, chương và khoản vay theo chương
+- [x] Bước 3 — Người thuê có cuộc đời: vòng đời, yêu nhau ở chung, cưới, có con, mất việc, người cũ quay lại, giới thiệu bạn, album
+- [x] Bước 4 — Người đặc biệt: 8 chuỗi chuyện (data/specials.js), tranh tường, ve chai, gọi vốn, clip nổi, se duyên
+- [x] Bước 5 — Khu phố: tạp hoá cô Tư, cà phê anh Sơn, nhà chú Bảy; uy tín khu phố (từ 40 mới được xây tầng), thân từng người, việc hàng xóm nhờ, người đi lại trong hẻm. Thử nhanh: `?khupho=70`
+- [x] Bước 6 — Đối thủ & sự kiện lớn: Trọ Xanh của chú Hai Lúa (mở giữa Chương 2, giành khách, review giả, câu khách, bắt tay hay cạnh tranh tới cùng), tin đồn metro, ngập lịch sử, mất điện; thi công metro / metro chạy / mở đường có sẵn cho Chương 3–4. Thử nhanh: `?doithu`, `?sukien=ngap`
+- [x] Ki-ốt mặt bằng, bước A (làm sớm từ Chương 2, ngoài thứ tự kịch bản): cải tạo P1, người hỏi thuê, 6 loại tiệm, ảnh hưởng người thuê, tiền mặt bằng. Thử nhanh: `?kiot`, `?kiot=banh-mi`
+- [x] Ki-ốt bước B: tiệm đắt / ế, xin giảm giá, gia hạn, lấn hẻm, người thuê than, xin khất, trùng nghề cô Tư / anh Sơn, khách tiệm thành người xem phòng. Thử nhanh: `?kiot=banh-mi&ks=giam-gia&ksbiz=e`
+- [x] Cho thuê chỗ trống quanh dãy (từ Chương 1): biển quảng cáo, xe bánh mì, cột ăng-ten. Thử nhanh: `?ct`, `?ct=thue`
+- [x] Chơi hụi với cô Tư (từ Chương 1): góp, hốt sớm / trễ, tin đồn, bể hụi. Thử nhanh: `?hui`, `?hui=be`
+- [ ] Bước 7 — Chương 3
+- [ ] Bước 8 — Chương 4: dãy thứ hai
+- [ ] Bước 9 — Hoàn thiện V2

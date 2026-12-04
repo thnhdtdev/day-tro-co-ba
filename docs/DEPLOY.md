@@ -1,0 +1,51 @@
+# Đưa bản mới lên web
+
+Game chạy trên GitHub Pages từ nhánh `main`. Làm game trên nhánh `v2`, xong một đợt thì kiểm tra rồi gộp vào `main`.
+
+## 1. Kiểm tra trước khi đưa lên
+
+Chạy máy chủ thử: `python3 tools/serve.py`, mở http://127.0.0.1:8731 **không có `?`** (chơi như người chơi thật, có lưu).
+
+- [ ] **Ván mới tới đầu Chương 2** trên máy tính: bấm ×2, chơi qua vài tháng, trả nợ. Tiền có eo hẹp quá / dư quá không?
+- [ ] **Điện thoại** (DevTools chế độ điện thoại, hoặc điện thoại thật cùng wifi: http://<IP máy>:8731): thanh dưới, các bảng, bấm người, kéo khung nhìn.
+- [ ] **Lưu / tải**: tắt trang giữa tháng, mở lại → Chơi tiếp đúng chỗ. Tắt lúc đang ở bảng thu tiền cuối tháng → mở lại vẫn ở bảng đó, không thu hai lần.
+- [ ] **Bản lưu cũ**: nếu máy còn bản lưu từ bản trước, mở lại phải chơi tiếp được (không bị mất ván).
+- [ ] **Kiếm thêm**: tháng 9 có người hỏi treo biển, cô Tư rủ hụi; Chương 2 có ki-ốt.
+- [ ] Bảng **Console** (F12) không có chữ đỏ.
+
+Thử nhanh từng phần bằng tham số (không lưu): xem `README.md` và `docs/CAU-TRUC.md` mục "Thử nghiệm".
+
+## 2. Đổi số phiên bản
+
+```
+python3 tools/version.py 0.2.0 "Chương 1–2"
+```
+
+Đổi số ở màn hình đầu và gắn `?v=0.2.0` vào mọi file JS / CSS trong `index.html`, để trình duyệt người chơi tải file mới (không lẫn file cũ còn giữ với file mới). **Lần nào đưa lên cũng tăng số**: sửa nhỏ tăng số cuối (0.2.1), thêm chương tăng số giữa (0.3.0).
+
+Commit: `🔖 chore: release 0.2.0`
+
+## 3. Gộp vào `main` và đẩy lên
+
+Cách đang dùng: đẩy `v2` lên rồi mở **Pull request `v2` → `main`** trên GitHub, bấm Merge.
+
+```
+git push origin v2
+```
+
+→ GitHub → **Pull requests → New** → base `main`, compare `v2` → Create → **Merge pull request**.
+
+Đợi 1–2 phút, mở **https://daytro.io.vn** (tên miền riêng, file `CNAME` ở gốc repo). Lần đầu bật Pages: repo → **Settings → Pages** → Source: *Deploy from a branch*, Branch: `main`, thư mục `/ (root)` → Save.
+
+## Tên miền daytro.io.vn (mua ở iNET)
+
+- DNS ở iNET: 4 bản ghi **A** cho `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`; bản ghi **CNAME** `www` → `thnhdtdev.github.io.` (xoá bản ghi A / CNAME mặc định của `@` và `www` nếu có).
+- File `CNAME` ở gốc repo ghi `daytro.io.vn` (GitHub Pages đọc file này). Đừng xoá.
+- GitHub → Settings → Pages: ô Custom domain hiện `daytro.io.vn`, DNS check xanh → tick **Enforce HTTPS**.
+- Firebase → Authentication → Settings → Authorized domains: thêm `daytro.io.vn` và `www.daytro.io.vn`.
+
+## 4. Sau khi lên
+
+- [ ] Mở link trên điện thoại, chơi thử 1–2 phút.
+- [ ] Nếu thấy lạ (chữ cũ, lỗi): tải lại trang. Vẫn lỗi thì kiểm tra đã chạy bước 2 chưa.
+- [ ] Ghi lại góp ý của người chơi để làm đợt sau.

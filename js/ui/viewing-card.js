@@ -1,11 +1,11 @@
 // Thẻ hồ sơ người xem phòng: chân dung, tên, nghề, ngân sách ước chừng, câu tự giới thiệu.
-// Chủ trọ chọn phòng, chỉnh giá, lấy cọc hay không, rồi: Cho thuê / Từ chối / Để sau.
+// Chủ trọ chọn phòng, chỉnh giá, lấy cọc hay không, hợp đồng (V2, Chương 2), rồi: Cho thuê / Từ chối / Để sau.
 // Đưa giá cao quá thì người xem mặc cả 1 lần; cao quá nhiều thì bỏ đi.
 // Mở bằng: bấm vào người có dấu "!" trong dãy trọ, hoặc nút "Xem phòng" ở thanh dưới.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util, CR = DTC.CONFIG.rent;
-  let cur = null;          // { id, v (bản giữ lại để hiện tiếp khi người đó đã thuê / đã đi), room, price, deposit, reply, busy }
+  let cur = null;          // { id, v (bản giữ lại để hiện tiếp khi người đó đã thuê / đã đi), room, price, deposit, contract, reply, busy }
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -27,6 +27,9 @@
     info.appendChild(el('h3', null, cap(v.call)));
     info.appendChild(el('p', 'vc-sub', type.name + ' · ' + v.age + ' tuổi'));
     info.appendChild(el('p', 'vc-sub', 'Ngân sách: khoảng ' + U.moneyShort(v.budgetHint[0]) + '–' + U.moneyShort(v.budgetHint[1])));
+    if (v.friendOf) info.appendChild(el('p', 'vc-sub vc-friend', 'Bạn của ' + v.friendOf.call));
+    if (v.returning) info.appendChild(el('p', 'vc-sub vc-friend', 'Người cũ, từng ở ' + v.returning.room + ' · chịu giá cao hơn 10%'));
+    if (v.special) info.appendChild(el('p', 'vc-sub vc-special', '★ Người đặc biệt · chỉ ghé một lần'));
     head.appendChild(info);
     if (list.length > 1) {
       const i = list.indexOf(v), nav = el('div', 'vc-nav');
@@ -40,6 +43,8 @@
     box.appendChild(el('p', 'vc-say' + (cur.reply ? ' reply' : ''), '“' + (cur.reply || v.intro) + '”'));
     if (!cur.reply) {
       for (const h of v.hints || []) box.appendChild(el('p', 'vc-trait', '“' + h + '”'));
+      if (v.teaser) box.appendChild(el('p', 'vc-trait vc-special', v.teaser));
+      if (v.returning && v.traits.length) box.appendChild(el('p', 'vc-trait', 'Đã biết: ' + v.traits.map(id => DTC.data.traits.find(x => x.id === id).name.toLowerCase()).join(', ')));
       box.appendChild(el('p', 'vc-hint', 'Thích: ' + type.likes.toLowerCase() + ' · Ghét: ' + type.hates.toLowerCase()));
     }
 
@@ -89,6 +94,20 @@
     }));
     box.appendChild(el('p', 'vc-hint', cur.deposit ? 'Có tiền cọc ngay. Không lấy cọc thì người ta chịu giá cao hơn chút.' : 'Không cọc: người ta chịu giá cao hơn chút, nhưng có chuyện thì không có gì giữ.'));
 
+    // Hợp đồng (V2)
+    if (DTC.Contracts.on) {
+      box.appendChild(el('div', 'vc-label', 'Hợp đồng'));
+      const cr = el('div', 'vc-rooms');
+      for (const n of DTC.CONFIG.contract.options) {
+        cr.appendChild(btn('pill btn' + (cur.contract === n ? ' on' : ''), n ? n + ' tháng' : 'Không', () => { cur.contract = n; render(); }));
+      }
+      box.appendChild(cr);
+      const f = DTC.Contracts.priceFactor(cur.contract);
+      box.appendChild(el('p', 'vc-hint', cur.contract
+        ? 'Người ta chịu giá thấp hơn ' + Math.round((1 - f) * 100) + '%. Buồn cũng ráng ở; bỏ ngang thì mất cọc. Chủ trọ không tăng giá được, mời đi giữa chừng thì đền 1 tháng.'
+        : 'Như cũ: muốn đi thì báo trước một tháng, chủ trọ tăng giảm giá tuỳ ý.'));
+    }
+
     const act = el('div', 'vc-actions');
     act.appendChild(btn('big-btn', v.counter && cur.price === v.counter ? 'Chốt ' + U.moneyShort(v.counter) : 'Cho thuê ' + cur.room, offer));
     act.appendChild(btn('big-btn warn', 'Từ chối', refuse));
@@ -99,7 +118,7 @@
   function offer() {
     const v = DTC.Viewing.get(cur.id);
     if (!v) return close();
-    const r = DTC.Viewing.offer(v, cur.room, cur.price, cur.deposit);
+    const r = DTC.Viewing.offer(v, cur.room, cur.price, cur.deposit, cur.contract);
     cur.reply = r.text;
     if (r.result !== 'mac') cur.busy = true;          // người này đã rời danh sách chờ: thẻ dùng bản giữ lại
     DTC.People.say(v.id, r.text, r.result === 'dongY' ? 'vui' : 'than');
@@ -108,7 +127,8 @@
       cur.mood = 'vui';
       cur.busy = true;
       render();
-      DTC.UI.toast(cap(v.call) + ' thuê ' + cur.room + ' giá ' + U.moneyShort(cur.price) + (cur.deposit ? ', đã nhận cọc' : '') + '. Nhớ đăng ký tạm trú (bấm vào người đó).', 4500);
+      DTC.UI.toast(cap(v.call) + ' thuê ' + cur.room + ' giá ' + U.moneyShort(cur.price) + (cur.deposit ? ', đã nhận cọc' : '')
+        + (cur.contract && DTC.Contracts.on ? ', hợp đồng ' + cur.contract + ' tháng' : '') + '. Nhớ đăng ký tạm trú (bấm vào người đó).', 4500);
       setTimeout(next, 1300);
     } else if (r.result === 'mac') {
       DTC.Sound.play('click');
@@ -147,7 +167,7 @@
     if (!v) return;
     const room = DTC.Viewing.emptyRooms().includes(v.room) ? v.room : DTC.Viewing.emptyRooms()[0];
     if (!room) { DTC.UI.toast('Hết phòng trống rồi'); return; }
-    cur = { id, v, room, price: DTC.House.fairPrice(room), deposit: true, reply: null, busy: false, mood: 'binh' };
+    cur = { id, v, room, price: DTC.House.fairPrice(room), deposit: true, contract: 0, reply: null, busy: false, mood: 'binh' };
     if (v.counter) cur.price = v.counter;
     $('viewer-card').hidden = false;
     DTC.Game.hold('viewer');
@@ -165,7 +185,7 @@
   DTC.module('ViewingCard', {
     init() {
       DTC.on('viewer:tap', ({ id }) => { DTC.Sound.play('click'); open(id); });
-      DTC.on('viewer:arrive', ({ viewer }) => DTC.UI.toast('Có người đến xem phòng ' + viewer.room + '!'));
+      DTC.on('viewer:arrive', ({ viewer }) => !viewer.special && DTC.UI.toast('Có người đến xem phòng ' + viewer.room + '!'));   // người đặc biệt: coba.js báo riêng
       DTC.on('viewer:leave', ({ viewer, reason, quiet }) => {
         if (!quiet && reason === 'tuChoi' && !(cur && cur.id === viewer.id)) DTC.UI.toast(cap(viewer.call) + ' đợi lâu quá, đi xem chỗ khác rồi');
         if (cur && cur.id === viewer.id && !cur.busy) close();

@@ -5,6 +5,8 @@
 //   m: tháng đã bốc, queue: [{ key, id, at }] chờ tới giờ, pending: [{ key, id, who, due }] đang chờ chủ trọ,
 //   done: { id: [tháng...] }, doneWho: { 'id|người': true },
 //   ongoing: [{ until, v, to, why, who }] hài lòng hằng tháng, income: [{ until, amount, label }] thu hằng tháng }
+// V2: tình huống có scheduled: true không bốc ngẫu nhiên, chỉ hiện khi được hẹn (Situations.schedule, life.js),
+//     kèm đúng người (who) và có thể thêm người thứ hai (other, chữ {nguoiKia}, to: 'other').
 (function () {
   const U = DTC.util;
   const S = () => DTC.state.sit;
@@ -30,12 +32,14 @@
     if (sit.groundOnly) list = list.filter(t => DTC.House.floorOf(t.room) === 0);
     if (sit.notRoomFlag) list = list.filter(t => !(DTC.House.get(t.room).flags || {})[sit.notRoomFlag]);
     if (sit.oncePer === 'who') list = list.filter(t => !S().doneWho[sit.id + '|' + t.id]);
+    if (sit.unmarried) list = list.filter(t => !t.married);
+    if (sit.couple) list = list.filter(t => t.name.includes(' và '));
     return list;
   }
 
   function eligible(sit) {
     const s = DTC.state, m = s.time.m, md = DTC.Clock.monthData, done = S().done[sit.id] || [];
-    if (sit.fixed) return false;
+    if (sit.fixed || sit.scheduled) return false;
     if (sit.once && done.length) return false;
     if (sit.cooldown && done.some(x => m - x < sit.cooldown)) return false;
     if (sit.minM != null && m < sit.minM) return false;
@@ -43,22 +47,28 @@
     if (sit.season && !sit.season.includes(md.season)) return false;
     if (sit.needEmpty && !DTC.Viewing.emptyRooms().length) return false;
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
+    if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
+    if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
     return candidates(sit).length > 0;
   }
 
-  // ----- Chữ: {ai} {phong} {a} {b} -----
-  function fill(text, who) {
+  // ----- Chữ: {ai} {phong} {a} {b} {nguoiKia} · ki-ốt: {chuTiem} {tiem} -----
+  function fill(text, who, other) {
     if (!text) return '';
     const parts = who && who.name.includes(' và ') ? who.name.split(' và ') : [];
     return text.replace(/\{ai\}/g, who ? who.call : '').replace(/\{phong\}/g, who ? who.room : '')
+      .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
+      .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
   // ----- Áp dụng hệ quả -----
-  function targets(to, who) {
+  function targets(to, who, other) {
     const all = DTC.Tenants.list();
     if (!to || to === 'who') return who ? [who] : [];
+    if (to === 'other') return other && DTC.Tenants.get(other.id) ? [other] : [];
     if (to === 'all') return all;
     if (to === 'others') return all.filter(t => !who || t.id !== who.id);
     if (to === 'neighbors') return who ? all.filter(t => DTC.Neighbors.adjacent(who.room, t.room)) : [];
@@ -71,11 +81,24 @@
   function apply(effects, who, ctx) {
     const s = DTC.state, m = s.time.m;
     for (const e of effects || []) {
+      if (DTC.Life.effect(e, who, ctx)) continue;              // thao tác cuộc đời (V2): merge, helped, rentCut, party, contract
+      if (DTC.Specials.effect(e, who, ctx)) continue;          // chuỗi chuyện người đặc biệt (V2): { sp, set / add / end / op }
+      if (DTC.Hood.effect(e, who, ctx)) continue;              // khu phố (V2): { hood: n } uy tín · { close: { người: n } } thân
+      if (DTC.Rival.effect(e, who, ctx)) continue;             // Trọ Xanh (V2 Bước 6): { rival: { rep, rel, mode } } · { loseViewers }
+      if (DTC.BigEvents.effect(e, who, ctx)) continue;         // sự kiện lớn (V2 Bước 6): { event } · { flood } · { blackout, gen } · { rentAll }
+      if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;
+      if (DTC.Spots.sitEffect(e, who, ctx)) continue;
+      if (DTC.Hui.sitEffect(e, who, ctx)) continue;               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
+      // Rẽ nhánh theo uy tín khu phố / thân với hàng xóm / quan hệ chú Hai; { result } đổi câu kết quả
+      if (e.ifHood != null) { apply(DTC.Hood.rep >= e.ifHood ? e.yes : e.no, who, ctx); continue; }
+      if (e.ifClose) { apply(DTC.Hood.close(e.ifClose[0]) >= e.ifClose[1] ? e.yes : e.no, who, ctx); continue; }
+      if (e.ifRel != null) { apply(DTC.Rival.rel >= e.ifRel ? e.yes : e.no, who, ctx); continue; }
+      if (e.result != null) { ctx.result = fill(e.result, who, ctx.other); continue; }
       if (e.money) DTC.Economy.add(e.money, ctx.title, 'tinhhuong');
-      if (e.happy) for (const t of targets(e.to, who)) t.happy = U.clamp(t.happy + e.happy, 0, 100);
+      if (e.happy) for (const t of targets(e.to, who, ctx.other)) t.happy = U.clamp(t.happy + e.happy, 0, 100);
       if (e.rel) {
         if (e.to === 'pairs') { const L = DTC.Tenants.list(); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) DTC.Neighbors.addRel(L[i].id, L[j].id, e.rel); }
-        else if (who) for (const t of targets(e.to, who)) DTC.Neighbors.addRel(who.id, t.id, e.rel);
+        else if (who) for (const t of targets(e.to, who, ctx.other)) DTC.Neighbors.addRel(who.id, t.id, e.rel);
       }
       if (e.rep) DTC.Reputation.shift(e.rep);
       if (e.flag) s.flags[e.flag] = e.value != null ? e.value : true;
@@ -149,6 +172,13 @@
       if (!sit.queue.length || now() < sit.queue[0].at) return;
       const q = sit.queue.shift(), x = byId(q.id);
       if (!x) return;
+      // Tình huống hẹn trước: đúng người đó (đi rồi thì thôi)
+      if (q.who) {
+        const who = DTC.Tenants.get(q.who), other = q.other ? DTC.Tenants.get(q.other) : null;
+        if (!who || (q.other && !other)) return;
+        this.trigger(x, who, other);
+        return;
+      }
       // Ai liên quan: chọn lúc xảy ra (người có thể đã đổi); không còn ai hợp thì bỏ
       const list = candidates(x);
       if (!list.length) return;
@@ -156,11 +186,18 @@
       this.trigger(x, who);
     },
 
-    trigger(x, who) {
+    // Hẹn một tình huống cho đúng người, vào lúc at (ngày + phần ngày) tháng này
+    schedule(id, whoId, otherId, at) {
+      const sit = S();
+      sit.queue.push({ key: newKey(), id, at: Math.max(at, DTC.state.time.day + DTC.state.time.t + 0.1), who: whoId, other: otherId || null });
+      sit.queue.sort((a, b) => a.at - b.at);
+    },
+
+    trigger(x, who, other) {
       const s = DTC.state, sit = S(), m = s.time.m;
       (sit.done[x.id] = sit.done[x.id] || []).push(m);
       if (who) sit.doneWho[x.id + '|' + who.id] = true;
-      const inst = { key: newKey(), id: x.id, who: who && who.id };
+      const inst = { key: newKey(), id: x.id, who: who && who.id, other: other ? other.id : null };
       // Có nâng cấp chặn: tự giải quyết đẹp
       if (x.guard && x.guarded && DTC.Upkeep.guards(x.guard)) {
         const ctx = { title: fill(x.title, who), result: fill(x.guarded.result, who) };
@@ -184,7 +221,8 @@
       S().pending = S().pending.filter(p => p.key !== inst.key);
       if (!x || (inst.who && !who)) return '';
       const c = x.choices[i];
-      const ctx = { title: fill(x.title, who), result: fill(c.result, who) };
+      const other = inst.other ? DTC.Tenants.get(inst.other) : null;
+      const ctx = { title: fill(x.title, who, other), result: fill(c.result, who, other), other };
       apply(c.effects, who, ctx);
       DTC.emit('situation:result', { inst, sit: x, who, choice: i, text: ctx.result });
       return ctx.result;
@@ -209,8 +247,13 @@
     },
 
     pending() { return S().pending; },
-    info(inst) { const x = byId(inst.id), who = inst.who ? DTC.Tenants.get(inst.who) : null; return { sit: x, who, title: fill(x.title, who), say: fill(x.say, who) }; },
-    label(x, c, who) { return fill(c.label, who) + (c.cost ? ' (' + U.moneyShort(c.cost) + ')' : ''); },
+    info(inst) {
+      const x = byId(inst.id), who = inst.who ? DTC.Tenants.get(inst.who) : null, other = inst.other ? DTC.Tenants.get(inst.other) : null;
+      return { sit: x, who, other, title: fill(x.title, who, other), say: fill(x.say, who, other) };
+    },
+    // Áp dụng một danh sách thao tác (khu phố, tiệc… dùng chung)
+    apply(effects, who, ctx) { apply(effects, who, ctx || { title: '', result: '' }); },
+    label(x, c, who, other) { return fill(c.label, who, other) + (c.cost ? ' (' + U.moneyShort(c.cost) + ')' : ''); },
     fill,
   });
 })();

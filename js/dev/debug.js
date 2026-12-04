@@ -9,6 +9,20 @@
 //   ?nhanh               thêm tốc độ ×10
 //   ?xaytang             mở xây tầng ngay (không cần trả xong nợ)
 //   ?tang2               có sẵn tầng 2 (4 phòng trống)
+//   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
+//   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
+//   ?dacbiet=khoa        người đặc biệt tới xem phòng ngay (nhiều người: ?dacbiet=khoa,mai,dat), chuỗi chuyện mỗi bước cách 1 tháng
+//                        id: khoa, mai, dat, hanh, nam, minjun, vyvan, linh (data/specials.js). Cần có phòng trống (thêm &tang2)
+//   ?khupho=70           vào Chương 2, uy tín khu phố = 70; hàng xóm nhờ việc ngay (không có số: giữ 30)
+//   ?doithu              Trọ Xanh mở ngay, chuỗi chuyện chú Hai hẹn hết trong vài ngày (khai trương, review giả, câu khách, bắt tay)
+//   ?sukien=ngap         sự kiện lớn xảy ra ngay: ngap · matdien · metrotin · thicong · metrochay · moduong
+//   ?kiot                vào Chương 2, P1 thành ki-ốt trống, người hỏi thuê tới ngay · ?kiot=banh-mi: có sẵn tiệm (giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail)
+//   ?kiot=banh-mi&ks=giam-gia   có tiệm và tình huống ki-ốt hiện ngay (giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don; nhiều cái: ks=lan-hem,phan-nan)
+//                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
+//   ?ct=bien,xe,angten   người hỏi thuê chỗ trống tới ngay (biển quảng cáo / xe bánh mì / cột ăng-ten) · ?ct=thue: cho thuê sẵn cả ba (biển app vay)
+//   ?hui                 cô Tư rủ chơi hụi ngay · ?hui=1000000: đã vô dây góp 1tr · ?hui=be: đã vô dây chênh vênh, tin đồn tới ngay
+//   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
+//                        (ghi thêm tham số khác để đổi, ví dụ ?full&khupho=30&tien=5000000)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
 (function () {
   const q = new URLSearchParams(location.search);
@@ -25,6 +39,18 @@
       nhanh: q.has('nhanh'),
       xaytang: q.has('xaytang'),
       tang2: q.has('tang2'),
+      chuong: num('chuong'),
+      doi: q.has('doi'),
+      dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
+      khupho: q.has('khupho') ? (q.get('khupho') === '' ? -1 : Number(q.get('khupho'))) : null,
+      full: q.has('full'),
+      doithu: q.has('doithu'),
+      sukien: q.get('sukien'),
+      kiot: q.has('kiot') ? q.get('kiot') || '' : null,
+      hui: q.has('hui') ? q.get('hui') || '' : null,
+      ct: q.has('ct') ? (q.get('ct') || 'bien,xe,angten').split(',').filter(Boolean) : null,
+      ks: q.has('ks') ? (q.get('ks') || '').split(',').filter(Boolean) : null,
+      ksbiz: q.get('ksbiz'),
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -32,21 +58,105 @@
     apply() {
       const p = this.params, s = DTC.state, T = DTC.CONFIG.time;
       if (this.testing) DTC.Save.enabled = false;
+      if (p.full) {                                   // bật hết (tham số ghi riêng thì giữ của bạn)
+        if (p.chuong === null) p.chuong = 2;
+        if (p.tien === null) p.tien = 200000000;
+        if (p.khupho === null) p.khupho = 70;
+        if (p.gio === null) p.gio = 9;
+        p.tang2 = true; p.nhanh = true;
+        if (!p.doithu) p.moTroXanh = true;
+      }
       if (p.tien !== null) s.money = p.tien;
       if (p.thang !== null) s.time.m = DTC.util.clamp(p.thang - 1, 0, T.months - 1);
       if (p.ngay !== null) s.time.day = DTC.util.clamp(p.ngay, 1, T.daysPerMonth);
       if (p.gio !== null) s.time.t = DTC.util.clamp((p.gio - T.dayFrom) / (T.dayTo - T.dayFrom), 0, 0.999);
       if (p.nhanh) T.speeds.push(10);
       if (p.xaytang) s.flags.xayTang = true;
+      if (p.doi) DTC.Life.boost = 8;
+      if (p.chuong >= 2 && s.chapter.n < p.chuong) {
+        DTC.Chapters.jump(p.chuong);
+        s.viewing.list = s.viewing.list.filter(v => v.arrived);         // người xem mới theo kiểu người của chương
+        DTC.Viewing.batch();
+      }
       if (p.tang2 && !s.built.tang2) { DTC.House.addBuilt('tang2', { durability: 100, rent: 1700000 }); DTC.Viewing.batch(['P5', 'P6', 'P7', 'P8']); }
-      if (p.gio !== null || p.ngay !== null || p.tang2) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+      if (p.dacbiet) {
+        DTC.Specials.fast = true;
+        if (s.chapter.n < 2) DTC.Chapters.jump(2);
+        for (const id of p.dacbiet) { const d = DTC.Specials.data(id); if (d) DTC.Specials.arrive(d); }
+      }
+      if (p.khupho !== null) {
+        if (s.chapter.n < 2) DTC.Chapters.jump(2);
+        DTC.Hood.start();
+        if (p.khupho >= 0) s.hood.rep = p.khupho;
+        s.hood.met = true;
+        for (const pl of DTC.Hood.places()) { s.hood.next[pl.id] = 0; if (p.full) s.hood.close[pl.id] = 60; }
+        DTC.Hood.day();
+      }
+      if (p.doithu || p.moTroXanh) {
+        if (s.chapter.n < 2) DTC.Chapters.jump(2);
+        DTC.Rival.fast = !!p.doithu;
+        DTC.Rival.openNow();
+      }
+      if (p.sukien) {
+        if (s.chapter.n < 2) DTC.Chapters.jump(2);
+        const id = { ngap: 'ev-ngap', matdien: 'ev-mat-dien', metrotin: 'ev-metro-tin', thicong: 'ev-metro-thi-cong', metrochay: 'ev-metro-chay', moduong: 'ev-mo-duong' }[p.sukien];
+        if (id) DTC.Situations.schedule(id, null, null, s.time.day + s.time.t + 0.05);
+      }
+      if (p.kiot !== null) {                          // ki-ốt mặt bằng: cải tạo xong, có người hỏi thuê (hoặc có sẵn tiệm)
+        if (s.chapter.n < 2) DTC.Chapters.jump(2);
+        const K = DTC.Kiosk, k = s.kiosk, t0 = s.time.day + s.time.t;
+        k.met = true;
+        if (k.stage === 'none' && !(DTC.House.get(DTC.data.kiosk.room) || {}).tenant) { s.money += DTC.data.kiosk.cost; K.build(); }
+        if (k.stage === 'build') { k.stage = 'empty'; k.apps = []; }
+        const type = DTC.data.kiosk.shops.find(x => x.id === p.kiot);
+        if (type && k.stage === 'empty') {
+          const a = K.makeApp(t0);
+          Object.assign(a, { type: type.id, intro: DTC.data.kiosk.intro[type.id], look: DTC.Looks.random(DTC.data.kiosk.ownerLook[type.id], DTC.util.random, a.gender) });
+          K.accept(a, K.fair(), 12);
+        } else if (k.stage === 'empty') { K.batch(); k.apps.forEach((a, i) => { a.arrive = t0 + 0.05 + i * 0.3; }); }
+        if (k.shop) {
+          if (p.ksbiz) k.shop.biz = p.ksbiz;
+          if ((p.ks || []).includes('no-don')) k.shop.owed = k.shop.rent;
+          (p.ks || []).forEach((id, i) => {
+            const bad = DTC.Tenants.list().filter(t => K.effect(k.shop.type, k.shop.trait, t).some(x => x.v < 0));
+            const who = id === 'phan-nan' ? (bad[0] || DTC.Tenants.list()[0] || {}).id : null;
+            DTC.Situations.schedule('ks-' + id, who || null, null, t0 + 0.05 + i * 0.15);
+          });
+        }
+      }
+      if (p.ct) {                                     // cho thuê chỗ trống: người hỏi tới ngay, hoặc thuê sẵn
+        const SP = DTC.Spots, t0 = s.time.day + s.time.t;
+        if (p.ct.includes('thue')) {
+          for (const d of DTC.data.spots.list) {
+            const k = d.id === 'bien' ? d.offers.find(o => o.id === 'co-lien') : d.offers[0];
+            s.spots[d.id].offer = { kind: k.id, price: k.price, look: SP.makeLook(k) };
+            SP.accept(d.id);
+          }
+        } else p.ct.forEach((id, i) => {
+          const d = SP.def(id), x = s.spots[id];
+          if (!d || x.cur) return;
+          const k = DTC.util.pick(d.offers);
+          x.offer = { kind: k.id, price: k.price, look: SP.makeLook(k) };
+          x.next = s.time.m;
+          DTC.Situations.schedule('ct-' + id, null, null, t0 + 0.05 + i * 0.15);
+        });
+      }
+      if (p.hui !== null) {                           // chơi hụi: cô Tư rủ ngay / đã vô dây / tin đồn ngay
+        const Hu = DTC.Hui, t0 = s.time.day + s.time.t;
+        if (p.hui === '') { s.hui.next = 999; DTC.Situations.schedule('hui-moi', null, null, t0 + 0.05); }
+        else {
+          Hu.join(p.hui === 'be' ? 500000 : Number(p.hui) || 500000);
+          if (p.hui === 'be') { const l = s.hui.line; l.risk = true; l.rumored = true; s.hui.rumorText = DTC.data.hui.rumors[0]; l.paid = 3; DTC.Situations.schedule('hui-tin-don', null, null, t0 + 0.05); }
+        }
+      }
+      if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
 
   DTC.module('DevPanel', {
     init() {
       const el = document.getElementById('debug');
-      window.addEventListener('keydown', e => { if (e.key === '`') el.hidden = !el.hidden; });
+      window.addEventListener('keydown', e => { if (e.key === '`' && !/INPUT|TEXTAREA/.test(e.target.tagName)) el.hidden = !el.hidden; });
       this.el = el;
     },
     frame() {
