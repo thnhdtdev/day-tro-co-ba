@@ -47,6 +47,10 @@
     const a = el('a', null, 'Chính sách bảo mật'); a.href = 'privacy.html'; a.target = '_blank'; a.rel = 'noopener';
     links.appendChild(a);
     foot.appendChild(links);
+    const sup = el('button', 'ts-support', '☕ Ủng hộ chủ trọ');
+    sup.type = 'button';
+    sup.addEventListener('click', () => { DTC.Sound.play('click'); DTC.Support.open(); });
+    foot.appendChild(sup);
     box.appendChild(foot);
   }
 

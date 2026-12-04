@@ -1,0 +1,65 @@
+// Sổ tay chủ trọ (nút ? trên thanh trên): các mục ngắn về cách chơi, lời ở data/tips.js (book).
+//   Máy tính: danh sách mục bên trái, nội dung bên phải. Điện thoại: hàng mục ở trên (cuộn ngang), nội dung dưới.
+//   Mục của tính năng chưa mở (Chương 2, Trọ Xanh) thì khoá. Nút xem lại hướng dẫn tháng đầu.
+//   Mở từ chỉ dẫn (tips.js) thì mở đúng mục. Đang mở thì thời gian đứng yên (lý do 'handbook').
+(function () {
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const icon = name => { const s = el('span', 'px-icon ' + name); s.setAttribute('aria-hidden', 'true'); return s; };
+  let cur = null;
+
+  const locked = x => (x.lock && !DTC.Chapters.has(x.lock)) || (x.lockRival && !(DTC.Rival && DTC.Rival.open));
+  const lockText = x => (x.lockRival ? 'Mở khi Trọ Xanh khai trương (giữa Chương 2).' : 'Mở ở Chương 2.');
+
+  function render() {
+    const card = $('handbook-card'), list = DTC.data.tips.book;
+    if (!list.some(x => x.id === cur)) cur = list[0].id;
+    card.innerHTML = '';
+    card.appendChild(el('h2', null, 'Sổ tay chủ trọ'));
+    const wrap = el('div', 'hb-wrap');
+    const nav = el('div', 'hb-nav');
+    for (const x of list) {
+      const lk = locked(x);
+      const b = btn('hb-tab' + (x.id === cur ? ' on' : '') + (lk ? ' locked' : ''), '', () => { DTC.Sound.play('click'); cur = x.id; render(); });
+      b.appendChild(icon(x.icon));
+      b.appendChild(el('span', null, x.title));
+      if (lk) b.appendChild(el('span', 'hb-lock', '🔒'));
+      nav.appendChild(b);
+    }
+    wrap.appendChild(nav);
+    const x = list.find(y => y.id === cur), body = el('div', 'hb-body');
+    const h = el('div', 'hb-h'); h.appendChild(icon(x.icon)); h.appendChild(el('b', null, x.title));
+    body.appendChild(h);
+    if (locked(x)) body.appendChild(el('p', 'hb-locked', '🔒 ' + lockText(x)));
+    else {
+      const ul = el('ul', 'hb-lines');
+      for (const line of x.lines) ul.appendChild(el('li', null, line));
+      body.appendChild(ul);
+    }
+    wrap.appendChild(body);
+    card.appendChild(wrap);
+    const foot = el('div', 'hb-foot');
+    foot.appendChild(btn('big-btn small alt', 'Xem lại hướng dẫn', () => { close(); DTC.Tutorial.start(); }));
+    foot.appendChild(btn('big-btn small', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
+    card.appendChild(foot);
+    const on = nav.querySelector('.on');
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  function close() { $('handbook').hidden = true; DTC.Game.release('handbook'); }
+
+  DTC.module('Handbook', {
+    init() {
+      $('btn-help').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
+      $('handbook').addEventListener('click', e => { if (e.target.id === 'handbook') close(); });   // bấm ra ngoài: đóng
+    },
+    open(id) {
+      if (id) cur = id;
+      render();
+      $('handbook').hidden = false;
+      DTC.Game.hold('handbook');
+    },
+    close,
+  });
+})();

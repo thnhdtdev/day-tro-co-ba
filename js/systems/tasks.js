@@ -1,11 +1,17 @@
-// Nhiệm vụ theo chương (V2, từ Chương 2). Dữ liệu: data/tasks.js. Chương 1 vẫn là nhiệm vụ Cô Ba theo tháng (quests.js).
+// Nhiệm vụ theo chương (V2, từ Chương 2) + việc Cô Ba giao thêm (mọi chương). Dữ liệu: data/tasks.js.
+// Chương 1 vẫn có nhiệm vụ Cô Ba theo mùa (quests.js).
 //   - Nhóm nhiệm vụ: làm lần lượt; mỗi nhóm 2–3 mục (chỉ số đạt tới / làm việc n lần / giữ điều kiện n tháng liền).
 //     Xong hết mục thì Cô Ba gửi thưởng, mở nhóm kế.
 //   - Việc trong tháng: mỗi đầu tháng bốc 3 việc nhỏ, làm đủ 3 được thưởng.
 // state.tasks = { ch (chương đang làm), g (nhóm thứ mấy), c: { việc: số lần từ khi mở nhóm }, st: { điều kiện: số tháng liền },
 //                 ok: { mục thứ i: true } (mục đã xong, không tụt lại), log: [{ id, m }] (nhóm đã xong),
-//                 month: { m, list: [{ id, c, ok }], paid } }
+//                 month: { m, list: [{ id, c, ok }], paid },
+//                 side: { cur: { id, c (đã làm), n (cần), chain, at (ngày nhận) } | null, done: [id chain đã xong], k (số việc đã xong),
+//                         last, swapDay (ngày bấm đổi việc gần nhất), skip: [id đã đổi, chưa giao lại tới khi xong việc khác] } }
+//   - Việc Cô Ba giao thêm (side): luôn có một việc; xong thì thưởng, bốc việc mới ngay. Chương 1 chạy suốt; từ Chương 2 chạy khi
+//     đã xong hết nhóm nhiệm vụ chương (đang làm nhóm thì tạm dừng, không đếm).
 // Sự kiện: task:goal { group, goal } · task:group { group, reward } · task:month { reward } · task:count { keys } (mỗi lần đếm việc)
+//          task:side { text, reward, next } (xong một việc giao thêm, next = việc mới để hiện) · task:sideSwap { next, auto } (đổi việc)
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.tasks;
@@ -26,8 +32,21 @@
     contracts: () => DTC.Tenants.list().filter(t => DTC.Contracts.active(t)).length,
     hood: () => DTC.Hood.rep,
     beatRival: () => (DTC.Rival.open && DTC.state.rep > DTC.Rival.rep ? 1 : 0),
+    allDur: () => (rooms().every(r => r.durability >= 60) ? 1 : 0),
+    rep: () => DTC.state.rep,
   };
-  const SHOW = { money: n => U.moneyShort(n) };      // cách hiện số
+  const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
+
+  // Điều kiện để bốc một việc (việc trong tháng, việc giao thêm)
+  const NEED = {
+    empty: () => DTC.Viewing.emptyRooms().length > 0,
+    unregistered: () => DTC.Tenants.list().some(x => !x.registered),
+    broken: () => rooms().some(r => r.leak || (r.broken && r.broken.length)),
+    tenants: () => DTC.Tenants.list().length > 0,
+    gossip: () => DTC.Neighbors.canGossip(),
+    khuPho: () => DTC.Chapters.has('khuPho'),
+    hopDong: () => DTC.Chapters.has('hopDong'),
+  };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
   const BAD = { khat: 1, khongCo: 1, coc: 1, neMat: 1, xinKhat: 1 };
@@ -57,12 +76,14 @@
     'tenant:register': () => ['register'],
     'hood:job': e => (e.ok ? ['hoodJob'] : []),
     'hood:fund': () => ['hoodFund'],
+    'neighbors:gossip': () => ['gossip'],
   };
 
+  const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;     // ngày thứ mấy kể từ đầu game
   const fillText = g => g.text.replace('{n}', g.now === 'money' ? U.moneyShort(g.n) : g.n);
 
   DTC.module('Tasks', {
-    newGame(s) { s.tasks = { ch: 0, g: 0, c: {}, st: {}, ok: {}, log: [], month: null }; },
+    newGame(s) { s.tasks = { ch: 0, g: 0, c: {}, st: {}, ok: {}, log: [], month: null, side: { cur: null, done: [], k: 0, last: null, skip: [] } }; },
 
     get on() { return DTC.Chapters.n >= 2; },
     groups() { return D().groups[DTC.Chapters.n] || []; },
@@ -72,7 +93,8 @@
       for (const ev of Object.keys(COUNT)) DTC.on(ev, e => this.count(COUNT[ev](e)));
       DTC.on('chapter:start', () => this.startChapter());
       DTC.on('month:start', () => this.newMonth());
-      DTC.on('day:start', () => this.check());
+      DTC.on('day:start', () => { this.check(); this.sideDay(); });
+      for (const ev of ['money:change', 'rep:change']) DTC.on(ev, () => this.sideCheck());
     },
 
     // Bản lưu cũ đang ở Chương 2 (chưa có việc tháng này): bốc luôn
@@ -84,19 +106,24 @@
     startChapter() {
       const t = T();
       Object.assign(t, { ch: DTC.Chapters.n, g: 0, c: {}, st: {}, ok: {} });
+      t.side.cur = null;                                   // việc giao thêm dừng tới khi xong nhóm nhiệm vụ chương
       this.newMonth();
     },
 
     // ----- Đếm việc -----
     count(keys) {
-      if (!this.on || !keys.length) return;
-      DTC.emit('task:count', { keys });                    // khu phố (hood.js) đếm việc hàng xóm nhờ
-      const t = T();
-      for (const k of keys) t.c[k] = (t.c[k] || 0) + 1;
-      if (t.month && t.month.m === DTC.state.time.m) {
-        for (const x of t.month.list) { const d = this.monthDef(x.id); if (d.count && keys.includes(d.count)) x.c++; }
+      if (!keys.length) return;
+      const t = T(), sd = t.side;
+      if (this.sideOn && sd.cur) { const d = this.sideDef(sd.cur.id); if (d && d.count && keys.includes(d.count)) sd.cur.c++; }
+      if (this.on) {
+        DTC.emit('task:count', { keys });                  // khu phố (hood.js) đếm việc hàng xóm nhờ
+        for (const k of keys) t.c[k] = (t.c[k] || 0) + 1;
+        if (t.month && t.month.m === DTC.state.time.m) {
+          for (const x of t.month.list) { const d = this.monthDef(x.id); if (d.count && keys.includes(d.count)) x.c++; }
+        }
+        this.check();
       }
-      this.check();
+      this.sideCheck();
     },
 
     // Tiến độ một mục của nhóm đang làm: { have, n, done, text, show }
@@ -133,12 +160,7 @@
       if (!this.on) return;
       const t = T(), m = DTC.state.time.m;
       if (t.month && t.month.m === m) return;
-      const has = {
-        empty: () => DTC.Viewing.emptyRooms().length > 0,
-        unregistered: () => DTC.Tenants.list().some(x => !x.registered),
-        broken: () => rooms().some(r => r.broken && r.broken.length),
-      };
-      const pool = D().monthly.filter(x => !x.need || has[x.need]());
+      const pool = D().monthly.filter(x => !x.need || NEED[x.need]());
       const list = [];
       while (list.length < 3 && pool.length) list.push(pool.splice(U.int(0, pool.length - 1), 1)[0]);
       t.month = { m, list: list.map(x => ({ id: x.id, c: 0, ok: false })), paid: false };
@@ -176,6 +198,85 @@
       this.check();
       if (t.log.length > before) out.group = t.log[t.log.length - 1].id;
       return out;
+    },
+
+    // ----- Việc Cô Ba giao thêm -----
+    get sideOn() { const s = DTC.state; return !!(s && s.tasks && s.tasks.side) && !(this.on && this.group); },
+    sideDef(id) { const S = D().side; return S.chain.find(x => x.id === id) || S.pool.find(x => x.id === id); },
+    // Số cần đạt của việc kiểu chỉ số (add: lấy số hiện tại cộng thêm, làm tròn lên theo step, không quá cap)
+    sideTarget(d) {
+      if (!d.add) return d.n;
+      const st = d.step || 1;
+      let n = Math.round(Math.ceil((NOW[d.now]() + d.add) / st - 1e-9) * st * 1000) / 1000;
+      if (d.cap != null) n = Math.min(n, d.cap);
+      return n;
+    },
+    // Bốc việc mới: chain trước (theo thứ tự), làm không được thì bốc ngẫu nhiên trong pool. skip: việc vừa xong / vừa bỏ
+    pickSide(skip) {
+      const sd = T().side, S = D().side;
+      sd.skip = sd.skip || [];
+      if (skip && !sd.skip.includes(skip)) sd.skip.push(skip);
+      const ok = d => !sd.skip.includes(d.id) && (!d.need || NEED[d.need]()) && (!d.now || NOW[d.now]() < this.sideTarget(d));
+      let d = S.chain.find(x => !sd.done.includes(x.id) && ok(x));
+      const chain = !!d;
+      if (!d) {
+        let L = S.pool.filter(x => x.id !== sd.last && ok(x));
+        if (!L.length) { sd.skip = skip ? [skip] : []; L = S.pool.filter(x => x.id !== sd.last && ok(x)); }      // bỏ qua hết rồi: mở lại
+        if (!L.length) L = S.pool.filter(ok);
+        d = L.length ? U.pick(L) : null;
+      }
+      sd.cur = d ? { id: d.id, c: 0, n: d.now ? this.sideTarget(d) : d.n, chain, at: dayNo() } : null;
+      return sd.cur;
+    },
+    sideText(d, n) { return d.text.replace('{n}', (SHOW[d.now] || String)(n)); },
+    // Đầu ngày: chưa có việc thì bốc; việc đang làm hết điều kiện mà chưa làm được gì thì đổi việc khác
+    sideDay() {
+      if (!this.sideOn) return;
+      const sd = T().side, d = sd.cur && this.sideDef(sd.cur.id);
+      const stuck = d && !sd.cur.c && dayNo() - (sd.cur.at || 0) >= D().side.stuckDays;    // lâu quá chưa làm được: Cô Ba đổi việc
+      if (!d) this.pickSide();
+      else if (d.need && !NEED[d.need]() && !sd.cur.c && !d.now) this.pickSide(d.id);
+      else if (stuck && this.pickSide(d.id)) DTC.emit('task:sideSwap', { next: this.sideView(), auto: true });
+      this.sideCheck();
+    },
+    // Người chơi bấm "Đổi việc" (mỗi ngày một lần)
+    get canSwap() { const sd = this.sideOn && T().side; return !!(sd && sd.cur && sd.swapDay !== dayNo()); },
+    swapSide() {
+      if (!this.canSwap) return null;
+      const sd = T().side;
+      sd.swapDay = dayNo();
+      this.pickSide(sd.cur.id);
+      const next = this.sideView();
+      DTC.emit('task:sideSwap', { next, auto: false });
+      return next;
+    },
+    // Xét việc giao thêm xong chưa: xong thì thưởng, bốc việc mới ngay
+    sideCheck() {
+      if (!this.sideOn) return;
+      const sd = T().side, S = D().side;
+      if (!sd.cur && !this.pickSide()) return;
+      const d = this.sideDef(sd.cur.id);
+      if (!d) { sd.cur = null; return; }
+      const have = d.now ? NOW[d.now]() : sd.cur.c;
+      if (have < sd.cur.n) return;
+      const text = this.sideText(d, sd.cur.n), reward = sd.cur.chain ? S.reward : S.poolReward;
+      if (sd.cur.chain) sd.done.push(d.id);
+      sd.k++; sd.last = d.id; sd.skip = [];                // xong một việc: mấy việc đã đổi được giao lại
+      this.pickSide();                                 // bốc việc mới trước khi cộng tiền (money:change gọi lại sideCheck)
+      DTC.Economy.add(reward, 'Cô Ba thưởng: ' + text.toLowerCase(), 'khac');
+      DTC.emit('task:side', { text, reward, next: this.sideView() });
+    },
+    // Cho giao diện: { text, show, reward, k } hoặc null
+    sideView() {
+      if (!this.sideOn) return null;
+      const sd = T().side;
+      if (!sd.cur && !this.pickSide()) return null;
+      const d = this.sideDef(sd.cur.id);
+      if (!d) return null;
+      const n = sd.cur.n, have = d.now ? NOW[d.now]() : sd.cur.c, fmt = SHOW[d.now] || String;
+      const show = d.now === 'allDur' ? rooms().filter(r => r.durability >= 60).length + '/' + rooms().length + ' phòng'
+        : fmt(Math.min(have, n)) + '/' + fmt(n);
+      return { text: this.sideText(d, n), show, reward: sd.cur.chain ? D().side.reward : D().side.poolReward, k: sd.k, swap: this.canSwap };
     },
 
     // Cho giao diện: nhóm đang làm

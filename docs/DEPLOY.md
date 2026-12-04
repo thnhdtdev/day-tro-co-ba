@@ -50,7 +50,7 @@ git push origin v2
 - Authentication → Sign-in method: **Google** bật. Authorized domains: `daytro.io.vn`, `www.daytro.io.vn`, `localhost`, `127.0.0.1` (thử trên máy).
 - Firestore Database (Singapore `asia-southeast1`) → **Rules**: dán nội dung file `firestore.rules` → Publish.
 - Đăng nhập chỉ chạy trên https (web) hoặc localhost; mở `file://` thì nút đăng nhập không hiện.
-- `privacy.html`: nhớ điền email liên hệ ở mục 8.
+- `privacy.html`: điều khoản + bảo mật (email liên hệ đã điền). Sửa trang thì đổi ngày cập nhật ở đầu trang.
 
 ## 4. Sau khi lên
 

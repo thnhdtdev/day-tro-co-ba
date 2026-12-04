@@ -1,4 +1,5 @@
-// Nhiệm vụ theo chương (V2, từ Chương 2). js/systems/tasks.js đọc file này. Chương 1 vẫn dùng nhiệm vụ Cô Ba theo tháng (data/months.js).
+// Nhiệm vụ theo chương (V2, từ Chương 2) + việc Cô Ba giao thêm (mọi chương, mục side ở cuối file). js/systems/tasks.js đọc file này.
+// Chương 1 vẫn có nhiệm vụ Cô Ba theo mùa (data/months.js).
 //
 // groups[chương]: các nhóm nhiệm vụ làm lần lượt. Xong hết mục trong nhóm thì nhận thưởng, mở nhóm kế.
 //   { id, title, reward: { money, rep }, goals: [mục] }
@@ -43,7 +44,7 @@ DTC.data.tasks = {
       {
         id: 'xay-tang', title: 'Xây tầng 2', reward: { money: 3000000, rep: 0.1 },
         goals: [
-          { now: 'tang2', n: 1, text: 'Xây xong tầng 2 (Nâng cấp → Xây thêm)' },
+          { now: 'tang2', n: 1, text: 'Xây xong tầng 2 (Nâng cấp → Xây dựng)' },
           { now: 'registered', n: 6, text: '{n} người đã đăng ký tạm trú' },
         ],
       },
@@ -119,4 +120,46 @@ DTC.data.tasks = {
     { id: 'giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm {n} việc' },
     { id: 'gop-quy', count: 'hoodFund', n: 1, text: 'Góp quỹ khu phố (nhà chú Bảy)' },
   ],
+
+  // Việc Cô Ba giao thêm: lúc nào cũng có đúng một việc đang làm, xong là có việc mới ngay (không chờ sang tháng).
+  //   Chương 1: hiện cùng nhiệm vụ theo mùa (data/months.js). Từ Chương 2: hiện khi đã xong hết nhóm nhiệm vụ của chương.
+  //   chain: làm lần lượt (dạy dần cách chơi). Việc nào lúc đó chưa làm được (thiếu need, hoặc chỉ số đã đạt sẵn) thì để sau.
+  //   pool: hết chain thì bốc ngẫu nhiên ở đây, làm hoài không hết (không bốc trùng việc vừa xong).
+  //   { id, text ({n} = số cần đạt), count: 'việc' | now: 'chỉ số', n,
+  //     add: (now) lấy số hiện tại cộng thêm chừng này, step làm tròn lên, cap trần (đạt trần thì không bốc) }
+  //   Chỉ số thêm: allDur mọi phòng độ bền từ 60 · rep số sao. Việc thêm: gossip hỏi chuyện bác Sáu.
+  //   need thêm: tenants có người ở · gossip hỏi bác Sáu được · khuPho / hopDong đã mở tính năng.
+  //   Giữa chừng hết điều kiện need mà chưa làm được chút nào (ví dụ người khác sửa mất đồ hư) thì đổi việc khác.
+  side: {
+    reward: 300000,          // việc trong chain
+    poolReward: 200000,      // việc bốc ngẫu nhiên
+    stuckDays: 30,           // nhận việc mà chừng này ngày chưa làm được chút nào thì Cô Ba đổi việc khác (người chơi cũng bấm "Đổi việc" được, mỗi ngày 1 lần)
+    chain: [
+      { id: 'tam-tru', count: 'register', n: 1, text: 'Đăng ký tạm trú cho 1 người (bấm vào người thuê)', need: 'unregistered' },
+      { id: 'sua-1', count: 'fix', n: 1, text: 'Sửa 1 đồ hư (bấm vào phòng)', need: 'broken' },
+      { id: 'nang-cap-1', count: 'upgrade', n: 1, text: 'Nâng cấp 1 lần (phòng hoặc nút Nâng cấp)' },
+      { id: 'tinh-huong-2', count: 'situation', n: 2, text: 'Giải quyết {n} tình huống' },
+      { id: 'hai-long-60', now: 'happyAvg', n: 60, text: 'Hài lòng trung bình từ {n}', need: 'tenants' },
+      { id: 'hoi-bac-sau', count: 'gossip', n: 1, text: 'Hỏi chuyện hàng xóm với bác Sáu', need: 'gossip' },
+      { id: 'review-tot', count: 'goodReview', n: 1, text: 'Có 1 bài review tốt (từ 4 sao)' },
+      { id: 'ben-60', now: 'allDur', n: 1, text: 'Mọi phòng có độ bền từ 60' },
+      { id: 'tien-15', now: 'money', n: 15000000, text: 'Có {n} trong túi' },
+      { id: 'nang-cap-3', count: 'upgrade', n: 3, text: 'Nâng cấp {n} lần' },
+      { id: 'sao-4', now: 'rep', n: 4, text: 'Đạt {n} sao' },
+    ],
+    pool: [
+      { id: 'p-sua', count: 'fix', n: 2, text: 'Sửa {n} đồ hư', need: 'broken' },
+      { id: 'p-tinh-huong', count: 'situation', n: 3, text: 'Giải quyết {n} tình huống' },
+      { id: 'p-nang-cap', count: 'upgrade', n: 1, text: 'Nâng cấp 1 lần' },
+      { id: 'p-cho-thue', count: 'rent', n: 1, text: 'Cho thuê 1 phòng trống', need: 'empty' },
+      { id: 'p-tam-tru', count: 'register', n: 1, text: 'Đăng ký tạm trú cho 1 người', need: 'unregistered' },
+      { id: 'p-review', count: 'goodReview', n: 2, text: 'Có {n} bài review tốt' },
+      { id: 'p-hoi-bac-sau', count: 'gossip', n: 1, text: 'Hỏi chuyện hàng xóm với bác Sáu', need: 'gossip' },
+      { id: 'p-tien', now: 'money', add: 5000000, step: 1000000, text: 'Để dành tới {n}' },
+      { id: 'p-hai-long', now: 'happyAvg', add: 5, cap: 85, text: 'Hài lòng trung bình từ {n}', need: 'tenants' },
+      { id: 'p-sao', now: 'rep', add: 0.2, step: 0.1, cap: 4.8, text: 'Đạt {n} sao' },
+      { id: 'p-giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm 1 việc', need: 'khuPho' },
+      { id: 'p-hop-dong', count: 'contract', n: 1, text: 'Ký 1 hợp đồng thuê', need: 'hopDong' },
+    ],
+  },
 };

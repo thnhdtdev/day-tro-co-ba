@@ -2,7 +2,7 @@
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.2.1', versionNote: 'Chương 1–2',
+  version: '0.2.2', versionNote: 'Chương 1–2',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -13,7 +13,9 @@ DTC.CONFIG = {
     messagingSenderId: '526415160445',
     appId: '1:526415160445:web:cd0f76bc1f8d82eb67fd14',
   },
-  cloud: { sdk: '10.12.2', uploadEverySec: 120 },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
+  cloud: { sdk: '10.12.2', uploadEverySec: 120 },
+  // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: ảnh VietQR đã cắt gọn (bản gốc assets/vietqr.png)
+  support: { qr: 'assets/ung-ho-qr.png', bank: 'Techcombank', name: 'VO THANH DAT', account: '9472727979', note: 'Ung ho Day Tro Co Ba' },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW

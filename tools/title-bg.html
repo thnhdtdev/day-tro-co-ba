@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Nền màn hình đầu — Dãy Trọ Cô Ba</title>
+  <style>
+    body { margin: 0; background: #1a1424; color: #fff3dd; font: 14px sans-serif; }
+    body:not(.xuat) { padding: 16px; }
+    canvas { display: block; image-rendering: pixelated; }
+    body:not(.xuat) canvas { width: min(100%, 1440px); height: auto; }
+    .xuat p { display: none; }
+  </style>
+</head>
+<body>
+  <p>Nền màn hình đầu vẽ pixel 480×270 (tools/title-bg.html), xuất ×4 = 1920×1080 ra assets/title-bg.png. Giữa để trống cho bảng hiệu và Sổ chủ trọ.
+    Xuất: mở <code>?xuat=4</code> rồi chụp bằng Chrome headless (lệnh ở cuối file).</p>
+  <script>
+  // Đêm ở hẻm 47: trời tím, Landmark 81 xa xa, cột điện rối dây bên trái, dãy trọ hai tầng
+  // (mái tôn, ban công lan can xanh, đồ phơi, đèn dây), tầng trệt cửa sắt xanh P1–P4, đồng hồ điện,
+  // biển số nhà xanh "HẺM 47", nền hẻm có xe máy, ghế nhựa đỏ, vũng nước phản chiếu đèn, con mèo ngủ.
+  const W = 480, H = 270;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  let g = cv.getContext('2d');
+  let seed = 47;
+  const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  const P = (x, y, c) => R(x, y, 1, 1, c);
+  const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const OUT = '#2a1e1c';
+
+  // Dải màu dọc pha chấm (dither) giữa các màu mốc
+  function grad(x0, y0, w, h, stops) {
+    for (let y = y0; y < y0 + h; y++) {
+      const t = (y - y0) / Math.max(1, h - 1) * (stops.length - 1);
+      const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i;
+      for (let x = x0; x < x0 + w; x++) P(x, y, f * 16 > BAYER[y & 3][x & 3] + 0.5 ? stops[i + 1] : stops[i]);
+    }
+  }
+  function disc(cx, cy, r, c) { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx * dx + dy * dy <= r * r + r * 0.6) P(cx + dx, cy + dy, c); }
+  function line(x0, y0, x1, y1, c) {
+    const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy;
+    for (;;) { P(x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } }
+  }
+  // Dây võng (dây điện, dây phơi): parabol từ (x0,y0) tới (x1,y1), võng xuống `sag` pixel
+  function wire(x0, y0, x1, y1, sag, c) {
+    let prev = null; const s = x1 > x0 ? 1 : -1;
+    for (let x = x0; x !== x1 + s; x += s) {
+      const t = (x - x0) / (x1 - x0), y = Math.round(y0 + (y1 - y0) * t + sag * 4 * t * (1 - t));
+      if (prev !== null) for (let k = Math.min(prev, y) + 1; k < Math.max(prev, y); k++) P(x - s, k, c);
+      P(x, y, c); prev = y;
+    }
+  }
+  const wireY = (x0, y0, x1, y1, sag, x) => { const t = (x - x0) / (x1 - x0); return Math.round(y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)); };
+  // Vẽ vào canvas nhỏ (để lật ngang)
+  function sprite(w, h, fn, flip) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const old = g; g = c.getContext('2d'); fn(); g = old;
+    if (!flip) return c;
+    const f = document.createElement('canvas'); f.width = w; f.height = h;
+    const fg = f.getContext('2d'); fg.translate(w, 0); fg.scale(-1, 1); fg.drawImage(c, 0, 0); return f;
+  }
+
+  // Chữ pixel 3×5 cho biển nhỏ
+  const FONT = {
+    P: ['111', '101', '111', '100', '100'], H: ['101', '101', '111', '101', '101'], E: ['111', '100', '110', '100', '111'],
+    M: ['101', '111', '111', '101', '101'], '0': ['111', '101', '101', '101', '111'], '1': ['010', '110', '010', '010', '111'],
+    '2': ['110', '001', '010', '100', '111'], '3': ['110', '001', '010', '001', '110'], '4': ['101', '101', '111', '001', '001'],
+    '5': ['111', '100', '110', '001', '110'], '6': ['011', '100', '110', '101', '010'], '7': ['111', '001', '010', '010', '010'],
+    '8': ['010', '101', '010', '101', '010'], '9': ['010', '101', '011', '001', '110'], ' ': ['0', '0', '0', '0', '0'],
+  };
+  function text(str, x, y, c) {
+    for (const ch of str) {
+      const k = ch === 'Ẻ' ? 'E' : ch, gl = FONT[k];
+      if (ch === 'Ẻ') { P(x + 1, y - 3, c); P(x + 2, y - 3, c); P(x + 2, y - 2, c); }   // dấu hỏi
+      gl.forEach((row, j) => [...row].forEach((b, i) => { if (b === '1') P(x + i, y + j, c); }));
+      x += gl[0].length + 1;
+    }
+  }
+  const textW = str => [...str].reduce((s, ch) => s + FONT[ch === 'Ẻ' ? 'E' : ch][0].length + 1, -1);
+
+  const LIGHTS = [];   // { x, y, r, c:[r,g,b], a } — cộng sáng ở bước cuối
+  const light = (x, y, r, c, a) => LIGHTS.push({ x, y, r, c, a });
+  const WARM = [255, 186, 96], COOL = [150, 205, 255], SODIUM = [255, 160, 70];
+
+  // ---------- Trời ----------
+  function sky() {
+    grad(0, 0, W, 62, ['#0b0d2a', '#141640', '#211d4e', '#33285a', '#46305e']);
+    for (let i = 0; i < 90; i++) {
+      const x = ri(0, W - 1), y = ri(0, 40), b = rnd();
+      P(x, y, b > 0.8 ? '#fff2c4' : b > 0.45 ? '#b7b6e6' : '#6e6aa8');
+      if (b > 0.95) { P(x - 1, y, '#6e6aa8'); P(x + 1, y, '#6e6aa8'); P(x, y - 1, '#6e6aa8'); P(x, y + 1, '#6e6aa8'); }
+    }
+    // Trăng khuyết
+    disc(70, 20, 8, '#f6e7b8'); disc(73, 18, 7, '#141640');
+    for (let y = 12; y < 29; y++) for (let x = 62; x < 79; x++) { /* viền sáng mép trăng */ }
+    P(65, 16, '#fffbe6'); P(64, 19, '#fffbe6');
+    light(68, 20, 24, [200, 190, 255], 0.12);
+    // Phố xa
+    let x = -4;
+    while (x < W) {
+      const w = ri(10, 26), h = ri(8, 24), top = 56 - h, c = rnd() < 0.5 ? '#1e1a40' : '#231e47';
+      R(x, top, w, 56 - top, c); R(x, top, w, 1, '#2c2652');
+      for (let yy = top + 3; yy < 54; yy += 3) for (let xx = x + 2; xx < x + w - 1; xx += 3) {
+        const r = rnd(); if (r < 0.12) P(xx, yy, '#6a5ca6'); else if (r < 0.17) P(xx, yy, '#d8a85a');
+      }
+      if (rnd() < 0.25) { line(x + 3, top - 1, x + 3, top - 5, '#2c2652'); P(x + 3, top - 6, '#ff5a6a'); }
+      x += w + ri(-2, 1);
+    }
+    // Landmark 81 phía xa bên phải
+    const cx = 372;
+    for (let y = 2; y < 56; y++) {
+      const hw = y < 7 ? 0.5 : y < 14 ? 2 : y < 24 ? 4 : y < 36 ? 6 : 8;
+      R(cx - hw, y, hw * 2 + 1, 1, '#29224f');
+      P(cx - hw, y, '#3c3374');
+      if (y > 14 && y % 2 === 0) for (let xx = cx - hw + 2; xx < cx + hw; xx += 2) if (rnd() < 0.35) P(xx, y, rnd() < 0.7 ? '#8476c9' : '#e8c27a');
+    }
+    for (const yy of [7, 14, 24, 36]) R(cx - 9, yy, 1, 0, '#000');
+    P(cx, 1, '#ff4d5e'); light(cx, 1, 7, [255, 70, 90], 0.5);
+  }
+
+  // ---------- Dãy trọ ----------
+  const BAY = 120;
+  function roof() {
+    // Bồn nước inox + ăng-ten trên mái
+    for (const bx of [58, 430]) {
+      R(bx, 34, 16, 13, '#7d8695'); R(bx, 34, 16, 2, '#b7c0cc'); R(bx + 2, 36, 2, 11, '#c9d1d8'); R(bx + 12, 36, 2, 11, '#5f6775');
+      R(bx + 1, 40, 14, 1, '#5f6775'); R(bx + 2, 47, 2, 3, '#3a3440'); R(bx + 12, 47, 2, 3, '#3a3440'); R(bx, 47, 16, 1, '#3a3440');
+    }
+    line(150, 28, 150, 50, '#3a3440'); R(144, 31, 13, 1, '#3a3440'); R(146, 35, 9, 1, '#3a3440'); R(147, 39, 7, 1, '#3a3440');
+    // Mái tôn
+    R(0, 50, W, 7, '#6e2b28'); R(0, 50, W, 1, '#a5463a');
+    for (let x = 1; x < W; x += 4) R(x, 51, 1, 6, '#57211f');
+    R(0, 57, W, 1, '#2a1c1e');
+  }
+
+  function pillar(x, y, h) {
+    R(x - 4, y, 8, h, '#6a584c'); R(x - 4, y, 1, h, '#8f7a66'); R(x + 3, y, 1, h, '#4e4038');
+  }
+
+  function windowLit(x, y, w, h, lit, curtain) {
+    R(x - 1, y - 1, w + 2, h + 2, OUT);
+    if (lit) {
+      grad(x, y, w, h, ['#ffe4a0', '#ffd98a', '#f2b356']);
+      R(x, y, 3, h, curtain); R(x + w - 3, y, 3, h, curtain); R(x + 3, y, 1, h, '#00000033');
+      light(x + w / 2, y + h / 2, w * 0.8, WARM, 0.16);
+    } else { R(x, y, w, h, '#2a2436'); R(x + 1, y + 1, 4, 2, '#3c3550'); }
+    for (let xx = x + 2; xx < x + w - 1; xx += 4) R(xx, y, 1, h, '#23403a');   // song sắt
+    R(x, y + Math.floor(h / 2), w, 1, '#23403a');
+    R(x - 2, y + h + 1, w + 4, 2, '#9a8774'); R(x - 2, y + h + 3, w + 4, 1, '#4e4038');   // bệ cửa sổ
+  }
+
+  function plate(x, y, str) {
+    const w = textW(str) + 4; R(x, y, w, 9, OUT); R(x + 1, y + 1, w - 2, 7, '#efe6d2'); text(str, x + 2, y + 2, '#2f6e5a');
+  }
+
+  function door(x, y, w, h, open) {
+    R(x - 1, y - 1, w + 2, h + 1, OUT);
+    if (open) {
+      grad(x, y, w, h, ['#ffd98a', '#f2b356', '#c98a3c']);
+      // Rèm hạt trong cửa + kệ dép
+      for (let xx = x + 1; xx < x + w - 9; xx += 2) for (let yy = y + 1; yy < y + 16 + (xx % 4); yy += 2) P(xx, yy, '#c9604a');
+      R(x + 2, y + h - 6, 12, 1, '#7a4a2a'); R(x + 2, y + h - 3, 12, 1, '#7a4a2a'); R(x + 3, y + h - 8, 3, 2, '#3d6fb0'); R(x + 8, y + h - 5, 3, 2, '#e5534b');
+      R(x + w - 9, y, 9, h, '#2f6e5a'); R(x + w - 9, y, 1, h, '#4f9a78'); R(x + w - 2, y, 2, h, '#1f4a3c');
+      light(x + w / 2, y + h / 2, 30, WARM, 0.3); light(x + w / 2, y + h + 8, 22, WARM, 0.2);
+      return;
+    }
+    R(x, y, w, h, '#2f6e5a');
+    const half = Math.floor(w / 2);
+    for (const lx of [x, x + half]) {
+      R(lx, y, 1, h, '#4f9a78'); R(lx + half - 1, y, 1, h, '#1f4a3c');
+      for (let yy = y + 3; yy < y + h * 0.45; yy += 3) R(lx + 2, yy, half - 4, 1, '#245746');   // lưới thông gió
+      R(lx + 2, y + Math.floor(h * 0.5), half - 4, Math.floor(h * 0.45), '#2a6450'); R(lx + 2, y + Math.floor(h * 0.5), half - 4, 1, '#4f9a78');
+    }
+    R(x + half - 2, y + Math.floor(h * 0.48), 1, 3, '#c9d1d8'); R(x + half + 1, y + Math.floor(h * 0.48), 1, 3, '#c9d1d8');   // tay nắm
+  }
+
+  function towel(x, y, c, h) { R(x, y, 6, h, c); R(x, y, 6, 1, '#ffffff55'); R(x + 5, y + 1, 1, h - 1, '#00000033'); }
+  function shirt(x, y, c) { P(x + 4, y - 2, '#c9d1d8'); R(x + 1, y - 1, 7, 1, '#c9d1d8'); R(x, y, 9, 3, c); R(x + 2, y + 3, 5, 6, c); R(x + 6, y + 1, 1, 8, '#00000033'); R(x + 3, y, 3, 1, '#00000044'); }
+  function plant(x, y, big) {
+    R(x, y, 7, 5, '#b0563a'); R(x, y, 7, 1, '#d07a52'); R(x + 5, y + 1, 2, 4, '#7e3a28');
+    const n = big ? 14 : 8;
+    for (let i = 0; i < n; i++) { const lx = x + 3 + ri(-4, 4), ly = y - ri(1, big ? 12 : 6); R(lx, ly, 2, 2, rnd() < 0.5 ? '#3f8a4a' : '#5fae5a'); }
+    P(x + 3, y - (big ? 12 : 6), '#9fd88a');
+  }
+
+  function floor2() {
+    const y0 = 58, y1 = 118;
+    R(0, y0, W, y1 - y0, '#7a6656'); R(0, y0, W, 3, '#5c4c44');
+    for (let i = 0; i < 40; i++) { const x = ri(0, W), h = ri(4, 18); R(x, y0 + 3, 1, h, '#6e5b4d'); }   // vệt ố
+    for (let b = 0; b < 4; b++) {
+      const x0 = b * BAY;
+      windowLit(x0 + 20, 70, 26, 20, b !== 1, b % 2 ? '#5b8fb0' : '#c9604a');
+      door(x0 + 64, 68, 22, 34, false);
+      R(x0 + 64, 68, 22, 3, '#ffd98a');   // ô thoáng sáng
+      plate(x0 + 68, 59, 'P' + (b + 5));
+    }
+    // Dây phơi áo ở P5 và P8
+    for (const x0 of [0, 3 * BAY]) {
+      wire(x0 + 90, 70, x0 + 116, 70, 3, '#c9d1d8');
+      shirt(x0 + 92, 73, '#e5534b'); shirt(x0 + 104, 74, '#f2efe4');
+    }
+    // Cục nóng máy lạnh
+    R(3 * BAY + 50, 92, 12, 9, OUT); R(3 * BAY + 51, 93, 10, 7, '#c9cdd3'); disc(3 * BAY + 55, 96, 2, '#6b6f78'); R(3 * BAY + 59, 94, 1, 5, '#8a8f99');
+    for (let b = 1; b < 4; b++) pillar(b * BAY, y0, y1 - y0);
+    // Lan can ban công
+    R(0, 100, W, 2, '#2a4a40'); R(0, 100, W, 1, '#3f6e5e');
+    for (let x = 1; x < W; x += 3) R(x, 102, 1, 14, '#2a4a40');
+    R(0, 112, W, 1, '#2a4a40');
+    // Khăn phơi vắt lan can
+    [[30, '#f2c14e', 10], [37, '#6cc08b', 8], [150, '#5b8fb0', 11], [312, '#e8875a', 9], [400, '#efe6d2', 10], [407, '#d6302a', 8]].forEach(([x, c, h]) => towel(x, 101, c, h));
+    // Chậu cây trên lan can
+    for (const x of [8, 100, 226, 340, 460]) plant(x, 95, x % 3 === 0);
+    // Sàn ban công
+    R(0, 116, W, 6, '#8a8590'); R(0, 116, W, 1, '#aaa5b0'); R(0, 122, W, 2, '#2a2430');
+  }
+
+  // Đèn dây dưới sàn ban công
+  function stringLights() {
+    const cols = ['#ffd76a', '#ffd76a', '#ff9a5a', '#9fe0a0', '#ffd76a'];
+    let k = 0;
+    for (let x0 = 0; x0 < W; x0 += 40) {
+      wire(x0, 124, x0 + 40, 124, 5, '#1a1424');
+      for (let x = x0 + 5; x < x0 + 40; x += 10) {
+        const y = wireY(x0, 124, x0 + 40, 124, 5, x) + 1, c = cols[k++ % cols.length];
+        P(x, y, '#3a3440'); R(x - 1, y + 1, 3, 2, c); P(x, y + 3, c);
+        light(x, y + 2, 7, c === '#9fe0a0' ? [150, 240, 160] : c === '#ff9a5a' ? [255, 150, 90] : [255, 210, 110], 0.3);
+      }
+    }
+  }
+
+  function floor1() {
+    const y0 = 124, y1 = 224;
+    R(0, y0, W, y1 - y0, '#86705c'); R(0, y0, W, 2, '#5c4c44');
+    for (let i = 0; i < 40; i++) { const x = ri(0, W), h = ri(4, 14); R(x, y0 + 2, 1, h, '#7a6553'); }
+    // Gạch men ốp chân tường
+    R(0, 196, W, 28, '#5f7f86'); R(0, 196, W, 1, '#8fb0b4');
+    for (let y = 202; y < 224; y += 7) R(0, y, W, 1, '#4a6268');
+    for (let y = 196, r = 0; y < 224; y += 7, r++) for (let x = (r % 2) * 5; x < W; x += 10) R(x, y + 1, 1, 6, '#4a6268');
+    // Giấy dán quảng cáo vặt trên tường
+    for (const [x, y] of [[8, 150], [114, 186], [236, 176], [352, 150], [470, 186]]) { R(x, y, 7, 4, '#f2efe4'); R(x + 1, y + 1, 5, 1, '#d6302a'); R(x + 1, y + 3, 4, 1, '#8a8f99'); }
+    for (let b = 0; b < 4; b++) {
+      const x0 = b * BAY;
+      // Đèn tuýp trên cửa
+      R(x0 + 62, 136, 30, 3, '#c9cdd3'); R(x0 + 63, 136, 28, 1, '#f4fbff');
+      light(x0 + 77, 140, 30, COOL, 0.22);
+      plate(x0 + 70, 143, 'P' + (b + 1));
+      windowLit(x0 + 18, 152, 30, 26, b !== 2, b % 2 ? '#c9604a' : '#5b8fb0');
+      door(x0 + 62, 158, 30, 66, b === 0);
+      R(x0 + 60, 156, 34, 2, '#5c4c44');
+      // Dép trước cửa
+      R(x0 + 70, 226, 4, 2, b % 2 ? '#3d6fb0' : '#e5534b'); R(x0 + 76, 227, 4, 2, b % 2 ? '#3d6fb0' : '#e5534b');
+    }
+    for (let b = 1; b < 4; b++) pillar(b * BAY, y0, y1 - y0);
+    // Đồng hồ điện trên cột giữa P1 và P2
+    for (let i = 0; i < 3; i++) {
+      const x = 108 + i * 9 - (i === 2 ? 0 : 0), y = 160 + (i % 2) * 2;
+      R(x, y, 8, 11, OUT); R(x + 1, y + 1, 6, 9, '#b9bec6'); R(x + 2, y + 2, 4, 3, '#2a2a30'); P(x + 3, y + 3, '#ff6b5a'); R(x + 2, y + 7, 4, 1, '#8a8f99');
+      line(x + 4, y - 1, x + 4 + (i - 1) * 2, 130, '#1a1424');
+    }
+    // Biển số nhà xanh
+    const bw = textW('HẺM 47') + 6;
+    R(38, 132, bw, 13, '#f4f4f4'); R(39, 133, bw - 2, 11, '#1f5fa8'); text('HẺM 47', 41, 137, '#f4f4f4');
+    // Lồng chim treo
+    line(150, 126, 150, 132, '#8a8f99');
+    R(145, 132, 11, 2, '#c9a35a'); for (let x = 145; x < 156; x += 2) R(x, 134, 1, 10, '#c9a35a'); R(144, 144, 13, 2, '#8a6a3a'); R(149, 139, 3, 2, '#f2c14e'); P(151, 139, '#e5534b');
+    // Tờ nội quy ở P4
+    R(3 * BAY + 98, 160, 16, 21, OUT); R(3 * BAY + 99, 161, 14, 19, '#f2efe4'); R(3 * BAY + 99, 161, 14, 4, '#d6302a');
+    for (let y = 167; y < 179; y += 2) R(3 * BAY + 101, y, ri(7, 10), 1, '#8a8f99');
+    P(3 * BAY + 106, 159, '#c9d1d8');
+    // Chậu cây cạnh cửa
+    for (const x of [96, 220, 330]) plant(x, 216, true);
+  }
+
+  // ---------- Nền hẻm ----------
+  function ground() {
+    R(0, 224, W, 4, '#6b6472'); R(0, 224, W, 1, '#8a8392'); R(0, 228, W, 1, '#2a2430');
+    grad(0, 229, W, 41, ['#3e3849', '#363142', '#2c2838']);
+    for (let x = 30; x < W; x += 60) line(x, 229, x - 14, 269, '#2a2533');
+    R(0, 250, W, 1, '#2a2533');
+    // Cống thoát nước
+    for (let x = 0; x < W; x += 3) R(x, 262, 2, 3, '#1f1b28');
+    R(0, 261, W, 1, '#4a4456');
+    // Vũng nước phản chiếu đèn
+    for (const [cx, cy, rw, warm] of [[78, 246, 26, true], [200, 240, 18, false], [318, 247, 22, true], [440, 242, 16, false]]) {
+      for (let y = -3; y <= 3; y++) { const hw = Math.round(rw * Math.sqrt(1 - (y * y) / 12)); R(cx - hw, cy + y, hw * 2, 1, '#454a72'); }
+      R(cx - rw + 4, cy - 3, rw * 2 - 8, 1, '#5a6090');
+      for (let k = -2; k <= 2; k++) R(cx + k * 5, cy - 2, 1, ri(2, 4), warm ? '#c99a5a' : '#8fb7d8');
+    }
+  }
+
+  function bike(x, y, body, flip, cat) {
+    const s = sprite(42, 28, () => {
+      const by = 27;
+      for (const wx of [7, 33]) { disc(wx, by - 6, 6, '#15121a'); disc(wx, by - 6, 3, '#5f6775'); P(wx, by - 6, '#c9d1d8'); }
+      R(2, by - 15, 10, 3, body); R(2, by - 15, 10, 1, '#ffffff44');              // dè trước
+      line(8, by - 6, 11, by - 21, '#8a8f99'); line(9, by - 6, 12, by - 21, '#5f6775');   // phuộc
+      R(10, by - 12, 18, 4, '#3a3440');                                           // sườn
+      R(20, by - 18, 16, 8, body); R(20, by - 18, 16, 1, '#ffffff55'); R(34, by - 17, 2, 6, '#00000044');   // yếm sau
+      R(16, by - 21, 17, 3, '#2a2228'); R(16, by - 21, 17, 1, '#4a3e48');         // yên
+      R(25, by - 9, 12, 2, '#9aa3b0'); R(25, by - 9, 12, 1, '#c9d1d8');           // pô
+      R(8, by - 24, 9, 2, '#2a2228'); R(6, by - 23, 3, 3, body); P(6, by - 22, '#ffe9a0');   // tay lái, đèn
+      line(14, by - 24, 16, by - 27, '#8a8f99'); P(16, by - 27, '#c9d1d8');      // gương
+      R(36, by - 16, 2, 2, '#e5534b');                                            // đèn hậu
+      if (cat) {   // con mèo cam ngủ trên yên
+        R(19, by - 25, 9, 4, '#d9893a'); R(19, by - 25, 9, 1, '#f2b356'); R(27, by - 26, 4, 4, '#d9893a');
+        P(27, by - 27, '#d9893a'); P(30, by - 27, '#d9893a'); R(28, by - 24, 2, 1, '#8a4a20');
+        R(17, by - 22, 3, 1, '#d9893a'); R(21, by - 23, 1, 2, '#b86a2a'); R(24, by - 23, 1, 2, '#b86a2a');
+      }
+    }, flip);
+    R(x + 2, y - 1, 38, 2, '#1f1b2866');   // bóng
+    g.drawImage(s, x, y - 27);
+  }
+
+  function stool(x, y, c) {
+    R(x, y - 10, 10, 2, c); R(x, y - 10, 10, 1, '#ff7a6a'); R(x + 1, y - 8, 2, 8, c); R(x + 7, y - 8, 2, 8, c); R(x + 3, y - 4, 4, 1, '#a52520');
+  }
+
+  // ---------- Cột điện + dây rối ----------
+  function pole() {
+    const px = 26;
+    R(px - 3, 0, 7, 240, '#5a5862'); R(px - 3, 0, 2, 240, '#7a7884'); R(px + 3, 0, 1, 240, '#3a3844');
+    for (let y = 30; y < 240; y += 26) R(px - 3, y, 7, 1, '#4a4852');
+    R(px - 16, 12, 33, 3, '#3a3844'); R(px - 16, 12, 33, 1, '#5a5862');   // xà ngang
+    for (const x of [px - 14, px - 6, px + 6, px + 14]) { R(x - 1, 9, 3, 3, '#c9d1d8'); }
+    // Bình biến áp
+    R(px + 4, 34, 12, 20, OUT); R(px + 5, 35, 10, 18, '#7d8695'); R(px + 5, 35, 2, 18, '#a9b2be'); R(px + 5, 41, 10, 1, '#5f6775'); R(px + 5, 47, 10, 1, '#5f6775');
+    // Cuộn dây quấn quanh cột
+    for (let y = 70; y < 96; y += 2) { R(px - 5, y, 11, 1, '#1a1424'); if (y % 6 === 0) R(px - 6, y, 2, 2, '#1a1424'); }
+    for (let i = 0; i < 6; i++) { const cy = 80 + i * 3; disc(px + 8 + (i % 2) * 3, cy, 3, '#1a1424'); disc(px + 8 + (i % 2) * 3, cy, 2, '#5a5862'); }
+    // Hộp cáp nhà mạng
+    R(px - 12, 110, 9, 13, OUT); R(px - 11, 111, 7, 11, '#c9cdd3'); R(px - 10, 113, 5, 1, '#3d6fb0'); R(px - 10, 116, 5, 1, '#8a8f99');
+    // Đèn đường cần vươn sang phải
+    line(px + 3, 64, px + 20, 58, '#3a3844'); line(px + 3, 65, px + 20, 59, '#3a3844');
+    R(px + 17, 58, 10, 4, '#3a3844'); R(px + 18, 62, 8, 2, '#ffcf7a');
+    light(px + 22, 64, 46, SODIUM, 0.26); light(px + 30, 236, 40, SODIUM, 0.16);
+    // Dây điện đi ngang trời
+    const D = '#140f1e';
+    wire(px - 14, 12, W, 20, 26, D); wire(px - 6, 12, W, 30, 34, D); wire(px + 6, 12, W, 8, 18, D); wire(px + 14, 12, W, 40, 22, D);
+    wire(px - 14, 12, -2, 30, 6, D); wire(px + 6, 12, -2, 22, 8, D);
+    wire(px + 2, 72, 120, 60, 10, D); wire(px + 2, 76, 112, 64, 8, D); wire(px + 2, 84, 112, 132, 4, D); wire(px + 4, 90, 128, 130, 14, D);
+    wire(px + 4, 42, W, 50, 10, '#1f1630');
+    // Chim đậu trên dây
+    for (const x of [150, 156, 300, 412]) { const y = wireY(px + 6, 12, W, 8, 18, x); R(x, y - 3, 3, 3, '#1a1424'); P(x + 3, y - 3, '#1a1424'); }
+  }
+
+  // Cộng ánh sáng, chia nấc cho ra vệt pixel
+  function lights() {
+    const img = g.getImageData(0, 0, W, H), d = img.data;
+    for (const L of LIGHTS) {
+      const x0 = Math.max(0, Math.floor(L.x - L.r)), x1 = Math.min(W - 1, Math.ceil(L.x + L.r));
+      const y0 = Math.max(0, Math.floor(L.y - L.r)), y1 = Math.min(H - 1, Math.ceil(L.y + L.r));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const t = Math.hypot(x - L.x, y - L.y) / L.r; if (t >= 1) continue;
+        const a = L.a * Math.floor((1 - t) * (1 - t) * 6) / 5, i = (y * W + x) * 4;
+        for (let k = 0; k < 3; k++) d[i + k] = Math.min(255, d[i + k] + L.c[k] * a);
+      }
+    }
+    // Góc tối (vignette) theo nấc
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = Math.hypot((x - W / 2) / (W / 2), (y - H / 2) / (H / 2));
+      if (v < 0.85) continue;
+      const m = 1 - Math.min(0.45, Math.ceil((v - 0.85) * 8) * 0.07), i = (y * W + x) * 4;
+      d[i] *= m; d[i + 1] *= m; d[i + 2] *= m * 1.02;
+    }
+    g.putImageData(img, 0, 0);
+  }
+
+  sky(); roof(); floor2(); floor1(); stringLights(); ground();
+  bike(44, 252, '#c2413a', false, true); bike(150, 246, '#3d6fb0', true, false); bike(388, 254, '#efe6d2', true, false);
+  stool(436, 252, '#d6302a'); stool(450, 256, '#d6302a'); R(442, 240, 2, 3, '#f2efe4'); R(446, 239, 2, 4, '#c99a5a');
+  pole(); lights();
+
+  // Hiện ra: ?xuat=4 phóng ×4 tràn trang (để chụp), không thì vừa khung
+  const q = new URLSearchParams(location.search), s = parseInt(q.get('xuat'), 10);
+  const out = document.createElement('canvas'), k = s > 0 ? s : 3;
+  out.width = W * k; out.height = H * k;
+  const og = out.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(cv, 0, 0, out.width, out.height);
+  if (s > 0) document.body.classList.add('xuat');
+  document.body.appendChild(out);
+  window.png = () => cv.toDataURL('image/png');
+
+  /* Xuất ảnh (chạy trong thư mục game, máy chủ tools/serve.py đang chạy ở cổng 8731):
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --force-device-scale-factor=1 \
+       --window-size=1920,1080 --screenshot=assets/title-bg.png "http://127.0.0.1:8731/tools/title-bg.html?xuat=4" */
+  </script>
+</body>
+</html>

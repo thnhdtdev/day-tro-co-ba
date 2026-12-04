@@ -22,6 +22,8 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   life.js             cuộc đời người thuê (V2): các lần sang giai đoạn + tình huống hẹn (scheduled)
   specials.js         người đặc biệt (V2): 8 người, chương nào ghé, các bước chuỗi chuyện + tình huống của chuỗi
   tasks.js            nhiệm vụ theo chương (V2): nhóm nhiệm vụ (chỉ số / đếm việc / giữ n tháng liền) + việc trong tháng
+  tips.js             chỉ dẫn đúng lúc (tips: lời Cô Ba lần đầu gặp chuyện gì) + Sổ tay chủ trọ (book: các mục, khoá theo tính năng)
+                      + side: việc Cô Ba giao thêm (chain làm lần lượt, hết thì bốc pool, làm hoài không hết)
   hood.js             khu phố (V2): cô Tư, anh Sơn, chú Bảy, mốc uy tín, việc làm ở từng nhà, việc hàng xóm nhờ, tiệc mời hẻm
   rival.js            Trọ Xanh (V2): tháng mở, danh tiếng, giành khách, nhảy trọ, chuỗi chuyện chú Hai (tình huống 'tx-…')
   events.js           sự kiện lớn (V2): metro (tin đồn / thi công / chạy), mở rộng đường, ngập lịch sử, mất điện (tình huống 'ev-…')
@@ -63,6 +65,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   life.js             cuộc đời (V2): sang giai đoạn cuối tháng, ở chung, người cũ quay lại, album (t.life)
   specials.js         người đặc biệt (V2): ghé xem phòng theo chương, chuỗi chuyện riêng (t.special), việc riêng từng chuỗi (OPS)
   tasks.js            nhiệm vụ theo chương (V2): đếm việc qua sự kiện, chấm điều kiện cuối tháng, thưởng (state.tasks)
+                      + việc giao thêm (state.tasks.side): luôn có 1 việc, xong là bốc việc mới; 30 ngày chưa làm được thì tự đổi
   hood.js             khu phố (V2): uy tín, thân, việc nhờ, ưu đãi; bấm vào nhà trong hẻm (state.hood)
   rival.js            Trọ Xanh (V2): mở giữa Chương 2, danh tiếng riêng, giành khách, người buồn nhảy trọ, chuỗi chuyện chú Hai (state.rival)
   events.js           sự kiện lớn (V2, mô-đun BigEvents): hẹn theo chương / ngẫu nhiên theo mùa, giá metro, ngập, mất điện (state.events)
@@ -100,13 +103,18 @@ js/ui/                GIAO DIỆN HTML
   tenant-card.js      thẻ người thuê (bấm vào người)
   coba.js             Cô Ba gọi video: mở đầu, đầu giai đoạn, tin lớn, kết thúc
   situation-ui.js     hộp tình huống (thanh thời gian tự chọn, ô "không hỏi lại"), chip việc đang chờ
-  task-card.js        khung nhiệm vụ góc trái dưới: nhiệm vụ Cô Ba (Chương 1) / nhóm nhiệm vụ + việc trong tháng + mục tiêu chương
+  task-card.js        khung nhiệm vụ góc trái dưới: nhiệm vụ Cô Ba theo mùa + việc giao thêm (nút Đổi việc) (Chương 1) /
+                      nhóm nhiệm vụ + việc trong tháng + mục tiêu chương (xong hết nhóm thì hiện việc giao thêm)
   kiosk-panel.js      bảng Ki-ốt mặt bằng (bấm ki-ốt, hoặc Nâng cấp → Ki-ốt): cải tạo, người hỏi thuê (giá, 6/12 tháng, cho thuê / từ chối), tiệm đang thuê; cô Tư giới thiệu lần đầu
   hood-panel.js       bảng Khu phố (nút Khu phố, ô uy tín trên thanh trên, bấm nhà trong hẻm): uy tín, hàng xóm, ghé từng nhà
   manage.js           bảng Quản lý dãy trọ (bấm avatar góc trái thanh trên): thẻ chủ trọ, đổi tên, bảng hiệu, ô chỉ số
   reviews-ui.js       màn hình nhóm review
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
+  tips.js             chỉ dẫn đúng lúc: lần đầu gặp chuyện gì thì Cô Ba nhắn một lần (WHEN: theo sự kiện hoặc xét điều kiện), tắt được (state.tips)
+  support.js          Ủng hộ chủ trọ: bảng VietQR + số tài khoản (nút chép), mở từ màn hình đầu và Cài đặt (CONFIG.support)
+  handbook.js         Sổ tay chủ trọ (nút ? thanh trên): mục bên trái, nội dung bên phải; mục chưa mở thì khoá
+  tutorial.js         hướng dẫn tháng đầu (sau intro + cuộc gọi Cô Ba, ván mới; xem lại trong Cài đặt): 11 bước, che màn hình chừa ô sáng + mũi tên + lời Cô Ba, bấm đúng chỗ mới sang bước (state.tut)
   intro.js            đoạn mở đầu khi bắt đầu ván mới (xem lại trong Cài đặt): 5 cảnh vẽ pixel trên canvas riêng 256×144 (văn phòng, dọn đồ, chất đồ lên xe, chạy qua Sài Gòn có Landmark 81, vào hẻm 47), chữ thoại HTML, chạm để tua, Bỏ qua
   cloud.js            đăng nhập Google + lưu ván lên mạng (Firebase Auth + Firestore saves/{uid}): nạp thư viện trong nền khi mở trên web, gửi ván lên tối đa mỗi 2 phút / cuối tháng / khi rời trang, so giờ lưu hai bên và hỏi chơi ván nào; cấu hình ở CONFIG.firebase
   title.js            màn hình đầu: bảng hiệu, "Sổ chủ trọ" (đồng ý điều khoản → Đăng nhập bằng Google, hoặc chơi không đăng nhập), Chơi tiếp / Ván mới
@@ -300,7 +308,7 @@ Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo
 
 - Tính năng mới của V2 hỏi `DTC.Chapters.has('ten')` trước khi chạy, để V1 (Chương 1) giữ nguyên. Thêm tính năng cho chương: ghi tên vào `unlocks` trong `data/chapters.js`.
 - Kiểu người, nét riêng có `chapter: n` chỉ xuất hiện từ chương đó (viewing.js lọc).
-- Nhiệm vụ chương (`data/tasks.js`): thêm nhóm cho chương n vào `groups[n]`. Chỉ số / việc / điều kiện mới: thêm vào `NOW` / `COUNT` / `END` trong `js/systems/tasks.js`.
+- Nhiệm vụ chương (`data/tasks.js`): thêm nhóm cho chương n vào `groups[n]`. Chỉ số / việc / điều kiện mới: thêm vào `NOW` / `COUNT` / `END` trong `js/systems/tasks.js`. Việc giao thêm: thêm vào `side.chain` (làm lần lượt) hoặc `side.pool` (bốc ngẫu nhiên); điều kiện bốc mới thêm vào `NEED`.
 - Khu phố (`data/hood.js`): thêm việc hàng xóm nhờ = thêm một mục vào `jobs` (kind pay / wait / count / now / quiet). Thêm việc làm ở một nhà: `actions[người]`; việc cần code riêng viết vào `OPS` trong `js/systems/hood.js`. Tình huống đổi uy tín: `{ hood: n }`, chỉ xảy ra khi có khu phố: `unlock: 'khuPho'`, khi uy tín thấp: `hoodBelow: n`.
 - Cho thuê chỗ (`data/spots.js`): thêm bên hỏi thuê = thêm một mục `offers` (price, months, all / like / fear / near, scare, rep); thêm chỗ mới = thêm một mục `list` + tình huống `ct-<chỗ>` + vẽ trong js/gfx/spots-scene.js. Chữ trong tình huống `{ct:<chỗ>:ai|ben|gia|giaCao|thang|hieuUng|loi|ten}`, chân dung `face: 'ct:<chỗ>'`.
 - Hụi (`data/hui.js`): số trong file; tình huống `hui-…`, chữ `{hui:hot | cuoi | gop | mat | tin | p1}`, thao tác `{ hui: 'join' | 'decline' | 'take' }` · `{ huiTrue, yes, no }`.

@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 19,
+    VERSION: 22,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -148,6 +148,25 @@
       // Chơi hụi với cô Tư (hui.js): cô Tư rủ từ tháng sau
       18: s => {
         s.hui = { next: Math.max(DTC.data.hui.firstM, s.time.m + 1), invited: false, line: null, busts: 0, log: [] };
+        return s;
+      },
+      // Hướng dẫn tháng đầu (tutorial.js): ván cũ coi như đã xem (xem lại trong Cài đặt)
+      19: s => {
+        s.tut = { done: true };
+        return s;
+      },
+      // Việc Cô Ba giao thêm (tasks.js side): luôn có một việc, xong là có việc mới
+      20: s => {
+        if (s.tasks) s.tasks.side = { cur: null, done: [], k: 0, last: null, skip: [] };
+        return s;
+      },
+      // Chỉ dẫn đúng lúc (tips.js): ván đã chơi qua tháng đầu coi như biết chuyện Chương 1; chương đã vào thì biết chuyện chương đó
+      21: s => {
+        const n = (s.chapter && s.chapter.n) || 1, seen = {};
+        for (const [id, t] of Object.entries(DTC.data.tips.tips)) {
+          if (t.ch < n || (t.ch === n && (n > 1 || s.time.m >= 1))) seen[id] = s.time.m;
+        }
+        s.tips = { seen, off: false };
         return s;
       },
     },

@@ -11,8 +11,8 @@
   <link rel="icon" type="image/png" href="assets/icons/icon-64.png">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/fonts/fonts.css?v=0.2.1">
-  <link rel="stylesheet" href="style.css?v=0.2.1">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=0.2.2">
+  <link rel="stylesheet" href="style.css?v=0.2.2">
 </head>
 <body>
   <div id="app">
@@ -28,6 +28,7 @@
         <div class="pill stat" title="Danh tiếng"><span class="px-icon star" aria-hidden="true"></span><span id="hud-rep">3,0</span></div>
         <button id="hud-hood-pill" class="pill btn stat" type="button" title="Uy tín khu phố" hidden><span class="px-icon hood" aria-hidden="true"></span><span id="hud-hood">30</span></button>
         <div class="hud-spacer"></div>
+        <button id="btn-help" class="pill btn" type="button" title="Sổ tay chủ trọ" aria-label="Sổ tay chủ trọ">?</button>
         <button id="btn-settings" class="pill btn" type="button" title="Cài đặt" aria-label="Cài đặt"><span class="px-icon gear" aria-hidden="true"></span></button>
         <button id="btn-pause" class="pill btn" type="button" title="Dừng (phím cách)">II</button>
         <button id="btn-speed" class="pill btn" type="button" title="Tốc độ">×1</button>
@@ -111,10 +112,25 @@
         <div id="book-card" class="modal-card me-card"></div>
       </section>
 
+      <!-- Sổ tay chủ trọ (js/ui/handbook.js) -->
+      <section id="handbook" class="modal" hidden>
+        <div id="handbook-card" class="modal-card hb-card"></div>
+      </section>
+
+      <!-- Ủng hộ chủ trọ (js/ui/support.js) -->
+      <section id="support" class="modal" hidden>
+        <div id="support-card" class="modal-card sp-card"></div>
+      </section>
+
       <!-- Cài đặt (js/ui/settings.js) -->
       <section id="settings" class="modal" hidden>
         <div id="settings-card" class="modal-card settings-card"></div>
       </section>
+
+      <!-- Hướng dẫn tháng đầu: che màn hình, chừa ô sáng, lời Cô Ba (js/ui/tutorial.js) -->
+      <div id="tut" class="tut" hidden></div>
+      <!-- Chỉ dẫn đúng lúc: lần đầu gặp chuyện gì thì Cô Ba nhắn (js/ui/tips.js) -->
+      <div id="tip" class="tip" hidden></div>
 
       <!-- Đoạn mở đầu khi bắt đầu ván mới (js/ui/intro.js) -->
       <section id="intro" class="intro" hidden>
@@ -136,114 +152,119 @@
   </div>
 
   <!-- 1. Lõi: phải nạp trước -->
-  <script src="js/core/dtc.js?v=0.2.1"></script>
-  <script src="js/core/config.js?v=0.2.1"></script>
-  <script src="js/core/util.js?v=0.2.1"></script>
+  <script src="js/core/dtc.js?v=0.2.2"></script>
+  <script src="js/core/config.js?v=0.2.2"></script>
+  <script src="js/core/util.js?v=0.2.2"></script>
 
   <!-- 2. Nội dung game (chỉ dữ liệu) -->
-  <script src="data/house.js?v=0.2.1"></script>
-  <script src="data/chapters.js?v=0.2.1"></script>
-  <script src="data/story.js?v=0.2.1"></script>
-  <script src="data/tenant-types.js?v=0.2.1"></script>
-  <script src="data/traits.js?v=0.2.1"></script>
-  <script src="data/compat.js?v=0.2.1"></script>
-  <script src="data/upgrades.js?v=0.2.1"></script>
-  <script src="data/months.js?v=0.2.1"></script>
-  <script src="data/situations.js?v=0.2.1"></script>
-  <script src="data/life.js?v=0.2.1"></script>
-  <script src="data/specials.js?v=0.2.1"></script>
-  <script src="data/tasks.js?v=0.2.1"></script>
-  <script src="data/hood.js?v=0.2.1"></script>
-  <script src="data/rival.js?v=0.2.1"></script>
-  <script src="data/events.js?v=0.2.1"></script>
-  <script src="data/kiosk.js?v=0.2.1"></script>
-  <script src="data/spots.js?v=0.2.1"></script>
-  <script src="data/hui.js?v=0.2.1"></script>
-  <script src="data/lines.js?v=0.2.1"></script>
-  <script src="data/lines-trend.js?v=0.2.1"></script>
-  <script src="data/looks.js?v=0.2.1"></script>
-  <script src="data/names.js?v=0.2.1"></script>
+  <script src="data/house.js?v=0.2.2"></script>
+  <script src="data/chapters.js?v=0.2.2"></script>
+  <script src="data/story.js?v=0.2.2"></script>
+  <script src="data/tenant-types.js?v=0.2.2"></script>
+  <script src="data/traits.js?v=0.2.2"></script>
+  <script src="data/compat.js?v=0.2.2"></script>
+  <script src="data/upgrades.js?v=0.2.2"></script>
+  <script src="data/months.js?v=0.2.2"></script>
+  <script src="data/situations.js?v=0.2.2"></script>
+  <script src="data/life.js?v=0.2.2"></script>
+  <script src="data/specials.js?v=0.2.2"></script>
+  <script src="data/tasks.js?v=0.2.2"></script>
+  <script src="data/tips.js?v=0.2.2"></script>
+  <script src="data/hood.js?v=0.2.2"></script>
+  <script src="data/rival.js?v=0.2.2"></script>
+  <script src="data/events.js?v=0.2.2"></script>
+  <script src="data/kiosk.js?v=0.2.2"></script>
+  <script src="data/spots.js?v=0.2.2"></script>
+  <script src="data/hui.js?v=0.2.2"></script>
+  <script src="data/lines.js?v=0.2.2"></script>
+  <script src="data/lines-trend.js?v=0.2.2"></script>
+  <script src="data/looks.js?v=0.2.2"></script>
+  <script src="data/names.js?v=0.2.2"></script>
 
   <!-- 3. Vẽ nhân vật (không phụ thuộc gì ngoài dữ liệu: dùng được cả ở tools/nhan-vat.html) -->
-  <script src="js/gfx/palette.js?v=0.2.1"></script>
-  <script src="js/gfx/sprites.js?v=0.2.1"></script>
-  <script src="js/gfx/looks.js?v=0.2.1"></script>
+  <script src="js/gfx/palette.js?v=0.2.2"></script>
+  <script src="js/gfx/sprites.js?v=0.2.2"></script>
+  <script src="js/gfx/looks.js?v=0.2.2"></script>
 
   <!-- 4. Lõi chạy game -->
-  <script src="js/core/state.js?v=0.2.1"></script>
-  <script src="js/core/save.js?v=0.2.1"></script>
-  <script src="js/core/game.js?v=0.2.1"></script>
+  <script src="js/core/state.js?v=0.2.2"></script>
+  <script src="js/core/save.js?v=0.2.2"></script>
+  <script src="js/core/game.js?v=0.2.2"></script>
 
   <!-- 5. Hệ thống logic (thứ tự = thứ tự gọi newGame/update) -->
-  <script src="js/systems/clock.js?v=0.2.1"></script>
-  <script src="js/systems/economy.js?v=0.2.1"></script>
-  <script src="js/systems/chapters.js?v=0.2.1"></script>
-  <script src="js/systems/reputation.js?v=0.2.1"></script>
-  <script src="js/systems/house.js?v=0.2.1"></script>
-  <script src="js/systems/contracts.js?v=0.2.1"></script>
-  <script src="js/systems/tenants.js?v=0.2.1"></script>
-  <script src="js/systems/lines.js?v=0.2.1"></script>
-  <script src="js/systems/viewing.js?v=0.2.1"></script>
-  <script src="js/systems/utility.js?v=0.2.1"></script>
-  <script src="js/systems/rent.js?v=0.2.1"></script>
-  <script src="js/systems/neighbors.js?v=0.2.1"></script>
-  <script src="js/systems/upkeep.js?v=0.2.1"></script>
-  <script src="js/systems/construction.js?v=0.2.1"></script>
-  <script src="js/systems/happiness.js?v=0.2.1"></script>
-  <script src="js/systems/reviews.js?v=0.2.1"></script>
-  <script src="js/systems/story.js?v=0.2.1"></script>
-  <script src="js/systems/situations.js?v=0.2.1"></script>
-  <script src="js/systems/life.js?v=0.2.1"></script>
-  <script src="js/systems/specials.js?v=0.2.1"></script>
-  <script src="js/systems/tasks.js?v=0.2.1"></script>
-  <script src="js/systems/hood.js?v=0.2.1"></script>
-  <script src="js/systems/rival.js?v=0.2.1"></script>
-  <script src="js/systems/events.js?v=0.2.1"></script>
-  <script src="js/systems/kiosk.js?v=0.2.1"></script>
-  <script src="js/systems/spots.js?v=0.2.1"></script>
-  <script src="js/systems/hui.js?v=0.2.1"></script>
-  <script src="js/systems/profile.js?v=0.2.1"></script>
-  <script src="js/systems/quests.js?v=0.2.1"></script>
-  <script src="js/systems/endings.js?v=0.2.1"></script>
-  <script src="js/systems/weather.js?v=0.2.1"></script>
-  <script src="js/systems/people.js?v=0.2.1"></script>
+  <script src="js/systems/clock.js?v=0.2.2"></script>
+  <script src="js/systems/economy.js?v=0.2.2"></script>
+  <script src="js/systems/chapters.js?v=0.2.2"></script>
+  <script src="js/systems/reputation.js?v=0.2.2"></script>
+  <script src="js/systems/house.js?v=0.2.2"></script>
+  <script src="js/systems/contracts.js?v=0.2.2"></script>
+  <script src="js/systems/tenants.js?v=0.2.2"></script>
+  <script src="js/systems/lines.js?v=0.2.2"></script>
+  <script src="js/systems/viewing.js?v=0.2.2"></script>
+  <script src="js/systems/utility.js?v=0.2.2"></script>
+  <script src="js/systems/rent.js?v=0.2.2"></script>
+  <script src="js/systems/neighbors.js?v=0.2.2"></script>
+  <script src="js/systems/upkeep.js?v=0.2.2"></script>
+  <script src="js/systems/construction.js?v=0.2.2"></script>
+  <script src="js/systems/happiness.js?v=0.2.2"></script>
+  <script src="js/systems/reviews.js?v=0.2.2"></script>
+  <script src="js/systems/story.js?v=0.2.2"></script>
+  <script src="js/systems/situations.js?v=0.2.2"></script>
+  <script src="js/systems/life.js?v=0.2.2"></script>
+  <script src="js/systems/specials.js?v=0.2.2"></script>
+  <script src="js/systems/tasks.js?v=0.2.2"></script>
+  <script src="js/systems/hood.js?v=0.2.2"></script>
+  <script src="js/systems/rival.js?v=0.2.2"></script>
+  <script src="js/systems/events.js?v=0.2.2"></script>
+  <script src="js/systems/kiosk.js?v=0.2.2"></script>
+  <script src="js/systems/spots.js?v=0.2.2"></script>
+  <script src="js/systems/hui.js?v=0.2.2"></script>
+  <script src="js/systems/profile.js?v=0.2.2"></script>
+  <script src="js/systems/quests.js?v=0.2.2"></script>
+  <script src="js/systems/endings.js?v=0.2.2"></script>
+  <script src="js/systems/weather.js?v=0.2.2"></script>
+  <script src="js/systems/people.js?v=0.2.2"></script>
 
   <!-- 6. Cảnh, tiếng -->
-  <script src="js/gfx/render.js?v=0.2.1"></script>
-  <script src="js/gfx/icons.js?v=0.2.1"></script>
-  <script src="js/gfx/upgrade-art.js?v=0.2.1"></script>
-  <script src="js/gfx/scene.js?v=0.2.1"></script>
-  <script src="js/gfx/hood-scene.js?v=0.2.1"></script>
-  <script src="js/gfx/kiosk-scene.js?v=0.2.1"></script>
-  <script src="js/gfx/spots-scene.js?v=0.2.1"></script>
-  <script src="js/audio/sound.js?v=0.2.1"></script>
+  <script src="js/gfx/render.js?v=0.2.2"></script>
+  <script src="js/gfx/icons.js?v=0.2.2"></script>
+  <script src="js/gfx/upgrade-art.js?v=0.2.2"></script>
+  <script src="js/gfx/scene.js?v=0.2.2"></script>
+  <script src="js/gfx/hood-scene.js?v=0.2.2"></script>
+  <script src="js/gfx/kiosk-scene.js?v=0.2.2"></script>
+  <script src="js/gfx/spots-scene.js?v=0.2.2"></script>
+  <script src="js/audio/sound.js?v=0.2.2"></script>
 
   <!-- 7. Giao diện -->
-  <script src="js/ui/ui.js?v=0.2.1"></script>
-  <script src="js/ui/hud.js?v=0.2.1"></script>
-  <script src="js/ui/upgrade-row.js?v=0.2.1"></script>
-  <script src="js/ui/room-panel.js?v=0.2.1"></script>
-  <script src="js/ui/shared-panel.js?v=0.2.1"></script>
-  <script src="js/ui/month-end.js?v=0.2.1"></script>
-  <script src="js/ui/tenant-card.js?v=0.2.1"></script>
-  <script src="js/ui/viewing-card.js?v=0.2.1"></script>
-  <script src="js/ui/book.js?v=0.2.1"></script>
-  <script src="js/ui/situation-ui.js?v=0.2.1"></script>
-  <script src="js/ui/task-card.js?v=0.2.1"></script>
-  <script src="js/ui/manage.js?v=0.2.1"></script>
-  <script src="js/ui/hood-panel.js?v=0.2.1"></script>
-  <script src="js/ui/kiosk-panel.js?v=0.2.1"></script>
-  <script src="js/ui/reviews-ui.js?v=0.2.1"></script>
-  <script src="js/ui/view-ctrl.js?v=0.2.1"></script>
-  <script src="js/ui/settings.js?v=0.2.1"></script>
-  <script src="js/ui/title-bg.js?v=0.2.1"></script>
-  <script src="js/ui/title.js?v=0.2.1"></script>
-  <script src="js/ui/intro.js?v=0.2.1"></script>
-  <script src="js/ui/cloud.js?v=0.2.1"></script>
-  <script src="js/ui/coba.js?v=0.2.1"></script>
+  <script src="js/ui/ui.js?v=0.2.2"></script>
+  <script src="js/ui/hud.js?v=0.2.2"></script>
+  <script src="js/ui/upgrade-row.js?v=0.2.2"></script>
+  <script src="js/ui/room-panel.js?v=0.2.2"></script>
+  <script src="js/ui/shared-panel.js?v=0.2.2"></script>
+  <script src="js/ui/month-end.js?v=0.2.2"></script>
+  <script src="js/ui/tenant-card.js?v=0.2.2"></script>
+  <script src="js/ui/viewing-card.js?v=0.2.2"></script>
+  <script src="js/ui/book.js?v=0.2.2"></script>
+  <script src="js/ui/situation-ui.js?v=0.2.2"></script>
+  <script src="js/ui/task-card.js?v=0.2.2"></script>
+  <script src="js/ui/manage.js?v=0.2.2"></script>
+  <script src="js/ui/hood-panel.js?v=0.2.2"></script>
+  <script src="js/ui/kiosk-panel.js?v=0.2.2"></script>
+  <script src="js/ui/reviews-ui.js?v=0.2.2"></script>
+  <script src="js/ui/view-ctrl.js?v=0.2.2"></script>
+  <script src="js/ui/settings.js?v=0.2.2"></script>
+  <script src="js/ui/title-bg.js?v=0.2.2"></script>
+  <script src="js/ui/title.js?v=0.2.2"></script>
+  <script src="js/ui/intro.js?v=0.2.2"></script>
+  <script src="js/ui/tutorial.js?v=0.2.2"></script>
+  <script src="js/ui/tips.js?v=0.2.2"></script>
+  <script src="js/ui/handbook.js?v=0.2.2"></script>
+  <script src="js/ui/support.js?v=0.2.2"></script>
+  <script src="js/ui/cloud.js?v=0.2.2"></script>
+  <script src="js/ui/coba.js?v=0.2.2"></script>
 
   <!-- 8. Thử nghiệm, rồi khởi động (luôn cuối cùng) -->
-  <script src="js/dev/debug.js?v=0.2.1"></script>
-  <script src="js/main.js?v=0.2.1"></script>
+  <script src="js/dev/debug.js?v=0.2.2"></script>
+  <script src="js/main.js?v=0.2.2"></script>
 </body>
 </html>
