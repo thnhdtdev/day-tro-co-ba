@@ -65,7 +65,38 @@
       else box.appendChild(el('div', 'rp-note', m < x.next ? 'Chưa ai hỏi. Khoảng ' + (x.next - m) + ' tháng nữa sẽ có người tới hỏi thuê.' : 'Đang chờ người tới hỏi thuê.'));
       card.appendChild(box);
     }
+    hui(card);
     kiosk(card);
+  }
+
+  // Hụi cô Tư: đang góp bao nhiêu, hốt bây giờ được bao nhiêu, nút hốt
+  function hui(card) {
+    const H = DTC.Hui, h = DTC.state.hui, l = h.line, m = DTC.state.time.m, P = DTC.data.hui.parts;
+    const box = el('div', 'build-box sp-spot' + (l ? ' on' : ''));
+    box.appendChild(el('div', 'rp-name', 'Chơi hụi với cô Tư'));
+    if (!l) {
+      box.appendChild(el('div', 'rp-note', h.next > m + 50 ? 'Cô Tư đang rủ, sắp ghé nói chuyện.' : m < h.next ? 'Khoảng ' + (h.next - m) + ' tháng nữa cô Tư rủ chơi hụi.' : 'Cô Tư sắp ghé rủ chơi hụi.'));
+      box.appendChild(el('div', 'rp-note', 'Mỗi tháng góp một ít, cần tiền thì hốt trước một cục. Hốt càng trễ càng lời, nhưng có thể bể hụi.'));
+      card.appendChild(box);
+      return;
+    }
+    box.appendChild(el('div', 'rp-note', 'Dây ' + U.moneyShort(l.size) + '/tháng · đã góp ' + l.paid + '/' + P + ' tháng (' + U.moneyShort(l.size * l.paid) + ')'));
+    if (l.took != null) box.appendChild(el('div', 'rp-note', 'Đã hốt tháng ' + l.took + ', nhận ' + U.moneyShort(l.got) + ' · còn góp ' + (P - l.paid) + ' tháng nữa (bể hụi thì khỏi góp).'));
+    else {
+      box.appendChild(el('div', 'rp-note', 'Hốt bây giờ (tháng ' + H.k + ') nhận ' + U.moneyShort(H.takeNow()) + ' · ráng đợi hốt cuối nhận ' + U.moneyShort(H.takeLast()) + '. Bể hụi mà chưa hốt thì mất tiền đã góp.'));
+      const row = el('div', 'tcard-actions');
+      row.appendChild(btn('big-btn small', 'Hốt hụi ngay · nhận ' + U.moneyShort(H.takeNow()), () => {
+        close();
+        DTC.UI.modal({
+          face: DTC.Sprites.portrait(DTC.Looks.fixed('coTu'), 'vui'), title: 'Hốt hụi',
+          text: ['Hốt bây giờ nhận ' + U.moneyShort(H.takeNow()) + '. Hốt rồi vẫn góp ' + U.moneyShort(l.size) + ' mỗi tháng tới hết dây (còn ' + (P - l.paid) + ' tháng).'],
+          buttons: [{ label: 'Hốt luôn', onClick: () => { const a = H.take(); DTC.Sound.play('coin'); DTC.UI.toast('Cô Tư đưa ' + U.moneyShort(a) + '. “Tiêu cho khéo nha con!”', 4000); } }, { label: 'Để suy nghĩ', kind: 'alt' }],
+        });
+      }));
+      box.appendChild(row);
+    }
+    if (l.rumored) box.appendChild(el('div', 'rp-note sv-warn', 'Đang có tin đồn: ' + DTC.Hui.text('tin')));
+    card.appendChild(box);
   }
 
   function kiosk(card) {

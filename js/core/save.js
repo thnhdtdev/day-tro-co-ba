@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 18,
+    VERSION: 19,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -143,6 +143,11 @@
       17: s => {
         s.spots = { log: [] };
         for (const d of DTC.data.spots.list) s.spots[d.id] = { next: Math.max(d.firstM, s.time.m + 1), offer: null, cur: null, paidM: -1 };
+        return s;
+      },
+      // Chơi hụi với cô Tư (hui.js): cô Tư rủ từ tháng sau
+      18: s => {
+        s.hui = { next: Math.max(DTC.data.hui.firstM, s.time.m + 1), invited: false, line: null, busts: 0, log: [] };
         return s;
       },
     },

@@ -518,4 +518,35 @@ DTC.data.situations = [
       { label: 'Kệ', lazy: true, effects: [{ happy: -6, to: 'who' }], result: '{ai} xé tờ đơn, đóng cửa cái rầm.' },
     ],
   },
+  // ----- Chơi hụi với cô Tư (js/systems/hui.js hẹn). Chữ {hui:hot | cuoi | gop | mat | tin | p1}
+  //   Thao tác: { hui: 'join', size } · { hui: 'decline' } · { hui: 'take' } · { huiTrue: true, yes, no } (tin đồn thật hay bậy)
+  {
+    id: 'hui-moi', face: 'coTu', title: 'Cô Tư rủ chơi hụi', who: 'none', scheduled: true, deadline: 4,
+    say: '“Con ơi, cô mở dây hụi 10 phần nè, mỗi tháng góp một ít. Cần tiền gấp thì hốt trước, hốt càng trễ càng lời. Góp 500k thì hốt được khoảng {hui:p1} đó!”',
+    choices: [
+      { label: 'Góp 500k mỗi tháng', effects: [{ hui: 'join', size: 500000 }], result: '“Được, cô ghi tên con vô sổ. Cuối tháng góp nha.”' },
+      { label: 'Góp 1 triệu mỗi tháng', effects: [{ hui: 'join', size: 1000000 }], result: '“Chơi lớn ha! Cô ghi tên con vô sổ.”' },
+      { label: 'Góp 2 triệu mỗi tháng', effects: [{ hui: 'join', size: 2000000 }], result: '“Trời, chủ trọ có của ăn của để rồi nha! Cô ghi liền.”' },
+      { label: 'Thôi, con chưa chơi', lazy: true, effects: [{ hui: 'decline' }], result: '“Ừ, khi nào muốn thì nói cô.”' },
+    ],
+  },
+  {
+    id: 'hui-tin-don', face: 'coTu', title: 'Tin đồn trong dây hụi', who: 'none', scheduled: true, deadline: 3,
+    say: 'Cô Tư ghé, nói nhỏ: “{hui:tin}” Hốt bây giờ nhận {hui:hot}, ráng đợi hốt cuối được {hui:cuoi}.',
+    choices: [
+      { label: 'Hốt ngay, nhận {hui:hot}', effects: [{ hui: 'take' }], result: 'Cô Tư đếm tiền đưa liền. Chắc ăn rồi, có điều nhận ít hơn.' },
+      { label: 'Mua bánh qua hỏi kỹ cô Tư', cost: 200000, effects: [{ money: -200000 }, { huiTrue: true,
+        yes: [{ result: 'Cô Tư thở dài: “Thiệt đó con, cô cũng đang lo. Con tính sao thì tính sớm nha.” (Muốn hốt: Nâng cấp → Kiếm thêm)' }],
+        no: [{ result: 'Cô Tư cười: “Đồn bậy thôi con, người ta mới trả xong nợ hôm qua. Yên tâm đi.”' }] }] },
+      { label: 'Ở lại, tin cô Tư', lazy: true, effects: [], result: '“Ừ, cô cũng mong là đồn bậy.”' },
+    ],
+  },
+  {
+    id: 'hui-be', face: 'coTu', title: 'Bể hụi!', who: 'none', scheduled: true, auto: true, effects: [],
+    say: 'Cô Tư chạy qua, mặt tái mét: “Con ơi, người trong dây ôm tiền trốn rồi, dây hụi bể! Cô xin lỗi con…” Mất {hui:mat} tiền đã góp.',
+  },
+  {
+    id: 'hui-be-hot', face: 'coTu', title: 'Dây hụi bể', who: 'none', scheduled: true, auto: true, effects: [],
+    say: 'Cô Tư buồn rầu: “Dây hụi bể rồi con. Mà may con đã hốt rồi, khỏi góp tiếp.” Coi như lời được một khoản.',
+  },
 ];

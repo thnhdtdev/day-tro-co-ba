@@ -20,6 +20,7 @@
 //   ?kiot=banh-mi&ks=giam-gia   có tiệm và tình huống ki-ốt hiện ngay (giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don; nhiều cái: ks=lan-hem,phan-nan)
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
 //   ?ct=bien,xe,angten   người hỏi thuê chỗ trống tới ngay (biển quảng cáo / xe bánh mì / cột ăng-ten) · ?ct=thue: cho thuê sẵn cả ba (biển app vay)
+//   ?hui                 cô Tư rủ chơi hụi ngay · ?hui=1000000: đã vô dây góp 1tr · ?hui=be: đã vô dây chênh vênh, tin đồn tới ngay
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
 //                        (ghi thêm tham số khác để đổi, ví dụ ?full&khupho=30&tien=5000000)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
@@ -46,6 +47,7 @@
       doithu: q.has('doithu'),
       sukien: q.get('sukien'),
       kiot: q.has('kiot') ? q.get('kiot') || '' : null,
+      hui: q.has('hui') ? q.get('hui') || '' : null,
       ct: q.has('ct') ? (q.get('ct') || 'bien,xe,angten').split(',').filter(Boolean) : null,
       ks: q.has('ks') ? (q.get('ks') || '').split(',').filter(Boolean) : null,
       ksbiz: q.get('ksbiz'),
@@ -138,6 +140,14 @@
           x.next = s.time.m;
           DTC.Situations.schedule('ct-' + id, null, null, t0 + 0.05 + i * 0.15);
         });
+      }
+      if (p.hui !== null) {                           // chơi hụi: cô Tư rủ ngay / đã vô dây / tin đồn ngay
+        const Hu = DTC.Hui, t0 = s.time.day + s.time.t;
+        if (p.hui === '') { s.hui.next = 999; DTC.Situations.schedule('hui-moi', null, null, t0 + 0.05); }
+        else {
+          Hu.join(p.hui === 'be' ? 500000 : Number(p.hui) || 500000);
+          if (p.hui === 'be') { const l = s.hui.line; l.risk = true; l.rumored = true; s.hui.rumorText = DTC.data.hui.rumors[0]; l.paid = 3; DTC.Situations.schedule('hui-tin-don', null, null, t0 + 0.05); }
+        }
       }
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
