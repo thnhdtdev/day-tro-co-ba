@@ -83,6 +83,7 @@
     };
     row('Tiền phòng', signed(tot.phong));
     if (me.utility) row('Điện nước (thu − trả)', signed(tot.diennuoc), tot.diennuoc < 0 ? 'bad' : '');
+    if (tot.matbang) row('Tiền mặt bằng (ki-ốt)', signed(tot.matbang));
     if (tot.coc) row('Tiền cọc', signed(tot.coc));
     if (tot.sua) row('Sửa chữa', signed(tot.sua), 'bad');
     if (tot.nangcap) row('Nâng cấp, wifi', signed(tot.nangcap), 'bad');

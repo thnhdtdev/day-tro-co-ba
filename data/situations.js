@@ -387,4 +387,74 @@ DTC.data.situations = [
       { label: 'Ráng chịu', lazy: true, effects: [{ blackout: 6 }, { happy: -7, to: 'all' }], result: 'Một tuần nóng muốn xỉu. Có người ra quán anh Sơn ngủ nhờ.' },
     ],
   },
+  // ----- Ki-ốt mặt bằng (bước B, js/systems/kiosk.js hẹn). {chuTiem} = chủ tiệm, {tiem} = tên tiệm. face: 'kiosk' = chân dung chủ tiệm.
+  //   Thao tác riêng: { kiosk: 'cut' | 'raise', pct } giá mặt bằng ± · { kiosk: 'extend', months } gia hạn · { kiosk: 'quit' } tiệm bỏ ngang (mình giữ cọc)
+  //   { kiosk: 'sidewalk', add } cho kê bàn ra hẻm, thu thêm · { kiosk: 'payDeposit' } trừ nợ vào cọc · { kiosk: 'calm', months } nhắc tiệm, bớt khói / ồn
+  //   { kiosk: 'leaveEnd' } hết hạn thì dọn · { kioskChance: { dat, tb, e }, yes, no } rẽ nhánh theo tiệm đang đắt / bình thường / ế
+  {
+    id: 'ks-giam-gia', face: 'kiosk', title: '{chuTiem} xin giảm tiền mặt bằng', who: 'none', scheduled: true, deadline: 3,
+    say: '“Chủ trọ ơi, mấy nay tiệm {tiem} ế quá, bán không đủ trả tiền mặt bằng. Bớt cho em chút đi, khá lên em trả lại như cũ.”',
+    choices: [
+      { label: 'Giảm 20%', effects: [{ kiosk: 'cut', pct: 0.2 }], result: '“Cảm ơn chủ trọ! Em ráng làm, có khách là em nhớ ơn.”' },
+      { label: 'Giảm 10%', effects: [{ kiosk: 'cut', pct: 0.1 }, { kioskChance: { dat: 1, tb: 0.85, e: 0.6 },
+        yes: [{ result: '“Thôi cũng được, em ráng thêm vài tháng.”' }],
+        no: [{ kiosk: 'quit' }, { result: '“Bớt chút xíu vậy em cũng không trụ nổi.” Tiệm dọn đi luôn, bỏ lại tiền cọc.' }] }] },
+      { label: 'Không giảm', lazy: true, effects: [{ kioskChance: { dat: 1, tb: 0.7, e: 0.35 },
+        yes: [{ result: '“Dạ… vậy em ráng thêm.” Chủ tiệm buồn thấy rõ.' }],
+        no: [{ kiosk: 'quit' }, { result: 'Sáng hôm sau cửa cuốn kéo xuống, dán giấy “Nghỉ bán”. Tiệm bỏ ngang, mình giữ tiền cọc.' }] }] },
+    ],
+  },
+  {
+    id: 'ks-gia-han', face: 'kiosk', title: '{chuTiem} muốn gia hạn sớm', who: 'none', scheduled: true, deadline: 3,
+    say: '“Tiệm {tiem} đang đông khách quá chủ trọ ơi! Em muốn ký thêm 12 tháng luôn cho chắc, khỏi lo ai giành.”',
+    choices: [
+      { label: 'Gia hạn 12 tháng, giá cũ', effects: [{ kiosk: 'extend', months: 12 }], result: 'Hai bên ký thêm 12 tháng. Chủ tiệm cười tít mắt.' },
+      { label: 'Gia hạn nhưng tăng giá 15%', effects: [{ kioskChance: { dat: 0.85, tb: 0.5, e: 0.2 },
+        yes: [{ kiosk: 'extend', months: 12 }, { kiosk: 'raise', pct: 0.15 }, { result: '“Thôi được, tiệm đang đắt, em chịu.” Ký thêm 12 tháng, giá mới.' }],
+        no: [{ result: '“Tăng vậy em hổng kham nổi. Thôi hết hợp đồng rồi tính.”' }] }] },
+      { label: 'Để hết hợp đồng rồi tính', lazy: true, effects: [], result: '“Dạ, vậy gần hết hạn em hỏi lại.”' },
+    ],
+  },
+  {
+    id: 'ks-het-han', face: 'kiosk', title: 'Hợp đồng tiệm {tiem} sắp hết', who: 'none', scheduled: true, deadline: 5,
+    say: '“Cuối tháng này hết hợp đồng rồi chủ trọ. Em muốn thuê tiếp, mình tính sao?”',
+    choices: [
+      { label: 'Gia hạn 12 tháng, giá cũ', lazy: true, effects: [{ kiosk: 'extend', months: 12 }], result: 'Ký thêm 12 tháng. Tiệm vẫn mở như cũ.' },
+      { label: 'Gia hạn, tăng giá 15%', effects: [{ kioskChance: { dat: 0.9, tb: 0.55, e: 0.15 },
+        yes: [{ kiosk: 'extend', months: 12 }, { kiosk: 'raise', pct: 0.15 }, { result: '“Dạ, em chịu giá mới.” Ký thêm 12 tháng.' }],
+        no: [{ kiosk: 'leaveEnd' }, { result: '“Giá đó em làm không nổi. Hết tháng em dọn.”' }] }] },
+      { label: 'Không gia hạn, tìm tiệm khác', effects: [{ kiosk: 'leaveEnd' }], result: '“Dạ, vậy hết tháng em dọn đi. Cảm ơn chủ trọ thời gian qua.”' },
+    ],
+  },
+  {
+    id: 'ks-lan-hem', face: 'kiosk', title: '{chuTiem} xin kê bàn ra hẻm', who: 'none', scheduled: true, deadline: 3,
+    say: '“Khách đông mà tiệm chật quá. Cho em kê thêm vài bộ bàn ghế nhựa ra hẻm nha, em trả thêm 300k mỗi tháng.”',
+    choices: [
+      { label: 'Cho kê, thu thêm 300k', effects: [{ kiosk: 'sidewalk', add: 300000 }, { hood: -3 }, { close: { chuBay: -5 } }],
+        result: 'Bàn ghế bày ra hẻm, khách ngồi kín. Chú Bảy đi ngang nhíu mày: “Lấn hẻm vậy coi chừng phường nhắc nha.”' },
+      { label: 'Không cho, giữ hẻm thông thoáng', lazy: true, effects: [{ hood: 1 }], result: '“Dạ, vậy thôi em xếp gọn trong tiệm.” Chú Bảy khen chủ trọ biết điều.' },
+    ],
+  },
+  {
+    id: 'ks-phan-nan', title: '{ai} than tiệm {tiem}', who: 'none', scheduled: true, deadline: 3,
+    say: '{ai} qua gõ cửa: “Tiệm {tiem} khói với ồn quá chủ trọ ơi, sáng nào em cũng bị đánh thức!”',
+    choices: [
+      { label: 'Nhắc chủ tiệm làm gọn, bớt ồn', effects: [{ kioskChance: { dat: 0.5, tb: 0.75, e: 0.9 },
+        yes: [{ kiosk: 'calm', months: 3 }, { happy: 3, to: 'who' }, { result: 'Chủ tiệm gật đầu, lắp thêm quạt hút khói, dời giờ mở cửa trễ chút. {ai} đỡ hơn nhiều.' }],
+        no: [{ happy: 1, to: 'who' }, { result: 'Chủ tiệm ậm ừ cho qua: “Đông khách quá chị ơi, ráng chịu chút.” Đâu lại vào đấy.' }] }] },
+      { label: 'Giảm 100k tiền phòng cho {ai}', effects: [{ rent: -100000 }, { happy: 6, to: 'who' }], result: '{ai} nguôi giận: “Thôi được, có bù chút cũng đỡ.”' },
+      { label: 'Kệ', lazy: true, effects: [{ happy: -4, to: 'who' }], result: '{ai} đóng cửa cái rầm.' },
+    ],
+  },
+  {
+    id: 'ks-no-don', face: 'kiosk', title: '{chuTiem} xin khất tiền mặt bằng', who: 'none', scheduled: true, deadline: 3,
+    say: '“Tháng trước em còn nợ, tháng này tiệm lại ế. Cho em khất thêm tháng nữa nha chủ trọ…”',
+    choices: [
+      { label: 'Cho khất thêm', lazy: true, effects: [], result: '“Em cảm ơn, tháng sau em trả gộp hết.”' },
+      { label: 'Trừ vào tiền cọc', effects: [{ kiosk: 'payDeposit' }], result: 'Trừ nợ vào cọc. Chủ tiệm lo phải nộp lại cọc, mặt buồn hiu.' },
+      { label: 'Đòi gấp, không trả thì dọn', effects: [{ kioskChance: { dat: 0.9, tb: 0.6, e: 0.35 },
+        yes: [{ kiosk: 'payDeposit' }, { result: 'Chủ tiệm chạy vay mượn, trả đủ tiền nợ trong ngày.' }],
+        no: [{ kiosk: 'quit' }, { result: '“Em hết tiền thật rồi.” Tiệm dọn đi, mình giữ cọc bù nợ.' }] }] },
+    ],
+  },
 ];

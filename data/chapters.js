@@ -17,7 +17,7 @@ DTC.data.chapters = [
   },
   {
     n: 2, name: 'Lên tầng', months: 12, debtPerMonth: 5000000,
-    unlocks: ['xayTang', 'types2', 'traits2', 'hopDong', 'dienNuoc', 'cuocDoi', 'dacBiet', 'khuPho'],
+    unlocks: ['xayTang', 'types2', 'traits2', 'hopDong', 'dienNuoc', 'cuocDoi', 'dacBiet', 'khuPho', 'kiot'],
     goals: [
       { id: 'tang2', text: 'Xây xong tầng 2' },
       { id: 'full', text: 'Lấp đầy cả dãy' },

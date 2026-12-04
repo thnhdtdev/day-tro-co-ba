@@ -52,13 +52,14 @@
     return candidates(sit).length > 0;
   }
 
-  // ----- Chữ: {ai} {phong} {a} {b} {nguoiKia} -----
+  // ----- Chữ: {ai} {phong} {a} {b} {nguoiKia} · ki-ốt: {chuTiem} {tiem} -----
   function fill(text, who, other) {
     if (!text) return '';
     const parts = who && who.name.includes(' và ') ? who.name.split(' và ') : [];
     return text.replace(/\{ai\}/g, who ? who.call : '').replace(/\{phong\}/g, who ? who.room : '')
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
+      .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -84,6 +85,7 @@
       if (DTC.Hood.effect(e, who, ctx)) continue;              // khu phố (V2): { hood: n } uy tín · { close: { người: n } } thân
       if (DTC.Rival.effect(e, who, ctx)) continue;             // Trọ Xanh (V2 Bước 6): { rival: { rep, rel, mode } } · { loseViewers }
       if (DTC.BigEvents.effect(e, who, ctx)) continue;         // sự kiện lớn (V2 Bước 6): { event } · { flood } · { blackout, gen } · { rentAll }
+      if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
       // Rẽ nhánh theo uy tín khu phố / thân với hàng xóm / quan hệ chú Hai; { result } đổi câu kết quả
       if (e.ifHood != null) { apply(DTC.Hood.rep >= e.ifHood ? e.yes : e.no, who, ctx); continue; }
       if (e.ifClose) { apply(DTC.Hood.close(e.ifClose[0]) >= e.ifClose[1] ? e.yes : e.no, who, ctx); continue; }

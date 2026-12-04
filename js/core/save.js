@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 16,
+    VERSION: 17,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -132,6 +132,11 @@
         const H = DTC.data.hood, close = {};
         for (const p of H.places) close[p.id] = H.closeStart;
         s.hood = { started: false, met: false, rep: H.start, close, offer: {}, job: {}, next: {}, used: {}, log: [], warned: {}, sonM: -1, lastJob: null };
+        return s;
+      },
+      // Ki-ốt mặt bằng (kiosk.js, mở từ Chương 2)
+      16: s => {
+        s.kiosk = { stage: 'none', untilM: null, saved: null, apps: [], nextId: 1, shop: null, paidM: -1, met: false, log: [] };
         return s;
       },
     },

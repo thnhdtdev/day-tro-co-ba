@@ -144,7 +144,7 @@
 
     // Thu chi tháng này theo nhóm (từ sổ thu chi)
     totals() {
-      const t = { phong: 0, diennuoc: 0, coc: 0, sua: 0, nangcap: 0, tinhhuong: 0, no: 0, khac: 0 };
+      const t = { phong: 0, diennuoc: 0, matbang: 0, coc: 0, sua: 0, nangcap: 0, tinhhuong: 0, no: 0, khac: 0 };
       for (const e of DTC.state.ledger) t[e.cat in t ? e.cat : 'khac'] += e.amount;
       return t;
     },

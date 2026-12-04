@@ -76,7 +76,7 @@ Cô Ba ở Đà Lạt đã yên tâm, giờ đóng vai **người cố vấn** v
 - Ít người hơn nên ít drama hơn, nhưng mất một phòng; trống một tháng là mất nhiều tiền.
 - Tách lại thành 2 phòng được (10tr).
 
-### Ki-ốt mặt bằng (Chương 3)
+### Ki-ốt mặt bằng (Chương 3 → đã đưa lên Chương 2, bước A xong)
 
 Biến phòng tầng trệt sát hẻm thành ki-ốt cho người ta thuê mở tiệm. **Mình chỉ làm chủ mặt bằng**: chọn ai thuê, giá bao nhiêu, ký mấy tháng. Không bán hàng, không chọn món, để game vẫn là game chủ trọ.
 

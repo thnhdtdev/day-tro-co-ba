@@ -615,3 +615,19 @@ b.down { color: var(--bad); }
   #hud { gap: calc(var(--u) * 1.5px); }                     /* thêm ô uy tín khu phố: thu hẹp cho thanh trên vẫn 2 dòng */
   #hud .debt .bar { width: calc(var(--u) * 9px); }
 }
+
+/* ---------- Ki-ốt mặt bằng (js/ui/kiosk-panel.js) ---------- */
+.ks-types { display: grid; gap: calc(var(--u) * 1px); margin: calc(var(--u) * 2px) 0; }
+.ks-type { display: flex; gap: calc(var(--u) * 2px); align-items: baseline; font-size: calc(var(--u) * 3.4px); line-height: 1.3; color: #6b5545; }
+.ks-type b { flex: none; min-width: calc(var(--u) * 28px); padding-left: calc(var(--u) * 1.5px); border-left: calc(var(--u) * 1.2px) solid; color: #3a2a22; }
+.ks-app { align-items: flex-start; }
+.ks-app.on { border-color: #d9a441; background: #fff6e0; }
+.ks-offer { margin-top: calc(var(--u) * 2px); padding: calc(var(--u) * 2px); border: calc(var(--u) * 0.5px) dashed #d9a441; border-radius: calc(var(--u) * 2px); background: #fffaf0; }
+.ks-price { display: flex; align-items: center; gap: calc(var(--u) * 2px); }
+.ks-price b { font-size: calc(var(--u) * 5px); min-width: calc(var(--u) * 26px); text-align: center; }
+.ks-months { display: flex; gap: calc(var(--u) * 1.5px); margin: calc(var(--u) * 1.5px) 0; flex-wrap: wrap; }
+.ks-note { margin: calc(var(--u) * 2px) 0 0; font-size: calc(var(--u) * 3.6px); font-weight: 800; color: #6b5545; }
+.ks-note.good { color: #2f6e3f; } .ks-note.warn { color: var(--bad); }
+.rp-note.sv-warn, .hd-perk.sv-warn { color: #b5651d; }
+.ks-biz.dat { border-color: #6cc08b; background: #f1fbf3; }
+.ks-biz.e { border-color: #e5534b; background: #fff1ef; }

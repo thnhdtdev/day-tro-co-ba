@@ -12,6 +12,7 @@
 
     // Xây dựng (V2): tầng 2...
     build(card);
+    kiosk(card);
     utility(card);
 
     // Từng phòng: mỗi phòng một nút, hiện số cấp đã nâng; bấm là mở bảng phòng đó
@@ -39,6 +40,23 @@
     const foot = el('div', 'me-foot');
     foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
     card.appendChild(foot);
+  }
+
+  // Ki-ốt mặt bằng (V2, Chương 2): tình hình ngắn + nút mở bảng Ki-ốt
+  function kiosk(card) {
+    if (!DTC.Kiosk.on) return;
+    const K = DTC.Kiosk, d = DTC.data.kiosk, sh = K.shop;
+    card.appendChild(el('div', 'tcard-h', 'Ki-ốt mặt bằng'));
+    const box = el('div', 'build-box');
+    const text = { none: 'Đục tường ' + d.room + ' làm ki-ốt cho người ta thuê mở tiệm (' + U.moneyShort(d.cost) + ').',
+      build: 'Đang thi công ki-ốt, xong đầu tháng sau.',
+      empty: 'Ki-ốt trống' + (K.apps().length ? ': ' + K.apps().length + ' người đang hỏi thuê.' : ', đang chờ người hỏi thuê.'),
+      shop: sh ? 'Tiệm ' + K.shopData(sh.type).name.toLowerCase() + ' của ' + sh.call + ', ' + U.moneyShort(sh.rent) + '/tháng.' : '' }[K.stage];
+    box.appendChild(el('div', 'rp-note', text));
+    const row = el('div', 'tcard-actions');
+    row.appendChild(btn('big-btn small', 'Xem ki-ốt', () => { DTC.Sound.play('click'); close(); DTC.KioskPanel.open(); }));
+    box.appendChild(row);
+    card.appendChild(box);
   }
 
   // Điện nước theo đồng hồ (V2, Chương 2): chọn giá thu

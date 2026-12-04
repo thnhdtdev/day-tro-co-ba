@@ -14,7 +14,7 @@
       return { ok, text: ok ? 'tầng 2 xong' : s.construction ? 'đang xây tầng 2' : 'chưa xây tầng 2' };
     },
     full: () => {
-      const total = DTC.data.house.rooms.length, n = DTC.state.rooms.filter(r => r.tenant).length;
+      const total = DTC.data.house.rooms.length, n = DTC.state.rooms.filter(r => r.tenant).length + DTC.Kiosk.fillCount;   // ki-ốt có tiệm tính như phòng có người
       return { ok: n >= total, text: n + '/' + total + ' phòng có người' };
     },
     rep: g => ({ ok: DTC.state.rep >= g.at, text: DTC.state.rep.toFixed(1).replace('.', ',') + '/' + String(g.at).replace('.', ',') + ' sao' }),
