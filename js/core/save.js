@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 19,
+    VERSION: 20,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -148,6 +148,11 @@
       // Chơi hụi với cô Tư (hui.js): cô Tư rủ từ tháng sau
       18: s => {
         s.hui = { next: Math.max(DTC.data.hui.firstM, s.time.m + 1), invited: false, line: null, busts: 0, log: [] };
+        return s;
+      },
+      // Hướng dẫn tháng đầu (tutorial.js): ván cũ coi như đã xem (xem lại trong Cài đặt)
+      19: s => {
+        s.tut = { done: true };
         return s;
       },
     },

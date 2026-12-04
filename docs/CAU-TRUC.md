@@ -107,6 +107,7 @@ js/ui/                GIAO DIỆN HTML
   reviews-ui.js       màn hình nhóm review
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
+  tutorial.js         hướng dẫn tháng đầu (sau intro + cuộc gọi Cô Ba, ván mới; xem lại trong Cài đặt): 11 bước, che màn hình chừa ô sáng + mũi tên + lời Cô Ba, bấm đúng chỗ mới sang bước (state.tut)
   intro.js            đoạn mở đầu khi bắt đầu ván mới (xem lại trong Cài đặt): 5 cảnh vẽ pixel trên canvas riêng 256×144 (văn phòng, dọn đồ, chất đồ lên xe, chạy qua Sài Gòn có Landmark 81, vào hẻm 47), chữ thoại HTML, chạm để tua, Bỏ qua
   cloud.js            đăng nhập Google + lưu ván lên mạng (Firebase Auth + Firestore saves/{uid}): nạp thư viện trong nền khi mở trên web, gửi ván lên tối đa mỗi 2 phút / cuối tháng / khi rời trang, so giờ lưu hai bên và hỏi chơi ván nào; cấu hình ở CONFIG.firebase
   title.js            màn hình đầu: bảng hiệu, "Sổ chủ trọ" (đồng ý điều khoản → Đăng nhập bằng Google, hoặc chơi không đăng nhập), Chơi tiếp / Ván mới

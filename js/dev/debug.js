@@ -21,6 +21,7 @@
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
 //   ?ct=bien,xe,angten   người hỏi thuê chỗ trống tới ngay (biển quảng cáo / xe bánh mì / cột ăng-ten) · ?ct=thue: cho thuê sẵn cả ba (biển app vay)
 //   ?hui                 cô Tư rủ chơi hụi ngay · ?hui=1000000: đã vô dây góp 1tr · ?hui=be: đã vô dây chênh vênh, tin đồn tới ngay
+//   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
 //                        (ghi thêm tham số khác để đổi, ví dụ ?full&khupho=30&tien=5000000)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
@@ -47,6 +48,7 @@
       doithu: q.has('doithu'),
       sukien: q.get('sukien'),
       kiot: q.has('kiot') ? q.get('kiot') || '' : null,
+      huongdan: q.has('huongdan'),
       hui: q.has('hui') ? q.get('hui') || '' : null,
       ct: q.has('ct') ? (q.get('ct') || 'bien,xe,angten').split(',').filter(Boolean) : null,
       ks: q.has('ks') ? (q.get('ks') || '').split(',').filter(Boolean) : null,
@@ -149,6 +151,7 @@
           if (p.hui === 'be') { const l = s.hui.line; l.risk = true; l.rumored = true; s.hui.rumorText = DTC.data.hui.rumors[0]; l.paid = 3; DTC.Situations.schedule('hui-tin-don', null, null, t0 + 0.05); }
         }
       }
+      if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };

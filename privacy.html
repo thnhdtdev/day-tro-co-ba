@@ -8,51 +8,147 @@
   <style>
     :root { color-scheme: light; }
     body { margin: 0; background: #2b1d16; color: #3a2a22; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main { max-width: 720px; margin: 24px auto; padding: 24px 22px 32px; background: #fbf3df; border: 3px solid #3a2a22; border-radius: 14px; box-shadow: 0 8px 0 #3a2a22; }
-    h1 { margin: 0 0 4px; font-size: 26px; } h2 { margin: 24px 0 6px; font-size: 19px; color: #2f6e5a; }
-    p, li { margin: 6px 0; } .muted { color: #8a6d55; font-size: 14px; }
+    main { max-width: 760px; margin: 24px auto; padding: 24px 22px 32px; background: #fbf3df; border: 3px solid #3a2a22; border-radius: 14px; box-shadow: 0 8px 0 #3a2a22; }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    h2 { margin: 34px 0 4px; padding-top: 14px; font-size: 22px; color: #3a2a22; border-top: 2px dashed #d9c3a3; }
+    h3 { margin: 22px 0 4px; font-size: 18px; color: #2f6e5a; }
+    p, li { margin: 6px 0; } ul { padding-left: 22px; }
+    .muted { color: #8a6d55; font-size: 14px; }
+    .toc { margin: 14px 0 0; padding: 10px 14px; background: #fffaf0; border: 2px solid #d9c3a3; border-radius: 10px; }
+    .toc a { margin-right: 14px; }
+    .note { padding: 10px 12px; background: #fffaf0; border-left: 4px solid #6cc08b; border-radius: 6px; }
+    .fill { background: #ffe58a; padding: 0 4px; border-radius: 4px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
+    th, td { text-align: left; vertical-align: top; padding: 7px 8px; border-bottom: 1px solid #e3d3b4; }
+    th { color: #8a6d55; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; }
     a { color: #2f6ea8; font-weight: 700; }
-    @media (max-width: 760px) { main { margin: 0; border-radius: 0; border-width: 0; box-shadow: none; } }
+    @media (max-width: 760px) { main { margin: 0; border-radius: 0; border-width: 0; box-shadow: none; } table { font-size: 14px; } }
   </style>
 </head>
 <body>
 <main>
   <h1>Điều khoản & Chính sách bảo mật</h1>
-  <p class="muted">Dãy Trọ Cô Ba · cập nhật tháng 12 năm 2026</p>
+  <p class="muted">Dãy Trọ Cô Ba · daytro.io.vn · cập nhật ngày 4 tháng 12 năm 2026</p>
+  <p>Trang này gồm hai phần: <b>Điều khoản sử dụng</b> (luật chơi giữa bạn và người làm game) và <b>Chính sách bảo mật</b> (game lưu gì về bạn, lưu ở đâu, xoá thế nào). Viết ngắn, dễ đọc, không bẫy chữ.</p>
+  <div class="toc"><a href="#dieu-khoan">Điều khoản sử dụng</a><a href="#bao-mat">Chính sách bảo mật</a><a href="#lien-he">Liên hệ</a></div>
 
-  <h2>1. Trò chơi là gì</h2>
-  <p>Dãy Trọ Cô Ba là trò chơi miễn phí chạy trên trình duyệt. Mọi nhân vật, tên người, địa điểm trong game đều là hư cấu.</p>
+  <!-- ===================== ĐIỀU KHOẢN ===================== -->
+  <h2 id="dieu-khoan">Phần 1 · Điều khoản sử dụng</h2>
 
-  <h2>2. Không đăng nhập</h2>
-  <p>Bạn có thể chơi mà không đăng nhập. Khi đó ván chơi chỉ được lưu <b>trong trình duyệt trên máy của bạn</b> (localStorage). Chúng tôi không nhận được dữ liệu gì.</p>
+  <h3>1. Đồng ý điều khoản</h3>
+  <p>Khi chơi Dãy Trọ Cô Ba, hoặc tick ô đồng ý trước khi đăng nhập, bạn đồng ý với điều khoản này và Chính sách bảo mật bên dưới. Không đồng ý thì bạn đừng dùng game, hoặc chỉ chơi không đăng nhập.</p>
+  <p>Game do <span class="fill">[tên người / nhóm làm game]</span> làm và vận hành (sau đây gọi là “chúng tôi”).</p>
 
-  <h2>3. Đăng nhập bằng Google</h2>
-  <p>Nếu bạn chọn đăng nhập bằng Google (qua dịch vụ Firebase của Google), chúng tôi lưu:</p>
+  <h3>2. Trò chơi là gì</h3>
   <ul>
-    <li><b>Mã người dùng</b> do Firebase cấp và <b>tên hiển thị</b> trên tài khoản Google, để nhận ra ván của bạn.</li>
-    <li><b>Bản lưu ván chơi</b> (tiền, tháng, người thuê… trong game) và giờ lưu, để bạn chơi tiếp trên máy khác.</li>
-  </ul>
-  <p>Chúng tôi <b>không</b> lưu email, mật khẩu, danh bạ hay bất kỳ dữ liệu nào khác của tài khoản Google. Ảnh đại diện chỉ hiện trên máy bạn, không được lưu lại.</p>
-  <p>Dữ liệu nằm trên Google Cloud Firestore (máy chủ ở Singapore). Mỗi người chỉ đọc và ghi được ván của chính mình.</p>
-
-  <h2>4. Dùng dữ liệu để làm gì</h2>
-  <p>Chỉ để lưu và tải ván chơi của bạn. Không bán, không chia sẻ cho bên thứ ba, không dùng để quảng cáo.</p>
-
-  <h2>5. Xoá dữ liệu</h2>
-  <p>Trong game: <b>Cài đặt → Xoá ván trên mạng</b> để xoá bản lưu trên máy chủ, <b>Đăng xuất</b> để ngừng lưu lên mạng. Ván trong máy bạn xoá bằng cách xoá dữ liệu trang web trong trình duyệt.</p>
-
-  <h2>6. Độ tuổi</h2>
-  <p>Người chơi dưới 16 tuổi cần cha mẹ hoặc người giám hộ đồng ý trước khi đăng nhập.</p>
-
-  <h2>7. Điều khoản chơi</h2>
-  <ul>
-    <li>Game cung cấp “như hiện có”, có thể thay đổi, thêm bớt nội dung theo từng bản cập nhật.</li>
-    <li>Không dùng game để phá hoại máy chủ hay đọc dữ liệu của người khác.</li>
-    <li>Chúng tôi cố gắng giữ bản lưu an toàn, nhưng không chịu trách nhiệm nếu ván chơi bị mất vì lỗi ngoài ý muốn.</li>
+    <li>Dãy Trọ Cô Ba là game <b>miễn phí</b> chạy trên trình duyệt: bạn làm chủ một dãy trọ, chọn người thuê, sửa nhà, xử lý drama.</li>
+    <li>Game <b>không bán vật phẩm, không nạp tiền, không có quảng cáo</b>.</li>
+    <li>Tiền, nợ ngân hàng, hụi, vay mượn, tiền phòng… trong game đều là <b>tiền ảo</b>. Không quy đổi ra tiền thật, không mua bán, không trao đổi được.</li>
+    <li>Nhân vật, tên người, dãy trọ, hẻm 47, cửa hàng và câu chuyện trong game đều là <b>hư cấu</b>. Nếu có trùng với người hay nơi có thật thì chỉ là tình cờ. Câu thoại “hot trend” chỉ để vui, không nhắm vào ai.</li>
+    <li>Tình huống trong game (đòi tiền phòng, chơi hụi, vay nóng…) là chuyện kể để giải trí, không phải lời khuyên về tài chính hay pháp luật.</li>
   </ul>
 
-  <h2>8. Liên hệ</h2>
-  <p>Mọi câu hỏi về dữ liệu hoặc yêu cầu xoá: <b>[điền email liên hệ]</b>.</p>
+  <h3>3. Tài khoản</h3>
+  <ul>
+    <li>Bạn không cần tài khoản để chơi. Đăng nhập bằng Google chỉ để lưu ván lên mạng và chơi tiếp trên máy khác.</li>
+    <li>Bạn tự giữ an toàn cho tài khoản Google của mình. Chúng tôi không bao giờ hỏi mật khẩu của bạn.</li>
+    <li>Người dưới 16 tuổi cần cha mẹ hoặc người giám hộ đồng ý trước khi đăng nhập.</li>
+  </ul>
+
+  <h3>4. Những việc không được làm</h3>
+  <ul>
+    <li>Tấn công, dò lỗi để phá, làm quá tải máy chủ, hoặc tìm cách đọc, sửa, xoá bản lưu của người khác.</li>
+    <li>Dùng game hay dịch vụ lưu ván để chứa nội dung trái pháp luật.</li>
+    <li>Sao chép hình vẽ, code, nhạc, kịch bản của game để bán lại hoặc làm game khác rồi nói là của mình.</li>
+  </ul>
+  <p>Sửa bản lưu <b>trong máy của bạn</b> để chơi cho vui là việc của bạn. Chúng tôi chỉ không hỗ trợ khi ván bị lỗi vì việc đó.</p>
+
+  <h3>5. Quyền sở hữu</h3>
+  <ul>
+    <li>Hình vẽ, nhân vật, code, nhạc, âm thanh và kịch bản của game thuộc về chúng tôi, trừ phông chữ mã nguồn mở (VT323, Nunito, giấy phép SIL Open Font License).</li>
+    <li><b>Bạn được</b> chụp màn hình, quay video, livestream, làm bài review hay video hướng dẫn về game, kể cả kênh có kiếm tiền. Ghi tên game và link <b>daytro.io.vn</b> là chúng tôi vui lắm rồi.</li>
+  </ul>
+
+  <h3>6. Cập nhật và thay đổi</h3>
+  <ul>
+    <li>Game đang được làm tiếp. Mỗi bản cập nhật có thể thêm, bớt, cân chỉnh nội dung. Đôi khi bản lưu cũ phải chơi lại từ đầu chương.</li>
+    <li>Chúng tôi có thể tạm ngừng tính năng lưu lên mạng, hoặc ngừng hẳn game. Nếu ngừng lưu lên mạng, chúng tôi sẽ báo trong game trước ít nhất 30 ngày để bạn kịp chép ván về máy.</li>
+  </ul>
+
+  <h3>7. Giới hạn trách nhiệm</h3>
+  <p>Game được cung cấp “như hiện có”. Chúng tôi cố giữ game chạy ổn và bản lưu an toàn, nhưng không cam kết game không bao giờ lỗi. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm về thiệt hại do mất ván chơi, do lỗi trình duyệt, mất mạng, hay do dịch vụ của bên thứ ba (Google, GitHub) gặp sự cố.</p>
+
+  <h3>8. Ngừng sử dụng</h3>
+  <p>Bạn có thể ngừng chơi và xoá dữ liệu bất cứ lúc nào (xem mục 8 của phần Bảo mật). Tài khoản nào vi phạm mục 4, chúng tôi có thể chặn việc lưu lên mạng và xoá bản lưu của tài khoản đó.</p>
+
+  <h3>9. Luật áp dụng</h3>
+  <p>Điều khoản này theo pháp luật Việt Nam. Có tranh chấp thì hai bên thương lượng trước. Không thương lượng được thì đưa ra cơ quan có thẩm quyền tại Việt Nam.</p>
+
+  <!-- ===================== BẢO MẬT ===================== -->
+  <h2 id="bao-mat">Phần 2 · Chính sách bảo mật</h2>
+  <p class="note"><b>Tóm tắt:</b> Không đăng nhập thì mọi thứ nằm trong máy bạn. Đăng nhập Google thì chỉ lưu những gì cần để đăng nhập và lưu ván. Không quảng cáo, không theo dõi, không bán dữ liệu.</p>
+
+  <h3>1. Ai giữ dữ liệu của bạn</h3>
+  <p><span class="fill">[tên người / nhóm làm game]</span> chịu trách nhiệm về dữ liệu trong game. Liên hệ: <span class="fill">[email liên hệ]</span>.</p>
+
+  <h3>2. Khi chơi không đăng nhập</h3>
+  <p>Game lưu <b>trong trình duyệt trên máy bạn</b> (localStorage): bản lưu ván chơi, bản đầu chương, cài đặt (âm thanh, tốc độ…), và việc bạn đã đồng ý điều khoản hay chọn chơi không đăng nhập. Những thứ này <b>không gửi đi đâu cả</b>, chúng tôi không xem được.</p>
+
+  <h3>3. Khi đăng nhập bằng Google</h3>
+  <p>Đăng nhập chạy qua <b>Firebase</b>, dịch vụ của Google. Các dữ liệu được lưu như sau:</p>
+  <table>
+    <tr><th>Dữ liệu</th><th>Lưu ở đâu</th><th>Để làm gì</th></tr>
+    <tr><td>Mã người dùng, email, tên và ảnh đại diện trên tài khoản Google</td><td>Firebase Authentication (danh sách tài khoản của Google)</td><td>Để Google xác nhận đúng là bạn khi đăng nhập</td></tr>
+    <tr><td>Bản lưu ván chơi, bản đầu chương, tóm tắt (tháng, ngày, tiền trong game, chương), tên hiển thị, giờ lưu</td><td>Cloud Firestore, ô dữ liệu riêng của bạn</td><td>Để lưu ván và chơi tiếp trên máy khác</td></tr>
+    <tr><td>Phiên đăng nhập</td><td>Trình duyệt trên máy bạn</td><td>Để lần sau không phải đăng nhập lại</td></tr>
+  </table>
+  <ul>
+    <li><b>Email</b> chỉ nằm trong Firebase Authentication để đăng nhập. Chúng tôi không đưa email vào bản lưu, không gửi thư quảng cáo, không dùng email vào việc gì khác.</li>
+    <li><b>Ảnh đại diện</b> chỉ hiện trên máy bạn, không được chép vào bản lưu.</li>
+    <li>Bản lưu có chứa <b>tên chủ trọ, tên dãy trọ do bạn tự đặt</b>. Đừng ghi số điện thoại, địa chỉ hay thông tin thật vào đó.</li>
+    <li>Chúng tôi <b>không</b> lấy mật khẩu, danh bạ, vị trí, hay quyền nào khác trên tài khoản Google.</li>
+  </ul>
+
+  <h3>4. Dịch vụ bên ngoài game dùng</h3>
+  <ul>
+    <li><b>Google Firebase</b> (Authentication, Firestore, thư viện tải từ gstatic.com): đăng nhập và lưu ván. Google xử lý dữ liệu theo <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">chính sách của Firebase</a>.</li>
+    <li><b>GitHub Pages</b>: nơi đặt file game. Như mọi trang web, máy chủ của GitHub có thể ghi địa chỉ IP người truy cập vì lý do an ninh, theo <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">chính sách của GitHub</a>.</li>
+  </ul>
+  <p>Game <b>không</b> dùng quảng cáo, Google Analytics, Facebook Pixel hay cookie theo dõi nào. Phông chữ đi kèm game, không tải từ Google Fonts.</p>
+
+  <h3>5. Vì sao được xử lý dữ liệu</h3>
+  <p>Chỉ với <b>sự đồng ý của bạn</b>: bạn tick ô đồng ý rồi tự bấm đăng nhập. Dữ liệu chỉ dùng để đăng nhập, lưu và tải ván chơi. Chúng tôi không bán, không cho thuê, không chia sẻ dữ liệu của bạn cho ai để quảng cáo.</p>
+
+  <h3>6. Lưu ở đâu, bao lâu</h3>
+  <ul>
+    <li>Dữ liệu nằm trên máy chủ Google Cloud ở <span class="fill">[khu vực máy chủ Firestore, ví dụ Singapore (asia-southeast1)]</span>, tức là <b>ngoài Việt Nam</b>. Khi đăng nhập, bạn đồng ý cho dữ liệu được lưu ở đó.</li>
+    <li>Dữ liệu được giữ đến khi bạn xoá, hoặc yêu cầu chúng tôi xoá.</li>
+  </ul>
+
+  <h3>7. Giữ an toàn</h3>
+  <ul>
+    <li>Mọi kết nối đều qua HTTPS (có mã hoá).</li>
+    <li>Quy tắc của máy chủ chỉ cho <b>chính bạn</b> đọc, ghi, xoá ván của bạn. Người chơi khác không xem được.</li>
+    <li>Không hệ thống nào an toàn tuyệt đối. Nếu xảy ra sự cố lộ dữ liệu, chúng tôi sẽ báo trong game và báo cơ quan có thẩm quyền theo quy định.</li>
+  </ul>
+
+  <h3>8. Quyền của bạn và cách xoá dữ liệu</h3>
+  <p>Bạn có quyền biết, xem, sửa, xoá dữ liệu của mình, rút lại sự đồng ý, và khiếu nại. Cách làm:</p>
+  <ul>
+    <li><b>Xoá ván trên mạng:</b> trong game vào <b>Cài đặt → Tài khoản → Xoá ván trên mạng</b>.</li>
+    <li><b>Ngừng lưu lên mạng (rút lại đồng ý):</b> <b>Cài đặt → Tài khoản → Đăng xuất</b>.</li>
+    <li><b>Xoá ván trong máy:</b> xoá dữ liệu trang web daytro.io.vn trong cài đặt trình duyệt.</li>
+    <li><b>Xoá hẳn tài khoản</b> (cả email trong Firebase Authentication) <b>hoặc xin bản sao dữ liệu:</b> gửi email tới <span class="fill">[email liên hệ]</span> từ chính địa chỉ Gmail đã đăng nhập. Chúng tôi xử lý trong vòng 72 giờ.</li>
+  </ul>
+
+  <h3>9. Trẻ em</h3>
+  <p>Người dưới 16 tuổi cần cha mẹ hoặc người giám hộ đồng ý trước khi đăng nhập. Nếu biết có tài khoản của trẻ chưa được đồng ý, phụ huynh hãy báo cho chúng tôi để xoá ngay. Chơi không đăng nhập thì không có dữ liệu nào gửi đi.</p>
+
+  <h3>10. Thay đổi chính sách</h3>
+  <p>Khi sửa trang này, chúng tôi đổi ngày cập nhật ở đầu trang. Nếu có thay đổi lớn, như thu thêm loại dữ liệu mới, game sẽ báo và hỏi lại bạn trước khi áp dụng.</p>
+
+  <h2 id="lien-he">Liên hệ</h2>
+  <p>Mọi câu hỏi về điều khoản, dữ liệu, hoặc yêu cầu xoá: <span class="fill">[email liên hệ]</span>.</p>
 
   <p class="muted"><a href="./">← Về trò chơi</a></p>
 </main>

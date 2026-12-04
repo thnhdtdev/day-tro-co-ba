@@ -724,3 +724,25 @@ b.down { color: var(--bad); }
 .title-screen .title-box, .ts-foot { position: relative; z-index: 2; }
 .ts-foot { position: fixed; }
 @media (max-width: 480px) { .ts-foot { position: relative; } }
+
+/* ---------- Hướng dẫn tháng đầu (js/ui/tutorial.js) ---------- */
+.tut { position: fixed; inset: 0; z-index: 36; pointer-events: none; }
+.tut[hidden] { display: none; }
+.tut-block { position: fixed; background: rgba(10, 8, 20, 0.62); pointer-events: auto; }
+.tut-block[hidden], .tut-hole[hidden], .tut-arrow[hidden] { display: none; }
+.tut-hole { position: fixed; border: 3px solid #ffd166; border-radius: 10px; box-shadow: 0 0 0 3px rgba(58, 42, 34, 0.8), 0 0 18px rgba(255, 209, 102, 0.8); animation: tut-pulse 1s ease-in-out infinite; pointer-events: none; }
+@keyframes tut-pulse { 50% { box-shadow: 0 0 0 3px rgba(58, 42, 34, 0.8), 0 0 30px rgba(255, 209, 102, 1); } }
+.tut-arrow { position: fixed; width: 20px; text-align: center; color: #ffd166; font-size: 24px; line-height: 1; text-shadow: 0 2px 0 #3a2a22; animation: tut-bob 0.7s ease-in-out infinite; pointer-events: none; }
+@keyframes tut-bob { 50% { transform: translateY(6px); } }
+.tut-bubble { position: fixed; left: 50%; transform: translateX(-50%); width: min(94vw, 520px); display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px;
+  background: #fbf3df; border: 3px solid #3a2a22; border-radius: 14px; box-shadow: 0 6px 0 #3a2a22, 0 12px 30px rgba(0, 0, 0, 0.4); pointer-events: auto; }
+.tut-face { flex: none; border: 2px solid #d9a441; border-radius: 10px; background: #d9e6ee; overflow: hidden; }
+.tut-mid { flex: 1; min-width: 0; }
+.tut-who { color: #b0444f; font-size: 14px; letter-spacing: 0.06em; }
+.tut-text { margin: 2px 0 8px; color: #3a2a22; font-size: 15.5px; line-height: 1.4; font-weight: 700; }
+.tut-row { display: flex; align-items: center; gap: 10px; }
+.tut-step { color: #a08a72; font-size: 12px; font-weight: 800; }
+.tut-skip { margin-left: auto; background: none; border: 0; color: #8a6d55; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; font-family: inherit; }
+.tut-next { flex: none; }
+@media (max-width: 480px) { .tut-text { font-size: 14px; } .tut-bubble { padding: 10px; gap: 8px; } }
+.tut-bubble.side { left: 16px; transform: none; width: 300px; flex-direction: column; }
