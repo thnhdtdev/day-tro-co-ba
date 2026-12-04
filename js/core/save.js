@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 20,
+    VERSION: 21,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -153,6 +153,11 @@
       // Hướng dẫn tháng đầu (tutorial.js): ván cũ coi như đã xem (xem lại trong Cài đặt)
       19: s => {
         s.tut = { done: true };
+        return s;
+      },
+      // Việc Cô Ba giao thêm (tasks.js side): luôn có một việc, xong là có việc mới
+      20: s => {
+        if (s.tasks) s.tasks.side = { cur: null, done: [], k: 0, last: null, skip: [] };
         return s;
       },
     },

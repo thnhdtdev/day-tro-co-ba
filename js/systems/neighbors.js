@@ -127,6 +127,7 @@
       const s = DTC.state, sau = DTC.Tenants.get('bac-sau');
       if (!sau || s.gossipM === s.time.m) return null;
       s.gossipM = s.time.m;
+      DTC.emit('neighbors:gossip', {});
       const others = DTC.Tenants.list().filter(t => t.id !== 'bac-sau');
       const secrets = [];
       for (const t of others) for (const id of t.traits) if (!t.revealed.includes(id)) secrets.push([t, id]);

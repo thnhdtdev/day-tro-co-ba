@@ -443,6 +443,7 @@ b.down { color: var(--bad); }
 .tk-row.done .tk-mark, .tk-row.done .tk-text, .tk-row.done .tk-num { color: var(--good); }
 .tk-row.done .tk-text, .tk-row.done .tk-num { text-decoration: line-through; }
 .tk-reward { margin-top: calc(var(--u) * 0.8px); color: #8a6d55; font-size: calc(var(--u) * 3.4px); }
+.tk-reward + .tk-side { margin-top: calc(var(--u) * 1.4px); }
 #notices .tk-card .tk-month { margin-top: calc(var(--u) * 1.2px); padding-top: calc(var(--u) * 1.2px); border-top: calc(var(--u) * 0.3px) dashed #e0c08a; color: #b0444f; }
 .tk-month .px-icon.book { width: calc(var(--u) * 3.6px); height: calc(var(--u) * 4px); }
 .tk-month b { font-weight: 900; }
@@ -746,3 +747,4 @@ b.down { color: var(--bad); }
 .tut-next { flex: none; }
 @media (max-width: 480px) { .tut-text { font-size: 14px; } .tut-bubble { padding: 10px; gap: 8px; } }
 .tut-bubble.side { left: 16px; transform: none; width: 300px; flex-direction: column; }
+#notices .tk-card .tk-swap { display: inline; width: auto; margin-left: calc(var(--u) * 2px); color: #b0444f; font-weight: 800; text-decoration: underline; }
