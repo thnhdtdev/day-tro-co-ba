@@ -27,16 +27,22 @@ Commit: `🔖 chore: release 0.2.0`
 
 ## 3. Gộp vào `main` và đẩy lên
 
+Cách đang dùng: đẩy `v2` lên rồi mở **Pull request `v2` → `main`** trên GitHub, bấm Merge.
+
 ```
-git checkout main
-git merge --ff-only v2
-git push origin main
-git checkout v2
+git push origin v2
 ```
 
-`--ff-only`: chỉ gộp thẳng khi `main` không có gì riêng (an toàn, không tạo commit gộp). Nếu báo lỗi là `main` có commit mà `v2` chưa có: hỏi lại trước khi gộp.
+→ GitHub → **Pull requests → New** → base `main`, compare `v2` → Create → **Merge pull request**.
 
-Đợi 1–2 phút, mở `https://<tên-tài-khoản>.github.io/day-tro-co-ba/`. Lần đầu bật Pages: repo → **Settings → Pages** → Source: *Deploy from a branch*, Branch: `main`, thư mục `/ (root)` → Save.
+Đợi 1–2 phút, mở **https://daytro.io.vn** (tên miền riêng, file `CNAME` ở gốc repo). Lần đầu bật Pages: repo → **Settings → Pages** → Source: *Deploy from a branch*, Branch: `main`, thư mục `/ (root)` → Save.
+
+## Tên miền daytro.io.vn (mua ở iNET)
+
+- DNS ở iNET: 4 bản ghi **A** cho `@` → `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`; bản ghi **CNAME** `www` → `thnhdtdev.github.io.` (xoá bản ghi A / CNAME mặc định của `@` và `www` nếu có).
+- File `CNAME` ở gốc repo ghi `daytro.io.vn` (GitHub Pages đọc file này). Đừng xoá.
+- GitHub → Settings → Pages: ô Custom domain hiện `daytro.io.vn`, DNS check xanh → tick **Enforce HTTPS**.
+- Firebase → Authentication → Settings → Authorized domains: thêm `daytro.io.vn` và `www.daytro.io.vn`.
 
 ## 4. Sau khi lên
 
