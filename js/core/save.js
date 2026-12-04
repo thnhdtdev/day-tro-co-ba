@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 17,
+    VERSION: 18,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -137,6 +137,12 @@
       // Ki-ốt mặt bằng (kiosk.js, mở từ Chương 2)
       16: s => {
         s.kiosk = { stage: 'none', untilM: null, saved: null, apps: [], nextId: 1, shop: null, paidM: -1, met: false, log: [] };
+        return s;
+      },
+      // Cho thuê chỗ trống quanh dãy (spots.js): người hỏi đầu tiên tới từ tháng sau (afterLoad điền các chỗ)
+      17: s => {
+        s.spots = { log: [] };
+        for (const d of DTC.data.spots.list) s.spots[d.id] = { next: Math.max(d.firstM, s.time.m + 1), offer: null, cur: null, paidM: -1 };
         return s;
       },
     },

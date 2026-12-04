@@ -19,6 +19,7 @@
 //   ?kiot                vào Chương 2, P1 thành ki-ốt trống, người hỏi thuê tới ngay · ?kiot=banh-mi: có sẵn tiệm (giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail)
 //   ?kiot=banh-mi&ks=giam-gia   có tiệm và tình huống ki-ốt hiện ngay (giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don; nhiều cái: ks=lan-hem,phan-nan)
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
+//   ?ct=bien,xe,angten   người hỏi thuê chỗ trống tới ngay (biển quảng cáo / xe bánh mì / cột ăng-ten) · ?ct=thue: cho thuê sẵn cả ba (biển app vay)
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
 //                        (ghi thêm tham số khác để đổi, ví dụ ?full&khupho=30&tien=5000000)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
@@ -45,6 +46,7 @@
       doithu: q.has('doithu'),
       sukien: q.get('sukien'),
       kiot: q.has('kiot') ? q.get('kiot') || '' : null,
+      ct: q.has('ct') ? (q.get('ct') || 'bien,xe,angten').split(',').filter(Boolean) : null,
       ks: q.has('ks') ? (q.get('ks') || '').split(',').filter(Boolean) : null,
       ksbiz: q.get('ksbiz'),
     },
@@ -119,6 +121,23 @@
             DTC.Situations.schedule('ks-' + id, who || null, null, t0 + 0.05 + i * 0.15);
           });
         }
+      }
+      if (p.ct) {                                     // cho thuê chỗ trống: người hỏi tới ngay, hoặc thuê sẵn
+        const SP = DTC.Spots, t0 = s.time.day + s.time.t;
+        if (p.ct.includes('thue')) {
+          for (const d of DTC.data.spots.list) {
+            const k = d.id === 'bien' ? d.offers.find(o => o.id === 'co-lien') : d.offers[0];
+            s.spots[d.id].offer = { kind: k.id, price: k.price, look: SP.makeLook(k) };
+            SP.accept(d.id);
+          }
+        } else p.ct.forEach((id, i) => {
+          const d = SP.def(id), x = s.spots[id];
+          if (!d || x.cur) return;
+          const k = DTC.util.pick(d.offers);
+          x.offer = { kind: k.id, price: k.price, look: SP.makeLook(k) };
+          x.next = s.time.m;
+          DTC.Situations.schedule('ct-' + id, null, null, t0 + 0.05 + i * 0.15);
+        });
       }
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },

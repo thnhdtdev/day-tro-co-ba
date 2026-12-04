@@ -178,7 +178,7 @@
           v.arrived = true;
           DTC.emit('viewer:arrive', { viewer: v });
         }
-        if (v.arrived && n >= v.leave) this.remove(v, 'tuChoi');
+        if (v.arrived && n >= v.leave) this.remove(v, v.leaveText ? 'boDi' : 'tuChoi', false, v.leaveText);   // leaveText: bỏ đi vì lý do riêng (sợ cột ăng-ten…)
       }
     },
 

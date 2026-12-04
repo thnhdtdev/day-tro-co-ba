@@ -84,6 +84,7 @@
     row('Tiền phòng', signed(tot.phong));
     if (me.utility) row('Điện nước (thu − trả)', signed(tot.diennuoc), tot.diennuoc < 0 ? 'bad' : '');
     if (tot.matbang) row('Tiền mặt bằng (ki-ốt)', signed(tot.matbang));
+    if (tot.chothue) row('Cho thuê chỗ (biển, xe, ăng-ten)', signed(tot.chothue), tot.chothue < 0 ? 'bad' : '');
     if (tot.coc) row('Tiền cọc', signed(tot.coc));
     if (tot.sua) row('Sửa chữa', signed(tot.sua), 'bad');
     if (tot.nangcap) row('Nâng cấp, wifi', signed(tot.nangcap), 'bad');

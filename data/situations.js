@@ -457,4 +457,65 @@ DTC.data.situations = [
         no: [{ kiosk: 'quit' }, { result: '“Em hết tiền thật rồi.” Tiệm dọn đi, mình giữ cọc bù nợ.' }] }] },
     ],
   },
+  // ----- Cho thuê chỗ trống quanh dãy (js/systems/spots.js hẹn). face 'ct:<chỗ>' = người tới hỏi; chữ {ct:<chỗ>:ai|ben|gia|giaCao|thang|hieuUng|loi|ten}
+  //   Thao tác: { spot: '<chỗ>', op: 'accept' (mul) | 'decline' | 'night' (add) | 'torn' | 'fix' | 'cancel' } · { spotHaggle: '<chỗ>', yes, no }
+  {
+    id: 'ct-bien', face: 'ct:bien', title: 'Có người hỏi treo biển quảng cáo', who: 'none', scheduled: true, deadline: 3,
+    say: '“Chào chủ trọ! {ct:bien:loi}.” {ct:bien:ben} trả {ct:bien:gia} một tháng, ký {ct:bien:thang} tháng. ({ct:bien:hieuUng})',
+    choices: [
+      { label: 'Đồng ý, {ct:bien:gia}/tháng', effects: [{ spot: 'bien', op: 'accept' }], result: 'Hai bên bắt tay. Cuối tháng tự thu tiền {ct:bien:ten}.' },
+      { label: 'Đòi {ct:bien:giaCao}/tháng', effects: [{ spotHaggle: 'bien',
+        yes: [{ spot: 'bien', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
+        no: [{ spot: 'bien', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'bien', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+    ],
+  },
+  {
+    id: 'ct-xe', face: 'ct:xe', title: 'Chị bán bánh mì hỏi đậu xe trước cổng', who: 'none', scheduled: true, deadline: 3,
+    say: '“Chào chủ trọ! {ct:xe:loi}.” {ct:xe:ben} trả {ct:xe:gia} một tháng, ký {ct:xe:thang} tháng. ({ct:xe:hieuUng})',
+    choices: [
+      { label: 'Đồng ý, {ct:xe:gia}/tháng', effects: [{ spot: 'xe', op: 'accept' }], result: 'Hai bên bắt tay. Cuối tháng tự thu tiền {ct:xe:ten}.' },
+      { label: 'Đòi {ct:xe:giaCao}/tháng', effects: [{ spotHaggle: 'xe',
+        yes: [{ spot: 'xe', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
+        no: [{ spot: 'xe', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'xe', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+    ],
+  },
+  {
+    id: 'ct-angten', face: 'ct:angten', title: 'Nhà mạng hỏi dựng cột ăng-ten', who: 'none', scheduled: true, deadline: 3,
+    say: '“Chào chủ trọ! {ct:angten:loi}.” {ct:angten:ben} trả {ct:angten:gia} một tháng, ký {ct:angten:thang} tháng. ({ct:angten:hieuUng})',
+    choices: [
+      { label: 'Đồng ý, {ct:angten:gia}/tháng', effects: [{ spot: 'angten', op: 'accept' }], result: 'Hai bên bắt tay. Cuối tháng tự thu tiền {ct:angten:ten}.' },
+      { label: 'Đòi {ct:angten:giaCao}/tháng', effects: [{ spotHaggle: 'angten',
+        yes: [{ spot: 'angten', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
+        no: [{ spot: 'angten', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'angten', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+    ],
+  },
+  {
+    id: 'ct-xe-toi', face: 'ct:xe', title: 'Chị Thắm xin bán thêm buổi tối', who: 'none', scheduled: true, deadline: 3,
+    say: '“Buổi sáng bán đắt quá chủ trọ ơi. Cho chị bán thêm buổi tối, từ 5 giờ chiều tới 9 giờ, chị gửi thêm 200k mỗi tháng nha.”',
+    choices: [
+      { label: 'Cho bán tối, thu thêm 200k', effects: [{ spot: 'xe', op: 'night', add: 200000 }], result: 'Tối tối trước cổng có xe bánh mì, đèn sáng trưng. Phòng sát cổng than ồn thêm.' },
+      { label: 'Thôi, buổi sáng thôi', lazy: true, effects: [], result: '“Dạ, vậy chị bán sáng như cũ.”' },
+    ],
+  },
+  {
+    id: 'ct-bien-rach', face: 'ct:bien', title: 'Gió làm rách biển quảng cáo', who: 'none', scheduled: true, deadline: 3,
+    say: 'Đêm qua mưa giông, tấm biển quảng cáo trên mái rách một mảng, bay phần phật. Bên quảng cáo hẹn tuần sau mới cho người tới.',
+    choices: [
+      { label: 'Gọi thợ vá liền', cost: 300000, effects: [{ money: -300000 }, { spot: 'bien', op: 'fix' }], result: 'Thợ leo lên vá lại gọn gàng. Bên quảng cáo cảm ơn.' },
+      { label: 'Kệ, đợi bên kia tới sửa', lazy: true, effects: [{ spot: 'bien', op: 'torn' }, { rep: -0.05 }, { happy: -1, to: 'all' }], result: 'Tấm biển rách bay phần phật cả tuần. Người đi ngang chỉ trỏ.' },
+    ],
+  },
+  {
+    id: 'ct-angten-don', title: '{ai} phản đối cột ăng-ten', who: 'none', scheduled: true, deadline: 3,
+    say: '{ai} cầm tờ giấy qua: “Chủ trọ ơi, cột sóng ngay trên đầu, tối nào cũng nhức đầu. Mấy người trong dãy ký tên hết rồi nè, gỡ đi được hông?”',
+    choices: [
+      { label: 'Gỡ cột (phạt 5 triệu)', effects: [{ spot: 'angten', op: 'cancel' }, { happy: 5, to: 'all' }], result: 'Thợ nhà mạng tới tháo cột. Cả dãy thở phào.' },
+      { label: 'Giảm 100k tiền phòng cho {ai}', effects: [{ rent: -100000 }, { happy: 4, to: 'who' }], result: '{ai} lẩm bẩm: “Thôi, có bù chút cũng được.”' },
+      { label: 'Giải thích là sóng không độc', effects: [{ chance: 0.5, yes: [{ happy: 2, to: 'who' }, { result: '{ai} đọc bài báo chủ trọ đưa, gật gù yên tâm hơn.' }], no: [{ happy: -3, to: 'who' }, { result: '“Nói vậy ai tin!” {ai} giận bỏ về.' }] }] },
+      { label: 'Kệ', lazy: true, effects: [{ happy: -6, to: 'who' }], result: '{ai} xé tờ đơn, đóng cửa cái rầm.' },
+    ],
+  },
 ];

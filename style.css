@@ -631,3 +631,4 @@ b.down { color: var(--bad); }
 .rp-note.sv-warn, .hd-perk.sv-warn { color: #b5651d; }
 .ks-biz.dat { border-color: #6cc08b; background: #f1fbf3; }
 .ks-biz.e { border-color: #e5534b; background: #fff1ef; }
+.build-box.sp-spot.on { border-color: #6cc08b; background: #f1fbf3; }

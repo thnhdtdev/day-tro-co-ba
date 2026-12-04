@@ -15,8 +15,8 @@
     const info = DTC.Situations.info(inst), x = info.sit, who = info.who;
     if (!auto && !fromChip && remember[x.id] != null) return replay(inst, x, remember[x.id]);
     DTC.Sound.play('event');
-    const look = x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
-    const face = look && (!who || x.face === 'kiosk') ? DTC.Sprites.portrait(look, 'binh') : who ? DTC.Sprites.portrait(who.look, 'buon') : null;
+    const look = x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face && x.face.startsWith('ct:') ? DTC.Spots.look(x.face.slice(3)) : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
+    const face = look && (!who || x.face === 'kiosk' || x.face.startsWith('ct:')) ? DTC.Sprites.portrait(look, 'binh') : who ? DTC.Sprites.portrait(who.look, 'buon') : null;
     if (auto) {
       DTC.UI.modal({
         face, title: info.title, text: [info.say].concat(autoResult ? [autoResult] : []),
@@ -37,7 +37,7 @@
       buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: checked => { keep(checked, -1); DTC.Situations.later(inst); renderChips(); } });
     }
     DTC.UI.modal({ face, title: info.title, text: [info.say], buttons, auto: { sec: DTC.CONFIG.situations.autoSec, index: autoIndex(x, inst) },
-      check: x.once || x.fixed || /^(sp|tx|ev|ks)-/.test(x.id) ? null : { label: 'Không hỏi lại (lần chơi này tự chọn như vậy)' } });   // chuyện chỉ xảy ra một lần: khỏi hỏi
+      check: x.once || x.fixed || /^(sp|tx|ev|ks|ct)-/.test(x.id) ? null : { label: 'Không hỏi lại (lần chơi này tự chọn như vậy)' } });   // chuyện chỉ xảy ra một lần: khỏi hỏi
   }
 
   // Đã chọn "không hỏi lại": không hiện hộp, chọn luôn như lần trước (-1 = để sau: vào danh sách việc chờ)

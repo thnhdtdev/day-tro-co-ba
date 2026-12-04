@@ -32,7 +32,7 @@
     },
 
     // amount > 0 là thu, < 0 là chi. reason: chữ ngắn hiện trong sổ ("Tiền phòng P2", "Sửa trần P3")
-    // cat: nhóm để tổng kết — phong (tiền phòng), coc (tiền cọc), sua (sửa chữa), nangcap, matbang (tiền ki-ốt), no (trả ngân hàng), khac
+    // cat: nhóm để tổng kết — phong (tiền phòng), coc (tiền cọc), sua (sửa chữa), nangcap, matbang (tiền ki-ốt), chothue (biển quảng cáo, xe bánh mì, ăng-ten), no (trả ngân hàng), khac
     add(amount, reason, cat = 'khac') {
       const s = DTC.state;
       s.money += amount;
