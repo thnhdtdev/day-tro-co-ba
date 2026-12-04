@@ -24,6 +24,21 @@
     row('Nhạc nền', S.musicOn ? 'Bật' : 'Tắt', () => { S.unlock(); S.setMusic(!S.musicOn); render(); });
     row('Hiệu ứng âm thanh', S.sfxOn ? 'Bật' : 'Tắt', () => { S.unlock(); S.setSfx(!S.sfxOn); S.play('click'); render(); });
     row('Toàn màn hình', 'Phím F', toggleFull);
+    // Tài khoản Google, lưu ván lên mạng (js/ui/cloud.js)
+    const C = DTC.Cloud;
+    if (C && C.available) {
+      card.appendChild(el('div', 'tcard-h', 'Tài khoản'));
+      if (C.user) {
+        card.appendChild(el('p', 'rp-note', '☁ Đã đăng nhập: ' + C.user.name + '. Ván tự lưu lên mạng vài phút một lần, mỗi cuối tháng và khi rời trang.' + (C.status ? ' ' + C.status + '.' : '')));
+        row('Lưu lên mạng ngay', '☁', () => C.saveNow());
+        row('Đăng xuất', '›', () => { C.signOut(); close(); });
+        row('Xoá ván trên mạng', '✕', () => { close(); DTC.UI.modal({ title: 'Xoá ván trên mạng?', text: ['Ván trong máy này vẫn còn. Chỉ xoá bản đã lưu trên mạng.'], buttons: [{ label: 'Xoá', kind: 'warn', onClick: () => C.deleteCloud() }, { label: 'Thôi', kind: 'alt' }] }); });
+      } else {
+        card.appendChild(el('p', 'rp-note', 'Đăng nhập Google để lưu ván lên mạng: đổi máy, đổi điện thoại vẫn chơi tiếp. Chỉ lưu tên và bản lưu ván, không lưu email.'));
+        row('Đăng nhập Google', '›', () => C.signIn());
+      }
+      card.appendChild(el('div', 'tcard-h', 'Khác'));
+    }
     row('Đoạn mở đầu', 'Xem lại', () => { close(); DTC.Game.hold('intro'); DTC.Intro.play(() => DTC.Game.release('intro')); });
     const t = DTC.Save.lastSaved ? new Date(Date.now() - (performance.now() - DTC.Save.lastSaved)) : null;
     card.appendChild(el('p', 'rp-note', !DTC.Save.enabled ? 'Đang chơi thử: không lưu.' : t ? 'Tự lưu lúc ' + t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + '. Đóng trình duyệt mở lại vẫn chơi tiếp được.' : 'Game tự lưu mỗi vài giây.'));
@@ -43,6 +58,7 @@
   DTC.module('Settings', {
     init() {
       $('btn-settings').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
+      DTC.on('cloud:change', () => { if (!$('settings').hidden) render(); });
       window.addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey) toggleFull(); });
     },
     open() { render(); $('settings').hidden = false; DTC.Game.hold('settings'); },

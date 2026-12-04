@@ -1,0 +1,16 @@
+// Quy tắc bảo mật Firestore cho Dãy Trọ Cô Ba (dán vào Firebase Console → Firestore Database → Rules → Publish).
+// Mỗi người chơi chỉ đọc / ghi / xoá được ván của chính mình: saves/{uid}. Mọi thứ khác bị chặn.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /saves/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

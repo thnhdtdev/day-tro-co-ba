@@ -44,6 +44,14 @@ git push origin v2
 - GitHub → Settings → Pages: ô Custom domain hiện `daytro.io.vn`, DNS check xanh → tick **Enforce HTTPS**.
 - Firebase → Authentication → Settings → Authorized domains: thêm `daytro.io.vn` và `www.daytro.io.vn`.
 
+## Đăng nhập Google (Firebase, project `day-6efc9`)
+
+- Cấu hình ở `js/core/config.js` → `firebase` (công khai được). Thư viện Firebase nạp từ gstatic, bản ở `CONFIG.cloud.sdk`.
+- Authentication → Sign-in method: **Google** bật. Authorized domains: `daytro.io.vn`, `www.daytro.io.vn`, `localhost`, `127.0.0.1` (thử trên máy).
+- Firestore Database (Singapore `asia-southeast1`) → **Rules**: dán nội dung file `firestore.rules` → Publish.
+- Đăng nhập chỉ chạy trên https (web) hoặc localhost; mở `file://` thì nút đăng nhập không hiện.
+- `privacy.html`: nhớ điền email liên hệ ở mục 8.
+
 ## 4. Sau khi lên
 
 - [ ] Mở link trên điện thoại, chơi thử 1–2 phút.
