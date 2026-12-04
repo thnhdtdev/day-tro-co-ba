@@ -178,9 +178,13 @@
     });
   }
 
-  function close() { $('shared').hidden = true; DTC.Game.release('shared'); }
+  function close() { $('shared').hidden = true; }
 
   DTC.module('SharedPanel', {
-    open() { render(); $('shared').hidden = false; DTC.Game.hold('shared'); },
+    init() {
+      $('shared').addEventListener('click', e => { if (e.target.id === 'shared') close(); });   // bấm ra ngoài: đóng
+      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change']);   // bảng không dừng game: có chuyện thì vẽ lại
+    },
+    open() { render(); $('shared').hidden = false; },
   });
 })();

@@ -47,8 +47,8 @@
       && !(DTC.Title && DTC.Title.isOpen) && !(DTC.Intro && DTC.Intro.playing));
   };
   const seen = id => S().tips.seen[id] != null;
-  // Lúc rảnh: không hộp thoại, không bảng nào giữ thời gian (trừ người chơi bấm dừng)
-  const idle = () => !DTC.UI.modalOpen && [...DTC.Game.holds].every(r => r === 'player');
+  // Lúc rảnh: không hộp thoại, không bảng nào mở, thời gian không bị giữ (trừ người chơi bấm dừng)
+  const idle = () => !DTC.UI.modalOpen && !DTC.UI.panelOpen && [...DTC.Game.holds].every(r => r === 'player');
 
   function build() {
     root = $('tip');

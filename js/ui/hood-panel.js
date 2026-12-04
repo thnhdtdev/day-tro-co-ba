@@ -304,12 +304,10 @@
     view = null; note = null;
     if (id) visit(id); else render();
     $('hood').hidden = false;
-    DTC.Game.hold('hood');
   }
   function close() {
     $('hood').hidden = true;
     view = null; note = null;
-    DTC.Game.release('hood');
   }
 
   // Giới thiệu lần đầu (vài ngày sau khi mở khu phố)
@@ -328,6 +326,7 @@
   let lastHud = '';
   DTC.module('HoodPanel', {
     init() {
+      DTC.UI.live('hood', render, ['day:start', 'money:change', 'hood:offer', 'hood:job']);   // bảng không dừng game: có chuyện thì vẽ lại
       $('btn-hood').addEventListener('click', () => { DTC.Sound.play('click'); open(); });
       $('hud-hood-pill').addEventListener('click', () => { DTC.Sound.play('click'); open(); });
       $('hood').addEventListener('click', e => { if (e.target.id === 'hood') close(); });
@@ -368,7 +367,7 @@
         dot.hidden = !offers; dot.textContent = offers;
       }
       // Lời giới thiệu: vài ngày sau khi mở khu phố, lúc không có hộp nào đang mở
-      if (on && h.started && !h.met && s.time.day >= 3 && DTC.Game.running) { h.met = true; intro(); }
+      if (on && h.started && !h.met && s.time.day >= 3 && DTC.Game.running && !DTC.UI.panelOpen) { h.met = true; intro(); }
     },
     open,
     get isOpen() { return !$('hood').hidden; },

@@ -818,3 +818,7 @@ b.down { color: var(--bad); }
   background: #ffd166; color: #3a2a22; font-weight: 900; font-size: 13.5px; text-shadow: none; box-shadow: 0 2px 0 #8a5a12; }
 .ts-support:hover { background: #ffe08f; }
 .sp-card > * { flex: none; }
+
+/* Bảng không dừng game (js/ui/ui.js): hộp cần quyết định hiện đè lên bảng đang mở */
+#monthend { z-index: 24; }
+#modal { z-index: 26; }

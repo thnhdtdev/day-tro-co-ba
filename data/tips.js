@@ -103,7 +103,7 @@ DTC.data.tips = {
     ] },
     { id: 'thoi-gian', title: 'Thời gian & lưu', icon: 'gear', lines: [
       'Một ngày 20 giây. Nút ×1/×2 để chạy nhanh, II (hoặc phím cách) để tạm dừng.',
-      'Đang mở bảng, hộp thoại thì thời gian đứng yên.',
+      'Mở bảng (Nâng cấp, Sổ người thuê, Nhóm review…) thì game vẫn chạy. Chỉ khi có hộp cần quyết định (tình huống, Cô Ba gọi, thu tiền cuối tháng) thì thời gian đứng yên.',
       'Game tự lưu. Đăng nhập Google (Cài đặt) để lưu lên mạng, đổi máy vẫn chơi tiếp.',
     ] },
     { id: 'hop-dong', title: 'Hợp đồng & điện nước', icon: 'book', lock: 'hopDong', lines: [

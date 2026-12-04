@@ -179,10 +179,11 @@
 
   DTC.module('MonthEnd', {
     init() {
-      DTC.on('monthEnd:open', () => { DTC.Sound.play('summary'); render(); });
+      DTC.on('monthEnd:open', () => { DTC.UI.closePanels(); DTC.Sound.play('summary'); render(); });   // bảng không dừng game: tới cuối tháng thì đóng cho gọn
       DTC.on('game:new', render);
       DTC.on('month:start', render);           // sang tháng bằng cách nào cũng đóng bảng
       DTC.on('game:lose', ({ reason }) => {
+        DTC.UI.closePanels();
         $('monthend').hidden = true;
         DTC.Sound.play('lose');
         DTC.Game.hold('lose');

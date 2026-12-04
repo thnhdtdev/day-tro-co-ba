@@ -90,15 +90,18 @@
     }
 
     const foot = el('div', 'me-foot');
-    foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); $('book').hidden = true; DTC.Game.release('book'); }));
+    foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); $('book').hidden = true; }));
     card.appendChild(foot);
   }
 
   DTC.module('Book', {
+    init() {
+      $('book').addEventListener('click', e => { if (e.target.id === 'book') $('book').hidden = true; });   // bấm ra ngoài: đóng
+      DTC.UI.live('book', render, ['day:start', 'tenant:in', 'tenant:out', 'rel:change', 'trait:reveal']);   // bảng không dừng game: có chuyện thì vẽ lại
+    },
     open() {
       render();
       $('book').hidden = false;
-      DTC.Game.hold('book');
     },
   });
 })();

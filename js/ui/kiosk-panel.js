@@ -180,9 +180,8 @@
     if (appId) sel = appId;
     render();
     $('kiosk').hidden = false;
-    DTC.Game.hold('kiosk');
   }
-  function close() { $('kiosk').hidden = true; DTC.Game.release('kiosk'); }
+  function close() { $('kiosk').hidden = true; }
 
   // Cô Tư kể lần đầu (Chương 2, sau khi đã quen khu phố)
   function introModal() {
@@ -199,6 +198,7 @@
 
   DTC.module('KioskPanel', {
     init() {
+      DTC.UI.live('kiosk', render, ['day:start', 'money:change', 'kiosk:change', 'kiosk:arrive', 'kiosk:gone']);   // bảng không dừng game: có chuyện thì vẽ lại
       $('kiosk').addEventListener('click', e => { if (e.target.id === 'kiosk') close(); });
       DTC.on('kiosk:tap', ({ app }) => { DTC.Sound.play('click'); open(app); });
       DTC.on('kiosk:ready', () => DTC.UI.toast('Ki-ốt ' + KD().room + ' làm xong! Dán giấy cho thuê mặt bằng, chờ người tới hỏi.', 5000));
@@ -225,7 +225,7 @@
       const s = DTC.state;
       if (!s || !s.kiosk || !KS().on) return;
       const k = s.kiosk;
-      if (!k.met && DTC.Game.running && (!s.hood || s.hood.met) && (s.time.m > s.chapter.startM || s.time.day >= 6)) { k.met = true; introModal(); }
+      if (!k.met && DTC.Game.running && !DTC.UI.panelOpen && (!s.hood || s.hood.met) && (s.time.m > s.chapter.startM || s.time.day >= 6)) { k.met = true; introModal(); }
     },
     open,
     get isOpen() { return !$('kiosk').hidden; },

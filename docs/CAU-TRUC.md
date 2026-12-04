@@ -41,7 +41,7 @@ js/core/              LÕI: không biết gì về dãy trọ
   util.js             số ngẫu nhiên có seed, định dạng tiền...
   state.js            tạo ván mới (DTC.state)
   save.js             lưu / tải / nâng phiên bản bản lưu
-  game.js             tốc độ, dừng game theo "lý do"
+  game.js             tốc độ, dừng game theo "lý do" (chỉ hộp thoại, cuối tháng, thua, intro, hướng dẫn, chỉ dẫn; bảng thì không dừng — UI.live vẽ lại bảng đang mở)
 
 js/systems/           LOGIC game (không vẽ, không HTML)
   clock.js            ngày → tháng, giờ, sáng tối

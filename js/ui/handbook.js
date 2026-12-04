@@ -47,7 +47,7 @@
     if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
-  function close() { $('handbook').hidden = true; DTC.Game.release('handbook'); }
+  function close() { $('handbook').hidden = true; }
 
   DTC.module('Handbook', {
     init() {
@@ -58,7 +58,6 @@
       if (id) cur = id;
       render();
       $('handbook').hidden = false;
-      DTC.Game.hold('handbook');
     },
     close,
   });
