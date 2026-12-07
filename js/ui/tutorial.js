@@ -70,7 +70,7 @@
       free: true, on: 'room:fix', match: p => p.room === 'P3', btn: 'Để sau', after: () => setTimeout(closePanels, 500) },
     { text: 'Muốn sắm quạt, máy lạnh, wifi cho phòng, hay kiếm thêm tiền ngoài tiền phòng, thì vào Nâng cấp.',
       target: () => domRect('#btn-shared'), on: 'click:btn-shared' },
-    { text: 'Phần "Kiếm thêm" ở trên cùng: vài tháng nữa sẽ có người hỏi thuê chỗ treo biển quảng cáo, cô Tư rủ chơi hụi. Dưới là nâng cấp từng phòng và cả dãy.',
+    { text: 'Phần "Kiếm thêm" ở trên cùng: tiệm tạp hoá cô Tư sang lại cho con (có tiền mỗi ngày), vài tháng nữa có người hỏi thuê chỗ treo biển, cô Tư rủ chơi hụi. Dưới là nâng cấp từng phòng và cả dãy.',
       free: true, btn: 'Tiếp', after: closePanels },
     { text: 'Thời gian tự trôi: một ngày 20 giây, hết ngày 30 là đi gõ cửa thu tiền. Bấm đây để chạy nhanh ×2. Nút II bên cạnh để tạm dừng.',
       target: () => domRect('#btn-speed'), on: 'click:btn-speed' },

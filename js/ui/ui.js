@@ -1,6 +1,6 @@
 // Công cụ giao diện dùng chung: thông báo nhỏ (toast) và hộp thoại giữa màn hình (modal).
 // Hộp thoại tự dừng game khi mở; nhiều hộp cùng lúc thì xếp hàng, hiện lần lượt.
-// Các bảng (Nâng cấp, Sổ người thuê, Nhóm review, Khu phố, Ki-ốt, Quản lý, thẻ phòng / người xem, Sổ tay, Cài đặt…) KHÔNG dừng game:
+// Các bảng (Nâng cấp, Sổ người thuê, Nhóm review, Khu phố, Ki-ốt, Tiệm tạp hoá, Quản lý, thẻ phòng / người xem, Sổ tay, Cài đặt…) KHÔNG dừng game:
 // thời gian vẫn chạy phía sau (người dùng muốn vậy). Chỉ hộp cần quyết định mới dừng: hộp thoại, thu tiền cuối tháng, thua.
 //   UI.live(id, render, events): bảng đang mở thì có chuyện (events) là vẽ lại, giữ chỗ cuộn, tối đa 1 lần/giây,
 //   không vẽ lúc đang nhấn chuột hay đang gõ chữ trong bảng.
@@ -9,7 +9,7 @@
   const queue = [];
   let current = null;
   let timer = null;          // hẹn giờ tự chọn (người treo máy)
-  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'handbook', 'support'];
+  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'handbook', 'support'];
   const lives = [];
   let pressing = false;
   document.addEventListener('pointerdown', () => { pressing = true; }, true);
@@ -30,7 +30,7 @@
   // Phím Esc: đóng bảng trên cùng (không đóng hộp thoại cần quyết định)
   window.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || current) return;
-    for (const id of ['support', 'settings', 'handbook', 'book', 'reviews', 'shared', 'kiosk', 'hood', 'manage', 'room-panel', 'viewer-card', 'tenant-card']) {
+    for (const id of ['support', 'settings', 'handbook', 'book', 'reviews', 'shared', 'kiosk', 'shop', 'hood', 'manage', 'room-panel', 'viewer-card', 'tenant-card']) {
       const el = $(id);
       if (el && !el.hidden) {
         if (/^(room-panel|viewer-card|tenant-card)$/.test(id)) DTC.emit('scene:tap', { esc: true });   // thẻ trong cảnh: đóng như bấm ra ngoài

@@ -37,41 +37,6 @@
     R(g, x + (w >> 1) - 3, y + h - 3, 6, 1, '#4b4f5a');
   }
 
-  // ---------- Tiệm tạp hoá của chủ trọ (cô Tư sang lại; bảng hiệu, mái hiên cũ của cô) ----------
-  //   Chưa mở bán (bước 0): cửa cuốn kéo xuống, dán giấy "SẮP MỞ CỬA".
-  function tapHoa(g, L, gy, open, k) {
-    const x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
-    sign(g, x0, gy - 3, w, 7, '#c8443a', '#8a2f2a', '#ffd166', 'TẠP HOÁ HẺM 47');
-    awning(g, x0 - 1, gy + 4, w + 2, '#e5534b', '#f4f1ea');
-    if (!open) {
-      shutter(g, x0, iy, w, D.floorY - iy);
-      const px = x0 + (w >> 1) - 15, py = iy + 3;
-      R(g, px, py, 30, 9, '#f4f1ea'); R(g, px, py, 30, 1, '#d9d3c4'); R(g, px + 14, py - 1, 2, 1, '#c9c2b0');
-      g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a';
-      g.fillText('SẮP MỞ CỬA', px + 15, py + 7);
-      return;
-    }
-    R(g, x0, iy, w, D.floorY - iy, '#4a3a32');
-    const goods = ['#e5534b', '#f2b705', '#5bb8f0', '#6cc08b', '#f28bc0', '#f4f1ea', '#e8833a'];
-    for (let row = 0; row < 3; row++) {
-      const y = iy + 2 + row * 5;
-      R(g, x0 + 1, y + 3, w - 22, 1, '#8b5a3c');
-      for (let i = 0; i < (w - 24) / 3; i++) R(g, x0 + 2 + i * 3, y, 2, 3, goods[Math.floor(hash(k * 31 + row * 7 + i) * goods.length)]);
-    }
-    // Quầy + hũ kẹo
-    const cx = x0 + w - 19;
-    R(g, cx, D.floorY - 7, 18, 7, '#b07a45'); R(g, cx, D.floorY - 7, 18, 1, '#d6a86e');
-    for (let i = 0; i < 3; i++) { R(g, cx + 2 + i * 5, D.floorY - 11, 4, 4, '#bfe3f0'); R(g, cx + 3 + i * 5, D.floorY - 9, 2, 2, goods[i * 2]); R(g, cx + 2 + i * 5, D.floorY - 12, 4, 1, '#e8833a'); }
-    // Bịch bánh treo dưới rèm
-    for (let i = 0; i < 6; i++) R(g, x0 + 3 + i * 4, iy, 2, 3 + (i % 2), goods[(i + 2) % goods.length]);
-    // Két nước ngọt trước tiệm
-    for (let s = 0; s < 2; s++) {
-      const y = D.floorY + 1 - s * 4 + 4;
-      R(g, x0 + 1, y, 10, 4, '#3d6fa8'); R(g, x0 + 1, y, 10, 1, '#5b8fc8');
-      for (let i = 0; i < 4; i++) R(g, x0 + 2 + i * 2.5, y - 1, 1, 1, '#e5534b');
-    }
-  }
-
   // ---------- Quán cà phê anh Sơn ----------
   function caPhe(g, L, gy, open) {
     const x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
@@ -391,7 +356,7 @@
   DTC.module('HoodScene', {
     // Vẽ tầng trệt của nhà phố thứ k (scene.js gọi). Trả true nếu đã vẽ (không vẽ cửa cuốn mặc định)
     front(g, k, L, gy) {
-      if (k === D.shopLot) { tapHoa(g, L, gy, false, k); return true; }       // tiệm của mình: bước A mới mở bán
+      if (k === D.shopLot) return DTC.ShopScene.front(g, L, gy);              // tiệm tạp hoá của mình: js/gfx/shop-scene.js
       const p = placeAt(k);
       if (!p) {
         if (k !== DTC.data.rival.lot) return false;
@@ -403,6 +368,7 @@
       else nhaBay(g, L, gy, open);
       return true;
     },
+    parts: { sign, awning, shutter },                                         // shop-scene.js vẽ bảng hiệu, mái hiên, cửa cuốn cùng kiểu
     // Màu sơn nhà phố thứ k (null = giữ màu gốc): Trọ Xanh mở thì sơn xanh
     lotColor(k) { return k === DTC.data.rival.lot && DTC.Rival.open ? DTC.data.rival.color : null; },
     // Hàng xóm nói một câu (bấm vào nhà lúc chưa mở khu phố)

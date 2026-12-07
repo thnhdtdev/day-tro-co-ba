@@ -1,6 +1,6 @@
 // Chỉ dẫn đúng lúc: lần đầu gặp chuyện gì (tình huống, cuối tháng, người báo dọn đi, đồ hư, hàng xóm kỵ, Chương 2…) thì Cô Ba nhắn
 // một khung nhỏ, mỗi chuyện một lần. Lời ở data/tips.js (tips), khi nào hiện ở WHEN dưới đây (cùng id).
-//   - Kiểu on: theo sự kiện (match lọc). Kiểu poll: xét điều kiện vài lần mỗi giây.
+//   - Kiểu on: theo sự kiện (match lọc). Kiểu poll: xét điều kiện vài lần mỗi giây. go: kéo khung nhìn tới chỗ đó lúc hiện.
 //   - over: hiện được cả khi đang mở hộp thoại / bảng (chỉ dẫn cho chính cái đang mở). Không có over thì chờ lúc rảnh (không bảng nào mở).
 //   - Chỉ dẫn lúc rảnh cách nhau ít nhất 20 giây. Đang hiện thì thời gian đứng yên (lý do 'tip'). Nút: Dạ · Xem sổ tay (mở đúng mục) · Tắt chỉ dẫn (bật lại trong Cài đặt).
 //   - Không hiện lúc màn hình đầu, intro, hướng dẫn tháng đầu (chưa xong hướng dẫn thì chưa có chỉ dẫn).
@@ -29,6 +29,9 @@
     'do-hu': { poll: () => !me() && S().rooms.some(r => r.broken && r.broken.length) },
     'ky-nhau': { poll: () => !me() && hated() },
     'review': { on: 'review:post' },
+    'tiem': { poll: () => !me() && !S().shop.open && S().time.day >= 2, go: () => DTC.ShopPanel.goTo() },
+    'tiem-khach': { poll: () => DTC.ShopScene.waiting > 0, over: true, go: () => { if (!DTC.UI.panelOpen) DTC.ShopPanel.goTo(); } },
+    'tiem-het': { poll: () => !me() && S().shop.open && !S().shop.order && DTC.Shop.empties.length >= 2 },
     'tien-it': { poll: () => !me() && S().money < 1000000 && S().debt > 0 },
     'chuong-2': { poll: () => DTC.Chapters.n >= 2 && S().chapter.intro },
     'hop-dong': { on: 'person:tap', match: () => has('hopDong'), over: true },
@@ -90,6 +93,7 @@
     root.hidden = false;
     // Màn rộng mà đang mở hộp thoại / bảng: để khung bên trái cho khỏi đè
     parts.bubble.classList.toggle('side', !idle() && window.innerWidth >= 1100);
+    if (WHEN[id].go) WHEN[id].go();                                         // kéo khung nhìn tới chỗ đang nói
     DTC.Game.hold('tip');
     DTC.Sound.play('event');
   }

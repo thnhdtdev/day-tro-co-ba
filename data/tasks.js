@@ -136,6 +136,8 @@ DTC.data.tasks = {
     stuckDays: 30,           // nhận việc mà chừng này ngày chưa làm được chút nào thì Cô Ba đổi việc khác (người chơi cũng bấm "Đổi việc" được, mỗi ngày 1 lần)
     chain: [
       { id: 'tam-tru', count: 'register', n: 1, text: 'Đăng ký tạm trú cho 1 người (bấm vào người thuê)', need: 'unregistered' },
+      { id: 'mo-tiem', now: 'shopOpen', n: 1, text: 'Mở tiệm tạp hoá sát cổng (bấm vào tiệm)' },
+      { id: 'ban-10', count: 'shopSale', n: 10, text: 'Tính tiền cho {n} khách ở tiệm', need: 'shop' },
       { id: 'sua-1', count: 'fix', n: 1, text: 'Sửa 1 đồ hư (bấm vào phòng)', need: 'broken' },
       { id: 'nang-cap-1', count: 'upgrade', n: 1, text: 'Nâng cấp 1 lần (phòng hoặc nút Nâng cấp)' },
       { id: 'tinh-huong-2', count: 'situation', n: 2, text: 'Giải quyết {n} tình huống' },
@@ -143,6 +145,7 @@ DTC.data.tasks = {
       { id: 'hoi-bac-sau', count: 'gossip', n: 1, text: 'Hỏi chuyện hàng xóm với bác Sáu', need: 'gossip' },
       { id: 'review-tot', count: 'goodReview', n: 1, text: 'Có 1 bài review tốt (từ 4 sao)' },
       { id: 'ben-60', now: 'allDur', n: 1, text: 'Mọi phòng có độ bền từ 60' },
+      { id: 'nhap-hang', count: 'shopOrder', n: 1, text: 'Nhập hàng cho tiệm 1 lần', need: 'shop' },
       { id: 'tien-15', now: 'money', n: 15000000, text: 'Có {n} trong túi' },
       { id: 'nang-cap-3', count: 'upgrade', n: 3, text: 'Nâng cấp {n} lần' },
       { id: 'sao-4', now: 'rep', n: 4, text: 'Đạt {n} sao' },
@@ -155,6 +158,8 @@ DTC.data.tasks = {
       { id: 'p-tam-tru', count: 'register', n: 1, text: 'Đăng ký tạm trú cho 1 người', need: 'unregistered' },
       { id: 'p-review', count: 'goodReview', n: 2, text: 'Có {n} bài review tốt' },
       { id: 'p-hoi-bac-sau', count: 'gossip', n: 1, text: 'Hỏi chuyện hàng xóm với bác Sáu', need: 'gossip' },
+      { id: 'p-ban', count: 'shopSale', n: 20, text: 'Tính tiền cho {n} khách ở tiệm', need: 'shop' },
+      { id: 'p-day-ke', now: 'shopFull', n: 1, text: 'Kệ tiệm không hết món nào', need: 'shop' },
       { id: 'p-tien', now: 'money', add: 5000000, step: 1000000, text: 'Để dành tới {n}' },
       { id: 'p-hai-long', now: 'happyAvg', add: 5, cap: 85, text: 'Hài lòng trung bình từ {n}', need: 'tenants' },
       { id: 'p-sao', now: 'rep', add: 0.2, step: 0.1, cap: 4.8, text: 'Đạt {n} sao' },

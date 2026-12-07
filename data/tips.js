@@ -24,6 +24,12 @@ DTC.data.tips = {
       text: 'Có người hỏi thuê chỗ trống quanh dãy! Đây là tiền kiếm thêm ngoài tiền phòng, không tốn công. Coi kỹ: có cái ảnh hưởng người ở (ồn, xấu, sợ). Ký rồi thì quản ở Nâng cấp → Kiếm thêm.' },
     'hui': { ch: 1, book: 'kiem-them',
       text: 'Cô Tư rủ chơi hụi: mỗi tháng góp một khoản, tới lượt thì hốt cả dây. Hốt sớm được ít hơn (gỡ lúc kẹt tiền), hốt trễ được nhiều hơn. Nghe đồn bể hụi thì hốt liền cho chắc!' },
+    'tiem': { ch: 1, book: 'tiem',
+      text: 'Con ơi, cô Tư sang lại tiệm tạp hoá ngay sát cổng cho con đó. Bấm vào tiệm để mở bán. Tiền phòng cuối tháng mới có, tiệm thì có tiền mỗi ngày!' },
+    'tiem-khach': { ch: 1, book: 'tiem',
+      text: 'Có khách đứng chờ ở quầy kìa (đồng xu trên đầu)! Bấm vào khách để tính tiền. Đông thì bấm Tính hết ở góc trái dưới. Để chờ lâu là người ta bỏ đi.' },
+    'tiem-het': { ch: 1, book: 'tiem',
+      text: 'Tiệm hết hàng rồi con! Khách hỏi không có là bỏ đi. Bấm vào tiệm → Nhập hàng (hoặc Nhập đầy kệ), sáng mai xe giao tới.' },
     'tien-it': { ch: 1, book: 'muc-tieu',
       text: 'Tiền trong túi sắp hết rồi con! Cuối tháng còn trả ngân hàng 5 triệu. Bớt nâng cấp lại, lo cho thuê kín phòng. Âm tiền 2 tháng liền là thua đó.' },
     'chuong-2': { ch: 2, book: 'hop-dong',
@@ -45,7 +51,7 @@ DTC.data.tips = {
   book: [
     { id: 'muc-tieu', title: 'Mục tiêu', icon: 'house', lines: [
       'Chương 1: trả hết 60 triệu nợ ngân hàng trong 12 tháng. Cuối mỗi tháng ngân hàng tự trừ 5 triệu.',
-      'Tiền chủ yếu từ tiền phòng. Thêm tiền thưởng Cô Ba, cho thuê chỗ trống, chơi hụi.',
+      'Tiền chủ yếu từ tiền phòng. Thêm tiệm tạp hoá sát cổng (có tiền mỗi ngày), tiền thưởng Cô Ba, cho thuê chỗ trống, chơi hụi.',
       'Lần đầu âm tiền, Cô Ba gửi cứu 3 triệu (cả ván 1 lần). Âm tiền 2 tháng liền là thua.',
       'Trả xong nợ thì tháng sau vào Chương 2.',
     ] },
@@ -89,6 +95,14 @@ DTC.data.tips = {
       'Sao (danh tiếng) 1–5 trên thanh trên. Sao cao thì đông người xem, chịu giá cao.',
       'Người ở vui viết review tốt; người dọn đi trong bực bội hay viết review xấu.',
       'Bấm Nhóm review ở thanh dưới để đọc người ta nói gì.',
+    ] },
+    { id: 'tiem', title: 'Tiệm tạp hoá', icon: 'hood', lines: [
+      'Tiệm sát cổng cô Tư sang lại. Bấm vào tiệm (hoặc Nâng cấp → Kiếm thêm) để mở bán, nhập hàng.',
+      'Khách tới quầy có đồng xu trên đầu. Bấm vào khách để tính tiền, tiền vào liền. Đông thì bấm Tính hết ở góc trái dưới.',
+      'Thanh dưới đồng xu là khách còn chờ được bao lâu. Hết là người ta bỏ đi.',
+      'Hết hàng thì khách hỏi không có cũng bỏ đi, kệ trống nhiều thì ít khách. Nhập hàng: trả liền, sáng mai xe giao.',
+      'Càng nhiều người thuê càng đông khách: người thuê đi làm về hay ghé mua.',
+      'Mở cửa 6:00 – 22:00. Lời bán hàng tính vào sổ cuối tháng.',
     ] },
     { id: 'kiem-them', title: 'Kiếm thêm', icon: 'coin', lines: [
       'Cho thuê chỗ trống: biển quảng cáo trên tường, chỗ đậu xe bánh mì, ăng-ten trên mái. Có người hỏi thì Cô Ba báo.',

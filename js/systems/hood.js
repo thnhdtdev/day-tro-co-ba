@@ -334,7 +334,7 @@
     tap(x, y) {
       const id = this.hit(x, y);
       if (!id) return false;
-      DTC.emit(id === 'tiem' ? 'shop:tap' : 'hood:tap', { id });
+      DTC.emit(id === 'tiem' ? 'shop:tap' : 'hood:tap', { id, x, y });
       return true;
     },
   });

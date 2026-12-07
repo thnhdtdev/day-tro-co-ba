@@ -32,11 +32,13 @@
     },
 
     // amount > 0 là thu, < 0 là chi. reason: chữ ngắn hiện trong sổ ("Tiền phòng P2", "Sửa trần P3")
-    // cat: nhóm để tổng kết — phong (tiền phòng), coc (tiền cọc), sua (sửa chữa), nangcap, matbang (tiền ki-ốt), chothue (biển quảng cáo, xe bánh mì, ăng-ten), hui (góp / hốt hụi), no (trả ngân hàng), khac
-    add(amount, reason, cat = 'khac') {
-      const s = DTC.state;
+    // cat: nhóm để tổng kết — phong (tiền phòng), coc (tiền cọc), sua (sửa chữa), nangcap, matbang (tiền ki-ốt), chothue (biển quảng cáo, xe bánh mì, ăng-ten), hui (góp / hốt hụi), tiem (tiệm tạp hoá: bán − nhập), no (trả ngân hàng), khac
+    // merge: gộp vào dòng sổ ngay trước nếu cùng ngày, cùng lý do (bán tạp hoá từng khách: sổ khỏi dài)
+    add(amount, reason, cat = 'khac', merge = false) {
+      const s = DTC.state, last = s.ledger[s.ledger.length - 1];
       s.money += amount;
-      s.ledger.push({ day: s.time.day, amount, reason, cat });
+      if (merge && last && last.day === s.time.day && last.reason === reason && last.cat === cat) last.amount += amount;
+      else s.ledger.push({ day: s.time.day, amount, reason, cat });
       DTC.emit('money:change', { amount, reason, money: s.money });
     },
 

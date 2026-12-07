@@ -21,6 +21,7 @@
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
 //   ?ct=bien,xe,angten   người hỏi thuê chỗ trống tới ngay (biển quảng cáo / xe bánh mì / cột ăng-ten) · ?ct=thue: cho thuê sẵn cả ba (biển app vay)
 //   ?hui                 cô Tư rủ chơi hụi ngay · ?hui=1000000: đã vô dây góp 1tr · ?hui=be: đã vô dây chênh vênh, tin đồn tới ngay
+//   ?tiem                tiệm tạp hoá đã mở, đầy kệ · ?tiem=het: đã mở, hết sạch hàng · ?tiem=dong: khách tới liên tục (thử Tính hết)
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
@@ -52,6 +53,7 @@
       huongdan: q.has('huongdan'),
       chidan: q.has('chidan'),
       hui: q.has('hui') ? q.get('hui') || '' : null,
+      tiem: q.has('tiem') ? q.get('tiem') || '' : null,
       ct: q.has('ct') ? (q.get('ct') || 'bien,xe,angten').split(',').filter(Boolean) : null,
       ks: q.has('ks') ? (q.get('ks') || '').split(',').filter(Boolean) : null,
       ksbiz: q.get('ksbiz'),
@@ -152,6 +154,11 @@
           Hu.join(p.hui === 'be' ? 500000 : Number(p.hui) || 500000);
           if (p.hui === 'be') { const l = s.hui.line; l.risk = true; l.rumored = true; s.hui.rumorText = DTC.data.hui.rumors[0]; l.paid = 3; DTC.Situations.schedule('hui-tin-don', null, null, t0 + 0.05); }
         }
+      }
+      if (p.tiem !== null) {                          // tiệm tạp hoá: mở sẵn, đầy kệ / hết hàng / khách đông
+        s.shop.open = true;
+        for (const x of DTC.data.shop.items) s.shop.stock[x.id] = p.tiem === 'het' ? 0 : x.cap;
+        if (p.tiem === 'dong') DTC.data.shop.customers.base = 14;
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
