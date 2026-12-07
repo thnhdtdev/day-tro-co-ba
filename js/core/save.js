@@ -172,7 +172,7 @@
       // Tiệm tạp hoá của chủ trọ (shop.js): ván cũ có tiệm đóng cửa, chưa mở; chỉ dẫn về tiệm chưa xem
       22: s => {
         s.shop = DTC.Shop.blank();
-        if (s.tips) for (const id of ['tiem', 'tiem-khach', 'tiem-het']) delete s.tips.seen[id];
+        if (s.tips) for (const id of ['tiem', 'tiem-khach', 'tiem-het', 'tiem-hoi', 'tiem-hu']) delete s.tips.seen[id];
         return s;
       },
     },

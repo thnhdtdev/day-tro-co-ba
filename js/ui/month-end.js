@@ -35,7 +35,8 @@
       const due = DTC.Rent.due(t), est = DTC.Utility.on ? DTC.Utility.bill(t) : null;
       mid.appendChild(el('div', 'me-sub', r ? (['neMat', 'coc', 'traTruoc', 'mien'].includes(r.status) ? r.text : '“' + r.text + '”')
           + (r.bill && r.bill.amount ? ' · điện nước ' + U.moneyShort(r.bill.amount) + ' (' + r.bill.kwh + ' số)' : '')
-        : 'Tiền phòng ' + U.money(due) + (est ? ' + điện nước ~' + U.moneyShort(est.amount) : '') + (t.owedAmount ? ' · đang nợ ' + U.moneyShort(t.owedAmount) : '')));
+          + (r.shopTab ? ' · trả sổ tạp hoá ' + U.moneyShort(r.shopTab) : '')
+        : 'Tiền phòng ' + U.money(due) + (est ? ' + điện nước ~' + U.moneyShort(est.amount) : '') + (t.owedAmount ? ' · đang nợ ' + U.moneyShort(t.owedAmount) : '') + (DTC.Shop.tabOf(t.id) ? ' · sổ tạp hoá ' + U.moneyShort(DTC.Shop.tabOf(t.id)) : '')));
       row.appendChild(mid);
       const right = el('div', 'me-right');
       if (!r) right.appendChild(btn('big-btn small', 'Gõ cửa', () => knock(id)));

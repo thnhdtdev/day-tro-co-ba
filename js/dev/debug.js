@@ -22,6 +22,7 @@
 //   ?ct=bien,xe,angten   người hỏi thuê chỗ trống tới ngay (biển quảng cáo / xe bánh mì / cột ăng-ten) · ?ct=thue: cho thuê sẵn cả ba (biển app vay)
 //   ?hui                 cô Tư rủ chơi hụi ngay · ?hui=1000000: đã vô dây góp 1tr · ?hui=be: đã vô dây chênh vênh, tin đồn tới ngay
 //   ?tiem                tiệm tạp hoá đã mở, đầy kệ · ?tiem=het: đã mở, hết sạch hàng · ?tiem=dong: khách tới liên tục (thử Tính hết)
+//                        ?tiem=hoi: nhiều khách xin ghi sổ / mặc cả · ?tiem=hu: trứng mai hư
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
@@ -157,8 +158,11 @@
       }
       if (p.tiem !== null) {                          // tiệm tạp hoá: mở sẵn, đầy kệ / hết hàng / khách đông
         s.shop.open = true;
-        for (const x of DTC.data.shop.items) s.shop.stock[x.id] = p.tiem === 'het' ? 0 : x.cap;
+        s.shop.stock = {}; s.shop.lots = {};
+        if (p.tiem !== 'het') for (const x of DTC.data.shop.items) DTC.Shop.add(x.id, x.cap);
         if (p.tiem === 'dong') DTC.data.shop.customers.base = 14;
+        if (p.tiem === 'hoi') { const D = DTC.data.shop; D.customers.base = 10; D.tenantChance = 0.9; D.credit.chance = 1; D.prices.thuong.haggle = 0.5; }
+        if (p.tiem === 'hu') { const l = s.shop.lots.trung; if (l && l[0]) l[0].d -= DTC.data.shop.items.find(x => x.id === 'trung').life - 1; }
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)

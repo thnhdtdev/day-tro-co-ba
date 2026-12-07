@@ -856,3 +856,13 @@ b.down { color: var(--bad); }
 #notices .shop-chip-go .px-icon.coin { width: calc(var(--u) * 4px); height: calc(var(--u) * 4px); background-size: contain; }
 #notices .shop-chip .mg-btn { min-height: 0; padding: calc(var(--u) * 1px) calc(var(--u) * 2.5px); background: #7fcf98; border-color: #2f6e3f; color: #1f3f28; font-weight: 900; }
 @media (max-width: 600px) { .sh-item { flex-wrap: wrap; } .sh-step { margin-left: auto; } }
+/* Bước B: giá bán, khách cần hỏi ý, hàng sắp hư */
+.sh-prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: calc(var(--u) * 1.5px); margin-top: calc(var(--u) * 1.5px); }
+.sh-price { display: grid; gap: calc(var(--u) * 0.5px); align-content: start; text-align: left; padding: calc(var(--u) * 1.5px) calc(var(--u) * 2px); border: calc(var(--u) * 0.6px) solid #ead9b8; border-radius: calc(var(--u) * 2.5px); background: #fffaf0; color: var(--ink); cursor: pointer; }
+.sh-price b { font-size: calc(var(--u) * 3.8px); }
+.sh-price span { font-size: calc(var(--u) * 3.1px); color: #8a6d55; line-height: 1.25; }
+.sh-price.on { border-color: #d9a441; background: #fff0c8; box-shadow: 0 0 0 calc(var(--u) * 0.4px) #d9a441; }
+.sh-sub.warn { color: var(--bad); font-weight: 800; }
+.sh-give { margin-top: calc(var(--u) * 0.8px); width: auto; }
+#notices .shop-chip .sh-ask, .sh-ask { background: #f0a050; border-color: #b8641f; color: #3a2a22; }
+@media (max-width: 600px) { .sh-prices { grid-template-columns: 1fr; } }

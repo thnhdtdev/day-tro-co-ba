@@ -29,7 +29,7 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   events.js           sự kiện lớn (V2): metro (tin đồn / thi công / chạy), mở rộng đường, ngập lịch sử, mất điện (tình huống 'ev-…')
   spots.js            cho thuê chỗ trống quanh dãy (từ Chương 1): biển quảng cáo (3 bên), xe bánh mì, cột ăng-ten; giá, số tháng, ảnh hưởng người thuê, phạt chấm dứt, chuyện đi kèm
   hui.js              chơi hụi với cô Tư (từ Chương 1): tháng rủ, số phần, mức góp, hệ số hốt sớm / trễ, tỉ lệ dây chênh vênh, tin đồn, bể
-  shop.js             tiệm tạp hoá của chủ trọ: tiền mở tiệm, hàng cô Tư để lại, 6 món (giá nhập / bán, kệ chứa, khách hay mua), số khách mỗi ngày, giờ chờ, lời khách
+  shop.js             tiệm tạp hoá của chủ trọ: tiền mở tiệm, hàng cô Tư để lại, 6 món (giá nhập / bán, kệ chứa, khách hay mua, hạn dùng life), số khách mỗi ngày, giờ chờ, lời khách; mức giá (prices), ghi sổ (credit), mặc cả (haggle), trộm vặt (theft), người thuê vui / buồn (fans)
   kiosk.js            ki-ốt mặt bằng (V2, từ Chương 2): giá cải tạo P1, 6 loại tiệm (ai thích / ai không, giờ mở cửa), tính cách chủ tiệm, giá mặt bằng
   lines.js            thoại gốc
   lines-trend.js      thoại hot trend (thay riêng khi trend cũ)
@@ -72,7 +72,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   events.js           sự kiện lớn (V2, mô-đun BigEvents): hẹn theo chương / ngẫu nhiên theo mùa, giá metro, ngập, mất điện (state.events)
   spots.js            cho thuê chỗ trống: người hỏi thuê theo lịch, đồng ý / đòi thêm / từ chối (tình huống 'ct-…'), thu tiền cuối tháng (nhóm sổ 'chothue'), ảnh hưởng hài lòng, ăng-ten làm người xem phòng sợ (state.spots)
   hui.js              chơi hụi: cô Tư rủ ('hui-moi'), góp cuối tháng (nhóm sổ 'hui'), hốt (Nâng cấp → Kiếm thêm), tin đồn ('hui-tin-don'), bể ('hui-be'), hết dây tự hốt cuối (state.hui)
-  shop.js             tiệm tạp hoá: mở tiệm, nhập hàng (sáng mai giao), sell / lost, sổ hôm nay / tháng (nhóm sổ 'tiem', gộp theo ngày) (state.shop)
+  shop.js             tiệm tạp hoá: mở tiệm, nhập hàng (sáng mai giao), sell / lost, sổ hôm nay / tháng (nhóm sổ 'tiem', gộp theo ngày); mức giá, lô hàng có hạn (lots, hư đầu ngày), biếu người thuê, ghi sổ (tab, trả khi gõ cửa cuối tháng, mất khi dọn đi), steal; Shop.parts → hài lòng (state.shop)
   kiosk.js            ki-ốt mặt bằng (V2): cải tạo P1 (P1 rời state.rooms, cất trong state.kiosk.saved), người hỏi thuê, mặc cả, thu tiền mặt bằng cuối tháng, ảnh hưởng hài lòng, hết hợp đồng, đổi lại thành phòng; bước B: đầu tháng chấm tiệm đắt / ế, hẹn tình huống 'ks-…', trùng nghề hàng xóm, khách quen hỏi phòng (state.kiosk)
   profile.js          hồ sơ chủ trọ: tên chủ trọ, tên dãy trọ (bảng hiệu ở cổng), tài sản ước tính (state.profile)
   quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
@@ -90,7 +90,7 @@ js/gfx/               HÌNH
   icons.js            icon pixel cho HTML
   spots-scene.js      biển quảng cáo, cột ăng-ten trên mái, xe bánh mì ngoài hẻm (giờ bán / trùm bạt), đèn ban đêm; bấm: mở bảng Nâng cấp
   shop-art.js         hình pixel hàng tạp hoá: hình to trong bảng nhập hàng, hình nhỏ bày trên kệ (lưới ký tự theo id món)
-  shop-scene.js       tiệm tạp hoá: mặt tiền (kệ vơi đầy theo hàng, chủ trọ đứng quầy), khách xếp hàng chờ tính tiền (đồng xu + thanh chờ), người thuê ghé mua rồi về phòng, xe giao hàng; bấm khách = tính tiền
+  shop-scene.js       tiệm tạp hoá: mặt tiền (kệ vơi đầy theo hàng, chủ trọ đứng quầy), khách xếp hàng chờ tính tiền (đồng xu + thanh chờ; sổ = xin ghi sổ, bong bóng chat = mặc cả → hộp hỏi ý), người thuê ghé mua rồi về phòng, trộm vặt khi đông, xe giao hàng; bấm khách = tính tiền
   kiosk-scene.js      ki-ốt ở ô P1: đang thi công, cửa cuốn dán giấy cho thuê, 6 kiểu tiệm (chủ tiệm, quầy, đồ theo loại), người hỏi thuê có "!", khách ghé mua; bấm: mở bảng Ki-ốt
   hood-scene.js       khu phố (chỉ để nhìn): mặt tiền tạp hoá / cà phê / nhà tổ trưởng, hàng xóm đứng trước nhà, bà bán xôi, xe rác, con nít, người đi ngang
 
@@ -213,6 +213,7 @@ Không phải sửa `main.js`.
 | `hui:join` / `hui:pay` / `hui:take` / `hui:bust` / `hui:end` | `{ line }` / `{ line }` / `{ line, amount, auto }` / `{ line, lost }` / `{ line }` | hui (vô dây / góp / hốt / bể / hết dây) |
 | `shop:open` / `shop:order` / `shop:deliver` / `shop:sale` / `shop:lost` / `shop:day` | `{}` / `{ items, cost }` / `{ items }` / `{ amount, gain, who, miss }` / `{ why }` / `{ day }` | shop (mở tiệm / đặt hàng / xe giao / bán / khách bỏ đi / sổ hôm qua) |
 | `shop:tap` / `shop:checkout` | `{ id, x, y }` / `{ all }` | hood.js (bấm vào tiệm) / shop-scene (tính tiền) |
+| `shop:price` / `shop:spoil` / `shop:give` / `shop:steal` / `shop:tabPay` / `shop:tabLost` | `{ level }` / `{ item, n, cost }` / `{ item, n }` / `{ item, n }` / `{ tenant, amount }` / `{ tenant, amount }` | shop (đổi giá / hàng hư / biếu người thuê / bị lấy trộm / trả sổ khi gõ cửa / dọn đi mất sổ) |
 | `task:count` | `{ keys }` | tasks (mỗi lần đếm việc; hood.js dùng cho việc nhờ kiểu đếm) |
 | `title:close` | — | title (đóng màn hình đầu) |
 | `tenant:in` | `{ tenant }` | tenants |
@@ -294,7 +295,7 @@ Ván mới luôn qua `DTC.Game.newGame()` (đóng mọi bảng rồi mới tạo
 
 ## Thử nghiệm
 
-- `index.html?ngay=30&gio=23` tới ngay cuối tháng · `?moi` ván mới · `?seed=123` ván mới chơi lại y hệt · `?tien=50000000` · `?thang=5` · `?ngay=28` · `?gio=19` · `?nhanh` (thêm ×10). · `?khupho=70` (vào Chương 2, uy tín khu phố 70, hàng xóm nhờ việc ngay). · `?full` (bật hết: Chương 2, tầng 2, 200 triệu, uy tín 70, thân 60, Trọ Xanh mở, ×10; thêm tham số khác để đổi) · `?doithu` (Trọ Xanh mở, chuỗi chuyện chú Hai trong vài ngày) · `?sukien=ngap` (ngap, matdien, metrotin, thicong, metrochay, moduong). · `?kiot` (P1 thành ki-ốt trống, có người hỏi thuê) · `?kiot=banh-mi` (có sẵn tiệm: giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail) · `&ks=giam-gia` (tình huống ki-ốt hiện ngay: giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don) · `&ksbiz=e` (ép tiệm ế / dat / tb). · `?ct=bien,xe,angten` (người hỏi thuê chỗ tới ngay) · `?ct=thue` (cho thuê sẵn cả ba). · `?hui` (cô Tư rủ chơi hụi ngay) · `?hui=1000000` (đã vô dây) · `?hui=be` (dây chênh vênh, tin đồn ngay). · `?tiem` (tiệm tạp hoá mở sẵn, đầy kệ) · `?tiem=het` (hết hàng) · `?tiem=dong` (khách tới liên tục).
+- `index.html?ngay=30&gio=23` tới ngay cuối tháng · `?moi` ván mới · `?seed=123` ván mới chơi lại y hệt · `?tien=50000000` · `?thang=5` · `?ngay=28` · `?gio=19` · `?nhanh` (thêm ×10). · `?khupho=70` (vào Chương 2, uy tín khu phố 70, hàng xóm nhờ việc ngay). · `?full` (bật hết: Chương 2, tầng 2, 200 triệu, uy tín 70, thân 60, Trọ Xanh mở, ×10; thêm tham số khác để đổi) · `?doithu` (Trọ Xanh mở, chuỗi chuyện chú Hai trong vài ngày) · `?sukien=ngap` (ngap, matdien, metrotin, thicong, metrochay, moduong). · `?kiot` (P1 thành ki-ốt trống, có người hỏi thuê) · `?kiot=banh-mi` (có sẵn tiệm: giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail) · `&ks=giam-gia` (tình huống ki-ốt hiện ngay: giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don) · `&ksbiz=e` (ép tiệm ế / dat / tb). · `?ct=bien,xe,angten` (người hỏi thuê chỗ tới ngay) · `?ct=thue` (cho thuê sẵn cả ba). · `?hui` (cô Tư rủ chơi hụi ngay) · `?hui=1000000` (đã vô dây) · `?hui=be` (dây chênh vênh, tin đồn ngay). · `?tiem` (tiệm tạp hoá mở sẵn, đầy kệ) · `?tiem=het` (hết hàng) · `?tiem=dong` (khách tới liên tục) · `?tiem=hoi` (người thuê hay ghé, xin ghi sổ, mặc cả) · `?tiem=hu` (lô trứng mai hư).
 - Có tham số trên địa chỉ thì **không lưu** để khỏi đè ván thật.
 - Phím `` ` `` bật bảng trạng thái. Console: `DTC.state`, `DTC.Clock.nextMonth()`, `DTC.Economy.add(1e6, 'thử')`.
 - Phím cách: dừng / chạy.

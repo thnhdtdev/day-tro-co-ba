@@ -77,7 +77,8 @@ Mỗi lần `git push` lên `main` là trang tự cập nhật. Trước khi đ�
 - [x] Cho thuê chỗ trống quanh dãy (từ Chương 1): biển quảng cáo, xe bánh mì, cột ăng-ten. Thử nhanh: `?ct`, `?ct=thue`
 - [x] Chơi hụi với cô Tư (từ Chương 1): góp, hốt sớm / trễ, tin đồn, bể hụi. Thử nhanh: `?hui`, `?hui=be`
 - [x] Tiệm tạp hoá của chủ trọ (Chương 1, bước 0 + A): cô Tư sang tiệm sát cổng, quán anh Sơn dời qua nhà cô Tư. Mở tiệm, nhập hàng (sáng mai giao), khách tới quầy bấm tính tiền / Tính hết, kệ vơi đầy theo hàng. Thử nhanh: `?tiem`, `?tiem=het`, `?tiem=dong`
-- [ ] Tiệm tạp hoá bước B (giá, hết hạn, ghi sổ, mặc cả) · C (nâng cấp, mở món, thuê người trông) · D (hàng theo mùa)
+- [x] Tiệm tạp hoá bước B (buôn bán có chuyện): chọn giá bán rẻ / giá chợ / bán mắc; trứng để 6 ngày thì hư (biếu người thuê trước khi hư); người thuê xin ghi sổ, gõ cửa cuối tháng trả luôn, dọn đi thì mất; khách mặc cả; đông người chờ thì có người lén lấy hàng; người thuê vui / buồn vì tiệm. Thử nhanh: `?tiem=hoi`, `?tiem=hu`
+- [ ] Tiệm tạp hoá bước C (nâng cấp, mở món, thuê người trông) · D (hàng theo mùa)
 - [ ] Bước 7 — Chương 3
 - [ ] Bước 8 — Chương 4: dãy thứ hai
 - [ ] Bước 9 — Hoàn thiện V2

@@ -2,6 +2,8 @@
 // khách tới quầy chờ tính tiền, xe giao hàng. Chỉ để nhìn, KHÔNG lưu (khách đang chờ mất khi tải lại), dùng Math.random.
 //   - Khách: người qua đường, hoặc người thuê đang đi ngoài (ghé mua rồi đi thẳng về phòng: giữ chân People, xong thì trả lại).
 //   - Đứng ở quầy: đồng xu trên đầu + thanh chờ. Bấm vào khách → tính tiền (Shop.sell). Chờ lâu quá → bỏ đi.
+//   - Bước B: khách cần hỏi ý (cuốn sổ: người thuê xin ghi sổ · bong bóng: mặc cả) → bấm vào mới hiện hộp chọn; Tính hết bỏ qua họ.
+//     Đông khách (từ theft.crowd người chờ) thì có người qua đường lén lấy hàng rồi chuồn.
 //   - Bấm chỗ khác trên tiệm → mở bảng tiệm (js/ui/shop-panel.js). Tính hết: checkoutAll().
 // Lớp vẽ: 20 khách · 45 đèn tiệm ban đêm · 50 bong bóng, đồng xu, tiền bay lên
 (function () {
@@ -65,7 +67,11 @@
   }
 
   // ---------- Khách ----------
+  let sinceBot = 99;                                           // mấy khách rồi chưa ai mặc cả (data/shop.js haggle.gap)
   const waiting = () => customers.filter(c => c.state === 'wait');
+  const plain = () => waiting().filter(c => !c.ask);
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const M = n => DTC.util.moneyShort(n);
   function basket() {
     const items = SD().items.slice(), out = [], k = Math.floor(rr(SD().lines[0], SD().lines[1] + 1));
     for (let i = 0; i < k && items.length; i++) {
@@ -85,8 +91,11 @@
       if (outs.length) { const a = pick(outs); tenant = a.id; look = DTC.Tenants.get(a.id).look; a.wait = 1e6; }   // giữ chân: chưa cho về phòng
     }
     if (!look) look = DTC.Looks.random(pick(['sinh-vien', 'van-phong', 'shipper', 'huu-tri', 'cong-nhan', 'ban-online']), rnd);
-    customers.push({ look, tenant, x: H.outX, y: Y + Math.round(rr(-1, 1)), to: null, state: 'in', wait: 0, max: SD().patience * rr(0.85, 1.15),
-      basket: basket(), dir: 'right', frame: 0, walkT: 0, bubble: null });
+    const t = tenant && DTC.Tenants.get(tenant);
+    const ask = t && DTC.Shop.wantsCredit(t) ? 'so' : sinceBot >= SD().haggle.gap && rnd() < DTC.Shop.level.haggle ? 'bot' : null;   // xin ghi sổ / mặc cả
+    sinceBot = ask === 'bot' ? 0 : sinceBot + 1;
+    customers.push({ look, tenant, ask, x: H.outX, y: Y + Math.round(rr(-1, 1)), to: null, state: 'in', wait: 0, max: SD().patience * rr(0.85, 1.15) * (ask ? 1.4 : 1),
+      basket: basket(), dir: 'right', frame: 0, walkT: 0, bubble: null, speed: SPEED });
   }
   function leave(c, text) {
     c.state = 'out';
@@ -104,16 +113,60 @@
     if (!release(c) && c.tenant) { const a = DTC.People.get(c.tenant); if (a) a.wait = 0; }
   }
 
-  function checkout(c) {
+  function checkout(c, o = {}) {
     if (!c || c.state !== 'wait') return null;
-    const r = DTC.Shop.sell(c.basket, c.tenant);
+    const r = DTC.Shop.sell(c.basket, Object.assign({ who: c.tenant }, o));
     const L = SD().say;
     if (!r.amount) { leave(c, pick(L.het)); DTC.Sound.play('click'); return r; }
-    floats.push({ text: '+' + DTC.util.moneyShort(r.amount), x: c.x, y: c.y - 30, t: 1.4, good: true });
-    DTC.Sound.play('coin');
+    floats.push({ text: (o.credit ? 'Ghi sổ ' : '+') + M(r.amount), x: c.x, y: c.y - 30, t: 1.4, good: !o.credit, note: !!o.credit });
+    DTC.Sound.play(o.credit ? 'click' : 'coin');
     c.state = 'paid'; c.wait = 0.5;
-    c.bubble = { text: r.miss.length ? pick(L.thieu).replace('{mon}', r.miss[0].name.toLowerCase()) : pick(L.tra), t: 2.2 };
+    c.bubble = { text: r.miss.length ? pick(L.thieu).replace('{mon}', r.miss[0].name.toLowerCase()) : o.credit ? 'Cảm ơn chủ trọ nha!' : pick(L.tra), t: 2.2 };
     return r;
+  }
+
+  // Khách cần hỏi ý: hộp chọn (dừng game như mọi hộp quyết định)
+  const listText = b => b.map(x => { const it = DTC.Shop.item(x.id); return it.name.toLowerCase() + ' ×' + x.n; }).join(', ');
+  function ask(c) {
+    const t = c.tenant && DTC.Tenants.get(c.tenant), q = DTC.Shop.quote(c.basket), C = SD().credit, Hg = SD().haggle, L = SD().say;
+    if (!q) { checkout(c); return; }                                         // hết sạch món khách cần: khỏi hỏi
+    const face = DTC.Sprites.portrait(c.look, 'binh');
+    const still = () => c.state === 'wait';
+    if (c.ask === 'so' && t) {
+      const tab = DTC.Shop.tabOf(t.id);
+      DTC.UI.modal({
+        face, title: cap(t.call) + ' xin ghi sổ',
+        text: ['“' + (t.id === 'tuan' ? 'Chủ trọ ơi, ghi sổ giùm em nha, cuối tháng lãnh lương em trả liền!' : pick(L.so)) + '”',
+          'Mua: ' + listText(c.basket) + ' · ' + M(q) + '.' + (tab ? ' Sổ đang ghi: ' + M(tab) + '.' : ''),
+          'Cho ghi thì cuối tháng gõ cửa thu tiền phòng, ai trả đủ là trả luôn sổ. Dọn đi thì mất.'],
+        buttons: [
+          { label: 'Cho ghi sổ', onClick: () => { if (!still()) return; checkout(c, { credit: true }); t.happy = DTC.util.clamp(t.happy + C.joy, 0, 100); } },
+          { label: 'Trả tiền mặt nha', kind: 'alt', onClick: () => {
+            if (!still()) return;
+            t.happy = DTC.util.clamp(t.happy - C.grief, 0, 100);
+            if (rnd() < C.payLate) checkout(c);
+            else { DTC.Shop.lost('so'); leave(c, 'Thôi để bữa khác…'); }
+          } },
+        ],
+        auto: { sec: 20, index: 0 },
+      });
+      return;
+    }
+    const after = Math.round(q * (1 - Hg.cut) / 1000) * 1000;
+    DTC.UI.modal({
+      face, title: (t ? cap(t.call) : 'Khách') + ' mặc cả',
+      text: ['“' + pick(L.bot) + ' ' + M(q) + ' lấy ' + M(after) + ' nha?”',
+        'Mua: ' + listText(c.basket) + '. Bớt thì lời ít hơn; không bớt thì có khi người ta bỏ đi.'],
+      buttons: [
+        { label: 'Bớt cho (' + M(after) + ')', onClick: () => { if (still()) checkout(c, { cut: Hg.cut }); } },
+        { label: 'Không bớt', kind: 'alt', onClick: () => {
+          if (!still()) return;
+          if (rnd() < Hg.keep) checkout(c);
+          else { DTC.Shop.lost('bot'); leave(c, 'Mắc vậy thôi khỏi.'); }
+        } },
+      ],
+      auto: { sec: 20, index: 0 },
+    });
   }
 
   function update(dt) {
@@ -146,8 +199,18 @@
       if (c.state === 'wait') c.wait += dt;                       // đang nhích lên trong hàng: vẫn tính giờ chờ
       if (c.state === 'wait' && c.wait >= c.max) { DTC.Shop.lost('lau'); leave(c, pick(SDD.say.lau)); continue; }
       c.dir = dx > 0 ? 'right' : 'left';
-      c.x += Math.sign(dx) * Math.min(Math.abs(dx), SPEED * dt);
+      c.x += Math.sign(dx) * Math.min(Math.abs(dx), (c.speed || SPEED) * dt);
       c.walkT += dt; c.frame = [1, 0, 2, 0][Math.floor(c.walkT / 0.14) % 4];
+    }
+    // Trộm vặt: đông người chờ thì có người qua đường lén lấy hàng rồi chuồn
+    const T = SDD.theft, w = waiting();
+    if (w.length >= T.crowd && rnd() < T.perSec * dt) {
+      const c = w.filter(k => !k.tenant).pop();
+      const st = c && DTC.Shop.steal(T.max);
+      if (st) {
+        floats.push({ text: '−' + st.n + ' ' + st.item.name.toLowerCase(), x: c.x, y: c.y - 30, t: 1.8, good: false });
+        c.speed = SPEED * 1.8; leave(c, pick(SDD.say.chuon));
+      }
     }
     // Xe giao hàng: người giao đi tới trước tiệm, đặt thùng, đi về
     if (shipper) {
@@ -175,13 +238,14 @@
   }
   function drawTop(g, v) {
     if (!DTC.state || !DTC.state.shop) return;
-    const placed = [], zz = performance.now() / 1000, coin = DTC.Icons.canvas('coin');
+    const placed = [], zz = performance.now() / 1000, ICON = { so: DTC.Icons.canvas('book'), bot: DTC.Icons.canvas('chat') }, coin = DTC.Icons.canvas('coin');
     for (const c of customers) {
       if (c.state === 'wait') {
-        const x = Math.round(c.x) - 4, y = Math.round(c.y) - 37 + Math.round(Math.sin(zz * 5 + c.x) * 1);
-        if (coin) g.drawImage(coin, x, y);
+        const ic = (c.ask && ICON[c.ask]) || coin, x = Math.round(c.x) - (ic ? ic.width >> 1 : 4), y = Math.round(c.y) - 37 + Math.round(Math.sin(zz * 5 + c.x) * 1) + (ic ? 8 - ic.height : 0);
+        if (ic) g.drawImage(ic, x, y);
         const k = Math.max(0, 1 - c.wait / c.max);
-        R(g, x - 1, y + 9, 10, 2, '#3a2a22'); R(g, x, y + 9.5, Math.max(1, Math.round(8 * k)), 1, k > 0.5 ? '#7fd08f' : k > 0.25 ? '#ffd166' : '#e5534b');
+        const bx = Math.round(c.x) - 4, by = Math.round(c.y) - 28;
+        R(g, bx - 1, by, 10, 2, '#3a2a22'); R(g, bx, by + 0.5, Math.max(1, Math.round(8 * k)), 1, k > 0.5 ? '#7fd08f' : k > 0.25 ? '#ffd166' : '#e5534b');
       }
       if (c.bubble) DTC.People.drawBubble(g, c.bubble.text, c.x, c.y - (c.state === 'wait' ? 40 : 27), v, placed);
     }
@@ -189,7 +253,7 @@
     for (const f of floats) {
       g.globalAlpha = Math.min(1, f.t * 1.5);
       g.fillStyle = '#3a2a22'; g.fillText(f.text, Math.round(f.x) + 1, Math.round(f.y) + 1);
-      g.fillStyle = f.good ? '#7fd08f' : '#e5534b'; g.fillText(f.text, Math.round(f.x), Math.round(f.y));
+      g.fillStyle = f.note ? '#ffd166' : f.good ? '#7fd08f' : '#e5534b'; g.fillText(f.text, Math.round(f.x), Math.round(f.y));
       g.globalAlpha = 1;
     }
   }
@@ -207,7 +271,10 @@
   function tap({ x, y }) {
     if (DTC.Shop.opened && x != null) {
       const c = customers.filter(k => k.state === 'wait').sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
-      if (c && Math.abs(c.x - x) <= 8 && y >= c.y - 40 && y <= c.y + 2) { checkout(c); DTC.emit('shop:checkout', { all: false }); return; }
+      if (c && Math.abs(c.x - x) <= 8 && y >= c.y - 40 && y <= c.y + 2) {
+        if (c.ask) { DTC.Sound.play('click'); ask(c); return; }
+        checkout(c); DTC.emit('shop:checkout', { all: false }); return;
+      }
     }
     DTC.Sound.play('click');
     if (DTC.ShopPanel) DTC.ShopPanel.open();
@@ -221,10 +288,13 @@
   DTC.module('ShopScene', {
     front,
     get waiting() { return waiting().length; },
-    // Tính tiền hết khách đang chờ: trả tổng tiền
+    get asking() { return waiting().filter(c => c.ask).length; },          // khách cần hỏi ý (ghi sổ, mặc cả)
+    // Hỏi ý khách đầu tiên đang chờ (nút trong khung góc trái dưới)
+    askFirst() { const c = waiting().find(k => k.ask); if (c) ask(c); },
+    // Tính hết khách đang chờ (trừ khách cần hỏi ý): trả tổng tiền
     checkoutAll() {
       let sum = 0, n = 0;
-      for (const c of waiting()) { const r = checkout(c); if (r && r.amount) { sum += r.amount; n++; } }
+      for (const c of plain()) { const r = checkout(c); if (r && r.amount) { sum += r.amount; n++; } }
       DTC.emit('shop:checkout', { all: true });
       return { sum, n };
     },
