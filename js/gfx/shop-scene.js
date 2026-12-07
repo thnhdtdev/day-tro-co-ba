@@ -7,6 +7,8 @@
 //   - Bước C: kệ theo cấp tiệm (nhiều món thì nhiều cột), tủ mát (cấp 3: món lạnh bày trong tủ), máy tính tiền (cấp 4),
 //     bảng hiệu đèn (cấp 5). Thuê người trông: bé Ngân đứng quầy thay chủ trọ, cứ speed giây tính tiền một khách,
 //     khách cần hỏi ý thì làm theo dặn (state.shop.staff.credit / haggle). Chủ trọ vẫn bấm tính tiền được.
+//   - Bước D: hàng mùa không lên kệ mà treo dưới mái hiên (vơi / đầy theo hàng còn). Trung thu: lồng đèn treo trên bảng hiệu
+//     (tối thì sáng), Tết: câu đối đỏ hai bên cửa, mùa nóng: thùng đá trên két nước.
 //   - Bấm chỗ khác trên tiệm → mở bảng tiệm (js/ui/shop-panel.js). Tính hết: checkoutAll().
 // Lớp vẽ: 20 khách · 45 đèn tiệm ban đêm · 50 bong bóng, đồng xu, tiền bay lên
 (function () {
@@ -52,7 +54,7 @@
     R(g, x0, iy, w, fl - iy, '#4a3a32');
     // Kệ hàng: 3 tầng, món chia đều các cột (cấp càng cao càng nhiều món); số hàng vẽ theo còn bao nhiêu so với kệ chứa.
     // Có tủ mát (cấp 3) thì món lạnh bày trong tủ bên phải quầy.
-    const fridge = !!DTC.Shop.tier.cold, all = DTC.Shop.items, items = all.filter(x => !(fridge && x.cold));
+    const fridge = !!DTC.Shop.tier.cold, all = DTC.Shop.items.filter(x => !x.season), items = all.filter(x => !(fridge && x.cold));   // hàng mùa treo riêng
     const cx = counterX() - 9, cols = Math.max(2, Math.ceil(items.length / 3)), sw = Math.floor((cx - x0 - 4) / cols);
     const row = (it, x, y, wd) => {
       const m = DTC.ShopArt.mini(it.id), slots = Math.max(1, Math.floor((wd - 1) / (m.width + 1))), n = Math.ceil(slots * DTC.Shop.stock(it.id) / DTC.Shop.capOf(it.id));
@@ -80,8 +82,30 @@
     R(g, cx, fl - 7, 18, 7, '#b07a45'); R(g, cx, fl - 7, 18, 1, '#d6a86e');
     R(g, cx + 12, fl - 11, 4, 4, '#bfe3f0'); R(g, cx + 13, fl - 9, 2, 2, '#e5534b'); R(g, cx + 12, fl - 12, 4, 1, '#e8833a');
     if (lvl >= 4) { R(g, cx + 2, fl - 11, 6, 4, '#5a5f6b'); R(g, cx + 3, fl - 10, 4, 1, '#7fd08f'); R(g, cx + 2, fl - 12, 3, 1, '#8a8f99'); }
-    // Bịch bánh treo dưới mái hiên
-    for (let i = 0; i < 6; i++) { const it = all[(i + 2) % all.length]; if (DTC.Shop.stock(it.id) > 0) R(g, x0 + 3 + i * 4, iy, 2, 3 + (i % 2), it.color); }
+    // Dưới mái hiên: hàng mùa treo thành dây (còn nhiều thì treo nhiều), không có thì treo bịch bánh
+    const sea = DTC.Shop.items.filter(x => x.season && DTC.Shop.stock(x.id) > 0);
+    if (sea.length) {
+      let hx = x0 + 3;
+      R(g, x0 + 2, iy, cx - x0 - 6, 1, '#8b5a3c');
+      for (const it of sea) {
+        const m = DTC.ShopArt.mini(it.id), n = Math.max(1, Math.ceil(4 * DTC.Shop.stock(it.id) / DTC.Shop.capOf(it.id)));
+        for (let i = 0; i < n && hx + m.width < cx - 4; i++, hx += m.width + 2) { R(g, hx + (m.width >> 1), iy + 1, 1, 1, '#8b5a3c'); g.drawImage(m, hx, iy + 2); }
+        hx += 2;
+      }
+    } else for (let i = 0; i < 6; i++) { const it = all[(i + 2) % all.length]; if (DTC.Shop.stock(it.id) > 0) R(g, x0 + 3 + i * 4, iy, 2, 3 + (i % 2), it.color); }
+    // Trung thu: lồng đèn ông sao treo trên bảng hiệu (còn lồng đèn thì treo, tối thì sáng: glow)
+    lanterns().forEach((lx, i) => {
+      const sw = Math.round(Math.sin(performance.now() / 700 + i * 1.7) * 0.6);   // đung đưa nhẹ
+      R(g, lx + 2, gy - 11, 1, 3, '#8b5a3c');
+      const star = ['..R..', 'RRYRR', '.RRR.', 'R...R'];
+      star.forEach((row, y) => { for (let x = 0; x < 5; x++) if (row[x] !== '.') R(g, lx + x + sw, gy - 8 + y, 1, 1, row[x] === 'Y' ? '#ffd166' : '#e5534b'); });
+      R(g, lx + 2 + sw, gy - 4, 1, 1, '#f2b705');
+    });
+    // Tết: câu đối đỏ hai bên cửa
+    if (DTC.Shop.seasonOn('tet')) for (const sx of [x0, x0 + w - 3]) {
+      R(g, sx, iy + 1, 3, 13, '#c8443a'); R(g, sx, iy + 1, 3, 1, '#8a2f2a');
+      for (let j = 0; j < 4; j++) R(g, sx + 1, iy + 3 + j * 3, 1, 1, '#ffd166');
+    }
     // Két nước trước tiệm (còn nước ngọt thì đầy)
     const full = DTC.Shop.stock('ngot') > 0 ? 2 : 1;
     for (let s = 0; s < full; s++) {
@@ -89,7 +113,20 @@
       R(g, x0 + 1, y, 10, 4, '#3d6fa8'); R(g, x0 + 1, y, 10, 1, '#5b8fc8');
       for (let i = 0; i < 4; i++) R(g, x0 + 2 + i * 2.5, y - 1, 1, 1, '#e5534b');
     }
+    if (DTC.Shop.stock('nuocda') > 0 && DTC.Shop.seasonOn('nong')) {         // mùa nóng: thùng đá xốp trên két nước
+      const y = fl + 5 - (full - 1) * 4 - 6;
+      R(g, x0 + 1, y, 10, 5, '#f4f1ea'); R(g, x0 + 1, y, 10, 1, '#5bb8f0'); R(g, x0 + 1, y + 4, 10, 1, '#d9d3c4'); R(g, x0 + 4, y + 2, 4, 1, '#3d6fa8');
+    }
     return true;
+  }
+
+  // Chỗ treo lồng đèn trên bảng hiệu (Trung thu, còn lồng đèn): x từng cái
+  function lanterns() {
+    if (!DTC.Shop.selling || !DTC.Shop.seasonOn('trungthu')) return [];
+    const L = lot(), x0 = L.x + 4, w = L.w - 10, st = DTC.Shop.stock('longden');
+    if (st <= 0) return [];
+    const n = Math.min(4, Math.ceil(4 * st / DTC.Shop.capOf('longden'))), xs = [x0 + 2, x0 + w - 7, x0 + 10, x0 + w - 15];
+    return xs.slice(0, n);
   }
 
   // ---------- Khách ----------
@@ -309,6 +346,10 @@
     g.save(); g.globalCompositeOperation = 'lighter';
     g.fillStyle = 'rgba(120, 85, 30, ' + 0.45 * d + ')'; g.fillRect(L.x + 4, gy + 9, L.w - 10, H.floorY - gy - 9);
     g.fillStyle = 'rgba(90, 60, 20, ' + 0.3 * d + ')'; g.fillRect(L.x + 8, H.floorY, L.w - 18, 8);
+    for (const lx of lanterns()) {                                   // lồng đèn Trung thu sáng ban đêm
+      g.fillStyle = 'rgba(255, 110, 50, ' + 0.3 * d + ')'; g.fillRect(lx - 1, gy - 9, 7, 6);
+      g.fillStyle = 'rgba(255, 220, 120, ' + 0.7 * d + ')'; g.fillRect(lx + 1, gy - 7, 3, 2);
+    }
     if ((DTC.state.shop.lvl || 1) >= 5) {                          // bảng hiệu đèn (cấp 5): bóng sáng chạy quanh viền, chữ sáng lên
       const x0 = L.x + 4, w = L.w - 10, sy = gy - 3, on = Math.floor(performance.now() / 400) % 2, hx = counterX() - 8 - x0;   // chừa đầu người đứng quầy
       g.fillStyle = 'rgba(200, 70, 50, ' + 0.35 * d + ')'; g.fillRect(x0 + 1, sy + 1, hx - 1, 5); g.fillRect(x0 + hx + 16, sy + 1, w - hx - 17, 5);

@@ -232,6 +232,132 @@
       mini: ['BB', 'BW', 'BB'],
       mpal: { B: '#3d6fa8', W: '#ffffff' },
     },
+    // ----- Bước D: hàng theo mùa -----
+    // Áo mưa: áo trùm vàng gấp đứng, mũ trùm có lỗ mặt
+    aomua: {
+      big: [
+        '...KKKK...',
+        '..KYYYYK..',
+        '.KYLDDYYK.',
+        '.KYDKKDYK.',
+        'KYYYDDYYYK',
+        'KYLYYYYYYK',
+        'KYLYYYYYYK',
+        'KYYYYYYDYK',
+        'KYYYYYYDYK',
+        '.KKKKKKKK.',
+      ],
+      pal: { K: '#a87400', Y: '#f2b705', L: '#ffe08a', D: '#d99a00' },
+      mini: ['.Y.', 'YYY', 'YDY'],
+      mpal: { Y: '#f2b705', D: '#d99a00' },
+    },
+    // Bánh trung thu: bánh nướng vàng nâu, hoa văn tròn nổi
+    banhtt: {
+      big: [
+        '..KKKKKK..',
+        '.KBBBBBBK.',
+        'KBLBDDBBBK',
+        'KBBDBBDBBK',
+        'KBLDBBDBBK',
+        'KBBBDDBBBK',
+        'KBBBBBBBSK',
+        '.KBBBBBSK.',
+        '..KKKKKK..',
+      ],
+      pal: { K: '#7a4a22', B: '#d9a441', L: '#f7e3a8', D: '#a8732f', S: '#b8863a' },
+      mini: ['BBB', 'BDB', 'BBB'],
+      mpal: { B: '#d9a441', D: '#a8732f' },
+    },
+    // Lồng đèn ông sao: năm cánh đỏ, giữa vàng, tua vàng, cán tre
+    longden: {
+      big: [
+        '.....S.....',
+        '.....S.....',
+        '....KRK....',
+        '....KRK....',
+        'KKKKRLRKKKK',
+        '.KRRLYLRRK.',
+        '..KRRLRRK..',
+        '..KRRKRRK..',
+        '.KRK...KRK.',
+        '.KK..Y..KK.',
+        '.....Y.....',
+      ],
+      pal: { K: '#8a2f2a', R: '#e5534b', L: '#ffd166', Y: '#f2b705', S: '#8b5a3c' },
+      mini: ['.R.', 'RYR', 'R.R'],
+      mpal: { R: '#e5534b', Y: '#ffd166' },
+    },
+    // Bịch nước đá: bịch trong buộc túm, đá viên bên trong
+    nuocda: {
+      big: [
+        '....KK....',
+        '....KK....',
+        '...KWWK...',
+        '..KWWWWK..',
+        '.KWCLCCWK.',
+        'KWCCWCLCWK',
+        'KWLCCWCCWK',
+        'KWCWCCLCWK',
+        'KWWCCCCWWK',
+        '.KKKKKKKK.',
+      ],
+      pal: { K: '#7fb2c8', W: '#eef8fc', C: '#bfe3f0', L: '#ffffff' },
+      mini: ['.W.', 'CWC', 'CCC'],
+      mpal: { W: '#ffffff', C: '#bfe3f0' },
+    },
+    // Bánh chưng: vuông lá dong xanh, buộc lạt tre chữ thập
+    banhchung: {
+      big: [
+        'KKKKKKKKKK',
+        'KGGGSGGGGK',
+        'KGLGSGGGGK',
+        'KGGGSGGGGK',
+        'KSSSSSSSSK',
+        'KGGGSGGGGK',
+        'KGGGSGGDGK',
+        'KGGGSGGGGK',
+        'KKKKKKKKKK',
+      ],
+      pal: { K: '#1f4f33', G: '#3f9b5f', L: '#7fd08f', S: '#e8d6a0', D: '#2f7a4c' },
+      mini: ['GSG', 'SSS', 'GSG'],
+      mpal: { G: '#3f9b5f', S: '#e8d6a0' },
+    },
+    // Hộp mứt Tết: hộp tròn đỏ, nắp vàng có hoa
+    mut: {
+      big: [
+        '..KKKKKK..',
+        '.KYYYYYYK.',
+        'KYLYRRYYYK',
+        'KYYRYYRYYK',
+        '.KYYRRYYK.',
+        'KRRRRRRRRK',
+        'KRLRRRRRRK',
+        'KRRRRRRRRK',
+        '.KKKKKKKK.',
+      ],
+      pal: { K: '#8a2f2a', Y: '#f2b705', L: '#fff4c2', R: '#e5534b' },
+      mini: ['YYY', 'RRR', 'RRR'],
+      mpal: { Y: '#f2b705', R: '#e5534b' },
+    },
+    // Bao lì xì: phong bao đỏ, chữ Phúc vàng
+    lixi: {
+      big: [
+        'KKKKKKKK',
+        'KRRRRRRK',
+        'KRLRRRRK',
+        'KRRYYRRK',
+        'KRYYYYRK',
+        'KRRYYRRK',
+        'KRRRRRRK',
+        'KRLRRRRK',
+        'KRYYYYRK',
+        'KRRRRRRK',
+        'KKKKKKKK',
+      ],
+      pal: { K: '#8a2f2a', R: '#e5534b', L: '#ffb3ad', Y: '#ffd166' },
+      mini: ['RR', 'RY', 'RR'],
+      mpal: { R: '#e5534b', Y: '#ffd166' },
+    },
   };
 
   function canvas(rows, pal) {

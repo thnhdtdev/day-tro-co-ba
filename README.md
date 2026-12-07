@@ -79,7 +79,7 @@ Mỗi lần `git push` lên `main` là trang tự cập nhật. Trước khi đ�
 - [x] Tiệm tạp hoá của chủ trọ (Chương 1, bước 0 + A): cô Tư sang tiệm sát cổng, quán anh Sơn dời qua nhà cô Tư. Mở tiệm, nhập hàng (sáng mai giao), khách tới quầy bấm tính tiền / Tính hết, kệ vơi đầy theo hàng. Thử nhanh: `?tiem`, `?tiem=het`, `?tiem=dong`
 - [x] Tiệm tạp hoá bước B (buôn bán có chuyện): chọn giá bán rẻ / giá chợ / bán mắc; trứng để 6 ngày thì hư (biếu người thuê trước khi hư); người thuê xin ghi sổ, gõ cửa cuối tháng trả luôn, dọn đi thì mất; khách mặc cả; đông người chờ thì có người lén lấy hàng; người thuê vui / buồn vì tiệm. Thử nhanh: `?tiem=hoi`, `?tiem=hu`
 - [x] Tiệm tạp hoá bước C: 5 cấp tiệm (kệ mới, tủ mát, máy tính tiền, bảng hiệu đèn), mỗi cấp cần bán đủ khách + tiền, mở thêm món (cà phê gói, dầu gội, sữa hộp, bia, gạo, bột giặt), đông khách hơn; thuê bé Ngân trông tiệm (tự tính tiền, dặn ghi sổ / mặc cả, từ cấp 4 tự nhập hàng), lương tính theo ngày trả cuối tháng. Thử nhanh: `?tiem=cap3`, `?tiem=nguoi`
-- [ ] Tiệm tạp hoá bước D (hàng theo mùa)
+- [x] Tiệm tạp hoá bước D: hàng theo mùa — mùa mưa (áo mưa, mì bán chạy), Trung thu tháng 9 (bánh, lồng đèn, qua ngày 20 thì ế), mùa nóng (nước đá, nước lạnh bán chạy), Tết tháng 12–1 (bánh chưng, mứt, lì xì). Đặt trước 5 ngày cuối tháng trước, cô Tư mách, kệ còn hàng mùa thì thêm khách; hết mùa còn dư thì xả cho mối nửa giá nhập. Lồng đèn treo trên bảng hiệu, câu đối Tết, thùng đá. Thử nhanh: `?tiem&thang=2` (Trung thu), `?tiem&thang=1&ngay=27` (đặt trước)
 - [ ] Bước 7 — Chương 3
 - [ ] Bước 8 — Chương 4: dãy thứ hai
 - [ ] Bước 9 — Hoàn thiện V2

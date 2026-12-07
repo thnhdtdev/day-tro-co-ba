@@ -24,6 +24,7 @@
 //   ?tiem                tiệm tạp hoá đã mở, đầy kệ · ?tiem=het: đã mở, hết sạch hàng · ?tiem=dong: khách tới liên tục (thử Tính hết)
 //                        ?tiem=hoi: nhiều khách xin ghi sổ / mặc cả · ?tiem=hu: trứng mai hư
 //                        ?tiem=cap3: tiệm cấp 3 (cap1–cap5) · ?tiem=nguoi: cấp 4, bé Ngân trông tiệm, tự nhập hàng
+//                        hàng mùa: ?tiem&thang=2 (Trung thu) · thang=6 (Tết) · thang=8 (mùa nóng) · ?tiem&thang=1&ngay=27 (đặt trước)
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng

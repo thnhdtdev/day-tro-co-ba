@@ -19,6 +19,12 @@
 //             cap nhân kệ chứa, cust nhân số khách, cold nhân độ hay mua món lạnh, queue / patience đứng chờ, auto: người trông tự nhập hàng được
 //   staff     người trông tiệm: thuê được từ cấp from, lương wage mỗi tháng (tính theo ngày làm, trả cuối tháng),
 //             speed giây tính tiền một khách, theft nhân tỉ lệ trộm, restockAt món dưới mức này (phần kệ) thì tự đặt hàng lúc restockHour, chừa lại keep trong túi
+// Bước D (hàng theo mùa):
+//   items.season  món chỉ bán trong mùa đó (seasons) · không ghi = bán quanh năm
+//   seasons   months tháng ngoài đời (1–12) · until: tháng cuối của mùa, qua ngày này thì ế (khách mua ít, nhân seasonRule.late)
+//             cust thêm khách mỗi ngày khi kệ còn hàng mùa · boost nhân độ hay mua món thường trong mùa · say: cô Tư mách lúc sắp vào mùa
+//   seasonRule  pre: mấy ngày cuối tháng trước được đặt hàng trước (hàng giao tới, vào mùa mới bán)
+//               clear: hết mùa còn dư thì xả cho mối, thu lại phần này của giá nhập · late: qua ngày lễ khách mua bằng phần này
 DTC.data.shop = {
   openCost: 800000,
   gift: { mi: 20, nuoc: 12, ngot: 12, trung: 30, snack: 10, giay: 8 },
@@ -38,6 +44,14 @@ DTC.data.shop = {
     { id: 'bia',   name: 'Bia lon',       unit: 'lon',  buy: 12000, sell: 17000, cap: 36, pack: 6, pop: 3, qty: [2, 6], tier: 3, cold: true, color: '#2f7a4c', dark: '#f2b705' },
     { id: 'gao',   name: 'Gạo',           unit: 'ký',   buy: 18000, sell: 24000, cap: 20, pack: 5, pop: 1.5, qty: [1, 3], tier: 4, color: '#f4f1ea', dark: '#6cc08b' },
     { id: 'botgiat', name: 'Bột giặt',    unit: 'bịch', buy: 22000, sell: 30000, cap: 12, pack: 4, pop: 1, qty: [1, 1], tier: 4, color: '#3d6fa8', dark: '#5bb8f0' },
+    // Bước D: hàng theo mùa
+    { id: 'aomua',   name: 'Áo mưa',      unit: 'cái',  buy: 12000, sell: 20000, cap: 12, pack: 4, pop: 1.5, qty: [1, 1], season: 'mua', color: '#f2b705', dark: '#c98f00' },
+    { id: 'banhtt',  name: 'Bánh trung thu', unit: 'cái', buy: 35000, sell: 55000, cap: 16, pack: 4, pop: 1.5, qty: [1, 2], season: 'trungthu', color: '#d9a441', dark: '#8a5a3b' },
+    { id: 'longden', name: 'Lồng đèn',    unit: 'cái',  buy: 20000, sell: 35000, cap: 12, pack: 4, pop: 1.2, qty: [1, 2], season: 'trungthu', color: '#e5534b', dark: '#f2b705' },
+    { id: 'nuocda',  name: 'Nước đá',     unit: 'bịch', buy: 2000,  sell: 4000,  cap: 30, pack: 10, pop: 4, qty: [1, 3], season: 'nong', color: '#d6eef8', dark: '#8fc6dc' },
+    { id: 'banhchung', name: 'Bánh chưng', unit: 'đòn', buy: 60000, sell: 90000, cap: 10, pack: 2, pop: 0.8, qty: [1, 1], season: 'tet', life: 10, color: '#3f9b5f', dark: '#2f6e3f' },
+    { id: 'mut',     name: 'Mứt Tết',     unit: 'hộp',  buy: 45000, sell: 70000, cap: 12, pack: 4, pop: 0.8, qty: [1, 2], season: 'tet', color: '#e5534b', dark: '#f2b705' },
+    { id: 'lixi',    name: 'Bao lì xì',   unit: 'xấp',  buy: 8000,  sell: 15000, cap: 20, pack: 5, pop: 1.5, qty: [1, 3], season: 'tet', color: '#e5534b', dark: '#ffd166' },
   ],
   lines: [1, 3],             // khách mua mấy món khác nhau
   customers: { base: 5, perTenant: 0.5, emptyMul: 0.35, kioskMul: 0.7 },
@@ -73,6 +87,19 @@ DTC.data.shop = {
     say: 'Dạ con mới học xong lớp 12, đang kiếm việc làm thêm. Cô Tư nói anh cần người trông tiệm, con trông được hết, tính tiền nhanh lắm!',
     from: 2, wage: 2500000, speed: 0.6, theft: 0.25, restockAt: 0.35, restockHour: 21, keep: 1000000,
   },
+
+  // Bước D: mùa bán hàng (tháng ngoài đời, xem data/months.js)
+  seasons: {
+    mua:      { name: 'Mùa mưa',  months: [6, 7, 8, 9, 10], cust: 1, boost: { mi: 1.3 },
+                say: 'Mưa rồi con. Nhập ít áo mưa, người ta chạy xe ngang ướt nhẹp là ghé mua liền. Trời mưa ai cũng thèm mì gói nữa.' },
+    trungthu: { name: 'Trung thu', months: [9], until: 20, cust: 1.5,
+                say: 'Sắp Trung thu rồi con! Nhập bánh với lồng đèn đi, con nít trong hẻm mê lắm. Mà qua ngày Rằm ít bữa là ế đó, đừng nhập dư.' },
+    nong:     { name: 'Mùa nóng', months: [3, 4, 5], cust: 2, boost: { nuoc: 1.4, ngot: 1.4, bia: 1.4 },
+                say: 'Nắng quá con ơi! Nhập nước đá, nước ngọt cho nhiều, mùa này bán chạy như tôm tươi.' },
+    tet:      { name: 'Tết', months: [12, 1], cust: 1.5,
+                say: 'Gần Tết rồi con! Nhập bánh chưng, mứt, bao lì xì. Bánh chưng để được mười ngày thôi, nhập vừa vừa.' },
+  },
+  seasonRule: { pre: 5, clear: 0.5, late: 0.2 },
 
   // Lời khách (bong bóng)
   say: {

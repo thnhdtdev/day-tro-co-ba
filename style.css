@@ -871,6 +871,8 @@ b.down { color: var(--bad); }
 .sh-tier > b { font-size: calc(var(--u) * 4px); }
 .sh-tier .mg-btn { justify-self: start; width: auto; }
 .sh-new { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u) * 1.5px) calc(var(--u) * 3px); font-size: calc(var(--u) * 3.4px); color: #6b5545; font-weight: 700; }
+.sh-sea { display: grid; gap: calc(var(--u) * 1px); }
+.sh-sub.sea { color: #3f9b5f; font-weight: 700; }
 .sh-new-it { display: inline-flex; align-items: center; gap: calc(var(--u) * 0.8px); }
 .sh-new-it .sh-ico { width: calc(var(--u) * 12px); height: calc(var(--u) * 10px); }
 .sh-staff .mg-info { display: grid; gap: calc(var(--u) * 1px); }

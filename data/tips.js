@@ -38,6 +38,8 @@ DTC.data.tips = {
       text: 'Tiệm có khách quen rồi đó con! Bấm vào tiệm → Cấp tiệm để nâng cấp: kệ chứa nhiều hơn, bán thêm món, đông khách hơn.' },
     'tiem-nguoi': { ch: 1, book: 'tiem',
       text: 'Tiệm lớn rồi, đứng quầy hoài mệt lắm. Bé Ngân cháu cô Tư đang kiếm việc: thuê nó trông tiệm thì khách tới nó tự tính tiền, con rảnh tay lo dãy trọ.' },
+    'tiem-mua': { ch: 1, book: 'tiem',
+      text: 'Sắp tới mùa bán hàng rồi con! Mấy ngày cuối tháng đặt trước được hàng mùa (Trung thu, Tết, nước đá, áo mưa). Vào mùa thì thêm khách, lời khá. Mà hết mùa còn dư là phải xả nửa giá, nhập vừa thôi.' },
     'tien-it': { ch: 1, book: 'muc-tieu',
       text: 'Tiền trong túi sắp hết rồi con! Cuối tháng còn trả ngân hàng 5 triệu. Bớt nâng cấp lại, lo cho thuê kín phòng. Âm tiền 2 tháng liền là thua đó.' },
     'chuong-2': { ch: 2, book: 'hop-dong',
@@ -119,6 +121,9 @@ DTC.data.tips = {
       'Bán cho đủ khách thì nâng cấp tiệm được (5 cấp): kệ mới, tủ mát (đồ lạnh bán chạy), máy tính tiền, bảng hiệu đèn. Mỗi cấp mở thêm món, đông khách hơn.',
       'Từ cấp 2 thuê được bé Ngân trông tiệm: tự tính tiền, ghi sổ hay mặc cả thì làm theo lời dặn. Lương tính theo ngày làm, trả cuối tháng.',
       'Từ cấp 4 bé Ngân tự nhập hàng buổi tối (món nào sắp hết), lấy tiền trong túi mình. Hết tiền thì không nhập được.',
+      'Hàng theo mùa: mùa mưa áo mưa (mì bán chạy), Trung thu (tháng 9) bánh với lồng đèn, mùa nóng nước đá (nước lạnh bán chạy), Tết (tháng 12, 1) bánh chưng, mứt, lì xì.',
+      'Hàng mùa đặt trước được từ 5 ngày cuối tháng trước. Vào mùa, kệ còn hàng mùa thì thêm khách. Trung thu qua ngày 20 là ế.',
+      'Hết mùa còn dư thì xả cho mối, chỉ thu lại nửa tiền nhập. Nhập vừa đủ bán thôi.',
       'Mở cửa 6:00 – 22:00. Lời bán hàng tính vào sổ cuối tháng.',
     ] },
     { id: 'kiem-them', title: 'Kiếm thêm', icon: 'coin', lines: [

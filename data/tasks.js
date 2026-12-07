@@ -160,6 +160,7 @@ DTC.data.tasks = {
       { id: 'p-review', count: 'goodReview', n: 2, text: 'Có {n} bài review tốt' },
       { id: 'p-hoi-bac-sau', count: 'gossip', n: 1, text: 'Hỏi chuyện hàng xóm với bác Sáu', need: 'gossip' },
       { id: 'p-ban', count: 'shopSale', n: 20, text: 'Tính tiền cho {n} khách ở tiệm', need: 'shop' },
+      { id: 'p-hang-mua', count: 'shopSea', n: 10, text: 'Bán hàng mùa cho {n} khách', need: 'shopSeason' },
       { id: 'p-day-ke', now: 'shopFull', n: 1, text: 'Kệ tiệm không hết món nào', need: 'shop' },
       { id: 'p-tiem-cap', now: 'shopLvl', add: 1, cap: 5, text: 'Nâng tiệm tạp hoá lên cấp {n}', need: 'shop' },
       { id: 'p-tien', now: 'money', add: 5000000, step: 1000000, text: 'Để dành tới {n}' },

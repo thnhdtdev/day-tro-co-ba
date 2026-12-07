@@ -13,18 +13,26 @@
 //   - Cấp tiệm 1–5 (upgrade): cần đã bán cho đủ khách + tiền; kệ chứa nhiều hơn, đông khách hơn, mở món mới, tủ mát (món lạnh bán chạy).
 //   - Người trông tiệm (hire / fire): tự tính tiền (shop-scene), tự quyết ghi sổ / mặc cả theo dặn, từ cấp có auto thì tự nhập hàng
 //     lúc tối (món dưới restockAt). Lương theo ngày làm, trả cuối tháng (sổ nhóm 'tiem').
+//   Bước D:
+//   - Hàng theo mùa (data/shop.js seasons): món có season chỉ bán trong mùa; vài ngày cuối tháng trước được đặt trước.
+//     Trong mùa: thêm khách (kệ còn hàng mùa), món thường có boost bán chạy hơn. Qua ngày lễ (until) thì hàng mùa ế.
+//     Hết mùa còn dư thì xả cho mối (clearOff): thu lại một phần giá nhập, phần lỗ ghi vào sổ (clear).
+//     Sắp vào mùa / vào mùa / qua ngày lễ: shop:season { id, s, kind: 'pre' | 'start' | 'late' } (bảng tiệm cho cô Tư mách).
 // state.shop = { open, lvl (cấp), staff: { days, credit, haggle, restock } | null, paidM, stock: { món: số }, lots: { món có hạn: [{ n, d (ngày nhập) }] }, order, price, tab: { người: tiền },
 //               fans: { người: { buy, miss } } (tháng này), today / month / total: sổ, last: tháng trước }
 // Sự kiện: shop:open · shop:order · shop:deliver · shop:sale { amount, gain, who, miss, credit, cut } · shop:lost { why } · shop:day ·
 //          shop:price { level } · shop:spoil { item, n, cost } · shop:give { item, n } · shop:steal { item, n } ·
 //          shop:tabPay { tenant, amount } · shop:tabLost { tenant, amount } ·
-//          shop:upgrade { lvl } · shop:hire · shop:fire { paid } · shop:wage { amount, days } · shop:autoOrder { items, cost } · shop:autoFail { items (món thiếu tiền nhập), cost }
+//          shop:upgrade { lvl } · shop:hire · shop:fire { paid } · shop:wage { amount, days } · shop:autoOrder { items, cost } · shop:autoFail { items (món thiếu tiền nhập), cost } ·
+//          shop:season { id, s, kind } · shop:clear { list: [{ item, n }], back (tiền thu lại), loss }
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.shop;
   const S = () => DTC.state.shop;
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
-  const book = () => ({ n: 0, rev: 0, gain: 0, buy: 0, lost: 0, spoil: 0, stolen: 0, wage: 0 });
+  const book = () => ({ n: 0, rev: 0, gain: 0, buy: 0, lost: 0, spoil: 0, stolen: 0, wage: 0, clear: 0, sea: 0 });
+  const days = () => DTC.CONFIG.time.daysPerMonth;
+  const nextMonth = m => m % 12 + 1;
 
   DTC.module('Shop', {
     blank() { return { open: false, lvl: 1, staff: null, paidM: -1, stock: {}, lots: {}, order: null, price: 'thuong', tab: {}, fans: {}, today: book(), month: book(), last: null, total: book() }; },
@@ -43,6 +51,7 @@
         if (!sh || !sh.open) return;
         if (sh.staff) sh.staff.days++;                    // người trông làm thêm một ngày (ngày thuê tính luôn)
         this.spoil();
+        this.seasonNews();
         const y = sh.today;
         sh.today = book();
         DTC.emit('shop:day', { day: y });
@@ -53,6 +62,7 @@
         sh.last = sh.month;
         sh.month = book();
         sh.fans = {};                                     // Happiness đã tính xong cuối tháng trước
+        this.clearOff();                                  // hết mùa: xả hàng mùa còn dư
       });
       DTC.on('month:end', () => this.payWage());
       // Cuối tháng gõ cửa (cả lúc đòi bằng được): trả đủ tiền phòng thì trả luôn sổ tạp hoá
@@ -82,17 +92,77 @@
     pending(id) { const o = S().order; return (o && o.items[id]) || 0; },
     // Phần kệ còn hàng (0–1): số món còn hàng / tổng số món
     get fill() { const L = this.items; return L.filter(x => this.stock(x.id) > 0).length / L.length; },
-    get empties() { return this.items.filter(x => this.stock(x.id) <= 0); },
+    get empties() { return this.items.filter(x => this.stock(x.id) <= 0 && !(x.season && this.seasonLate(x.season))); },
     // ----- Cấp tiệm -----
     get tier() { return D().tiers[(S() && S().lvl || 1) - 1]; },
     get next() { return D().tiers[S().lvl] || null; },               // cấp kế (null = đã nâng hết)
-    get items() { const l = S() ? S().lvl : 1; return D().items.filter(x => (x.tier || 1) <= l); },   // món đang bán
+    get items() { const l = S() ? S().lvl : 1; return D().items.filter(x => (x.tier || 1) <= l && (!x.season || this.seasonOn(x.season))); },   // món đang bán
+    // Món nhập được: đang bán + hàng mùa sắp tới (đặt trước). Ngày cuối mùa thì thôi (sáng mai giao là hết mùa).
+    get orderable() {
+      const l = S() ? S().lvl : 1;
+      return D().items.filter(x => (x.tier || 1) <= l && (!x.season || (this.seasonOn(x.season) && !this.seasonEnds(x.season)) || this.seasonPre(x.season)));
+    },
     has(id) { return (this.item(id).tier || 1) <= S().lvl; },
-    capOf(id) { const x = this.item(id); return Math.round(x.cap * this.tier.cap / x.pack) * x.pack; },
+    // ----- Mùa (Bước D) -----
+    season(id) { return D().seasons[id]; },
+    seasonOn(id, month = DTC.Clock.month) { return this.season(id).months.includes(month); },
+    // Ngày cuối mùa (mai đã hết mùa)
+    seasonEnds(id) { return this.seasonOn(id) && !this.seasonOn(id, nextMonth(DTC.Clock.month)) && DTC.state.time.day >= days(); },
+    // Sắp vào mùa: mấy ngày cuối tháng trước, đặt hàng trước được
+    seasonPre(id) { return !this.seasonOn(id) && this.seasonOn(id, nextMonth(DTC.Clock.month)) && DTC.state.time.day > days() - D().seasonRule.pre; },
+    // Qua ngày lễ (tháng cuối của mùa, sau until): hàng mùa ế
+    seasonLate(id) { const z = this.season(id); return !!z.until && this.seasonOn(id) && !this.seasonOn(id, nextMonth(DTC.Clock.month)) && DTC.state.time.day > z.until; },
+    // Các mùa đang có
+    get seasonsOn() { return Object.keys(D().seasons).filter(id => this.seasonOn(id)); },
+    // Hàng mùa của một mùa (theo cấp tiệm)
+    seasonItems(id) { const l = S() ? S().lvl : 1; return D().items.filter(x => x.season === id && (x.tier || 1) <= l); },
+    seasonNews() {
+      const d = DTC.state.time.day, m = DTC.Clock.month, R = D().seasonRule;
+      for (const [id, z] of Object.entries(D().seasons)) {
+        let kind = null;
+        if (d === days() - R.pre + 1 && this.seasonPre(id)) kind = 'pre';
+        else if (d === 1 && this.seasonOn(id) && !this.seasonOn(id, (m + 10) % 12 + 1)) kind = 'start';       // tháng đầu mùa (tháng trước chưa phải mùa)
+        else if (z.until && d === z.until + 1 && this.seasonLate(id)) kind = 'late';
+        if (kind) DTC.emit('shop:season', { id, s: z, kind });
+      }
+    },
+    // Hết mùa: hàng mùa còn trên kệ (và chưa phải mùa kế) thì xả cho mối, thu lại một phần tiền nhập
+    clearOff() {
+      const sh = S();
+      if (!sh || !sh.open) return;
+      const list = [];
+      let back = 0, loss = 0;
+      for (const x of D().items) {
+        if (!x.season || this.seasonOn(x.season) || this.seasonPre(x.season)) continue;
+        const n = this.take(x.id, this.stock(x.id));
+        if (!n) continue;
+        const b = Math.round(n * x.buy * D().seasonRule.clear / 1000) * 1000;
+        list.push({ item: x, n }); back += b; loss += n * x.buy - b;
+      }
+      if (!list.length) return;
+      if (back) DTC.Economy.add(back, 'Xả hàng hết mùa cho mối', 'tiem');
+      sh.month.clear += loss; sh.total.clear += loss;
+      DTC.emit('shop:clear', { list, back, loss });
+    },
+    capOf(id) { const x = this.item(id); return x.season ? x.cap : Math.round(x.cap * this.tier.cap / x.pack) * x.pack; },   // hàng mùa: chỗ bày cố định
     get queue() { return this.tier.queue || D().queue; },
     get patience() { return D().patience * (this.tier.patience || 1); },
     // Độ hay mua của món (tủ mát: món lạnh bán chạy)
-    pop(x) { return x.pop * (x.cold && this.tier.cold ? this.tier.cold : 1); },
+    pop(x) {
+      let p = x.pop * (x.cold && this.tier.cold ? this.tier.cold : 1);
+      for (const id of this.seasonsOn) { const b = this.season(id).boost; if (b && b[x.id]) p *= b[x.id]; }   // trong mùa: món thường bán chạy hơn
+      if (x.season && this.seasonLate(x.season)) p *= D().seasonRule.late;                                    // qua ngày lễ: ế
+      return p;
+    },
+    // Thêm khách mỗi ngày nhờ hàng mùa (kệ còn hàng mùa)
+    get seasonCust() {
+      let r = 0;
+      for (const id of this.seasonsOn) {
+        const z = this.season(id);
+        if (z.cust && this.seasonItems(id).some(x => this.stock(x.id) > 0)) r += z.cust * (this.seasonLate(id) ? D().seasonRule.late : 1);
+      }
+      return r;
+    },
     // Nâng cấp được chưa: '' = được, không thì lý do
     upgradeBlock() {
       const n = this.next, sh = S();
@@ -152,9 +222,10 @@
       const want = {}, short = [];
       let left = DTC.state.money - D().staff.keep;                // chừa lại ít tiền trong túi
       for (const x of this.items.slice().sort((a, b) => this.pop(b) - this.pop(a))) {
+        if (x.season && (this.seasonLate(x.season) || !this.orderable.includes(x))) continue;   // qua ngày lễ / ngày cuối mùa: thôi nhập
         const c = this.capOf(x.id);
         if (this.stock(x.id) + this.pending(x.id) >= c * D().staff.restockAt) continue;
-        const r = this.room(x.id), n = x.life ? Math.min(r, Math.ceil(c * 0.5 / x.pack) * x.pack) : Math.floor(r / x.pack) * x.pack || r;   // món có hạn: nhập nửa kệ thôi cho khỏi hư
+        const r = this.room(x.id), n = x.life || x.season ? Math.min(r, Math.ceil(c * 0.5 / x.pack) * x.pack) : Math.floor(r / x.pack) * x.pack || r;   // món có hạn: nhập nửa kệ thôi cho khỏi hư
         if (n <= 0) continue;
         const k = Math.min(n, Math.floor(left / x.buy / x.pack) * x.pack);
         if (k < n) short.push(x);
@@ -173,6 +244,7 @@
       let r = C.base + C.perTenant * DTC.Tenants.list().length;
       r *= C.emptyMul + (1 - C.emptyMul) * f;
       r *= this.level.cust * this.tier.cust;
+      r += this.seasonCust * this.level.cust;                 // khách tới mua hàng mùa (không nhân theo cấp tiệm)
       if (this.kioskRival) r *= C.kioskMul;
       return r;
     },
@@ -242,7 +314,7 @@
     order(items) {
       const sh = S();
       const clean = {};
-      for (const [id, n] of Object.entries(items)) { const k = Math.min(n, this.room(id)); if (k > 0) clean[id] = k; }
+      for (const [id, n] of Object.entries(items)) { const k = this.orderable.includes(this.item(id)) ? Math.min(n, this.room(id)) : 0; if (k > 0) clean[id] = k; }
       const cost = this.cost(clean);
       if (!cost || DTC.state.money < cost) return false;
       DTC.Economy.add(-cost, 'Nhập hàng tạp hoá', 'tiem');
@@ -257,7 +329,10 @@
     // Đủ đầy kệ: mỗi món nhập thêm cho tới đầy (tròn theo pack, không quá chỗ trống)
     fillUp() {
       const out = {};
-      for (const x of this.items) { const r = this.room(x.id), n = Math.floor(r / x.pack) * x.pack || r; if (n > 0) out[x.id] = n; }
+      for (const x of this.orderable) {
+        if (x.season && this.seasonLate(x.season)) continue;                 // qua ngày lễ: khỏi nhập thêm
+        const r = this.room(x.id), n = Math.floor(r / x.pack) * x.pack || r; if (n > 0) out[x.id] = n;
+      }
       return out;
     },
     deliver() {
@@ -265,6 +340,7 @@
       sh.order = null;
       for (const [id, n] of Object.entries(o.items)) this.add(id, n);
       DTC.emit('shop:deliver', { items: o.items });
+      this.clearOff();                                     // lỡ giao hàng mùa đã qua (bản lưu cũ): xả luôn
     },
 
     // ----- Bán -----
@@ -277,13 +353,14 @@
     // basket [{ id, n }], o: { who (id người thuê), cut (bớt, 0–1), credit (ghi sổ) } → { amount, gain, sold, miss }
     sell(basket, o = {}) {
       const sh = S(), sold = [], miss = [], who = o.who || null;
-      let amount = 0, cost = 0;
+      let amount = 0, cost = 0, sea = 0;
       for (const b of basket) {
         const x = this.item(b.id), n = this.take(b.id, b.n);
         if (n < b.n) miss.push(x);
         if (n <= 0) continue;
         sold.push({ id: b.id, n });
         amount += n * this.priceOf(b.id); cost += n * x.buy;
+        if (x.season) sea += n;
       }
       if (o.cut) amount = Math.round(amount * (1 - o.cut) / 1000) * 1000;
       const gain = amount - cost;
@@ -291,8 +368,8 @@
       if (!amount) { this.lost('het'); return { amount, gain, sold, miss }; }
       if (o.credit && who) sh.tab[who] = (sh.tab[who] || 0) + amount;
       else DTC.Economy.add(amount, 'Bán tạp hoá', 'tiem', true);
-      for (const k of [sh.today, sh.month, sh.total]) { k.n++; k.rev += amount; k.gain += gain; }
-      DTC.emit('shop:sale', { amount, gain, who, miss, credit: !!o.credit, cut: o.cut || 0 });
+      for (const k of [sh.today, sh.month, sh.total]) { k.n++; k.rev += amount; k.gain += gain; k.sea += sea; }
+      DTC.emit('shop:sale', { amount, gain, who, miss, credit: !!o.credit, cut: o.cut || 0, sea });
       return { amount, gain, sold, miss };
     },
     lost(why) {

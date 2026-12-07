@@ -49,6 +49,7 @@
     gossip: () => DTC.Neighbors.canGossip(),
     khuPho: () => DTC.Chapters.has('khuPho'),
     shop: () => DTC.Shop.opened,
+    shopSeason: () => DTC.Shop.opened && DTC.Shop.items.some(x => x.season && !DTC.Shop.seasonLate(x.season)),   // đang mùa có hàng mùa bán
     hopDong: () => DTC.Chapters.has('hopDong'),
   };
 
@@ -68,7 +69,7 @@
     'contract:sign': e => (e.months > 0 ? ['contract'].concat(e.months >= 12 ? ['contract12'] : []) : []),
     'room:fix': e => (e.by ? [] : ['fix']),
     'room:upgrade': () => ['upgrade'],
-    'shop:sale': () => ['shopSale'],
+    'shop:sale': e => ['shopSale'].concat(e.sea ? ['shopSea'] : []),
     'shop:order': () => ['shopOrder'],
     'shop:upgrade': () => ['upgrade'],
     'shared:upgrade': e => (e.level > 0 ? ['upgrade'] : []),
