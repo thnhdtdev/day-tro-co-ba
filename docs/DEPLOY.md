@@ -13,7 +13,7 @@ Chạy máy chủ thử: `python3 tools/serve.py`, mở http://127.0.0.1:8731 **
 - [ ] **Kiếm thêm**: tháng 9 có người hỏi treo biển, cô Tư rủ hụi; Chương 2 có ki-ốt.
 - [ ] Bảng **Console** (F12) không có chữ đỏ.
 
-Thử nhanh từng phần bằng tham số (không lưu): xem `README.md` và `docs/CAU-TRUC.md` mục "Thử nghiệm".
+Thử nhanh từng phần bằng tham số (không lưu, chỉ chạy trên máy mình, trên web bị bỏ qua): xem `README.md` và `docs/CAU-TRUC.md` mục "Thử nghiệm".
 
 ## 2. Đổi số phiên bản
 

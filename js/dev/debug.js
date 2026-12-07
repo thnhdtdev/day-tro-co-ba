@@ -30,11 +30,21 @@
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
 //                        (ghi thêm tham số khác để đổi, ví dụ ?full&khupho=30&tien=5000000)
 // Phím ` (dưới Esc): bật/tắt bảng xem trạng thái. Trong Console gõ DTC.state để xem hết.
+// CHỈ chạy trên máy làm game (localhost, 127.0.0.1, IP mạng nhà 192.168.x / 10.x để thử trên điện thoại, file://).
+// Trên web (daytro.io.vn) bỏ qua hết tham số: người chơi gõ ?tien=... không có tác dụng; link có ?fbclid=... vẫn chơi bình thường.
 (function () {
-  const q = new URLSearchParams(location.search);
+  const host = location.hostname;
+  const DEV = location.protocol === 'file:' || host === 'localhost' || host === '127.0.0.1' || host === '' || /^(192\.168|10)\./.test(host);
+  const all = new URLSearchParams(DEV ? location.search : '');
+  // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
+  const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz'];
+  const q = new URLSearchParams();
+  for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
 
   DTC.Dev = {
+    dev: DEV,
     params: {
       moi: q.has('moi') || q.has('seed'),
       seed: num('seed'),
@@ -178,7 +188,7 @@
   DTC.module('DevPanel', {
     init() {
       const el = document.getElementById('debug');
-      window.addEventListener('keydown', e => { if (e.key === '`' && !/INPUT|TEXTAREA/.test(e.target.tagName)) el.hidden = !el.hidden; });
+      if (DEV) window.addEventListener('keydown', e => { if (e.key === '`' && !/INPUT|TEXTAREA/.test(e.target.tagName)) el.hidden = !el.hidden; });   // bảng trạng thái: chỉ máy làm game
       this.el = el;
     },
     frame() {
