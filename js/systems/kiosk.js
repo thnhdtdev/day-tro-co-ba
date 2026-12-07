@@ -5,7 +5,7 @@
 //   - Hết hợp đồng: tiệm dọn đi, trả lại cọc (trừ tiền còn nợ). Đổi lại thành phòng khi ki-ốt trống.
 //   Bước B: đầu tháng tính tiệm đắt / bình thường / ế (uy tín khu phố, tính chủ tiệm, người trong dãy thích tiệm, sự kiện, trùng nghề, kê bàn ra hẻm)
 //     → hẹn tình huống 'ks-…' (data/situations.js): xin giảm giá, gia hạn sớm, hỏi gia hạn khi sắp hết hạn, xin kê bàn ra hẻm,
-//       người thuê than tiệm, xin khất tiền. Trùng nghề cô Tư / anh Sơn: họ giận (uy tín −10, thân −15, mỗi tháng thân −2).
+//       người thuê than tiệm, xin khất tiền. Trùng nghề anh Sơn (cà phê): anh giận (uy tín −10, thân −15, mỗi tháng thân −2).
 //       Tiệm đắt thì khách quen hỏi phòng (thành người xem phòng).
 // state.kiosk = { stage: 'none' | 'build' | 'empty' | 'shop', untilM, saved (trạng thái phòng P1 cũ), apps: [người hỏi thuê], nextId,
 //                 shop: { type, name, call, gender, look, trait, rent, months, sinceM, sinceDay, endM, deposit, owed,
@@ -127,7 +127,7 @@
       if (news.includes('metroThiCong')) out.push({ v: B.thiCong, why: 'metro thi công, hẻm vắng' });
       if (news.includes('metroChay')) out.push({ v: B.metroChay, why: 'metro chạy, hẻm đông' });
       if (DTC.BigEvents.flooding || DTC.BigEvents.blackout) out.push({ v: B.event, why: 'ngập / mất điện' });
-      if (d.rival && DTC.Hood.on) out.push({ v: B.rival, why: 'giành khách với ' + (d.rival === 'coTu' ? 'cô Tư' : 'anh Sơn') });
+      if (d.rival && DTC.Hood.on) out.push({ v: B.rival, why: 'giành khách với ' + DTC.Hood.place(d.rival).call });
       if (sh.sidewalk) out.push({ v: B.sidewalk, why: 'kê bàn ra hẻm' });
       const luck = Math.round(U.rand(-B.luck, B.luck) * 10) / 10;
       if (luck) out.push({ v: luck, why: luck > 0 ? 'tháng này may' : 'tháng này xui' });

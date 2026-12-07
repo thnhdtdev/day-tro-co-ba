@@ -1,7 +1,8 @@
 // Cảnh khu phố hẻm 47 (V2 Bước 5): chỉ để nhìn, KHÔNG lưu, dùng Math.random.
-//   - Mặt tiền: tạp hoá cô Tư, quán cà phê anh Sơn, nhà chú Bảy (scene.js gọi front() khi vẽ nhà phố hai bên hẻm).
-//     Nhà cuối hẻm còn đóng cửa, dán giấy cho thuê (Bước 6: Trọ Xanh).
-//   - Hàng xóm đứng trước nhà lúc mở cửa, thỉnh thoảng nói; có việc nhờ thì "!" vàng trên đầu (bấm nhà để ghé: hood.js tap).
+//   - Mặt tiền: quán cà phê anh Sơn (tầng trệt nhà cô Tư), tiệm tạp hoá của chủ trọ (nhà sát cổng, house.shopLot),
+//     nhà chú Bảy (scene.js gọi front() khi vẽ nhà phố hai bên hẻm). Nhà cuối hẻm còn đóng cửa, dán giấy cho thuê (Bước 6: Trọ Xanh).
+//   - Hàng xóm đứng trước nhà lúc mở cửa (cô Tư nghỉ bán: ngồi ghế đẩu trước nhà), thỉnh thoảng nói;
+//     có việc nhờ thì "!" vàng trên đầu (bấm nhà để ghé: hood.js tap).
 //   - Người ngoài hẻm: bà bán xôi buổi sáng, xe rác buổi tối, con nít đá banh ban ngày, người đi ngang.
 // Lớp vẽ: 11 mặt nước ngập · 19 hàng xóm · 21 người ngoài hẻm · 35 nước ngập tới gối từng người · 45 đèn tiệm ban đêm · 50 bong bóng, dấu "!"
 (function () {
@@ -17,7 +18,7 @@
   const LANES = [181, 185, 189];           // các làn đi ngoài hẻm (cao hơn đáy cho khỏi bị thanh dưới che)
 
   const isOpen = p => hour() >= p.open[0] && hour() < p.open[1];
-  const placeAt = k => HD().places.find(p => p.lot === k);
+  const placeAt = k => HD().places.find(p => p.lot === k && p.front);   // người có mặt tiền ở nhà thứ k
 
   // ---------- Bảng hiệu: nền, viền, chữ nhỏ ----------
   function sign(g, x, y, w, h, bg, line, ink, text) {
@@ -36,12 +37,20 @@
     R(g, x + (w >> 1) - 3, y + h - 3, 6, 1, '#4b4f5a');
   }
 
-  // ---------- Tạp hoá cô Tư ----------
+  // ---------- Tiệm tạp hoá của chủ trọ (cô Tư sang lại; bảng hiệu, mái hiên cũ của cô) ----------
+  //   Chưa mở bán (bước 0): cửa cuốn kéo xuống, dán giấy "SẮP MỞ CỬA".
   function tapHoa(g, L, gy, open, k) {
     const x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
-    sign(g, x0, gy - 3, w, 7, '#c8443a', '#8a2f2a', '#ffd166', 'TẠP HOÁ CÔ TƯ');
+    sign(g, x0, gy - 3, w, 7, '#c8443a', '#8a2f2a', '#ffd166', 'TẠP HOÁ HẺM 47');
     awning(g, x0 - 1, gy + 4, w + 2, '#e5534b', '#f4f1ea');
-    if (!open) { shutter(g, x0, iy, w, D.floorY - iy); return; }
+    if (!open) {
+      shutter(g, x0, iy, w, D.floorY - iy);
+      const px = x0 + (w >> 1) - 15, py = iy + 3;
+      R(g, px, py, 30, 9, '#f4f1ea'); R(g, px, py, 30, 1, '#d9d3c4'); R(g, px + 14, py - 1, 2, 1, '#c9c2b0');
+      g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a';
+      g.fillText('SẮP MỞ CỬA', px + 15, py + 7);
+      return;
+    }
     R(g, x0, iy, w, D.floorY - iy, '#4a3a32');
     const goods = ['#e5534b', '#f2b705', '#5bb8f0', '#6cc08b', '#f28bc0', '#f4f1ea', '#e8833a'];
     for (let row = 0; row < 3; row++) {
@@ -197,7 +206,7 @@
     g.save();
     g.globalCompositeOperation = 'lighter';
     for (const p of HD().places) {
-      if (!isOpen(p) || p.id === 'chuBay') continue;
+      if (!isOpen(p) || p.front !== 'caPhe') continue;
       const L = D.lots[p.lot], gy = D.floorY - 22;
       g.fillStyle = 'rgba(120, 85, 30, ' + 0.45 * d + ')';
       g.fillRect(L.x + 4, gy + 9, L.w - 10, D.floorY - gy - 9);
@@ -349,9 +358,19 @@
     }
     for (const p of HD().places) {
       if (!isOpen(p) || !onScreen(p.x, 20)) continue;
-      const k = keeper(p.id), close = DTC.Hood.close(p.id);
-      DTC.Sprites.draw(g, k.look, p.x, KEEP_Y, k.dir, 0, k.bubble || close >= HD().perkAt ? 'vui' : 'binh');
+      const k = keeper(p.id), close = DTC.Hood.close(p.id), mood = k.bubble || close >= HD().perkAt ? 'vui' : 'binh';
+      if (p.upper) sit(g, k.look, p.x, KEEP_Y, k.dir, mood);
+      else DTC.Sprites.draw(g, k.look, p.x, KEEP_Y, k.dir, 0, mood);
     }
+  }
+  // Ngồi ghế đẩu (cô Tư): vẽ người tới hông, ghế nhựa đỏ thế chỗ chân, hai bàn chân thò ra trước
+  function sit(g, look, x, y, dir, mood) {
+    const S = DTC.Sprites, cv = S.get(look, dir, 0, mood), keep = 26, X = Math.round(x), Y = Math.round(y);
+    R(g, X - 4, Y - 2, 1, 3, '#8a2f2a'); R(g, X + 3, Y - 2, 1, 3, '#8a2f2a');          // chân ghế
+    g.drawImage(cv, 0, 0, cv.width, keep, X - S.ox, Y - 3 - keep, cv.width, keep);
+    R(g, X - 5, Y - 3, 10, 2, '#c8443a'); R(g, X - 5, Y - 3, 10, 1, '#e5534b');          // mặt ghế
+    if (dir === 'down') { R(g, X - 3, Y - 1, 2, 1, '#3a2a22'); R(g, X + 1, Y - 1, 2, 1, '#3a2a22'); }
+    else if (dir === 'left' || dir === 'right') R(g, X + (dir === 'left' ? -6 : 4), Y - 1, 2, 1, '#3a2a22');
   }
   function drawTop(g, v) {
     if (!DTC.state) return;
@@ -372,6 +391,7 @@
   DTC.module('HoodScene', {
     // Vẽ tầng trệt của nhà phố thứ k (scene.js gọi). Trả true nếu đã vẽ (không vẽ cửa cuốn mặc định)
     front(g, k, L, gy) {
+      if (k === D.shopLot) { tapHoa(g, L, gy, false, k); return true; }       // tiệm của mình: bước A mới mở bán
       const p = placeAt(k);
       if (!p) {
         if (k !== DTC.data.rival.lot) return false;
@@ -379,8 +399,7 @@
         return true;
       }
       const open = isOpen(p);
-      if (p.id === 'coTu') tapHoa(g, L, gy, open, k);
-      else if (p.id === 'anhSon') caPhe(g, L, gy, open);
+      if (p.front === 'caPhe') caPhe(g, L, gy, open);
       else nhaBay(g, L, gy, open);
       return true;
     },

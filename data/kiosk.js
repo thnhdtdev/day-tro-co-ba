@@ -23,7 +23,7 @@ DTC.data.kiosk = {
   complain: 0.35,                           // mỗi tháng: người bị tiệm làm khó chịu có thể qua than
   sidewalkTypes: ['banh-mi', 'ca-phe', 'sua-xe', 'tap-hoa'],   // tiệm hay xin kê bàn ra hẻm
   sidewalkHood: 1,                          // đang kê bàn ra hẻm: mỗi tháng uy tín khu phố −1
-  // Trùng nghề (tạp hoá ↔ cô Tư, cà phê ↔ anh Sơn): lúc ký uy tín −10, thân −15; mỗi tháng thân −2. Khác nghề: hai người thân +3
+  // Trùng nghề (cà phê ↔ anh Sơn; tạp hoá giờ trùng tiệm của chính chủ trọ, tính ở bước A tiệm tạp hoá): lúc ký uy tín −10, thân −15; mỗi tháng thân −2. Khác nghề: hai người thân +3
   rival: { hood: 10, close: 15, monthly: 2, otherJoy: 3 },
 
   // Loại tiệm. like: { kiểu người: + hài lòng mỗi tháng } · all: cả dãy · near: phòng sát vách / ngay trên (âm = khó chịu)
@@ -37,7 +37,7 @@ DTC.data.kiosk = {
       like: { shipper: 2, 'cong-nhan': 2 }, near: -2, likeText: 'Shipper, công nhân +2 · Phòng sát vách −2 (khói, dậy sớm)' },
     { id: 'sua-xe', name: 'Sửa xe', sign: 'SỬA XE', color: '#3d4a66', open: [7, 19], rentMul: 0.9,
       like: { shipper: 2 }, near: -3, likeText: 'Shipper +2 · Phòng sát vách −3 (ồn, dầu nhớt)' },
-    { id: 'tap-hoa', name: 'Tạp hoá mini', sign: 'TẠP HOÁ', color: '#e5534b', open: [6, 22], rentMul: 1.0, rival: 'coTu',
+    { id: 'tap-hoa', name: 'Tạp hoá mini', sign: 'TẠP HOÁ', color: '#e5534b', open: [6, 22], rentMul: 1.0,
       all: 1, likeText: 'Cả dãy +1 (mua gì cũng tiện)' },
     { id: 'toc-nail', name: 'Tóc, nail', sign: 'TÓC NAIL', color: '#f28bc0', open: [9, 21], rentMul: 1.05,
       like: { 'cap-doi': 2, 'van-phong': 1 }, likeText: 'Cặp đôi +2, dân văn phòng +1' },

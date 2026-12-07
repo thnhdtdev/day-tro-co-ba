@@ -336,6 +336,11 @@
         DTC.HoodScene.say(id, DTC.Lines.pick([id], 'chao'));                       // Chương 1: chỉ chào
         DTC.UI.toast('Hàng xóm trong hẻm. Từ Chương 2 mới giao lưu, nhờ vả được.');
       });
+      DTC.on('shop:tap', () => {                                                    // tiệm tạp hoá của mình (bước A mới mở bán)
+        DTC.Sound.play('click');
+        DTC.HoodScene.say('coTu', 'Tiệm cô sang cho con đó. Dọn xong là mở bán nha!');
+        DTC.UI.toast('Tiệm tạp hoá của mình (cô Tư sang lại). Đang dọn dẹp, sắp mở cửa.', 3500);
+      });
       DTC.on('hood:offer', ({ from, job }) => DTC.UI.toast(cap(from.call) + ' có việc muốn nhờ: ' + job.title + '. Bấm vào nhà ' + from.call + ' để xem.', 4500));
       DTC.on('hood:job', ({ from, job, ok, text }) => {
         DTC.Sound.play(ok ? 'quest' : 'click');

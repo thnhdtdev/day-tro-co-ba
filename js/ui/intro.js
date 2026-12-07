@@ -336,7 +336,7 @@
     { len: 6.2, draw: room, cap: [[0, 'Sáng hôm sau, dọn hết đồ đạc trong phòng trọ cũ…'], [3.4, '<b>Chủ trọ</b>: “Tạm biệt căn phòng 12 mét vuông!”']] },
     { len: 5.8, draw: load, cap: [[0, 'Chất hết lên xe, ràng dây cho chắc.'], [4.2, '<b>Chủ trọ</b>: “Xuất phát!”']] },
     { len: 11, draw: ride, cap: [[0, 'Rời trung tâm Sài Gòn lúc bình minh…'], [5.6, '<b>Chủ trọ</b> (nghĩ): “Landmark 81 lấp lánh nắng sớm… Thôi, mình về hẻm làm chủ trọ.”']] },
-    { len: 7, draw: alley, cap: [[0, 'Hẻm 47, ven thành phố. Buổi sáng.'], [3.2, '<b>Cô Tư</b>: “Ủa, cháu Cô Ba đó hả? Về rồi hả con!”'], [5, '<b>Chủ trọ</b>: “Từ giờ, đây là nhà mình.”']] },
+    { len: 7, draw: alley, cap: [[0, 'Hẻm 47, ven thành phố. Buổi sáng.'], [3.2, '<b>Cô Tư</b>: “Cháu Cô Ba đó hả? Cô già rồi, tiệm tạp hoá này cô sang lại cho con nha!”'], [5, '<b>Chủ trọ</b>: “Từ giờ, đây là nhà mình.”']] },
   ];
 
   function frame(now) {

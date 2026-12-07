@@ -105,7 +105,7 @@
         info.appendChild(el('div', 'hd-perk', 'Tiệm ' + sh.name.toLowerCase() + ': ' + sh.likeText + '. Mở cửa ' + hh(sh.open[0]) + '–' + hh(sh.open[1]) + '.'));
         info.appendChild(el('div', 'hd-perk on', 'Với người đang ở: ' + effectLine(a.type, null)));
         info.appendChild(el('div', 'hd-perk', 'Muốn ký ' + a.months + ' tháng. Đợi tới ngày ' + Math.min(30, Math.floor(a.leave)) + '.'));
-        if (sh.rival) info.appendChild(el('div', 'hd-perk sv-warn', 'Trùng nghề ' + (sh.rival === 'coTu' ? 'tạp hoá cô Tư' : 'cà phê anh Sơn') + ': ' + (sh.rival === 'coTu' ? 'cô Tư' : 'anh Sơn') + ' sẽ giận (uy tín khu phố −' + KD().rival.hood + ', thân −' + KD().rival.close + '), tiệm cũng khó đắt hơn.'));
+        if (sh.rival) info.appendChild(el('div', 'hd-perk sv-warn', 'Trùng nghề với ' + DTC.Hood.place(sh.rival).shop + ': ' + DTC.Hood.place(sh.rival).call + ' sẽ giận (uy tín khu phố −' + KD().rival.hood + ', thân −' + KD().rival.close + '), tiệm cũng khó đắt hơn.'));
         else if (DTC.Hood.on) info.appendChild(el('div', 'hd-perk', 'Khác nghề hàng xóm: cô Tư, anh Sơn vui (thân +' + KD().rival.otherJoy + ').'));
         info.appendChild(offerBox(a));
       } else info.appendChild(btn('big-btn small alt mg-btn', 'Xem', () => { DTC.Sound.play('click'); sel = a.id; note = null; render(); }));
@@ -160,7 +160,7 @@
     info.appendChild(el('div', 'hd-perk on', 'Với người đang ở: ' + effectLine(sh.type, sh.trait)));
     if (sh.sidewalk) info.appendChild(el('div', 'hd-perk sv-warn', 'Đang kê bàn ra hẻm: khách đông hơn, mỗi tháng uy tín khu phố −' + KD().sidewalkHood + '.'));
     if (sh.calmUntil != null && s.time.m < sh.calmUntil) info.appendChild(el('div', 'hd-perk', 'Đã nhắc tiệm làm gọn: phòng sát vách bớt khó chịu tới đầu tháng ' + DTC.Clock.monthOf(sh.calmUntil) + '.'));
-    if (d.rival && DTC.Hood.on) info.appendChild(el('div', 'hd-perk sv-warn', 'Trùng nghề ' + (d.rival === 'coTu' ? 'cô Tư' : 'anh Sơn') + ': mỗi tháng thân −' + KD().rival.monthly + '.'));
+    if (d.rival && DTC.Hood.on) info.appendChild(el('div', 'hd-perk sv-warn', 'Trùng nghề ' + DTC.Hood.place(d.rival).call + ': mỗi tháng thân −' + KD().rival.monthly + '.'));
     c.appendChild(info);
     card.appendChild(c);
     // Buôn bán tháng này
@@ -188,7 +188,7 @@
     const d = KD();
     DTC.UI.modal({
       face: DTC.Sprites.portrait(DTC.Looks.fixed('coTu'), 'vui'),
-      title: 'Cô Tư tạp hoá ghé chơi',
+      title: 'Cô Tư ghé chơi',
       text: ['“Dạo này nhiều người hỏi cô có mặt bằng nào trong hẻm cho thuê mở tiệm không. Phòng ' + d.room + ' nhà con sát hẻm, đục tường ra làm ki-ốt là có người giành liền đó!”',
         'Cải tạo ' + d.room + ' thành ki-ốt: ' + U.moneyShort(d.cost) + ', thi công 1 tháng (' + d.room + ' phải đang trống). Xong thì người ta tới hỏi thuê mở tiệm: bánh mì, cà phê, sửa xe, tạp hoá…',
         'Mỗi tiệm làm người thuê phòng vui hay buồn khác nhau, chọn cho khéo. Vào Nâng cấp → Ki-ốt mặt bằng để xem.'],
@@ -213,10 +213,9 @@
         DTC.UI.modal({
           face: DTC.Sprites.portrait(DTC.Looks.fixed(who), 'gian'),
           title: cap(p.call) + ' giận',
-          text: [who === 'coTu' ? '“Trời đất, cho người ta mở tạp hoá ngay đầu hẻm, giành mối của cô hả con? Cô bán ở đây hai chục năm rồi đó!”'
-            : '“Mở cà phê sát bên quán anh vậy là giành khách rồi còn gì. Thôi được, mạnh ai nấy bán.”',
+          text: ['“Mở cà phê ngay trong hẻm vậy là giành khách của anh rồi còn gì. Thôi được, mạnh ai nấy bán.”',
             'Uy tín khu phố −' + KD().rival.hood + ', thân với ' + p.call + ' −' + KD().rival.close + '. Tiệm ' + sh.name.toLowerCase() + ' còn mở thì mỗi tháng thân −' + KD().rival.monthly + '.'],
-          buttons: [{ label: who === 'coTu' ? 'Dạ, con xin lỗi cô' : 'Dạ, em hiểu rồi anh' }],
+          buttons: [{ label: 'Dạ, em hiểu rồi anh' }],
         });
       });
       DTC.on('kiosk:gone', ({ app, why }) => { if (why === 'het' && !$('kiosk').hidden) render(); });
