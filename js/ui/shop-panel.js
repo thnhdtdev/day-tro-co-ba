@@ -2,6 +2,7 @@
 //   Chưa mở: cô Tư kể, nút Mở tiệm.
 //   Đã mở: khách đang chờ + Tính hết / Hỏi ý, sổ hôm nay / tháng này, sổ ghi nợ, hàng đang chờ giao, giá bán (rẻ / giá chợ / mắc),
 //          nhập hàng (chọn số lượng từng món, Nhập đầy kệ, Đặt hàng), trứng sắp hư thì biếu người thuê.
+//          Bước C: cấp tiệm (nâng cấp kế: cần bán cho đủ khách + tiền, mở món gì), người trông tiệm (thuê / cho nghỉ, dặn ghi sổ, mặc cả, tự nhập hàng).
 // Không dừng game (bảng nào cũng vậy): có chuyện thì vẽ lại (DTC.UI.live).
 // Nút nhỏ trong khung góc trái dưới (#shop-chip): có khách chờ thì hiện "N khách chờ tính tiền" + Tính hết, bấm chữ thì kéo khung nhìn tới tiệm.
 (function () {
@@ -46,7 +47,7 @@
     card.appendChild(box);
     const ul = el('ul', 'sh-list');
     for (const t of [
-      'Bán ' + SD().items.length + ' món: ' + SD().items.map(x => x.name.toLowerCase()).join(', ') + '.',
+      'Bán ' + SH().items.length + ' món: ' + SH().items.map(x => x.name.toLowerCase()).join(', ') + '. Nâng cấp tiệm thì bán thêm món, thuê được người trông.',
       'Khách (người qua đường, người thuê đi làm về) tới quầy, trên đầu có đồng xu. Bấm vào khách để tính tiền, tiền vào liền. Đông thì bấm Tính hết.',
       'Để khách chờ lâu thì người ta bỏ đi. Hết hàng thì khách hỏi không có cũng đi.',
       'Hàng hết thì nhập thêm: trả tiền liền, sáng mai xe giao tới.',
@@ -75,8 +76,8 @@
     top.appendChild(st);
     top.appendChild(el('div', 'rp-note', bookLine('Hôm nay', sh.today)));
     top.appendChild(el('div', 'rp-note', bookLine('Tháng này', sh.month) + ' · nhập hàng ' + k(sh.month.buy)
-      + (sh.month.spoil ? ' · hư, biếu ' + k(sh.month.spoil) : '') + (sh.month.stolen ? ' · mất trộm ' + k(sh.month.stolen) : '')));
-    if (sh.last) top.appendChild(el('div', 'rp-note', 'Tháng trước: thu ' + k(sh.last.rev) + ', nhập ' + k(sh.last.buy) + ', lời ' + k(sh.last.gain) + '.'));
+      + (sh.month.spoil ? ' · hư, biếu ' + k(sh.month.spoil) : '') + (sh.month.stolen ? ' · mất trộm ' + k(sh.month.stolen) : '') + (sh.month.wage ? ' · lương ' + k(sh.month.wage) : '')));
+    if (sh.last) top.appendChild(el('div', 'rp-note', 'Tháng trước: thu ' + k(sh.last.rev) + ', nhập ' + k(sh.last.buy) + ', lời ' + k(sh.last.gain) + (sh.last.wage ? ', trả lương ' + k(sh.last.wage) : '') + '.'));
     const r = SH().rate;
     top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.max(1, Math.round(r)) + ' khách mỗi ngày (nhiều người thuê thì đông khách, kệ trống thì vắng).'));
     const emp = SH().empties;
@@ -86,6 +87,8 @@
     if (tabs.length) top.appendChild(el('div', 'hd-perk', 'Sổ ghi nợ: ' + tabs.map(([id, a]) => DTC.Tenants.get(id).call + ' ' + k(a)).join(' · ') + '. Cuối tháng gõ cửa thu tiền phòng, ai trả đủ là trả luôn sổ.'));
     if (sh.order) top.appendChild(el('div', 'hd-perk on', 'Đang chờ giao (sáng mai ' + SD().deliverAt + ' giờ): ' + Object.entries(sh.order.items).map(([id, n]) => SH().item(id).name.toLowerCase() + ' ×' + n).join(', ') + '.'));
     card.appendChild(top);
+    tierView(card, sh);
+    staffView(card, sh);
 
     // Mức giá
     card.appendChild(el('div', 'tcard-h', 'Giá bán'));
@@ -101,19 +104,19 @@
     // Nhập hàng
     card.appendChild(el('div', 'tcard-h', 'Nhập hàng'));
     const list = el('div', 'sh-items');
-    for (const x of SD().items) {
-      const row = el('div', 'sh-item'), have = SH().stock(x.id), room = SH().room(x.id), n = Math.min(cart[x.id] || 0, room);
+    for (const x of SH().items) {
+      const row = el('div', 'sh-item'), have = SH().stock(x.id), room = SH().room(x.id), n = Math.min(cart[x.id] || 0, room), xc = SH().capOf(x.id);
       cart[x.id] = n;
       row.appendChild(DTC.ShopArt.html(x.id));                                   // hình pixel món hàng (js/gfx/shop-art.js)
       const info = el('div', 'sh-info');
       info.appendChild(el('b', null, x.name));
-      const bar = el('div', 'sh-bar' + (have <= 0 ? ' empty' : have < x.cap * 0.25 ? ' low' : ''));
-      const fill = el('span'); fill.style.width = Math.round(100 * have / x.cap) + '%'; bar.appendChild(fill);
+      const bar = el('div', 'sh-bar' + (have <= 0 ? ' empty' : have < xc * 0.25 ? ' low' : ''));
+      const fill = el('span'); fill.style.width = Math.round(100 * have / xc) + '%'; bar.appendChild(fill);
       const pend = SH().pending(x.id);
-      if (pend) { const p = el('span', 'pend'); p.style.left = Math.round(100 * have / x.cap) + '%'; p.style.width = Math.round(100 * pend / x.cap) + '%'; bar.appendChild(p); }
+      if (pend) { const p = el('span', 'pend'); p.style.left = Math.round(100 * have / xc) + '%'; p.style.width = Math.round(100 * pend / xc) + '%'; bar.appendChild(p); }
       info.appendChild(bar);
       const sell = SH().priceOf(x.id);
-      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + x.cap + ' ' + x.unit + (pend ? ' (+' + pend + ' sắp giao)' : '') + ' · nhập ' + k(x.buy) + ', bán ' + k(sell) + ' (lời ' + k(sell - x.buy) + ')'));
+      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + xc + ' ' + x.unit + (pend ? ' (+' + pend + ' sắp giao)' : '') + ' · nhập ' + k(x.buy) + ', bán ' + k(sell) + ' (lời ' + k(sell - x.buy) + ')'));
       if (x.life) {                                                            // món có hạn: còn mấy ngày, sắp hư thì biếu
         const dl = SH().daysLeft(x.id), ex = SH().expiring(x.id);
         info.appendChild(el('div', 'sh-sub' + (ex ? ' warn' : ''), 'Để được ' + x.life + ' ngày' + (dl != null && have ? ' · lô cũ nhất còn ' + Math.max(0, dl) + ' ngày' : '') + (ex ? ' · ' + ex + ' ' + x.unit + ' mai hư' : '')));
@@ -145,6 +148,69 @@
     acts.appendChild(order);
     card.appendChild(acts);
     if (cost && DTC.state.money < cost) card.appendChild(el('p', 'ks-note bad', 'Đang có ' + k(DTC.state.money) + ', không đủ ' + k(cost) + '.'));
+  }
+
+  // ----- Cấp tiệm -----
+  function tierView(card, sh) {
+    const T = SD().tiers, cur = SH().tier, nx = SH().next;
+    card.appendChild(el('div', 'tcard-h', 'Cấp tiệm: ' + sh.lvl + '/' + T.length + ' · ' + cur.name));
+    if (!nx) { card.appendChild(el('div', 'hd-perk on', 'Tiệm đã nâng hết cấp. Đông khách nhất hẻm rồi!')); return; }
+    const box = el('div', 'build-box sh-tier');
+    box.appendChild(el('b', null, 'Cấp ' + (sh.lvl + 1) + ': ' + nx.name));
+    box.appendChild(el('div', 'rp-note', nx.text));
+    const news = SD().items.filter(x => x.tier === sh.lvl + 1);
+    if (news.length) {
+      const row = el('div', 'sh-new');
+      row.appendChild(el('span', null, 'Món mới:'));
+      for (const x of news) { const s = el('span', 'sh-new-it'); s.appendChild(DTC.ShopArt.html(x.id, 0.8)); s.appendChild(el('span', null, x.name)); row.appendChild(s); }
+      box.appendChild(row);
+    }
+    const why = SH().upgradeBlock(), done = Math.min(sh.total.n, nx.need);
+    box.appendChild(el('div', 'sh-sub' + (why === 'need' ? ' warn' : ''), 'Đã bán cho ' + done + '/' + nx.need + ' khách' + (why === 'need' ? ' (bán thêm ' + (nx.need - sh.total.n) + ' khách nữa mới nâng được)' : ' ✓')));
+    const b = btn('big-btn small mg-btn orange', 'Nâng cấp · ' + k(nx.cost), () => {
+      if (!SH().upgrade()) { note = { text: SH().upgradeBlock() === 'money' ? 'Chưa đủ tiền nâng cấp.' : 'Chưa bán đủ khách.', kind: 'bad' }; render(); return; }
+      DTC.Sound.play('buy'); note = { text: 'Tiệm lên cấp ' + sh.lvl + ': ' + SH().tier.name.toLowerCase() + '!', kind: 'good' }; render();
+    });
+    b.disabled = !!why;
+    box.appendChild(b);
+    card.appendChild(box);
+  }
+
+  // ----- Người trông tiệm -----
+  function staffView(card, sh) {
+    const S = SD().staff, st = sh.staff;
+    card.appendChild(el('div', 'tcard-h', 'Người trông tiệm'));
+    if (!SH().canHire) { card.appendChild(el('div', 'rp-note', 'Nâng tiệm lên cấp ' + S.from + ' thì thuê được người trông: tự tính tiền cho khách, mình rảnh tay lo dãy trọ.')); return; }
+    const box = el('div', 'hd-person sh-staff');
+    const f = el('div', 'mg-face'); f.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Looks.fixed(S.look), 'vui'), 0.4)); box.appendChild(f);
+    const info = el('div', 'mg-info');
+    info.appendChild(el('div', 'mg-role', cap(S.call) + ' · ' + S.role));
+    if (!st) {
+      info.appendChild(el('div', 'hd-say', '“' + S.say + '”'));
+      info.appendChild(el('div', 'rp-note', 'Lương ' + k(S.wage) + '/tháng, tính theo ngày làm, trả cuối tháng. Đứng quầy cả ngày, tự tính tiền cho khách, ít bị lấy trộm hơn.'));
+      if (sh.lvl < 4) info.appendChild(el('div', 'sh-sub', 'Tiệm còn nhỏ thì lương gần bằng tiền lời: thuê để rảnh tay thôi. Tiệm cấp 4–5 đông khách mới lời nhiều.'));
+      info.appendChild(btn('big-btn small mg-btn green', 'Thuê ' + S.call, () => { if (SH().hire()) { DTC.Sound.play('buy'); note = null; render(); } }));
+      box.appendChild(info); card.appendChild(box);
+      return;
+    }
+    info.appendChild(el('div', 'rp-note', cap(S.call) + ' đang trông tiệm, tự tính tiền cho khách. Tháng này làm ' + st.days + ' ngày, cuối tháng trả ' + k(SH().wageFor(st.days)) + '.'));
+    const opt = (label, key, a, b, disabled) => {
+      const row = el('div', 'sh-opt-row');
+      row.appendChild(el('span', null, label));
+      for (const [v, text] of [[true, a], [false, b]]) {
+        const o = btn('sh-opt' + (st[key] === v ? ' on' : ''), text, () => { DTC.Sound.play('click'); SH().setStaff(key, v); render(); });
+        o.disabled = !!disabled; row.appendChild(o);
+      }
+      return row;
+    };
+    info.appendChild(opt('Người thuê xin ghi sổ:', 'credit', 'Cho ghi', 'Không cho'));
+    info.appendChild(opt('Khách mặc cả:', 'haggle', 'Bớt', 'Không bớt'));
+    const auto = SH().tier.auto;
+    info.appendChild(opt('Tự nhập hàng buổi tối:', 'restock', 'Có', 'Không', !auto));
+    if (!auto) info.appendChild(el('div', 'sh-sub', 'Tự nhập hàng: cần cấp ' + (SD().tiers.findIndex(t => t.auto) + 1) + ' (máy tính tiền biết món nào sắp hết).'));
+    else if (st.restock) info.appendChild(el('div', 'sh-sub', 'Món nào còn dưới ' + Math.round(SD().staff.restockAt * 100) + '% kệ thì ' + SD().staff.restockHour + ' giờ tối ' + S.call + ' đặt cho đầy (trứng, sữa nhập nửa kệ cho khỏi hư), trả bằng tiền trong túi.'));
+    info.appendChild(btn('big-btn small alt', 'Cho nghỉ (trả lương ' + k(SH().wageFor(st.days)) + ')', () => { if (SH().fire()) { DTC.Sound.play('click'); note = null; render(); } }));
+    box.appendChild(info); card.appendChild(box);
   }
 
   function all() {
@@ -185,7 +251,7 @@
 
   DTC.module('ShopPanel', {
     init() {
-      DTC.UI.live('shop', render, ['day:start', 'money:change', 'shop:sale', 'shop:lost', 'shop:deliver', 'shop:checkout', 'shop:steal', 'shop:spoil']);
+      DTC.UI.live('shop', render, ['day:start', 'money:change', 'shop:sale', 'shop:lost', 'shop:deliver', 'shop:checkout', 'shop:steal', 'shop:spoil', 'shop:upgrade', 'shop:hire', 'shop:fire', 'shop:order']);
       $('shop').addEventListener('click', e => { if (e.target.id === 'shop') close(); });
       DTC.on('shop:open', () => DTC.UI.toast('Tiệm tạp hoá mở cửa rồi! Khách tới quầy thì bấm vào khách để tính tiền.', 4500));
       DTC.on('shop:deliver', ({ items }) => DTC.UI.toast('Xe giao hàng tới tiệm: ' + Object.entries(items).map(([id, n]) => DTC.Shop.item(id).name.toLowerCase() + ' ×' + n).join(', ') + '.', 4000));
@@ -194,6 +260,15 @@
       DTC.on('shop:steal', ({ item, n }) => DTC.UI.toast('Đông khách quá, có người lén lấy ' + n + ' ' + item.unit + ' ' + item.name.toLowerCase() + ' rồi chuồn!', 4000));
       DTC.on('shop:tabLost', ({ tenant, amount }) => DTC.UI.toast(cap(tenant.call) + ' dọn đi, sổ tạp hoá ' + k(amount) + ' coi như mất.', 4500));
       DTC.on('shop:price', ({ level }) => DTC.UI.toast('Tiệm giờ ' + SD().prices[level].name.toLowerCase() + '.', 2000));
+      DTC.on('shop:upgrade', ({ lvl, tier }) => {
+        const news = SD().items.filter(x => x.tier === lvl).map(x => x.name.toLowerCase());
+        DTC.UI.toast('Tiệm tạp hoá lên cấp ' + lvl + ': ' + tier.name.toLowerCase() + '!' + (news.length ? ' Bán thêm ' + news.join(', ') + ': nhớ nhập hàng.' : ''), 4500);
+      });
+      DTC.on('shop:hire', () => DTC.UI.toast(cap(SD().staff.call) + ' bắt đầu trông tiệm: khách tới là tự tính tiền.', 3500));
+      DTC.on('shop:fire', ({ paid }) => DTC.UI.toast('Cho ' + SD().staff.call + ' nghỉ' + (paid ? ', trả lương ' + k(paid) : '') + '. Giờ chủ trọ tự đứng quầy.', 3500));
+      DTC.on('shop:wage', ({ amount, days }) => DTC.UI.toast('Trả lương ' + SD().staff.call + ' ' + days + ' ngày: ' + k(amount) + '.', 3000));
+      DTC.on('shop:autoOrder', ({ items, cost }) => DTC.UI.toast(cap(SD().staff.call) + ' đặt hàng ' + k(cost) + ': ' + Object.entries(items).map(([id, n]) => DTC.Shop.item(id).name.toLowerCase() + ' ×' + n).join(', ') + '. Sáng mai giao.', 3500));
+      DTC.on('shop:autoFail', ({ items }) => DTC.UI.toast(cap(SD().staff.call) + ': hết tiền, chưa nhập đủ ' + items.map(x => x.name.toLowerCase()).join(', ') + '.', 4000));
       DTC.on('shop:day', ({ day }) => {
         if (!day.n && !day.lost) return;
         DTC.UI.toast('Tiệm hôm qua: ' + day.n + ' khách, thu ' + k(day.rev) + ', lời ' + k(day.gain) + (day.lost ? ', ' + day.lost + ' khách bỏ đi' : '') + '.', 3200);

@@ -36,6 +36,7 @@
     rep: () => DTC.state.rep,
     shopOpen: () => (DTC.Shop.opened ? 1 : 0),
     shopFull: () => (DTC.Shop.opened && !DTC.Shop.empties.length ? 1 : 0),
+    shopLvl: () => (DTC.Shop.opened ? DTC.state.shop.lvl : 0),
   };
   const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
 
@@ -69,6 +70,7 @@
     'room:upgrade': () => ['upgrade'],
     'shop:sale': () => ['shopSale'],
     'shop:order': () => ['shopOrder'],
+    'shop:upgrade': () => ['upgrade'],
     'shared:upgrade': e => (e.level > 0 ? ['upgrade'] : []),
     'viewer:accepted': e => {
       const type = DTC.data.tenantTypes.find(x => x.id === e.viewer.type);

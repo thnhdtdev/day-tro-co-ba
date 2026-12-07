@@ -4,6 +4,9 @@
 //   - Đứng ở quầy: đồng xu trên đầu + thanh chờ. Bấm vào khách → tính tiền (Shop.sell). Chờ lâu quá → bỏ đi.
 //   - Bước B: khách cần hỏi ý (cuốn sổ: người thuê xin ghi sổ · bong bóng: mặc cả) → bấm vào mới hiện hộp chọn; Tính hết bỏ qua họ.
 //     Đông khách (từ theft.crowd người chờ) thì có người qua đường lén lấy hàng rồi chuồn.
+//   - Bước C: kệ theo cấp tiệm (nhiều món thì nhiều cột), tủ mát (cấp 3: món lạnh bày trong tủ), máy tính tiền (cấp 4),
+//     bảng hiệu đèn (cấp 5). Thuê người trông: bé Ngân đứng quầy thay chủ trọ, cứ speed giây tính tiền một khách,
+//     khách cần hỏi ý thì làm theo dặn (state.shop.staff.credit / haggle). Chủ trọ vẫn bấm tính tiền được.
 //   - Bấm chỗ khác trên tiệm → mở bảng tiệm (js/ui/shop-panel.js). Tính hết: checkoutAll().
 // Lớp vẽ: 20 khách · 45 đèn tiệm ban đêm · 50 bong bóng, đồng xu, tiền bay lên
 (function () {
@@ -22,12 +25,21 @@
 
   const customers = [];      // { look, x, y, to, state: 'in'|'wait'|'out', wait, max, basket, tenant, dir, frame, walkT, bubble }
   const floats = [];         // tiền bay lên: { text, x, y, t, good }
-  let shipper = null, nextIn = 2;
+  let shipper = null, nextIn = 2, staffT = 1, staffLook = null;
 
   // ---------- Mặt tiền ----------
   function front(g, L, gy) {
     const P = DTC.HoodScene.parts, x0 = L.x + 4, w = L.w - 10, iy = gy + 9, fl = H.floorY;
+    const lvl = DTC.state.shop.lvl || 1;
     P.sign(g, x0, gy - 3, w, 7, '#c8443a', '#8a2f2a', '#ffd166', 'TẠP HOÁ HẺM 47');
+    if (lvl >= 5) {                                                  // bảng hiệu đèn: chuỗi bóng nhỏ chạy quanh viền, tối thì nháy
+      const on = Math.floor(performance.now() / 400) % 2, lit = DTC.Clock.night > 0.15;
+      for (let i = 1; i < w - 1; i += 2) {
+        const c = (Math.floor(i / 2) % 2 === on && lit) ? '#fff4c2' : lit ? '#f2b705' : '#d9a441';
+        R(g, x0 + i, gy - 3, 1, 1, c); R(g, x0 + i, gy + 3, 1, 1, c);
+      }
+      for (const sx of [x0, x0 + w - 1]) for (let j = -1; j <= 1; j += 2) R(g, sx, gy + j, 1, 1, lit ? '#fff4c2' : '#d9a441');
+    }
     P.awning(g, x0 - 1, gy + 4, w + 2, '#e5534b', '#f4f1ea');
     const paper = (text, color) => {
       const px = x0 + (w >> 1) - 15, py = iy + 3;
@@ -38,24 +50,38 @@
     if (!DTC.Shop.opened) { P.shutter(g, x0, iy, w, fl - iy); paper('SẮP MỞ CỬA', '#c8443a'); return true; }
     if (!DTC.Shop.selling) { P.shutter(g, x0, iy, w, fl - iy); paper('6:00 – 22:00', '#3a2a22'); return true; }
     R(g, x0, iy, w, fl - iy, '#4a3a32');
-    // Kệ hàng: 3 tầng, mỗi tầng 2 món; số hàng vẽ theo còn bao nhiêu so với kệ chứa
-    const items = SD().items, cx = counterX() - 9, sw = Math.floor((cx - x0 - 4) / 2);
-    for (let row = 0; row < 3; row++) {
-      const y = iy + 2 + row * 5;
-      R(g, x0 + 1, y + 3, cx - x0 - 2, 1, '#8b5a3c');
-      for (let c = 0; c < 2; c++) {
-        const it = items[row * 2 + c];
-        if (!it) continue;
-        const m = DTC.ShopArt.mini(it.id), slots = Math.floor((sw - 1) / (m.width + 1)), n = Math.ceil(slots * DTC.Shop.stock(it.id) / it.cap);
-        for (let i = 0; i < n; i++) g.drawImage(m, x0 + 2 + c * sw + i * (m.width + 1), y + 3 - m.height);   // hình nhỏ từng món (js/gfx/shop-art.js)
-      }
+    // Kệ hàng: 3 tầng, món chia đều các cột (cấp càng cao càng nhiều món); số hàng vẽ theo còn bao nhiêu so với kệ chứa.
+    // Có tủ mát (cấp 3) thì món lạnh bày trong tủ bên phải quầy.
+    const fridge = !!DTC.Shop.tier.cold, all = DTC.Shop.items, items = all.filter(x => !(fridge && x.cold));
+    const cx = counterX() - 9, cols = Math.max(2, Math.ceil(items.length / 3)), sw = Math.floor((cx - x0 - 4) / cols);
+    const row = (it, x, y, wd) => {
+      const m = DTC.ShopArt.mini(it.id), slots = Math.max(1, Math.floor((wd - 1) / (m.width + 1))), n = Math.ceil(slots * DTC.Shop.stock(it.id) / DTC.Shop.capOf(it.id));
+      for (let i = 0; i < n; i++) g.drawImage(m, x + i * (m.width + 1), y - m.height);   // hình nhỏ từng món (js/gfx/shop-art.js)
+    };
+    if (lvl >= 2) { R(g, x0 + 1, iy + 1, 1, fl - iy - 1, '#8a8f99'); R(g, cx - 2, iy + 1, 1, fl - iy - 1, '#8a8f99'); }   // kệ sắt
+    for (let r = 0; r < 3; r++) {
+      const y = iy + 2 + r * 5;
+      R(g, x0 + 1, y + 3, cx - x0 - 2, 1, lvl >= 2 ? '#a9aeb8' : '#8b5a3c');
+      for (let c = 0; c < cols; c++) { const it = items[r * cols + c]; if (it) row(it, x0 + 2 + c * sw, y + 3, sw); }
     }
-    // Chủ trọ đứng sau quầy, quầy che chân; hũ kẹo trên quầy
-    DTC.Sprites.draw(g, DTC.Profile.look, counterX(), fl - 2, 'down', 0, waiting().length ? 'binh' : 'vui');
+    if (fridge) {                                                   // tủ mát: khung trắng, cửa kính xanh nhạt, đèn trong tủ
+      const fx = cx + 19, fw = x0 + w - fx - 1, fy = iy + 1, fh = fl - iy - 1, cold = all.filter(x => x.cold);
+      R(g, fx, fy, fw, fh, '#e8eef2'); R(g, fx + 1, fy + 1, fw - 2, fh - 3, '#bfe3f0'); R(g, fx + 1, fy + 1, fw - 2, 1, '#ffffff');
+      for (let r = 0; r < 2; r++) {
+        const y = fy + 5 + r * 5;
+        R(g, fx + 1, y, fw - 2, 1, '#8fc6dc');
+        for (let c = 0; c < 2; c++) { const it = cold[r * 2 + c]; if (it) row(it, fx + 1 + c * ((fw - 2) >> 1), y, (fw - 2) >> 1); }
+      }
+      R(g, fx, fy + fh - 2, fw, 2, '#8a8f99');
+    }
+    // Người đứng sau quầy (chủ trọ, hoặc bé Ngân nếu đã thuê), quầy che chân; hũ kẹo (máy tính tiền từ cấp 4) trên quầy
+    const keeper = DTC.Shop.staff ? (staffLook = staffLook || DTC.Looks.fixed(SD().staff.look)) : DTC.Profile.look;
+    DTC.Sprites.draw(g, keeper, counterX(), fl - 2, 'down', 0, waiting().length > 2 ? 'binh' : 'vui');
     R(g, cx, fl - 7, 18, 7, '#b07a45'); R(g, cx, fl - 7, 18, 1, '#d6a86e');
     R(g, cx + 12, fl - 11, 4, 4, '#bfe3f0'); R(g, cx + 13, fl - 9, 2, 2, '#e5534b'); R(g, cx + 12, fl - 12, 4, 1, '#e8833a');
+    if (lvl >= 4) { R(g, cx + 2, fl - 11, 6, 4, '#5a5f6b'); R(g, cx + 3, fl - 10, 4, 1, '#7fd08f'); R(g, cx + 2, fl - 12, 3, 1, '#8a8f99'); }
     // Bịch bánh treo dưới mái hiên
-    for (let i = 0; i < 6; i++) { const it = items[(i + 2) % items.length]; if (DTC.Shop.stock(it.id) > 0) R(g, x0 + 3 + i * 4, iy, 2, 3 + (i % 2), it.color); }
+    for (let i = 0; i < 6; i++) { const it = all[(i + 2) % all.length]; if (DTC.Shop.stock(it.id) > 0) R(g, x0 + 3 + i * 4, iy, 2, 3 + (i % 2), it.color); }
     // Két nước trước tiệm (còn nước ngọt thì đầy)
     const full = DTC.Shop.stock('ngot') > 0 ? 2 : 1;
     for (let s = 0; s < full; s++) {
@@ -73,11 +99,11 @@
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   const M = n => DTC.util.moneyShort(n);
   function basket() {
-    const items = SD().items.slice(), out = [], k = Math.floor(rr(SD().lines[0], SD().lines[1] + 1));
+    const items = DTC.Shop.items.slice(), out = [], k = Math.floor(rr(SD().lines[0], SD().lines[1] + 1)), P = x => DTC.Shop.pop(x);
     for (let i = 0; i < k && items.length; i++) {
-      const sum = items.reduce((a, x) => a + x.pop, 0);
+      const sum = items.reduce((a, x) => a + P(x), 0);
       let r = rnd() * sum, it = items[0];
-      for (const x of items) { r -= x.pop; if (r <= 0) { it = x; break; } }
+      for (const x of items) { r -= P(x); if (r <= 0) { it = x; break; } }
       items.splice(items.indexOf(it), 1);
       out.push({ id: it.id, n: Math.floor(rr(it.qty[0], it.qty[1] + 1)) });
     }
@@ -94,7 +120,7 @@
     const t = tenant && DTC.Tenants.get(tenant);
     const ask = t && DTC.Shop.wantsCredit(t) ? 'so' : sinceBot >= SD().haggle.gap && rnd() < DTC.Shop.level.haggle ? 'bot' : null;   // xin ghi sổ / mặc cả
     sinceBot = ask === 'bot' ? 0 : sinceBot + 1;
-    customers.push({ look, tenant, ask, x: H.outX, y: Y + Math.round(rr(-1, 1)), to: null, state: 'in', wait: 0, max: SD().patience * rr(0.85, 1.15) * (ask ? 1.4 : 1),
+    customers.push({ look, tenant, ask, x: H.outX, y: Y + Math.round(rr(-1, 1)), to: null, state: 'in', wait: 0, max: DTC.Shop.patience * rr(0.85, 1.15) * (ask ? 1.4 : 1),
       basket: basket(), dir: 'right', frame: 0, walkT: 0, bubble: null, speed: SPEED });
   }
   function leave(c, text) {
@@ -125,13 +151,29 @@
     return r;
   }
 
+  // Kết quả khi hỏi ý (chủ trọ chọn trong hộp, hoặc bé Ngân làm theo dặn)
+  function credit(c, yes) {
+    const t = c.tenant && DTC.Tenants.get(c.tenant), C = SD().credit;
+    if (c.state !== 'wait') return;
+    if (!t) { checkout(c); return; }
+    if (yes) { checkout(c, { credit: true }); t.happy = DTC.util.clamp(t.happy + C.joy, 0, 100); return; }
+    t.happy = DTC.util.clamp(t.happy - C.grief, 0, 100);
+    if (rnd() < C.payLate) checkout(c);
+    else { DTC.Shop.lost('so'); leave(c, 'Thôi để bữa khác…'); }
+  }
+  function haggle(c, yes) {
+    if (c.state !== 'wait') return;
+    if (yes) { checkout(c, { cut: SD().haggle.cut }); return; }
+    if (rnd() < SD().haggle.keep) checkout(c);
+    else { DTC.Shop.lost('bot'); leave(c, 'Mắc vậy thôi khỏi.'); }
+  }
+
   // Khách cần hỏi ý: hộp chọn (dừng game như mọi hộp quyết định)
   const listText = b => b.map(x => { const it = DTC.Shop.item(x.id); return it.name.toLowerCase() + ' ×' + x.n; }).join(', ');
   function ask(c) {
-    const t = c.tenant && DTC.Tenants.get(c.tenant), q = DTC.Shop.quote(c.basket), C = SD().credit, Hg = SD().haggle, L = SD().say;
+    const t = c.tenant && DTC.Tenants.get(c.tenant), q = DTC.Shop.quote(c.basket), Hg = SD().haggle, L = SD().say;
     if (!q) { checkout(c); return; }                                         // hết sạch món khách cần: khỏi hỏi
     const face = DTC.Sprites.portrait(c.look, 'binh');
-    const still = () => c.state === 'wait';
     if (c.ask === 'so' && t) {
       const tab = DTC.Shop.tabOf(t.id);
       DTC.UI.modal({
@@ -140,13 +182,8 @@
           'Mua: ' + listText(c.basket) + ' · ' + M(q) + '.' + (tab ? ' Sổ đang ghi: ' + M(tab) + '.' : ''),
           'Cho ghi thì cuối tháng gõ cửa thu tiền phòng, ai trả đủ là trả luôn sổ. Dọn đi thì mất.'],
         buttons: [
-          { label: 'Cho ghi sổ', onClick: () => { if (!still()) return; checkout(c, { credit: true }); t.happy = DTC.util.clamp(t.happy + C.joy, 0, 100); } },
-          { label: 'Trả tiền mặt nha', kind: 'alt', onClick: () => {
-            if (!still()) return;
-            t.happy = DTC.util.clamp(t.happy - C.grief, 0, 100);
-            if (rnd() < C.payLate) checkout(c);
-            else { DTC.Shop.lost('so'); leave(c, 'Thôi để bữa khác…'); }
-          } },
+          { label: 'Cho ghi sổ', onClick: () => credit(c, true) },
+          { label: 'Trả tiền mặt nha', kind: 'alt', onClick: () => credit(c, false) },
         ],
         auto: { sec: 20, index: 0 },
       });
@@ -158,12 +195,8 @@
       text: ['“' + pick(L.bot) + ' ' + M(q) + ' lấy ' + M(after) + ' nha?”',
         'Mua: ' + listText(c.basket) + '. Bớt thì lời ít hơn; không bớt thì có khi người ta bỏ đi.'],
       buttons: [
-        { label: 'Bớt cho (' + M(after) + ')', onClick: () => { if (still()) checkout(c, { cut: Hg.cut }); } },
-        { label: 'Không bớt', kind: 'alt', onClick: () => {
-          if (!still()) return;
-          if (rnd() < Hg.keep) checkout(c);
-          else { DTC.Shop.lost('bot'); leave(c, 'Mắc vậy thôi khỏi.'); }
-        } },
+        { label: 'Bớt cho (' + M(after) + ')', onClick: () => haggle(c, true) },
+        { label: 'Không bớt', kind: 'alt', onClick: () => haggle(c, false) },
       ],
       auto: { sec: 20, index: 0 },
     });
@@ -177,8 +210,8 @@
     if (DTC.Shop.selling && h < SDD.lastIn && (nextIn -= dt) <= 0) {
       const openSec = (SDD.lastIn - SDD.open[0]) / (DTC.CONFIG.time.dayTo - DTC.CONFIG.time.dayFrom) * DTC.CONFIG.time.secPerDay;
       nextIn = openSec / Math.max(0.5, DTC.Shop.rate) * rr(0.5, 1.5);
-      const queued = customers.filter(c => c.state === 'in' || c.state === 'wait').length;
-      if (queued >= SDD.queue) DTC.Shop.lost('dong');
+      const queued = waiting().length;                          // người đứng chờ ở quầy (người đang đi tới chưa tính)
+      if (queued >= DTC.Shop.queue) DTC.Shop.lost('dong');
       else spawn();
     }
     // Xếp hàng: người tới trước đứng sát quầy
@@ -202,9 +235,21 @@
       c.x += Math.sign(dx) * Math.min(Math.abs(dx), (c.speed || SPEED) * dt);
       c.walkT += dt; c.frame = [1, 0, 2, 0][Math.floor(c.walkT / 0.14) % 4];
     }
-    // Trộm vặt: đông người chờ thì có người qua đường lén lấy hàng rồi chuồn
+    // Người trông tiệm: cứ speed giây tính tiền khách đứng đầu hàng (khách cần hỏi ý thì làm theo dặn)
+    const st = DTC.Shop.staff;
+    if (st && DTC.Shop.selling) {
+      const first = waiting().sort((a, b) => b.x - a.x)[0];
+      if (!first) staffT = Math.min(staffT, SDD.staff.speed * 0.5);
+      else if ((staffT -= dt) <= 0) {
+        staffT = SDD.staff.speed * rr(0.8, 1.2);
+        if (first.ask === 'so') credit(first, st.credit);
+        else if (first.ask === 'bot') haggle(first, st.haggle);
+        else checkout(first);
+      }
+    }
+    // Trộm vặt: đông người chờ thì có người qua đường lén lấy hàng rồi chuồn (có người trông thì ít hơn)
     const T = SDD.theft, w = waiting();
-    if (w.length >= T.crowd && rnd() < T.perSec * dt) {
+    if (w.length >= T.crowd && rnd() < T.perSec * (st ? SDD.staff.theft : 1) * dt) {
       const c = w.filter(k => !k.tenant).pop();
       const st = c && DTC.Shop.steal(T.max);
       if (st) {
@@ -264,6 +309,15 @@
     g.save(); g.globalCompositeOperation = 'lighter';
     g.fillStyle = 'rgba(120, 85, 30, ' + 0.45 * d + ')'; g.fillRect(L.x + 4, gy + 9, L.w - 10, H.floorY - gy - 9);
     g.fillStyle = 'rgba(90, 60, 20, ' + 0.3 * d + ')'; g.fillRect(L.x + 8, H.floorY, L.w - 18, 8);
+    if ((DTC.state.shop.lvl || 1) >= 5) {                          // bảng hiệu đèn (cấp 5): bóng sáng chạy quanh viền, chữ sáng lên
+      const x0 = L.x + 4, w = L.w - 10, sy = gy - 3, on = Math.floor(performance.now() / 400) % 2, hx = counterX() - 8 - x0;   // chừa đầu người đứng quầy
+      g.fillStyle = 'rgba(200, 70, 50, ' + 0.35 * d + ')'; g.fillRect(x0 + 1, sy + 1, hx - 1, 5); g.fillRect(x0 + hx + 16, sy + 1, w - hx - 17, 5);
+      for (let i = 1; i < w - 1; i += 2) {
+        if (i >= hx && i < hx + 16) continue;
+        g.fillStyle = Math.floor(i / 2) % 2 === on ? 'rgba(255, 230, 150, ' + d + ')' : 'rgba(200, 150, 40, ' + 0.6 * d + ')';
+        g.fillRect(x0 + i, sy, 1, 1); g.fillRect(x0 + i, sy + 6, 1, 1);
+      }
+    }
     g.restore();
   }
 

@@ -33,6 +33,8 @@
     'tiem-khach': { poll: () => DTC.ShopScene.waiting > 0, over: true, go: () => { if (!DTC.UI.panelOpen) DTC.ShopPanel.goTo(); } },
     'tiem-hoi': { poll: () => DTC.ShopScene.asking > 0, over: true, go: () => { if (!DTC.UI.panelOpen) DTC.ShopPanel.goTo(); } },
     'tiem-hu': { poll: () => !me() && S().shop.open && DTC.data.shop.items.some(x => x.life && DTC.Shop.expiring(x.id) > 0) },
+    'tiem-cap': { poll: () => !me() && S().shop.open && S().shop.lvl === 1 && !DTC.Shop.upgradeBlock() },
+    'tiem-nguoi': { poll: () => !me() && DTC.Shop.canHire && !S().shop.staff && S().shop.lvl >= 2 },
     'tiem-het': { poll: () => !me() && S().shop.open && !S().shop.order && DTC.Shop.empties.length >= 2 },
     'tien-it': { poll: () => !me() && S().money < 1000000 && S().debt > 0 },
     'chuong-2': { poll: () => DTC.Chapters.n >= 2 && S().chapter.intro },

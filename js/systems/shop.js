@@ -9,20 +9,25 @@
 //   - Ghi sổ: người thuê mua chịu (tab), gõ cửa thu tiền phòng cuối tháng mà trả đủ thì trả luôn sổ; dọn đi thì mất.
 //   - Trộm vặt: đông khách chờ lâu (shop-scene) → steal().
 //   - Người thuê hay mua ở tiệm thì vui, hay hỏi hụt thì buồn (parts, Happiness gọi).
-// state.shop = { open, stock: { món: số }, lots: { món có hạn: [{ n, d (ngày nhập) }] }, order, price, tab: { người: tiền },
+//   Bước C:
+//   - Cấp tiệm 1–5 (upgrade): cần đã bán cho đủ khách + tiền; kệ chứa nhiều hơn, đông khách hơn, mở món mới, tủ mát (món lạnh bán chạy).
+//   - Người trông tiệm (hire / fire): tự tính tiền (shop-scene), tự quyết ghi sổ / mặc cả theo dặn, từ cấp có auto thì tự nhập hàng
+//     lúc tối (món dưới restockAt). Lương theo ngày làm, trả cuối tháng (sổ nhóm 'tiem').
+// state.shop = { open, lvl (cấp), staff: { days, credit, haggle, restock } | null, paidM, stock: { món: số }, lots: { món có hạn: [{ n, d (ngày nhập) }] }, order, price, tab: { người: tiền },
 //               fans: { người: { buy, miss } } (tháng này), today / month / total: sổ, last: tháng trước }
 // Sự kiện: shop:open · shop:order · shop:deliver · shop:sale { amount, gain, who, miss, credit, cut } · shop:lost { why } · shop:day ·
 //          shop:price { level } · shop:spoil { item, n, cost } · shop:give { item, n } · shop:steal { item, n } ·
-//          shop:tabPay { tenant, amount } · shop:tabLost { tenant, amount }
+//          shop:tabPay { tenant, amount } · shop:tabLost { tenant, amount } ·
+//          shop:upgrade { lvl } · shop:hire · shop:fire { paid } · shop:wage { amount, days } · shop:autoOrder { items, cost } · shop:autoFail { items (món thiếu tiền nhập), cost }
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.shop;
   const S = () => DTC.state.shop;
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
-  const book = () => ({ n: 0, rev: 0, gain: 0, buy: 0, lost: 0, spoil: 0, stolen: 0 });
+  const book = () => ({ n: 0, rev: 0, gain: 0, buy: 0, lost: 0, spoil: 0, stolen: 0, wage: 0 });
 
   DTC.module('Shop', {
-    blank() { return { open: false, stock: {}, lots: {}, order: null, price: 'thuong', tab: {}, fans: {}, today: book(), month: book(), last: null, total: book() }; },
+    blank() { return { open: false, lvl: 1, staff: null, paidM: -1, stock: {}, lots: {}, order: null, price: 'thuong', tab: {}, fans: {}, today: book(), month: book(), last: null, total: book() }; },
     newGame(s) { s.shop = this.blank(); },
     // Bản lưu từ bước A thiếu chỗ nào thì bù (món có hạn: coi hàng đang có là mới nhập hôm nay)
     afterLoad(s) {
@@ -36,6 +41,7 @@
       DTC.on('day:start', () => {
         const sh = S();
         if (!sh || !sh.open) return;
+        if (sh.staff) sh.staff.days++;                    // người trông làm thêm một ngày (ngày thuê tính luôn)
         this.spoil();
         const y = sh.today;
         sh.today = book();
@@ -48,6 +54,7 @@
         sh.month = book();
         sh.fans = {};                                     // Happiness đã tính xong cuối tháng trước
       });
+      DTC.on('month:end', () => this.payWage());
       // Cuối tháng gõ cửa (cả lúc đòi bằng được): trả đủ tiền phòng thì trả luôn sổ tạp hoá
       DTC.on('rent:knock', ({ room, result }) => this.payTab(room, result));
       DTC.on('tenant:out', ({ tenant }) => {
@@ -61,6 +68,10 @@
     update() {
       const sh = S();
       if (sh && sh.order && dayNo() > sh.order.at && DTC.Clock.hour >= D().deliverAt) this.deliver();
+      if (sh && sh.staff && sh.staff.restock && this.tier.auto && sh.staff.autoDay !== dayNo() && DTC.Clock.hour >= D().staff.restockHour) {
+        sh.staff.autoDay = dayNo();
+        this.autoOrder();
+      }
     },
 
     get opened() { return !!(DTC.state && S() && S().open); },
@@ -70,8 +81,90 @@
     stock(id) { return S().stock[id] || 0; },
     pending(id) { const o = S().order; return (o && o.items[id]) || 0; },
     // Phần kệ còn hàng (0–1): số món còn hàng / tổng số món
-    get fill() { const L = D().items; return L.filter(x => this.stock(x.id) > 0).length / L.length; },
-    get empties() { return D().items.filter(x => this.stock(x.id) <= 0); },
+    get fill() { const L = this.items; return L.filter(x => this.stock(x.id) > 0).length / L.length; },
+    get empties() { return this.items.filter(x => this.stock(x.id) <= 0); },
+    // ----- Cấp tiệm -----
+    get tier() { return D().tiers[(S() && S().lvl || 1) - 1]; },
+    get next() { return D().tiers[S().lvl] || null; },               // cấp kế (null = đã nâng hết)
+    get items() { const l = S() ? S().lvl : 1; return D().items.filter(x => (x.tier || 1) <= l); },   // món đang bán
+    has(id) { return (this.item(id).tier || 1) <= S().lvl; },
+    capOf(id) { const x = this.item(id); return Math.round(x.cap * this.tier.cap / x.pack) * x.pack; },
+    get queue() { return this.tier.queue || D().queue; },
+    get patience() { return D().patience * (this.tier.patience || 1); },
+    // Độ hay mua của món (tủ mát: món lạnh bán chạy)
+    pop(x) { return x.pop * (x.cold && this.tier.cold ? this.tier.cold : 1); },
+    // Nâng cấp được chưa: '' = được, không thì lý do
+    upgradeBlock() {
+      const n = this.next, sh = S();
+      if (!n) return 'max';
+      if (sh.total.n < n.need) return 'need';
+      if (DTC.state.money < n.cost) return 'money';
+      return '';
+    },
+    upgrade() {
+      if (this.upgradeBlock()) return false;
+      const sh = S(), n = this.next;
+      DTC.Economy.add(-n.cost, 'Nâng cấp tiệm tạp hoá: ' + n.name.toLowerCase(), 'nangcap');
+      sh.lvl++;
+      DTC.emit('shop:upgrade', { lvl: sh.lvl, tier: n });
+      return true;
+    },
+
+    // ----- Người trông tiệm -----
+    get staff() { return (S() && S().staff) || null; },
+    get canHire() { return this.opened && S().lvl >= D().staff.from; },
+    hire() {
+      const sh = S();
+      if (!this.canHire || sh.staff) return false;
+      sh.staff = { days: 1, credit: true, haggle: false, restock: true, autoDay: -1 };
+      DTC.emit('shop:hire', {});
+      return true;
+    },
+    // Lương theo ngày làm (30 ngày = wage)
+    wageFor(days) { return Math.round(D().staff.wage * days / DTC.CONFIG.time.daysPerMonth / 10000) * 10000; },
+    fire() {
+      const sh = S();
+      if (!sh.staff) return false;
+      const paid = this.wageFor(sh.staff.days);
+      if (paid) this.payOut(paid, sh.staff.days);
+      sh.staff = null;
+      DTC.emit('shop:fire', { paid });
+      return true;
+    },
+    setStaff(k, v) { const st = this.staff; if (st && k in st) { st[k] = v; DTC.emit('shop:staff', { k, v }); } },
+    payOut(amount, days) {
+      const sh = S();
+      DTC.Economy.add(-amount, 'Lương ' + D().staff.call + ' trông tiệm (' + days + ' ngày)', 'tiem');
+      sh.month.wage += amount; sh.total.wage += amount;
+      DTC.emit('shop:wage', { amount, days });
+    },
+    payWage() {
+      const sh = S(), m = DTC.state.time.m;
+      if (!sh || !sh.staff || sh.paidM === m) return;
+      sh.paidM = m;
+      const a = this.wageFor(sh.staff.days);
+      if (a) this.payOut(a, sh.staff.days);
+      sh.staff.days = 0;
+    },
+    // Người trông tự nhập hàng: món nào dưới restockAt kệ (tính cả hàng đang chờ giao) thì đặt cho đầy.
+    // Không đủ tiền (chừa lại staff.keep) thì nhập món bán chạy trước, tới đâu hay tới đó.
+    autoOrder() {
+      const want = {}, short = [];
+      let left = DTC.state.money - D().staff.keep;                // chừa lại ít tiền trong túi
+      for (const x of this.items.slice().sort((a, b) => this.pop(b) - this.pop(a))) {
+        const c = this.capOf(x.id);
+        if (this.stock(x.id) + this.pending(x.id) >= c * D().staff.restockAt) continue;
+        const r = this.room(x.id), n = x.life ? Math.min(r, Math.ceil(c * 0.5 / x.pack) * x.pack) : Math.floor(r / x.pack) * x.pack || r;   // món có hạn: nhập nửa kệ thôi cho khỏi hư
+        if (n <= 0) continue;
+        const k = Math.min(n, Math.floor(left / x.buy / x.pack) * x.pack);
+        if (k < n) short.push(x);
+        if (k > 0) { want[x.id] = k; left -= k * x.buy; }
+      }
+      const cost = this.cost(want);
+      if (short.length) DTC.emit('shop:autoFail', { items: short, cost });
+      if (cost && this.order(want)) { DTC.emit('shop:autoOrder', { items: want, cost }); return true; }
+      return false;
+    },
     // Ki-ốt P1 đang mở tạp hoá: giành khách
     get kioskRival() { const k = DTC.Kiosk && DTC.Kiosk.shop; return !!(k && k.type === 'tap-hoa' && DTC.Kiosk.stage === 'shop'); },
     // Khách mỗi ngày (ước chừng)
@@ -79,7 +172,7 @@
       const C = D().customers, f = this.fill;
       let r = C.base + C.perTenant * DTC.Tenants.list().length;
       r *= C.emptyMul + (1 - C.emptyMul) * f;
-      r *= this.level.cust;
+      r *= this.level.cust * this.tier.cust;
       if (this.kioskRival) r *= C.kioskMul;
       return r;
     },
@@ -91,7 +184,7 @@
 
     // ----- Kho: thêm / lấy (món có hạn giữ theo lô, lấy lô cũ trước) -----
     add(id, n) {
-      const sh = S(), x = this.item(id), k = Math.min(n, x.cap - this.stock(id));
+      const sh = S(), x = this.item(id), k = Math.min(n, this.capOf(id) - this.stock(id));
       if (k <= 0) return 0;
       sh.stock[id] = this.stock(id) + k;
       if (x.life) (sh.lots[id] = sh.lots[id] || []).push({ n: k, d: dayNo() });
@@ -144,7 +237,7 @@
     },
 
     // ----- Nhập hàng: items { món: số } -----
-    room(id) { return Math.max(0, this.item(id).cap - this.stock(id) - this.pending(id)); },   // kệ còn chỗ (trừ hàng đang chờ giao)
+    room(id) { return Math.max(0, this.capOf(id) - this.stock(id) - this.pending(id)); },   // kệ còn chỗ (trừ hàng đang chờ giao)
     cost(items) { return Object.entries(items).reduce((a, [id, n]) => a + n * this.item(id).buy, 0); },
     order(items) {
       const sh = S();
@@ -164,7 +257,7 @@
     // Đủ đầy kệ: mỗi món nhập thêm cho tới đầy (tròn theo pack, không quá chỗ trống)
     fillUp() {
       const out = {};
-      for (const x of D().items) { const r = this.room(x.id), n = Math.floor(r / x.pack) * x.pack || r; if (n > 0) out[x.id] = n; }
+      for (const x of this.items) { const r = this.room(x.id), n = Math.floor(r / x.pack) * x.pack || r; if (n > 0) out[x.id] = n; }
       return out;
     },
     deliver() {
@@ -209,7 +302,7 @@
     },
     // Trộm vặt: lấy vài món nhỏ còn hàng
     steal(max) {
-      const L = D().items.filter(x => this.stock(x.id) > 0 && x.id !== 'trung');
+      const L = this.items.filter(x => this.stock(x.id) > 0 && !x.life && x.buy < 15000);   // món nhỏ dễ bỏ túi
       if (!L.length) return null;
       const x = L[Math.floor(Math.random() * L.length)], n = this.take(x.id, 1 + Math.floor(Math.random() * max));
       const sh = S();

@@ -86,7 +86,7 @@
     if (me.utility) row('Điện nước (thu − trả)', signed(tot.diennuoc), tot.diennuoc < 0 ? 'bad' : '');
     if (tot.matbang) row('Tiền mặt bằng (ki-ốt)', signed(tot.matbang));
     if (tot.hui) row('Hụi cô Tư (hốt − góp)', signed(tot.hui), tot.hui < 0 ? 'bad' : '');
-    if (tot.tiem) row('Tiệm tạp hoá (bán − nhập hàng)', signed(tot.tiem), tot.tiem < 0 ? 'bad' : '');
+    if (tot.tiem) row('Tiệm tạp hoá (bán − nhập hàng, lương)', signed(tot.tiem), tot.tiem < 0 ? 'bad' : '');
     if (tot.chothue) row('Cho thuê chỗ (biển, xe, ăng-ten)', signed(tot.chothue), tot.chothue < 0 ? 'bad' : '');
     if (tot.coc) row('Tiền cọc', signed(tot.coc));
     if (tot.sua) row('Sửa chữa', signed(tot.sua), 'bad');

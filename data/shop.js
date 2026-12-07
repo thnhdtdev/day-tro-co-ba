@@ -13,6 +13,12 @@
 //   life      món có hạn dùng (ngày): để quá thì hư, bỏ đi · credit: người thuê xin ghi sổ, cuối tháng trả cùng tiền phòng
 //   haggle    mặc cả: bớt bao nhiêu, không bớt thì bao nhiêu phần khách vẫn mua, gap khách nghỉ giữa hai lần mặc cả · theft: đông khách chờ lâu thì có người lén lấy hàng
 //   fans      người thuê vui / buồn cuối tháng vì tiệm (Happiness.parts)
+// Bước C (nâng cấp, mở món, thuê người trông):
+//   items.tier  món mở từ cấp mấy (không ghi = có sẵn) · cold: món để tủ mát (từ cấp có cold thì khách hay mua hơn)
+//   tiers     cấp tiệm 1–5: cost tiền nâng (nhóm sổ nangcap), need đã bán cho bao nhiêu khách (state.shop.total.n),
+//             cap nhân kệ chứa, cust nhân số khách, cold nhân độ hay mua món lạnh, queue / patience đứng chờ, auto: người trông tự nhập hàng được
+//   staff     người trông tiệm: thuê được từ cấp from, lương wage mỗi tháng (tính theo ngày làm, trả cuối tháng),
+//             speed giây tính tiền một khách, theft nhân tỉ lệ trộm, restockAt món dưới mức này (phần kệ) thì tự đặt hàng lúc restockHour, chừa lại keep trong túi
 DTC.data.shop = {
   openCost: 800000,
   gift: { mi: 20, nuoc: 12, ngot: 12, trung: 30, snack: 10, giay: 8 },
@@ -21,14 +27,20 @@ DTC.data.shop = {
   deliverAt: 6,              // đặt hàng hôm nay: sáng mai 6 giờ xe giao
   items: [
     { id: 'mi',    name: 'Mì gói',        unit: 'gói',  buy: 4000, sell: 6000,  cap: 40, pack: 10, pop: 4, qty: [1, 4], color: '#f2b705', dark: '#c98f00' },
-    { id: 'nuoc',  name: 'Nước suối',     unit: 'chai', buy: 4000, sell: 7000,  cap: 30, pack: 6,  pop: 3, qty: [1, 3], color: '#bfe3f0', dark: '#5bb8f0' },
-    { id: 'ngot',  name: 'Nước ngọt',     unit: 'lon',  buy: 8000, sell: 12000, cap: 30, pack: 6,  pop: 3, qty: [1, 3], color: '#e5534b', dark: '#a8322b' },
+    { id: 'nuoc',  name: 'Nước suối',     unit: 'chai', buy: 4000, sell: 7000,  cap: 30, pack: 6,  pop: 3, qty: [1, 3], cold: true, color: '#bfe3f0', dark: '#5bb8f0' },
+    { id: 'ngot',  name: 'Nước ngọt',     unit: 'lon',  buy: 8000, sell: 12000, cap: 30, pack: 6,  pop: 3, qty: [1, 3], cold: true, color: '#e5534b', dark: '#a8322b' },
     { id: 'trung', name: 'Trứng gà',      unit: 'quả',  buy: 3000, sell: 4500,  cap: 60, pack: 10, pop: 2, qty: [4, 10], life: 6, color: '#f4e4c8', dark: '#d9b98a' },
     { id: 'snack', name: 'Bánh snack',    unit: 'gói',  buy: 5000, sell: 8000,  cap: 30, pack: 6,  pop: 2, qty: [1, 3], color: '#6cc08b', dark: '#3f9b5f' },
     { id: 'giay',  name: 'Giấy vệ sinh',  unit: 'cuộn', buy: 5000, sell: 8000,  cap: 20, pack: 5,  pop: 1, qty: [1, 4], color: '#f4f1ea', dark: '#c9c2b0' },
+    { id: 'caphe', name: 'Cà phê gói',    unit: 'gói',  buy: 3000, sell: 5000,  cap: 40, pack: 10, pop: 3, qty: [1, 5], tier: 2, color: '#8a5a3b', dark: '#5b3b2c' },
+    { id: 'daugoi',name: 'Dầu gội gói',   unit: 'gói',  buy: 2000, sell: 3500,  cap: 50, pack: 10, pop: 2, qty: [2, 6], tier: 2, color: '#b783ec', dark: '#7e5bc0' },
+    { id: 'sua',   name: 'Sữa hộp',       unit: 'hộp',  buy: 6000, sell: 9000,  cap: 30, pack: 6,  pop: 3, qty: [1, 4], tier: 3, cold: true, life: 10, color: '#f4f1ea', dark: '#5bb8f0' },
+    { id: 'bia',   name: 'Bia lon',       unit: 'lon',  buy: 12000, sell: 17000, cap: 36, pack: 6, pop: 3, qty: [2, 6], tier: 3, cold: true, color: '#2f7a4c', dark: '#f2b705' },
+    { id: 'gao',   name: 'Gạo',           unit: 'ký',   buy: 18000, sell: 24000, cap: 20, pack: 5, pop: 1.5, qty: [1, 3], tier: 4, color: '#f4f1ea', dark: '#6cc08b' },
+    { id: 'botgiat', name: 'Bột giặt',    unit: 'bịch', buy: 22000, sell: 30000, cap: 12, pack: 4, pop: 1, qty: [1, 1], tier: 4, color: '#3d6fa8', dark: '#5bb8f0' },
   ],
   lines: [1, 3],             // khách mua mấy món khác nhau
-  customers: { base: 3.5, perTenant: 0.5, emptyMul: 0.35, kioskMul: 0.7 },
+  customers: { base: 5, perTenant: 0.5, emptyMul: 0.35, kioskMul: 0.7 },
   patience: 8,
   queue: 4,
   tenantChance: 0.35,
@@ -42,6 +54,25 @@ DTC.data.shop = {
   haggle: { cut: 0.1, keep: 0.55, gap: 6 },   // gap: mặc cả xong thì ít nhất 6 khách sau không ai mặc cả (tối đa 1 / 7 khách)
   theft: { crowd: 3, perSec: 0.015, max: 3 },
   fans: { buys: 3, miss: 2 },          // mua từ 3 lần / tháng: "tiệm dưới nhà tiện" +1 · hỏi hụt từ 2 lần: "tiệm hay hết hàng" −1
+
+  // Bước C: cấp tiệm (cấp 1 = lúc mới mở)
+  tiers: [
+    { name: 'Tiệm cô Tư để lại', cap: 1, cust: 1,
+      text: 'Kệ gỗ cũ, sáu món cơ bản.' },
+    { name: 'Đóng kệ mới', cost: 2500000, need: 60, cap: 1.5, cust: 1.4,
+      text: 'Kệ sắt cao tới trần: chứa nhiều hàng hơn, bày thêm cà phê gói, dầu gội gói. Thuê được người trông tiệm.' },
+    { name: 'Tủ mát', cost: 5000000, need: 180, cap: 1.5, cust: 1.8, cold: 1.6,
+      text: 'Tủ mát đứng: nước lạnh bán chạy hơn hẳn, bán thêm sữa hộp, bia lon.' },
+    { name: 'Máy tính tiền', cost: 8000000, need: 350, cap: 2, cust: 2.3, cold: 1.6, queue: 5, patience: 1.3, auto: true,
+      text: 'Máy tính tiền, quầy rộng: khách chịu chờ lâu hơn, thêm chỗ đứng chờ, bán thêm gạo, bột giặt. Người trông tiệm tự nhập hàng được.' },
+    { name: 'Bảng hiệu đèn', cost: 12000000, need: 600, cap: 2.5, cust: 3.3, cold: 1.6, queue: 5, patience: 1.3, auto: true,
+      text: 'Bảng hiệu đèn sáng cả hẻm: người ngoài đường thấy, ghé đông hơn nhiều.' },
+  ],
+  staff: {
+    call: 'bé Ngân', name: 'Ngân', look: 'beNgan', role: 'Cháu cô Tư · 18 tuổi',
+    say: 'Dạ con mới học xong lớp 12, đang kiếm việc làm thêm. Cô Tư nói anh cần người trông tiệm, con trông được hết, tính tiền nhanh lắm!',
+    from: 2, wage: 2500000, speed: 0.6, theft: 0.25, restockAt: 0.35, restockHour: 21, keep: 1000000,
+  },
 
   // Lời khách (bong bóng)
   say: {

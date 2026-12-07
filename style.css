@@ -866,3 +866,17 @@ b.down { color: var(--bad); }
 .sh-give { margin-top: calc(var(--u) * 0.8px); width: auto; }
 #notices .shop-chip .sh-ask, .sh-ask { background: #f0a050; border-color: #b8641f; color: #3a2a22; }
 @media (max-width: 600px) { .sh-prices { grid-template-columns: 1fr; } }
+/* Tiệm tạp hoá bước C: cấp tiệm, người trông tiệm */
+.sh-tier { display: grid; gap: calc(var(--u) * 1px); }
+.sh-tier > b { font-size: calc(var(--u) * 4px); }
+.sh-tier .mg-btn { justify-self: start; width: auto; }
+.sh-new { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u) * 1.5px) calc(var(--u) * 3px); font-size: calc(var(--u) * 3.4px); color: #6b5545; font-weight: 700; }
+.sh-new-it { display: inline-flex; align-items: center; gap: calc(var(--u) * 0.8px); }
+.sh-new-it .sh-ico { width: calc(var(--u) * 12px); height: calc(var(--u) * 10px); }
+.sh-staff .mg-info { display: grid; gap: calc(var(--u) * 1px); }
+.sh-staff .big-btn { justify-self: start; width: auto; }
+.sh-opt-row { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u) * 1.2px); font-size: calc(var(--u) * 3.4px); color: #5a4636; font-weight: 700; }
+.sh-opt-row > span { min-width: calc(var(--u) * 42px); }
+.sh-opt { padding: calc(var(--u) * 0.6px) calc(var(--u) * 2.2px); border: calc(var(--u) * 0.5px) solid #ead9b8; border-radius: calc(var(--u) * 2px); background: #fffaf0; color: var(--ink); font: inherit; font-size: calc(var(--u) * 3.3px); cursor: pointer; }
+.sh-opt.on { border-color: #d9a441; background: #fff0c8; box-shadow: 0 0 0 calc(var(--u) * 0.4px) #d9a441; }
+.sh-opt:disabled { opacity: 0.45; cursor: default; }
