@@ -20,7 +20,8 @@
   const pick = a => a[Math.floor(rnd() * a.length)];
   const TEXT = '"VT323", monospace';
   const Y = 168;                                 // chỗ khách đứng trước quầy
-  const SPEED = 40;
+  const SPEED = 40;                              // tốc độ đi (nhân CONFIG.people.walkMul)
+  const WM = () => DTC.CONFIG.people.walkMul || 1;
   const lot = () => H.lots[H.shopLot];
   const counterX = () => { const L = lot(); return L.x + L.w - 28; };          // chủ trọ đứng sau quầy, khách đứng trước
   const spotX = i => counterX() - 13 - i * 13;                               // khách đứng lệch trái quầy cho khỏi che chủ trọ
@@ -269,8 +270,8 @@
       if (c.state === 'wait') c.wait += dt;                       // đang nhích lên trong hàng: vẫn tính giờ chờ
       if (c.state === 'wait' && c.wait >= c.max) { DTC.Shop.lost('lau'); leave(c, pick(SDD.say.lau)); continue; }
       c.dir = dx > 0 ? 'right' : 'left';
-      c.x += Math.sign(dx) * Math.min(Math.abs(dx), (c.speed || SPEED) * dt);
-      c.walkT += dt; c.frame = [1, 0, 2, 0][Math.floor(c.walkT / 0.14) % 4];
+      c.x += Math.sign(dx) * Math.min(Math.abs(dx), (c.speed || SPEED) * WM() * dt);
+      c.walkT += dt * WM(); c.frame = [1, 0, 2, 0][Math.floor(c.walkT / 0.14) % 4];
     }
     // Người trông tiệm: cứ speed giây tính tiền khách đứng đầu hàng (khách cần hỏi ý thì làm theo dặn)
     const st = DTC.Shop.staff;
@@ -303,8 +304,8 @@
         else { shipper.frame = 0; shipper.dir = 'up'; }
       } else {
         shipper.dir = dx > 0 ? 'right' : 'left';
-        shipper.x += Math.sign(dx) * Math.min(Math.abs(dx), SPEED * dt);
-        shipper.walkT += dt; shipper.frame = [1, 0, 2, 0][Math.floor(shipper.walkT / 0.14) % 4];
+        shipper.x += Math.sign(dx) * Math.min(Math.abs(dx), SPEED * WM() * dt);
+        shipper.walkT += dt * WM(); shipper.frame = [1, 0, 2, 0][Math.floor(shipper.walkT / 0.14) % 4];
       }
     }
     for (const f of floats.slice()) { f.t -= dt; f.y -= dt * 8; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }

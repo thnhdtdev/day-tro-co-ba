@@ -241,6 +241,7 @@
       spawn('ball', { x: cx - 14, y: LANES[1] + 1, cx, life, speed: 60, to: null, hop: 0 });
     }
     // Di chuyển
+    const wm = DTC.CONFIG.people.walkMul || 1;                       // tốc độ đi chung (config.js)
     for (const w of walkers.slice()) {
       if (w.bubble && (w.bubble.t -= dt) <= 0) w.bubble = null;
       if (w.kind === 'kid' || w.kind === 'ball') {
@@ -251,7 +252,7 @@
           if (w.goal != null) {
             const dx = w.goal - w.x;
             if (Math.abs(dx) < 1) { w.goal = null; w.wait = rr(0.3, 1.5); w.frame = 0; }
-            else { w.dir = dx > 0 ? 'right' : 'left'; w.x += Math.sign(dx) * Math.min(Math.abs(dx), w.speed * dt); w.walkT += dt; w.frame = Math.floor(w.walkT / 0.12) % 2 + 1; }
+            else { w.dir = dx > 0 ? 'right' : 'left'; w.x += Math.sign(dx) * Math.min(Math.abs(dx), w.speed * wm * dt); w.walkT += dt * wm; w.frame = Math.floor(w.walkT / 0.12) % 2 + 1; }
           }
           continue;
         }
@@ -261,7 +262,7 @@
             const target = kids[w.side ? 1 : 0];
             const dx = target.x - w.x;
             if (Math.abs(dx) < 4) w.side = !w.side;
-            w.x += Math.sign(dx) * Math.min(Math.abs(dx), w.speed * dt);
+            w.x += Math.sign(dx) * Math.min(Math.abs(dx), w.speed * wm * dt);
             w.hop += dt * 10;
           }
           continue;
@@ -269,8 +270,8 @@
       }
       const dx = w.to - w.x;
       w.dir = dx > 0 ? 'right' : 'left';
-      w.x += Math.sign(dx) * Math.min(Math.abs(dx), w.speed * dt);
-      w.walkT += dt; w.frame = [1, 0, 2, 0][Math.floor(w.walkT / 0.14) % 4];
+      w.x += Math.sign(dx) * Math.min(Math.abs(dx), w.speed * wm * dt);
+      w.walkT += dt * wm; w.frame = [1, 0, 2, 0][Math.floor(w.walkT / 0.14) % 4];
       if (w.kind === 'ball') w.hop += dt * 10;
       if ((w.kind === 'xoi' || w.kind === 'rac') && (w.sayT -= dt) <= 0) {
         w.sayT = rr(4, 7);

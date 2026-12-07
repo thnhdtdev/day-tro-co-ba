@@ -38,6 +38,7 @@ DTC.CONFIG = {
   // ----- Người đi lại trong dãy trọ -----
   people: {
     walkSpeed: 50,          // điểm / giây (trước là 32)
+    walkMul: 2,             // nhân tốc độ đi của MỌI người (dãy trọ, hẻm, tiệm, ki-ốt), không đổi giờ trong game; bước chân nhanh theo
     stepSec: 0.1,           // mỗi khung bước chân bao lâu; đi nhanh thì bước nhanh theo
     hurry: 2.5,             // tối về ngủ thì đi nhanh gấp mấy lần
   },
