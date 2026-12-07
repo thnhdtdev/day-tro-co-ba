@@ -136,7 +136,6 @@
   function close() {
     editing = null;
     $('manage').hidden = true;
-    DTC.Game.release('manage');
   }
 
   // Nút avatar trên thanh trên
@@ -150,6 +149,7 @@
 
   DTC.module('Manage', {
     init() {
+      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change']);   // bảng không dừng game: có chuyện thì vẽ lại
       $('btn-profile').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
       $('manage').addEventListener('click', e => { if (e.target.id === 'manage') close(); });   // bấm ra ngoài thì đóng
       window.addEventListener('resize', () => { faceDrawn = false; });
@@ -159,7 +159,6 @@
       editing = null;
       render();
       $('manage').hidden = false;
-      DTC.Game.hold('manage');
     },
     get isOpen() { return !$('manage').hidden; },
   });

@@ -50,11 +50,11 @@
 
   function step(a, dt) {
     const wet = DTC.BigEvents.flooding && !inRoomY(a.y) ? 0.55 : 1;      // ngập: lội nước đi chậm
-    const p = a.path[0], dx = p.x - a.x, dy = p.y - a.y, dist = Math.hypot(dx, dy), s = CP.walkSpeed * dt * (a.hurry ? CP.hurry : 1) * wet;
+    const p = a.path[0], dx = p.x - a.x, dy = p.y - a.y, dist = Math.hypot(dx, dy), s = CP.walkSpeed * (CP.walkMul || 1) * dt * (a.hurry ? CP.hurry : 1) * wet;
     if (Math.abs(dx) >= Math.abs(dy)) a.dir = dx > 0 ? 'right' : 'left'; else a.dir = dy > 0 ? 'down' : 'up';
     if (dist <= s) { a.x = p.x; a.y = p.y; a.path.shift(); } else { a.x += dx / dist * s; a.y += dy / dist * s; }
     a.walkT += dt;
-    a.frame = [1, 0, 2, 0][Math.floor(a.walkT / CP.stepSec) % 4];
+    a.frame = [1, 0, 2, 0][Math.floor(a.walkT * (CP.walkMul || 1) / CP.stepSec) % 4];
     if (!a.path.length) { a.frame = 0; a.walkT = 0; }
   }
 

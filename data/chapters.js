@@ -29,7 +29,7 @@ DTC.data.chapters = [
       'Cô tính xây thêm tầng 2 cho dãy mình. Chị Hằng ngân hàng sẽ ghé nói chuyện vay, con coi trong bảng Nâng cấp.',
       'Năm nay người tới thuê cũng đa dạng hơn: dân văn phòng, công nhân, gia đình có con nhỏ, cả người nước ngoài với dân nghệ sĩ nữa.',
       'Mà nè: từ giờ điện nước có đồng hồ riêng từng phòng, ai xài nhiêu trả nhiêu. Cho thuê thì nhớ hỏi người ta có muốn ký hợp đồng không.',
-      'Con nhớ sống cho đẹp với hàng xóm trong hẻm: cô Tư tạp hoá, anh Sơn cà phê, chú Bảy tổ trưởng. Muốn xây tầng phải nhờ chú Bảy ký giấy đó.',
+      'Con nhớ sống cho đẹp với hàng xóm trong hẻm: cô Tư (chủ tiệm tạp hoá cũ), anh Sơn cà phê, chú Bảy tổ trưởng. Muốn xây tầng phải nhờ chú Bảy ký giấy đó.',
       'Mục tiêu năm nay: xây xong tầng 2, lấp đầy phòng, giữ từ 3,5 sao. Làm được cô thưởng 10 triệu!',
     ],
     outroGood: ['Một năm rồi đó con! Tầng 2 đông nghẹt, tiếng thơm cả hẻm.', 'Cô gửi con 10 triệu thưởng nè. Giỏi lắm!'],

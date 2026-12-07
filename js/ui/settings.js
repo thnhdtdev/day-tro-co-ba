@@ -57,14 +57,15 @@
     }
   }
 
-  function close() { confirming = false; $('settings').hidden = true; DTC.Game.release('settings'); }
+  function close() { confirming = false; $('settings').hidden = true; }
 
   DTC.module('Settings', {
     init() {
+      $('settings').addEventListener('click', e => { if (e.target.id === 'settings') close(); });   // bấm ra ngoài: đóng
       $('btn-settings').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
       DTC.on('cloud:change', () => { if (!$('settings').hidden) render(); });
       window.addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey) toggleFull(); });
     },
-    open() { render(); $('settings').hidden = false; DTC.Game.hold('settings'); },
+    open() { render(); $('settings').hidden = false; },
   });
 })();

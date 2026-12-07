@@ -196,8 +196,9 @@
         continue;
       }
       b.dir = dx > 0 ? 'right' : 'left';
-      b.x += Math.sign(dx) * Math.min(Math.abs(dx), 40 * dt);
-      b.walkT += dt; b.frame = [1, 0, 2, 0][Math.floor(b.walkT / 0.14) % 4];
+      const wm = DTC.CONFIG.people.walkMul || 1;                     // tốc độ đi chung (config.js)
+      b.x += Math.sign(dx) * Math.min(Math.abs(dx), 40 * wm * dt);
+      b.walkT += dt * wm; b.frame = [1, 0, 2, 0][Math.floor(b.walkT / 0.14) % 4];
     }
   }
 

@@ -279,12 +279,12 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'hood-ngap-hem', face: 'coTu', title: 'Hẻm ngập, tiệm cô Tư vô nước', who: 'none', unlock: 'khuPho', season: ['mua'], cooldown: 3,
-    say: 'Mưa lớn, nước tràn vào tiệm tạp hoá cô Tư. Cô một mình bê hàng không xuể.',
+    id: 'hood-ngap-hem', face: 'coTu', title: 'Hẻm ngập, nhà cô Tư vô nước', who: 'none', unlock: 'khuPho', season: ['mua'], cooldown: 3,
+    say: 'Mưa lớn, nước tràn vào nhà cô Tư với quán anh Sơn. Cô một mình bê đồ không xuể.',
     choices: [
-      { label: 'Kêu người thuê qua phụ bê hàng', effects: [{ happy: -2, to: 'all' }, { hood: 6 }, { close: { coTu: 10 } }], result: 'Cả dãy xắn quần lội nước bê hàng. Cô Tư cảm động, kể khắp hẻm.' },
+      { label: 'Kêu người thuê qua phụ bê đồ', effects: [{ happy: -2, to: 'all' }, { hood: 6 }, { close: { coTu: 10 } }], result: 'Cả dãy xắn quần lội nước bê đồ. Cô Tư cảm động, kể khắp hẻm.' },
       { label: 'Cho mượn máy bơm', cost: 300000, effects: [{ money: -300000 }, { hood: 3 }, { close: { coTu: 5 } }], result: 'Máy bơm chạy ầm ầm, nước rút nhanh.' },
-      { label: 'Lo phòng mình trước', lazy: true, effects: [{ close: { coTu: -3 } }], result: 'Cô Tư một mình bê hàng tới tối.' },
+      { label: 'Lo phòng mình trước', lazy: true, effects: [{ close: { coTu: -3 } }], result: 'Cô Tư một mình bê đồ tới tối.' },
     ],
   },
   {
@@ -370,7 +370,7 @@ DTC.data.situations = [
   },
   {
     id: 'ev-ngap', title: 'Ngập lịch sử!', who: 'none', scheduled: true,
-    say: 'Mưa suốt đêm, triều cường lên. Nước ngập tới gối, tràn vô các phòng tầng trệt. Cả hẻm bì bõm, tiệm cô Tư nước vô tới quầy.',
+    say: 'Mưa suốt đêm, triều cường lên. Nước ngập tới gối, tràn vô các phòng tầng trệt. Cả hẻm bì bõm, quán anh Sơn nước vô tới quầy.',
     choices: [
       { label: 'Lo người thuê xong, qua giúp cả hẻm', cost: 1500000, effects: [{ money: -1500000 }, { flood: true }, { happy: 3, to: 'all' }, { hood: 12 },
         { close: { coTu: 8, anhSon: 8, chuBay: 8 } }, { rep: 0.1 }], result: 'Chủ trọ lội nước khiêng đồ giúp từng nhà tới khuya. Cả hẻm nhớ ơn, kể mãi.' },

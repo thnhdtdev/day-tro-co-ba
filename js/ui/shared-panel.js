@@ -47,6 +47,7 @@
   function earn(card) {
     const SP = DTC.Spots, m = DTC.state.time.m, sg = v => (v > 0 ? '+' : '−') + Math.abs(v);
     card.appendChild(el('div', 'tcard-h', 'Kiếm thêm ngoài tiền phòng'));
+    shop(card);
     for (const d of DTC.data.spots.list) {
       const x = SP.get(d.id), cur = x.cur, box = el('div', 'build-box sp-spot' + (cur ? ' on' : ''));
       box.appendChild(el('div', 'rp-name', d.name));
@@ -67,6 +68,21 @@
     }
     hui(card);
     kiosk(card);
+  }
+
+  // Tiệm tạp hoá của mình (nhà sát cổng): tình hình ngắn + nút mở bảng tiệm
+  function shop(card) {
+    const sh = DTC.state.shop, box = el('div', 'build-box sp-spot' + (sh.open ? ' on' : ''));
+    box.appendChild(el('div', 'rp-name', 'Tiệm tạp hoá Hẻm 47'));
+    if (!sh.open) box.appendChild(el('div', 'rp-note', 'Cô Tư sang lại tiệm sát cổng. Mở tiệm ' + U.moneyShort(DTC.data.shop.openCost) + ', bán hàng có tiền mỗi ngày.'));
+    else {
+      const t = sh.month;
+      box.appendChild(el('div', 'rp-note', 'Tháng này: ' + t.n + ' khách, thu ' + U.moneyShort(t.rev) + ', lời ' + U.moneyShort(t.gain) + (DTC.Shop.empties.length ? ' · hết ' + DTC.Shop.empties.length + ' món' : '') + '.'));
+    }
+    const row = el('div', 'tcard-actions');
+    row.appendChild(btn('big-btn small', sh.open ? 'Vào tiệm' : 'Xem tiệm', () => { DTC.Sound.play('click'); close(); DTC.ShopPanel.open(); }));
+    box.appendChild(row);
+    card.appendChild(box);
   }
 
   // Hụi cô Tư: đang góp bao nhiêu, hốt bây giờ được bao nhiêu, nút hốt
@@ -178,9 +194,13 @@
     });
   }
 
-  function close() { $('shared').hidden = true; DTC.Game.release('shared'); }
+  function close() { $('shared').hidden = true; }
 
   DTC.module('SharedPanel', {
-    open() { render(); $('shared').hidden = false; DTC.Game.hold('shared'); },
+    init() {
+      $('shared').addEventListener('click', e => { if (e.target.id === 'shared') close(); });   // bấm ra ngoài: đóng
+      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change']);   // bảng không dừng game: có chuyện thì vẽ lại
+    },
+    open() { render(); $('shared').hidden = false; },
   });
 })();

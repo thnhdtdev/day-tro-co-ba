@@ -40,12 +40,16 @@
     const foot = el('div', 'me-foot');
     const b = el('button', 'big-btn', 'Đóng');
     b.type = 'button';
-    b.addEventListener('click', () => { DTC.Sound.play('click'); $('reviews').hidden = true; DTC.Game.release('reviews'); });
+    b.addEventListener('click', () => { DTC.Sound.play('click'); $('reviews').hidden = true; });
     foot.appendChild(b);
     card.appendChild(foot);
   }
 
   DTC.module('ReviewsUI', {
-    open() { render(); $('reviews').hidden = false; DTC.Game.hold('reviews'); },
+    init() {
+      $('reviews').addEventListener('click', e => { if (e.target.id === 'reviews') $('reviews').hidden = true; });   // bấm ra ngoài: đóng
+      DTC.UI.live('reviews', render, ['review:post', 'rep:change']);   // bảng không dừng game: có chuyện thì vẽ lại
+    },
+    open() { render(); $('reviews').hidden = false; },
   });
 })();

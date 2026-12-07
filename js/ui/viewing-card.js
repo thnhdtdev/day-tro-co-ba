@@ -170,7 +170,6 @@
     cur = { id, v, room, price: DTC.House.fairPrice(room), deposit: true, contract: 0, reply: null, busy: false, mood: 'binh' };
     if (v.counter) cur.price = v.counter;
     $('viewer-card').hidden = false;
-    DTC.Game.hold('viewer');
     DTC.Scene.selected = room;
     render();
   }
@@ -178,12 +177,12 @@
   function close() {
     cur = null;
     $('viewer-card').hidden = true;
-    DTC.Game.release('viewer');
     DTC.Scene.selected = null;
   }
 
   DTC.module('ViewingCard', {
     init() {
+      DTC.on('scene:tap', () => { if (cur && !cur.busy) close(); });   // bấm ra ngoài (vào cảnh): đóng
       DTC.on('viewer:tap', ({ id }) => { DTC.Sound.play('click'); open(id); });
       DTC.on('viewer:arrive', ({ viewer }) => !viewer.special && DTC.UI.toast('Có người đến xem phòng ' + viewer.room + '!'));   // người đặc biệt: coba.js báo riêng
       DTC.on('viewer:leave', ({ viewer, reason, quiet }) => {

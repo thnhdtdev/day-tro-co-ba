@@ -35,7 +35,8 @@
       const due = DTC.Rent.due(t), est = DTC.Utility.on ? DTC.Utility.bill(t) : null;
       mid.appendChild(el('div', 'me-sub', r ? (['neMat', 'coc', 'traTruoc', 'mien'].includes(r.status) ? r.text : '“' + r.text + '”')
           + (r.bill && r.bill.amount ? ' · điện nước ' + U.moneyShort(r.bill.amount) + ' (' + r.bill.kwh + ' số)' : '')
-        : 'Tiền phòng ' + U.money(due) + (est ? ' + điện nước ~' + U.moneyShort(est.amount) : '') + (t.owedAmount ? ' · đang nợ ' + U.moneyShort(t.owedAmount) : '')));
+          + (r.shopTab ? ' · trả sổ tạp hoá ' + U.moneyShort(r.shopTab) : '')
+        : 'Tiền phòng ' + U.money(due) + (est ? ' + điện nước ~' + U.moneyShort(est.amount) : '') + (t.owedAmount ? ' · đang nợ ' + U.moneyShort(t.owedAmount) : '') + (DTC.Shop.tabOf(t.id) ? ' · sổ tạp hoá ' + U.moneyShort(DTC.Shop.tabOf(t.id)) : '')));
       row.appendChild(mid);
       const right = el('div', 'me-right');
       if (!r) right.appendChild(btn('big-btn small', 'Gõ cửa', () => knock(id)));
@@ -85,6 +86,7 @@
     if (me.utility) row('Điện nước (thu − trả)', signed(tot.diennuoc), tot.diennuoc < 0 ? 'bad' : '');
     if (tot.matbang) row('Tiền mặt bằng (ki-ốt)', signed(tot.matbang));
     if (tot.hui) row('Hụi cô Tư (hốt − góp)', signed(tot.hui), tot.hui < 0 ? 'bad' : '');
+    if (tot.tiem) row('Tiệm tạp hoá (bán − nhập hàng, lương)', signed(tot.tiem), tot.tiem < 0 ? 'bad' : '');
     if (tot.chothue) row('Cho thuê chỗ (biển, xe, ăng-ten)', signed(tot.chothue), tot.chothue < 0 ? 'bad' : '');
     if (tot.coc) row('Tiền cọc', signed(tot.coc));
     if (tot.sua) row('Sửa chữa', signed(tot.sua), 'bad');
@@ -179,10 +181,11 @@
 
   DTC.module('MonthEnd', {
     init() {
-      DTC.on('monthEnd:open', () => { DTC.Sound.play('summary'); render(); });
+      DTC.on('monthEnd:open', () => { DTC.UI.closePanels(); DTC.Sound.play('summary'); render(); });   // bảng không dừng game: tới cuối tháng thì đóng cho gọn
       DTC.on('game:new', render);
       DTC.on('month:start', render);           // sang tháng bằng cách nào cũng đóng bảng
       DTC.on('game:lose', ({ reason }) => {
+        DTC.UI.closePanels();
         $('monthend').hidden = true;
         DTC.Sound.play('lose');
         DTC.Game.hold('lose');

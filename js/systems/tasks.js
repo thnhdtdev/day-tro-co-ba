@@ -34,6 +34,9 @@
     beatRival: () => (DTC.Rival.open && DTC.state.rep > DTC.Rival.rep ? 1 : 0),
     allDur: () => (rooms().every(r => r.durability >= 60) ? 1 : 0),
     rep: () => DTC.state.rep,
+    shopOpen: () => (DTC.Shop.opened ? 1 : 0),
+    shopFull: () => (DTC.Shop.opened && !DTC.Shop.empties.length ? 1 : 0),
+    shopLvl: () => (DTC.Shop.opened ? DTC.state.shop.lvl : 0),
   };
   const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
 
@@ -45,6 +48,8 @@
     tenants: () => DTC.Tenants.list().length > 0,
     gossip: () => DTC.Neighbors.canGossip(),
     khuPho: () => DTC.Chapters.has('khuPho'),
+    shop: () => DTC.Shop.opened,
+    shopSeason: () => DTC.Shop.opened && DTC.Shop.items.some(x => x.season && !DTC.Shop.seasonLate(x.season)),   // đang mùa có hàng mùa bán
     hopDong: () => DTC.Chapters.has('hopDong'),
   };
 
@@ -64,6 +69,9 @@
     'contract:sign': e => (e.months > 0 ? ['contract'].concat(e.months >= 12 ? ['contract12'] : []) : []),
     'room:fix': e => (e.by ? [] : ['fix']),
     'room:upgrade': () => ['upgrade'],
+    'shop:sale': e => ['shopSale'].concat(e.sea ? ['shopSea'] : []),
+    'shop:order': () => ['shopOrder'],
+    'shop:upgrade': () => ['upgrade'],
     'shared:upgrade': e => (e.level > 0 ? ['upgrade'] : []),
     'viewer:accepted': e => {
       const type = DTC.data.tenantTypes.find(x => x.id === e.viewer.type);

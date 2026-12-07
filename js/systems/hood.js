@@ -314,17 +314,27 @@
     },
 
     // ----- Bấm vào nhà / người trong hẻm -----
+    //   Một nhà có hai người (nhà cô Tư: cô ở trên lầu, tầng trệt quán anh Sơn): bấm lầu trên → người ở lầu (upper),
+    //   bấm tầng trệt / vỉa hè → người đứng gần chỗ bấm nhất. Nhà sát cổng (house.shopLot) là tiệm tạp hoá của mình → 'tiem'.
     hit(x, y) {
       const L = DTC.data.house.lots, F = DTC.data.house;
       const inLot = lot => x >= lot.x && x < lot.x + lot.w && y >= F.floorY - lot.floors * 24 - 4 && y <= F.groundY;
-      for (const p of D().places) if (inLot(L[p.lot])) return p.id;
+      for (const [k, lot] of L.entries()) {
+        if (!inLot(lot)) continue;
+        if (k === F.shopLot) return 'tiem';
+        const ps = D().places.filter(p => p.lot === k);
+        if (!ps.length) break;
+        const up = ps.find(p => p.upper);
+        if (up && y < F.floorY - 24) return up.id;
+        return ps.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).id;
+      }
       if (DTC.Rival.open && inLot(L[DTC.data.rival.lot])) return 'troXanh';       // V2 Bước 6
       return null;
     },
     tap(x, y) {
       const id = this.hit(x, y);
       if (!id) return false;
-      DTC.emit('hood:tap', { id });
+      DTC.emit(id === 'tiem' ? 'shop:tap' : 'hood:tap', { id, x, y });
       return true;
     },
   });

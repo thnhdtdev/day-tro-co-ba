@@ -80,6 +80,11 @@ DTC.data.looks = {
       skin: '#cf9668', hair: 'ngan', hairColor: '#a9a5b0', top: 'so-mi', topColor: '#3f9b5f',
       bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: ['dien-thoai'],
     },
+    // Bé Ngân, cháu cô Tư: người trông tiệm tạp hoá (data/shop.js staff)
+    beNgan: {
+      skin: '#efc39f', hair: 'buoc', hairColor: '#2e2630', top: 'thun', topColor: '#f28bc0',
+      bottom: 'dai', bottomColor: '#4a6fa5', shoes: '#f0efe9', gear: [],
+    },
     baXoi: {
       skin: '#cf9668', hair: 'bui', hairColor: '#c9c6cf', top: 'ba-ba', topColor: '#6cc08b',
       bottom: 'dai', bottomColor: '#2b2b33', shoes: '#3a2a22', gear: [],

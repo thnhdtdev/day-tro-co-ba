@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 22,
+    VERSION: 23,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
 
@@ -167,6 +167,12 @@
           if (t.ch < n || (t.ch === n && (n > 1 || s.time.m >= 1))) seen[id] = s.time.m;
         }
         s.tips = { seen, off: false };
+        return s;
+      },
+      // Tiệm tạp hoá của chủ trọ (shop.js): ván cũ có tiệm đóng cửa, chưa mở; chỉ dẫn về tiệm chưa xem
+      22: s => {
+        s.shop = DTC.Shop.blank();
+        if (s.tips) for (const id of ['tiem', 'tiem-khach', 'tiem-het', 'tiem-hoi', 'tiem-hu']) delete s.tips.seen[id];
         return s;
       },
     },

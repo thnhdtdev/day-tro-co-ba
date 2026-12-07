@@ -119,7 +119,7 @@
     R(g, hx0, D.groundY - 2, hx1 - hx0, 2, '#8f8170');
   }
 
-  // ---------- Nhà phố hai bên hẻm (V2 Bước 5: tạp hoá cô Tư, cà phê anh Sơn, nhà chú Bảy vẽ ở hood-scene.js) ----------
+  // ---------- Nhà phố hai bên hẻm (cà phê anh Sơn dưới nhà cô Tư, tạp hoá của mình, nhà chú Bảy vẽ ở hood-scene.js) ----------
   function lots(g, v) {
     const d = dark();
     for (const [k, L] of D.lots.entries()) {

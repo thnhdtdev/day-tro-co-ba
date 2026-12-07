@@ -8,7 +8,9 @@ DTC.data.house = {
   // Giới hạn khung nhìn được kéo tới (V2: hẻm dài ra hai bên cho khu phố, trên cao chừa chỗ cho tầng)
   bounds: { x0: -190, x1: 600, top: 20, bottom: 200 },   // top tự nâng lên khi có tầng (House.roofTop)
 
-  // Nhà phố hai bên hẻm: giờ đóng cửa cuốn, sau này thành tạp hoá, quán cà phê, nhà tổ trưởng, Trọ Xanh (V2)
+  // Nhà phố hai bên hẻm: 0 nhà cô Tư (tầng trệt cho anh Sơn mở quán cà phê) · 1 tiệm tạp hoá của chủ trọ (sát cổng)
+  //   · 2 nhà chú Bảy tổ trưởng · 3 nhà cuối hẻm (Trọ Xanh, V2)
+  shopLot: 1,
   lots: [
     { x: -182, w: 82, color: '#d9a48f', floors: 3 },
     { x: -96,  w: 84, color: '#a5b9cc', floors: 2 },

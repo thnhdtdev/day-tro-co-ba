@@ -34,25 +34,25 @@ DTC.data.hood = {
   decline: { close: -2 },
   register: 1,               // mỗi người thuê đăng ký tạm trú: +1 uy tín
   fined: -5,                 // bị phường phạt (kiểm tra tạm trú): −5 uy tín
-  repairMul: 0.85,           // thân cô Tư: đồ sửa rẻ 15%
+  repairMul: 0.85,           // thân cô Tư: cô chỉ chỗ mua đồ sửa quen, rẻ 15%
   stayBonus: 2,              // thân anh Sơn: người xem phòng ngồi quán đợi thêm 2 ngày
   warnDays: 2,               // uy tín từ 70: cô Tư báo tin xấu trước mấy ngày
 
   places: [
     {
-      id: 'coTu', lot: 0, x: -150, open: [6, 22],
-      name: 'Cô Tư', call: 'cô Tư', role: 'Tạp hoá đầu hẻm', shop: 'Tạp hoá Cô Tư', sign: 'TẠP HOÁ CÔ TƯ',
-      about: 'Đầu hẻm, biết hết chuyện cả hẻm. Bác Sáu là tai mắt trong dãy, cô Tư là tai mắt cả khu phố.',
-      perk: 'Mua đồ sửa chữa ở tiệm cô: rẻ hơn 15%',
+      id: 'coTu', lot: 0, upper: true, x: -172, open: [6, 21],
+      name: 'Cô Tư', call: 'cô Tư', role: 'Chủ tiệm tạp hoá cũ', shop: 'Nhà cô Tư', sign: 'NHÀ CÔ TƯ',
+      about: 'Bán tạp hoá đầu hẻm hai chục năm, giờ già rồi nên sang tiệm lại cho chủ trọ. Cô ở trên lầu, tầng trệt cho anh Sơn thuê mở quán. Ngày ngày ngồi ghế đẩu trước nhà, biết hết chuyện cả hẻm.',
+      perk: 'Cô chỉ chỗ mua đồ sửa quen: rẻ hơn 15%',
     },
     {
-      id: 'anhSon', lot: 1, x: -30, open: [6, 23],
+      id: 'anhSon', lot: 0, front: 'caPhe', x: -112, open: [6, 23],
       name: 'Sơn', call: 'anh Sơn', role: 'Quán cà phê', shop: 'Cà phê Sơn', sign: 'CÀ PHÊ SƠN',
-      about: 'Quán cà phê sát cổng dãy trọ. Người đi kiếm phòng hay ghé quán hỏi thăm.',
+      about: 'Quán cà phê đầu hẻm, dưới nhà cô Tư. Người đi kiếm phòng hay ghé quán hỏi thăm.',
       perk: 'Người xem phòng ngồi quán anh đợi thêm 2 ngày',
     },
     {
-      id: 'chuBay', lot: 2, x: 400, open: [6, 21],
+      id: 'chuBay', lot: 2, front: 'nhaBay', x: 400, open: [6, 21],
       name: 'Bảy', call: 'chú Bảy', role: 'Tổ trưởng tổ dân phố', shop: 'Nhà chú Bảy', sign: 'TỔ DÂN PHỐ 5',
       about: 'Lo giấy tờ, tạm trú, quỹ khu phố, ký giấy cho xây tầng. Khó tính nhưng công bằng.',
       perk: 'Phường kiểm tra tạm trú: chú nói giúp, không bị phạt',
@@ -94,18 +94,18 @@ DTC.data.hood = {
 
   jobs: [
     // ----- Cô Tư -----
-    { id: 'tu-gui-hang', from: 'coTu', title: 'Gửi hàng bên sân phơi', kind: 'wait', days: 5,
-      say: '“Con ơi, cô nhập dư mấy thùng nước ngọt. Cho cô gửi bên sân phơi dãy trọ năm bữa nha?”',
+    { id: 'tu-gui-hang', from: 'coTu', title: 'Gửi đồ bên sân phơi', kind: 'wait', days: 5,
+      say: '“Con ơi, con gái cô gửi về mấy thùng đồ quê, nhà cô chật quá. Cho cô gửi bên sân phơi dãy trọ năm bữa nha?”',
       reward: { hood: 3, close: 12 }, doneEffects: [{ happy: 2, to: 'all' }],
-      done: 'Cô Tư chở hàng về, dúi cho cả dãy mấy lốc nước ngọt.' },
-    { id: 'tu-mai-dot', from: 'coTu', title: 'Mái tiệm cô Tư bị dột', kind: 'pay', cost: 400000,
-      say: '“Mưa tối qua mái tiệm cô dột tùm lum. Con có thợ quen thì kêu sửa giùm cô nha.”',
-      reward: { hood: 4, close: 15 }, done: 'Mái tiệm khô ráo. Cô Tư khen chủ trọ được việc ghê.' },
+      done: 'Cô Tư lấy đồ về, chia cho cả dãy mỗi phòng một bịch xoài.' },
+    { id: 'tu-mai-dot', from: 'coTu', title: 'Mái nhà cô Tư bị dột', kind: 'pay', cost: 400000,
+      say: '“Mưa tối qua mái nhà cô dột tùm lum. Con có thợ quen thì kêu sửa giùm cô nha.”',
+      reward: { hood: 4, close: 15 }, done: 'Mái nhà khô ráo. Cô Tư khen chủ trọ được việc ghê.' },
     { id: 'tu-tam-tru', from: 'coTu', title: 'Nghe nói phường sắp kiểm tra', kind: 'now', check: 'allRegistered', days: 10, need: 'unregistered',
       say: '“Cô nghe phong phanh phường sắp đi kiểm tra tạm trú. Con lo đăng ký đủ cho người thuê đi, kẻo bị phạt.”',
       reward: { hood: 3, close: 10 }, done: 'Giấy tờ đủ hết. Cô Tư gật gù: “Vậy mới yên tâm.”' },
     { id: 'tu-sua-do', from: 'coTu', title: 'Sửa đồ hư cho đàng hoàng', kind: 'count', count: 'fix', n: 2, days: 12, need: 'broken',
-      say: '“Dãy con có đồ hư kìa. Sửa đi, đồ sửa mua tiệm cô, cô bớt cho.”',
+      say: '“Dãy con có đồ hư kìa. Sửa đi, cô chỉ chỗ mua đồ sửa quen, rẻ lắm.”',
       reward: { hood: 3, close: 12 }, done: 'Cô Tư cười: “Dãy trọ sạch sẽ thì cả hẻm cũng đẹp lây.”' },
 
     // ----- Anh Sơn -----

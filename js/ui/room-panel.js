@@ -93,13 +93,11 @@
     openId = id;
     DTC.Scene.selected = id;
     $('room-panel').hidden = false;
-    DTC.Game.hold('room');
     render();
   }
   function close() {
     openId = null;
     $('room-panel').hidden = true;
-    DTC.Game.release('room');
     DTC.Scene.selected = null;
   }
 

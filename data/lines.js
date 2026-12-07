@@ -207,8 +207,8 @@ DTC.data.lines = {
 
   // ----- V2 Bước 5: hàng xóm trong hẻm (data/hood.js). tinDon: chuyện kể khi ghé · rao: rao hàng ngoài hẻm -----
   coTu: {
-    chao: ['Ghé chơi nè con!', 'Mua gì hông con?', 'Nay dãy trọ êm hông?', 'Vô đây cô kể nghe nè.'],
-    motMinh: ['Nước ngọt lạnh đây!', 'Trứng gà mới về nè.', 'Ế quá trời ế.', 'Hết mì gói rồi, mai nhập.'],
+    chao: ['Ghé chơi nè con!', 'Tiệm con sao rồi?', 'Nay dãy trọ êm hông?', 'Ngồi đây cô kể nghe nè.'],
+    motMinh: ['Nghỉ bán rồi, rảnh quá trời.', 'Hai chục năm bán tạp hoá đó.', 'Ngồi hóng gió cho mát.', 'Mì gói nhập chỗ quen nha con.'],
     tinDon: ['Nhà số 12 mới đổi xe, chắc trúng số.', 'Con mèo nhà bà Năm lại đi lạc nữa rồi.', 'Nghe nói giá điện sắp tăng đó con.',
       'Thằng nhỏ đầu hẻm đậu đại học rồi, mừng ghê.', 'Dạo này hẻm mình đông người lạ lắm.', 'Chợ sáng nay rau lên giá quá trời.'],
   },

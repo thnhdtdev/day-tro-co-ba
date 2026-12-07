@@ -1,10 +1,56 @@
 // Công cụ giao diện dùng chung: thông báo nhỏ (toast) và hộp thoại giữa màn hình (modal).
 // Hộp thoại tự dừng game khi mở; nhiều hộp cùng lúc thì xếp hàng, hiện lần lượt.
+// Các bảng (Nâng cấp, Sổ người thuê, Nhóm review, Khu phố, Ki-ốt, Tiệm tạp hoá, Quản lý, thẻ phòng / người xem, Sổ tay, Cài đặt…) KHÔNG dừng game:
+// thời gian vẫn chạy phía sau (người dùng muốn vậy). Chỉ hộp cần quyết định mới dừng: hộp thoại, thu tiền cuối tháng, thua.
+//   UI.live(id, render, events): bảng đang mở thì có chuyện (events) là vẽ lại, giữ chỗ cuộn, tối đa 1 lần/giây,
+//   không vẽ lúc đang nhấn chuột hay đang gõ chữ trong bảng.
 (function () {
   const $ = id => document.getElementById(id);
   const queue = [];
   let current = null;
   let timer = null;          // hẹn giờ tự chọn (người treo máy)
+  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'handbook', 'support'];
+  const lives = [];
+  let pressing = false;
+  document.addEventListener('pointerdown', () => { pressing = true; }, true);
+  document.addEventListener('pointerup', () => { setTimeout(() => { pressing = false; }, 50); }, true);
+  document.addEventListener('pointercancel', () => { pressing = false; }, true);
+
+  // Vẽ lại một bảng đang mở, giữ chỗ cuộn của từng phần cuộn được trong bảng
+  function redraw(x) {
+    const sec = $(x.id);
+    const kept = [];
+    for (const e of [sec, ...sec.querySelectorAll('*')]) if (e.scrollTop > 0) kept.push([e === sec ? null : e.className, [...sec.getElementsByClassName(e.className.split(' ')[0] || '_')].indexOf(e), e.scrollTop]);
+    x.render();
+    for (const [cls, i, top] of kept) {
+      const e = cls === null ? sec : sec.getElementsByClassName(cls.split(' ')[0])[Math.max(0, i)];
+      if (e) e.scrollTop = top;
+    }
+  }
+  // Phím Esc: đóng bảng trên cùng (không đóng hộp thoại cần quyết định)
+  window.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || current) return;
+    for (const id of ['support', 'settings', 'handbook', 'book', 'reviews', 'shared', 'kiosk', 'shop', 'hood', 'manage', 'room-panel', 'viewer-card', 'tenant-card']) {
+      const el = $(id);
+      if (el && !el.hidden) {
+        if (/^(room-panel|viewer-card|tenant-card)$/.test(id)) DTC.emit('scene:tap', { esc: true });   // thẻ trong cảnh: đóng như bấm ra ngoài
+        else el.dispatchEvent(new MouseEvent('click', { bubbles: true }));   // bảng: như bấm ra ngoài (mỗi bảng tự đóng)
+        return;
+      }
+    }
+  });
+  setInterval(() => {
+    const now = performance.now();
+    for (const x of lives) {
+      if (!x.dirty || now - x.at < 1000 || pressing) continue;
+      const sec = $(x.id);
+      if (!sec || sec.hidden) { x.dirty = false; continue; }
+      const a = document.activeElement;
+      if (a && sec.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) continue;
+      x.dirty = false; x.at = now;
+      try { redraw(x); } catch (e) { /* bảng tự lo lỗi của nó */ }
+    }
+  }, 300);
 
   // Thanh thời gian: hết giờ mà chưa bấm thì tự bấm nút auto.index
   function startTimer(auto, buttons) {
@@ -85,17 +131,29 @@
       if (current) queue.push(opts); else show(opts);
     },
     get modalOpen() { return !!current; },
+    // Có bảng nào đang mở không (bảng không dừng game; chỉ dẫn, giới thiệu lần đầu chờ lúc không có bảng)
+    get panelOpen() { return PANELS.some(id => { const e = $(id); return e && !e.hidden; }); },
+    live(id, render, events) {
+      const x = { id, render, dirty: false, at: 0 };
+      lives.push(x);
+      for (const ev of events) DTC.on(ev, () => { x.dirty = true; });
+    },
+    // Đóng các bảng (không đóng hộp thoại): cuối tháng đi thu tiền, thua
+    closePanels() {
+      for (const id of PANELS) { const e = $(id); if (e) e.hidden = true; }
+      if (DTC.Scene) DTC.Scene.selected = null;
+    },
 
     // Đóng hết hộp thoại và bảng đang mở (ván mới, về màn hình đầu)
     reset() {
       stopTimer();
       queue.length = 0;
       current = null;
-      for (const id of ['modal', 'viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'monthend', 'settings', 'manage', 'hood', 'kiosk', 'handbook', 'support']) {
+      for (const id of ['modal', 'monthend', ...PANELS]) {
         const e = document.getElementById(id);
         if (e) e.hidden = true;
       }
-      for (const r of ['modal', 'viewer', 'room', 'shared', 'book', 'reviews', 'settings', 'lose', 'manage', 'hood', 'kiosk', 'handbook', 'support']) DTC.Game.release(r);
+      for (const r of ['modal', 'lose']) DTC.Game.release(r);
     },
 
     // Ảnh pixel (canvas nhỏ) phóng theo số nguyên điểm ảnh màn hình cho sắc nét.

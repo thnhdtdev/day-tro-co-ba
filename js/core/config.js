@@ -2,7 +2,7 @@
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.2.2', versionNote: 'Chương 1–2',
+  version: '0.3.0', versionNote: 'Chương 1–2',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -38,6 +38,7 @@ DTC.CONFIG = {
   // ----- Người đi lại trong dãy trọ -----
   people: {
     walkSpeed: 50,          // điểm / giây (trước là 32)
+    walkMul: 2,             // nhân tốc độ đi của MỌI người (dãy trọ, hẻm, tiệm, ki-ốt), không đổi giờ trong game; bước chân nhanh theo
     stepSec: 0.1,           // mỗi khung bước chân bao lâu; đi nhanh thì bước nhanh theo
     hurry: 2.5,             // tối về ngủ thì đi nhanh gấp mấy lần
   },

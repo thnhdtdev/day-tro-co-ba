@@ -60,11 +60,11 @@
     card.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
   }
 
-  function close() { $('support').hidden = true; DTC.Game.release('support'); }
+  function close() { $('support').hidden = true; }
 
   DTC.module('Support', {
     init() { $('support').addEventListener('click', e => { if (e.target.id === 'support') close(); }); },
-    open() { render(); $('support').hidden = false; DTC.Game.hold('support'); },
+    open() { render(); $('support').hidden = false; },
     close,
   });
 })();
