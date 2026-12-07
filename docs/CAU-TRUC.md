@@ -90,7 +90,7 @@ js/gfx/               HÌNH
   icons.js            icon pixel cho HTML
   spots-scene.js      biển quảng cáo, cột ăng-ten trên mái, xe bánh mì ngoài hẻm (giờ bán / trùm bạt), đèn ban đêm; bấm: mở bảng Nâng cấp
   shop-art.js         hình pixel hàng tạp hoá: hình to trong bảng nhập hàng, hình nhỏ bày trên kệ (lưới ký tự theo id món, 19 món kể cả hàng mùa)
-  shop-scene.js       tiệm tạp hoá: mặt tiền (kệ vơi đầy theo hàng, chủ trọ đứng quầy), khách xếp hàng chờ tính tiền (đồng xu + thanh chờ; sổ = xin ghi sổ, bong bóng chat = mặc cả → hộp hỏi ý), người thuê ghé mua rồi về phòng, trộm vặt khi đông, xe giao hàng; bấm khách = tính tiền; kệ / tủ mát / máy tính tiền / bảng hiệu đèn theo cấp, bé Ngân đứng quầy tự tính tiền; hàng mùa treo dây dưới mái hiên, lồng đèn Trung thu trên bảng hiệu (tối sáng), câu đối Tết, thùng đá mùa nóng
+  shop-scene.js       tiệm tạp hoá: mặt tiền (kệ vơi đầy theo hàng, chủ trọ đứng quầy), khách xếp hàng chờ tính tiền (bong bóng trắng có đồng xu "đ" + thanh chờ; tính xong "+13.000đ" vàng bay lên, đồng xu văng; sổ = xin ghi sổ, bong bóng chat = mặc cả → hộp hỏi ý), người thuê ghé mua rồi về phòng, trộm vặt khi đông, xe giao hàng; bấm khách = tính tiền; kệ / tủ mát / máy tính tiền / bảng hiệu đèn theo cấp, bé Ngân đứng quầy tự tính tiền; hàng mùa treo dây dưới mái hiên, lồng đèn Trung thu trên bảng hiệu (tối sáng), câu đối Tết, thùng đá mùa nóng
   kiosk-scene.js      ki-ốt ở ô P1: đang thi công, cửa cuốn dán giấy cho thuê, 6 kiểu tiệm (chủ tiệm, quầy, đồ theo loại), người hỏi thuê có "!", khách ghé mua; bấm: mở bảng Ki-ốt
   hood-scene.js       khu phố (chỉ để nhìn): mặt tiền tạp hoá / cà phê / nhà tổ trưởng, hàng xóm đứng trước nhà, bà bán xôi, xe rác, con nít, người đi ngang
 

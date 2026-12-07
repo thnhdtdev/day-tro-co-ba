@@ -1,7 +1,7 @@
 // Cảnh tiệm tạp hoá của chủ trọ (nhà sát cổng): mặt tiền, kệ hàng vơi / đầy theo hàng còn, chủ trọ đứng quầy,
 // khách tới quầy chờ tính tiền, xe giao hàng. Chỉ để nhìn, KHÔNG lưu (khách đang chờ mất khi tải lại), dùng Math.random.
 //   - Khách: người qua đường, hoặc người thuê đang đi ngoài (ghé mua rồi đi thẳng về phòng: giữ chân People, xong thì trả lại).
-//   - Đứng ở quầy: đồng xu trên đầu + thanh chờ. Bấm vào khách → tính tiền (Shop.sell). Chờ lâu quá → bỏ đi.
+//   - Đứng ở quầy: bong bóng trắng có đồng xu "đ" trên đầu + thanh chờ. Tính tiền xong: "+13.000đ" vàng bay lên, đồng xu văng ra. Bấm vào khách → tính tiền (Shop.sell). Chờ lâu quá → bỏ đi.
 //   - Bước B: khách cần hỏi ý (cuốn sổ: người thuê xin ghi sổ · bong bóng: mặc cả) → bấm vào mới hiện hộp chọn; Tính hết bỏ qua họ.
 //     Đông khách (từ theft.crowd người chờ) thì có người qua đường lén lấy hàng rồi chuồn.
 //   - Bước C: kệ theo cấp tiệm (nhiều món thì nhiều cột), tủ mát (cấp 3: món lạnh bày trong tủ), máy tính tiền (cấp 4),
@@ -27,7 +27,8 @@
   const spotX = i => counterX() - 13 - i * 13;                               // khách đứng lệch trái quầy cho khỏi che chủ trọ
 
   const customers = [];      // { look, x, y, to, state: 'in'|'wait'|'out', wait, max, basket, tenant, dir, frame, walkT, bubble }
-  const floats = [];         // tiền bay lên: { text, x, y, t, good }
+  const floats = [];         // tiền bay lên: { text, x, y, t, good, money (chữ vàng), note (ghi sổ) }
+  const coins = [];          // đồng xu văng ra lúc tính tiền: { x, y, vx, vy, t }
   let shipper = null, nextIn = 2, staffT = 1, staffLook = null;
 
   // ---------- Mặt tiền ----------
@@ -182,7 +183,8 @@
     const r = DTC.Shop.sell(c.basket, Object.assign({ who: c.tenant }, o));
     const L = SD().say;
     if (!r.amount) { leave(c, pick(L.het)); DTC.Sound.play('click'); return r; }
-    floats.push({ text: (o.credit ? 'Ghi sổ ' : '+') + M(r.amount), x: c.x, y: c.y - 30, t: 1.4, good: !o.credit, note: !!o.credit });
+    floats.push({ text: o.credit ? 'Ghi sổ ' + M(r.amount) : '+' + DTC.util.money(r.amount), x: c.x, y: c.y - 46, t: 1.4, good: !o.credit, note: !!o.credit, money: !o.credit });   // cao hơn câu cảm ơn
+    if (!o.credit) for (let i = 0; i < 4; i++) coins.push({ x: c.x + rr(-2, 2), y: c.y - 44, vx: rr(-28, 28), vy: rr(-55, -30), t: rr(0.6, 0.85) });
     DTC.Sound.play(o.credit ? 'click' : 'coin');
     c.state = 'paid'; c.wait = 0.5;
     c.bubble = { text: r.miss.length ? pick(L.thieu).replace('{mon}', r.miss[0].name.toLowerCase()) : o.credit ? 'Cảm ơn chủ trọ nha!' : pick(L.tra), t: 2.2 };
@@ -309,6 +311,7 @@
       }
     }
     for (const f of floats.slice()) { f.t -= dt; f.y -= dt * 8; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
+    for (const k of coins.slice()) { k.t -= dt; k.vy += 140 * dt; k.x += k.vx * dt; k.y += k.vy * dt; if (k.t <= 0) coins.splice(coins.indexOf(k), 1); }
   }
 
   function drawPeople(g) {
@@ -319,24 +322,73 @@
       if (shipper.box) { const x = Math.round(shipper.x) - 5, y = Math.round(shipper.y) - 17; R(g, x, y, 10, 7, '#c9a46a'); R(g, x, y, 10, 1, '#e0c08a'); R(g, x + 4, y, 2, 7, '#a8844f'); }
     }
   }
+  // ---------- Bong bóng trên đầu khách chờ (vẽ một lần) ----------
+  // Đồng xu vàng có chữ "đ" (tự vẽ, viền theo màu như mọi hình trong game)
+  const COIN_D = [
+    '...KKKKK...',
+    '.KKYYYYYKK.',
+    '.KYLYYYDYK.',
+    'KYLYYYDDDYK',
+    'KYLYYYYDYYK',
+    'KYYYDDDDYYK',
+    'KYYDYYYDYYK',
+    'KYYDYYYDYYK',
+    '.KYYDDDDYK.',
+    '.KKSSSSSKK.',
+    '...KKKKK...',
+  ];
+  const COIN_S = ['.KKK.', 'KYLYK', 'KYYYK', 'KYYSK', '.KKK.'];          // đồng xu nhỏ văng ra
+  const COIN_PAL = { K: '#9a6a12', Y: '#f2b705', L: '#fff4c2', D: '#b07a00', S: '#d99a00' };
+  function grid(rows, pal) {
+    const c = document.createElement('canvas'); c.width = rows[0].length; c.height = rows.length;
+    const g = c.getContext('2d');
+    rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (pal[row[x]]) { g.fillStyle = pal[row[x]]; g.fillRect(x, y, 1, 1); } });
+    return c;
+  }
+  // Bong bóng trắng bo góc, đuôi nhọn chỉ xuống, hình ở giữa
+  function bubble(inner) {
+    const w = Math.max(15, inner.width + 4), h = Math.max(15, inner.height + 4), c = document.createElement('canvas');
+    c.width = w; c.height = h + 3;
+    const g = c.getContext('2d'), F = (x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(x, y, ww, hh); }, ol = '#3a2a22';
+    F(1, 0, w - 2, h, ol); F(0, 1, w, h - 2, ol);                        // viền
+    F(1, 1, w - 2, h - 2, '#ffffff'); F(2, h - 2, w - 4, 1, '#e8e2d6');  // nền trắng, bóng dưới
+    const tx = (w >> 1) - 2;
+    F(tx, h - 1, 5, 1, '#ffffff'); F(tx - 1, h - 1, 1, 1, ol); F(tx + 5, h - 1, 1, 1, ol);   // đuôi
+    F(tx + 1, h, 3, 1, '#ffffff'); F(tx, h, 1, 1, ol); F(tx + 4, h, 1, 1, ol);
+    F(tx + 2, h + 1, 1, 1, '#ffffff'); F(tx + 1, h + 1, 1, 1, ol); F(tx + 3, h + 1, 1, 1, ol);
+    F(tx + 2, h + 2, 1, 1, ol);
+    g.drawImage(inner, (w - inner.width) >> 1, (h - inner.height) >> 1);
+    return c;
+  }
+  let BUB = null, coinS = null;
+  const bubbles = () => BUB || (BUB = { coin: bubble(grid(COIN_D, COIN_PAL)), so: bubble(DTC.Icons.canvas('book')), bot: bubble(DTC.Icons.canvas('chat')) });
+
   function drawTop(g, v) {
     if (!DTC.state || !DTC.state.shop) return;
-    const placed = [], zz = performance.now() / 1000, ICON = { so: DTC.Icons.canvas('book'), bot: DTC.Icons.canvas('chat') }, coin = DTC.Icons.canvas('coin');
+    const placed = [], zz = performance.now() / 1000, B = bubbles();
     for (const c of customers) {
       if (c.state === 'wait') {
-        const ic = (c.ask && ICON[c.ask]) || coin, x = Math.round(c.x) - (ic ? ic.width >> 1 : 4), y = Math.round(c.y) - 37 + Math.round(Math.sin(zz * 5 + c.x) * 1) + (ic ? 8 - ic.height : 0);
-        if (ic) g.drawImage(ic, x, y);
+        const ic = (c.ask && B[c.ask]) || B.coin, x = Math.round(c.x) - (ic.width >> 1), y = Math.round(c.y) - 30 - ic.height + Math.round(Math.sin(zz * 4 + c.x) * 1);
+        g.drawImage(ic, x, y);
         const k = Math.max(0, 1 - c.wait / c.max);
         const bx = Math.round(c.x) - 4, by = Math.round(c.y) - 28;
         R(g, bx - 1, by, 10, 2, '#3a2a22'); R(g, bx, by + 0.5, Math.max(1, Math.round(8 * k)), 1, k > 0.5 ? '#7fd08f' : k > 0.25 ? '#ffd166' : '#e5534b');
       }
-      if (c.bubble) DTC.People.drawBubble(g, c.bubble.text, c.x, c.y - (c.state === 'wait' ? 40 : 27), v, placed);
+      if (c.bubble) DTC.People.drawBubble(g, c.bubble.text, c.x, c.y - (c.state === 'wait' ? 50 : 27), v, placed);
     }
-    g.font = '6px ' + TEXT; g.textAlign = 'center';
+    coinS = coinS || grid(COIN_S, COIN_PAL);
+    for (const k of coins) { g.globalAlpha = Math.min(1, k.t * 3); g.drawImage(coinS, Math.round(k.x) - 2, Math.round(k.y) - 2); }
+    g.globalAlpha = 1;
+    g.textAlign = 'center';
     for (const f of floats) {
+      const x = Math.round(f.x), y = Math.round(f.y);
       g.globalAlpha = Math.min(1, f.t * 1.5);
-      g.fillStyle = '#3a2a22'; g.fillText(f.text, Math.round(f.x) + 1, Math.round(f.y) + 1);
-      g.fillStyle = f.note ? '#ffd166' : f.good ? '#7fd08f' : '#e5534b'; g.fillText(f.text, Math.round(f.x), Math.round(f.y));
+      // Chữ thường (không pixel) như bong bóng thoại: viền nâu đậm bo tròn, ruột màu
+      g.font = f.money ? '900 8px "Nunito", sans-serif' : '800 6px "Nunito", sans-serif';
+      g.lineJoin = 'round'; g.lineWidth = f.money ? 2 : 1.5; g.strokeStyle = '#3a2a22';
+      g.strokeText(f.text, x, y);
+      g.fillStyle = f.money || f.note ? '#ffd166' : f.good ? '#7fd08f' : '#e5534b';   // tiền vào: vàng
+      g.fillText(f.text, x, y);
       g.globalAlpha = 1;
     }
   }
@@ -367,7 +419,7 @@
   function tap({ x, y }) {
     if (DTC.Shop.opened && x != null) {
       const c = customers.filter(k => k.state === 'wait').sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
-      if (c && Math.abs(c.x - x) <= 8 && y >= c.y - 40 && y <= c.y + 2) {
+      if (c && Math.abs(c.x - x) <= 8 && y >= c.y - 50 && y <= c.y + 2) {         // trúng người hoặc bong bóng đồng xu
         if (c.ask) { DTC.Sound.play('click'); ask(c); return; }
         checkout(c); DTC.emit('shop:checkout', { all: false }); return;
       }
@@ -378,7 +430,7 @@
 
   function clear() {
     for (const c of customers) { const a = c.tenant && DTC.People.get(c.tenant); if (a) a.wait = 0; }
-    customers.length = 0; floats.length = 0; shipper = null; nextIn = 2;
+    customers.length = 0; floats.length = 0; coins.length = 0; shipper = null; nextIn = 2;
   }
 
   DTC.module('ShopScene', {
@@ -404,7 +456,7 @@
       });
     },
     newGame() { clear(); },
-    afterLoad() { customers.length = 0; floats.length = 0; shipper = null; nextIn = 2; },
+    afterLoad() { customers.length = 0; floats.length = 0; coins.length = 0; shipper = null; nextIn = 2; },
     update,
   });
 })();
