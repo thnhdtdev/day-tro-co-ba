@@ -1,6 +1,7 @@
 // Nhiệm vụ Cô Ba giao theo giai đoạn (data/months.js: quest). Làm xong được Cô Ba gửi thưởng.
 // Một số nhiệm vụ xét ngay khi đạt (đủ phòng, lắp wifi...), một số chỉ xét cuối tháng (qua mùa mưa, sau Tết).
-// state.quests = { done: { id: tháng xong } }
+// Xong thì chờ người chơi bấm Nhận ở khung Cô Ba giao (claim), không tự cộng tiền.
+// state.quests = { done: { id: tháng xong }, ready: { id, title } | null (xong, chưa bấm nhận; sang giai đoạn khác vẫn giữ) }
 (function () {
   const REWARD = 500000;
 
@@ -19,7 +20,9 @@
   };
 
   DTC.module('Quests', {
-    newGame(s) { s.quests = { done: {} }; },
+    newGame(s) { s.quests = { done: {}, ready: null }; },
+    get reward() { return REWARD; },
+    get ready() { return (DTC.state.quests && DTC.state.quests.ready) || null; },
     init() {
       DTC.on('day:start', () => this.check(false));
       for (const e of ['shared:upgrade', 'room:upgrade', 'viewer:accepted', 'rep:change']) DTC.on(e, () => this.check(false));
@@ -39,9 +42,18 @@
       const p = Q[q.id]();
       if (p.endOnly != null && !(atMonthEnd && DTC.state.time.m === p.endOnly)) return null;
       DTC.state.quests.done[q.id] = DTC.state.time.m;
+      DTC.state.quests.ready = { id: q.id, title: q.title };
+      DTC.emit('quest:ready', { quest: q, reward: REWARD });
+      return q;
+    },
+    // Người chơi bấm Nhận
+    claim() {
+      const q = this.ready;
+      if (!q) return 0;
+      DTC.state.quests.ready = null;
       DTC.Economy.add(REWARD, 'Cô Ba thưởng: ' + q.title.toLowerCase(), 'khac');
       DTC.emit('quest:done', { quest: q, reward: REWARD });
-      return q;
+      return REWARD;
     },
   });
 })();

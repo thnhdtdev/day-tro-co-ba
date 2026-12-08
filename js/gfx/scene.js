@@ -104,6 +104,13 @@
       if (hash(x) > 0.7) R(g, x + 3, D.groundY + 5 + Math.floor(hash(x + 1) * 15), 3, 1, '#524e5a');   // vết nứt
     }
     R(g, 150, D.groundY + 6, 10, 3, '#4a4652'); R(g, 151, D.groundY + 7, 8, 1, '#3e3a46');   // nắp cống
+    // Khung nhìn nâng lên khỏi thanh nút (Render.lift): dưới mặt hẻm là lề + vỉa hè phía bên này
+    if (v.bottom > C.H) {
+      R(g, v.left, C.H, v.W, 2, '#8c8690');
+      R(g, v.left, C.H + 2, v.W, v.bottom - C.H - 2, '#a59d90');
+      for (let x = Math.floor(v.left / 12) * 12; x < v.right; x += 12) R(g, x, C.H + 2, 1, v.bottom - C.H - 2, '#968e82');   // ron gạch
+      for (let y = C.H + 10; y < v.bottom; y += 8) R(g, v.left, y, v.W, 1, '#968e82');
+    }
 
     // Vỉa hè hai bên dãy trọ (ngang hành lang)
     R(g, v.left, D.floorY, Math.max(0, D.gate.x - v.left), D.groundY - D.floorY, '#a59d90');

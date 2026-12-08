@@ -2,7 +2,7 @@
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.3.1', versionNote: 'Chương 1–2',
+  version: '0.3.2', versionNote: 'Chương 1–2',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -20,7 +20,7 @@ DTC.CONFIG = {
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW
   // (điện thoại dọc) thì phóng nhỏ lại; hẹp hơn cả dãy trọ thì kéo ngang để xem.
-  view: { minW: 124, H: 200 },   // minW 124 = điện thoại dọc thấy vừa 2 phòng
+  view: { minW: 124, H: 200, liftUi: 36, fill: 0.6 },   // minW 124 = điện thoại dọc thấy vừa 2 phòng; liftUi: chừa chỗ thanh nút dưới (đơn vị --u); fill: thu nhỏ tối đa, cảnh vẫn chiếm 60% chiều cao
 
   // ----- Thời gian -----
   time: {

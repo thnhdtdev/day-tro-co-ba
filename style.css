@@ -748,6 +748,27 @@ b.down { color: var(--bad); }
 @media (max-width: 480px) { .tut-text { font-size: 14px; } .tut-bubble { padding: 10px; gap: 8px; } }
 .tut-bubble.side { left: 16px; transform: none; width: 300px; flex-direction: column; }
 #notices .tk-card .tk-swap { display: inline; width: auto; margin-left: calc(var(--u) * 2px); color: #b0444f; font-weight: 800; text-decoration: underline; }
+/* Nút nhận thưởng Cô Ba (task-card.js): thu gọn vẫn hiện, nhấp nháy nhẹ cho người chơi thấy */
+.tk-card.has-claim { border-color: #e0a020; box-shadow: 0 calc(var(--u) * 0.8px) 0 rgba(90, 60, 20, 0.35), 0 0 calc(var(--u) * 3px) rgba(255, 196, 60, 0.8); }
+#notices .tk-card > .tk-claims, #notices .tk-card:not(.open) > .tk-claims { display: flex; flex-direction: column; gap: calc(var(--u) * 1px); margin-top: calc(var(--u) * 1.2px); }
+#notices .tk-card .tk-claim {
+  padding: calc(var(--u) * 1.2px) calc(var(--u) * 1.5px) calc(var(--u) * 1.2px) calc(var(--u) * 2px);
+  border-radius: calc(var(--u) * 2px); background: #e6f6dc; border: calc(var(--u) * 0.4px) solid #7cbf72;
+  gap: calc(var(--u) * 2px); animation: tk-claim 0.9s ease-in-out infinite alternate;
+}
+.tk-claim-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--good); font-weight: 700; }
+.tk-claim-gift {
+  flex: none; padding: calc(var(--u) * 0.6px) calc(var(--u) * 2.2px); border-radius: calc(var(--u) * 1.6px);
+  background: #3e9a5c; color: #fff; font-weight: 900; box-shadow: 0 calc(var(--u) * 0.6px) 0 #24683b;
+}
+#notices .tk-card .tk-claim:active .tk-claim-gift { transform: translateY(calc(var(--u) * 0.5px)); box-shadow: none; }
+@keyframes tk-claim { to { background: #d2efc0; } }
+.tk-pop {
+  position: absolute; z-index: 30; transform: translate(-50%, -50%); pointer-events: none;
+  font: 900 calc(var(--u) * 6px) 'Nunito', sans-serif; color: #ffd166; -webkit-text-stroke: calc(var(--u) * 0.8px) #3a2a22; paint-order: stroke fill;
+  animation: tk-pop 1.2s ease-out forwards;
+}
+@keyframes tk-pop { 0% { opacity: 0; margin-top: 0; } 15% { opacity: 1; } 100% { opacity: 0; margin-top: calc(var(--u) * -16px); } }
 
 /* ---------- Chỉ dẫn đúng lúc (js/ui/tips.js) — dùng lại khung lời Cô Ba của hướng dẫn ---------- */
 .tip { position: fixed; inset: 0; z-index: 37; pointer-events: none; }

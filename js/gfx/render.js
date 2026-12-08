@@ -3,6 +3,7 @@
 //     "Vừa khít" (fit): cảnh cao 200 điểm vừa chiều cao màn hình (điện thoại dọc: vừa 2 phòng bề ngang).
 //     Người chơi phóng to / thu nhỏ theo nấc quanh mức vừa khít; nấc được nhớ trong trình duyệt.
 //   - Kéo khung nhìn 2 chiều trong giới hạn data/house.js (bounds). Mặc định canh giữa dãy trọ, mặt hẻm ở đáy.
+//     Màn hình cao hơn cảnh (điện thoại dọc, thu nhỏ): nâng cảnh lên khỏi thanh nút dưới (lift), phần dưới vẽ nối mặt hẻm.
 //   - Toạ độ trong cảnh không đổi theo khung nhìn: mọi thứ vẽ theo toạ độ cảnh, Render lo dịch và phóng.
 // Cảnh vẽ theo lớp, lớp z nhỏ vẽ trước. Mô-đun nào cần vẽ thì tự đăng ký: DTC.Render.layer('ten', z, (ctx, view) => ...)
 (function () {
@@ -21,6 +22,7 @@
     zoom: 0,                // nấc phóng so với vừa khít (âm: xa hơn, dương: gần hơn)
     fit: 1,
     cam: null,              // { cx, cy } tâm khung nhìn trong cảnh; null = mặc định (canh giữa dãy trọ)
+    lift: 0,                // số điểm cảnh nâng lên khỏi đáy màn hình (chừa chỗ thanh nút dưới), chỉ khi màn hình dư chiều cao
     layers: [],
 
     layer(name, z, draw) {
@@ -30,9 +32,9 @@
 
     // Kéo được theo chiều nào
     get canPanX() { const b = B(); return this.view.W < b.x1 - b.x0; },
-    get canPanY() { const b = B(); return this.view.H < b.bottom - b.top; },
+    get canPanY() { const b = B(); return this.view.H < b.bottom + this.lift - b.top; },
     get pannable() { return this.canPanX || this.canPanY; },
-    get zoomRange() { return { min: Math.max(1, Math.ceil(this.fit / 2)) - this.fit, max: this.fit * 2 - this.fit }; },
+    get zoomRange() { return { min: (this.minS || Math.max(1, Math.ceil(this.fit / 2))) - this.fit, max: this.fit * 2 - this.fit }; },
 
     init(canvas, stage) {
       canvasEl = canvas; stageEl = stage;
@@ -50,6 +52,12 @@
       let fit = Math.max(1, Math.floor(ph / need));
       if (pw / fit < C.minW) fit = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
       this.fit = fit;
+      // Thu nhỏ tối đa: nửa mức vừa khít, nhưng cảnh (kể cả phần nâng) phải chiếm ít nhất C.fill chiều cao màn hình
+      // (điện thoại dọc thu nhỏ quá thì trên toàn trời, dưới dồn cục)
+      const liftAt = s => Math.round(C.liftUi * fit / s);
+      let minS = Math.max(1, Math.ceil(fit / 2));
+      while (minS < fit && need + liftAt(minS) < C.fill * Math.floor(ph / minS)) minS++;
+      this.minS = minS;
       const r = this.zoomRange;
       this.zoom = DTC.util.clamp(this.zoom, r.min, r.max);
       const s = fit + this.zoom, u = s / dpr, ui = fit / dpr;   // giao diện HTML theo mức vừa khít, không phóng theo cảnh
@@ -59,6 +67,9 @@
       stageEl.style.width = W * u + 'px';
       stageEl.style.height = H * u + 'px';
       stageEl.style.setProperty('--u', ui);
+      // Thanh nút dưới + một hàng nút nhỏ cao khoảng C.liftUi đơn vị giao diện (--u). Màn hình dư chiều cao thì nâng cảnh
+      // lên cho mặt hẻm không bị nút che; dư ít thì nâng ít, không dư thì giữ như cũ.
+      this.lift = Math.max(0, Math.min(H - need, liftAt(s)));
       Object.assign(this.view, { W, H, s, u, ui });
       this.place();
     },
@@ -67,10 +78,11 @@
     place() {
       const v = this.view, b = B(), D = house();
       let left, top;
+      const bot = b.bottom + this.lift;   // mép dưới xa nhất của khung nhìn
       if (this.cam) { left = this.cam.cx - v.W / 2; top = this.cam.cy - v.H / 2; }
-      else { left = D.gate.x + (D.yard.x + D.yard.w - D.gate.x) / 2 - v.W / 2; top = b.bottom - v.H; }
+      else { left = D.gate.x + (D.yard.x + D.yard.w - D.gate.x) / 2 - v.W / 2; top = bot - v.H; }
       left = v.W >= b.x1 - b.x0 ? (b.x0 + b.x1 - v.W) / 2 : DTC.util.clamp(left, b.x0, b.x1 - v.W);
-      top = DTC.util.clamp(top, Math.min(b.top, b.bottom - v.H), b.bottom - v.H);   // màn hình cao hơn cảnh: phần dư là trời
+      top = DTC.util.clamp(top, Math.min(b.top, bot - v.H), bot - v.H);   // màn hình cao hơn cảnh: phần dư là trời
       left = Math.round(left); top = Math.round(top);
       Object.assign(v, { left, top, right: left + v.W, bottom: top + v.H, oy: -top });
       if (this.cam) this.cam = { cx: left + v.W / 2, cy: top + v.H / 2 };
