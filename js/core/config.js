@@ -20,7 +20,7 @@ DTC.CONFIG = {
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW
   // (điện thoại dọc) thì phóng nhỏ lại; hẹp hơn cả dãy trọ thì kéo ngang để xem.
-  view: { minW: 124, H: 200 },   // minW 124 = điện thoại dọc thấy vừa 2 phòng
+  view: { minW: 124, H: 200, liftUi: 36, fill: 0.6 },   // minW 124 = điện thoại dọc thấy vừa 2 phòng; liftUi: chừa chỗ thanh nút dưới (đơn vị --u); fill: thu nhỏ tối đa, cảnh vẫn chiếm 60% chiều cao
 
   // ----- Thời gian -----
   time: {

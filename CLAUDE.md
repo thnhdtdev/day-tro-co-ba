@@ -18,6 +18,7 @@
 - Cân bằng đã chốt khi chạy thử 12 tháng: hài lòng có "quen dần" (trên 60 tự tụt), người đang ở so giá không tính danh tiếng; anh Tuấn được cho khất thì tháng 10 trả đủ.
 - Đã chốt với người dùng: **mở bảng không dừng game** (Nâng cấp, Sổ người thuê, Nhóm review, Khu phố, Ki-ốt, Quản lý, thẻ phòng/người xem, Sổ tay, Cài đặt…); chỉ hộp cần quyết định (tình huống, Cô Ba gọi, thu tiền cuối tháng, thua) mới dừng. Bảng mới: đừng gọi Game.hold, dùng DTC.UI.live để vẽ lại.
 - Đã chốt với người dùng: nhân vật đi nhanh hơn mà giờ trong game giữ nguyên → `CONFIG.people.walkMul` (2) nhân tốc độ đi của mọi người (people.js, shop-scene, hood-scene, kiosk-scene). Muốn đổi thì sửa số đó.
+- Khung nhìn điện thoại dọc (người dùng thấy trên trống, dưới dồn cục): màn hình dư chiều cao thì nâng cảnh lên khỏi thanh nút dưới (`CONFIG.view.liftUi`, js/gfx/render.js `lift`, dưới hẻm vẽ thêm vỉa hè trong scene.js ground); thu nhỏ tối đa thì cảnh vẫn chiếm ít nhất 60% chiều cao (`CONFIG.view.fill`).
 - Đã chốt với người dùng: 1 ngày = 20 giây (10 giây sáng tối chớp quá), đêm dịu; phòng hỏng (độ bền < 40) vẫn cho thuê nhưng giá hợp lý trừ 300k.
 - Vì sao làm game này: người dùng thấy khó cạnh tranh với Tiệm Nét Cỏ (game quán net pixel làm rất kỹ) nên chọn thể loại khác hẳn: người thuê ở lại nhiều tháng, ăn nhau ở tính cách, drama, xếp ai ở cạnh ai.
 
