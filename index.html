@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>Dãy Trọ Cô Ba</title>
+  <script>
+    // Bản chơi thật (daytro.io.vn): đường dẫn có thêm gì (?tien=..., #..., /index.html) thì đưa về địa chỉ gốc.
+    // Máy mình (file://, localhost, mạng nhà) giữ nguyên để thử bằng tham số (js/dev/debug.js).
+    (function () {
+      var h = location.hostname;
+      var dev = location.protocol === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '' || /^(192\.168|10)\./.test(h);
+      if (!dev && (location.search || location.hash || location.pathname !== '/')) history.replaceState(null, '', '/');
+    })();
+  </script>
   <meta name="theme-color" content="#2b1d16">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
