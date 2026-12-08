@@ -134,6 +134,7 @@ DTC.data.tips = {
     ] },
     { id: 'nhiem-vu', title: 'Việc Cô Ba giao', icon: 'star', lines: [
       'Khung góc trái dưới. Chương 1: nhiệm vụ theo mùa (thưởng 500k) và việc thêm (xong là có việc mới).',
+      'Xong việc thì khung sáng lên, có nút xanh "Nhận": bấm vào mới nhận thưởng, rồi Cô Ba giao việc mới.',
       'Việc khó làm lúc đó thì bấm Đổi việc (mỗi ngày 1 lần). 30 ngày chưa làm được thì Cô Ba tự đổi.',
       'Chương 2: nhóm nhiệm vụ làm lần lượt, thêm 3 việc nhỏ mỗi tháng.',
     ] },

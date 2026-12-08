@@ -74,7 +74,7 @@
       free: true, btn: 'Tiếp', after: closePanels },
     { text: 'Thời gian tự trôi: một ngày 20 giây, hết ngày 30 là đi gõ cửa thu tiền. Bấm đây để chạy nhanh ×2. Nút II bên cạnh để tạm dừng.',
       target: () => domRect('#btn-speed'), on: 'click:btn-speed' },
-    { text: 'Vậy là con biết cơ bản rồi! Trong tháng có chuyện gì cô sẽ gọi, có việc cô giao ở góc trái dưới, làm xong việc này cô giao việc khác, có thưởng. Mục tiêu: trả hết nợ trong 12 tháng. Cố lên nghen con!',
+    { text: 'Vậy là con biết cơ bản rồi! Trong tháng có chuyện gì cô sẽ gọi, có việc cô giao ở góc trái dưới, làm xong thì bấm Nhận để lấy thưởng, rồi cô giao việc khác. Mục tiêu: trả hết nợ trong 12 tháng. Cố lên nghen con!',
       btn: 'Bắt đầu chơi' },
   ];
   const cur = () => STEPS[idx];
