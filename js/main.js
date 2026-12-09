@@ -99,7 +99,7 @@
     else if (e.scale / gesture < 0.8) { R.zoomBy(-1, e.clientX, e.clientY); gesture = e.scale; }
   });
   window.addEventListener('keydown', e => {
-    if (e.metaKey || e.ctrlKey || DTC.UI.modalOpen) return;
+    if (e.metaKey || e.ctrlKey || DTC.UI.modalOpen || DTC.UI.typing(e)) return;
     if (e.key === '+' || e.key === '=') R.zoomBy(1);
     else if (e.key === '-' || e.key === '_') R.zoomBy(-1);
     else if (e.key === '0') R.home();

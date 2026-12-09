@@ -40,7 +40,7 @@
         DTC.emit('cloud:change', { user });
         auth.onAuthStateChanged(u => {
           resolved = true;
-          user = u ? { uid: u.uid, name: u.displayName || 'Chủ trọ', photo: u.photoURL } : null;
+          user = u ? { uid: u.uid, name: u.displayName || 'Chủ trọ', gname: u.displayName || '', photo: u.photoURL } : null;
           try { if (user) localStorage.setItem(FLAG, '1'); else localStorage.removeItem(FLAG); } catch (e) { /* bỏ qua */ }
           DTC.emit('cloud:change', { user });
           if (user && !checked) { checked = true; sync(); }
@@ -90,6 +90,13 @@
   }
 
   // Vừa đăng nhập: so ván trong máy với ván trên mạng (chưa xong thì upload() không gửi gì)
+  // Tên chủ trọ còn mặc định thì lấy tên Google (chữ cuối, vd "Võ Thành Đạt" → "Đạt")
+  function googleName(full) {
+    const P = DTC.state && DTC.state.profile;
+    if (!P || !full || P.name !== DTC.CONFIG.profile.name) return;
+    P.name = full.split(' ').pop().slice(0, DTC.CONFIG.profile.nameMax);
+    DTC.emit('profile:change', {});
+  }
   function sync() {
     if (!user || DTC.Dev.testing) return;               // chơi thử bằng tham số: không đụng ván trên mạng
     synced = false; pending = null; failed = false;
@@ -171,6 +178,7 @@
       setTimeout(() => { if (!resolved) { resolved = true; DTC.emit('cloud:change', { user }); } }, 6000);   // mạng chậm: thôi chờ
       setTimeout(() => load().catch(() => {}), wanted ? 0 : 1500);   // nạp sẵn để bấm đăng nhập là mở được cửa sổ Google ngay
       DTC.on('save:done', () => { dirty = true; });
+      DTC.on('game:new', () => { if (user) googleName(user.gname); });   // ván mới khi đang đăng nhập: vẫn lấy tên Google
       DTC.on('month:start', () => setTimeout(() => { if (user && failed) sync(); else upload(true); }, 500));
       document.addEventListener('visibilitychange', () => { if (document.hidden) upload(); });
     },
@@ -186,8 +194,7 @@
       provider.setCustomParameters({ prompt: 'select_account' });
       auth.signInWithPopup(provider).then(r => {
         DTC.UI.toast('Xin chào ' + (r.user.displayName || 'chủ trọ') + '! Ván sẽ tự lưu lên mạng.', 4000);
-        const P = DTC.state && DTC.state.profile;                     // tên chủ trọ còn mặc định thì lấy tên Google
-        if (P && P.name === DTC.CONFIG.profile.name && r.user.displayName) { P.name = r.user.displayName.split(' ').pop().slice(0, DTC.CONFIG.profile.nameMax); DTC.emit('profile:change', {}); }
+        googleName(r.user.displayName);
       }).catch(err => {
         if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') return;
         if (err.code === 'auth/popup-blocked') { DTC.UI.toast('Trình duyệt chặn cửa sổ đăng nhập. Cho phép cửa sổ bật lên rồi bấm lại nha.', 5000); return; }

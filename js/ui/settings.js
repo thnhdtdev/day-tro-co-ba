@@ -64,7 +64,7 @@
       $('settings').addEventListener('click', e => { if (e.target.id === 'settings') close(); });   // bấm ra ngoài: đóng
       $('btn-settings').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
       DTC.on('cloud:change', () => { if (!$('settings').hidden) render(); });
-      window.addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey) toggleFull(); });
+      window.addEventListener('keydown', e => { if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !DTC.UI.typing(e)) toggleFull(); });
     },
     open() { render(); $('settings').hidden = false; },
   });

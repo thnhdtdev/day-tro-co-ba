@@ -122,7 +122,7 @@
       const r = DTC.House.get(openId);
       if (!r) { close(); return; }                 // phòng vừa thành ki-ốt (rời state.rooms): đóng bảng
       const k = DTC.state.money + '|' + r.broken.join();
-      if (k !== this.k) { this.k = k; render(); }
+      if (k !== this.k && !DTC.UI.pressing) { this.k = k; render(); }   // đang bấm dở thì chờ nhả tay
     },
   });
 })();

@@ -134,6 +134,8 @@
       if (current) queue.push(opts); else show(opts);
     },
     get modalOpen() { return !!current; },
+    get pressing() { return pressing; },             // đang giữ chuột / ngón tay: bảng sống đừng vẽ lại kẻo bấm hụt
+    typing: e => !!e.target && (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable),   // đang gõ chữ: phím tắt không chạy
     // Có bảng nào đang mở không (bảng không dừng game; chỉ dẫn, giới thiệu lần đầu chờ lúc không có bảng)
     get panelOpen() { return PANELS.some(id => { const e = $(id); return e && !e.hidden; }); },
     live(id, render, events) {

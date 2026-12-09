@@ -228,6 +228,8 @@
       if (refund) DTC.Economy.add(-refund, 'Trả cọc mặt bằng ' + sh.call, 'coc');
       this.log(sh.call + (quit ? ' bỏ ngang, dọn tiệm ' : ' hết hợp đồng, dọn tiệm ') + this.shopData(sh.type).name.toLowerCase());
       k.last = sh; k.shop = null; k.stage = 'empty';
+      const sit = DTC.state.sit, ks = x => !/^ks-/.test(x.id);   // tiệm đi rồi: bỏ tình huống ki-ốt còn hẹn / để sau
+      if (sit) { sit.queue = sit.queue.filter(ks); sit.pending = sit.pending.filter(ks); }
       DTC.emit('kiosk:leave', { shop: sh, refund, quit: !!quit });
     },
 
