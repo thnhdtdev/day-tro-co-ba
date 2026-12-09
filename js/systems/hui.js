@@ -3,7 +3,7 @@
 //   - Mỗi cuối tháng tự góp (sổ nhóm 'hui'). Bấm "Hốt hụi" lúc nào cũng được (mỗi dây một lần): nhận ngay một cục, hốt càng trễ càng nhiều.
 //   - Dây chênh vênh: có tin đồn ('hui-tin-don': hốt ngay / ở lại / mua bánh hỏi kỹ), rồi có thể bể ('hui-be').
 //   - Hết dây: chưa hốt thì tự hốt tháng cuối. Vài tháng sau cô Tư rủ dây mới.
-// state.hui = { next (tháng cô Tư rủ), invited, line: { size, startM, paid (số tháng đã góp), took (tháng hốt thứ mấy | null), got, risk, rumorAt, rumored, paidM } | null,
+// state.hui = { next (tháng cô Tư rủ), asked (tháng đã hẹn lời rủ, chờ trả lời), invited, line: { size, startM, paid (số tháng đã góp), took (tháng hốt thứ mấy | null), got, risk, rumorAt, rumored, paidM } | null,
 //               busts, log: [{ m, text }] }
 // Sự kiện: hui:join { line } · hui:pay { line } · hui:take { line, amount, auto } · hui:bust { line, lost } · hui:end { line }
 (function () {
@@ -55,9 +55,14 @@
           h.rumorText = U.pick(d.rumors);
           DTC.Situations.schedule('hui-tin-don', null, null, U.int(6, 14) + U.rand(0.2, 0.6));
         }
-      } else if (m >= h.next) {
-        DTC.Situations.schedule('hui-moi', null, null, U.int(d.inviteDay[0], d.inviteDay[1]) + U.rand(0.2, 0.6));
-        h.next = m + 99;                                                // đợi trả lời (từ chối thì decline() hẹn lại)
+      } else {
+        // Đang chờ trả lời lời rủ từ tháng trước mà lời rủ không còn ở đâu (mất hộp): rủ lại tháng này
+        if (h.next > m + 50 && !(h.asked >= m) && !DTC.Situations.waiting('hui-moi')) h.next = m;
+        if (m >= h.next) {
+          DTC.Situations.schedule('hui-moi', null, null, U.int(d.inviteDay[0], d.inviteDay[1]) + U.rand(0.2, 0.6));
+          h.next = m + 99;                                              // đợi trả lời (từ chối thì decline() hẹn lại)
+          h.asked = m;
+        }
       }
     },
     // ----- Cuối tháng: góp; tháng cuối thì hết dây -----

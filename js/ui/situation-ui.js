@@ -80,7 +80,7 @@
       chip.type = 'button';
       chip.appendChild(el('b', null, '! '));
       chip.appendChild(el('span', null, info.title + ' · ' + (left <= 0 ? 'hôm nay hết hạn' : 'còn ' + left + ' ngày')));
-      chip.addEventListener('click', () => { DTC.Sound.play('click'); DTC.state.sit.pending = DTC.state.sit.pending.filter(x => x.key !== p.key); show(p, false, null, true); lastChips = ''; });
+      chip.addEventListener('click', () => { DTC.Sound.play('click'); DTC.Situations.reopen(p); show(p, false, null, true); lastChips = ''; });
       box.appendChild(chip);
     }
   }

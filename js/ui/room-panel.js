@@ -117,6 +117,12 @@
       });
     },
     open,
-    frame() { if (openId && !$('room-panel').hidden) { const k = DTC.state.money + '|' + DTC.House.get(openId).broken.join(); if (k !== this.k) { this.k = k; render(); } } },
+    frame() {
+      if (!openId || $('room-panel').hidden) return;
+      const r = DTC.House.get(openId);
+      if (!r) { close(); return; }                 // phòng vừa thành ki-ốt (rời state.rooms): đóng bảng
+      const k = DTC.state.money + '|' + r.broken.join();
+      if (k !== this.k) { this.k = k; render(); }
+    },
   });
 })();
