@@ -125,6 +125,7 @@
         a.wait = rr(out[0], out[1]);
         a.then = () => {                              // hết giờ ở ngoài: quay về
           a.out = false;
+          room = roomOf(t) || room;                   // đang ở ngoài mà được đổi phòng: về phòng mới
           walk(a, 'room', rr(room.x + 30, room.x + room.w - 7), () => {
             a.outfit = false;
             a.dir = 'down';

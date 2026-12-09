@@ -6,7 +6,7 @@
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
-  let openId = null, lastKey = '', confirmEvict = false, moveOpen = false;
+  let openId = null, lastKey = '', confirmEvict = false, confirmAt = 0, moveOpen = false;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -147,7 +147,8 @@
   }
 
   function evict() {
-    if (!confirmEvict) { confirmEvict = true; lastKey = ''; return; }
+    if (!confirmEvict) { confirmEvict = true; confirmAt = performance.now(); lastKey = ''; return; }
+    if (performance.now() - confirmAt < 400) return;   // bấm đúp: cú thứ hai không tính là "Chắc chưa?"
     const t = DTC.Tenants.get(openId);
     DTC.Tenants.evict(openId);
     DTC.Sound.play('angry');
@@ -207,7 +208,7 @@
       const key = [DTC.People.mood(openId), t.happy, t.rent, t.owedAmount, t.leavingAt, (t.revealed || []).length,
         DTC.People.lastLine(openId), DTC.People.isOut(openId), DTC.People.sleeping(openId), confirmEvict, moveOpen, t.room,
         DTC.Tenants.list().length, DTC.state.gossipM, DTC.state.time.m, t.registered, t.contractUntil, t.type, t.call, t.stage && t.stage.id, t.special && t.special.done, DTC.state.utility && DTC.state.utility.rate].join('|');
-      if (key === lastKey) return;
+      if (key === lastKey || DTC.UI.pressing) return;   // đang bấm dở: chờ nhả tay rồi mới vẽ lại
       lastKey = key;
       render();
     },

@@ -291,7 +291,7 @@
       DTC.on('shop:open', () => DTC.UI.toast('Tiệm tạp hoá mở cửa rồi! Khách tới quầy thì bấm vào khách để tính tiền.', 4500));
       DTC.on('shop:deliver', ({ items }) => DTC.UI.toast('Xe giao hàng tới tiệm: ' + Object.entries(items).map(([id, n]) => DTC.Shop.item(id).name.toLowerCase() + ' ×' + n).join(', ') + '.', 4000));
       DTC.on('shop:spoil', ({ item, n, cost }) => DTC.UI.toast(item.name + ' để lâu hư ' + n + ' ' + item.unit + ', phải bỏ (mất ' + k(cost) + ').', 4000));
-      DTC.on('shop:give', ({ item, n }) => DTC.UI.toast('Biếu cả dãy ' + n + ' ' + item.unit + ' ' + item.name.toLowerCase() + ': ai cũng vui (+1 hài lòng).', 3500));
+      DTC.on('shop:give', ({ item, n, joy }) => DTC.UI.toast('Biếu cả dãy ' + n + ' ' + item.unit + ' ' + item.name.toLowerCase() + (joy ? ': ai cũng vui (+1 hài lòng).' : ': mới biếu hôm trước, lần này người ta nhận thôi.'), 3500));
       DTC.on('shop:steal', ({ item, n }) => DTC.UI.toast('Đông khách quá, có người lén lấy ' + n + ' ' + item.unit + ' ' + item.name.toLowerCase() + ' rồi chuồn!', 4000));
       DTC.on('shop:tabLost', ({ tenant, amount }) => DTC.UI.toast(cap(tenant.call) + ' dọn đi, sổ tạp hoá ' + k(amount) + ' coi như mất.', 4500));
       DTC.on('shop:price', ({ level }) => DTC.UI.toast('Tiệm giờ ' + SD().prices[level].name.toLowerCase() + '.', 2000));

@@ -196,7 +196,7 @@
     const t = c.tenant && DTC.Tenants.get(c.tenant), C = SD().credit;
     if (c.state !== 'wait') return;
     if (!t) { checkout(c); return; }
-    if (yes) { checkout(c, { credit: true }); t.happy = DTC.util.clamp(t.happy + C.joy, 0, 100); return; }
+    if (yes) { const r = checkout(c, { credit: true }); if (r && r.amount) t.happy = DTC.util.clamp(t.happy + C.joy, 0, 100); return; }   // hết hàng thì không ghi được, khỏi vui
     t.happy = DTC.util.clamp(t.happy - C.grief, 0, 100);
     if (rnd() < C.payLate) checkout(c);
     else { DTC.Shop.lost('so'); leave(c, 'Thôi để bữa khác…'); }
@@ -213,6 +213,7 @@
   function ask(c) {
     const t = c.tenant && DTC.Tenants.get(c.tenant), q = DTC.Shop.quote(c.basket), Hg = SD().haggle, L = SD().say;
     if (!q) { checkout(c); return; }                                         // hết sạch món khách cần: khỏi hỏi
+    if (c.ask === 'so' && !t) { checkout(c); return; }                       // xin ghi sổ mà đã dọn đi: tính tiền như thường
     const face = DTC.Sprites.portrait(c.look, 'binh');
     if (c.ask === 'so' && t) {
       const tab = DTC.Shop.tabOf(t.id);

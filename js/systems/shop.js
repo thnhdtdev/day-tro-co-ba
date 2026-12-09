@@ -293,9 +293,10 @@
       if (!n) return 0;
       sh.lots[id] = (sh.lots[id] || []).filter(l => x.life - (dayNo() - l.d) > 1);
       sh.stock[id] = Math.max(0, this.stock(id) - n);
-      for (const t of DTC.Tenants.list()) t.happy = U.clamp(t.happy + 1, 0, 100);
+      const joy = !(sh.giveDay > dayNo() - 3);       // biếu liên tục thì chỉ vui một lần mỗi 3 ngày
+      if (joy) { sh.giveDay = dayNo(); for (const t of DTC.Tenants.list()) t.happy = U.clamp(t.happy + 1, 0, 100); }
       sh.month.spoil += n * x.buy; sh.total.spoil += n * x.buy;
-      DTC.emit('shop:give', { item: x, n });
+      DTC.emit('shop:give', { item: x, n, joy });
       return n;
     },
 
