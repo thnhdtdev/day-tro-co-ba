@@ -90,8 +90,8 @@
     item(id) { return D().items.find(x => x.id === id); },
     stock(id) { return S().stock[id] || 0; },
     pending(id) { const o = S().order; return (o && o.items[id]) || 0; },
-    // Phần kệ còn hàng (0–1): số món còn hàng / tổng số món
-    get fill() { const L = this.items; return L.filter(x => this.stock(x.id) > 0).length / L.length; },
+    // Phần kệ còn hàng (0–1): số món thường còn hàng / tổng số món thường (hàng mùa có khách riêng: seasonCust)
+    get fill() { const L = this.items.filter(x => !x.season); return L.filter(x => this.stock(x.id) > 0).length / L.length; },
     get empties() { return this.items.filter(x => this.stock(x.id) <= 0 && !(x.season && this.seasonLate(x.season))); },
     // ----- Cấp tiệm -----
     get tier() { return D().tiers[(S() && S().lvl || 1) - 1]; },
@@ -108,6 +108,8 @@
     seasonOn(id, month = DTC.Clock.month) { return this.season(id).months.includes(month); },
     // Ngày cuối mùa (mai đã hết mùa)
     seasonEnds(id) { return this.seasonOn(id) && !this.seasonOn(id, nextMonth(DTC.Clock.month)) && DTC.state.time.day >= days(); },
+    // Còn chừng within ngày nữa là hết mùa (tháng cuối của mùa)
+    seasonEnding(id, within) { return this.seasonOn(id) && !this.seasonOn(id, nextMonth(DTC.Clock.month)) && DTC.state.time.day > days() - within; },
     // Sắp vào mùa: mấy ngày cuối tháng trước, đặt hàng trước được
     seasonPre(id) { return !this.seasonOn(id) && this.seasonOn(id, nextMonth(DTC.Clock.month)) && DTC.state.time.day > days() - D().seasonRule.pre; },
     // Qua ngày lễ (tháng cuối của mùa, sau until): hàng mùa ế
@@ -222,7 +224,7 @@
       const want = {}, short = [];
       let left = DTC.state.money - D().staff.keep;                // chừa lại ít tiền trong túi
       for (const x of this.items.slice().sort((a, b) => this.pop(b) - this.pop(a))) {
-        if (x.season && (this.seasonLate(x.season) || !this.orderable.includes(x))) continue;   // qua ngày lễ / ngày cuối mùa: thôi nhập
+        if (x.season && (this.seasonLate(x.season) || this.seasonEnding(x.season, 4) || !this.orderable.includes(x))) continue;   // qua ngày lễ / mấy ngày cuối mùa: thôi nhập (nhập về bán không kịp, sang tháng xả lỗ)
         const c = this.capOf(x.id);
         if (this.stock(x.id) + this.pending(x.id) >= c * D().staff.restockAt) continue;
         const r = this.room(x.id), n = x.life || x.season ? Math.min(r, Math.ceil(c * 0.5 / x.pack) * x.pack) : Math.floor(r / x.pack) * x.pack || r;   // món có hạn: nhập nửa kệ thôi cho khỏi hư

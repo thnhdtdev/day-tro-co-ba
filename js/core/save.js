@@ -8,7 +8,8 @@
     VERSION: 23,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
-    lastJson: '',       // bản vừa ghi: lưu lại mà ván không đổi gì (đứng ở màn hình đầu, đang dừng) thì bỏ qua, giữ giờ lưu cũ
+    lastJson: '',
+    broken: false,      // máy có ván lưu mà không mở được (từ bản mới hơn, hỏng): main.js đặt, title.js hỏi trước khi xoá       // bản vừa ghi: lưu lại mà ván không đổi gì (đứng ở màn hình đầu, đang dừng) thì bỏ qua, giữ giờ lưu cũ
 
     // Nâng bản lưu cũ lên bản mới: migrations[n] nhận state phiên bản n, trả về state phiên bản n + 1.
     // Ví dụ khi thêm hệ thống mạng wifi ở bản 2:
@@ -234,6 +235,9 @@
 
     clear() {
       this.lastJson = '';
+      try {                                           // ván không mở được: cất một bản phòng hờ trước khi xoá (khỏi mất hẳn)
+        if (this.broken) { const raw = localStorage.getItem(C.key); if (raw) localStorage.setItem(C.key + '-hong', raw); this.broken = false; }
+      } catch (e) { /* bỏ qua */ }
       try { localStorage.removeItem(C.key); localStorage.removeItem(C.key + '-chuong'); } catch (e) { /* bỏ qua */ }
     },
 

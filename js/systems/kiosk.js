@@ -168,7 +168,7 @@
       for (const x of sched) DTC.Situations.schedule(x.id, x.who || null, null, x.day + U.rand(0.2, 0.6));
     },
 
-    // Thao tác tình huống (situations.js): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | 'sidewalk' | 'payDeposit' | 'calm' | 'leaveEnd' } · { kioskChance, yes, no }
+    // Thao tác tình huống (situations.js): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | 'sidewalk' | 'payDeposit' | 'payCash' | 'calm' | 'leaveEnd' } · { kioskChance, yes, no }
     sitEffect(e, who, ctx) {
       const k = DTC.state.kiosk, sh = k && k.shop;
       if (e.kioskChance) {
@@ -188,7 +188,13 @@
         case 'calm': sh.calmUntil = m + (e.months || 3); this.log('Nhắc tiệm bớt khói, bớt ồn'); break;
         case 'payDeposit': {
           const pay = Math.min(sh.owed, sh.deposit);
-          if (pay) { sh.deposit -= pay; sh.owed -= pay; DTC.Economy.add(pay, 'Tiền mặt bằng nợ (trừ cọc)', 'matbang'); this.log('Trừ ' + U.moneyShort(pay) + ' tiền nợ vào cọc'); }
+          // Tiền cọc đã cộng vào túi lúc nhận: trừ nợ vào cọc thì không cộng tiền nữa, chỉ lúc tiệm dọn trả lại cọc ít hơn
+          if (pay) { sh.deposit -= pay; sh.owed -= pay; this.log('Trừ ' + U.moneyShort(pay) + ' tiền nợ vào cọc'); }
+          break;
+        }
+        case 'payCash': {                          // chủ tiệm chạy vay, trả tiền mặt đủ số nợ
+          const pay = sh.owed;
+          if (pay) { sh.owed = 0; DTC.Economy.add(pay, 'Tiền mặt bằng nợ (' + sh.call + ' trả đủ)', 'matbang'); this.log(sh.call + ' trả đủ ' + U.moneyShort(pay) + ' tiền nợ'); }
           break;
         }
         case 'quit': this.endShop(true); break;

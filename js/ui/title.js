@@ -117,6 +117,12 @@
         + (s.chapter && s.chapter.n >= 2 ? ' · Chương ' + s.chapter.n : s.ending ? ' · đã trả xong nợ' : '')));
       body.appendChild(btn('big-btn', 'Chơi tiếp', () => start(false)));
       body.appendChild(btn('big-btn alt', 'Ván mới', () => { confirming = true; render(); }));
+    } else if (DTC.Save.broken) {
+      // Có ván lưu mà không mở được (thường do trình duyệt còn giữ file cũ của game): bảo tải lại trước, chơi ván mới thì hỏi lại
+      body.appendChild(el('p', 'title-ask', 'Ván lưu trên máy này chưa mở được.'));
+      body.appendChild(el('p', 'title-save', 'Có thể trình duyệt còn giữ bản game cũ. Tải lại trang thử nha. Chơi ván mới thì ván đó sẽ bị thay.'));
+      body.appendChild(btn('big-btn', 'Tải lại trang', () => location.reload()));
+      body.appendChild(btn('big-btn alt', 'Ván mới', () => { confirming = true; render(); }));
     } else body.appendChild(btn('big-btn', 'Bắt đầu', () => start(true)));
     if (C && C.available && !u) body.appendChild(btn('ts-guest', 'Đăng nhập Google để lưu ván lên mạng ›', () => { ls(GUEST, null); render(); }));
     body.appendChild(el('p', 'title-foot', 'Có âm thanh · Phím cách: dừng · F: toàn màn hình'));

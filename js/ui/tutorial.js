@@ -166,7 +166,8 @@
     const st = cur();
     if (!st.on || ![].concat(st.on).includes(name) || (st.match && !st.match(payload || {}))) return;
     DTC.Sound.play('quest');
-    setTimeout(advance, 150);                                                       // để bảng vừa bấm kịp mở
+    const at = idx;
+    setTimeout(() => { if (active && idx === at) advance(); }, 150);               // để bảng vừa bấm kịp mở; bấm đúp không nhảy 2 bước
   }
 
   function start() {
@@ -193,6 +194,11 @@
     newGame(s) { s.tut = { done: !!(DTC.Dev && DTC.Dev.testing) }; },          // chơi thử bằng tham số: khỏi hướng dẫn
     init() {
       DTC.on('game:new', () => { if (DTC.state.tut && !DTC.state.tut.done) { pending = true; pendingAt = 0; } });
+      // Tắt trang giữa hướng dẫn: còn tháng đầu thì mở lại chạy lại từ đầu; qua tháng rồi thì coi như xong (chỉ dẫn Cô Ba bật lại)
+      DTC.on('game:loaded', s => {
+        if (!s.tut || s.tut.done || (DTC.Dev && DTC.Dev.testing)) return;
+        if (s.time.m === 0) { pending = true; pendingAt = 0; } else s.tut.done = true;
+      });
       for (const ev of ['viewer:tap', 'viewer:accepted', 'viewer:leave', 'person:tap', 'room:tap', 'room:fix']) DTC.on(ev, p => signal(ev, p));
       for (const id of ['btn-shared', 'btn-speed']) $(id).addEventListener('click', () => signal('click:' + id));
       window.addEventListener('resize', () => { lastKey = ''; });
