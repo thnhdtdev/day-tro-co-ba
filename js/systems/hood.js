@@ -100,7 +100,8 @@
     },
 
     // ----- Uy tín -----
-    shift(v, why) {
+    // quiet: tụt mà không phải bị méc (tự quên dần đầu tháng) → không làm hỏng việc "giữ yên"
+    shift(v, why, quiet) {
       if (!this.on || !v) return;
       const h = H(), before = h.rep;
       if (v > 0) { const g = D().gainMul.find(x => h.rep >= x.at); if (g) v = Math.max(1, Math.round(v * g.k)); }   // càng cao càng khó lên
@@ -109,7 +110,7 @@
       if (!delta) return;
       h.log.unshift({ d: today(), v: delta, why });
       h.log.length = Math.min(h.log.length, 12);
-      if (delta < 0) for (const j of Object.values(h.job)) if (j) j.lost = true;   // việc "giữ yên" hỏng
+      if (delta < 0 && !quiet) for (const j of Object.values(h.job)) if (j) j.lost = true;   // việc "giữ yên" hỏng
       DTC.emit('hood:change', { rep: h.rep, delta, why });
     },
     addClose(id, v) {
@@ -305,7 +306,7 @@
       if (!this.on) return;
       const h = H(), m = DTC.state.time.m;
       for (const k of Object.keys(h.warned)) if (Number(k.split(':')[0]) < m) delete h.warned[k];
-      if (h.rep > D().fadeAbove) this.shift(-Math.max(1, Math.round((h.rep - D().fadeAbove) * D().fadeRate)), 'Lâu ngày hàng xóm cũng quên');
+      if (h.rep > D().fadeAbove) this.shift(-Math.max(1, Math.round((h.rep - D().fadeAbove) * D().fadeRate)), 'Lâu ngày hàng xóm cũng quên', true);
       for (const p of D().places) h.close[p.id] = Math.max(0, h.close[p.id] - D().closeFade);
       if (this.perks && h.sonM !== m && DTC.Viewing.emptyRooms().length) {
         h.sonM = m;

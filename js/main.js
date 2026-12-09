@@ -18,7 +18,7 @@
     DTC.Dev.apply();
   } else {
     const saved = DTC.Save.load();
-    if (!saved) { DTC.Save.enabled = false; DTC.State.newGame(); }
+    if (!saved) { DTC.Save.broken = DTC.Save.has(); DTC.Save.enabled = false; DTC.State.newGame(); }   // broken: có ván mà không mở được (title.js hỏi trước khi xoá)
     DTC.Title.show(saved);
   }
 

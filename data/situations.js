@@ -453,7 +453,7 @@ DTC.data.situations = [
       { label: 'Cho khất thêm', lazy: true, effects: [], result: '“Em cảm ơn, tháng sau em trả gộp hết.”' },
       { label: 'Trừ vào tiền cọc', effects: [{ kiosk: 'payDeposit' }], result: 'Trừ nợ vào cọc. Chủ tiệm lo phải nộp lại cọc, mặt buồn hiu.' },
       { label: 'Đòi gấp, không trả thì dọn', effects: [{ kioskChance: { dat: 0.9, tb: 0.6, e: 0.35 },
-        yes: [{ kiosk: 'payDeposit' }, { result: 'Chủ tiệm chạy vay mượn, trả đủ tiền nợ trong ngày.' }],
+        yes: [{ kiosk: 'payCash' }, { result: 'Chủ tiệm chạy vay mượn, trả đủ tiền nợ trong ngày.' }],
         no: [{ kiosk: 'quit' }, { result: '“Em hết tiền thật rồi.” Tiệm dọn đi, mình giữ cọc bù nợ.' }] }] },
     ],
   },

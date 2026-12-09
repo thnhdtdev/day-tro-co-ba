@@ -124,7 +124,7 @@
     }
     card.appendChild(who);
 
-    if (s.money < 0) card.appendChild(el('p', 'me-warn', s.negMonths >= 1
+    if (s.money < 0 && s.debt > 0) card.appendChild(el('p', 'me-warn', s.negMonths >= 1
       ? 'Âm tiền tháng thứ hai liền! Sang tháng là ngân hàng siết nhà.'
       : 'Đang âm tiền! Tháng sau còn âm nữa là ngân hàng siết nhà.'));
 

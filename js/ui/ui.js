@@ -8,6 +8,7 @@
   const $ = id => document.getElementById(id);
   const queue = [];
   let current = null;
+  let shownAt = 0;                 // lúc hộp đang hiện được mở (chặn bấm đúp)
   let timer = null;          // hẹn giờ tự chọn (người treo máy)
   const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'handbook', 'support'];
   const lives = [];
@@ -79,6 +80,7 @@
 
   function show(opts) {
     current = opts;
+    shownAt = performance.now();
     $('modal-title').textContent = opts.title || '';
     const face = $('modal-face');
     face.innerHTML = '';
@@ -99,7 +101,8 @@
       el.type = 'button';
       el.className = 'big-btn' + (b.kind ? ' ' + b.kind : '') + (opts.auto && opts.auto.index === i ? ' auto-pick' : '');
       el.textContent = b.label;
-      el.addEventListener('click', () => {
+      el.addEventListener('click', e => {
+        if (e.isTrusted && performance.now() - shownAt < 350) return;    // cú bấm thứ hai của bấm đúp ở hộp trước
         const checked = !!opts.check && $('modal-check-input').checked;   // đọc ô "không hỏi lại" trước khi đóng
         DTC.Sound.play('click'); close(); if (b.onClick) b.onClick(checked);
       });

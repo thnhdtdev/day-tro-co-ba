@@ -137,6 +137,7 @@
     // Nhập hàng
     card.appendChild(el('div', 'tcard-h', 'Nhập hàng'));
     const list = el('div', 'sh-items');
+    for (const id of Object.keys(cart)) if (!SH().orderable.some(x => x.id === id)) delete cart[id];   // hết mùa / hết đặt trước: bỏ khỏi giỏ
     for (const x of SH().orderable) {
       const row = el('div', 'sh-item'), have = SH().stock(x.id), room = SH().room(x.id), n = Math.min(cart[x.id] || 0, room), xc = SH().capOf(x.id);
       cart[x.id] = n;
