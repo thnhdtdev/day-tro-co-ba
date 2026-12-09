@@ -3,7 +3,8 @@
 //   Ô nào bấm được thì mở bảng liên quan (người thuê → album, danh tiếng → nhóm review, uy tín khu phố → bảng Khu phố).
 //   Thu chi: biểu đồ các tháng (bấm cột để xem tháng đó) · thu / chi / còn · lời lỗ theo nguồn · sổ chi tiết tháng này.
 //   Tài sản: tổng tài sản đã trừ nợ · đang có / đang nợ (Profile.balance) · từng phòng (bấm để mở bảng phòng) · cả dãy (tầng, nâng cấp chung, kiếm thêm).
-// Tab còn lại (nhiệm vụ) làm sau.
+//   Nhiệm vụ: thưởng chờ nhận (nút Nhận dùng chung task-card.js) · mục tiêu chương · nhiệm vụ chương / nhiệm vụ mùa Chương 1
+//             (đã xong / đang làm / sắp tới) · việc trong tháng · việc Cô Ba giao thêm (đổi việc) · đã làm được bao nhiêu.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
@@ -11,7 +12,7 @@
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   let editing = null;          // 'name' | 'house' | null
-  let tab = 'tong';            // 'tong' | 'thuchi' | 'taisan'
+  let tab = 'tong';            // 'tong' | 'thuchi' | 'taisan' | 'nhiemvu'
   let pick = null;             // tab Thu chi: null = tháng này, số = chỉ số trong state.history
 
   // Tên các nguồn tiền (Economy.source)
@@ -74,10 +75,10 @@
 
     if (DTC.Tasks.on) {
       const v = DTC.Tasks.view(), mv = DTC.Tasks.monthView(), all = DTC.Tasks.groups().length;
-      out.push({ label: 'Nhiệm vụ chương', value: (v && v.finished ? all : (v ? v.index - 1 : 0)) + '/' + all + ' nhóm', sub: mv ? 'Việc tháng ' + mv.done + '/' + mv.total : '' });
+      out.push({ label: 'Nhiệm vụ chương', value: (v && v.finished ? all : (v ? v.index - 1 : 0)) + '/' + all + ' nhóm', sub: mv ? 'Việc tháng ' + mv.done + '/' + mv.total : '', tab: 'nhiemvu' });
     } else {
       const done = Object.keys(s.quests.done).length;
-      out.push({ label: 'Nhiệm vụ Cô Ba', value: done + ' việc xong', sub: 'Mỗi việc thưởng 500k' });
+      out.push({ label: 'Nhiệm vụ Cô Ba', value: done + ' việc xong', sub: 'Mỗi việc thưởng 500k', tab: 'nhiemvu' });
     }
     return out;
   }
@@ -294,6 +295,129 @@
     card.appendChild(el('p', 'tc-note', 'Giá trị nhà và phòng là ước tính theo giá thuê hợp lý: phòng tốt, nâng cấp nhiều, danh tiếng cao thì đáng giá hơn.'));
   }
 
+  // ----- Tab Nhiệm vụ -----
+  // Một dòng nhiệm vụ: trạng thái (done / now / later / miss), chữ, số bên phải, dòng phụ
+  function taskRow(state, text, right, sub) {
+    const r = el('div', 'nv-row ' + state);
+    r.appendChild(el('span', 'nv-mark', { done: '✔', now: '▶', later: '·', miss: '✕' }[state]));
+    const mid = el('div', 'nv-text');
+    mid.appendChild(el('div', null, text));
+    if (sub) mid.appendChild(el('div', 'mg-tsub', sub));
+    r.appendChild(mid);
+    if (right) r.appendChild(el('span', 'nv-num', right));
+    return r;
+  }
+  const box = (title, right) => {
+    const b = el('div', 'nv-box'), h = el('div', 'nv-head');
+    h.appendChild(el('b', null, title));
+    if (right) h.appendChild(el('span', null, right));
+    b.appendChild(h);
+    return b;
+  };
+
+  // Nhiệm vụ mùa Chương 1 (data/months.js quest): mỗi nhiệm vụ một dòng, theo thứ tự trong năm
+  function seasonQuests() {
+    const s = DTC.state, M = DTC.data.months, out = [];
+    for (let m = 0; m < 12; m++) {
+      const q = M[m % M.length].quest;
+      if (!q) continue;
+      const last = out[out.length - 1];
+      if (last && last.id === q.id) { last.to = m; continue; }
+      out.push({ id: q.id, title: q.text, from: m, to: m });
+    }
+    const cur = DTC.Quests.current();
+    return out.map(x => {
+      const doneM = s.quests.done[x.id];
+      const state = doneM != null ? 'done' : cur && cur.id === x.id ? 'now' : x.to < s.time.m ? 'miss' : 'later';
+      const when = 'T' + DTC.Clock.monthOf(x.from) + (x.to > x.from ? '–T' + DTC.Clock.monthOf(x.to) : '');
+      return { x, state, when, cur: state === 'now' ? cur : null };
+    });
+  }
+
+  function renderTasks(card) {
+    const s = DTC.state, TK = DTC.Tasks, ch = DTC.Chapters, d = ch.data, TC = DTC.TaskCard;
+
+    // Thưởng chờ nhận
+    const wait = TC.pending();
+    if (wait.length) {
+      const w = el('div', 'nv-claims');
+      for (const c of wait) {
+        const b = el('button', 'tk-claim');
+        b.type = 'button';
+        b.appendChild(el('span', 'tk-claim-text', '✔ ' + c.text));
+        b.appendChild(el('b', 'tk-claim-gift', 'Nhận ' + c.gift));
+        b.addEventListener('click', () => { TC.claim(c, b); render(); });
+        w.appendChild(b);
+      }
+      card.appendChild(w);
+    }
+
+    // Mục tiêu chương
+    const head = box('Chương ' + d.n + ' · ' + d.name, ch.finished ? 'Đã xong' : 'Còn ' + Math.max(0, ch.monthsLeft) + ' tháng');
+    if (d.goals) {
+      const done = s.chapter.done[d.n];
+      for (const g of ch.goals()) head.appendChild(taskRow(g.ok ? 'done' : 'now', g.title, g.text));
+      head.appendChild(el('div', 'nv-foot', done ? (done.ok ? 'Đạt hết mục tiêu, đã nhận ' + U.moneyShort(d.reward) + '.' : 'Hết chương, chơi tiếp tự do.') : 'Đạt hết khi hết chương: Cô Ba thưởng ' + U.moneyShort(d.reward) + '.'));
+    } else {
+      const total = DTC.CONFIG.money.debt, paid = Math.max(0, total - s.debt);
+      head.appendChild(taskRow(s.debt <= 0 ? 'done' : 'now', 'Trả hết ' + U.moneyShort(total) + ' nợ ngân hàng', U.moneyShort(paid) + '/' + U.moneyShort(total)));
+      const bar = el('div', 'ts-dur good'), fill = el('i');
+      fill.style.width = Math.round(paid / total * 100) + '%';
+      bar.appendChild(fill);
+      head.appendChild(bar);
+      head.appendChild(el('div', 'nv-foot', s.debt > 0 ? 'Cuối mỗi tháng ngân hàng tự trừ ' + U.moneyShort(d.debtPerMonth) + '. Trả xong thì tháng sau vào Chương 2.' : 'Trả xong nợ rồi! Tháng sau vào Chương 2.'));
+    }
+    card.appendChild(head);
+
+    // Nhiệm vụ chương (Chương 2+) hoặc nhiệm vụ mùa (Chương 1)
+    if (TK.on) {
+      const all = TK.groups(), t = s.tasks, v = TK.view();
+      const doneN = v && v.finished ? all.length : t.g;
+      const b = box('Nhiệm vụ chương', doneN + '/' + all.length + ' nhóm');
+      all.forEach((g, i) => {
+        const rw = TC.rewardText(g.reward || {});
+        if (i < t.g || (v && v.finished)) {
+          const log = t.log.find(x => x.id === g.id);
+          b.appendChild(taskRow('done', g.title, rw, log ? 'Xong ' + DTC.Clock.label(log.m) : ''));
+        } else if (i === t.g) {
+          b.appendChild(taskRow('now', g.title, rw, v.ready ? 'Xong hết, bấm Nhận ở trên' : 'Đang làm'));
+          const sub = el('div', 'nv-goals');
+          for (const p of v.goals) sub.appendChild(taskRow(p.done ? 'done' : 'later', p.text + (p.streak && !p.done ? ' (cuối tháng tính)' : ''), p.show));
+          b.appendChild(sub);
+        } else b.appendChild(taskRow('later', g.title, rw));
+      });
+      b.appendChild(el('div', 'nv-foot', 'Làm lần lượt: xong một nhóm, bấm Nhận thưởng thì mở nhóm kế.'));
+      card.appendChild(b);
+
+      const mo = TK.monthView();
+      if (mo) {
+        const m = box('Việc trong tháng', mo.done + '/' + mo.total);
+        for (const x of mo.items) m.appendChild(taskRow(x.done ? 'done' : 'now', x.text, x.show));
+        m.appendChild(el('div', 'nv-foot', mo.paid ? 'Đã nhận thưởng ' + U.moneyShort(mo.reward) + '.' : 'Làm đủ ' + mo.total + ' việc: cuối tháng thưởng ' + U.moneyShort(mo.reward) + '. Đầu tháng sau có việc mới.'));
+        card.appendChild(m);
+      }
+    } else {
+      const L = seasonQuests(), n = L.filter(x => x.state === 'done').length;
+      const b = box('Nhiệm vụ mùa của Cô Ba', n + '/' + L.length + ' việc');
+      for (const q of L) {
+        const sub = q.state === 'done' ? 'Xong ' + DTC.Clock.label(s.quests.done[q.x.id]) : q.state === 'now' ? 'Đang làm · ' + q.cur.text : q.state === 'miss' ? 'Lỡ mất (' + q.when + ')' : 'Mở vào ' + q.when;
+        b.appendChild(taskRow(q.state, q.x.title, U.moneyShort(DTC.Quests.reward), sub));
+      }
+      b.appendChild(el('div', 'nv-foot', 'Mỗi giai đoạn trong năm Cô Ba giao một việc. Qua giai đoạn mà chưa xong thì lỡ.'));
+      card.appendChild(b);
+    }
+
+    // Việc Cô Ba giao thêm
+    const sv = TK.sideView(), sd = s.tasks.side;
+    const b = box('Cô Ba giao thêm', sd.k ? 'Đã xong ' + sd.k + ' việc' : '');
+    if (sv) {
+      b.appendChild(taskRow(sv.ready ? 'done' : 'now', sv.text, sv.show, sv.ready ? 'Xong, bấm Nhận ' + U.moneyShort(sv.reward) + ' ở trên' : 'Thưởng ' + U.moneyShort(sv.reward)));
+      if (sv.swap) b.appendChild(btn('pill btn nv-swap', 'Đổi việc khác (mỗi ngày 1 lần)', () => { DTC.Sound.play('click'); TK.swapSide(); render(); }));
+      b.appendChild(el('div', 'nv-foot', 'Xong việc này Cô Ba giao việc khác, không bao giờ hết.'));
+    } else b.appendChild(el('p', 'tc-note', 'Tạm nghỉ: làm xong nhiệm vụ chương rồi Cô Ba giao tiếp.'));
+    card.appendChild(b);
+  }
+
   function render() {
     const s = DTC.state, card = $('manage-card');
     card.innerHTML = '';
@@ -302,12 +426,13 @@
     head.appendChild(btn('pill btn mg-close', '✕', close));
     card.appendChild(head);
     const tabs = el('div', 'mg-tabs');
-    for (const [id, label] of [['tong', 'Tổng quan'], ['thuchi', 'Thu chi'], ['taisan', 'Tài sản']]) {
+    for (const [id, label] of [['tong', 'Tổng quan'], ['thuchi', 'Thu chi'], ['taisan', 'Tài sản'], ['nhiemvu', 'Nhiệm vụ']]) {
       tabs.appendChild(btn('mg-tab' + (tab === id ? ' on' : ''), label, () => { if (tab === id) return; DTC.Sound.play('click'); tab = id; editing = null; pick = null; render(); }));
     }
     card.appendChild(tabs);
     if (tab === 'thuchi') { renderMoney(card); return; }
     if (tab === 'taisan') { renderAssets(card); return; }
+    if (tab === 'nhiemvu') { renderTasks(card); return; }
 
     // Thẻ chủ trọ
     const owner = el('div', 'mg-owner');
@@ -360,7 +485,7 @@
 
   DTC.module('Manage', {
     init() {
-      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move']);   // bảng không dừng game: có chuyện thì vẽ lại
+      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done']);   // bảng không dừng game: có chuyện thì vẽ lại
       $('btn-profile').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
       $('manage').addEventListener('click', e => { if (e.target.id === 'manage') close(); });   // bấm ra ngoài thì đóng
       window.addEventListener('resize', () => { faceDrawn = false; });

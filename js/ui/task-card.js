@@ -158,6 +158,10 @@
   }
 
   DTC.module('TaskCard', {
+    // Bảng Quản lý (tab Nhiệm vụ) dùng chung: thưởng đang chờ nhận + bấm Nhận
+    pending() { const side = DTC.Tasks.sideView(); return claims(side, DTC.Tasks.on ? DTC.Tasks.view() : null); },
+    claim(c, btn) { claim(c, btn); },
+    rewardText,
     init() {
       DTC.on('task:goal', ({ text }) => DTC.UI.toast('✔ ' + text, 3500));
       // Xong việc: báo, chờ người chơi bấm Nhận. Nhận rồi: báo việc mới
