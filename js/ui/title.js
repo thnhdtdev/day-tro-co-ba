@@ -93,6 +93,20 @@
       who.appendChild(btn('link-btn', 'Đăng xuất', () => C.signOut()));
       body.appendChild(who);
     } else body.appendChild(el('p', 'ts-title', 'Cô Ba giao dãy trọ, con lo phần còn lại.'));
+    // Vừa đăng nhập: chờ so ván trong máy với ván trên mạng (cloud.js), chưa cho bấm gì để khỏi đè mất ván
+    if (u && C.syncing) {
+      body.appendChild(el('p', 'title-ask', 'Đang xem ván trên mạng…'));
+      if (C.status) body.appendChild(el('p', 'ts-sub', C.status));
+      return;
+    }
+    const q = u && C.question;
+    if (q) {
+      body.appendChild(el('p', 'title-ask', q.title));
+      for (const line of q.lines) body.appendChild(el('p', 'title-save', line));
+      body.appendChild(btn('big-btn', 'Chơi ván trên mạng', () => { DTC.Sound.play('click'); C.choose('cloud'); }));
+      body.appendChild(btn('big-btn alt', 'Giữ ván trên máy này', () => { DTC.Sound.play('click'); C.choose('local'); }));
+      return;
+    }
     if (confirming) {
       body.appendChild(el('p', 'title-ask', 'Bắt đầu ván mới thì ván đang chơi sẽ mất. Chắc chưa?'));
       body.appendChild(btn('big-btn warn', 'Ừ, chơi ván mới', () => { confirming = false; start(true); }));
