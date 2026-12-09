@@ -32,7 +32,41 @@
     houseValue() {
       return DTC.state.rooms.reduce((a, r) => a + DTC.House.fairPrice(r.id) * C().roomMonths, 0);
     },
-    // Tổng tài sản = tiền + giá trị dãy trọ − nợ
-    assets() { return DTC.state.money + this.houseValue() - DTC.state.debt; },
+    // Ki-ốt mặt bằng (P1 đã cải tạo, rời state.rooms): tính như phòng, theo giá mặt bằng hợp lý
+    kioskValue() { return DTC.Kiosk.active ? DTC.Kiosk.fair() * C().roomMonths : 0; },
+
+    // Sổ tài sản (tab Tài sản ở bảng Quản lý): { have: [{ id, label, value, sub }], owe: [...], net }
+    //   có: tiền mặt, dãy trọ, ki-ốt, hàng trong tiệm, người thuê khất, sổ ghi nợ tạp hoá, tiền mặt bằng chưa trả, hụi đã góp chưa hốt
+    //   nợ: ngân hàng, âm tiền, cọc người thuê / cọc mặt bằng (trả lại khi dọn đi), hụi đã hốt còn phải góp
+    balance() {
+      const s = DTC.state, have = [], owe = [], U = DTC.util;
+      const put = (L, id, label, value, sub) => { if (value > 0) L.push({ id, label, value, sub: sub || '' }); };
+      const T = DTC.Tenants.list();
+      if (s.money >= 0) put(have, 'tien', 'Tiền mặt', s.money, 'Tiền trong túi');
+      else put(owe, 'am', 'Âm tiền', -s.money, 'Phải bù trước khi hết tháng');
+      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý');
+      put(have, 'kiot', 'Ki-ốt mặt bằng', this.kioskValue(), 'Ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền mặt bằng hợp lý');
+      if (DTC.Shop.opened) {
+        const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
+        put(have, 'hang', 'Hàng trong tiệm tạp hoá', stock, 'Tính theo giá nhập');
+        put(have, 'so', 'Sổ ghi nợ tạp hoá', DTC.Shop.tabTotal, 'Người thuê trả khi gõ cửa cuối tháng');
+      }
+      const owed = T.reduce((a, t) => a + (t.owedAmount || 0), 0);
+      put(have, 'khat', 'Tiền phòng đang khất', owed, T.filter(t => t.owedAmount > 0).map(t => t.call).join(', '));
+      const k = s.kiosk && s.kiosk.shop;
+      if (k) put(have, 'matbang', 'Tiền mặt bằng chưa trả', k.owed, k.call);
+      const l = DTC.Hui.line, parts = DTC.data.hui.parts;
+      if (l && l.took == null) put(have, 'hui', 'Hụi cô Tư đã góp', l.paid * l.size, 'Góp ' + l.paid + '/' + parts + ' tháng, chưa hốt');
+
+      put(owe, 'no', 'Nợ ngân hàng', s.debt, s.debt > 0 ? 'Trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + ' mỗi cuối tháng' : '');
+      put(owe, 'coc', 'Tiền cọc của người thuê', T.reduce((a, t) => a + (t.deposit || 0), 0), 'Trả lại khi dọn đi (trừ tiền còn nợ)');
+      if (k) put(owe, 'cocmb', 'Tiền cọc mặt bằng', k.deposit, 'Trả ' + k.call + ' khi hết hợp đồng');
+      if (l && l.took != null) put(owe, 'huino', 'Hụi đã hốt, còn phải góp', (parts - l.paid) * l.size, 'Còn ' + (parts - l.paid) + ' tháng × ' + U.moneyShort(l.size));
+
+      const sum = L => L.reduce((a, x) => a + x.value, 0);
+      return { have, owe, haveSum: sum(have), oweSum: sum(owe), net: sum(have) - sum(owe) };
+    },
+    // Tổng tài sản (đã trừ nợ)
+    assets() { return this.balance().net; },
   });
 })();

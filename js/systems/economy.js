@@ -1,6 +1,6 @@
 // Tiền và nợ. MỌI thay đổi tiền phải đi qua DTC.Economy.add() để sổ thu chi tháng
 // (dùng cho bảng tổng kết) luôn đúng, và để giao diện nhận sự kiện 'money:change'.
-// state: money, debt, ledger (thu chi tháng này), history (tổng thu chi các tháng trước), negMonths,
+// state: money, debt, ledger (thu chi tháng này), history (tổng thu chi các tháng trước, kèm by: thu chi theo nguồn), negMonths,
 //        debtPeak (khoản nợ lớn nhất của đợt vay đang trả, để vẽ thanh nợ; trả hết thì về 0)
 (function () {
   const C = DTC.CONFIG.money;
@@ -21,7 +21,7 @@
         const s = DTC.state;
         const inc = s.ledger.filter(e => e.amount > 0).reduce((a, e) => a + e.amount, 0);
         const out = s.ledger.filter(e => e.amount < 0).reduce((a, e) => a + e.amount, 0);
-        s.history.push({ m: s.time.m - 1, income: inc, spend: out });
+        s.history.push({ m: s.time.m - 1, income: inc, spend: out, by: this.breakdown(s.ledger) });   // by: tab Thu chi (manage.js)
         s.ledger = [];
       });
       DTC.on('debt:change', () => {
@@ -40,6 +40,18 @@
       if (merge && last && last.day === s.time.day && last.reason === reason && last.cat === cat) last.amount += amount;
       else s.ledger.push({ day: s.time.day, amount, reason, cat });
       DTC.emit('money:change', { amount, reason, money: s.money });
+    },
+
+    // Nguồn của một dòng sổ: theo cat, riêng tiền Cô Ba thưởng / gửi tách khỏi 'khac'
+    source(e) { return e.cat === 'khac' && /^(Cô Ba|Thưởng)/.test(e.reason) ? 'coba' : e.cat || 'khac'; },
+    // Thu chi theo nguồn: { nguồn: [thu, chi] } (chi là số âm)
+    breakdown(list) {
+      const by = {};
+      for (const e of list) {
+        const k = this.source(e), x = by[k] || (by[k] = [0, 0]);
+        x[e.amount >= 0 ? 0 : 1] += e.amount;
+      }
+      return by;
     },
 
     canAfford(amount) { return DTC.state.money >= amount; },
