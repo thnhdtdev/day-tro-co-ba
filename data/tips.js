@@ -62,7 +62,7 @@ DTC.data.tips = {
     { id: 'muc-tieu', title: 'Mục tiêu', icon: 'house', lines: [
       'Chương 1: trả hết 60 triệu nợ ngân hàng trong 12 tháng. Cuối mỗi tháng ngân hàng tự trừ 5 triệu.',
       'Tiền chủ yếu từ tiền phòng. Thêm tiệm tạp hoá sát cổng (có tiền mỗi ngày), tiền thưởng Cô Ba, cho thuê chỗ trống, chơi hụi.',
-      'Muốn biết tiền vô từ đâu, đi đâu: bấm avatar chủ trọ (góc trái trên) → tab Thu chi. Có biểu đồ các tháng, lời lỗ từng nguồn và sổ từng dòng tháng này.',
+      'Muốn biết tiền vô từ đâu, đi đâu: bấm avatar chủ trọ (góc trái trên) → tab Thu chi. Có biểu đồ các tháng, lời lỗ từng nguồn và sổ từng dòng tháng này. Tab Tài sản cho biết mình đang có gì, đang nợ gì, từng phòng ra sao.',
       'Lần đầu âm tiền, Cô Ba gửi cứu 3 triệu (cả ván 1 lần). Âm tiền 2 tháng liền là thua.',
       'Trả xong nợ thì tháng sau vào Chương 2.',
     ] },
