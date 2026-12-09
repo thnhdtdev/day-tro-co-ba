@@ -340,7 +340,7 @@
   ];
 
   function frame(now) {
-    const S = SCENES[scene], t = (now - sceneT0) / 1000;
+    const S = SCENES[scene], t = Math.max(0, (now - sceneT0) / 1000);   // chạm tua: giờ khung hình có thể sớm hơn sceneT0 chút xíu (t âm thì vẽ người lỗi, đứng hình)
     if (t >= S.len) { next(); if (!done) return; raf = requestAnimationFrame(frame); return; }
     g.setTransform(scale, 0, 0, scale, 0, 0);
     g.imageSmoothingEnabled = false;

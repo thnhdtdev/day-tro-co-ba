@@ -201,6 +201,8 @@
 
     // Chủ trọ đưa giá. Trả về { result: 'dongY' | 'mac' | 'boDi', price, text }
     offer(v, roomId, price, deposit, contract) {
+      // Phòng vừa có người (đổi phòng, tình huống) hoặc vừa thành ki-ốt: không cho thuê, thẻ xem phòng chọn phòng khác
+      if (!this.emptyRooms().includes(roomId)) return { result: 'doiPhong', text: 'Ủa, phòng ' + roomId + ' có người rồi hả anh chị?' };
       const max = this.maxPrice(v, roomId, deposit, contract);
       if (price <= max || (v.counter && price <= v.counter)) {
         const tenant = this.accept(v, roomId, price, deposit, contract);

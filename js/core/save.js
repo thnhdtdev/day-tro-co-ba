@@ -8,6 +8,7 @@
     VERSION: 23,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
+    lastJson: '',       // bản vừa ghi: lưu lại mà ván không đổi gì (đứng ở màn hình đầu, đang dừng) thì bỏ qua, giữ giờ lưu cũ
 
     // Nâng bản lưu cũ lên bản mới: migrations[n] nhận state phiên bản n, trả về state phiên bản n + 1.
     // Ví dụ khi thêm hệ thống mạng wifi ở bản 2:
@@ -184,10 +185,13 @@
     save() {
       if (!this.enabled || !DTC.state) return;
       DTC.state.rng = DTC.util.rngState();
-      DTC.state.savedAt = Date.now();                 // giờ lưu thật: so ván trên máy với ván trên mạng (js/ui/cloud.js)
+      this.lastSaved = performance.now();
+      if (JSON.stringify(DTC.state) === this.lastJson) return;   // không có gì mới: giữ giờ lưu cũ (cloud.js so giờ lưu hai bên)
+      DTC.state.savedAt = Date.now();                 // giờ lưu thật: lần cuối ván thay đổi
       try {
-        localStorage.setItem(C.key, JSON.stringify(DTC.state));
-        this.lastSaved = performance.now();
+        const json = JSON.stringify(DTC.state);
+        localStorage.setItem(C.key, json);
+        this.lastJson = json;
         DTC.emit('save:done', {});
       } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
     },
@@ -223,10 +227,13 @@
       DTC.util.seed(s.rng);
       DTC.call('afterLoad', s);
       DTC.emit('game:loaded', s);
+      s.rng = DTC.util.rngState();
+      this.lastJson = JSON.stringify(s);              // vừa mở ván: chưa chơi thì lần lưu tới không đổi giờ lưu
       return true;
     },
 
     clear() {
+      this.lastJson = '';
       try { localStorage.removeItem(C.key); localStorage.removeItem(C.key + '-chuong'); } catch (e) { /* bỏ qua */ }
     },
 

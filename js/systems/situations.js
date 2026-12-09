@@ -2,7 +2,8 @@
 // Tới lúc thì báo 'situation:show' (giao diện hiện hộp chọn, game dừng). Tình huống có hạn: để sau được,
 // quá hạn thì tự chọn lựa chọn lười (lazy). Hệ quả là danh sách thao tác (xem đầu data/situations.js).
 // state.sit = {
-//   m: tháng đã bốc, queue: [{ key, id, at }] chờ tới giờ, pending: [{ key, id, who, due }] đang chờ chủ trọ,
+//   m: tháng đã bốc, queue: [{ key, id, at }] chờ tới giờ, pending: [{ key, id, who, due }] đang chờ chủ trọ (để sau),
+//   open: [inst] hộp đang mở chưa chọn (tắt trang lúc đó thì mở lại hiện lại, không mất chuyện),
 //   done: { id: [tháng...] }, doneWho: { 'id|người': true },
 //   ongoing: [{ until, v, to, why, who }] hài lòng hằng tháng, income: [{ until, amount, label }] thu hằng tháng }
 // V2: tình huống có scheduled: true không bốc ngẫu nhiên, chỉ hiện khi được hẹn (Situations.schedule, life.js),
@@ -135,7 +136,26 @@
       this.plan();
     },
 
-    afterLoad() { this.plan(); },           // bản lưu cũ / tháng chưa bốc
+    // Bản lưu cũ / tháng chưa bốc. Tắt trang lúc hộp tình huống đang mở: hiện lại (sau màn hình đầu)
+    afterLoad(s) {
+      this.plan();
+      const open = (s.sit.open || []).filter(i => byId(i.id) && (!i.who || DTC.Tenants.get(i.who)) && (!i.other || DTC.Tenants.get(i.other)));
+      s.sit.open = [];
+      if (!open.length) return;
+      const show = () => { if (DTC.state !== s) return; for (const inst of open) { s.sit.open.push(inst); DTC.emit('situation:show', { inst, sit: byId(inst.id), who: inst.who ? DTC.Tenants.get(inst.who) : null }); } };
+      setTimeout(() => {
+        if (!(DTC.Title && DTC.Title.isOpen)) { show(); return; }
+        const off = DTC.on('title:close', () => { off(); setTimeout(show, 0); });
+      }, 0);
+    },
+    // Tình huống id còn đang chờ (hẹn, đang mở, để sau)
+    waiting(id) { const sit = S(); return [sit.queue, sit.open || [], sit.pending].some(L => L.some(x => x.id === id)); },
+    // Mở lại việc để sau (chip): chuyển từ "để sau" sang "đang mở"
+    reopen(inst) {
+      const sit = S();
+      sit.pending = sit.pending.filter(p => p.key !== inst.key);
+      (sit.open = sit.open || []).push(inst);
+    },
 
     init() {
       DTC.on('month:start', () => this.plan());
@@ -212,6 +232,7 @@
         return;
       }
       if (x.deadline) inst.due = s.time.day + x.deadline;
+      (sit.open = sit.open || []).push(inst);            // đang mở, chưa chọn: lưu lại phòng khi tắt trang
       DTC.emit('situation:show', { inst, sit: x, who });
     },
 
@@ -219,6 +240,7 @@
     choose(inst, i) {
       const x = byId(inst.id), who = inst.who ? DTC.Tenants.get(inst.who) : null;
       S().pending = S().pending.filter(p => p.key !== inst.key);
+      S().open = (S().open || []).filter(p => p.key !== inst.key);
       if (!x || (inst.who && !who)) return '';
       const c = x.choices[i];
       const other = inst.other ? DTC.Tenants.get(inst.other) : null;
@@ -230,6 +252,7 @@
 
     // Để sau (chỉ tình huống có hạn)
     later(inst) {
+      S().open = (S().open || []).filter(p => p.key !== inst.key);
       if (!S().pending.some(p => p.key === inst.key)) S().pending.push(inst);
       DTC.emit('situation:pending', inst);
     },

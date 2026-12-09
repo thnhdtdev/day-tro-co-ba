@@ -10,9 +10,9 @@
       s.time = { m: 0, day: 1, t: 0, waiting: false };
     },
 
-    // Bản lưu ghi đúng lúc đang chờ cuối tháng: báo lại để hiện lại bảng cuối tháng
+    // Bản lưu ghi đúng lúc đang chờ cuối tháng: báo lại để hiện lại bảng cuối tháng (ván đã thua thì thôi: month-end.js hiện lại bảng thua)
     afterLoad(s) {
-      if (s.time.waiting) setTimeout(() => DTC.emit('month:end', { m: s.time.m, month: this.month }), 0);
+      if (s.time.waiting && !s.lost) setTimeout(() => DTC.emit('month:end', { m: s.time.m, month: this.month }), 0);
     },
 
     update(dt) {

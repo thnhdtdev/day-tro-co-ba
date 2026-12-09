@@ -180,11 +180,22 @@
   }
 
   DTC.module('MonthEnd', {
+    // Ván đã thua (tắt trang lúc đang hiện bảng "Ngân hàng siết nhà"): mở lại thì hiện lại bảng đó, sau màn hình đầu
+    afterLoad(s) {
+      if (!s.lost) return;
+      const show = () => DTC.emit('game:lose', { reason: s.lost });
+      setTimeout(() => {
+        if (!(DTC.Title && DTC.Title.isOpen)) { show(); return; }
+        const off = DTC.on('title:close', () => { off(); setTimeout(() => { if (DTC.state === s) show(); }, 0); });   // bấm Chơi tiếp (Ván mới thì ván đã thay, thôi)
+      }, 0);
+    },
     init() {
       DTC.on('monthEnd:open', () => { DTC.UI.closePanels(); DTC.Sound.play('summary'); render(); });   // bảng không dừng game: tới cuối tháng thì đóng cho gọn
       DTC.on('game:new', render);
       DTC.on('month:start', render);           // sang tháng bằng cách nào cũng đóng bảng
       DTC.on('game:lose', ({ reason }) => {
+        DTC.state.lost = reason;                 // ghi vào ván: tải lại trang thì hiện lại bảng này, không tính lại cuối tháng
+        DTC.Save.save();
         DTC.UI.closePanels();
         $('monthend').hidden = true;
         DTC.Sound.play('lose');

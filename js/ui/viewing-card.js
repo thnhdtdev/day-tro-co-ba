@@ -119,6 +119,7 @@
     const v = DTC.Viewing.get(cur.id);
     if (!v) return close();
     const r = DTC.Viewing.offer(v, cur.room, cur.price, cur.deposit, cur.contract);
+    if (r.result === 'doiPhong') { moved(); return; }
     cur.reply = r.text;
     if (r.result !== 'mac') cur.busy = true;          // người này đã rời danh sách chờ: thẻ dùng bản giữ lại
     DTC.People.say(v.id, r.text, r.result === 'dongY' ? 'vui' : 'than');
@@ -174,6 +175,15 @@
     render();
   }
 
+  // Phòng đang chọn không còn trống (có người vào, thành ki-ốt): báo rồi chọn phòng trống khác, hết phòng thì đóng
+  function moved() {
+    const was = cur.room;
+    DTC.UI.toast('Phòng ' + was + ' không còn trống, chọn phòng khác nha.', 3500);
+    const id = cur.id;
+    close();
+    if (DTC.Viewing.emptyRooms().length) open(id);
+  }
+
   function close() {
     cur = null;
     $('viewer-card').hidden = true;
@@ -190,6 +200,7 @@
         if (cur && cur.id === viewer.id && !cur.busy) close();
       });
     },
+    frame() { if (cur && !cur.busy && !$('viewer-card').hidden && !DTC.Viewing.emptyRooms().includes(cur.room)) moved(); },
     openFirst() {
       const list = DTC.Viewing.present();
       if (!list.length) {
