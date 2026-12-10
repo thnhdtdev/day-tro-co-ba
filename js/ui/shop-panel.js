@@ -150,7 +150,7 @@
       if (pend) { const p = el('span', 'pend'); p.style.left = Math.round(100 * have / xc) + '%'; p.style.width = Math.round(100 * pend / xc) + '%'; bar.appendChild(p); }
       info.appendChild(bar);
       const sell = SH().priceOf(x.id);
-      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + xc + ' ' + x.unit + (pend ? ' (+' + pend + ' sắp giao)' : '') + ' · nhập ' + k(x.buy) + ', bán ' + k(sell) + ' (lời ' + k(sell - x.buy) + ')'));
+      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + xc + ' ' + x.unit + (pend ? ' (+' + pend + ' sắp giao)' : '') + ' · nhập ' + k(SH().buyOf(x)) + ', bán ' + k(sell) + ' (lời ' + k(sell - SH().buyOf(x)) + ')'));
       if (x.season) info.appendChild(seasonNote(x));
       if (x.life) {                                                            // món có hạn: còn mấy ngày, sắp hư thì biếu
         const dl = SH().daysLeft(x.id), ex = SH().expiring(x.id);
@@ -181,7 +181,23 @@
     });
     order.disabled = !cost || DTC.state.money < cost;
     acts.appendChild(order);
+    // Xe máy chở hàng được (Nhà mình): chạy đi lấy liền, về sau 2 giờ
+    const RD = DTC.data.garage.rush;
+    if (DTC.Garage.canRush && cost) {
+      const rc = SH().rushCheck(cart);
+      const rush = btn('big-btn small mg-btn', 'Chạy đi lấy liền · ' + k((rc.cost || 0) + RD.fuel), () => {
+        const r = SH().rushOrder(cart);
+        if (r.ok) { DTC.Sound.play('buy'); cart = {}; note = { text: 'Chủ trọ chạy xe đi lấy hàng. Khoảng ' + RD.hours + ' tiếng nữa hàng về (xăng ' + k(RD.fuel) + ').' }; render(); }
+      });
+      rush.disabled = !rc.ok;
+      if (!rc.ok) rush.title = rc.why;
+      acts.appendChild(rush);
+    }
     card.appendChild(acts);
+    if (sh.rush) card.appendChild(el('p', 'rp-note', 'Đang chạy đi lấy hàng: ' + Object.entries(sh.rush.items).map(([id, n]) => SH().item(id).name.toLowerCase() + ' ×' + n).join(', ') + '.'));
+    const disc = DTC.Garage.discount(false);
+    if (disc) card.appendChild(el('p', 'rp-note', 'Có ' + DTC.Garage.cargo.name.toLowerCase() + ': giá nhập −' + Math.round(disc * 100) + '%' + (DTC.Garage.discount(true) ? ', bé Ngân tự nhập cũng được giảm.' : ' (bé Ngân tự nhập thì không giảm).')));
+    else if (!DTC.Garage.canRush && cost) card.appendChild(el('p', 'rp-note', 'Đổi xe tay ga (Nhà mình → Xe) là chạy đi lấy hàng liền được, khỏi chờ sáng mai.'));
     if (cost && DTC.state.money < cost) card.appendChild(el('p', 'ks-note bad', 'Đang có ' + k(DTC.state.money) + ', không đủ ' + k(cost) + '.'));
   }
 

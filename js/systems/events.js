@@ -69,6 +69,7 @@
     flood() {
       const F = D().flood, UP = DTC.data.upgrades;
       E().floodUntil = today() + F.days - 1;
+      DTC.emit('event:flood', {});
       for (const r of DTC.state.rooms) {
         if (DTC.House.floorOf(r.id) !== 0) continue;
         r.durability = U.clamp(r.durability + F.dur, 0, 100);

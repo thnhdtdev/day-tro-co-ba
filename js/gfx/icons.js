@@ -152,6 +152,17 @@
     '.KK......',
   ];
 
+  const MOTO = [
+    '.......KK.',
+    '..KKKK..K.',
+    '.KRRRRK.K.',
+    'KRRRRRRKRK',
+    'KRLRRRRRRK',
+    'KKKKKKKKKK',
+    'KWWK..KWWK',
+    '.KK....KK.',
+  ];
+
   const ICONS = {
     key: [KEY, { K: '#7a5200', Y: '#f2b705', L: '#ffe27a' }],
     hammer: [HAMMER, { K: INK, G: '#9aa3ad', L: '#d7dde3', D: '#6b7480', B: '#b07a45' }],
@@ -162,6 +173,7 @@
     binh: [FACE_FLAT, { K: '#8a6a10', Y: '#ffd166', E: '#5a4010', M: '#5a4010' }],
     buon: [FACE_SAD, { K: '#8a3e10', Y: '#f2a05a', E: '#5a2a10', M: '#5a2a10' }],
     tim: [HEART, { K: '#7a1f2a', R: '#e5534b', L: '#ffb3ad' }],
+    xe: [MOTO, { K: INK, R: '#3a7ad0', L: '#8fc3f0', W: '#9aa3ad' }],
     gian: [ANGER, { R: '#e5392b' }],
     vali: [BAG, { K: '#3a2a22', B: '#c8643a', L: '#f0a070' }],
     coin: [COIN, { K: '#7a5200', Y: '#f2b705', L: '#ffe27a', D: '#c98f00' }],

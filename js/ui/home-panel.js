@@ -114,7 +114,7 @@
     return r;
   }
   function openItem(id) {
-    if (DTC.PetPanel) DTC.PetPanel.close();
+    if (DTC.PetPanel) DTC.PetPanel.close(); if (DTC.XePanel) DTC.XePanel.close();
     itemId = id;
     DTC.HomeScene.selected = id;
     $('home-shop').hidden = true;
@@ -205,7 +205,7 @@
     foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); closeShop(); }));
     card.appendChild(foot);
   }
-  function openShop() { closeItem(); if (DTC.PetPanel) DTC.PetPanel.close(); renderShop(); $('home-shop').hidden = false; }
+  function openShop() { closeItem(); if (DTC.PetPanel) DTC.PetPanel.close(); if (DTC.XePanel) DTC.XePanel.close(); renderShop(); $('home-shop').hidden = false; }
   function closeShop() { $('home-shop').hidden = true; }
 
   // ---------- Câu bà Chín nói khi bấm ----------
@@ -282,6 +282,6 @@
     go,
     openShop,
     openItem,
-    closeAll() { closeItem(); closeShop(); },
+    closeAll() { closeItem(); closeShop(); if (DTC.XePanel) DTC.XePanel.close(); },
   });
 })();

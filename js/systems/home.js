@@ -67,7 +67,7 @@
     get sang() {
       let n = this.tier.sang || 0;
       for (const x of D().slots) n += x.w * this.level(x.id);
-      return n + DTC.Pets.sang;
+      return n + DTC.Pets.sang + DTC.Garage.sang;
     },
     get rankIndex() {
       const n = this.sang, R = D().ranks;
@@ -112,8 +112,8 @@
     },
 
     // ----- Tiền mỗi tháng của đồ trong nhà -----
-    // Cả nhà mỗi tháng (đồ dùng + tiền ăn thú cưng) để hiện; itemsMonthly: chỉ đồ dùng (trừ ở đây)
-    get monthly() { return this.itemsMonthly + DTC.Pets.food; },
+    // Cả nhà mỗi tháng (đồ dùng + tiền ăn thú cưng + xăng xe) để hiện; itemsMonthly: chỉ đồ dùng (trừ ở đây, thú cưng và xe trừ riêng)
+    get monthly() { return this.itemsMonthly + DTC.Pets.food + DTC.Garage.monthly; },
     get itemsMonthly() {
       let n = 0;
       for (const x of D().slots) { const it = x.lv[this.level(x.id)]; n += (it && it.monthly) || 0; }

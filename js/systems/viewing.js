@@ -215,7 +215,7 @@
         return { result: 'boDi', text };
       }
       // Mặc cả 1 lần: mỗi bên nhường một nửa khoảng cách
-      const want = max * 0.9;
+      const want = max * DTC.Garage.haggleOf(v.type);           // 0,9; chủ đi xe xịn thì Dân văn phòng / Người nước ngoài bớt ít hơn
       const counter = Math.min(max, Math.max(Math.floor(want / 10000) * 10000, round((price + want) / 2, 50000)));
       v.bargained = true;
       v.counter = counter;

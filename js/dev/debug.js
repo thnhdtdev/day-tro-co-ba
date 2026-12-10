@@ -28,6 +28,8 @@
 //   ?nha                 về Nhà mình ngay, có 50 triệu (bà Chín qua chào lần đầu) · ?nha=2: đồ trong nhà sẵn cấp 2 (0–4, cấp nhà chưa cho thì giữ cấp cao nhất được), không chào
 //   ?thu=meo,anh,chim    có sẵn thú cưng (mèo cam, mèo Anh, chào mào), về Nhà mình · ?thu=meo:60 đặt thân · ?thu=hoi: mèo cam theo về ngay
 //                        tên tắt cho (chó ta), corgi, vet (vẹt xám), hoặc mã loài trong data/pets.js: ?thu=cho-husky,meo-xiem,sao-noi:60
+//   ?xe=3                xe máy loại 3 (0–5, data/garage.js), về Nhà mình · thêm ,bagac / ,tai (xe chở hàng) · ,do (đủ phụ kiện)
+//                        ,ngap · ,bien · ,cu · ,guong · ,muon: tình huống xe ngay (chết máy, biển đẹp, xe số cũ, bẻ gương, hỏi mượn tiền)
 //                        ?thu=chuot: chuột cắn dây điện ngay · ?thu=thichim: ông Tám rủ thi chim ngay (tự có chào mào)
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
@@ -42,7 +44,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -76,6 +78,7 @@
       ksbiz: q.get('ksbiz'),
       nha: q.has('nha') ? q.get('nha') || '' : null,
       thu: q.has('thu') ? (q.get('thu') || 'meo').split(',').filter(Boolean) : null,
+      xe: q.has('xe') ? (q.get('xe') || '2').split(',').filter(Boolean) : null,
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -185,6 +188,21 @@
         if (p.tiem === 'dong') DTC.data.shop.customers.base = 14;
         if (p.tiem === 'hoi') { const D = DTC.data.shop; D.customers.base = 10; D.tenantChance = 0.9; D.credit.chance = 1; D.prices.thuong.haggle = 0.5; }
         if (p.tiem === 'hu') { const l = s.shop.lots.trung; if (l && l[0]) l[0].d -= DTC.data.shop.items.find(x => x.id === 'trung').life - 1; }
+      }
+      if (p.xe) {                                     // xe: có sẵn xe / tình huống ngay
+        const X = s.home.xe, t0 = s.time.day + s.time.t + 0.05;
+        s.home.met = true;
+        if (p.nha === null) p.nha = '';
+        for (const x of p.xe) {
+          if (/^\d$/.test(x)) X.moto = Math.min(Number(x), DTC.data.garage.moto.length - 1);
+          if (x === 'bagac' || x === 'tai') { X.cargo = x === 'bagac' ? 1 : 2; if (!s.shop.open) DTC.Shop.open(); }
+          if (x === 'do') X.acc = { lock: 3, helmet: 2, mod: 2 };
+          if (x === 'ngap') DTC.Situations.schedule('nha-xe-ngap', null, null, t0);
+          if (x === 'bien') { X.platePending = { k: 1, price: 10000000 }; DTC.Situations.schedule('nha-bien-so', null, null, t0); }
+          if (x === 'cu') DTC.Situations.schedule('nha-xe-cu', null, null, t0);
+          if (x === 'guong') DTC.Situations.schedule('nha-mat-guong', null, null, t0);
+          if (x === 'muon') { const L = DTC.Tenants.list(); X.ask = 5000000; if (L.length) DTC.Situations.schedule('nha-muon-tien', L[0].id, null, t0); }
+        }
       }
       if (p.thu) {                                    // thú cưng: có sẵn / tình huống ngay
         const P = DTC.Pets, h = s.home, t0 = s.time.day + s.time.t + 0.05, ids = { meo: 'meo-cam', anh: 'meo-anh', chim: 'chao-mao', cho: 'cho-ta', corgi: 'cho-corgi', vet: 'vet-xam' };
