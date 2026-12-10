@@ -2,8 +2,11 @@
 //   state.home.pets = [{ id, kind, name, bond, female, fixed, gear: { bed, toy, wear, food }, since }]
 //   state.home.petDay = { id: ngày (m * 100 + day) đã vuốt }, state.home.cat = { next: tháng hỏi lại mèo cam, trap: tháng còn chuột }
 //   Mỗi ngày: thân + (có chỗ ngủ) base + perGear × cấp đồ + premium (hạt cao cấp). Vuốt +5 mỗi con mỗi ngày.
-//   Cuối tháng: tiền ăn (hạt cao cấp × 2), nhóm sổ 'nha'. Sang: mỗi con +5, mỗi cấp đồ +1, mèo cam thân 100 +5.
-//   Tình huống tự hẹn: nha-meo-cam (từ tháng thứ 2, đã về nhà), nha-chuot (chưa có mèo thân ≥ 50), nha-thi-chim (có chào mào, mỗi quý).
+//   Cuối tháng: tiền ăn (hạt cao cấp × 2), nhóm sổ 'nha'. Sang: mỗi con +5, mỗi cấp đồ +1, kỹ năng fx 'sang' +v.
+//   Kỹ năng (data kinds.skills, mở khi thân ≥ at): fx 'mouse' bắt chuột · 'xom' đầu tháng Thân xóm +1 (tới cap) · 'sang'
+//   · 'contest' thi chim dễ thắng · 'talk' bấm lồng thì nói (Pets.talk) · 'sing', 'guard', 'party' chỉ là chữ.
+//   Mua: mèo, chó, chim từ rẻ tới đắt (kind.price, kind.tier cấp nhà tối thiểu); mèo cam hẻm không bán, chỉ nhận nuôi.
+//   Tình huống tự hẹn: nha-meo-cam (từ tháng thứ 2, đã về nhà), nha-chuot (chưa có con nào bắt chuột), nha-thi-chim (có chim, mỗi quý).
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.pets;
@@ -37,16 +40,28 @@
     get max() { return DTC.data.home.tiers[H().tier].pets; },
     get room() { return this.max - this.list.length; },
     has(kind) { return this.list.some(p => p.kind === kind); },
-    get cats() { return this.list.filter(p => this.kind(p).kind === 'meo'); },
-    get bird() { return this.list.find(p => this.kind(p).kind === 'chim'); },
-    get mouser() { return this.cats.some(p => p.bond >= 50); },
+    typeOf(p) { return this.kind(p).kind; },
+    get cats() { return this.list.filter(p => this.typeOf(p) === 'meo'); },
+    get dogs() { return this.list.filter(p => this.typeOf(p) === 'cho'); },
+    get birds() { return this.list.filter(p => this.typeOf(p) === 'chim'); },
+    // chim đem đi thi: con thân nhất
+    get bird() { return this.birds.sort((a, b) => b.bond - a.bond)[0]; },
     skillOn(p, i) { const k = this.kind(p).skills[i]; return !!k && p.bond >= k.at; },
+    // kỹ năng đang mở có fx này (trả về kỹ năng đầu tiên)
+    fx(p, fx) { return this.kind(p).skills.find(k => k.fx === fx && p.bond >= k.at); },
+    // còn chỗ cho loại này (góc mèo, chuồng chó, lồng chim) và còn chỗ trong nhà
+    freeFor(type) { return this.room > 0 && this.list.filter(p => this.typeOf(p) === type).length < D().slots[type].n; },
+    get mouser() { return this.list.some(p => this.fx(p, 'mouse')); },
+    // sáo, vẹt biết nói: một câu ngẫu nhiên, không biết thì null
+    talk(p) { return this.fx(p, 'talk') ? U.pick(D().talk) : null; },
 
     // ----- Có thêm thú cưng -----
     canBuy(kind) {
       const k = this.kind(kind);
       if (!k.price) return { ok: false, why: 'Không bán, chờ nó theo về' };
       if (this.room <= 0) return { ok: false, why: 'Nhà chật rồi (tối đa ' + this.max + ' con)', lock: true };
+      const slot = D().slots[k.kind];
+      if (!this.freeFor(k.kind)) return { ok: false, why: 'Nhà này chỉ có chỗ cho ' + slot.n + ' ' + slot.word, lock: true };
       if (k.tier > H().tier) return { ok: false, why: 'Cần ' + DTC.data.home.tiers[k.tier].name.toLowerCase(), lock: true };
       if (DTC.state.money < k.price) return { ok: false, why: 'Còn thiếu ' + U.money(k.price - DTC.state.money), poor: true };
       return { ok: true };
@@ -62,7 +77,7 @@
       const k = this.kind(kind), h = H();
       const used = this.list.map(p => p.name);
       const name = k.names.find(n => !used.includes(n)) || k.names[0];
-      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: k.kind === 'meo' && U.chance(0.5), fixed: false,
+      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: !!k.female || (k.kind !== 'chim' && U.chance(0.5)), fixed: false,
         gear: { bed: k.kind === 'chim' ? 1 : 0, toy: 0, wear: 0, food: 0 }, since: DTC.state.time.m };
       h.pets.push(p);
       DTC.emit('pet:new', { pet: p });
@@ -140,7 +155,8 @@
     get food() { return this.list.reduce((n, p) => n + this.foodOf(p), 0); },
     sangOf(p) {
       const g = p.gear, S = D().sang;
-      return S.each + g.bed + g.toy + g.wear + (g.food ? 1 : 0) + (p.kind === 'meo-cam' && p.bond >= 100 ? S.fat : 0);
+      const fx = this.kind(p).skills.reduce((n, k) => n + (k.fx === 'sang' && p.bond >= k.at ? k.v || 0 : 0), 0);
+      return S.each + g.bed + g.toy + g.wear + (g.food ? 1 : 0) + fx;
     },
     get sang() { return this.list.reduce((n, p) => n + this.sangOf(p), 0); },
 
@@ -150,7 +166,7 @@
       for (const p of this.list) { const v = this.dailyGain(p); if (v) this.addBond(p, v); }
       const h = H(), m = DTC.state.time.m, S = DTC.Situations;
       // Mèo cam theo về: đã về nhà mình, từ tháng thứ 2, chưa có mèo cam, còn chỗ
-      if (h.met && m >= 1 && h.cat.next <= m && !this.has('meo-cam') && this.room > 0 && !S.waiting('nha-meo-cam') && DTC.state.time.day >= 3) {
+      if (h.met && m >= 1 && h.cat.next <= m && !this.has('meo-cam') && this.freeFor('meo') && !S.waiting('nha-meo-cam') && DTC.state.time.day >= 3) {
         h.cat.next = 999;
         S.schedule('nha-meo-cam', null, null, DTC.state.time.day + U.rand(0.3, 0.6));
       }
@@ -161,7 +177,12 @@
       // Chuột: nhà cũ, chưa có mèo bắt chuột. Tháng trước đặt bẫy thì chắc chắn lại bị
       if (h.met && !this.mouser && (h.cat.trap === m || U.chance(D().mouse.chance)) && !S.waiting('nha-chuot')) S.schedule('nha-chuot', null, null, t0());
       else if (this.mouser && U.chance(0.4)) h.cat.mouseNews = m;          // mèo bắt chuột đem khoe (chỉ là chữ ở thẻ thú cưng)
-      // Thi chim: có chào mào, mỗi quý
+      // Thú cưng làm thân với xóm (kỹ năng 'xom'): mỗi con +1 đầu tháng, tới mức cap
+      if (m > 0) for (const p of this.list) {
+        const k = this.fx(p, 'xom');
+        if (k && DTC.Home.xom < (k.cap || 100)) { DTC.Home.addXom(1); DTC.emit('pet:xom', { pet: p, skill: k }); }
+      }
+      // Thi chim: có chim, mỗi quý
       if (this.bird && m - (h.cat.last ?? -99) >= D().contest.every && m - this.bird.since >= 1 && !S.waiting('nha-thi-chim')) {
         h.cat.last = m;
         S.schedule('nha-thi-chim', null, null, t0());
@@ -173,7 +194,7 @@
       if (!e.pet) return false;
       const h = H(), m = DTC.state.time.m;
       if (e.pet === 'adopt') {
-        if (this.room > 0 && !this.has(e.kind)) {
+        if (this.freeFor('meo') && !this.has(e.kind)) {
           const p = this.add(e.kind); h.lastNew = p.id;
           ctx.result = 'Bé mèo được đặt tên ' + p.name + ' (đổi tên trong thẻ thú cưng). Bà Chín mừng: “Có chủ rồi nha mèo!” (Thân xóm +2) Mua cho nó cái nệm thì nó mới chịu thân.';
         }
@@ -184,7 +205,7 @@
       else if (e.pet === 'contest') {
         const b = this.bird, C = D().contest;
         if (!b) { ctx.result = 'Ủa, con chim đâu rồi? Thôi ngồi uống cà phê với ông Tám.'; return true; }
-        const win = U.chance(C.base + C.perBond * b.bond + (this.skillOn(b, 1) ? 0.25 : 0));
+        const win = U.chance(C.base + C.perBond * b.bond + (this.fx(b, 'contest') ? 0.25 : 0));
         DTC.Home.addXom(win ? C.win : C.lose);
         this.addBond(b, 3);
         ctx.result = win ? b.name + ' hót át cả xóm, đoạt giải nhì! Ông Tám vỗ vai: “Chim nhà con lửa ghê!” (Thân xóm +' + C.win + ')'
@@ -196,7 +217,8 @@
     text(f) {
       if (f === 'moi') { const p = this.get(H().lastNew); return p ? p.name : 'Mướp'; }
       if (f === 'chim') { const b = this.bird; return b ? b.name : 'chim'; }
-      if (f === 'goiY') return this.cats.length ? 'Ráng chăm cho mèo thân hơn (thân 50 là nó bắt chuột).' : 'Hình như bé mèo cam trong xóm hay lảng vảng quanh nhà…';
+      if (f === 'goiY') return this.cats.length ? 'Ráng chăm cho mèo thân hơn (thân 50 là nó bắt chuột).'
+        : 'Mèo ta ngoài chợ có 300k (nút Thú cưng), hay chờ bé mèo cam trong xóm hay lảng vảng quanh nhà…';
       return '';
     },
   });

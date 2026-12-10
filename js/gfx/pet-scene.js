@@ -1,37 +1,46 @@
 // Thú cưng trong cảnh Nhà mình (place 'home'): chỉ vẽ ở nhà mình, không bao giờ ra dãy trọ.
 //   Mèo: đi lại trong nhà, nằm cửa sổ, nóc tủ lạnh, ghế salon (cạnh chủ trọ buổi tối), yên xe trong sân (khi xe ở nhà),
 //        chơi đồ chơi, tối ngủ ổ (thân ≥ 60 thì hay ngủ ké chân giường chủ trọ). Ổ + đồ chơi: góc phòng khách (con 1), dưới bàn làm việc (con 2).
-//   Chim: lồng treo trước sân, sáng hót (nốt nhạc bay), tối trùm áo lồng (nếu có).
+//   Chó: chuồng + đồ chơi ngoài sân (con 1 bên trái, con 2 bên phải). Chủ trọ ở nhà thì đi theo chủ, ngồi / nằm cạnh;
+//        chủ đi vắng thì nằm canh cổng, lòng vòng trong sân, ngủ trưa trước chuồng; tối ngủ ở chuồng (thân ≥ 60 hay ngủ chân giường).
+//   Chim: lồng 1 treo trước sân, lồng 2 treo trần phòng khách; sáng hót (nốt nhạc bay), tối trùm áo lồng (nếu có).
+//        Sáo, vẹt biết nói ('pet:say'): bóng chữ trên lồng.
 //   Bấm vào thú cưng → 'pet:tap' (vuốt + mở thẻ, js/ui/pet-panel.js). Vuốt có tim bay lên.
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const U = DTC.util;
-  const FLOOR = 160;
+  const FLOOR = 160, YARD = 167;
   const CORNER = [{ bed: 58, toy: 57 }, { bed: 168, toy: 180, small: true }];
-  const CAGE = { x: 19, y: 119 };
+  const KENNEL = [{ x: 0, toy: 3 }, { x: 23, toy: 21 }];
+  const CAGES = [{ x: 19, y: 119, yard: true }, { x: 84, y: 114 }];
   const FRIDGE = [8, 13, 22, 24, 24];
+  const TEXT = '"VT323", monospace';
   const now = () => performance.now() / 1000;
   const P = () => DTC.Pets;
   const actors = {};
   const floats = [];
+  const says = [];
 
   const clock = () => DTC.state.time.day * 24 + DTC.Clock.hour;
   const cornerOf = p => CORNER[Math.max(0, P().cats.indexOf(p))] || CORNER[0];
+  const kennelOf = p => KENNEL[Math.max(0, P().dogs.indexOf(p))] || KENNEL[0];
+  const cageOf = p => CAGES[Math.max(0, P().birds.indexOf(p))];
 
   // Chọn việc kế tiếp cho mèo: { x, y, pose, dur (giờ) }
-  function pick(p, a) {
+  function pickCat(p, a) {
     const h = DTC.Clock.hour, own = DTC.HomeScene.owner, home = DTC.HomeScene.ownerHome, c = cornerOf(p), g = p.gear;
+    const i = P().cats.indexOf(p);
     const bedSpot = () => ({ x: c.bed + 5, y: FLOOR - (g.bed <= 1 ? DTC.PetArt.bedTop[g.bed] : 0), pose: 'sleep', dur: 1 });
     if (h >= 22.6 || h < 6) {
       if (home && own.at === 'bed' && p.bond >= 60 && (a.nightBed ??= U.chance(0.6))) {
         const L = DTC.Home.level('ng-giuong');
-        return { x: 145 - P().cats.indexOf(p) * 4, y: FLOOR - DTC.HomeArt.ART['ng-giuong'].head[L] + 1, pose: 'sleep', dur: 1 };
+        return { x: 145 - i * 4, y: FLOOR - DTC.HomeArt.ART['ng-giuong'].head[L] + 1, pose: 'sleep', dur: 1 };
       }
       return bedSpot();
     }
     a.nightBed = undefined;
-    if (home && own.at === 'kitchen' && U.chance(0.7)) return { x: 234 - P().cats.indexOf(p) * 6, y: FLOOR, pose: 'sit', dur: 0.5 };
-    if (home && own.at === 'sofa' && p.bond >= 40 && U.chance(0.7)) return { x: 76 + P().cats.indexOf(p) * 12, y: 150, pose: 'loaf', dur: 1 };
+    if (home && own.at === 'kitchen' && U.chance(0.7)) return { x: 234 - i * 6, y: FLOOR, pose: 'sit', dur: 0.5 };
+    if (home && own.at === 'sofa' && p.bond >= 40 && U.chance(0.7)) return { x: 76 + i * 12, y: 150, pose: 'loaf', dur: 1 };
     const opts = [
       [3, () => ({ x: U.rand(48, 250), y: FLOOR, pose: U.pick(['sit', 'loaf', 'stand']), dur: U.rand(0.4, 1.2) })],
       [2, () => ({ x: 134, y: 135, pose: 'loaf', dur: U.rand(0.8, 2) })],
@@ -43,6 +52,32 @@
     if (home) opts.push([2, () => ({ x: 21, y: 155, pose: 'loaf', dur: U.rand(0.6, 1.5) })]);        // yên xe trong sân
     if (g.toy >= 3 && !c.small) opts.push([3, () => ({ x: c.toy + 7, y: FLOOR - 29, pose: 'loaf', dur: U.rand(0.6, 1.5) })]);
     else if (g.toy) opts.push([2, () => ({ x: c.toy + 6, y: FLOOR, pose: 'play', dur: U.rand(0.3, 0.8) })]);
+    return weighted(opts);
+  }
+  // Chó: theo chủ khi chủ ở nhà, canh cổng khi chủ vắng
+  function pickDog(p, a) {
+    const h = DTC.Clock.hour, own = DTC.HomeScene.owner, home = DTC.HomeScene.ownerHome, k = kennelOf(p), g = p.gear;
+    const i = P().dogs.indexOf(p);
+    const kennel = (dur) => ({ x: k.x + 8, y: YARD, pose: 'sleep', dur, dir: 1 });
+    if (h >= 22.6 || h < 6) {
+      if (home && own.at === 'bed' && p.bond >= 60 && (a.nightBed ??= U.chance(0.5))) return { x: 152 + i * 10, y: FLOOR, pose: 'sleep', dur: 1, dir: -1 };
+      return kennel(1);
+    }
+    a.nightBed = undefined;
+    if (home && own.x > 40 && U.chance(0.25 + p.bond / 160)) {   // lẽo đẽo theo chủ
+      const side = own.x > 200 ? -1 : 1, x = U.clamp(own.x - side * (12 + i * 9), 47, 252);
+      return { x, y: FLOOR, pose: own.at === 'sofa' || own.at === 'bed' || own.at === 'desk' ? 'lie' : 'sit', dur: 0.35, dir: own.x > x ? 1 : -1, follow: true };
+    }
+    const opts = [
+      [3, () => ({ x: U.rand(4, 36), y: YARD + U.int(0, 2), pose: U.pick(['sit', 'lie', 'stand']), dur: U.rand(0.4, 1) })],
+      [home ? 1 : 3, () => ({ x: U.rand(6, 30), y: YARD + 3, pose: 'lie', dur: U.rand(0.8, 2), dir: -1 })],      // canh cổng
+      [2, () => kennel(U.rand(0.8, 1.6))],
+    ];
+    if (g.toy) opts.push([2, () => ({ x: k.toy + 4, y: YARD + 2, pose: 'play', dur: U.rand(0.3, 0.7) })]);
+    if (home) opts.push([2, () => ({ x: U.rand(48, 250), y: FLOOR, pose: U.pick(['sit', 'lie']), dur: U.rand(0.3, 0.8) })]);
+    return weighted(opts);
+  }
+  function weighted(opts) {
     let r = U.rand(0, opts.reduce((n, o) => n + o[0], 0));
     for (const o of opts) { r -= o[0]; if (r <= 0) return o[1](); }
     return opts[0][1]();
@@ -50,9 +85,10 @@
 
   function update(dt) {
     if (!DTC.state || !DTC.state.home) return;
-    const list = P().cats;
+    const list = P().list.filter(p => P().typeOf(p) !== 'chim');
     for (const id of Object.keys(actors)) if (!list.some(p => p.id === id)) delete actors[id];
     for (const p of list) {
+      const dog = P().typeOf(p) === 'cho', pick = dog ? pickDog : pickCat;
       let a = actors[p.id];
       if (!a) {                                   // mới vào nhà / vừa mở ván: đặt ngay chỗ
         a = actors[p.id] = { x: 0, y: FLOOR, dir: 1, pose: 'sit', plan: null, until: 0, walk: 0, jump: null };
@@ -60,8 +96,20 @@
         continue;
       }
       if (clock() >= a.until || clock() < a.until - 30) { a.plan = pick(p, a); a.until = clock() + a.plan.dur; }
-      move(a, dt);
+      if (dog) moveDog(a, dt); else move(a, dt);
     }
+  }
+  function arrive(a, T) {
+    a.x = T.x; a.y = T.y;
+    a.pose = T.pose === 'play' ? (Math.floor(now() * 3) % 2 ? 'walk0' : 'sit') : T.pose;
+    if (T.pose === 'play') a.dir = Math.floor(now() * 0.8) % 2 ? 1 : -1;
+    else if (T.dir) a.dir = T.dir;
+  }
+  function step(a, dt, d, sp) {
+    a.x += Math.sign(d) * Math.min(Math.abs(d), sp * dt);
+    a.dir = d > 0 ? 1 : -1;
+    a.walk += dt;
+    a.pose = Math.floor(a.walk * 8) % 2 ? 'walk0' : 'walk1';
   }
   function move(a, dt) {
     const T = a.plan;
@@ -75,19 +123,19 @@
       return;
     }
     const near = Math.abs(a.x - T.x) < 0.6;
-    if (near && Math.abs(a.y - T.y) < 0.5) {      // tới nơi
-      a.x = T.x; a.y = T.y;
-      a.pose = T.pose === 'play' ? (Math.floor(now() * 3) % 2 ? 'walk0' : 'sit') : T.pose;
-      if (T.pose === 'play') a.dir = Math.floor(now() * 0.8) % 2 ? 1 : -1;
-      return;
-    }
+    if (near && Math.abs(a.y - T.y) < 0.5) return arrive(a, T);
     if (a.y < FLOOR - 0.5 && !near) { a.jump = { k: 0, x0: a.x, y0: a.y, x1: a.x + (T.x > a.x ? 4 : -4), y1: FLOOR }; return; }   // đang trên cao: nhảy xuống trước
     if (near) { a.jump = { k: 0, x0: a.x, y0: a.y, x1: T.x, y1: T.y }; return; }                                              // dưới chân chỗ cao: nhảy lên
-    const sp = 14 * DTC.CONFIG.people.walkMul * dt, d = T.x - a.x;
-    a.x += Math.sign(d) * Math.min(Math.abs(d), sp);
-    a.dir = d > 0 ? 1 : -1;
-    a.walk += dt;
-    a.pose = Math.floor(a.walk * 8) % 2 ? 'walk0' : 'walk1';
+    step(a, dt, T.x - a.x, 14 * DTC.CONFIG.people.walkMul);
+  }
+  // chó không nhảy lên đồ: đi trên đất, vừa đi vừa xích lên / xuống giữa sân và sàn nhà
+  function moveDog(a, dt) {
+    const T = a.plan, sp = (T.follow ? 18 : 13) * DTC.CONFIG.people.walkMul;
+    const dx = T.x - a.x, dy = T.y - a.y;
+    if (Math.abs(dx) < 0.6 && Math.abs(dy) < 0.6) return arrive(a, T);
+    if (Math.abs(dy) >= 0.6) a.y += Math.sign(dy) * Math.min(Math.abs(dy), sp * 0.5 * dt);
+    if (Math.abs(dx) >= 0.6) step(a, dt, dx, sp);
+    else { a.walk += dt; a.pose = Math.floor(a.walk * 8) % 2 ? 'walk0' : 'walk1'; }
   }
 
   // ---------- Vẽ ----------
@@ -102,46 +150,78 @@
     R(g, x + 2, y, 1, 4, '#3a2a22'); R(g, x + 3, y, 2, 1, '#3a2a22'); R(g, x, y + 3, 3, 2, '#3a2a22');
     g.globalAlpha = 1;
   }
+  // bóng chữ trắng có đuôi chỉ xuống (x giữa, y đáy đuôi)
+  function speech(g, text, x, y, a) {
+    g.font = '6px ' + TEXT; g.textBaseline = 'top'; g.textAlign = 'left';
+    const w = Math.ceil(g.measureText(text).width) + 5, h = 8, bx = Math.round(x - w / 2), by = Math.round(y - h - 2);
+    g.globalAlpha = a;
+    R(g, bx, by + 1, w, h - 2, '#3a2a22'); R(g, bx + 1, by, w - 2, h, '#3a2a22');
+    R(g, bx + 1, by + 1, w - 2, h - 2, '#fffaf0');
+    R(g, Math.round(x) - 1, by + h - 1, 3, 1, '#fffaf0'); R(g, Math.round(x), by + h, 1, 2, '#3a2a22'); R(g, Math.round(x) - 1, by + h, 1, 1, '#3a2a22'); R(g, Math.round(x) + 1, by + h, 1, 1, '#3a2a22');
+    g.fillStyle = '#3a2a22'; g.fillText(text, bx + 3, by + 1);
+    g.globalAlpha = 1;
+  }
+  function zzz(g, a, p, t) {
+    if (a.pose === 'sleep' && Math.floor(t * 0.8 + p.id.length) % 3 === 0) {
+      g.fillStyle = '#ffffff'; g.font = '6px ' + TEXT; g.textBaseline = 'top'; g.textAlign = 'left';
+      g.fillText('z', a.x + 3, a.y - 10 - (t % 1) * 3);
+    }
+  }
   function draw(g) {
     if (!DTC.state || !DTC.state.home) return;
-    const t = now(), cats = P().cats, h = DTC.Clock.hour;
-    // ổ và đồ chơi
-    cats.forEach((p, i) => {
+    const t = now(), h = DTC.Clock.hour, night = DTC.Clock.night;
+    // ổ và đồ chơi mèo
+    P().cats.forEach((p, i) => {
       const c = CORNER[i];
       if (!c) return;
       DTC.PetArt.toy(g, p.gear.toy, c.toy, FLOOR, c.small);
       DTC.PetArt.bed(g, p.gear.bed, c.bed, FLOOR);
     });
-    // chim: giá treo + lồng trước sân
-    const b = P().bird;
-    if (b) {
-      R(g, CAGE.x + 6, 117, 42 - CAGE.x - 6, 1, '#5b5866'); R(g, 40, 116, 2, 3, '#5b5866');
-      DTC.PetArt.cage(g, b, CAGE.x, CAGE.y, t, DTC.Clock.night > 0.6 && b.gear.wear > 0);
-      if (h >= 5.5 && h < 9 && DTC.Clock.night < 0.6 && (b.bond >= 50 || Math.floor(t / 4) % 3 === 0)) {
-        for (let k = 0; k < 2; k++) { const u = ((t * 0.6) + k * 0.5) % 1; note(g, CAGE.x + 10 + k * 4 + Math.sin(u * 6) * 2, CAGE.y - 2 - u * 12, 1 - u); }
+    // chuồng chó và đồ chơi ngoài sân
+    P().dogs.forEach((p, i) => {
+      const k = KENNEL[i];
+      if (!k) return;
+      DTC.PetArt.kennel(g, p.gear.bed, k.x, YARD - 2);
+      DTC.PetArt.dogToy(g, p.gear.toy, k.toy, YARD + 4);
+    });
+    // chim: lồng 1 trước sân (giá treo), lồng 2 treo trần phòng khách
+    P().birds.forEach((b, i) => {
+      const C = CAGES[i];
+      if (!C) return;
+      if (C.yard) { R(g, C.x + 6, 117, 42 - C.x - 6, 1, '#5b5866'); R(g, 40, 116, 2, 3, '#5b5866'); }
+      DTC.PetArt.cage(g, b, C.x, C.y, t + i * 1.7, night > 0.6 && b.gear.wear > 0);
+      const sings = P().fx(b, 'sing') || P().fx(b, 'contest');
+      if (h >= 5.5 && h < 9 && night < 0.6 && (sings || Math.floor(t / 4) % 3 === 0)) {
+        for (let k = 0; k < 2; k++) { const u = ((t * 0.6) + k * 0.5 + i * 0.3) % 1; note(g, C.x + 10 + k * 4 + Math.sin(u * 6) * 2, C.y - 2 - u * 12, 1 - u); }
       }
-    }
-    // mèo
-    for (const p of cats) {
+    });
+    // mèo, chó (con ở thấp hơn vẽ sau)
+    const list = P().list.filter(p => actors[p.id]).sort((a, b) => actors[a.id].y - actors[b.id].y);
+    for (const p of list) {
       const a = actors[p.id];
-      if (!a) continue;
-      DTC.PetArt.cat(g, p, a.x, a.y, a.pose, a.dir, t);
-      if (a.pose === 'sleep' && Math.floor(t * 0.8 + p.id.length) % 3 === 0) {
-        g.fillStyle = '#ffffff'; g.font = '6px "VT323", monospace'; g.textBaseline = 'top';
-        g.fillText('z', a.x + 3, a.y - 10 - (t % 1) * 3);
-      }
+      DTC.PetArt.pet(g, p, a.x, a.y, a.pose, a.dir, t);
+      zzz(g, a, p, t);
     }
     // tim bay lên khi vuốt
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i], k = (t - f.at) / 1.4;
       if (k >= 1) { floats.splice(i, 1); continue; }
+      if (k < 0) continue;
       heart(g, f.x - 2 + Math.sin(k * 8) * 1.5, f.y - k * 14, 1 - k * k);
+    }
+    // sáo, vẹt nói
+    for (let i = says.length - 1; i >= 0; i--) {
+      const s = says[i], k = (t - s.at) / 3;
+      if (k >= 1) { says.splice(i, 1); continue; }
+      const w = where(s.pet);
+      speech(g, s.text, w.x, w.y - 10, k > 0.8 ? (1 - k) * 5 : 1);
     }
   }
   function where(p) {
     const a = actors[p.id];
     if (a) return { x: a.x, y: a.y };
-    return { x: CAGE.x + 6, y: CAGE.y + 8 };
+    const C = cageOf(p) || CAGES[0];
+    return { x: C.x + 6, y: C.y + 8 };
   }
 
   DTC.module('PetScene', {
@@ -152,17 +232,21 @@
         const w = where(pet);
         for (let k = 0; k < 3; k++) floats.push({ x: w.x + (k - 1) * 4, y: w.y - 12 - k * 2, at: now() + k * 0.15 });
       });
-      for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { for (const id of Object.keys(actors)) delete actors[id]; });
+      DTC.on('pet:say', ({ pet, text }) => { for (let i = says.length - 1; i >= 0; i--) if (says[i].pet.id === pet.id) says.splice(i, 1); says.push({ pet, text, at: now() }); });
+      for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { for (const id of Object.keys(actors)) delete actors[id]; says.length = 0; });
     },
     update,
     tap(x, y) {
       if (!DTC.state || !DTC.state.home) return false;
-      for (const p of P().cats.slice().reverse()) {
-        const a = actors[p.id];
-        if (a && x >= a.x - 8 && x <= a.x + 8 && y >= a.y - 14 && y <= a.y + 1) { DTC.emit('pet:tap', { id: p.id }); return true; }
+      const list = P().list.filter(p => actors[p.id]).sort((a, b) => actors[b.id].y - actors[a.id].y);
+      for (const p of list) {
+        const a = actors[p.id], big = P().typeOf(p) === 'cho' ? 10 : 8;
+        if (x >= a.x - big && x <= a.x + big && y >= a.y - 16 && y <= a.y + 1) { DTC.emit('pet:tap', { id: p.id }); return true; }
       }
-      const b = P().bird;
-      if (b && x >= CAGE.x - 1 && x <= CAGE.x + 14 && y >= CAGE.y - 1 && y <= CAGE.y + 17) { DTC.emit('pet:tap', { id: b.id }); return true; }
+      for (const b of P().birds) {
+        const C = cageOf(b);
+        if (C && x >= C.x - 1 && x <= C.x + 14 && y >= C.y - 1 && y <= C.y + 17) { DTC.emit('pet:tap', { id: b.id }); return true; }
+      }
       return false;
     },
     where,

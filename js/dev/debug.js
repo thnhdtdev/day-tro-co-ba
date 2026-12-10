@@ -27,6 +27,7 @@
 //                        hàng mùa: ?tiem&thang=2 (Trung thu) · thang=6 (Tết) · thang=8 (mùa nóng) · ?tiem&thang=1&ngay=27 (đặt trước)
 //   ?nha                 về Nhà mình ngay, có 50 triệu (bà Chín qua chào lần đầu) · ?nha=2: đồ trong nhà sẵn cấp 2 (0–4, cấp nhà chưa cho thì giữ cấp cao nhất được), không chào
 //   ?thu=meo,anh,chim    có sẵn thú cưng (mèo cam, mèo Anh, chào mào), về Nhà mình · ?thu=meo:60 đặt thân · ?thu=hoi: mèo cam theo về ngay
+//                        tên tắt cho (chó ta), corgi, vet (vẹt xám), hoặc mã loài trong data/pets.js: ?thu=cho-husky,meo-xiem,sao-noi:60
 //                        ?thu=chuot: chuột cắn dây điện ngay · ?thu=thichim: ông Tám rủ thi chim ngay (tự có chào mào)
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
@@ -186,12 +187,13 @@
         if (p.tiem === 'hu') { const l = s.shop.lots.trung; if (l && l[0]) l[0].d -= DTC.data.shop.items.find(x => x.id === 'trung').life - 1; }
       }
       if (p.thu) {                                    // thú cưng: có sẵn / tình huống ngay
-        const P = DTC.Pets, h = s.home, t0 = s.time.day + s.time.t + 0.05, ids = { meo: 'meo-cam', anh: 'meo-anh', chim: 'chao-mao' };
+        const P = DTC.Pets, h = s.home, t0 = s.time.day + s.time.t + 0.05, ids = { meo: 'meo-cam', anh: 'meo-anh', chim: 'chao-mao', cho: 'cho-ta', corgi: 'cho-corgi', vet: 'vet-xam' };
         h.met = true;
         if (p.nha === null) p.nha = '';
         for (const x of p.thu) {
           const [k, b] = x.split(':');
-          if (ids[k] && !P.has(ids[k])) { const pet = P.add(ids[k]); if (b) pet.bond = Number(b); if (pet.gear.bed === 0) pet.gear.bed = 1; }
+          const id = ids[k] || (DTC.data.pets.kinds[k] ? k : null);
+          if (id && !P.has(id)) { const pet = P.add(id); if (b) pet.bond = Number(b); if (pet.gear.bed === 0) pet.gear.bed = 1; }
           if (k === 'hoi') { h.cat.next = 999; DTC.Situations.schedule('nha-meo-cam', null, null, t0); }
           if (k === 'chuot') DTC.Situations.schedule('nha-chuot', null, null, t0);
           if (k === 'thichim') { if (!P.bird) P.add('chao-mao'); P.bird.since = -1; if (b) P.bird.bond = Number(b); DTC.Situations.schedule('nha-thi-chim', null, null, t0); }
