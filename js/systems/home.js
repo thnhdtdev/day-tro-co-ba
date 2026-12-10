@@ -2,21 +2,24 @@
 //   Bước 0: nhà cũ của Cô Ba (cấp 0, chưa sang tên) · sắm từng món (mua thẳng cấp nào cũng được, đồ cũ bán ve chai 10%)
 //           · tiền mỗi tháng (điện cho máy lạnh, tủ lạnh) trừ cuối tháng · điểm Sang + 6 hạng · Thân xóm · lần đầu về nhà bà Chín qua chào.
 //   Còn nối với dãy trọ bằng con số (người dùng chốt giữ): máy tính đăng tin → người xem phòng (viewMul), Thần Tài → khách tiệm ngày vía (shopMul).
-// state.home = { tier, owned, lv: { slotId: cấp }, xom, met, rank, log: [{ m, id, lv }], spent }
+// state.home = { tier, owned, lv: { slotId: cấp }, xom, met, rank, log: [{ m, id, lv }], spent, pets, petDay, cat (js/systems/pets.js) }
 //   Nhóm sổ 'nha' (Thu chi: "Nhà mình").
 (function () {
   const D = () => DTC.data.home;
   const S = () => DTC.state.home;
 
   DTC.module('Home', {
-    blank() { return { tier: 0, owned: false, lv: {}, xom: DTC.data.home.xom.start, met: false, rank: 0, log: [], spent: 0 }; },
+    blank() {
+      return { tier: 0, owned: false, lv: {}, xom: DTC.data.home.xom.start, met: false, rank: 0, log: [], spent: 0,
+        pets: [], petDay: {}, cat: { next: 1, trap: -1, last: -1 } };            // thú cưng: js/systems/pets.js
+    },
     newGame(s) { s.home = this.blank(); },
     afterLoad(s) { if (!s.home) s.home = this.blank(); },
 
     init() {
       // Cuối tháng: trả tiền điện cho đồ trong nhà (máy lạnh, tủ lạnh…)
       DTC.on('month:end', () => {
-        const m = this.monthly;
+        const m = this.itemsMonthly;                        // tiền ăn thú cưng trừ riêng ở pets.js
         if (m > 0) DTC.Economy.add(-m, 'Nhà mình: điện nước đồ dùng', 'nha');
       });
     },
@@ -64,7 +67,7 @@
     get sang() {
       let n = this.tier.sang || 0;
       for (const x of D().slots) n += x.w * this.level(x.id);
-      return n;
+      return n + DTC.Pets.sang;
     },
     get rankIndex() {
       const n = this.sang, R = D().ranks;
@@ -99,8 +102,19 @@
       if (invite) this.addXom(D().xom.hello);
     },
 
+    // Có gì xóm Hoa Sứ được: perks đã mở theo Thân xóm
+    get perks() { return D().xomPerks.map(p => Object.assign({ on: this.xom >= p.at }, p)); },
+    // Tình huống 'nha-…': { xom: n } Thân xóm · { nhaMoney: n } tiền vào nhóm sổ 'nha'
+    sitEffect(e, who, ctx) {
+      if (e.xom != null) { this.addXom(e.xom); return true; }
+      if (e.nhaMoney != null) { DTC.Economy.add(e.nhaMoney, ctx.title, 'nha'); return true; }
+      return false;
+    },
+
     // ----- Tiền mỗi tháng của đồ trong nhà -----
-    get monthly() {
+    // Cả nhà mỗi tháng (đồ dùng + tiền ăn thú cưng) để hiện; itemsMonthly: chỉ đồ dùng (trừ ở đây)
+    get monthly() { return this.itemsMonthly + DTC.Pets.food; },
+    get itemsMonthly() {
       let n = 0;
       for (const x of D().slots) { const it = x.lv[this.level(x.id)]; n += (it && it.monthly) || 0; }
       return n;

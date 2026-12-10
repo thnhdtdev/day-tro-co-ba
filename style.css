@@ -59,6 +59,7 @@ button { font: inherit; cursor: pointer; background: none; color: inherit; borde
 .px-icon.book   { width: calc(var(--u) * 5.2px); height: calc(var(--u) * 5.85px); background-image: var(--px-book); }
 .px-icon.chat   { width: calc(var(--u) * 5.85px); height: calc(var(--u) * 3.9px); background-image: var(--px-chat); }
 .px-icon.hood   { width: calc(var(--u) * 7.15px); height: calc(var(--u) * 5.85px); background-image: var(--px-hood); }
+.px-icon.tim    { width: calc(var(--u) * 4.55px); height: calc(var(--u) * 4.55px); background-image: var(--px-tim); }
 
 /* ---------- Ô chỉ số và nút ---------- */
 .pill {
@@ -1046,3 +1047,13 @@ b.down { color: var(--bad); }
 .up-row.hm-lock { opacity: 0.7; }
 .hm-now { background: #f4f7ea; border-radius: calc(var(--u) * 1.5px); padding-left: calc(var(--u) * 1px); }
 #stage.at-home #hud .pill.stat:not(.home-only) { display: none !important; }   /* ở nhà: ẩn sao danh tiếng, uy tín khu phố (của dãy trọ) */
+.hm-xom { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.2px); align-items: center; }
+.hm-perk { padding: 0 calc(var(--u) * 1.5px); border-radius: 999px; border: calc(var(--u) * 0.4px) solid #d9c3a3; color: #8a6d55; font-size: calc(var(--u) * 3.6px); font-weight: 800; }
+.hm-perk.on { background: #e3f1dd; border-color: #8fc38a; color: #3f7a3a; }
+/* Thú cưng (js/ui/pet-panel.js) */
+.pt-name { display: flex; gap: calc(var(--u) * 1px); align-items: center; }
+.pt-input { flex: 1; min-width: 0; font: inherit; font-weight: 900; font-size: calc(var(--u) * 5px); padding: calc(var(--u) * 0.5px) calc(var(--u) * 1.5px); border: calc(var(--u) * 0.5px) solid var(--line); border-radius: calc(var(--u) * 1.5px); background: #fffaf0; color: var(--ink); }
+.pt-rename { height: calc(var(--u) * 6.5px); font-size: calc(var(--u) * 3.4px); margin-left: calc(var(--u) * 1.5px); vertical-align: middle; padding: 0 calc(var(--u) * 1.5px); }
+.pt-ups { flex: none; display: flex; flex-direction: column; gap: calc(var(--u) * 1px); align-items: stretch; max-width: 55%; }
+.pt-ups .big-btn.small { height: auto; min-height: calc(var(--u) * 8px); white-space: normal; line-height: 1.15; padding: calc(var(--u) * 0.8px) calc(var(--u) * 2px); font-size: calc(var(--u) * 3.6px); }
+.pt-wait { flex: none; }

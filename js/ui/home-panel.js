@@ -114,6 +114,7 @@
     return r;
   }
   function openItem(id) {
+    if (DTC.PetPanel) DTC.PetPanel.close();
     itemId = id;
     DTC.HomeScene.selected = id;
     $('home-shop').hidden = true;
@@ -139,8 +140,14 @@
     b.appendChild(f); bar.appendChild(b);
     box.appendChild(bar);
     box.appendChild(el('div', 'rp-note', D().tiers[DTC.state.home.tier].name + ' · Tiền: ' + U.money(DTC.state.money)
-      + ' · Đồ trong nhà tốn ' + U.moneyShort(H().monthly) + '/tháng (trừ cuối tháng) · Thân xóm ' + H().xom + '/' + D().xom.max));
+      + ' · Đồ trong nhà, thú cưng tốn ' + U.moneyShort(H().monthly) + '/tháng (trừ cuối tháng)'));
     if (!DTC.state.home.owned) box.appendChild(el('div', 'rp-note', 'Nhà còn đứng tên Cô Ba: chỉ sắm đồ được. Trả xong nợ thì cô sang tên, lúc đó mới sửa nhà.'));
+    // Thân xóm: mở được gì
+    const xm = el('div', 'hm-xom');
+    xm.appendChild(el('span', 'rp-name', 'Thân xóm ' + H().xom));
+    for (const p of H().perks) xm.appendChild(el('span', 'hm-perk' + (p.on ? ' on' : ''), (p.on ? '✓ ' : p.at + ': ') + p.name));
+    box.appendChild(xm);
+    box.appendChild(el('div', 'rp-note', D().xomHow));
     card.appendChild(box);
   }
   function renderShop() {
@@ -198,7 +205,7 @@
     foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); closeShop(); }));
     card.appendChild(foot);
   }
-  function openShop() { closeItem(); renderShop(); $('home-shop').hidden = false; }
+  function openShop() { closeItem(); if (DTC.PetPanel) DTC.PetPanel.close(); renderShop(); $('home-shop').hidden = false; }
   function closeShop() { $('home-shop').hidden = true; }
 
   // ---------- Câu bà Chín nói khi bấm ----------
@@ -209,6 +216,17 @@
     'Thằng Lộc bên kia chạy xe tới khuya, con ngủ có nghe ồn hông?',
     'Ông Tám đầu hẻm khoe con chào mào mới, hót nghe cũng được.',
     'Sắm đồ từ từ thôi con, tiền để trả nợ cho Cô Ba trước.',
+  ];
+
+  const TAM = [
+    'Ông ra quán cà phê chim đầu xóm. Con nuôi một con chào mào đi, chiều ra ngồi với ông.',
+    'Chào mào phải tắm nắng sáng, cho ăn chuối, vậy nó mới lửa.',
+    'Trà ông mới mua ngoài Thái Nguyên, bữa nào qua uống.',
+  ];
+  const TAM_BIRD = [
+    'Con {ten} nhà con hót nghe được đó, ráng nuôi cho nó lửa.',
+    'Sáng nay ông nghe con {ten} hót bên nhà con, tiếng trong ghê.',
+    'Hội thi chim quý này nhớ đem con {ten} ra nha.',
   ];
 
   DTC.module('HomePanel', {
@@ -222,9 +240,16 @@
       DTC.on('home:slotTap', ({ id }) => { DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
       DTC.on('home:tap', () => closeItem());
       DTC.on('home:soon', ({ name }) => { DTC.Sound.play('click'); closeItem(); DTC.UI.toast(name + ': sắp có. Sau này sang tên, sửa nhà rồi mới sắm lại được.', 3500); });
-      DTC.on('home:neighbor', () => {
+      DTC.on('home:neighbor', ({ id }) => {
         DTC.Sound.play('click');
-        DTC.UI.toast('Bà Chín: “' + CHIN[Math.floor(Math.random() * CHIN.length)] + '”', 4000);
+        const r = a => a[Math.floor(Math.random() * a.length)];
+        if (id === 'ongTam') {
+          const b = DTC.Pets.bird;
+          DTC.UI.toast('Ông Tám: “' + (b ? r(TAM_BIRD).replace('{ten}', b.name) : r(TAM)) + '”', 4000);
+          return;
+        }
+        const h = DTC.Clock.hour, xoi = H().xom >= 60 && h < 9.5;
+        DTC.UI.toast('Bà Chín: “' + (xoi ? 'Gói xôi bà để dành cho con nè, ăn đi rồi đi làm.' : r(CHIN)) + '”', 4000);
       });
       DTC.on('home:rank', ({ rank, index }) => {
         if (!index) return;
@@ -257,5 +282,6 @@
     go,
     openShop,
     openItem,
+    closeAll() { closeItem(); closeShop(); },
   });
 })();

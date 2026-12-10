@@ -142,6 +142,14 @@ DTC.data.home = {
   ],
 
   xom: { start: 20, max: 100, hello: 5 },
+  // Thân xóm mở gì (bảng Mua sắm hiện đủ, cái chưa có ghi "bước sau"). Cách lên Thân xóm ở bước này: mời uống trà lần đầu,
+  // lên hạng nhà, nhận nuôi mèo cam, thi chim với ông Tám.
+  xomPerks: [
+    { at: 40, name: 'Trông nhà giùm', text: 'Hàng xóm để mắt nhà mình, có trộm dễ bắt hơn (chuyện trộm có ở bước sau).' },
+    { at: 60, name: 'Xôi sáng', text: 'Bà Chín để dành gói xôi mỗi sáng, cho con rùa (rùa có ở bước sau).' },
+    { at: 80, name: 'Tết cả xóm qua chúc', text: 'Mùng 1 cả xóm Hoa Sứ qua chúc Tết nhà mình.' },
+  ],
+  xomHow: 'Lên Thân xóm: mời cả xóm uống trà lần đầu, nhà lên hạng, nhận nuôi mèo cam, đem chim đi thi với ông Tám.',
 
   // Hàng xóm xóm Hoa Sứ (ngoại hình: data/looks.js)
   neighbors: {

@@ -239,6 +239,24 @@
       R(g, 312, 166, 7, 2, '#3f8f5a'); R(g, 313, 168, 1, 4, '#2f6e3f'); R(g, 317, 168, 1, 4, '#2f6e3f');
       DTC.Sprites.draw(g, bc, 315, G.floorY + 8, 'down', 0, 'binh');
     }
+    drawOngTam(g, t);
+  }
+  // Ông Tám: 16:00–17:00 xách lồng chào mào đi ngang (phải sang trái) ra quán cà phê chim đầu xóm, 18:30–19:30 đi về
+  const ongTamAt = () => {
+    const h = DTC.Clock.hour;
+    if (h >= 16 && h < 17) return { x: 356 - (h - 16) * 446, dir: 'left' };
+    if (h >= 18.5 && h < 19.5) return { x: -90 + (h - 18.5) * 446, dir: 'right' };
+    return null;
+  };
+  function drawOngTam(g, t) {
+    const o = ongTamAt();
+    if (!o) return;
+    const y = G.groundY + 10, f = 1 + (Math.floor(t * 6) % 2);
+    DTC.Sprites.draw(g, DTC.Looks.fixed('ongTam'), o.x, y, o.dir, f, 'vui');
+    const cx = Math.round(o.x) + (o.dir === 'left' ? -11 : 4);
+    R(g, cx + 3, y - 15, 1, 2, '#5b5866'); R(g, cx + 1, y - 13, 5, 1, '#a0603a');
+    for (let i = cx; i < cx + 7; i += 2) R(g, i, y - 12, 1, 6, '#a0603a');
+    R(g, cx, y - 6, 7, 1, '#5c3820'); R(g, cx + 3, y - 9, 2, 2, '#7a5a42'); R(g, cx + 4, y - 10, 1, 1, '#2b2226');
   }
   const baChinAt = () => {
     const h = DTC.Clock.hour;
@@ -323,10 +341,13 @@
     update,
     get tvOn() { return !!(actor && actor.at === 'sofa' && home()); },
     get ownerHome() { return !!(actor && home()); },
+    get owner() { return actor || { x: -4, at: 'out' }; },
     tap(x, y) {
       // bà Chín
       const bc = baChinAt();
       if (bc && x >= bc.x - 7 && x <= bc.x + 7 && y >= bc.y - 24 && y <= bc.y) { DTC.emit('home:neighbor', { id: 'baChin' }); return true; }
+      const ot = ongTamAt();
+      if (ot && x >= ot.x - 12 && x <= ot.x + 12 && y >= G.groundY - 16 && y <= G.groundY + 11) { DTC.emit('home:neighbor', { id: 'ongTam' }); return true; }
       // món: chọn ô nhỏ nhất chứa điểm bấm
       let best = null;
       for (const id of Object.keys(POS)) {
