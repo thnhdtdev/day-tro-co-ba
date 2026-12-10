@@ -41,6 +41,7 @@
     card.appendChild(wrap);
     const foot = el('div', 'hb-foot');
     foot.appendChild(btn('big-btn small alt', 'Xem lại hướng dẫn', () => { close(); DTC.Tutorial.start(); }));
+    foot.appendChild(btn('big-btn small alt', 'Góp ý / báo lỗi', () => { DTC.Sound.play('click'); close(); DTC.Feedback.open(); }));
     foot.appendChild(btn('big-btn small', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
     card.appendChild(foot);
     const on = nav.querySelector('.on');

@@ -2,22 +2,41 @@
 // Mọi file khác chỉ gắn thêm vào DTC, không tạo biến toàn cục mới.
 // File này phải nạp đầu tiên (xem thứ tự <script> trong index.html).
 // Game lỗi lúc chạy: hiện hộp báo lỗi (thay vì màn hình đứng im) để biết lỗi gì và cách tải lại.
-window.addEventListener('error', e => {
-  if (document.getElementById('crash')) return;
-  const box = document.createElement('div');
-  box.id = 'crash';
-  box.style.cssText = 'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:99;max-width:90%;padding:12px 16px;'
-    + 'background:#fff3dd;color:#3a2a22;border:2px solid #c8553d;border-radius:8px;font:14px/1.4 sans-serif;white-space:pre-wrap';
-  box.textContent = 'Game bị lỗi rồi 😢\n' + (e.message || e) + (e.filename ? '\n' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno : '')
-    + '\n\nThử tải lại hẳn: Cmd + Shift + R (Windows: Ctrl + F5). Còn lỗi thì chụp hộp này gửi lại.';
-  document.body.appendChild(box);
-});
+// Lỗi gần nhất (tối đa 5) giữ ở DTC.errors để nút Góp ý / báo lỗi gửi kèm (js/ui/feedback.js).
+(function () {
+  function dtcNoteError(msg, where) {
+    const L = window.DTC && window.DTC.errors;
+    if (!L) return;
+    L.push({ msg: String(msg || '').slice(0, 300), where: String(where || '').slice(0, 200), at: Date.now() });
+    if (L.length > 5) L.shift();
+  }
+  window.addEventListener('unhandledrejection', e => { const r = e.reason || {}; dtcNoteError(r.message || r, (r.stack || '').split('\n')[1]); });
+  window.addEventListener('error', e => {
+    dtcNoteError(e.message || e, e.filename ? e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ':' + e.colno : (e.error && e.error.stack || '').split('\n')[1]);
+    if (document.getElementById('crash')) return;
+    const box = document.createElement('div');
+    box.id = 'crash';
+    box.style.cssText = 'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:99;max-width:90%;padding:12px 16px;'
+      + 'background:#fff3dd;color:#3a2a22;border:2px solid #c8553d;border-radius:8px;font:14px/1.4 sans-serif;white-space:pre-wrap';
+    box.textContent = 'Game bị lỗi rồi 😢\n' + (e.message || e) + (e.filename ? '\n' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno : '')
+      + '\n\nThử tải lại hẳn: Cmd + Shift + R (Windows: Ctrl + F5). Còn lỗi thì ' + (window.DTC && window.DTC.Feedback ? 'bấm Báo lỗi bên dưới.' : 'chụp hộp này gửi lại.');
+    if (window.DTC && window.DTC.Feedback) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Báo lỗi cho chủ game';
+      b.style.cssText = 'display:block;margin-top:8px;padding:6px 12px;border:2px solid #c8553d;border-radius:6px;background:#fff;color:#3a2a22;font:700 14px sans-serif;cursor:pointer';
+      b.addEventListener('click', () => { box.remove(); window.DTC.Feedback.open('loi'); });
+      box.appendChild(b);
+    }
+    document.body.appendChild(box);
+  });
+})();
 
 window.DTC = (function () {
   const listeners = {};
 
   const DTC = {
     data: {},        // nội dung game (thư mục data/): chỉ đọc, không lưu
+    errors: [],      // lỗi gần nhất (tối đa 5), để gửi kèm khi báo lỗi
     state: null,     // ván đang chơi: MỌI THỨ CẦN LƯU nằm ở đây (xem core/state.js)
     modules: [],     // các mô-đun, theo thứ tự đăng ký (= thứ tự thẻ <script>)
 

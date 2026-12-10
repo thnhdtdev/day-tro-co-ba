@@ -935,6 +935,34 @@ b.down { color: var(--bad); }
   background: #ffd166; color: #3a2a22; font-weight: 900; font-size: 13.5px; text-shadow: none; box-shadow: 0 2px 0 #8a5a12; }
 .ts-support:hover { background: #ffe08f; }
 .sp-card > * { flex: none; }
+.ts-btns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.ts-feedback { background: #fff4dc; box-shadow: 0 2px 0 #8a6d55; }
+.ts-feedback:hover { background: #fffaf0; }
+@media (max-width: 480px) { .ts-btns { justify-content: center; } }
+
+/* ---------- Góp ý / báo lỗi (js/ui/feedback.js) — mở được cả trên màn hình đầu ---------- */
+#feedback { z-index: 46; }
+.fb-card { width: min(94vw, 560px); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.fb-card > * { flex: none; }
+.fb-head { display: flex; gap: 12px; align-items: flex-start; }
+.fb-head h2 { margin-bottom: 4px; }
+.fb-face { flex: none; border: 2px solid #d9a441; border-radius: 10px; background: #d9e6ee; overflow: hidden; }
+.fb-text { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; color: #3a2a22; }
+.fb-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-kind { all: unset; box-sizing: border-box; cursor: pointer; padding: 6px 14px; border: 2px solid #d9c3a3; border-radius: 999px; background: #fffaf0; color: #6b5545; font-weight: 800; font-size: 14px; }
+.fb-kind:hover { border-color: #d9a441; }
+.fb-kind.on { background: #3a2a22; border-color: #3a2a22; color: #fff4dc; cursor: default; }
+.fb-area, .fb-contact { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 2px solid var(--line); border-radius: 8px; background: #fffdf7; color: #3a2a22; font: 600 15px/1.4 inherit; font-family: inherit; }
+.fb-area { resize: vertical; min-height: 110px; }
+.fb-area:focus, .fb-contact:focus { outline: none; border-color: #d9a441; box-shadow: 0 0 0 3px rgba(217, 164, 65, 0.25); }
+.fb-count { margin-top: -6px; text-align: right; color: #a08870; font-size: 12px; }
+.fb-opt { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #3a2a22; cursor: pointer; }
+.fb-opt input { width: 18px; height: 18px; accent-color: #3e9a5c; }
+.fb-note { margin: 0; color: #8a6d55; font-size: 13px; line-height: 1.4; }
+.fb-err { margin: 0; padding: 6px 10px; border-radius: 8px; background: #fbe4dd; color: var(--bad); font-weight: 700; font-size: 13.5px; }
+.fb-actions { display: flex; gap: 8px; }
+.fb-actions .big-btn { flex: 1; }
+.fb-send:disabled { opacity: 0.5; cursor: default; }
 
 /* Bảng không dừng game (js/ui/ui.js): hộp cần quyết định hiện đè lên bảng đang mở */
 #monthend { z-index: 24; }

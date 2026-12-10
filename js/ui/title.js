@@ -50,7 +50,13 @@
     const sup = el('button', 'ts-support', '☕ Ủng hộ chủ trọ');
     sup.type = 'button';
     sup.addEventListener('click', () => { DTC.Sound.play('click'); DTC.Support.open(); });
-    foot.appendChild(sup);
+    const fb = el('button', 'ts-support ts-feedback', '✉ Góp ý / báo lỗi');
+    fb.type = 'button';
+    fb.addEventListener('click', () => { DTC.Sound.play('click'); DTC.Feedback.open(); });
+    const btns = el('div', 'ts-btns');
+    btns.appendChild(fb);
+    btns.appendChild(sup);
+    foot.appendChild(btns);
     box.appendChild(foot);
   }
 
