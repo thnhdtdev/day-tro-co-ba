@@ -248,6 +248,7 @@
       r *= this.level.cust * this.tier.cust;
       r += this.seasonCust * this.level.cust;                 // khách tới mua hàng mùa (không nhân theo cấp tiệm)
       if (this.kioskRival) r *= C.kioskMul;
+      r *= DTC.Home.shopMul;                                  // Nhà mình: ngày vía Thần Tài
       return r;
     },
 

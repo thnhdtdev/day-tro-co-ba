@@ -6,11 +6,16 @@
 //     Màn hình cao hơn cảnh (điện thoại dọc, thu nhỏ): nâng cảnh lên khỏi thanh nút dưới (lift), phần dưới vẽ nối mặt hẻm.
 //   - Toạ độ trong cảnh không đổi theo khung nhìn: mọi thứ vẽ theo toạ độ cảnh, Render lo dịch và phóng.
 // Cảnh vẽ theo lớp, lớp z nhỏ vẽ trước. Mô-đun nào cần vẽ thì tự đăng ký: DTC.Render.layer('ten', z, (ctx, view) => ...)
+// Hai nơi (place): 'day' = dãy trọ hẻm 47 (mặc định) · 'home' = nhà mình ở xóm Hoa Sứ (js/gfx/home-scene.js).
+//   Lớp đăng ký kèm place, chỉ vẽ khi đang xem nơi đó. Mỗi nơi nhớ khung nhìn (tâm, nấc phóng) riêng. Đổi nơi: Render.go('home'), đang ở đâu: Render.where.
 (function () {
   const C = DTC.CONFIG.view;
   const PREF = 'day-tro-co-ba-view';
   // Giới hạn kéo: mép trên tự nâng lên khi có thêm tầng (mái tầng cao nhất + chút trời)
-  const B = () => { const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36) }) : b; };
+  const B = () => {
+    if (DTC.Render.where === 'home') return DTC.data.home.bounds;
+    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36) }) : b;
+  };
   const house = () => DTC.data.house;
 
   let canvasEl = null, stageEl = null;
@@ -24,9 +29,11 @@
     cam: null,              // { cx, cy } tâm khung nhìn trong cảnh; null = mặc định (canh giữa dãy trọ)
     lift: 0,                // số điểm cảnh nâng lên khỏi đáy màn hình (chừa chỗ thanh nút dưới), chỉ khi màn hình dư chiều cao
     layers: [],
+    where: 'day',           // đang xem nơi nào: 'day' (dãy trọ) | 'home' (nhà mình)
+    saved: {},              // khung nhìn của nơi không xem: { home: { cam, zoom } }
 
-    layer(name, z, draw) {
-      this.layers.push({ name, z, draw });
+    layer(name, z, draw, place = 'day') {
+      this.layers.push({ name, z, draw, place });
       this.layers.sort((a, b) => a.z - b.z);
     },
 
@@ -48,7 +55,7 @@
       const pw = Math.floor(window.innerWidth * dpr), ph = Math.floor(window.innerHeight * dpr);
       // Vừa khít: cao đủ thấy từ mái / sân thượng (cả bồn nước, dây phơi) xuống tới hẻm, chừa chỗ thanh trên.
       // Nhà một tầng: đúng 200 điểm như V1; có thêm tầng thì tự lùi xa ra.
-      const need = DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.roofTop() - 30) + 16) : C.H;
+      const need = this.where === 'day' && DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.roofTop() - 30) + 16) : C.H;
       let fit = Math.max(1, Math.floor(ph / need));
       if (pw / fit < C.minW) fit = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
       this.fit = fit;
@@ -80,6 +87,7 @@
       let left, top;
       const bot = b.bottom + this.lift;   // mép dưới xa nhất của khung nhìn
       if (this.cam) { left = this.cam.cx - v.W / 2; top = this.cam.cy - v.H / 2; }
+      else if (this.where === 'home') { left = DTC.data.home.center - v.W / 2; top = bot - v.H; }
       else { left = D.gate.x + (D.yard.x + D.yard.w - D.gate.x) / 2 - v.W / 2; top = bot - v.H; }
       left = v.W >= b.x1 - b.x0 ? (b.x0 + b.x1 - v.W) / 2 : DTC.util.clamp(left, b.x0, b.x1 - v.W);
       top = DTC.util.clamp(top, Math.min(b.top, bot - v.H), bot - v.H);   // màn hình cao hơn cảnh: phần dư là trời
@@ -109,7 +117,7 @@
       // Dịch để điểm cảnh dưới con trỏ vẫn nằm dưới con trỏ
       const after = this.toWorld(canvasEl, rect.left + px, rect.top + py);
       this.panBy(before.x - after.x, before.y - after.y);
-      try { localStorage.setItem(PREF, JSON.stringify({ zoom: this.zoom })); } catch (e) { /* bỏ qua */ }
+      if (this.where === 'day') try { localStorage.setItem(PREF, JSON.stringify({ zoom: this.zoom })); } catch (e) { /* bỏ qua */ }
       DTC.emit('view:zoom', { zoom: this.zoom });
       return true;
     },
@@ -117,7 +125,7 @@
     // Về dãy trọ: nấc vừa khít, canh giữa
     home() {
       this.cam = null;
-      if (this.zoom !== 0) { this.zoom = 0; this.resize(); try { localStorage.setItem(PREF, JSON.stringify({ zoom: 0 })); } catch (e) { /* bỏ qua */ } }
+      if (this.zoom !== 0) { this.zoom = 0; this.resize(); if (this.where === 'day') try { localStorage.setItem(PREF, JSON.stringify({ zoom: 0 })); } catch (e) { /* bỏ qua */ } }
       else this.place();
     },
     get atHome() { return !this.cam && this.zoom === 0; },
@@ -128,11 +136,22 @@
       return { x: (clientX - r.left) / v.u + v.left, y: (clientY - r.top) / v.u + v.top };
     },
 
+    // Đổi nơi đang xem: cất khung nhìn nơi cũ, lấy lại khung nhìn nơi mới (lần đầu: vừa khít, canh giữa)
+    go(place) {
+      if (place === this.where) return;
+      this.saved[this.where] = { cam: this.cam, zoom: this.zoom };
+      const was = this.where, k = this.saved[place] || { cam: null, zoom: 0 };
+      this.where = place;
+      this.cam = k.cam; this.zoom = k.zoom;
+      if (canvasEl) this.resize();
+      DTC.emit('place:change', { place, from: was });
+    },
+
     draw(ctx) {
       const v = this.view;
       ctx.setTransform(v.s, 0, 0, v.s, -v.left * v.s, -v.top * v.s);
       ctx.imageSmoothingEnabled = false;
-      for (const l of this.layers) l.draw(ctx, v);
+      for (const l of this.layers) if (l.place === this.where) l.draw(ctx, v);
     },
   };
 })();

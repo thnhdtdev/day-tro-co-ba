@@ -51,6 +51,7 @@
         put(have, 'hang', 'Hàng trong tiệm tạp hoá', stock, 'Tính theo giá nhập');
         put(have, 'so', 'Sổ ghi nợ tạp hoá', DTC.Shop.tabTotal, 'Người thuê trả khi gõ cửa cuối tháng');
       }
+      put(have, 'donha', 'Đồ đạc nhà mình', DTC.Home.value, 'Tính 30% tiền đã mua (đồ cũ bán lại rẻ)');
       const owed = T.reduce((a, t) => a + (t.owedAmount || 0), 0);
       put(have, 'khat', 'Tiền phòng đang khất', owed, T.filter(t => t.owedAmount > 0).map(t => t.call).join(', '));
       const k = s.kiosk && s.kiosk.shop;

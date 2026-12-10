@@ -25,6 +25,7 @@
 //                        ?tiem=hoi: nhiều khách xin ghi sổ / mặc cả · ?tiem=hu: trứng mai hư
 //                        ?tiem=cap3: tiệm cấp 3 (cap1–cap5) · ?tiem=nguoi: cấp 4, bé Ngân trông tiệm, tự nhập hàng
 //                        hàng mùa: ?tiem&thang=2 (Trung thu) · thang=6 (Tết) · thang=8 (mùa nóng) · ?tiem&thang=1&ngay=27 (đặt trước)
+//   ?nha                 về Nhà mình ngay, có 50 triệu (bà Chín qua chào lần đầu) · ?nha=2: đồ trong nhà sẵn cấp 2 (0–4, cấp nhà chưa cho thì giữ cấp cao nhất được), không chào
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
@@ -38,7 +39,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -70,6 +71,7 @@
       ct: q.has('ct') ? (q.get('ct') || 'bien,xe,angten').split(',').filter(Boolean) : null,
       ks: q.has('ks') ? (q.get('ks') || '').split(',').filter(Boolean) : null,
       ksbiz: q.get('ksbiz'),
+      nha: q.has('nha') ? q.get('nha') || '' : null,
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -179,6 +181,20 @@
         if (p.tiem === 'dong') DTC.data.shop.customers.base = 14;
         if (p.tiem === 'hoi') { const D = DTC.data.shop; D.customers.base = 10; D.tenantChance = 0.9; D.credit.chance = 1; D.prices.thuong.haggle = 0.5; }
         if (p.tiem === 'hu') { const l = s.shop.lots.trung; if (l && l[0]) l[0].d -= DTC.data.shop.items.find(x => x.id === 'trung').life - 1; }
+      }
+      if (p.nha !== null) {                           // Nhà mình: về nhà ngay, có tiền mua sắm
+        if (p.tien === null) s.money = 50000000;
+        if (p.nha !== '') {
+          const L = Number(p.nha) || 0, h = s.home;
+          h.met = true;
+          for (const x of DTC.data.home.slots) {
+            let k = Math.min(L, x.lv.length - 1);
+            while (k > 0 && (x.lv[k].from || 0) > h.tier) k--;
+            if (k > 0) h.lv[x.id] = k; else delete h.lv[x.id];
+          }
+          h.rank = DTC.Home.rankIndex;
+        }
+        setTimeout(() => DTC.HomePanel.go('home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)

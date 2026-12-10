@@ -1,0 +1,261 @@
+// Giao diện Nhà mình (KICH-BAN-NHA.md Bước 0). Logic ở js/systems/home.js, cảnh ở js/gfx/home-scene.js.
+//   Nút "Nhà mình" ở thanh dưới → chuyển cảnh (tối dần rồi sáng lại) sang xóm Hoa Sứ. Ở nhà: thanh dưới đổi thành
+//     "Về dãy trọ" (chấm đỏ = người chờ xem phòng + khách chờ tính tiền) và "Mua sắm". #stage có class at-home để CSS ẩn / hiện.
+//   Lần đầu về: bà Chín qua chào (Home.meet). Lên hạng nhà: Cô Ba gọi.
+//   Bấm một món trong cảnh → thẻ món #home-item (các cấp, giá, tiền mỗi tháng, tác dụng, +Sang, nút Mua).
+//   Mua sắm #home-shop: tiền, tiền mỗi tháng, hạng + thanh Sang, Thân xóm; tab theo khu; lọc "Mua được ngay" / "Lên hạng nhanh".
+//   Bảng không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván: tự về dãy trọ.
+(function () {
+  const $ = id => document.getElementById(id);
+  const U = DTC.util;
+  const D = () => DTC.data.home;
+  const H = () => DTC.Home;
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  let itemId = null, tab = 'ng', filter = 'all', busy = false;
+
+  // ---------- Chuyển cảnh ----------
+  const atHome = () => DTC.Render.where === 'home';
+  function go(place, quick) {
+    if (busy || DTC.Render.where === place) return;
+    if (place === 'home' && DTC.Tutorial && DTC.Tutorial.active) { DTC.UI.toast('Làm xong hướng dẫn tháng đầu rồi hãy về nhà nha.'); return; }
+    const swap = () => {
+      DTC.UI.closePanels();
+      closeItem();
+      DTC.Render.go(place);
+      $('stage').classList.toggle('at-home', place === 'home');
+      if (place === 'home') arrive();
+    };
+    if (quick) { swap(); return; }
+    busy = true;
+    const f = $('place-fade');
+    f.hidden = false;
+    requestAnimationFrame(() => f.classList.add('on'));
+    setTimeout(() => {
+      swap();
+      f.classList.remove('on');
+      setTimeout(() => { f.hidden = true; busy = false; }, 260);
+    }, 260);
+  }
+  function arrive() {
+    const h = DTC.state.home;
+    if (h.met) return;
+    const d = D().hello;
+    DTC.UI.modal({
+      face: DTC.Sprites.portrait(DTC.Looks.fixed('baChin'), 'vui'),
+      title: d.title,
+      text: d.text,
+      buttons: [
+        { label: d.yes, onClick: () => { H().meet(true); DTC.Sound.play('party'); DTC.UI.toast(d.yesToast, 4500); } },
+        { label: d.no, kind: 'alt', onClick: () => H().meet(false) },
+      ],
+    });
+  }
+
+  // ---------- Một dòng món (dùng ở thẻ món và bảng Mua sắm) ----------
+  function costText(id, L) {
+    const x = H().slot(id), it = x.lv[L], back = H().refund(id);
+    return U.moneyShort(it.price) + (back ? ' (bán đồ cũ được ' + U.moneyShort(back) + ')' : '');
+  }
+  function buyBtn(id, L, label) {
+    const c = H().check(id, L);
+    const b = btn('big-btn small', c.ok ? (label || 'Mua') + ' ' + U.moneyShort(H().cost(id, L)) : c.lock ? 'Khoá' : (label || 'Mua') + ' ' + U.moneyShort(H().cost(id, L)), () => buy(id, L));
+    b.disabled = !c.ok;
+    if (!c.ok) b.title = c.why;
+    return b;
+  }
+  function buy(id, L) {
+    const x = H().slot(id), r = H().buy(id, L);
+    if (!r.ok) { DTC.UI.toast(r.why); return; }
+    DTC.Sound.play('buy');
+    DTC.UI.toast('Nhà mình có ' + x.lv[L].name.toLowerCase() + '!');
+    if (itemId) renderItem();
+    if (!$('home-shop').hidden) renderShop();
+  }
+  const pic = (id, L, k) => { const p = el('div', 'up-pic hm-pic'); p.appendChild(DTC.UI.pixelImage(DTC.HomeArt.preview(id, L), k || 0.5)); return p; };
+
+  // ---------- Thẻ món ----------
+  function renderItem() {
+    const box = $('home-item'), x = H().slot(itemId);
+    if (!x) return closeItem();
+    const cur = H().level(itemId);
+    box.innerHTML = '';
+    box.appendChild(btn('tcard-x', '✕', closeItem));
+    const head = el('div', 'rp-head');
+    head.appendChild(el('h3', null, x.name));
+    head.appendChild(el('span', 'rp-note', D().rooms.find(r => r.id === x.room).name));
+    box.appendChild(head);
+    const now = el('div', 'up-row hm-now');
+    now.appendChild(pic(itemId, cur, 0.6));
+    const mid = el('div', 'rp-mid');
+    mid.appendChild(el('div', 'rp-name', 'Đang dùng: ' + x.lv[cur].name));
+    const it = x.lv[cur];
+    mid.appendChild(el('div', 'rp-note', (it.monthly ? 'Tốn ' + U.moneyShort(it.monthly) + '/tháng. ' : '') + (it.fx || '') + ' Sang ' + x.w * cur + '.'));
+    now.appendChild(mid);
+    box.appendChild(now);
+    if (cur + 1 < x.lv.length) box.appendChild(el('div', 'tcard-h', 'Nâng lên'));
+    for (let L = cur + 1; L < x.lv.length; L++) box.appendChild(levelRow(itemId, L));
+    if (cur + 1 >= x.lv.length) box.appendChild(el('p', 'rp-note', 'Món này đã tốt nhất rồi.'));
+  }
+  function levelRow(id, L) {
+    const x = H().slot(id), it = x.lv[L], cur = H().level(id), c = H().check(id, L);
+    const r = el('div', 'up-row' + (c.lock ? ' hm-lock' : ''));
+    r.appendChild(pic(id, L));
+    const mid = el('div', 'rp-mid');
+    mid.appendChild(el('div', 'rp-name', it.name));
+    const bits = ['Giá ' + costText(id, L), '+' + x.w * (L - cur) + ' Sang'];
+    if (it.monthly) bits.push('tốn ' + U.moneyShort(it.monthly) + '/tháng');
+    mid.appendChild(el('div', 'rp-note', bits.join(' · ')));
+    if (it.fx) mid.appendChild(el('div', 'rp-note next', it.fx));
+    if (!c.ok && (c.lock || c.poor)) mid.appendChild(el('div', 'rp-note sv-warn', c.why));
+    r.appendChild(mid);
+    r.appendChild(buyBtn(id, L));
+    return r;
+  }
+  function openItem(id) {
+    itemId = id;
+    DTC.HomeScene.selected = id;
+    $('home-shop').hidden = true;
+    $('home-item').hidden = false;
+    renderItem();
+  }
+  function closeItem() {
+    itemId = null;
+    if (DTC.HomeScene) DTC.HomeScene.selected = null;
+    $('home-item').hidden = true;
+  }
+
+  // ---------- Bảng Mua sắm ----------
+  function summary(card) {
+    const r = H().rank, nx = H().nextRank, sang = H().sang;
+    const box = el('div', 'hm-sum');
+    const top = el('div', 'hm-sum-row');
+    top.appendChild(el('span', 'hm-rank', 'Hạng nhà: ' + r.name));
+    top.appendChild(el('span', 'rp-note', 'Sang ' + sang + (nx ? ' / ' + nx.min + ' lên ' + nx.name : ' · hạng cao nhất')));
+    box.appendChild(top);
+    const bar = el('div', 'tcard-happy'), b = el('span', 'bar'), f = el('span', 'good');
+    f.style.width = (nx ? 100 * (sang - r.min) / (nx.min - r.min) : 100) + '%';
+    b.appendChild(f); bar.appendChild(b);
+    box.appendChild(bar);
+    box.appendChild(el('div', 'rp-note', D().tiers[DTC.state.home.tier].name + ' · Tiền: ' + U.money(DTC.state.money)
+      + ' · Đồ trong nhà tốn ' + U.moneyShort(H().monthly) + '/tháng (trừ cuối tháng) · Thân xóm ' + H().xom + '/' + D().xom.max));
+    if (!DTC.state.home.owned) box.appendChild(el('div', 'rp-note', 'Nhà còn đứng tên Cô Ba: chỉ sắm đồ được. Trả xong nợ thì cô sang tên, lúc đó mới sửa nhà.'));
+    card.appendChild(box);
+  }
+  function renderShop() {
+    const card = $('home-shop-card');
+    card.innerHTML = '';
+    const h = el('div', 'mg-head');
+    h.appendChild(el('h2', null, 'Mua sắm cho nhà'));
+    h.appendChild(btn('pill btn mg-close', '✕', closeShop));
+    card.appendChild(h);
+    summary(card);
+    const tabs = el('div', 'mg-tabs');
+    const tb = (id, name) => { const b = btn('mg-tab' + (tab === id ? ' on' : ''), name, () => { DTC.Sound.play('click'); tab = id; renderShop(); }); tabs.appendChild(b); };
+    tb('all', 'Tất cả');
+    for (const r of D().rooms) if (D().slots.some(x => x.room === r.id)) tb(r.id, r.name);
+    card.appendChild(tabs);
+    const fl = el('div', 'mg-tabs hm-filter');
+    for (const [id, name] of [['all', 'Mọi món'], ['ok', 'Mua được ngay'], ['fast', 'Lên hạng nhanh']]) fl.appendChild(btn('mg-tab' + (filter === id ? ' on' : ''), name, () => { DTC.Sound.play('click'); filter = id; renderShop(); }));
+    card.appendChild(fl);
+
+    // mỗi món: cấp kế tiếp
+    let rows = D().slots.filter(x => tab === 'all' || x.room === tab).map(x => {
+      const L = H().level(x.id) + 1;
+      return { x, L, max: L >= x.lv.length };
+    });
+    if (filter === 'ok') rows = rows.filter(r => !r.max && H().check(r.x.id, r.L).ok);
+    if (filter === 'fast') rows = rows.filter(r => !r.max && !H().check(r.x.id, r.L).lock).sort((a, b) => H().cost(a.x.id, a.L) / a.x.w - H().cost(b.x.id, b.L) / b.x.w);
+    const list = el('div', 'hm-list');
+    for (const { x, L, max } of rows) {
+      const cur = H().level(x.id);
+      const r = el('div', 'up-row' + (max ? ' max' : ''));
+      r.appendChild(pic(x.id, max ? cur : L, 0.45));
+      const mid = el('div', 'rp-mid');
+      mid.appendChild(el('div', 'rp-name', x.name + ': ' + (max ? x.lv[cur].name : x.lv[L].name)));
+      if (max) mid.appendChild(el('div', 'rp-note', 'Tốt nhất rồi.'));
+      else {
+        const it = x.lv[L], c = H().check(x.id, L);
+        mid.appendChild(el('div', 'rp-note', 'Đang: ' + x.lv[cur].name + ' · +' + x.w + ' Sang' + (it.monthly ? ' · tốn ' + U.moneyShort(it.monthly) + '/tháng' : '')));
+        if (it.fx) mid.appendChild(el('div', 'rp-note next', it.fx));
+        if (c.lock) mid.appendChild(el('div', 'rp-note sv-warn', c.why));
+      }
+      r.appendChild(mid);
+      const act = el('div', 'hm-act');
+      act.appendChild(btn('big-btn small alt', 'Xem', () => { DTC.Sound.play('click'); closeShop(); openItem(x.id); }));
+      if (!max) act.appendChild(buyBtn(x.id, L, 'Nâng'));
+      r.appendChild(act);
+      list.appendChild(r);
+    }
+    if (!rows.length) list.appendChild(el('p', 'rp-note', filter === 'ok' ? 'Chưa đủ tiền mua món nào. Cuối tháng thu tiền phòng rồi quay lại nha.' : 'Không có món nào.'));
+    card.appendChild(list);
+    if (DTC.state.home.log.length) {
+      card.appendChild(el('div', 'tcard-h', 'Đã sắm gần đây'));
+      for (const g of DTC.state.home.log.slice(0, 4)) { const x = H().slot(g.id); if (x) card.appendChild(el('div', 'rp-note', DTC.Clock.label(g.m) + ': ' + x.lv[g.lv].name)); }
+    }
+    const foot = el('div', 'me-foot');
+    foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); closeShop(); }));
+    card.appendChild(foot);
+  }
+  function openShop() { closeItem(); renderShop(); $('home-shop').hidden = false; }
+  function closeShop() { $('home-shop').hidden = true; }
+
+  // ---------- Câu bà Chín nói khi bấm ----------
+  const CHIN = [
+    'Xôi nóng nè con, bà để dành cho con một gói.',
+    'Hồi đó Cô Ba ở đây, sáng nào cũng ngồi đây uống trà với bà.',
+    'Mưa là mái nhà con dột chỗ phòng khách đó, nhớ để cái xô.',
+    'Thằng Lộc bên kia chạy xe tới khuya, con ngủ có nghe ồn hông?',
+    'Ông Tám đầu hẻm khoe con chào mào mới, hót nghe cũng được.',
+    'Sắm đồ từ từ thôi con, tiền để trả nợ cho Cô Ba trước.',
+  ];
+
+  DTC.module('HomePanel', {
+    init() {
+      $('btn-home').addEventListener('click', () => { DTC.Sound.play('click'); go('home'); });
+      $('btn-back').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
+      $('btn-home-shop').addEventListener('click', () => { DTC.Sound.play('click'); if ($('home-shop').hidden) openShop(); else closeShop(); });
+      $('home-shop').addEventListener('click', e => { if (e.target.id === 'home-shop') closeShop(); });
+      DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom']);
+      DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy']);
+      DTC.on('home:slotTap', ({ id }) => { DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
+      DTC.on('home:tap', () => closeItem());
+      DTC.on('home:soon', ({ name }) => { DTC.Sound.play('click'); closeItem(); DTC.UI.toast(name + ': sắp có. Sau này sang tên, sửa nhà rồi mới sắm lại được.', 3500); });
+      DTC.on('home:neighbor', () => {
+        DTC.Sound.play('click');
+        DTC.UI.toast('Bà Chín: “' + CHIN[Math.floor(Math.random() * CHIN.length)] + '”', 4000);
+      });
+      DTC.on('home:rank', ({ rank, index }) => {
+        if (!index) return;
+        DTC.Sound.play('levelup');
+        DTC.UI.modal({
+          face: DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'vui'),
+          title: 'Nhà lên hạng: ' + rank.name,
+          text: ['Cô Ba gọi: “' + rank.coba + '”'].concat(rank.xom ? ['Thân xóm +' + rank.xom + '.'] : []),
+          buttons: [{ label: 'Dạ, con cảm ơn cô' }],
+        });
+      });
+      // Cuối tháng đi thu tiền, ván mới, tải ván: về dãy trọ ngay
+      DTC.on('month:end', () => { if (atHome()) go('day', true); });
+      for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { if (atHome()) go('day', true); });
+      // Esc ở nhà: đóng thẻ món / bảng mua sắm
+      window.addEventListener('keydown', e => {
+        if (e.key !== 'Escape' || DTC.UI.modalOpen || !atHome()) return;
+        if (!$('home-shop').hidden) closeShop(); else if (itemId) closeItem();
+      });
+    },
+    frame() {
+      if (!atHome() || !DTC.state) return;
+      const n = DTC.Viewing.present().length + (DTC.state.shop && DTC.state.shop.open ? DTC.ShopScene.waiting : 0);
+      const dot = $('back-dot');
+      if (dot.textContent !== String(n)) { dot.textContent = n; dot.hidden = !n; }
+      const pill = $('hud-sang'), txt = H().rank.name + ' · ' + H().sang;
+      if (pill.textContent !== txt) pill.textContent = txt;
+    },
+    get open() { return atHome(); },
+    go,
+    openShop,
+    openItem,
+  });
+})();

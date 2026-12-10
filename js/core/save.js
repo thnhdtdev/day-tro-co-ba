@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 23,
+    VERSION: 24,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
     lastJson: '',
@@ -175,6 +175,11 @@
       22: s => {
         s.shop = DTC.Shop.blank();
         if (s.tips) for (const id of ['tiem', 'tiem-khach', 'tiem-het', 'tiem-hoi', 'tiem-hu']) delete s.tips.seen[id];
+        return s;
+      },
+      // Nhà mình (home.js): ván cũ ở nhà cũ của Cô Ba, đồ cấp 0
+      23: s => {
+        s.home = DTC.Home.blank();
         return s;
       },
     },

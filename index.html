@@ -49,6 +49,7 @@
         <div class="pill debt" title="Nợ ngân hàng còn lại"><span class="px-icon house" aria-hidden="true"></span><span class="bar"><span id="hud-debt-fill"></span></span><span id="hud-debt">60tr</span></div>
         <div class="pill stat" title="Danh tiếng"><span class="px-icon star" aria-hidden="true"></span><span id="hud-rep">3,0</span></div>
         <button id="hud-hood-pill" class="pill btn stat" type="button" title="Uy tín khu phố" hidden><span class="px-icon hood" aria-hidden="true"></span><span id="hud-hood">30</span></button>
+        <div class="pill stat home-only" title="Hạng nhà · điểm Sang"><span class="px-icon house" aria-hidden="true"></span><span id="hud-sang">Tạm bợ · 0</span></div>
         <div class="hud-spacer"></div>
         <button id="btn-help" class="pill btn" type="button" title="Sổ tay chủ trọ" aria-label="Sổ tay chủ trọ">?</button>
         <button id="btn-settings" class="pill btn" type="button" title="Cài đặt" aria-label="Cài đặt"><span class="px-icon gear" aria-hidden="true"></span></button>
@@ -76,6 +77,12 @@
         <button id="btn-book" class="nav-btn" type="button"><span class="px-icon book" aria-hidden="true"></span><span class="nav-label">Sổ người thuê</span></button>
         <button id="btn-reviews" class="nav-btn" type="button"><span class="px-icon chat" aria-hidden="true"></span><span class="nav-label">Nhóm review</span></button>
         <button id="btn-hood" class="nav-btn" type="button" hidden><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Khu phố</span><span id="hood-dot" class="dot" hidden>0</span></button>
+        <button id="btn-home" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Nhà mình</span></button>
+      </nav>
+      <!-- Thanh dưới khi đang ở Nhà mình (js/ui/home-panel.js) -->
+      <nav id="home-bar">
+        <button id="btn-back" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Về dãy trọ</span><span id="back-dot" class="dot" hidden>0</span></button>
+        <button id="btn-home-shop" class="nav-btn" type="button"><span class="px-icon coin" aria-hidden="true"></span><span class="nav-label">Mua sắm</span></button>
       </nav>
 
       <!-- Hộp thoại dùng chung (js/ui/ui.js) -->
@@ -100,6 +107,13 @@
       <section id="monthend" class="modal" hidden>
         <div id="monthend-card" class="modal-card me-card"></div>
       </section>
+
+      <!-- Nhà mình: thẻ món, bảng Mua sắm, màn chuyển cảnh (js/ui/home-panel.js) -->
+      <section id="home-item" class="vcard rpanel" hidden></section>
+      <section id="home-shop" class="modal" hidden>
+        <div id="home-shop-card" class="modal-card me-card mg-card hm-card"></div>
+      </section>
+      <div id="place-fade" hidden></div>
 
       <!-- Bảng phòng (js/ui/room-panel.js) -->
       <section id="room-panel" class="vcard rpanel" hidden></section>
@@ -209,6 +223,7 @@
   <script src="data/spots.js?v=0.3.8"></script>
   <script src="data/hui.js?v=0.3.8"></script>
   <script src="data/shop.js?v=0.3.8"></script>
+  <script src="data/home.js?v=0.3.8"></script>
   <script src="data/lines.js?v=0.3.8"></script>
   <script src="data/lines-trend.js?v=0.3.8"></script>
   <script src="data/looks.js?v=0.3.8"></script>
@@ -253,6 +268,7 @@
   <script src="js/systems/spots.js?v=0.3.8"></script>
   <script src="js/systems/hui.js?v=0.3.8"></script>
   <script src="js/systems/shop.js?v=0.3.8"></script>
+  <script src="js/systems/home.js?v=0.3.8"></script>
   <script src="js/systems/profile.js?v=0.3.8"></script>
   <script src="js/systems/quests.js?v=0.3.8"></script>
   <script src="js/systems/endings.js?v=0.3.8"></script>
@@ -269,6 +285,8 @@
   <script src="js/gfx/spots-scene.js?v=0.3.8"></script>
   <script src="js/gfx/shop-art.js?v=0.3.8"></script>
   <script src="js/gfx/shop-scene.js?v=0.3.8"></script>
+  <script src="js/gfx/home-art.js?v=0.3.8"></script>
+  <script src="js/gfx/home-scene.js?v=0.3.8"></script>
   <script src="js/audio/sound.js?v=0.3.8"></script>
 
   <!-- 7. Giao diện -->
@@ -287,6 +305,7 @@
   <script src="js/ui/hood-panel.js?v=0.3.8"></script>
   <script src="js/ui/kiosk-panel.js?v=0.3.8"></script>
   <script src="js/ui/shop-panel.js?v=0.3.8"></script>
+  <script src="js/ui/home-panel.js?v=0.3.8"></script>
   <script src="js/ui/reviews-ui.js?v=0.3.8"></script>
   <script src="js/ui/view-ctrl.js?v=0.3.8"></script>
   <script src="js/ui/settings.js?v=0.3.8"></script>

@@ -89,6 +89,19 @@ DTC.data.looks = {
       skin: '#cf9668', hair: 'bui', hairColor: '#c9c6cf', top: 'ba-ba', topColor: '#6cc08b',
       bottom: 'dai', bottomColor: '#2b2b33', shoes: '#3a2a22', gear: [],
     },
+    // Nhà mình (data/home.js): hàng xóm xóm Hoa Sứ
+    baChin: {
+      skin: '#e2ad84', hair: 'bui', hairColor: '#e4e1ea', top: 'ba-ba', topColor: '#d9715e',
+      bottom: 'dai', bottomColor: '#3a3340', shoes: '#5a4636', gear: [],
+    },
+    anhLoc: {
+      skin: '#cf9668', hair: 'ngan', hairColor: '#2e2630', top: 'khoac', topColor: '#2f9e57',
+      bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [], acc: '#2f9e57',
+    },
+    ongTam: {
+      skin: '#e2ad84', hair: 'hoi', hairColor: '#f4f1ea', top: 'so-mi', topColor: '#c9d6e8',
+      bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: ['kinh-lao'],
+    },
     xeRac: {
       skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'dong-phuc', topColor: '#e8833a',
       bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#3a2a22', gear: ['khau-trang'],

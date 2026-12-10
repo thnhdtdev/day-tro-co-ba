@@ -19,7 +19,7 @@
   const SRC = {
     phong: 'Tiền phòng', diennuoc: 'Điện nước', tiem: 'Tiệm tạp hoá', matbang: 'Mặt bằng ki-ốt', chothue: 'Cho thuê chỗ',
     hui: 'Hụi cô Tư', coc: 'Tiền cọc', coba: 'Cô Ba thưởng, gửi', tinhhuong: 'Tình huống', sua: 'Sửa chữa',
-    nangcap: 'Nâng cấp', no: 'Trả nợ ngân hàng', khac: 'Khác',
+    nangcap: 'Nâng cấp', nha: 'Nhà mình', no: 'Trả nợ ngân hàng', khac: 'Khác',
   };
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + U.moneyShort(Math.abs(n));
 

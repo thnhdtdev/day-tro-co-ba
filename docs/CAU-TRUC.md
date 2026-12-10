@@ -29,6 +29,7 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   events.js           sự kiện lớn (V2): metro (tin đồn / thi công / chạy), mở rộng đường, ngập lịch sử, mất điện (tình huống 'ev-…')
   spots.js            cho thuê chỗ trống quanh dãy (từ Chương 1): biển quảng cáo (3 bên), xe bánh mì, cột ăng-ten; giá, số tháng, ảnh hưởng người thuê, phạt chấm dứt, chuyện đi kèm
   hui.js              chơi hụi với cô Tư (từ Chương 1): tháng rủ, số phần, mức góp, hệ số hốt sớm / trễ, tỉ lệ dây chênh vênh, tin đồn, bể
+  home.js             Nhà mình (KICH-BAN-NHA.md): xóm Hoa Sứ, 6 cấp nhà (tiers), khu (rooms), từng món nhiều cấp (slots: w trọng số Sang, lv[] { name, price, monthly, from, fx }; lv-may.view, tho-thantai.thanTai), hạng (ranks), Thân xóm, hàng xóm, lời bà Chín chào, khung nhìn (bounds, center)
   shop.js             tiệm tạp hoá của chủ trọ: tiền mở tiệm, hàng cô Tư để lại, 6 món (giá nhập / bán, kệ chứa, khách hay mua, hạn dùng life), số khách mỗi ngày, giờ chờ, lời khách; mức giá (prices), ghi sổ (credit), mặc cả (haggle), trộm vặt (theft), người thuê vui / buồn (fans); cấp tiệm (tiers), món mở theo cấp (items.tier, cold), người trông tiệm (staff); hàng theo mùa (items.season, seasons: tháng, ngày lễ until, thêm khách cust, boost món thường, lời cô Tư; seasonRule: đặt trước, xả hàng, ế)
   kiosk.js            ki-ốt mặt bằng (V2, từ Chương 2): giá cải tạo P1, 6 loại tiệm (ai thích / ai không, giờ mở cửa), tính cách chủ tiệm, giá mặt bằng
   lines.js            thoại gốc
@@ -71,6 +72,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   rival.js            Trọ Xanh (V2): mở giữa Chương 2, danh tiếng riêng, giành khách, người buồn nhảy trọ, chuỗi chuyện chú Hai (state.rival)
   events.js           sự kiện lớn (V2, mô-đun BigEvents): hẹn theo chương / ngẫu nhiên theo mùa, giá metro, ngập, mất điện (state.events)
   spots.js            cho thuê chỗ trống: người hỏi thuê theo lịch, đồng ý / đòi thêm / từ chối (tình huống 'ct-…'), thu tiền cuối tháng (nhóm sổ 'chothue'), ảnh hưởng hài lòng, ăng-ten làm người xem phòng sợ (state.spots)
+  home.js             Nhà mình (mô-đun Home): mua món (check / cost / refund bán ve chai 10% / buy, nhóm sổ 'nha'), điểm Sang, hạng (rank / nextRank / checkRank), Thân xóm (addXom, meet), tiền đồ dùng trừ cuối tháng (monthly), giá trị đồ (value, tab Tài sản); nối số: viewMul (Viewing), shopMul ngày vía Thần Tài (Shop.rate) (state.home)
   hui.js              chơi hụi: cô Tư rủ ('hui-moi'), góp cuối tháng (nhóm sổ 'hui'), hốt (Nâng cấp → Kiếm thêm), tin đồn ('hui-tin-don'), bể ('hui-be'), hết dây tự hốt cuối (state.hui)
   shop.js             tiệm tạp hoá: mở tiệm, nhập hàng (sáng mai giao), sell / lost, sổ hôm nay / tháng (nhóm sổ 'tiem', gộp theo ngày); mức giá, lô hàng có hạn (lots, hư đầu ngày), biếu người thuê, ghi sổ (tab, trả khi gõ cửa cuối tháng, mất khi dọn đi), steal; Shop.parts → hài lòng; cấp tiệm (upgrade, capOf, items đang bán), người trông (hire / fire / setStaff, lương trả cuối tháng, autoOrder buổi tối); mùa (seasonOn / seasonPre / seasonLate, orderable = món nhập được kể cả đặt trước, seasonCust, clearOff xả hàng hết mùa đầu tháng, seasonNews) (state.shop)
   kiosk.js            ki-ốt mặt bằng (V2): cải tạo P1 (P1 rời state.rooms, cất trong state.kiosk.saved), người hỏi thuê, mặc cả, thu tiền mặt bằng cuối tháng, ảnh hưởng hài lòng, hết hợp đồng, đổi lại thành phòng; bước B: đầu tháng chấm tiệm đắt / ế, hẹn tình huống 'ks-…', trùng nghề hàng xóm, khách quen hỏi phòng (state.kiosk)
@@ -85,11 +87,13 @@ js/gfx/               HÌNH
   sprites.js          nhân vật 16×26 ghép lớp, 4 hướng, tâm trạng, chân dung 48×48
   looks.js            sinh ngoại hình ngẫu nhiên theo nghề
   upgrade-art.js      hình minh hoạ nâng cấp: icon 16×16 từng cấp + vẽ từng cấp lên cảnh
-  render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ
+  render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ; hai nơi: Render.where 'day' (dãy trọ) | 'home' (nhà mình), layer(name, z, draw, place), Render.go(place) nhớ khung nhìn từng nơi, báo place:change. Mô-đun có place: 'home' thì chỉ nhận bấm khi đang ở nhà (main.js); bấm trống ở nhà báo home:tap
   scene.js            trời, phố, dây điện, hẻm, 4 phòng có nội thất, mái tôn, cổng, sân phơi
   icons.js            icon pixel cho HTML
   spots-scene.js      biển quảng cáo, cột ăng-ten trên mái, xe bánh mì ngoài hẻm (giờ bán / trùm bạt), đèn ban đêm; bấm: mở bảng Nâng cấp
   shop-art.js         hình pixel hàng tạp hoá: hình to trong bảng nhập hàng, hình nhỏ bày trên kệ (lưới ký tự theo id món, 19 món kể cả hàng mùa)
+  home-art.js         hình pixel đồ trong nhà mình theo cấp (HomeArt.draw / preview), vẽ bằng hình chữ nhật, mỗi món một ô w × h
+  home-scene.js       cảnh Nhà mình (place 'home'): trời, nhà xa, nhà Cô Ba cắt mặt trước 3 khu, đồ cố định, 13 món đúng cấp, mái ngói rêu, cổng; nhà bà Chín (xôi sáng, ngồi ghế chiều), nhà anh Lộc; chủ trọ theo giờ (ngủ, nấu, đi làm 8–17:30, xem TV, ngồi máy tính); mưa, dột, đêm, đèn theo cấp đèn; viền món đang chọn, "+N Sang" bay lên; bấm món → home:slotTap, bà Chín → home:neighbor, đồ cố định → home:soon
   shop-scene.js       tiệm tạp hoá: mặt tiền (kệ vơi đầy theo hàng, chủ trọ đứng quầy), khách xếp hàng chờ tính tiền (bong bóng trắng có đồng xu "đ" + thanh chờ; tính xong "+13.000đ" vàng bay lên, đồng xu văng; sổ = xin ghi sổ, bong bóng chat = mặc cả → hộp hỏi ý), người thuê ghé mua rồi về phòng, trộm vặt khi đông, xe giao hàng; bấm khách = tính tiền; kệ / tủ mát / máy tính tiền / bảng hiệu đèn theo cấp, bé Ngân đứng quầy tự tính tiền; hàng mùa treo dây dưới mái hiên, lồng đèn Trung thu trên bảng hiệu (tối sáng), câu đối Tết, thùng đá mùa nóng
   kiosk-scene.js      ki-ốt ở ô P1: đang thi công, cửa cuốn dán giấy cho thuê, 6 kiểu tiệm (chủ tiệm, quầy, đồ theo loại), người hỏi thuê có "!", khách ghé mua; bấm: mở bảng Ki-ốt
   hood-scene.js       khu phố (chỉ để nhìn): mặt tiền tạp hoá / cà phê / nhà tổ trưởng, hàng xóm đứng trước nhà, bà bán xôi, xe rác, con nít, người đi ngang
@@ -110,6 +114,7 @@ js/ui/                GIAO DIỆN HTML
   task-card.js        khung nhiệm vụ góc trái dưới: nhiệm vụ Cô Ba theo mùa + việc giao thêm (nút Đổi việc) (Chương 1) /
                       nhóm nhiệm vụ + việc trong tháng + mục tiêu chương (xong hết nhóm thì hiện việc giao thêm)
   kiosk-panel.js      bảng Ki-ốt mặt bằng (bấm ki-ốt, hoặc Nâng cấp → Ki-ốt): cải tạo, người hỏi thuê (giá, 6/12 tháng, cho thuê / từ chối), tiệm đang thuê; cô Tư giới thiệu lần đầu
+  home-panel.js       Nhà mình: nút Nhà mình / Về dãy trọ (chấm = người chờ xem phòng + khách chờ tính tiền) / Mua sắm, chuyển cảnh tối dần (#place-fade, #stage.at-home), bà Chín chào lần đầu, thẻ món #home-item, bảng Mua sắm #home-shop (tab khu, lọc mua được / lên hạng nhanh), Cô Ba gọi khi lên hạng; cuối tháng / ván mới / tải ván tự về dãy trọ (HomePanel.go)
   shop-panel.js       bảng Tiệm tạp hoá (bấm tiệm, hoặc Nâng cấp → Kiếm thêm): mở tiệm, sổ hôm nay / tháng, mùa đang có / tháng sau, cấp tiệm, người trông tiệm, giá bán, nhập hàng (hàng mùa ghi bán tới khi nào, đặt trước, ế); nút "N khách chờ" + Tính hết ở góc trái dưới
   hood-panel.js       bảng Khu phố (nút Khu phố, ô uy tín trên thanh trên, bấm nhà trong hẻm): uy tín, hàng xóm, ghé từng nhà
   manage.js           bảng Quản lý dãy trọ (bấm avatar góc trái thanh trên): thẻ chủ trọ, đổi tên, bảng hiệu, ô chỉ số
@@ -212,6 +217,8 @@ Không phải sửa `main.js`.
 | `spot:offer` / `spot:rent` / `spot:end` / `spot:pay` | `{ id }` / `{ id, cur }` / `{ id, cur, cancel }` / `{ id, amount }` | spots (có người hỏi thuê chỗ / ký / hết hạn hoặc chấm dứt / thu tiền) |
 | `hui:join` / `hui:pay` / `hui:take` / `hui:bust` / `hui:end` | `{ line }` / `{ line }` / `{ line, amount, auto }` / `{ line, lost }` / `{ line }` | hui (vô dây / góp / hốt / bể / hết dây) |
 | `shop:open` / `shop:order` / `shop:deliver` / `shop:sale` / `shop:lost` / `shop:day` | `{}` / `{ items, cost }` / `{ items }` / `{ amount, gain, who, miss }` / `{ why }` / `{ day }` | shop (mở tiệm / đặt hàng / xe giao / bán / khách bỏ đi / sổ hôm qua) |
+| `home:buy` / `home:rank` / `home:xom` | `{ id, lv, from, slot, item, sang }` / `{ rank, index }` / `{ value, delta }` | home.js (mua món / lên hạng nhà / Thân xóm đổi) |
+| `home:slotTap` / `home:neighbor` / `home:soon` / `home:tap` / `place:change` | `{ id }` / `{ id }` / `{ name }` / `{ x, y }` / `{ place, from }` | home-scene (bấm món / bà Chín / đồ chưa làm), main.js (bấm trống ở nhà), render.js (đổi nơi) |
 | `shop:tap` / `shop:checkout` | `{ id, x, y }` / `{ all }` | hood.js (bấm vào tiệm) / shop-scene (tính tiền) |
 | `shop:upgrade` / `shop:hire` / `shop:fire` / `shop:staff` / `shop:wage` / `shop:autoOrder` / `shop:autoFail` | `{ lvl, tier }` / `{}` / `{ paid }` / `{ k, v }` / `{ amount, days }` / `{ items, cost }` / `{ items, cost }` | shop (lên cấp tiệm / thuê, cho nghỉ, dặn bé Ngân / trả lương / tự nhập hàng, thiếu tiền) |
 | `shop:season` / `shop:clear` | `{ id, s, kind: 'pre' \| 'start' \| 'late' }` / `{ list, back, loss }` | shop (sắp vào mùa, vào mùa, qua ngày lễ: cô Tư mách / hết mùa xả hàng dư cho mối) |

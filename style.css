@@ -1027,3 +1027,22 @@ b.down { color: var(--bad); }
 .sh-opt { padding: calc(var(--u) * 0.6px) calc(var(--u) * 2.2px); border: calc(var(--u) * 0.5px) solid #ead9b8; border-radius: calc(var(--u) * 2px); background: #fffaf0; color: var(--ink); font: inherit; font-size: calc(var(--u) * 3.3px); cursor: pointer; }
 .sh-opt.on { border-color: #d9a441; background: #fff0c8; box-shadow: 0 0 0 calc(var(--u) * 0.4px) #d9a441; }
 .sh-opt:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- Nhà mình (js/ui/home-panel.js) ---------- */
+#home-bar { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 2px); display: none; justify-content: center; gap: calc(var(--u) * 2px); padding: 0 calc(var(--u) * 2px); }
+#stage.at-home #home-bar { display: flex; }
+#stage.at-home #bottom-bar, #stage.at-home #view-home { display: none; }
+.home-only { display: none !important; }
+#stage.at-home .home-only { display: flex !important; }
+#place-fade { position: absolute; inset: 0; background: #1a1424; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 40; }
+#place-fade.on { opacity: 1; pointer-events: auto; }
+.hm-card { width: min(94%, calc(var(--u) * 180px)); }
+.hm-sum { padding: calc(var(--u) * 2px); border: calc(var(--u) * 0.5px) solid #d9c3a3; border-radius: calc(var(--u) * 2px); background: #fffaf0; margin-bottom: calc(var(--u) * 2.5px); display: flex; flex-direction: column; gap: calc(var(--u) * 1px); }
+.hm-sum-row { display: flex; align-items: baseline; justify-content: space-between; gap: calc(var(--u) * 2px); flex-wrap: wrap; }
+.hm-rank { font-weight: 900; font-size: calc(var(--u) * 5px); }
+.hm-filter { margin-top: calc(var(--u) * -1px); }
+.hm-act { flex: none; display: flex; flex-direction: column; gap: calc(var(--u) * 1px); align-items: stretch; }
+.hm-pic { background: #efe3cc; }
+.up-row.hm-lock { opacity: 0.7; }
+.hm-now { background: #f4f7ea; border-radius: calc(var(--u) * 1.5px); padding-left: calc(var(--u) * 1px); }
+#stage.at-home #hud .pill.stat:not(.home-only) { display: none !important; }   /* ở nhà: ẩn sao danh tiếng, uy tín khu phố (của dãy trọ) */
