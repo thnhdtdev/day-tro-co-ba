@@ -31,7 +31,7 @@
   // Phím Esc: đóng bảng trên cùng (không đóng hộp thoại cần quyết định)
   window.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || current) return;
-    for (const id of ['support', 'settings', 'handbook', 'book', 'reviews', 'shared', 'kiosk', 'shop', 'hood', 'manage', 'room-panel', 'viewer-card', 'tenant-card']) {
+    for (const id of ['feedback', 'support', 'settings', 'handbook', 'book', 'reviews', 'shared', 'kiosk', 'shop', 'hood', 'manage', 'room-panel', 'viewer-card', 'tenant-card']) {
       const el = $(id);
       if (el && !el.hidden) {
         if (/^(room-panel|viewer-card|tenant-card)$/.test(id)) DTC.emit('scene:tap', { esc: true });   // thẻ trong cảnh: đóng như bấm ra ngoài

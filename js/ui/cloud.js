@@ -10,6 +10,8 @@
 //         (ví dụ chơi khách một ván khác rồi mới đăng nhập: không tự đè ván trên mạng).
 //     Câu hỏi hiện ngay trong Sổ chủ trọ khi đang ở màn hình đầu (Cloud.pending, title.js), đang chơi thì hiện hộp.
 //   - Lưu trên mạng: bản lưu (chuỗi JSON), tóm tắt (tháng, ngày, tiền, chương) và giờ lưu. Không lưu email.
+//   - Góp ý / báo lỗi (js/ui/feedback.js): Cloud.feedback(doc) ghi vào Firestore feedback/{id} (ai cũng gửi được, không cần đăng nhập;
+//     chỉ ghi, không ai đọc được từ game — đọc ở Firebase Console). Luật: firestore.rules.
 // Sự kiện: cloud:change { user } (đăng nhập / đăng xuất / vừa lưu) — màn hình đầu, Cài đặt vẽ lại.
 (function () {
   const C = () => DTC.CONFIG.cloud;
@@ -167,6 +169,13 @@
       upload(true);
     },
     get ready() { return ready; },
+    // Góp ý / báo lỗi: nạp thư viện nếu chưa có rồi ghi feedback/{id}. Trả Promise
+    get canSend() { return can(); },
+    feedback(doc) {
+      return load().then(() => db.collection('feedback').add(Object.assign({}, doc, {
+        uid: user ? user.uid : null, at: window.firebase.firestore.FieldValue.serverTimestamp(),
+      })));
+    },
     get user() { return user; },
     get status() { return status.text; },
     // Máy này từng đăng nhập, đang chờ Firebase cho biết còn đăng nhập không (màn hình đầu hiện "Đang mở sổ…")

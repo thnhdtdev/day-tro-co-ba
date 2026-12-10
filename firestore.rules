@@ -1,5 +1,7 @@
 // Quy tắc bảo mật Firestore cho Dãy Trọ Cô Ba (dán vào Firebase Console → Firestore Database → Rules → Publish).
-// Mỗi người chơi chỉ đọc / ghi / xoá được ván của chính mình: saves/{uid}. Mọi thứ khác bị chặn.
+// Mỗi người chơi chỉ đọc / ghi / xoá được ván của chính mình: saves/{uid}.
+// Góp ý / báo lỗi (js/ui/feedback.js): ai cũng gửi được feedback/{id} (không cần đăng nhập), chỉ tạo mới, không đọc / sửa / xoá được.
+// Chủ game đọc góp ý ở Firebase Console → Firestore Database → feedback. Mọi thứ khác bị chặn.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -8,6 +10,17 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.data.data is string
         && request.resource.data.data.size() < 900000;
+    }
+    match /feedback/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['kind', 'text', 'contact', 'v', 'ctx', 'save', 'uid', 'at'])
+        && request.resource.data.kind in ['loi', 'y', 'khac']
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+        && request.resource.data.contact is string && request.resource.data.contact.size() <= 100
+        && request.resource.data.v is string && request.resource.data.v.size() <= 20
+        && request.resource.data.ctx is string && request.resource.data.ctx.size() <= 5000
+        && request.resource.data.save is string && request.resource.data.save.size() <= 900000
+        && (request.resource.data.uid == null || (request.auth != null && request.resource.data.uid == request.auth.uid))
+        && request.resource.data.at == request.time;
     }
     match /{document=**} {
       allow read, write: if false;
