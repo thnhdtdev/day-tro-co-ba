@@ -135,6 +135,33 @@ DTC.data.home = {
       { name: 'Ghế massage', price: 15000000, fx: 'Cô Ba lớn tuổi, về chơi thấy ghế massage là khen hoài.' },
       { name: 'Ghế massage không trọng lực', price: 60000000, fx: 'Cô Ba lớn tuổi, về chơi thấy ghế massage là khen hoài.' },
     ] },
+    // món thêm (14/12/2026, người dùng muốn đồ đa dạng hơn): chỉ thấy khi Vào nhà (nhìn từ trên), cảnh nhìn ngang không vẽ
+    { id: 'pk-ke-giay', room: 'pk', name: 'Kệ giày', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Kệ giày nhựa', price: 150000, fx: 'Dép giày hết vứt lung tung ngoài cửa.' },
+      { name: 'Tủ giày gỗ', price: 1200000 },
+      { name: 'Tủ giày cánh lật có gương', price: 5000000, fx: 'Ra khỏi nhà soi gương một cái cho chỉnh tề.' },
+      { name: 'Tủ giày thông minh khử mùi', price: 15000000, from: 1 },
+    ] },
+    { id: 'pk-quat', room: 'pk', name: 'Quạt phòng khách', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Quạt đứng', price: 400000, monthly: 15000 },
+      { name: 'Quạt hơi nước', price: 2500000, monthly: 30000, fx: 'Trưa nắng ngồi phòng khách vẫn mát.' },
+      { name: 'Quạt không cánh lọc không khí', price: 12000000, monthly: 40000, fx: 'Mát, sạch bụi, chạy êm ru.' },
+    ] },
+    { id: 'pk-tranh', room: 'pk', name: 'Tranh phòng khách', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Tranh thêu chữ Phúc', price: 300000 },
+      { name: 'Tranh phong cảnh in canvas', price: 1500000 },
+      { name: 'Tranh sơn dầu phố cổ', price: 8000000 },
+      { name: 'Bộ ba tranh sơn mài khảm trai', price: 35000000, fx: 'Khách tới nhà ai cũng đứng ngắm.' },
+    ] },
+    { id: 'pk-vong', room: 'pk', name: 'Võng, ghế thư giãn', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Võng xếp', price: 350000, fx: 'Trưa nằm võng đong đưa, ngủ một giấc ngon lành.' },
+      { name: 'Võng gỗ khung cong', price: 3000000, fx: 'Trưa nằm võng đong đưa, ngủ một giấc ngon lành.' },
+      { name: 'Ghế treo trứng mây', price: 12000000, fx: 'Ngồi đọc sách, nhìn ra cửa, ai đi ngang cũng khen.' },
+    ] },
     // ----- Phòng ngủ -----
     { id: 'ng-san', room: 'ng', name: 'Sàn', w: 2, lv: [
       { name: 'Gạch bông cũ bể góc' },
@@ -177,6 +204,25 @@ DTC.data.home = {
       { name: 'Tranh canvas', price: 1000000 },
       { name: 'Tranh sơn mài', price: 8000000 },
       { name: 'Tranh sơn dầu của hoạ sĩ có tiếng', price: 60000000 },
+    ] },
+    { id: 'ng-dau', room: 'ng', name: 'Tủ đầu giường', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Ghế nhựa kê đầu giường', price: 50000 },
+      { name: 'Tủ đầu giường gỗ + đèn ngủ', price: 800000 },
+      { name: 'Tủ đầu giường sạc không dây', price: 3500000 },
+    ] },
+    { id: 'ng-sach', room: 'ng', name: 'Kệ sách', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Kệ sách nhựa', price: 200000 },
+      { name: 'Kệ sách gỗ', price: 1500000 },
+      { name: 'Tủ sách cửa kính', price: 6000000 },
+      { name: 'Tủ sách gỗ óc chó + đèn đọc', price: 20000000, fx: 'Tối nằm đọc sách, quên luôn điện thoại.' },
+    ] },
+    { id: 'ng-guong', room: 'ng', name: 'Gương soi', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Gương soi toàn thân', price: 300000 },
+      { name: 'Gương khung gỗ đứng', price: 1500000 },
+      { name: 'Gương đèn led cảm ứng', price: 5000000 },
     ] },
     // ----- Bếp -----
     { id: 'bep-san', room: 'bep', name: 'Sàn', w: 2, lv: [
@@ -227,6 +273,25 @@ DTC.data.home = {
       { name: 'Máy lọc nước', price: 5000000 },
       { name: 'Máy lọc nóng lạnh ion kiềm', price: 15000000 },
     ] },
+    { id: 'bep-ke', room: 'bep', name: 'Kệ treo bếp', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Thanh inox treo vá, sạn', price: 300000 },
+      { name: 'Kệ gỗ treo + hũ gia vị', price: 1200000 },
+      { name: 'Tủ treo kính có đèn', price: 5000000, from: 1 },
+    ] },
+    { id: 'bep-lo', room: 'bep', name: 'Lò nướng, máy pha', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Lò nướng mini', price: 900000 },
+      { name: 'Lò nướng + máy xay sinh tố', price: 4000000 },
+      { name: 'Máy pha cà phê espresso', price: 15000000, fx: 'Sáng nào cũng có ly cà phê như ngoài tiệm.' },
+      { name: 'Tủ lò hấp nướng âm tường', price: 40000000, from: 1 },
+    ] },
+    { id: 'bep-rac', room: 'bep', name: 'Thùng rác', w: 1, lv: [
+      { name: 'Thùng sơn cũ làm thùng rác' },
+      { name: 'Thùng rác đạp chân', price: 150000 },
+      { name: 'Thùng rác phân loại hai ngăn', price: 700000, fx: 'Ve chai để riêng, cuối tháng bán lấy tiền uống trà.' },
+      { name: 'Thùng rác cảm ứng tự đóng', price: 2000000 },
+    ] },
     // ----- Phòng tắm -----
     { id: 'wc-san', room: 'wc', name: 'Sàn', w: 1, lv: [
       { name: 'Xi măng loang' },
@@ -261,6 +326,18 @@ DTC.data.home = {
       { name: 'Máy giặt cửa trên', price: 4000000, monthly: 60000 },
       { name: 'Máy giặt cửa ngang', price: 10000000, monthly: 50000 },
       { name: 'Máy giặt + máy sấy', price: 25000000, monthly: 120000, from: 3 },
+    ] },
+    { id: 'wc-ke', room: 'wc', name: 'Kệ phòng tắm', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Kệ nhựa dán tường', price: 80000 },
+      { name: 'Kệ inox góc hai tầng', price: 500000 },
+      { name: 'Tủ gương âm tường có đèn', price: 4000000, from: 1 },
+    ] },
+    { id: 'wc-tham', room: 'wc', name: 'Thảm chùi chân', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Thảm vải', price: 50000 },
+      { name: 'Thảm silicon chống trơn', price: 300000 },
+      { name: 'Thảm gỗ tre', price: 1200000 },
     ] },
     // ----- Góc làm việc -----
     { id: 'lv-may', room: 'lv', name: 'Máy tính', w: 2, lv: [

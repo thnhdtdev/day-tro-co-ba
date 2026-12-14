@@ -719,5 +719,5 @@
     'wc-bon':    { draw: (g, L, x, y) => toilet(g, L, x, y), h: [0, 9, 6, 6, 8] },
     'wc-giat':   { draw: washer, h: [0, 14, 14, 14] },
   });
-  Object.assign(IA, { wcFloor, roomFloor, wallFace, deskTop, counterTop });
+  Object.assign(IA, { wcFloor, roomFloor, wallFace, deskTop, counterTop, fan });
 })();

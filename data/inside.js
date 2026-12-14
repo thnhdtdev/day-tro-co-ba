@@ -24,10 +24,10 @@ DTC.data.inside = {
   wallTop: 22,                  // mép trên tường sau (toạ độ cảnh)
   gap: 6,                       // vách giữa hai phòng
   rooms: [
-    { id: 'pk', name: 'Phòng khách', cols: 12, wall: 'son', floor: 'pk-san' },
-    { id: 'ng', name: 'Phòng ngủ', cols: 8, wall: 'son', floor: 'ng-san' },
-    { id: 'bep', name: 'Bếp', cols: 8, wall: 'bep', floor: 'bep-san' },
-    { id: 'wc', name: 'Phòng tắm', cols: 5, wall: 'wc', floor: 'wc-san' },
+    { id: 'pk', name: 'Phòng khách', cols: 14, wall: 'son', floor: 'pk-san' },
+    { id: 'ng', name: 'Phòng ngủ', cols: 9, wall: 'son', floor: 'ng-san' },
+    { id: 'bep', name: 'Bếp', cols: 9, wall: 'bep', floor: 'bep-san' },
+    { id: 'wc', name: 'Phòng tắm', cols: 6, wall: 'wc', floor: 'wc-san' },
   ],
   front: { row: 5 },                                   // cửa chính ở tường trái phòng khách
   doors: [{ a: 'pk', b: 'ng', row: 4 }, { a: 'ng', b: 'bep', row: 5 }, { a: 'bep', b: 'wc', row: 5 }],
@@ -48,6 +48,10 @@ DTC.data.inside = {
     'tho-thantai': { room: 'pk', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 1, y: 6 } },
     'pk-den':     { room: 'pk', kind: 'wall', size: [2, 2, 2, 2, 3], def: { x: 5 } },
     'pk-dongho':  { room: 'pk', kind: 'wall', size: [1, 1, 1, 1], def: { x: 3 } },
+    'pk-ke-giay': { room: 'pk', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 0, y: 3 } },
+    'pk-quat':    { room: 'pk', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 1]], def: { x: 13, y: 1 } },
+    'pk-tranh':   { room: 'pk', kind: 'wall', size: [null, 2, 2, 2, 3], def: { x: 11 } },
+    'pk-vong':    { room: 'pk', kind: 'floor', size: [null, [3, 1], [3, 1], [2, 2]], def: { x: 10, y: 3 } },
     // ----- Phòng ngủ (cả góc làm việc) -----
     'ng-giuong':  { room: 'ng', kind: 'floor', size: [[2, 3], [2, 3], [2, 3], [3, 3], [3, 3]], def: { x: 0, y: 0 } },
     'ng-tu':      { room: 'ng', kinds: ['wall', 'back', 'back', 'back', 'back'], size: [2, [2, 1], [2, 1], [3, 1], [3, 1]], def: { x: 5, y: 0 } },
@@ -57,6 +61,9 @@ DTC.data.inside = {
     'lv-ban':     { room: 'ng', kind: 'floor', size: [[2, 2], [2, 2], [2, 2], [3, 2]], def: { x: 4, y: 3 } },
     'lv-may':     { room: 'ng', kind: 'on', host: 'lv-ban' },
     'v-chau':     { room: 'ng', kind: 'sill' },
+    'ng-dau':     { room: 'ng', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 1]], def: { x: 3, y: 0 } },
+    'ng-sach':    { room: 'ng', kind: 'back', size: [null, [1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 8, y: 0 } },
+    'ng-guong':   { room: 'ng', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 1]], def: { x: 8, y: 3 } },
     // ----- Bếp -----
     'bep-tu':     { room: 'bep', kind: 'back', size: [[2, 1], [4, 1], [4, 1], [4, 1], [5, 1]], def: { x: 0, y: 0 } },
     'bep-nau':    { room: 'bep', kind: 'on', host: 'bep-tu', at: 'right' },
@@ -64,16 +71,22 @@ DTC.data.inside = {
     'bep-lanh':   { room: 'bep', kind: 'back', size: [[1, 1], [1, 1], [1, 1], [2, 1], [2, 1]], def: { x: 6, y: 0 } },
     'bep-nuoc':   { room: 'bep', kind: 'floor', size: [[1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 7, y: 2 } },
     'bep-an':     { room: 'bep', kind: 'floor', size: [[2, 2], [2, 3], [3, 3], [3, 3], [4, 3]], def: { x: 2, y: 3 } },
+    'bep-ke':     { room: 'bep', kind: 'wall', size: [null, 2, 2, 2], def: { x: 7 } },
+    'bep-lo':     { room: 'bep', kind: 'back', size: [null, [1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 8, y: 0 } },
+    'bep-rac':    { room: 'bep', kind: 'floor', size: [[1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 0, y: 2 } },
     // ----- Phòng tắm -----
     'wc-lav':     { room: 'wc', kind: 'back', size: [[1, 1], [1, 1], [1, 1], [1, 1], [2, 1]], def: { x: 0, y: 0 } },
     'wc-tam':     { room: 'wc', kinds: ['floor', 'back', 'back', 'back', 'back'], size: [[1, 1], [2, 2], [2, 2], [3, 2], [3, 2]], def: { x: 2, y: 0 } },
     'wc-bon':     { room: 'wc', kind: 'floor', size: [[1, 1], [1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 4, y: 3 } },
     'wc-giat':    { room: 'wc', kind: 'floor', size: [null, [1, 1], [1, 1], [2, 1]], def: { x: 0, y: 3 } },
+    'wc-ke':      { room: 'wc', kind: 'wall', size: [null, 1, 1, 1], def: { x: 5 } },
+    'wc-tham':    { room: 'wc', kind: 'rug', size: [null, [1, 1], [1, 1], [2, 1]], def: { x: 2, y: 2 } },
   },
   // thứ tự xếp chỗ (món trước được giữ chỗ, món sau đụng thì dời)
   order: ['pk-tv', 'tho-ongba', 'pk-tu', 'pk-ghe', 'pk-ban', 'pk-ca', 'pk-loa', 'pk-massage', 'pk-cay', 'tho-thantai', 'pk-tham', 'pk-den', 'pk-dongho',
-    'ng-giuong', 'ng-tu', 'lv-ban', 'ng-mat', 'ng-den', 'ng-tranh',
-    'bep-tu', 'bep-lanh', 'bep-an', 'bep-nuoc',
-    'wc-tam', 'wc-lav', 'wc-bon', 'wc-giat'],
+    'pk-vong', 'pk-ke-giay', 'pk-quat', 'pk-tranh',
+    'ng-giuong', 'ng-tu', 'lv-ban', 'ng-mat', 'ng-den', 'ng-tranh', 'ng-dau', 'ng-sach', 'ng-guong',
+    'bep-tu', 'bep-lanh', 'bep-an', 'bep-nuoc', 'bep-lo', 'bep-rac', 'bep-ke',
+    'wc-tam', 'wc-lav', 'wc-bon', 'wc-giat', 'wc-ke', 'wc-tham'],
   hint: 'Kéo đồ để dời chỗ trong phòng. Bấm sofa, ghế massage để xoay. Xong thì bấm "Xong".',
 };

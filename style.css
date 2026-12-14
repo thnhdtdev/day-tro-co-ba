@@ -1168,3 +1168,4 @@ button.sd-card:hover { border-color: #b98a4f; }
   #bottom-bar .nav-btn .px-icon, #home-bar .nav-btn .px-icon { width: calc(var(--u) * 7px); height: calc(var(--u) * 6px); }
   #notices, #view-ctrl, .tcard { bottom: calc(var(--u) * 19px); }
 }
+.sd-buy { white-space: nowrap; padding: 0 calc(var(--u) * 0.8px); }
