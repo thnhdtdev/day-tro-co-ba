@@ -21,8 +21,9 @@ DTC.data.home = {
   tiers: [
     { name: 'Nhà cũ của Cô Ba', note: 'Nhà cấp 4 xuống cấp: mái dột, tường mốc, sân đầy cỏ dại. Ở không tốn tiền.', price: 0, sang: 0, pets: 2 },
     { name: 'Nhà cấp 4 sửa lại', note: 'Chống dột, nâng mái, lát gạch, sơn lại, làm thêm gác lửng (góc làm việc dời lên gác).', price: 40000000, months: 1, sang: 50, pets: 3, ready: true },
-    { name: 'Nhà phố 2 tầng', note: 'Đập nhà cấp 4 xây lại (ở tạm nhà bà Chín 3 tháng).', price: 280000000, months: 3, sang: 150, pets: 3 },
-    { name: 'Nhà phố 3 tầng + sân thượng', note: 'Xây thêm tầng trên nhà phố.', price: 180000000, months: 2, sang: 250, pets: 4 },
+    { name: 'Nhà phố 2 tầng', note: 'Đập nhà cấp 4 xây lại: tầng trệt phòng khách, bếp, phòng tắm; lầu 1 phòng ngủ, phòng làm việc riêng, phòng Cô Ba, phòng thờ, ban công. Sân trước rộng hơn (6 chỗ). Xây 3 tháng, ở tạm nhà bà Chín.',
+      price: 280000000, months: 3, sang: 150, pets: 3, ready: true, open: { ch: 2, m: 5 }, rebuild: true },
+    { name: 'Nhà phố 3 tầng + sân thượng', note: 'Xây thêm tầng trên nhà phố.', price: 180000000, months: 2, sang: 250, pets: 4, open: { done: 2 } },
     { name: 'Biệt thự sân vườn', note: 'Mua lô bên cạnh rồi xây gộp hai lô.', price: 1000000000, months: 4, sang: 400, pets: 6 },
     { name: 'Biệt thự siêu VIP', note: 'Hầm xe, thang máy, hồ bơi vô cực trên sân thượng.', price: 800000000, months: 3, sang: 600, pets: 8 },
   ],
@@ -32,8 +33,11 @@ DTC.data.home = {
     { id: 'ng', name: 'Phòng ngủ' },
     { id: 'bep', name: 'Bếp' },
     { id: 'wc', name: 'Phòng tắm' },
-    { id: 'lv', name: 'Góc làm việc' },
+    { id: 'lv', name: 'Làm việc' },
     { id: 'tho', name: 'Thờ cúng' },
+    { id: 'pcb', name: 'Phòng Cô Ba' },
+    { id: 'st', name: 'Ban công' },
+    { id: 'tm', name: 'Nhà thông minh' },
     { id: 'mt', name: 'Mặt tiền' },
     { id: 'v', name: 'Sân vườn' },
   ],
@@ -42,9 +46,26 @@ DTC.data.home = {
     lockOwn: 'Nhà còn đứng tên Cô Ba. Trả xong nợ Chương 1 thì cô sang tên, lúc đó mới sửa được.',
     start: 'Thợ dựng giàn giáo, che bạt. Sửa nhà 1 tháng, vẫn ở trong nhà được. Đồ gắn vào nhà (sàn, tủ bếp, phòng tắm, cổng, cửa, sơn) mua được khi sửa xong.',
     done: 'Bà Chín qua coi: “Trời đất, nhà Cô Ba giờ mới vầy nè! Hết dột, sàn sạch bong, còn có cái gác lửng nữa. Cô Ba mà thấy chắc khóc.”',
-    soon: 'Đập xây nhà phố: sắp có (bước sau).',
+    soon: 'Nhà 3 tầng: sắp có (bước sau).',
     tiles: ['pk-san', 'ng-san', 'bep-san', 'wc-san'],   // sửa xong thì sàn còn cấp 0 được lát gạch men (cấp 1) miễn phí
   },
+  // Nhà phố (Bước 5): đập xây lại (cấp 2), không xin giấy phép. Đang xây thì ở tạm nhà bà Chín, đồ đạc gửi bà (giữ nguyên cấp).
+  //   Vay chị Hằng ngân hàng phần còn thiếu (cộng vào nợ, trả mỗi tháng như nợ cũ), tự bỏ ít nhất loanMin giá nhà.
+  pho: {
+    lockCh: 'Mở từ tháng thứ 6 của Chương 2.',
+    lockDone: 'Mở khi hết Chương 2 (chơi tiếp).',
+    loanMin: 0.3,
+    keep: 20000000,                  // vay thì chừa lại 20tr tiền mặt (nếu còn dư sau phần tự bỏ)
+    start: 'Thợ tới đập nhà cũ, đổ móng. Xây 3 tháng: đồ đạc gửi bà Chín (giữ nguyên, xây xong chuyển về), mình ở tạm gác nhà bà. Không cần xin giấy phép.',
+    stay: 'Nhà đang xây. Đồ đạc gửi bên bà Chín, xây xong mới vào được.',
+    done: 'Nhà phố hai tầng xây xong! Bà Chín đứng trước cổng ngước lên: “Trời ơi, cao ráo đẹp đẽ quá! Cô Ba mà thấy chắc mừng rơi nước mắt.” Đồ đạc chuyển về đúng chỗ, phòng mới có chỗ trống chờ sắm.',
+    rooms: 'Lầu 1 có phòng làm việc riêng (bàn, máy tính dời lên), phòng thờ (bàn thờ dời lên), phòng Cô Ba, ban công. Sân trước rộng 6 chỗ. Bấm “Lên lầu” trong nhà để xem tầng trên.',
+  },
+  // Tiệc tân gia (nha-tan-gia, xong nhà cấp 2–5): tiệc lớn tốn big + seat cho mỗi chỗ ngồi hơn 4 (theo bàn ăn bep-an: seats[cấp])
+  party: { small: 2000000, big: 6000000, seat: 500000, seats: [4, 4, 6, 8, 12] },
+  // Cô Ba về chơi (nha-coba-ve): có phòng Cô Ba (nhà cấp 2 trở lên), tháng 4 và Tết (tháng 1), ở 3 ngày.
+  //   Điểm vui = tổng cấp đồ phòng Cô Ba + nấu ngon (bếp nấu ≥ 3, đồ bếp ≥ 2) + ghế massage ≥ 2 + cấp nhà. Tết lì xì 200k × tổng cấp phòng Cô Ba, tối đa 1,6tr.
+  coba: { months: [4, 1], days: 3, lixi: 200000, lixiMax: 1600000, taxi: 300000 },
   // Sơn nhà (mt-son cấp 2): chọn màu, đổi màu sau tốn changeCost
   paint: {
     changeCost: 1000000,
@@ -353,6 +374,25 @@ DTC.data.home = {
       { name: 'Bàn nâng hạ điện', price: 8000000 },
       { name: 'Bàn giám đốc gỗ nguyên khối', price: 35000000, from: 2 },
     ] },
+    // Bước 5: món phòng làm việc riêng (nhà phố). Két sắt mua được từ nhà cũ (để ở phòng ngủ).
+    { id: 'lv-ghe', room: 'lv', name: 'Ghế làm việc', w: 1, lv: [
+      { name: 'Ghế theo bàn' },
+      { name: 'Ghế xoay văn phòng', price: 1000000, from: 2 },
+      { name: 'Ghế công thái học', price: 6000000, from: 2, fx: 'Ngồi máy tính cả ngày không mỏi lưng.' },
+      { name: 'Ghế da giám đốc', price: 25000000, from: 2 },
+    ] },
+    { id: 'lv-sach', room: 'lv', name: 'Tủ sách', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Kệ gỗ', price: 800000, from: 2 },
+      { name: 'Tủ sách kính', price: 5000000, from: 2 },
+      { name: 'Thư viện cả bức tường', price: 30000000, from: 4 },
+    ] },
+    { id: 'lv-ket', room: 'lv', name: 'Két sắt', w: 1, lv: [
+      { name: 'Hộp thiếc bánh quy' },
+      { name: 'Két nhỏ', price: 2000000, fx: 'Có trộm thì giữ được nửa tiền (chuyện trộm có ở bước sau).' },
+      { name: 'Két chống cháy', price: 8000000, fx: 'Có trộm thì giữ được hết tiền.' },
+      { name: 'Két vân tay âm tường', price: 20000000, from: 2, fx: 'Có trộm thì giữ được hết tiền.' },
+    ] },
     // ----- Thờ cúng -----
     { id: 'tho-ongba', room: 'tho', name: 'Bàn thờ ông bà', w: 2, lv: [
       { name: 'Bàn thờ cũ của Cô Ba' },
@@ -367,6 +407,73 @@ DTC.data.home = {
       { name: 'Tượng mạ vàng', price: 15000000, fx: 'Ngày vía Thần Tài: tiệm tạp hoá thêm 50% khách.' },
       { name: 'Tượng mạ vàng lớn, khung chạm rồng', price: 50000000, fx: 'Ngày vía Thần Tài: tiệm tạp hoá thêm 60% khách.' },
     ], thanTai: [0, 0.2, 0.35, 0.5, 0.6] },
+    { id: 'tho-hoanh', room: 'tho', name: 'Hoành phi câu đối', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Câu đối giấy đỏ', price: 200000 },
+      { name: 'Hoành phi câu đối gỗ', price: 6000000, from: 2 },
+      { name: 'Hoành phi sơn son thếp vàng', price: 25000000, from: 2 },
+    ] },
+    { id: 'tho-don', room: 'tho', name: 'Bình hoa, đôn', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Bình hoa cúc', price: 150000 },
+      { name: 'Đôn gỗ + chậu quất', price: 2000000 },
+      { name: 'Đôn gỗ cẩm + lọ lộc bình', price: 15000000, from: 2 },
+    ] },
+    // ----- Phòng Cô Ba (Bước 5, nhà phố): có phòng thì Cô Ba về chơi tháng 4 và Tết (nha-coba-ve). pcb: true = tính vào điểm phòng Cô Ba -----
+    { id: 'pcb-giuong', room: 'pcb', name: 'Giường Cô Ba', w: 2, pcb: true, lv: [
+      { name: 'Nệm cuộn' },
+      { name: 'Giường gỗ', price: 4000000, from: 2 },
+      { name: 'Giường gỗ + nệm cao su', price: 12000000, from: 2 },
+      { name: 'Giường gỗ cổ + màn the', price: 30000000, from: 2 },
+    ] },
+    { id: 'pcb-mat', room: 'pcb', name: 'Làm mát phòng Cô Ba', w: 1, pcb: true, lv: [
+      { name: 'Quạt trần' },
+      { name: 'Máy lạnh', price: 8000000, from: 2, fx: 'Chỉ bật khi Cô Ba về, không tốn điện hằng tháng.' },
+      { name: 'Máy lạnh tiết kiệm điện', price: 15000000, from: 2, fx: 'Chạy êm, Cô Ba ngủ ngon.' },
+    ] },
+    { id: 'pcb-trang', room: 'pcb', name: 'Trang trí phòng Cô Ba', w: 1, pcb: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Ảnh Cô Ba hồi trẻ đóng khung', price: 300000, from: 2, fx: 'Cô Ba thấy chắc khóc.' },
+      { name: 'Chậu lan', price: 3000000, from: 2 },
+      { name: 'Bình gốm + tranh thêu', price: 15000000, from: 2 },
+    ] },
+    { id: 'pcb-tu', room: 'pcb', name: 'Tủ áo Cô Ba', w: 1, pcb: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Tủ vải', price: 400000, from: 2 },
+      { name: 'Tủ gỗ hai cánh', price: 4000000, from: 2 },
+      { name: 'Tủ gỗ cổ chạm hoa', price: 15000000, from: 2 },
+    ] },
+    // ----- Ban công (Bước 5, lầu 1 nhà phố) -----
+    { id: 'st-phoi', room: 'st', name: 'Phơi đồ', w: 1, lv: [
+      { name: 'Dây phơi' },
+      { name: 'Giàn phơi inox', price: 600000, from: 2 },
+      { name: 'Giàn phơi điện, tự kéo vô khi mưa', price: 4000000, from: 2, fx: 'Trời mưa đồ phơi tự kéo vô, khỏi chạy.' },
+    ] },
+    { id: 'st-ngoi', room: 'st', name: 'Chỗ ngồi ban công', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Bàn ghế nhựa cà phê', price: 600000, from: 2, fx: 'Tối chủ trọ ra ban công ngồi hóng gió.' },
+      { name: 'Bộ bàn ghế mây', price: 5000000, from: 2, fx: 'Tối chủ trọ ra ban công ngồi hóng gió.' },
+      { name: 'Sofa ngoài trời + dù', price: 20000000, from: 2, fx: 'Tối chủ trọ ra ban công ngồi hóng gió.' },
+    ] },
+    { id: 'st-cay', room: 'st', name: 'Cây ban công', w: 1, care: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Chậu hoa giấy rủ ban công', price: 300000, from: 2 },
+      { name: 'Bồn cây + dây leo', price: 2000000, from: 2 },
+      { name: 'Vườn đứng tưới tự động', price: 10000000, from: 2 },
+    ] },
+    // ----- Nhà thông minh (Bước 5): điện mặt trời giảm tiền điện đồ trong nhà (solar) -----
+    { id: 'tm-nha', room: 'tm', name: 'Điều khiển nhà', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Loa trợ lý giọng nói', price: 1500000, from: 2, fx: '“Ê loa, mở nhạc!” Chỉ cho vui.' },
+      { name: 'Công tắc, đèn bật tắt bằng điện thoại', price: 10000000, from: 2 },
+      { name: 'Cả nhà tự động theo giờ', price: 30000000, from: 2, fx: 'Sáng tự kéo rèm, tối tự bật đèn.' },
+      { name: 'Cả nhà + rèm + cổng + camera một ứng dụng', price: 80000000, from: 2, fx: 'Đêm cổng tự đóng, khoá kỹ (chuyện trộm có ở bước sau).' },
+    ] },
+    { id: 'tm-dien', room: 'tm', name: 'Điện mặt trời', w: 2, solar: [0, 0.4, 0.8], lv: [
+      { name: 'Chưa có' },
+      { name: 'Pin mặt trời mái nhà', price: 40000000, from: 2, fx: 'Tiền điện đồ trong nhà mỗi tháng giảm 40%.' },
+      { name: 'Pin + bình trữ điện', price: 90000000, from: 2, fx: 'Tiền điện đồ trong nhà mỗi tháng giảm 80%. Cúp điện nhà mình vẫn có điện.' },
+    ] },
     // ----- Mặt tiền -----
     { id: 'mt-an', room: 'mt', name: 'An ninh', w: 2, lv: [
       { name: 'Ổ khoá thường' },
@@ -577,6 +684,23 @@ DTC.data.situations.push(
       { label: 'Lặt lá hôm nay', effects: [{ home: 'mai:dung' }], result: 'Lặt sạch lá, tưới nước đều. Cành mai trơ ra toàn nụ xanh nhỏ xíu. Chờ Tết coi sao.' },
       { label: 'Để tuần sau rảnh rồi lặt', lazy: true, effects: [{ home: 'mai:tre' }], result: 'Tuần sau mới lặt. Ông Tám lắc đầu: “Coi chừng nở trễ đó con.”' },
       { label: 'Lặt luôn, tưới thêm phân kích nụ', effects: [{ home: 'mai:som' }], result: 'Lặt lá xong còn tưới phân kích. Mấy hôm sau nụ lớn nhanh thấy rõ.' },
+    ],
+  },
+  {
+    id: 'nha-tan-gia', face: 'baChin', title: 'Tiệc tân gia', who: 'none', scheduled: true, deadline: 5,
+    say: 'Nhà mới xây xong, bà Chín qua nhắc: “Nhà mới là phải làm tân gia nghe con, mời bà con lối xóm qua cho có không khí. Bàn ăn nhà con ngồi được {nha:cho} người.”',
+    choices: [
+      { label: 'Tiệc nhỏ, mời người thuê qua ({nha:tiecNho})', effects: [{ home: 'party:small' }, { happy: 3, to: 'all' }], result: 'Tối đó cả dãy trọ kéo qua nhà mới, ăn uống, chụp hình rần rần. (Người thuê +3 hài lòng)' },
+      { label: 'Tiệc lớn, mời người thuê + cả xóm ({nha:tiecLon})', effects: [{ home: 'party:big' }, { happy: 5, to: 'all' }, { xom: 8 }], result: 'Bàn ghế bày ra tới sân, bà Chín nấu xôi gà, ông Tám đem trà, anh Lộc chở thêm đá. Vui tới khuya! (Người thuê +5 hài lòng, Thân xóm +8)' },
+      { label: 'Thôi khỏi, tốn kém', lazy: true, effects: [], result: 'Cô Ba gọi: “Nhà mới mà không làm tân gia hả con? Thôi, tuỳ con, mà cô thấy hơi tiếc.”' },
+    ],
+  },
+  {
+    id: 'nha-coba-ve', face: 'coBa', title: 'Cô Ba về chơi', who: 'none', scheduled: true, deadline: 4,
+    say: 'Cô Ba gọi: “Con ơi, {nha:dip} cô về Sài Gòn chơi ba bữa, ở phòng con chừa cho cô nha. Chiều mai máy bay đáp Tân Sơn Nhất.”',
+    choices: [
+      { label: 'Chạy xe máy ra sân bay đón cô', effects: [{ home: 'coba:xe' }], result: '' },
+      { label: 'Đặt xe đón cô ({nha:taxi})', lazy: true, effects: [{ home: 'coba:taxi' }], result: '' },
     ],
   },
   {

@@ -6,6 +6,8 @@
 //   Món (js/gfx/home-art.js) vẽ đúng cấp. Sàn từng phòng (pk-san, ng-san, bep-san, wc-san), sơn nhà (mt-son), nền (mt-nen) vẽ trong house();
 //   cổng (mt-cong) vẽ đè lên người; cửa chính (mt-cua) chỉ thấy cạnh ở vách trái.
 //   Chủ trọ đi theo giờ: ngủ, đánh răng, nấu ăn, đi làm (vắng 8:00–17:30), xem TV, ngồi máy tính (cấp 1 thì leo lên gác).
+//   Bước 5: nhà cấp 2 trở lên (nhà phố) không cắt mặt trước nữa: vẽ mặt tiền 2 tầng (js/gfx/home-pho.js), chủ trọ ở trong thì không thấy,
+//     ra sân / ra ban công mới thấy. Đang đập xây lại: công trường, chủ trọ ở tạm nhà bà Chín. Bấm tầng trệt / lầu 1 → 'home:enter' { floor }.
 //   Bấm vào món → 'home:slotTap'. Bấm mái nhà → 'home:roofTap' (bảng Mua sắm, mục Nhà). Bấm bà Chín / ông Tám → một câu.
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -28,6 +30,10 @@
   const LADDER = { bx: 160, tx: 176 };                          // cầu thang gỗ lên gác lửng (chân / đầu)
   const YARD0 = -42;                                            // mép trái sân
   const tier = () => (DTC.state && DTC.state.home ? DTC.state.home.tier : 0);
+  const P5 = () => DTC.HomePho;
+  const site = () => !!DTC.state && !!DTC.state.home && H().rebuilding;       // đang đập xây lại
+  const pho = () => tier() >= 2 && !site();                                    // nhà phố: vẽ mặt tiền
+  const YARD_IDS = ['mt-hien', 'mt-cong', 'mt-so'];                            // món ngoài sân: nhà phố vẫn vẽ như cũ
   const ceil = () => tier() >= 1 ? 86 : 114;                    // trần (cấp 1 nâng mái)
   const roofY = () => ceil() - 18;
   const deskFloor = () => tier() >= 1 ? G.loftY : G.floorY;
@@ -85,11 +91,13 @@
     'mt-cong': () => ({ x: YARD0 - 2, y: 138, w: 44, h: 25 }),
   };
   const box = (id, L) => {
+    if (pho() && P5().BOX[id]) return P5().BOX[id]();
     if (BOX[id]) return BOX[id]();
     const p = POS[id](L), a = A().ART[id];
     return { x: p.x, y: p.y, w: a.w, h: a.h };
   };
-  const tapIds = () => Object.keys(POS).concat(Object.keys(BOX));
+  const tapIds = () => site() ? YARD_IDS.filter(id => id !== 'mt-hien') : pho() ? YARD_IDS.concat(Object.keys(P5().BOX)) : Object.keys(POS).concat(Object.keys(BOX));
+  const hasBox = id => (pho() && !!P5().BOX[id]) || !!POS[id] || !!BOX[id];
 
   // ---------- Trời, phố xa ----------
   const SKY = { dayTop: [143, 203, 230], dayLow: [196, 230, 240], nightTop: [21, 27, 54], nightLow: [42, 50, 88], dusk: [244, 182, 122] };
@@ -250,7 +258,7 @@
   // Đang thi công: giàn giáo tre trước nhà, bạt xanh che mái, bảng
   function scaffold(g, t) {
     const b = H().building;
-    if (!b) return;
+    if (!b || site()) return;
     const top = roofY() - 4;
     g.fillStyle = 'rgba(58, 111, 168, 0.75)'; g.fillRect(HOUSE.x0 - 6, top, HOUSE.x1 - HOUSE.x0 + 12, ceil() - top - 4);
     for (let x = HOUSE.x0 - 6; x < HOUSE.x1 + 6; x += 9) R(g, x, top, 1, ceil() - top - 4, 'rgba(30, 70, 120, 0.6)');
@@ -270,8 +278,10 @@
   // ---------- Các món theo cấp ----------
   function items(g, t) {
     const sit = actor && actor.at;
+    if (site()) return;
     for (const id of Object.keys(POS)) {
       if (!A().has(id) || id === 'mt-so') continue;
+      if (pho() && !YARD_IDS.includes(id)) continue;
       const L = H().level(id), p = POS[id](L);
       A().draw(g, id, L, p.x, p.y, t, (id === 'lv-may' && sit === 'desk') || (id === 'pk-tv' && DTC.HomeScene.tvOn));
     }
@@ -283,8 +293,13 @@
     bed: { x: 132, dir: 'down' }, wc: { x: 302, dir: 'up' }, kitchen: { x: 222, dir: 'up' }, sofa: { x: 80, dir: 'down' },
     desk: { x: 177, dir: 'up', loft: 1 }, door: { x: 4, dir: 'left' }, out: { x: -46, dir: 'left' },
   };
-  const spotOf = k => { const s = SPOT[k]; return k === 'desk' && tier() < 1 ? Object.assign({}, s, { loft: 0 }) : s; };
+  const spotOf = k => {
+    const s = SPOT[k] || SPOT.sofa;
+    if (pho()) return k === 'out' ? s : { x: P5().DOOR.x + 15, dir: 'down', loft: 0 };    // nhà phố: ở trong nhà, đứng sau cửa
+    return k === 'desk' && tier() < 1 ? Object.assign({}, s, { loft: 0 }) : s;
+  };
   function plan(h) {
+    if (pho() && h >= 20 && h < 21 && H().level('st-ngoi') >= 1) return 'balcony';   // tối ra ban công ngồi hóng gió
     if (h < 6.6 || h >= 22.6) return 'bed';
     if (h < 6.9) return 'wc';
     if (h < 7.5) return 'kitchen';
@@ -299,7 +314,7 @@
     if (!DTC.state || !DTC.state.home) return;
     const want = plan(DTC.Clock.hour), sp = spotOf(want), up = sp.loft ? 1 : 0;
     if (!actor) { actor = { x: sp.x, y: up ? G.loftY : G.floorY, loft: up, dir: sp.dir, at: want, frame: 0, walk: 0, climb: null }; return; }
-    if (actor.loft && tier() < 1) { actor.loft = 0; actor.y = G.floorY; }       // vừa tải ván / đổi cấp
+    if (actor.loft && (tier() < 1 || pho())) { actor.loft = 0; actor.y = G.floorY; actor.climb = null; }       // vừa tải ván / đổi cấp
     const sp2 = DTC.CONFIG.people.walkMul;
     if (actor.climb != null) {                                                   // đang leo cầu thang: climb 0 (chân) → 1 (đầu)
       const dirUp = actor.climbUp ? 1 : -1;
@@ -320,7 +335,9 @@
     actor.x += step; actor.dir = step < 0 ? 'left' : 'right';
     actor.walk += dt; actor.frame = 1 + (Math.floor(actor.walk * 6) % 2);
   }
-  const home = () => actor && !(actor.at === 'out' || (actor.x < YARD0 + 2 && actor.at !== 'bed'));
+  const home = () => actor && !site() && !(actor.at === 'out' || (actor.x < YARD0 + 2 && actor.at !== 'bed'));
+  // nhà phố: chủ trọ ở trong nhà thì không thấy (chỉ thấy khi ra sân, đi ngang trước nhà)
+  const visible = () => !pho() || actor.x < P5().DOOR.x + 2;
   // đang đi ngang sân (ra / vô cổng) thì đội mũ bảo hiểm
   const inYard = () => actor && actor.at == null && actor.x < HOUSE.x0 && !actor.loft;
   const helmets = {};
@@ -340,8 +357,8 @@
   }
   function drawPeople(g, t) {
     const look = DTC.Profile.look;
-    if (actor && home()) {
-      if (actor.at === 'bed') {
+    if (actor && home() && visible()) {
+      if (actor.at === 'bed' && !pho()) {
         const L = H().level('ng-giuong'), p = POS['ng-giuong'](L), top = p.y + 22 - A().ART['ng-giuong'].head[L];
         const cv = DTC.Sprites.get(look, 'down', 0, 'ngu');
         g.drawImage(cv, 0, 0, cv.width, 17, p.x + (L >= 2 ? 1 : -2), top - 13, cv.width, 17);
@@ -368,6 +385,40 @@
       DTC.Sprites.draw(g, bc, B + 53, G.floorY + 8, 'down', 0, 'binh');
     }
     drawOngTam(g, t);
+    if (pho() && H().partyTonight) P5().party(g, t, DTC.state.home.party.big);
+    const cb2 = cobaYard();
+    if (cb2) {                                                                       // Cô Ba ngồi ghế nhựa ngoài sân
+      R(g, cb2.x - 5, G.floorY + 2, 10, 2, '#e5534b'); R(g, cb2.x - 5, G.floorY - 5, 2, 7, '#e5534b'); R(g, cb2.x - 4, G.floorY + 4, 1, 5, '#c8443a'); R(g, cb2.x + 4, G.floorY + 4, 1, 5, '#c8443a');
+      DTC.Sprites.draw(g, DTC.Looks.fixed('coBa'), cb2.x, G.floorY + 6, 'down', 0, 'vui');
+    }
+  }
+  // Cô Ba về chơi: ban ngày ngồi sân, tối ra ban công (nếu có chỗ ngồi), khuya vô phòng
+  function cobaAt() {
+    if (!pho() || !H().cobaHere) return null;
+    const h = DTC.Clock.hour;
+    if (h >= 7 && h < 11 || h >= 15 && h < 18) return 'yard';
+    if (h >= 19 && h < 21.5 && H().level('st-ngoi') >= 1) return 'balcony';
+    return null;
+  }
+  const cobaYard = () => cobaAt() === 'yard' ? { x: YARD0 + 30 } : null;
+  // Phòng nào sáng đèn (nhà phố): theo chỗ chủ trọ đang ở, Cô Ba
+  function litMap() {
+    const m = {};
+    if (!actor || !home() || DTC.Clock.night < 0.3) return m;
+    const at = actor.at;
+    if (at !== 'bed') { m.pk = true; m.cau = true; }
+    if (at === 'kitchen') m.bep = true;
+    if (at === 'wc') m.wc = true;
+    if (at === 'desk') m.lv = true;
+    if (at === 'balcony') m.st = true;
+    if (H().cobaHere && DTC.Clock.hour < 22) m.pcb = true;
+    return m;
+  }
+  function phoFacade(g, t) {
+    const o = { lit: litMap(), doorOpen: actor && home() && actor.at == null && Math.abs(actor.x - (P5().DOOR.x + 15)) < 20 };
+    if (actor && home() && actor.at === 'balcony') o.sit = { look: DTC.Profile.look, mood: 'vui' };
+    if (cobaAt() === 'balcony') { if (o.sit) o.sit2 = { look: DTC.Looks.fixed('coBa') }; else o.sit = { look: DTC.Looks.fixed('coBa') }; }
+    P5().facade(g, t, o);
   }
   // Ông Tám: 16:00–17:00 xách lồng chào mào đi ngang (phải sang trái) ra quán cà phê chim đầu xóm, 18:30–19:30 đi về
   const SPAN = 554;
@@ -402,7 +453,7 @@
     g.fillStyle = 'rgba(190, 215, 235, 0.55)';
     for (let i = 0; i < 80; i++) {
       const x = v.left + ((hash(i) * (v.W + 40) + t * 30) % (v.W + 40)) - 20, y = v.top + ((hash(i + 9) * v.H + t * (130 + hash(i + 50) * 50)) % v.H);
-      if (x > HOUSE.x0 - 4 && x < HOUSE.x1 + 4 && y > ry && y < G.floorY) continue;   // trong nhà không mưa
+      if (!pho() && !site() && x > HOUSE.x0 - 4 && x < HOUSE.x1 + 4 && y > ry && y < G.floorY) continue;   // trong nhà không mưa
       g.fillRect(Math.round(x), Math.round(y), 1, 3);
     }
     if (tier() === 0) { const dy = (t * 40) % 40; R(g, 58, ceil() + dy, 1, 2, '#8fd3ff'); }   // giọt dột rơi xuống xô
@@ -417,7 +468,13 @@
     if (d <= 0.15) return;
     const t = now(), awake = actor && home() && actor.at !== 'bed', cy = ceil();
     g.save(); g.globalCompositeOperation = 'lighter';
-    if (awake) {
+    if (pho()) {
+      const m = litMap(), W = P5().WIN;
+      g.fillStyle = 'rgba(255, 200, 120, ' + 0.45 * d + ')';
+      for (const k of Object.keys(m)) { const w = k === 'st' ? { x: 40, y: 72, w: 22, h: 34 } : W[k]; if (w) g.fillRect(w.x - 2, w.y - 2, w.w + 4, w.h + 4); }
+      g.fillStyle = 'rgba(255, 220, 150, ' + 0.3 * d + ')'; g.fillRect(P5().DOOR.x + 8, P5().DOOR.y - 8, 14, 8);      // đèn hiên
+      if (H().level('tho-ongba') >= 1) { const w = W.tho; g.fillStyle = 'rgba(230, 80, 50, ' + 0.35 * d + ')'; g.fillRect(w.x - 2, w.y - 2, w.w + 4, w.h + 4); }
+    } else if (awake) {
       const room = (x0, x1, y0, y1, gl) => { if (!gl) return; g.fillStyle = 'rgba(' + gl[0] + ', ' + gl[1] * d * 0.6 + ')'; g.fillRect(x0, y0, x1 - x0, y1 - y0); };
       room(ROOMS.ng[0], ROOMS.ng[1], tier() >= 1 ? G.loftY + 4 : cy, G.floorY, A().ART['ng-den'].glow(H().level('ng-den'), t));
       room(ROOMS.pk[0], ROOMS.pk[1], cy, G.floorY, A().ART['pk-den'].glow(H().level('pk-den'), t));
@@ -433,7 +490,7 @@
   const floats = [];
   function top(g) {
     const sel = DTC.HomeScene.selected;
-    if (sel && (POS[sel] || BOX[sel])) {
+    if (sel && hasBox(sel)) {
       const b = box(sel, H().level(sel)), c = '#fff4a8';
       R(g, b.x - 1, b.y - 1, b.w + 2, 1, c); R(g, b.x - 1, b.y + b.h, b.w + 2, 1, c); R(g, b.x - 1, b.y - 1, 1, b.h + 2, c); R(g, b.x + b.w, b.y - 1, 1, b.h + 2, c);
     }
@@ -453,7 +510,11 @@
     init() {
       const L = (name, z, fn) => DTC.Render.layer(name, z, fn, PLACE);
       L('nha-troi', 0, (g, v) => sky(g, v));
-      L('nha-nha', 10, (g, v) => { const t = now(); ground(g, v); neighbors(g, t); house(g, t); items(g, t); roof(g); });
+      L('nha-nha', 10, (g, v) => {
+        const t = now(); ground(g, v); neighbors(g, t);
+        if (site()) P5().site(g, t); else if (pho()) phoFacade(g, t); else house(g, t);
+        items(g, t); if (!pho() && !site()) roof(g);
+      });
       L('nha-nguoi', 20, g => drawPeople(g, now()));
       L('nha-cong', 22, g => { const t = now(); gate(g, t); scaffold(g, t); });
       L('nha-mua', 36, rain);
@@ -461,7 +522,7 @@
       L('nha-den', 45, lights);
       L('nha-tren', 50, top);
       DTC.on('home:buy', ({ id, sang }) => {
-        if (!(POS[id] || BOX[id]) || !sang) return;
+        if (!hasBox(id) || !sang) return;
         const b = box(id, H().level(id));
         floats.push({ text: (sang > 0 ? '+' : '') + sang + ' Sang', x: b.x + Math.min(b.w, 60) / 2 - 12, y: b.y - 4, at: now() });
       });
@@ -490,6 +551,13 @@
         if (x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad && (!best || b.w * b.h < best.a)) best = { id, a: b.w * b.h };
       }
       if (best) { DTC.emit('home:slotTap', { id: best.id }); return true; }
+      if (site() && x >= HOUSE.x0 - 6 && x <= HOUSE.x1 + 6 && y >= 30 && y < G.floorY) { DTC.emit('home:roofTap', {}); return true; }
+      if (pho() && x >= HOUSE.x0 && x <= HOUSE.x1) {                              // nhà phố: bấm tầng nào vào tầng đó, bấm mái mở mục Nhà
+        const F = P5().F;
+        if (y >= F.mid && y < F.floor) { DTC.emit('home:enter', { floor: 1 }); return true; }
+        if (y >= F.top && y < F.mid) { DTC.emit('home:enter', { floor: 2 }); return true; }
+        if (y >= 30 && y < F.top) { DTC.emit('home:roofTap', {}); return true; }
+      }
       // mái nhà → bảng Mua sắm mục Nhà (sửa / xây)
       if (x >= HOUSE.x0 - 6 && x <= HOUSE.x1 + 6 && y >= roofY() - 2 && y < ceil() - 4) { DTC.emit('home:roofTap', {}); return true; }
       return false;

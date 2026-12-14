@@ -25,23 +25,62 @@ DTC.data.inside = {
   wallH: 40,
   wallTop: 22,                  // mép trên tường sau (toạ độ cảnh)
   gap: 6,                       // vách giữa hai phòng
-  rooms: [
-    { id: 'san', name: 'Sân trước', cols: 8, wall: 'rao', floor: 'v-loi', yard: true },
-    { id: 'pk', name: 'Phòng khách', cols: 14, wall: 'son', floor: 'pk-san' },
-    { id: 'ng', name: 'Phòng ngủ', cols: 9, wall: 'son', floor: 'ng-san' },
-    { id: 'bep', name: 'Bếp', cols: 9, wall: 'bep', floor: 'bep-san' },
-    { id: 'wc', name: 'Phòng tắm', cols: 6, wall: 'wc', floor: 'wc-san' },
+  // Mặt bằng theo cấp nhà (plans): nhà cũ / sửa lại (cấp 0–1) một tầng; nhà phố (cấp 2, Bước 5) hai tầng.
+  //   Mỗi tầng (floors): rooms (trái → phải), front (cổng, chỉ tầng có sân), doors, windows, stairs (phòng cầu thang).
+  //   Phòng: wall 'son' | 'bep' | 'wc' | 'tho' | 'cau' · floor: món sàn (bấm sàn mở thẻ) hoặc ground: cấp sàn cố định (InsideArt.floor)
+  //     yard: sân trước (Bước 4) · balcony: ban công (ngoài trời, lan can, không cổng) · stairs: phòng cầu thang (cầu thang hàng 0–3, lối đi dưới)
+  //   Món đổi phòng theo mặt bằng: items[id].move[plan] = { room, def } (ví dụ nhà phố: bàn làm việc lên phòng làm việc, bàn thờ lên phòng thờ).
+  plans: [
+    { id: 'cu', tiers: [0, 1], floors: [{
+      n: 1, name: 'Nhà',
+      rooms: [
+        { id: 'san', name: 'Sân trước', cols: 8, wall: 'rao', floor: 'v-loi', yard: true },
+        { id: 'pk', name: 'Phòng khách', cols: 14, wall: 'son', floor: 'pk-san' },
+        { id: 'ng', name: 'Phòng ngủ', cols: 9, wall: 'son', floor: 'ng-san' },
+        { id: 'bep', name: 'Bếp', cols: 9, wall: 'bep', floor: 'bep-san' },
+        { id: 'wc', name: 'Phòng tắm', cols: 6, wall: 'wc', floor: 'wc-san' },
+      ],
+      front: { row: 5 },                                   // cổng ở rào trái sân trước
+      doors: [{ a: 'san', b: 'pk', row: 5, main: true }, { a: 'pk', b: 'ng', row: 4 }, { a: 'ng', b: 'bep', row: 5 }, { a: 'bep', b: 'wc', row: 5 }],
+      windows: [{ room: 'pk', col: 1, w: 2 }, { room: 'pk', col: 9, w: 2 }, { room: 'ng', col: 3, w: 2, sill: true }, { room: 'bep', col: 4, w: 2 }, { room: 'wc', col: 3, w: 1 }],
+    }] },
+    { id: 'pho', tiers: [2, 3, 4, 5], floors: [{
+      n: 1, name: 'Tầng trệt',
+      rooms: [
+        { id: 'san', name: 'Sân trước', cols: 10, wall: 'rao', floor: 'v-loi', yard: true },
+        { id: 'pk', name: 'Phòng khách', cols: 12, wall: 'son', floor: 'pk-san' },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 1, stairs: 'up' },
+        { id: 'bep', name: 'Bếp', cols: 9, wall: 'bep', floor: 'bep-san' },
+        { id: 'wc', name: 'Phòng tắm', cols: 6, wall: 'wc', floor: 'wc-san' },
+      ],
+      front: { row: 5 },
+      doors: [{ a: 'san', b: 'pk', row: 5, main: true }, { a: 'pk', b: 'cau', row: 5 }, { a: 'cau', b: 'bep', row: 5 }, { a: 'bep', b: 'wc', row: 5 }],
+      windows: [{ room: 'pk', col: 1, w: 2 }, { room: 'pk', col: 8, w: 2 }, { room: 'bep', col: 4, w: 2 }, { room: 'wc', col: 3, w: 1 }],
+    }, {
+      n: 2, name: 'Lầu 1',
+      rooms: [
+        { id: 'st', name: 'Ban công', cols: 6, wall: 'ban', ground: 'ban', balcony: true },
+        { id: 'ng', name: 'Phòng ngủ', cols: 9, wall: 'son', floor: 'ng-san' },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 1, stairs: 'down' },
+        { id: 'lv', name: 'Phòng làm việc', cols: 8, wall: 'son', ground: 2 },
+        { id: 'pcb', name: 'Phòng Cô Ba', cols: 8, wall: 'son', ground: 3 },
+        { id: 'tho', name: 'Phòng thờ', cols: 6, wall: 'tho', ground: 3 },
+      ],
+      doors: [{ a: 'st', b: 'ng', row: 5, glass: true }, { a: 'ng', b: 'cau', row: 5 }, { a: 'cau', b: 'lv', row: 5 }, { a: 'lv', b: 'pcb', row: 5 }, { a: 'pcb', b: 'tho', row: 5 }],
+      windows: [{ room: 'ng', col: 3, w: 2, sill: true }, { room: 'lv', col: 5, w: 2 }, { room: 'pcb', col: 5, w: 2 }],
+    }] },
   ],
-  front: { row: 5 },                                   // cổng ở rào trái sân trước
-  doors: [{ a: 'san', b: 'pk', row: 5, main: true }, { a: 'pk', b: 'ng', row: 4 }, { a: 'ng', b: 'bep', row: 5 }, { a: 'bep', b: 'wc', row: 5 }],
-  windows: [{ room: 'pk', col: 1, w: 2 }, { room: 'pk', col: 9, w: 2 }, { room: 'ng', col: 3, w: 2, sill: true }, { room: 'bep', col: 4, w: 2 }, { room: 'wc', col: 3, w: 1 }],
+  stairRows: 4,                 // cầu thang chiếm 4 hàng ô trên cùng của phòng cầu thang
   items: {
     // ----- Phòng khách -----
     'pk-san':     { room: 'pk', kind: 'floor-all' },
     'pk-tham':    { room: 'pk', kind: 'rug', size: [null, [3, 2], [4, 2], [4, 3], [5, 3]], def: { x: 4, y: 2 } },
     'pk-tv':      { room: 'pk', kind: 'back', size: [[2, 1], [3, 1], [3, 1], [4, 1]], def: { x: 4, y: 0 } },
     'pk-tu':      { room: 'pk', kind: 'back', size: [[2, 1], [2, 1], [2, 1], [2, 1], [3, 1]], def: { x: 9, y: 0 } },
-    'tho-ongba':  { room: 'pk', kind: 'back', size: [[2, 1], [2, 1], [3, 1], [4, 1]], def: { x: 0, y: 0 } },
+    'tho-ongba':  { room: 'pk', kind: 'back', size: [[2, 1], [2, 1], [3, 1], [4, 1]], def: { x: 0, y: 0 }, move: { pho: { room: 'tho', def: { x: 1, y: 0 } } } },
+    'tho-hoanh':  { room: 'pk', kind: 'wall', size: [null, 1, 3, 3], def: { x: 0 }, move: { pho: { room: 'tho', def: { x: 1 } } } },
+    'tho-don':    { room: 'pk', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 1]], def: { x: 3, y: 1 }, move: { pho: { room: 'tho', def: { x: 5, y: 0 } } } },
+    'tm-nha':     { room: 'pk', kind: 'wall', size: [null, 1, 1, 1, 2], def: { x: 11 } },
     'pk-ban':     { room: 'pk', kind: 'floor', size: [[2, 1], [2, 1], [3, 1], [3, 1], [3, 1]], def: { x: 5, y: 3 } },
     'pk-ghe':     { room: 'pk', kind: 'floor', turn: true, size: [[4, 2], [4, 2], [5, 3], [4, 2], [5, 3]], def: { x: 4, y: 4, r: 'up' } },
     'pk-massage': { room: 'pk', kind: 'floor', turn: true, size: [null, [1, 1], [2, 2], [2, 2]], def: { x: 9, y: 5, r: 'up' } },
@@ -61,12 +100,24 @@ DTC.data.inside = {
     'ng-mat':     { room: 'ng', kinds: ['floor', 'floor', 'wall', 'wall', 'wall'], size: [[1, 1], [1, 1], 2, 2, 2], def: { x: 3, y: 1 } },
     'ng-den':     { room: 'ng', kind: 'wall', size: [1, 1, 2, 2, 2], def: { x: 6 } },
     'ng-tranh':   { room: 'ng', kind: 'wall', size: [1, 2, 2, 2, 2], def: { x: 0 } },
-    'lv-ban':     { room: 'ng', kind: 'floor', size: [[2, 2], [2, 2], [2, 2], [3, 2]], def: { x: 4, y: 3 } },
-    'lv-may':     { room: 'ng', kind: 'on', host: 'lv-ban' },
+    'lv-ban':     { room: 'ng', kind: 'floor', size: [[2, 2], [2, 2], [2, 2], [3, 2]], def: { x: 4, y: 3 }, move: { pho: { room: 'lv', def: { x: 3, y: 1 } } } },
+    'lv-may':     { room: 'ng', kind: 'on', host: 'lv-ban', move: { pho: { room: 'lv' } } },
+    'lv-ket':     { room: 'ng', kind: 'floor', size: [[1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 8, y: 5 }, move: { pho: { room: 'lv', def: { x: 7, y: 0 } } } },
     'v-chau':     { room: 'ng', kind: 'sill' },
     'ng-dau':     { room: 'ng', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 1]], def: { x: 3, y: 0 } },
     'ng-sach':    { room: 'ng', kind: 'back', size: [null, [1, 1], [1, 1], [1, 1], [1, 1]], def: { x: 8, y: 0 } },
     'ng-guong':   { room: 'ng', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 1]], def: { x: 8, y: 3 } },
+    // ----- Phòng làm việc (nhà phố) -----
+    'lv-sach':    { room: 'lv', kind: 'back', size: [null, [2, 1], [2, 1], [4, 1]], def: { x: 0, y: 0 } },
+    // ----- Phòng Cô Ba (nhà phố) -----
+    'pcb-giuong': { room: 'pcb', kind: 'floor', size: [[2, 1], [2, 3], [3, 3], [3, 3]], def: { x: 0, y: 0 } },
+    'pcb-mat':    { room: 'pcb', kind: 'wall', size: [2, 2, 2], def: { x: 3 } },
+    'pcb-trang':  { room: 'pcb', kinds: [null, 'wall', 'floor', 'floor'], size: [null, 1, [1, 1], [1, 1]], def: { x: 7, y: 0 } },
+    'pcb-tu':     { room: 'pcb', kind: 'back', size: [null, [2, 1], [2, 1], [2, 1]], def: { x: 4, y: 0 } },
+    // ----- Ban công (nhà phố) -----
+    'st-phoi':    { room: 'st', kinds: ['wall', 'floor', 'wall'], size: [4, [2, 1], 4], def: { x: 1, y: 0 } },
+    'st-ngoi':    { room: 'st', kind: 'floor', size: [null, [2, 1], [3, 2], [3, 2]], def: { x: 2, y: 2 } },
+    'st-cay':     { room: 'st', kind: 'floor', size: [null, [1, 1], [1, 1], [1, 2]], def: { x: 0, y: 0 } },
     // ----- Bếp -----
     'bep-tu':     { room: 'bep', kind: 'back', size: [[2, 1], [4, 1], [4, 1], [4, 1], [5, 1]], def: { x: 0, y: 0 } },
     'bep-nau':    { room: 'bep', kind: 'on', host: 'bep-tu', at: 'right' },
@@ -98,7 +149,9 @@ DTC.data.inside = {
   // thứ tự xếp chỗ (món trước được giữ chỗ, món sau đụng thì dời)
   order: ['pk-tv', 'tho-ongba', 'pk-tu', 'pk-ghe', 'pk-ban', 'pk-ca', 'pk-loa', 'pk-massage', 'pk-cay', 'tho-thantai', 'pk-tham', 'pk-den', 'pk-dongho',
     'pk-vong', 'pk-ke-giay', 'pk-quat', 'pk-tranh',
-    'ng-giuong', 'ng-tu', 'lv-ban', 'ng-mat', 'ng-den', 'ng-tranh', 'ng-dau', 'ng-sach', 'ng-guong',
+    'tho-hoanh', 'tho-don', 'tm-nha',
+    'ng-giuong', 'ng-tu', 'lv-ban', 'ng-mat', 'ng-den', 'ng-tranh', 'ng-dau', 'ng-sach', 'ng-guong', 'lv-ket', 'lv-sach',
+    'pcb-giuong', 'pcb-tu', 'pcb-mat', 'pcb-trang', 'st-phoi', 'st-ngoi', 'st-cay',
     'bep-tu', 'bep-lanh', 'bep-an', 'bep-nuoc', 'bep-lo', 'bep-rac', 'bep-ke',
     'wc-tam', 'wc-lav', 'wc-bon', 'wc-giat', 'wc-ke', 'wc-tham',
     'v-cay', 'v-ho', 'v-rau', 'v-hoa', 'v-ngoi', 'v-mai', 'v-ga', 'v-den'],

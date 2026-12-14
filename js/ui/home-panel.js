@@ -8,6 +8,7 @@
 //   Bước 3: mục Nhà trong Mua sắm (cấp nhà, sửa nhà, đang thi công; bấm mái nhà cũng mở), chọn màu sơn ở thẻ Sơn nhà,
 //     thông báo sang tên / xong sửa nhà / Tết cúng ông bà.
 //   Trong nhà (4 phòng, js/gfx/inside-scene.js): nút Vào nhà / Ra sân đổi giữa 'home' và 'trong' (#stage.inside), nút Bố trí bật kéo đồ.
+//   Bước 5: xây nhà phố (nút Xây hoặc Vay chị Hằng phần thiếu), đang xây thì không vào nhà được, nút Lên lầu / Xuống (#stage.multi khi nhà nhiều tầng).
 //   Bảng không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván: tự về dãy trọ.
 (function () {
   const $ = id => document.getElementById(id);
@@ -17,13 +18,14 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-  let itemId = null, tab = 'all', filter = 'all', busy = false;
+  let itemId = null, tab = 'all', filter = 'all', busy = false, enterFloor = 1;
 
   // ---------- Chuyển cảnh ----------
   const atHome = () => DTC.Render.where === 'home' || DTC.Render.where === 'trong';
   function go(place, quick) {
     if (busy || DTC.Render.where === place) return;
     if (place !== 'day' && DTC.Tutorial && DTC.Tutorial.active) { DTC.UI.toast('Làm xong hướng dẫn tháng đầu rồi hãy về nhà nha.'); return; }
+    if (place === 'trong' && H().rebuilding) { DTC.UI.toast(D().pho.stay, 3500); return; }
     const swap = () => {
       DTC.UI.closePanels();
       closeItem();
@@ -31,6 +33,9 @@
       $('stage').classList.toggle('at-home', place !== 'day');
       $('stage').classList.toggle('inside', place === 'trong');
       arrange(false);
+      if (place === 'trong' && enterFloor > 1 && DTC.InsideScene.floors.length >= enterFloor) DTC.InsideScene.setFloor(enterFloor);
+      enterFloor = 1;
+      floorBtn();
       if (place !== 'day') arrive();
     };
     if (quick) { swap(); return; }
@@ -52,6 +57,14 @@
     b.classList.toggle('on', !!on);
     b.querySelector('.nav-label').textContent = on ? 'Xong' : 'Bố trí';
     if (on) { closeItem(); closeShop(); DTC.UI.toast(DTC.data.inside.hint, 4000); }
+  }
+  // Nút Lên lầu / Xuống: chỉ hiện khi nhà nhiều tầng
+  function floorBtn() {
+    const IS = DTC.InsideScene;
+    if (!IS) return;
+    const multi = IS.floors.length > 1;
+    $('stage').classList.toggle('multi', multi);
+    if (multi) $('btn-floor').querySelector('.nav-label').textContent = IS.floor > 1 ? 'Xuống' : 'Lên lầu';
   }
   function arrive() {
     const h = DTC.state.home;
@@ -220,15 +233,42 @@
     if (!c.ok && c.lock) mid.appendChild(el('div', 'rp-note sv-warn', c.why));
     r.appendChild(mid);
     if (T[nx].ready) {
-      const b = btn('big-btn small', (nx === 1 ? 'Sửa nhà ' : 'Xây ') + U.moneyShort(T[nx].price), () => {
-        const res = H().build(nx);
-        if (!res.ok) { DTC.UI.toast(res.why); return; }
-        DTC.Sound.play('buy'); DTC.UI.toast(D().repair.start, 5000); renderShop();
-      });
+      const act = el('div', 'hm-act');
+      const b = btn('big-btn small', (nx === 1 ? 'Sửa nhà ' : 'Xây ') + U.moneyShort(T[nx].price), () => startBuild(nx, false));
       b.disabled = !c.ok; if (!c.ok) b.title = c.why;
-      r.appendChild(b);
+      act.appendChild(b);
+      if (H().canLoan(nx) && !c.lock && !c.ok) {                     // thiếu tiền: vay chị Hằng phần còn lại
+        const cl = H().buildCheck(nx, true);
+        const v = btn('big-btn small alt', 'Vay chị Hằng', () => loanAsk(nx));
+        v.disabled = !cl.ok; if (!cl.ok) v.title = cl.why;
+        act.appendChild(v);
+        if (!cl.ok) mid.appendChild(el('div', 'rp-note sv-warn', cl.why));
+      }
+      r.appendChild(act);
     }
     return r;
+  }
+  function startBuild(n, loan) {
+    const res = H().build(n, loan);
+    if (!res.ok) { DTC.UI.toast(res.why); return; }
+    DTC.Sound.play('buy');
+    DTC.UI.toast(n === 1 ? D().repair.start : D().pho.start, 6000);
+    if (!$('home-shop').hidden) renderShop();
+    if (n >= 2 && DTC.Render.where === 'trong') go('home');
+  }
+  // Vay chị Hằng: tự bỏ phần có, vay phần thiếu, trả mỗi tháng như nợ cũ
+  function loanAsk(n) {
+    const T = D().tiers[n], borrow = H().loanAmount(n);
+    DTC.UI.modal({
+      face: DTC.Sprites.portrait(DTC.Looks.fixed('chiHang'), 'vui'),
+      title: 'Chị Hằng, nhân viên tín dụng',
+      text: ['Xây ' + T.name.toLowerCase() + ' hết ' + U.money(T.price) + '. Chủ trọ bỏ ra ' + U.money(T.price - borrow) + ', ngân hàng cho vay ' + U.money(borrow) + '.',
+        'Cộng vào khoản nợ, mỗi cuối tháng trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + '. Âm tiền hai tháng liền là ngân hàng siết nha.'],
+      buttons: [
+        { label: 'Ký vay, xây luôn', onClick: () => startBuild(n, true) },
+        { label: 'Để suy nghĩ thêm', kind: 'alt' },
+      ],
+    });
   }
   function renderShop() {
     const card = $('home-shop-card');
@@ -325,7 +365,21 @@
       DTC.on('trong:tap', () => closeItem());
       DTC.on('home:roofTap', () => { DTC.Sound.play('click'); openShop(); });
       DTC.on('home:owned', () => { if (!$('home-shop').hidden) renderShop(); });
+      $('btn-floor').addEventListener('click', () => { DTC.Sound.play('click'); const IS = DTC.InsideScene; IS.setFloor(IS.floor > 1 ? 1 : 2); });
+      DTC.on('trong:floor', floorBtn);
+      DTC.on('home:enter', ({ floor }) => { DTC.Sound.play('click'); enterFloor = floor; go('trong'); });
       DTC.on('home:tier', ({ tier }) => {
+        floorBtn();
+        if (tier >= 2) {
+          DTC.Sound.play('levelup');
+          DTC.UI.modal({
+            face: DTC.Sprites.portrait(DTC.Looks.fixed('baChin'), 'vui'),
+            title: D().tiers[tier].name + ' xây xong!',
+            text: [D().pho.done, D().pho.rooms],
+            buttons: [{ label: 'Vào coi nhà mới', onClick: () => go('trong') }, { label: 'Để sau', kind: 'alt' }],
+          });
+          return;
+        }
         if (tier !== 1) return;
         DTC.Sound.play('levelup');
         DTC.UI.modal({

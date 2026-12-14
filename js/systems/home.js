@@ -7,8 +7,11 @@
 //           rau / trứng nhà trồng mỗi sáng lên kệ tiệm tạp hoá (Shop.add 'raunha' / 'trungta'; chưa mở tiệm thì vào giỏ, biếu người thuê),
 //           trái theo mùa (nha-hai-trai, nha-hai-trom), mai Tết (thuê chậu tháng 12–1, nha-lat-la rằm tháng Chạp, Tết nở: home:mai).
 //           state.home.yard = { basket: { món: số }, giveDay, fruit: { id, sell } mùa này, gone: tháng con nít hái hết xoài, lat: 'dung' | 'som' | 'tre' }
+//   Bước 5: nhà phố 2 tầng (cấp 2): mở tháng thứ 6 Chương 2, đập xây lại 3 tháng (ở tạm nhà bà Chín, đồ giữ nguyên), vay chị Hằng phần thiếu
+//           (build(n, true): tự bỏ ít nhất pho.loanMin giá nhà, còn lại cộng vào nợ) · xong thì nha-tan-gia (party: tối hôm tiệc vẽ bàn ở sân)
+//           · phòng Cô Ba: tháng 4 và Tết hẹn nha-coba-ve, Cô Ba ở coba = { from, to } (ngày tuyệt đối m*30 + day) · điện mặt trời giảm tiền điện.
 //   Còn nối với dãy trọ bằng con số (người dùng chốt giữ): máy tính đăng tin → người xem phòng (viewMul), Thần Tài → khách tiệm ngày vía (shopMul).
-// state.home = { tier, owned, promise, askTen, build, color, flood, lv: { slotId: cấp }, xom, met, rank, log: [{ m, id, lv }], spent, pets, petDay, cat (js/systems/pets.js) }
+// state.home = { tier, owned, promise, askTen, build, color, flood, party: { day, big }, coba: { from, to, m }, cobaM, lv: { slotId: cấp }, xom, met, rank, log: [{ m, id, lv }], spent, pets, petDay, cat (js/systems/pets.js) }
 //   Nhóm sổ 'nha' (Thu chi: "Nhà mình").
 (function () {
   const D = () => DTC.data.home;
@@ -16,7 +19,7 @@
 
   DTC.module('Home', {
     blank() {
-      return { tier: 0, owned: false, promise: false, askTen: false, build: null, color: null, flood: 0, layout: {}, lv: {}, xom: DTC.data.home.xom.start, met: false, rank: 0, log: [], spent: 0,
+      return { tier: 0, owned: false, promise: false, askTen: false, build: null, color: null, flood: 0, party: null, coba: null, cobaM: -1, layout: {}, lv: {}, xom: DTC.data.home.xom.start, met: false, rank: 0, log: [], spent: 0,
         yard: { basket: {}, giveDay: -9, fruit: null, gone: null, lat: null },        // sân vườn (Bước 4)
         pets: [], petDay: {}, cat: { next: 1, trap: -1, last: -1 } };            // thú cưng: js/systems/pets.js
     },
@@ -24,7 +27,7 @@
     afterLoad(s) {
       if (!s.home) s.home = this.blank();
       const b = this.blank();
-      for (const k of ['promise', 'askTen', 'build', 'color', 'flood', 'layout', 'yard']) if (s.home[k] === undefined) s.home[k] = b[k];
+      for (const k of ['promise', 'askTen', 'build', 'color', 'flood', 'layout', 'yard', 'party', 'coba', 'cobaM']) if (s.home[k] === undefined) s.home[k] = b[k];
       if (s.home.tier >= 1) this.tile(s.home);                // ván cũ đã sửa nhà: sàn các phòng có gạch men
     },
     // Sửa nhà xong: sàn còn cấp 0 lát gạch men (data/home.js repair.tiles)
@@ -79,6 +82,13 @@
         if (to >= 1) this.tile(h);
         DTC.emit('home:tier', { tier: to, data: D().tiers[to] });
         this.checkRank(rankBefore);
+        if (to >= 2 && !DTC.Situations.waiting('nha-tan-gia')) DTC.Situations.schedule('nha-tan-gia', null, null, DTC.util.int(2, 4) + 0.45);
+      }
+      // Cô Ba về chơi: có phòng Cô Ba (nhà cấp 2+), tháng 4 và Tết, mỗi dịp một lần
+      const C = D().coba;
+      if (h.tier >= 2 && !h.build && C.months.includes(DTC.Clock.month) && h.cobaM !== m && !DTC.Situations.waiting('nha-coba-ve')) {
+        h.cobaM = m;
+        DTC.Situations.schedule('nha-coba-ve', null, null, (DTC.Clock.month === 1 ? DTC.util.int(2, 5) : DTC.util.int(8, 18)) + 0.3);
       }
       // Loa kéo: hàng xóm than ồn
       const noise = this.slot('pk-loa').noise[this.level('pk-loa')] || 0;
@@ -155,24 +165,50 @@
 
     // ----- Cấp nhà: sửa / xây -----
     get building() { return S().build; },
-    buildCheck(n) {
+    // Đang xây lại (nhà phố trở lên): đồ gửi bà Chín, không vào nhà được
+    get rebuilding() { const b = S().build; return !!b && !!D().tiers[b.to].rebuild; },
+    // Cấp nhà đã mở chưa (open: { ch, m } tháng thứ m của chương ch · { done: n } xong chương n)
+    tierOpen(n) {
+      const o = D().tiers[n].open, s = DTC.state;
+      if (!o) return { ok: true };
+      if (o.done) return s.chapter.done && s.chapter.done[o.done] || DTC.Chapters.n > o.done ? { ok: true } : { ok: false, why: D().pho.lockDone };
+      const n0 = DTC.Chapters.n;
+      if (n0 > o.ch || (n0 === o.ch && s.time.m - s.chapter.startM >= o.m)) return { ok: true };
+      return { ok: false, why: D().pho.lockCh };
+    },
+    // loan: vay chị Hằng phần còn thiếu (tự bỏ ít nhất loanMin giá)
+    buildCheck(n, loan) {
       const h = S(), T = D().tiers[n];
       if (!T || n !== h.tier + 1) return { ok: false, why: 'Không có' };
       if (h.build) return { ok: false, why: 'Đang thi công', lock: true };
       if (!h.owned) return { ok: false, why: D().repair.lockOwn, lock: true };
       if (!T.ready) return { ok: false, why: D().repair.soon, lock: true };
-      if (DTC.state.money < T.price) return { ok: false, why: 'Còn thiếu ' + DTC.util.money(T.price - DTC.state.money), poor: true };
+      const op = this.tierOpen(n);
+      if (!op.ok) return { ok: false, why: op.why, lock: true };
+      const need = loan ? this.ownPart(n) : T.price;
+      if (DTC.state.money < need) return { ok: false, why: 'Còn thiếu ' + DTC.util.money(need - DTC.state.money) + (loan ? ' (tự bỏ ít nhất ' + DTC.util.moneyShort(need) + ')' : ''), poor: true };
       return { ok: true };
     },
-    build(n) {
-      const c = this.buildCheck(n);
+    // Phải tự bỏ bao nhiêu khi vay: ít nhất loanMin giá nhà, làm tròn triệu
+    ownPart(n) { return Math.ceil(D().tiers[n].price * D().pho.loanMin / 1e6) * 1e6; },
+    // Vay thì mượn bao nhiêu: giá nhà trừ tiền đang có (chừa lại pho.keep để xoay cuối tháng, nhưng tự bỏ ít nhất phần ownPart)
+    loanAmount(n) {
+      const T = D().tiers[n], spare = Math.floor(Math.max(0, DTC.state.money - D().pho.keep) / 1e6) * 1e6;
+      const own = Math.max(this.ownPart(n), Math.min(T.price, spare));
+      return Math.max(0, T.price - own);
+    },
+    canLoan(n) { const T = D().tiers[n]; return !!(T && T.rebuild); },
+    build(n, loan) {
+      loan = loan && this.canLoan(n);
+      const c = this.buildCheck(n, loan);
       if (!c.ok) return c;
-      const T = D().tiers[n];
-      DTC.Economy.add(-T.price, 'Nhà mình: ' + T.name.toLowerCase(), 'nha');
+      const T = D().tiers[n], s = DTC.state, borrow = loan ? this.loanAmount(n) : 0;
+      DTC.Economy.add(-(T.price - borrow), 'Nhà mình: ' + T.name.toLowerCase(), 'nha');
+      if (borrow > 0) { s.debt += borrow; DTC.emit('debt:change', { paid: 0, debt: s.debt }); }
       S().spent += T.price;
-      S().build = { to: n, doneM: DTC.state.time.m + T.months };
-      DTC.emit('home:build', { to: n, data: T });
-      return { ok: true };
+      S().build = { to: n, doneM: s.time.m + T.months };
+      DTC.emit('home:build', { to: n, data: T, borrow });
+      return { ok: true, borrow };
     },
 
     // ----- Màu sơn nhà -----
@@ -308,6 +344,12 @@
         else ctx.result = 'Chưa làm cổng được: ' + c.why.charAt(0).toLowerCase() + c.why.slice(1) + '. Tụi nhỏ ôm xoài chạy mất, cây còn lại phân nửa.';
       } else if (e.home.startsWith('mai:')) {
         h.yard.lat = e.home.slice(4);
+      } else if (e.home === 'party:small' || e.home === 'party:big') {
+        const big = e.home === 'party:big', v = big ? this.partyCost(true) : D().party.small;
+        DTC.Economy.add(-v, 'Nhà mình: tiệc tân gia', 'nha');
+        h.party = { day: DTC.state.time.m * 30 + DTC.state.time.day, big };
+      } else if (e.home === 'coba:xe' || e.home === 'coba:taxi') {
+        this.cobaVisit(e.home === 'coba:taxi', ctx);
       } else if (e.home === 'flood' || e.home === 'floodHalf') {
         const v = e.home === 'flood' ? h.flood : Math.round(h.flood / 2 / 1000) * 1000;
         if (v > 0) DTC.Economy.add(-v, 'Nhà mình: dọn nhà sau ngập', 'nha');
@@ -321,7 +363,43 @@
       if (f === 'trai') return fr ? fr.name : 'xoài';
       if (f === 'traiTien') return DTC.util.moneyShort(fr ? fr.sell : 0);
       if (f === 'cong') return DTC.util.moneyShort(this.cost('mt-cong', 2));
+      if (f === 'cho') return this.partySeats;
+      if (f === 'tiecNho') return DTC.util.moneyShort(D().party.small);
+      if (f === 'tiecLon') return DTC.util.moneyShort(this.partyCost(true));
+      if (f === 'dip') return DTC.Clock.month === 1 ? 'Tết này' : 'tháng này';
+      if (f === 'taxi') return DTC.util.moneyShort(D().coba.taxi);
       return '';
+    },
+
+    // ----- Tân gia, Cô Ba về chơi (Bước 5) -----
+    get partySeats() { return D().party.seats[this.level('bep-an')] || 4; },
+    partyCost(big) { const P = D().party; return big ? P.big + P.seat * Math.max(0, this.partySeats - 4) : P.small; },
+    // Tối hôm tiệc (từ 17 giờ): cảnh nhà vẽ bàn tiệc ở sân
+    get partyTonight() { const p = S() && S().party; return !!p && p.day === DTC.state.time.m * 30 + DTC.state.time.day && DTC.Clock.hour >= 17; },
+    get today() { return DTC.state.time.m * 30 + DTC.state.time.day; },
+    get cobaHere() { const c = S() && S().coba; return !!c && this.today >= c.from && this.today < c.to; },
+    // Phòng Cô Ba: tổng cấp các món pcb (0–9)
+    get cobaRoom() { return D().slots.filter(x => x.pcb).reduce((a, x) => a + this.level(x.id), 0); },
+    // Cô Ba về: chiều mai đáp, ở 3 ngày. Vui theo phòng Cô Ba + bếp + ghế massage + nhà
+    cobaVisit(taxi, ctx) {
+      const h = S(), C = D().coba, room = this.cobaRoom, tet = DTC.Clock.month === 1;
+      if (taxi) DTC.Economy.add(-C.taxi, 'Nhà mình: đặt xe đón Cô Ba', 'nha');
+      h.coba = { from: this.today + 1, to: this.today + 1 + C.days, m: DTC.state.time.m };
+      const cook = this.level('bep-nau') >= 3 && this.level('bep-do') >= 2, chair = this.level('pk-massage') >= 2;
+      const score = room + (cook ? 2 : 0) + (chair ? 1 : 0) + h.tier;
+      const lines = [taxi ? 'Xe đón Cô Ba từ sân bay về tận cổng. Cô xuống xe, đứng nhìn nhà một hồi lâu.' : 'Chạy xe máy ra Tân Sơn Nhất đón cô, cô ôm va li ngồi sau, chạy về tới hẻm Hoa Sứ cô cứ ngó nhà ngó cửa.'];
+      if (score >= 12) lines.push('“Phòng cô đẹp như khách sạn vậy con! Cơm con nấu ăn ngon, tối ngồi ghế massage đã cái lưng. Cô về đây ở luôn quá.”');
+      else if (score >= 7) lines.push('“Phòng cô sạch sẽ, mát mẻ. Con lo cho cô chu đáo quá.”');
+      else if (room >= 1) lines.push('“Phòng cô hơi trống, mà có chỗ ngả lưng là cô vui rồi.”');
+      else lines.push('“Cô nằm nệm cuộn cũng được, mà phòng trống trơn vầy cô thấy tội con ghê. Bữa nào sắm cái giường nha.”');
+      lines.push('Ba bữa cô đi một vòng dãy trọ hẻm 47, khen người thuê dễ thương, dặn con đừng tăng giá gắt.');
+      this.addXom(2);
+      if (tet && room > 0) {
+        const lx = Math.min(C.lixi * room, C.lixiMax);
+        DTC.Economy.add(lx, 'Cô Ba lì xì Tết', 'nha');
+        lines.push('Mùng 2 cô dúi bao lì xì: “Lì xì con lấy hên, phòng cô đẹp quá.” (+' + DTC.util.moneyShort(lx) + ')');
+      }
+      ctx.result = lines.join(' ') + ' (Thân xóm +2)';
     },
 
     // ----- Tiền mỗi tháng của đồ trong nhà -----
@@ -330,7 +408,8 @@
     get itemsMonthly() {
       let n = 0;
       for (const x of D().slots) { const it = x.lv[this.level(x.id)]; n += (it && it.monthly) || 0; }
-      return n;
+      const sun = this.slot('tm-dien').solar[this.level('tm-dien')] || 0;          // điện mặt trời: giảm tiền điện đồ dùng
+      return Math.round(n * (1 - sun) / 1000) * 1000;
     },
     // Giá trị đồ đạc (tab Tài sản): 30% tiền đã mua của đồ đang dùng
     get value() {

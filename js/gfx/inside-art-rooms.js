@@ -280,6 +280,13 @@
       for (let i = cx - 3; i < cx + 4; i += 3) R(g, i, y - 1, 1, 8, '#5c3820');
       return;
     }
+    if (L === 4) {                                                        // ghế xoay văn phòng (lv-ghe cấp 1): lưng nệm vải
+      const c = '#4a5a7a', k = ramp(c);
+      R(g, cx, y + 12, 1, 3, '#5b5866'); R(g, cx - 5, y + 14, 11, 1, '#5b5866'); R(g, cx - 5, y + 15, 1, 1, '#14161c'); R(g, cx + 5, y + 15, 1, 1, '#14161c');
+      box(g, cx - 5, y + 9, 11, 3, 12, c, null, { soft: 2 });
+      R(g, cx - 4, y - 2, 9, 1, k.hi);
+      return;
+    }
     const c = L === 2 ? '#2b2f3a' : '#3a1e14', k = ramp(c);
     R(g, cx, y + 12, 1, 3, '#5b5866'); R(g, cx - 5, y + 14, 11, 1, '#5b5866'); R(g, cx - 5, y + 15, 1, 1, '#14161c'); R(g, cx + 5, y + 15, 1, 1, '#14161c'); R(g, cx, y + 15, 1, 1, '#14161c');   // chân sao, bánh xe
     R(g, cx - 7, y + 2, 2, 6, k.ln); R(g, cx + 6, y + 2, 2, 6, k.ln);                                   // tay vịn
@@ -293,6 +300,8 @@
     }
   }
   const deskSeat = (L, x, y, w) => ({ x: x + Math.floor(w / 2), y: y + 22, dir: 'up' });
+  // Nhà phố (Bước 5): ghế làm việc mua riêng (lv-ghe) thay ghế theo bàn: 1 ghế xoay, 2 ghế lưới công thái học, 3 ghế da
+  const deskChair = L => { const h = DTC.state && DTC.state.home, c = h && h.tier >= 2 ? h.lv['lv-ghe'] || 0 : 0; return c ? [L, 4, 2, 3][c] : L; };
 
   // ---------- Máy tính (trên bàn) ----------
   function computer(g, L, x, y, w, d, o) {
@@ -705,7 +714,7 @@
     'ng-mat':    { draw: fan, h: [12, 22, 0, 0, 0], wallBox: [null, null, [2, 16], [2, 16], [-4, 34]] },
     'ng-den':    { draw: bedLamp, wall: true, wallBox: [[-3, 14], [3, 8], [-2, 24], [0, 3], [-3, 22]] },
     'ng-tranh':  { draw: (g, L, x, y, w) => wallArt(g, L, x, y, w), wall: true, wallBox: [[4, 18], [5, 22], [5, 20], [5, 20], [4, 24]] },
-    'lv-ban':    { draw: (g, L, x, y, w, d) => { deskBase(g, L, x, y, w); chair(g, L, x + Math.floor(w / 2), y + 16); }, base: (g, L, x, y, w) => deskBase(g, L, x, y, w), over: (g, L, x, y, w) => chair(g, L, x + Math.floor(w / 2), y + 16), seat: deskSeat, h: [4, 12, 4, 12], top: deskTop },
+    'lv-ban':    { draw: (g, L, x, y, w, d) => { deskBase(g, L, x, y, w); chair(g, deskChair(L), x + Math.floor(w / 2), y + 16); }, base: (g, L, x, y, w) => deskBase(g, L, x, y, w), over: (g, L, x, y, w) => chair(g, deskChair(L), x + Math.floor(w / 2), y + 16), seat: deskSeat, h: [4, 12, 4, 12], top: deskTop },
     'lv-may':    { draw: computer, h: [12, 12, 15, 16] },
     'v-chau':    { draw: (g, L, x, y, w) => sill(g, L, x, y, w), h: [10, 8, 10, 14] },
     'bep-tu':    { draw: (g, L, x, y, w) => counter(g, L, x, y, w), h: [20, 14, 14, 14, 14], top: counterTop },
@@ -719,5 +728,5 @@
     'wc-bon':    { draw: (g, L, x, y) => toilet(g, L, x, y), h: [0, 9, 6, 6, 8] },
     'wc-giat':   { draw: washer, h: [0, 14, 14, 14] },
   });
-  Object.assign(IA, { wcFloor, roomFloor, wallFace, deskTop, counterTop, fan });
+  Object.assign(IA, { wcFloor, roomFloor, wallFace, deskTop, counterTop, fan, chair });
 })();
