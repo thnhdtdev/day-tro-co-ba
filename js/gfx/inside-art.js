@@ -471,7 +471,8 @@
   const ART = {
     'pk-tv':      { draw: tv, h: [20, 22, 26, 30] },
     'pk-tu':      { draw: shelf, h: [32, 32, 32, 34, 36] },
-    'pk-ghe':     { draw: (g, L, x, y, w, d, o) => { sofaBase(g, L, x, y, w, d, o.r); sofaOver(g, L, x, y, w, d, o.r); }, h: [14, 14, 14, 14, 14] },
+    'pk-ghe':     { draw: (g, L, x, y, w, d, o) => { sofaBase(g, L, x, y, w, d, o.r); sofaOver(g, L, x, y, w, d, o.r); }, h: [14, 14, 14, 14, 14],
+                    base: (g, L, x, y, w, d, o) => sofaBase(g, L, x, y, w, d, o.r), over: (g, L, x, y, w, d, o) => sofaOver(g, L, x, y, w, d, o.r), seat: (L, x, y, w, d, o) => sofaSeat(L, x, y, w, d, o.r, o.k) },
     'pk-ban':     { draw: table, h: [10, 10, 12, 14, 14] },
     'pk-cay':     { draw: (g, L, x, y) => plant(g, L, x, y), h: [0, 14, 18, 26, 18] },
     'pk-loa':     { draw: speaker, h: [0, 20, 18, 28] },
@@ -485,9 +486,13 @@
   };
 
   DTC.InsideArt = {
-    ART, box, disc, ramp, floor, sofaBase, sofaOver, sofaSeat,
+    ART, R, hash, mix, box, disc, ramp, glass, leaves, screen, lamp, floor, rug, sofaBase, sofaOver, sofaSeat,
     has(id) { return !!ART[id]; },
     draw(g, id, L, x, y, w, d, o) { const a = ART[id]; if (a) a.draw(g, L, x, y, w, d, o || {}); },
+    // món có người ngồi / nằm: base (vẽ trước người), over (vẽ sau người, che), seat (chỗ người: gốc chân, hướng)
+    base(g, id, L, x, y, w, d, o) { const a = ART[id]; if (a && a.base) a.base(g, L, x, y, w, d, o || {}); else this.draw(g, id, L, x, y, w, d, o); },
+    over(g, id, L, x, y, w, d, o) { const a = ART[id]; if (a && a.over) a.over(g, L, x, y, w, d, o || {}); },
+    seat(id, L, x, y, w, d, o) { const a = ART[id]; return a && a.seat ? a.seat(L, x, y, w, d, o || {}) : null; },
     height(id, L) { const a = ART[id]; return a && a.h ? a.h[L] || 0 : 0; },
   };
 })();

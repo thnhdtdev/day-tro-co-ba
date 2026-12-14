@@ -6,7 +6,7 @@
 //   Mua sắm #home-shop: tiền, tiền mỗi tháng, hạng + thanh Sang, Thân xóm; tab theo khu; lọc "Mua được ngay" / "Lên hạng nhanh".
 //   Bước 3: mục Nhà trong Mua sắm (cấp nhà, sửa nhà, đang thi công; bấm mái nhà cũng mở), chọn màu sơn ở thẻ Sơn nhà,
 //     thông báo sang tên / xong sửa nhà / Tết cúng ông bà.
-//   Trong nhà (bản thử, js/gfx/inside-scene.js): nút Vào nhà / Ra sân đổi giữa 'home' và 'trong' (#stage.inside), nút Bố trí bật kéo đồ.
+//   Trong nhà (4 phòng, js/gfx/inside-scene.js): nút Vào nhà / Ra sân đổi giữa 'home' và 'trong' (#stage.inside), nút Bố trí bật kéo đồ.
 //   Bảng không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván: tự về dãy trọ.
 (function () {
   const $ = id => document.getElementById(id);

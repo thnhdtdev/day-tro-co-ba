@@ -1,12 +1,15 @@
-// Trong nhà mình, nhìn từ trên xuống (place 'trong'). Bản thử: phòng khách. Số liệu chỗ đặt ở data/inside.js, hình ở js/gfx/inside-art.js.
-//   Ngoài xóm vẫn nhìn ngang (js/gfx/home-scene.js). Nút "Vào nhà" / "Ra sân" ở js/ui/home-panel.js.
-//   Phòng: tường sau (cửa sổ, đồng hồ, đèn), sàn ô vuông, tường trái có cửa chính ra sân, tường phải có lối qua phòng ngủ, bếp.
-//   Món: cùng cấp với Nhà mình (DTC.Home.level), chỗ đặt tính ở resolve(): chỗ người chơi chọn (state.home.layout),
-//     đụng món khác (ví dụ nâng cấp sofa to ra) thì tự dời qua chỗ trống gần nhất.
-//   Chủ trọ: còn thức thì ở phòng khách đi lại, ngắm đồ, ngồi sofa xem TV (TV mở). Khuya đi ngủ ra lối bên phải.
-//   Mèo: đi lại, ngồi, nằm thảm, nhảy lên sofa nằm cạnh chủ; khuya ngủ trên thảm hoặc sofa. Bấm mèo = vuốt (pet:tap).
-//   Bấm món → 'home:slotTap' (thẻ món như ngoài xóm). Bấm sàn trống → thẻ Sàn.
-//   Bố trí (InsideScene.arrange): kéo món qua ô khác (xanh: đặt được, đỏ: không), bấm sofa / ghế massage để xoay lên xuống.
+// Trong nhà mình, nhìn từ trên xuống (place 'trong'). Số liệu chỗ đặt ở data/inside.js, hình ở js/gfx/inside-art.js + inside-art-rooms.js.
+//   Ngoài xóm vẫn nhìn ngang (js/gfx/home-scene.js). Nút "Vào nhà" / "Ra sân" / "Bố trí" ở js/ui/home-panel.js.
+//   Mặt bằng: phòng khách → phòng ngủ → bếp → phòng tắm nằm cạnh nhau, cách một vách; giữa hai phòng có một ô cửa thông.
+//     Lưới ô chung cho cả nhà (cột toàn cục), đi qua vách chỉ ở hàng có cửa. Cửa chính ở tường trái phòng khách (ra sân).
+//   Món: cùng cấp với Nhà mình (DTC.Home.level), chỗ đặt tính ở resolve(): chỗ người chơi chọn (state.home.layout, ô trong phòng),
+//     đụng món khác (ví dụ nâng cấp to ra) thì tự dời qua chỗ trống gần nhất trong phòng. Món 'on' (bếp, đồ bếp, máy tính) đi theo món chủ.
+//   Chủ trọ (ngày trong game chỉ 20 giây nên không chạy theo lịch ngoài xóm): thức thì làm việc nhà theo giờ —
+//     sáng rửa mặt, tắm, nấu ăn; ngày ngồi máy tính, ngắm đồ; chiều nấu cơm, ăn; tối xem TV; khuya ngủ trên giường (đèn tắt).
+//     Đang làm gì thì đồ đó chạy: TV mở, máy tính sáng, bếp có lửa, vòi sen chảy, máy lạnh thổi.
+//   Mèo: đi khắp nhà, nằm thảm, nhảy lên sofa / giường, theo chủ. Bấm mèo = vuốt (pet:tap).
+//   Bấm món → 'home:slotTap' (thẻ món). Bấm sàn trống phòng khách → thẻ Sàn.
+//   Bố trí (InsideScene.arrange): kéo món qua ô khác trong phòng (xanh: đặt được, đỏ: không), bấm sofa / ghế massage để xoay.
 (function () {
   const PLACE = 'trong';
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -17,53 +20,79 @@
   const now = () => performance.now() / 1000;
   const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
+  // ---------- Mặt bằng ----------
   const T = 16;
-  let COLS = 12, ROWS = 7, WT = 22, WH = 40, Y0 = 62, W = 192, HH = 112;
-  function geo() { const d = D(); COLS = d.cols; ROWS = d.rows; WT = d.wallTop; WH = d.wallH; Y0 = WT + WH; W = COLS * T; HH = ROWS * T; }
-  const tx = c => c * T, ty = r => Y0 + r * T;
-  const feet = (c, r) => ({ x: tx(c) + 8, y: ty(r) + 12 });
-  const tileOf = a => [U.clamp(Math.floor(a.x / T), 0, COLS - 1), U.clamp(Math.floor((a.y - Y0 - 1) / T), 0, ROWS - 1)];
+  let ROWS = 7, COLS = 0, WT = 22, WH = 40, Y0 = 62, W = 0, HH = 112, GAP = 6, ROOMS = [];
+  function geo() {
+    const d = D();
+    ROWS = d.rows; WT = d.wallTop; WH = d.wallH; Y0 = WT + WH; HH = ROWS * T; GAP = d.gap;
+    let c0 = 0, x0 = 0;
+    ROOMS = d.rooms.map(r => { const o = Object.assign({}, r, { c0, x0 }); c0 += r.cols; x0 += r.cols * T + GAP; return o; });
+    COLS = c0; W = x0 - GAP;
+    d.bounds = { x0: -60, x1: W + 20, top: 0, bottom: 200 };
+    d.center = Math.round(W / 2);
+  }
+  const room = id => ROOMS.find(r => r.id === id);
+  const roomOfCol = c => ROOMS.find(r => c >= r.c0 && c < r.c0 + r.cols);
+  const colX = c => { const r = roomOfCol(c); return r.x0 + (c - r.c0) * T; };
+  const ty = r => Y0 + r * T;
+  const feet = (c, r) => ({ x: colX(c) + 8, y: ty(r) + 12 });
+  function tileOf(a) {
+    let rm = ROOMS[0];
+    for (const r of ROOMS) if (a.x >= r.x0 - GAP / 2) rm = r;
+    return [rm.c0 + U.clamp(Math.floor((a.x - rm.x0) / T), 0, rm.cols - 1), U.clamp(Math.floor((a.y - Y0 - 1) / T), 0, ROWS - 1)];
+  }
   const lay = () => DTC.state.home.layout || (DTC.state.home.layout = {});
   const tier = () => DTC.state.home.tier;
-  const doorTiles = () => [[0, D().doors.front.row], [COLS - 1, D().doors.inner.row]];
+  // ô cửa: [cột toàn cục, hàng]
+  function doorTiles() {
+    const out = [[room('pk').c0, D().front.row]];
+    for (const d of D().doors) { const a = room(d.a), b = room(d.b); out.push([a.c0 + a.cols - 1, d.row], [b.c0, d.row]); }
+    return out;
+  }
+  // đi từ cột c sang nc (khác phòng) chỉ ở hàng có cửa
+  function passable(c, r, nc) {
+    const a = roomOfCol(c), b = roomOfCol(nc);
+    if (a === b) return true;
+    return D().doors.some(d => d.row === r && ((d.a === a.id && d.b === b.id) || (d.a === b.id && d.b === a.id)));
+  }
 
   // ---------- Chỗ đặt ----------
   let placed = {}, dirty = true;
+  const kindOf = (id, L) => { const it = D().items[id]; return it.kinds ? it.kinds[L] : it.kind; };
   function sizeOf(id, L) {
     const it = D().items[id], s = it.size && it.size[L];
-    if (!s) return null;
-    return it.kind === 'wall' ? { w: s, d: 0 } : { w: s[0], d: s[1] };
+    if (s == null) return null;
+    return kindOf(id, L) === 'wall' ? { w: s, d: 0 } : { w: s[0], d: s[1] };
   }
   function occ(skip) {
     const g = [];
     for (let r = 0; r < ROWS; r++) g.push(new Array(COLS).fill(null));
     for (const [c, r] of doorTiles()) g[r][c] = '#door';
     const wall = new Array(COLS).fill(null);
-    for (const w of D().windows) for (let i = 0; i < w.w; i++) wall[w.col + i] = '#win';
+    for (const w of D().windows) { const rm = room(w.room); for (let i = 0; i < w.w; i++) wall[rm.c0 + w.col + i] = '#win'; }
     for (const id in placed) {
       if (id === skip) continue;
-      const p = placed[id];
-      if (p.kind === 'wall') for (let i = 0; i < p.w; i++) wall[p.x + i] = id;
-      else if (p.kind !== 'rug') for (let r = p.y; r < p.y + p.d; r++) for (let c = p.x; c < p.x + p.w; c++) g[r][c] = id;
+      const p = placed[id], c0 = room(p.room).c0;
+      if (p.kind === 'wall') for (let i = 0; i < p.w; i++) wall[c0 + p.x + i] = id;
+      else if (p.kind !== 'rug' && p.kind !== 'on') for (let r = p.y; r < p.y + p.d; r++) for (let c = p.x; c < p.x + p.w; c++) g[r][c0 + c] = id;
     }
     return { g, wall };
   }
-  function fits(o, kind, s, x, y) {
-    if (kind === 'wall') {
-      if (x < 0 || x + s.w > COLS) return false;
-      for (let i = 0; i < s.w; i++) if (o.wall[x + i]) return false;
-      return true;
-    }
-    if (x < 0 || y < 0 || x + s.w > COLS || y + s.d > ROWS) return false;
+  function fits(o, rid, kind, s, x, y) {
+    const rm = room(rid);
+    if (x < 0 || x + s.w > rm.cols) return false;
+    if (kind === 'wall') { for (let i = 0; i < s.w; i++) if (o.wall[rm.c0 + x + i]) return false; return true; }
+    if (y < 0 || y + s.d > ROWS) return false;
     if (kind === 'back' && y !== 0) return false;
     if (kind === 'rug') return true;
-    for (let r = y; r < y + s.d; r++) for (let c = x; c < x + s.w; c++) if (o.g[r][c]) return false;
+    for (let r = y; r < y + s.d; r++) for (let c = x; c < x + s.w; c++) if (o.g[r][rm.c0 + c]) return false;
     return true;
   }
-  function nearest(o, kind, s, x, y) {
+  function nearest(o, rid, kind, s, x, y) {
     let best = null, bd = 1e9;
-    for (let r = 0; r < (kind === 'wall' ? 1 : ROWS); r++) for (let c = 0; c < COLS; c++) {
-      if (!fits(o, kind, s, c, r)) continue;
+    for (let r = 0; r < (kind === 'wall' ? 1 : ROWS); r++) for (let c = 0; c < room(rid).cols; c++) {
+      if (!fits(o, rid, kind, s, c, r)) continue;
       const dd = (c - x) * (c - x) + (r - y) * (r - y);
       if (dd < bd) { bd = dd; best = { x: c, y: r }; }
     }
@@ -72,21 +101,35 @@
   function resolve() {
     geo();
     placed = {};
-    const L0 = lay();
+    const L0 = lay(), items = D().items;
     for (const id of D().order) {
-      const it = D().items[id], L = H().level(id), s = sizeOf(id, L);
+      const it = items[id], L = H().level(id), s = sizeOf(id, L), kind = kindOf(id, L);
       if (!s) continue;
-      const want = L0[id] || it.def, wy = it.kind === 'wall' ? 0 : want.y || 0, o = occ(null);
-      const pos = fits(o, it.kind, s, want.x, wy) ? { x: want.x, y: wy } : nearest(o, it.kind, s, want.x, wy);
+      const want = L0[id] || it.def, wy = kind === 'wall' ? 0 : want.y || 0, o = occ(null);
+      const pos = fits(o, it.room, kind, s, want.x, wy) ? { x: want.x, y: wy } : nearest(o, it.room, kind, s, want.x, wy);
       if (!pos) continue;
-      placed[id] = { id, kind: it.kind, x: pos.x, y: pos.y, w: s.w, d: s.d, L, r: (L0[id] && L0[id].r) || (it.def && it.def.r) || 'up' };
+      placed[id] = { id, room: it.room, kind, x: pos.x, y: pos.y, w: s.w, d: s.d, L, r: (L0[id] && L0[id].r) || (it.def && it.def.r) || 'up' };
+    }
+    for (const id in items) {                                             // đồ đặt trên món khác
+      const it = items[id];
+      if (it.kind !== 'on' || !placed[it.host]) continue;
+      placed[id] = { id, room: it.room, kind: 'on', host: it.host, at: it.at, L: H().level(id), x: 0, y: 0, w: 0, d: 0 };
     }
     dirty = false;
-    for (const a of actors()) a.path = null;           // đồ đổi chỗ: đi lại đường mới
+    for (const a of actors()) { a.path = null; a.done = null; }
   }
   const P = () => { if (dirty) resolve(); return placed; };
+  const px = p => room(p.room).x0 + p.x * T;
+  // chỗ vẽ món 'on' trên món chủ: { x, w, top }
+  function onBox(p) {
+    const h = P()[p.host], hx = px(h), top = A().ART[h.id].top(h.L, ty(h.y));
+    if (p.id === 'lv-may') return { x: hx, w: h.w * T, top };
+    if (p.at === 'left') return { x: hx, w: T, top };
+    const nw = Math.min(p.L >= 2 ? 2 : 1, Math.max(1, h.w - 1));
+    return { x: hx + (h.w - nw) * T, w: nw * T, top };
+  }
 
-  // ---------- Tìm đường trên lưới ô ----------
+  // ---------- Tìm đường ----------
   function route(from, to) {
     const g = occ(null).g, key = (c, r) => r * COLS + c, prev = new Map([[key(from[0], from[1]), null]]), q = [from];
     while (q.length) {
@@ -95,6 +138,7 @@
       for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nc = c + dc, nr = r + dr;
         if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS) continue;
+        if (dc && !passable(c, r, nc)) continue;
         const k = key(nc, nr);
         if (prev.has(k)) continue;
         const v = g[nr][nc];
@@ -108,19 +152,19 @@
     out.shift();
     return out;
   }
-  function freeTiles() {
+  function freeTiles(rid) {
     const g = occ(null).g, out = [];
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!g[r][c]) out.push([c, r]);
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) if (!g[r][c] && (!rid || roomOfCol(c).id === rid)) out.push([c, r]);
     return out;
   }
-  // ô trống sát bên một món (gần điểm px nhất)
-  function beside(p, px, py) {
-    const g = occ(null).g;
+  // ô trống sát bên một món, gần điểm (tx0, ty0) nhất, cùng phòng
+  function beside(p, tx0, ty0) {
+    const g = occ(null).g, c0 = room(p.room).c0, cols = room(p.room).cols;
     let best = null, bd = 1e9;
     for (let r = p.y - 1; r <= p.y + p.d; r++) for (let c = p.x - 1; c <= p.x + p.w; c++) {
-      if (c < 0 || r < 0 || c >= COLS || r >= ROWS || g[r][c]) continue;
-      const f = feet(c, r), dd = (f.x - px) ** 2 + (f.y - py) ** 2;
-      if (dd < bd) { bd = dd; best = [c, r]; }
+      if (c < 0 || r < 0 || c >= cols || r >= ROWS || g[r][c0 + c]) continue;
+      const f = feet(c0 + c, r), dd = (f.x - tx0) ** 2 + (f.y - ty0) ** 2;
+      if (dd < bd) { bd = dd; best = [c0 + c, r]; }
     }
     return best;
   }
@@ -129,16 +173,16 @@
   let owner = null;
   const cats = {};
   const actors = () => [owner, ...Object.values(cats)].filter(Boolean);
-  function sofaSpot(k) {
-    const s = P()['pk-ghe'];
-    if (!s) return null;
-    return A().sofaSeat(s.L, tx(s.x), ty(s.y), s.w * T, s.d * T, s.r, k);
+  function seatOf(id, k) {
+    const p = P()[id];
+    if (!p) return null;
+    return A().seat(id, p.L, px(p), ty(p.y), p.w * T, p.d * T, { r: p.r, k });
   }
-  // đi tới ô (c, r), tới nơi gọi done
   function walkTo(a, tile, done) {
     const p = route(tileOf(a), tile);
     if (!p) { a.path = null; a.done = null; return false; }
     a.path = p; a.done = done || null; a.hop = null;
+    if (!p.length) { a.path = null; a.done = null; if (done) done(); }
     return true;
   }
   function move(a, dt, speed) {
@@ -158,89 +202,148 @@
     return true;
   }
 
-  // Chủ trọ trong phòng khách: thức (6:36–22:36) thì có mặt. Ngày trong game ngắn (20 giây), nên trong nhà không chạy theo
-  // lịch ngoài xóm (đi làm, nấu ăn…): về nhà là thấy chủ trọ đi lại, ngắm đồ, ngồi sofa xem TV (tối hay ngồi hơn). Khuya thì đi ngủ.
+  // Việc của chủ trọ: món, ngồi (seat) hay đứng cạnh (ox: đứng lệch theo bề ngang món), bao lâu (giây thật)
+  const ACT = {
+    sofa:   { item: 'pk-ghe', seat: true, k: 0.35, dur: [5, 10] },
+    desk:   { item: 'lv-ban', seat: true, dur: [5, 10] },
+    eat:    { item: 'bep-an', seat: true, dur: [4, 7] },
+    cook:   { item: 'bep-tu', ox: 0.85, dur: [4, 7] },
+    fridge: { item: 'bep-lanh', ox: 0.5, dur: [1.5, 3] },
+    water:  { item: 'bep-nuoc', ox: 0.5, dur: [1.5, 2.5] },
+    wash:   { item: 'wc-lav', ox: 0.5, dur: [2, 4] },
+    shower: { item: 'wc-tam', ox: 0.5, dur: [3, 5] },
+    shelf:  { item: 'pk-tu', ox: 0.5, dur: [2, 4] },
+    altar:  { item: 'tho-ongba', ox: 0.5, dur: [2, 4] },
+    fish:   { item: 'pk-ca', ox: 0.5, dur: [2, 4] },
+    closet: { item: 'ng-tu', ox: 0.5, dur: [2, 3] },
+  };
+  function plan(h) {
+    if (h < 8) return [['wash', 3], ['shower', 2], ['cook', 2], ['eat', 2], ['water', 1], ['altar', 1], ['closet', 1]];
+    if (h < 16.5) return [['desk', 4], ['look', 3], ['fridge', 1], ['water', 1], ['sofa', 1], ['fish', 1], ['shelf', 1]];
+    if (h < 19) return [['cook', 4], ['eat', 3], ['fridge', 1], ['shower', 2], ['look', 1]];
+    return [['sofa', 5], ['desk', 2], ['shower', 1], ['look', 1], ['wash', 1]];
+  }
+  const asleep = h => h < 6.6 || h >= 22.6;
   function standUp(a, then) {
-    const s = P()['pk-ghe'], b = s && beside(s, a.x, a.y);
-    a.state = 'stand';
+    const s = a.seat && P()[a.seat.id], b = s && beside(s, a.x, a.y + 8);
+    a.seat = null; a.state = 'stand';
     if (b) a.hop = { x: feet(b[0], b[1]).x, y: feet(b[0], b[1]).y, then };
     else if (then) then();
   }
+  function sitDown(a, id, k, dur, lie) {
+    const p = P()[id], seat = seatOf(id, k);
+    if (!p || !seat) return false;
+    const b = beside(p, seat.x, seat.y + (lie ? 30 : 6));
+    if (!b) return false;
+    return walkTo(a, b, () => { a.hop = { x: seat.x, y: seat.y, then: () => { a.state = 'sit'; a.seat = { id, k, lie }; a.dir = seat.dir; a.wait = dur; } }; });
+  }
+  function face(a, p) {
+    const cx = px(p) + p.w * 8, top = ty(p.y), bot = ty(p.y + p.d);
+    a.dir = a.y > bot ? 'up' : a.y < top ? 'down' : cx < a.x ? 'left' : 'right';
+  }
+  function startAct(a, name) {
+    if (name === 'look') {
+      const list = Object.values(P()).filter(p => p.kind !== 'rug' && p.kind !== 'wall' && p.kind !== 'on');
+      const p = U.pick(list), tile = p && beside(p, px(p) + p.w * 8, ty(p.y + p.d) + 8);
+      if (!tile) return false;
+      a.act = 'look';
+      return walkTo(a, tile, () => { a.state = 'do'; a.wait = U.rand(2, 4); face(a, p); });
+    }
+    const A0 = ACT[name], p = P()[A0.item];
+    if (!p) return false;
+    a.act = name;
+    if (A0.seat) return sitDown(a, A0.item, A0.k, U.rand(A0.dur[0], A0.dur[1]));
+    const tile = beside(p, px(p) + p.w * T * A0.ox, ty(p.y + p.d) + 8);
+    if (!tile) return false;
+    return walkTo(a, tile, () => { a.state = 'do'; a.wait = U.rand(A0.dur[0], A0.dur[1]); face(a, p); });
+  }
   function updateOwner(dt) {
-    const h = DTC.Clock.hour, present = h >= 6.6 && h < 22.6;
-    const inner = D().doors.inner.row, doorIn = [COLS - 1, inner], outside = { x: W + 10, y: ty(inner) + 12 };
+    const h = DTC.Clock.hour, sleepy = asleep(h);
     if (!owner) {
-      if (!present) return;
-      owner = { x: outside.x, y: outside.y, dir: 'left', walk: 0, state: 'enter', wait: 0, path: null, hop: null };
-      owner.hop = { x: feet(doorIn[0], doorIn[1]).x, y: feet(doorIn[0], doorIn[1]).y, then: () => { owner.state = 'idle'; owner.wait = 0.5; } };
+      const s = sleepy && seatOf('ng-giuong');
+      if (s) owner = { x: s.x, y: s.y, dir: 'down', walk: 0, state: 'sit', seat: { id: 'ng-giuong', lie: true }, act: 'sleep', wait: 1e9 };
+      else { const t = U.pick(freeTiles('pk')) || [1, 5], f = feet(t[0], t[1]); owner = { x: f.x, y: f.y, dir: 'down', walk: 0, state: 'idle', wait: 0.5 }; }
     }
     const a = owner;
     a.moving = false;
-    if (!present && a.state !== 'leave' && a.state !== 'stand') {
-      const go = () => { a.state = 'leave'; if (!walkTo(a, doorIn, () => { a.hop = { x: outside.x, y: outside.y, then: () => { owner = null; } }; })) owner = null; };
+    if (sleepy && a.act !== 'sleep' && a.state !== 'stand') {             // tới giờ ngủ
+      const go = () => { a.state = 'walk'; a.act = 'sleep'; if (!sitDown(a, 'ng-giuong', null, 1e9, true)) { a.state = 'idle'; a.wait = 1; } };
       if (a.state === 'sit') standUp(a, go); else go();
-      if (!owner) return;
     }
+    if (!sleepy && a.act === 'sleep' && a.state === 'sit') standUp(a, () => { a.state = 'idle'; a.act = null; a.wait = 0.5; });
     if (a.state === 'sit') {
-      const seat = sofaSpot(0.35);
-      if (seat) { a.x = seat.x; a.y = seat.y; a.dir = seat.dir; }
+      const s = seatOf(a.seat.id, a.seat.k);
+      if (!s) { a.state = 'idle'; a.seat = null; a.wait = 0.5; return; }
+      a.x = s.x; a.y = s.y; a.dir = s.dir;
       a.wait -= dt;
-      if (a.wait <= 0 || !seat) standUp(a, () => { a.state = 'idle'; a.wait = U.rand(1, 3); });
+      if (a.wait <= 0) standUp(a, () => { a.state = 'idle'; a.act = null; a.wait = U.rand(0.5, 2); });
       return;
     }
     if (move(a, dt, 24)) return;
-    if (a.state === 'leave') { owner = null; return; }
-    if (a.state === 'walk' || a.state === 'toSofa') { a.state = 'idle'; a.wait = U.rand(1, 3); }
+    if (a.state === 'walk') { a.state = 'idle'; if (a.act !== 'sleep') a.act = null; a.wait = 0.5; }
+    if (a.state === 'do') { a.wait -= dt; if (a.wait <= 0) { a.state = 'idle'; a.act = null; a.wait = U.rand(0.5, 1.5); } return; }
     if (a.state !== 'idle') return;
     a.wait -= dt;
-    if (a.wait > 0) return;
-    const sofa = P()['pk-ghe'], r = Math.random() * (h >= 17 ? 6 : 4);
-    if (sofa && r < (h >= 17 ? 3 : 1)) {                                   // ngồi sofa xem TV
-      const seat = sofaSpot(0.35), b = beside(sofa, seat.x, seat.y);
-      if (b && walkTo(a, b, () => { a.hop = { x: seat.x, y: seat.y, then: () => { a.state = 'sit'; a.dir = seat.dir; a.wait = U.rand(5, 10); } }; })) { a.state = 'toSofa'; return; }
-    }
-    // ghé cạnh một món để ngắm, hoặc đi tới chỗ trống
-    const list = Object.values(P()).filter(p => p.kind !== 'rug' && p.kind !== 'wall' && p.id !== 'pk-ghe');
-    let tile = null;
-    if (list.length && U.chance(0.6)) { const p = U.pick(list); tile = beside(p, tx(p.x) + p.w * 8, ty(p.y + p.d)); a.look = tile ? p : null; }
-    if (!tile) { tile = U.pick(freeTiles()); a.look = null; }
-    const face = () => {
-      a.state = 'idle'; a.wait = U.rand(2, 4);
-      const L = a.look;
-      if (!L) { a.dir = U.pick(['down', 'down', 'left', 'right']); return; }
-      const cx = tx(L.x) + L.w * 8, top = ty(L.y), bot = ty(L.y + L.d);
-      a.dir = a.y > bot ? 'up' : a.y < top ? 'down' : cx < a.x ? 'left' : 'right';
-    };
-    if (tile && walkTo(a, tile, face)) a.state = 'walk';
+    if (a.wait > 0 || sleepy) return;
+    const opts = plan(h).filter(([n]) => n === 'look' || P()[ACT[n].item]);
+    const tot = opts.reduce((s, o) => s + o[1], 0);
+    let r = Math.random() * tot, pick = 'look';
+    for (const [n, w] of opts) { if ((r -= w) < 0) { pick = n; break; } }
+    if (startAct(a, pick)) { if (a.state === 'idle') a.state = 'walk'; }
     else a.wait = 1;
   }
 
+  // Mèo
+  function catSpot(id) {
+    const p = P()[id];
+    if (!p) return null;
+    if (id === 'ng-giuong') return { x: px(p) + p.w * T - 10, y: ty(p.y) + p.d * T - 12 };
+    const s = seatOf(id, 0.75);
+    return s && { x: s.x, y: s.y - 2 };
+  }
   function updateCat(p, dt) {
     let a = cats[p.id];
-    const night = DTC.Clock.hour >= 22.6 || DTC.Clock.hour < 6;
+    const night = asleep(DTC.Clock.hour);
     if (!a) {
       const t = U.pick(freeTiles()) || [6, 5], f = feet(t[0], t[1]);
-      a = cats[p.id] = { x: f.x, y: f.y, dir: 'right', walk: 0, pose: 'sit', wait: U.rand(1, 4), path: null, hop: null, onSofa: false };
+      a = cats[p.id] = { x: f.x, y: f.y, dir: 'right', walk: 0, pose: 'sit', wait: U.rand(1, 4), path: null, hop: null, onSeat: null };
     }
     a.moving = false;
-    if (move(a, dt, p.kind === 'rua' ? 4 : 14)) { a.pose = Math.floor(a.walk * 8) % 2 ? 'walk0' : 'walk1'; return; }
+    if (a.onSeat && !a.hop) {
+      const s = catSpot(a.onSeat);
+      if (!s) a.onSeat = null; else { a.x = s.x; a.y = s.y; }
+    }
+    if (move(a, dt, 14)) { a.pose = Math.floor(a.walk * 8) % 2 ? 'walk0' : 'walk1'; return; }
     a.wait -= dt;
     if (a.wait > 0) return;
-    const sofa = P()['pk-ghe'], rug = P()['pk-tham'], ownSit = owner && owner.state === 'sit';
-    const off = () => { if (!a.onSofa) return false; const b = sofa && beside(sofa, a.x, a.y); a.onSofa = false; if (b) { a.hop = { x: feet(b[0], b[1]).x, y: feet(b[0], b[1]).y }; a.wait = 0; return true; } return false; };
-    const toSofa = (k, pose, wait) => {
-      const seat = sofaSpot(k), b = beside(sofa, seat.x, seat.y);
+    const up = (id, pose, wait) => {
+      const s = catSpot(id), it = P()[id], b = it && s && beside(it, s.x, s.y + 6);
       if (!b) return false;
-      return walkTo(a, b, () => { a.hop = { x: seat.x, y: seat.y - 2, then: () => { a.onSofa = true; a.pose = pose; a.wait = wait; } }; });
+      return walkTo(a, b, () => { a.hop = { x: s.x, y: s.y, then: () => { a.onSeat = id; a.pose = pose; a.wait = wait; } }; });
     };
-    if (a.onSofa && U.chance(night ? 0.15 : 0.5) && off()) return;
-    if (a.onSofa) { a.wait = U.rand(3, 8); return; }
-    const r = Math.random();
-    if (sofa && (ownSit && r < 0.6 || night && r < 0.4 || r < 0.12) && toSofa(ownSit ? 0.7 : 0.5, night ? 'sleep' : 'loaf', U.rand(6, 14))) return;
-    if (rug && (night || r < 0.35)) {
-      const t = [rug.x + Math.floor(rug.w / 2), rug.y + rug.d - 1], g = occ(null).g;
-      const tile = !g[t[1]][t[0]] ? t : U.pick(freeTiles());
+    if (a.onSeat) {
+      if (U.chance(night ? 0.1 : 0.5)) {
+        const it = P()[a.onSeat], b = it && beside(it, a.x, a.y + 10);
+        a.onSeat = null;
+        if (b) { a.hop = { x: feet(b[0], b[1]).x, y: feet(b[0], b[1]).y }; a.wait = 0; return; }
+      }
+      a.wait = U.rand(3, 8);
+      return;
+    }
+    const own = owner, r = Math.random();
+    if (night && P()['ng-giuong'] && (p.bond >= 60 ? r < 0.7 : r < 0.3) && up('ng-giuong', 'sleep', U.rand(10, 20))) return;
+    if (own && own.state === 'sit' && own.seat && own.seat.id === 'pk-ghe' && r < 0.6 && up('pk-ghe', 'loaf', U.rand(6, 12))) return;
+    if (r < 0.1 && P()['pk-ghe'] && up('pk-ghe', night ? 'sleep' : 'loaf', U.rand(5, 10))) return;
+    const rug = P()['pk-tham'];
+    if (rug && (night || r < 0.3)) {
+      const c0 = room('pk').c0, t = [c0 + rug.x + Math.floor(rug.w / 2), rug.y + rug.d - 1], g = occ(null).g;
+      const tile = !g[t[1]][t[0]] ? t : U.pick(freeTiles('pk'));
       if (tile && walkTo(a, tile, () => { a.pose = night ? 'sleep' : U.pick(['loaf', 'sit', 'sleep']); a.wait = U.rand(4, 10); })) return;
+    }
+    if (own && r < 0.5) {                                                // đi theo chủ
+      const t = tileOf(own), g = occ(null).g;
+      const near = [[t[0] + 1, t[1]], [t[0] - 1, t[1]], [t[0], t[1] + 1]].find(([c, rr]) => c >= 0 && c < COLS && rr < ROWS && !g[rr][c] && roomOfCol(c) === roomOfCol(t[0]));
+      if (near && walkTo(a, near, () => { a.pose = U.pick(['sit', 'loaf']); a.wait = U.rand(2, 5); a.dir = own.x < a.x ? 'left' : 'right'; })) return;
     }
     const tile = U.pick(freeTiles());
     if (tile && walkTo(a, tile, () => { a.pose = U.pick(['sit', 'loaf', 'stand']); a.wait = U.rand(2, 6); a.dir = U.chance(0.5) ? 'left' : 'right'; })) return;
@@ -258,162 +361,230 @@
   }
 
   // ---------- Vẽ ----------
+  const ownerAt = act => !!owner && owner.act === act && (owner.state === 'do' || owner.state === 'sit');
+  const sitting = id => !!owner && owner.state === 'sit' && !!owner.seat && owner.seat.id === id;
+  const ownerRoom = () => owner ? roomOfCol(tileOf(owner)[0]).id : null;
+  const acOn = () => ownerAt('sleep') || ownerRoom() === 'ng';
+  function wallTopStrip(g, x, y, w, h) { R(g, x, y, w, h, '#6a5648'); R(g, x, y, w, 1, '#8a7464'); }
   function walls(g, v) {
-    const t = tier(), wallC = t >= 1 ? '#efe4cc' : '#d6cab0', TOP = '#6a5648', EDGE = '#4a3a32';
+    P();
+    const t = tier(), fr = D().front.row;
     R(g, v.left, v.top, v.W, v.H, '#1f1a22');
-    // ngoài cửa chính: sân · ngoài lối phải: hành lang qua phòng ngủ, bếp
-    const fr = D().doors.front.row, ir = D().doors.inner.row;
+    // ngoài cửa chính: sân
     if (t >= 1) { R(g, -60, ty(fr) - 20, 54, 56, '#a85e44'); for (let y = ty(fr) - 20; y < ty(fr) + 36; y += 4) for (let x = -60 + ((y / 4) % 2) * 4; x < -6; x += 8) R(g, x, y, 7, 3, '#c47a5a'); }
     else { R(g, -60, ty(fr) - 20, 54, 56, '#8f8466'); for (let i = 0; i < 40; i++) R(g, -58 + Math.floor(hash(i) * 50), ty(fr) - 18 + Math.floor(hash(i + 9) * 50), 1, 2, i % 2 ? '#6f9a4a' : '#86ad5a'); }
-    R(g, W + 6, ty(ir) - 8, 50, 40, '#5a4a3e'); for (let y = ty(ir) - 8; y < ty(ir) + 32; y += 4) R(g, W + 6, y, 50, 1, '#4a3c32');
     g.font = '6px "VT323", monospace'; g.textBaseline = 'top'; g.textAlign = 'left';
-    g.fillStyle = '#c9b89a'; g.fillText('Phòng ngủ, bếp →', W + 8, ty(ir) + 20);
     g.fillStyle = '#e8e0c8'; g.fillText('← Sân', -40, ty(fr) + 18);
-    // tường sau
-    R(g, 0, WT, W, WH, wallC);
-    R(g, 0, WT, W, 2, t >= 1 ? '#d8cab0' : '#b8ab90');
-    if (t === 0) {                                                       // mốc, vệt nước
-      for (let i = 0; i < 5; i++) { const x = Math.floor(hash(i + 3) * (W - 20)); R(g, x, WT + 2, 8 + Math.floor(hash(i) * 10), 4 + Math.floor(hash(i + 1) * 8), 'rgba(120, 120, 80, 0.25)'); }
-      for (let i = 0; i < 3; i++) { const x = 30 + i * 60 + Math.floor(hash(i + 20) * 20); R(g, x, WT + 2, 2, 14 + i * 4, 'rgba(140, 120, 90, 0.3)'); }
+    const nt = DTC.Clock.night, tt = now();
+    for (const rm of ROOMS) {
+      const x0 = rm.x0, w = rm.cols * T;
+      // tường sau
+      R(g, x0, WT, w, WH, t >= 1 ? '#efe4cc' : '#d6cab0');
+      A().wallFace(g, rm.wall, t, x0, WT, w, WH);
+      R(g, x0, WT, w, 2, t >= 1 ? '#d8cab0' : '#b8ab90');
+      if (t === 0 && rm.wall === 'son') {
+        for (let i = 0; i < 3; i++) { const x = x0 + Math.floor(hash(i + rm.c0) * (w - 20)); R(g, x, WT + 2, 8 + Math.floor(hash(i + 5) * 10), 4 + Math.floor(hash(i + 1) * 8), 'rgba(120, 120, 80, 0.25)'); }
+        R(g, x0 + 20 + Math.floor(hash(rm.c0 + 20) * (w - 40)), WT + 2, 2, 16, 'rgba(140, 120, 90, 0.3)');
+      }
+      if (rm.wall !== 'wc') { R(g, x0, Y0 - 4, w, 4, t >= 1 ? '#b89a70' : '#9a8a6a'); R(g, x0, Y0 - 4, w, 1, t >= 1 ? '#d8bc90' : '#b0a080'); }
+      R(g, x0, WT, 3, WH, 'rgba(40, 30, 50, 0.15)'); R(g, x0 + w - 3, WT, 3, WH, 'rgba(40, 30, 50, 0.15)');
+      // sàn
+      g.save(); g.beginPath(); g.rect(x0, Y0, w, HH); g.clip();
+      if (rm.floor === 'pk-san') A().floor(g, H().level('pk-san'), x0, Y0, w, HH);
+      else if (rm.floor === 'wc') A().wcFloor(g, t, x0, Y0, w, HH);
+      else A().floor(g, t >= 1 ? 1 : 0, x0, Y0, w, HH);
+      g.restore();
+      R(g, x0, Y0, w, 3, 'rgba(40, 30, 50, 0.16)');
     }
-    R(g, 0, Y0 - 4, W, 4, t >= 1 ? '#b89a70' : '#9a8a6a'); R(g, 0, Y0 - 4, W, 1, t >= 1 ? '#d8bc90' : '#b0a080');
-    R(g, 0, WT, 3, WH, 'rgba(40, 30, 50, 0.15)'); R(g, W - 3, WT, 3, WH, 'rgba(40, 30, 50, 0.15)');
     // cửa sổ
-    for (const w of D().windows) {
-      const x = tx(w.col) + 4, ww = w.w * T - 8, y = WT + 8, wh = 20;
+    for (const wd of D().windows) {
+      const rm = room(wd.room), x = rm.x0 + wd.col * T + 4, ww = wd.w * T - 8, y = WT + 8, wh = wd.room === 'wc' ? 12 : 20;
       R(g, x - 2, y - 2, ww + 4, wh + 4, t >= 1 ? '#e6e8ec' : '#6a4a32');
-      const nt = DTC.Clock.night, sky = nt > 0.5 ? '#26345a' : nt > 0.15 ? '#c98a6a' : '#9fd3f0';
-      R(g, x, y, ww, wh, sky); R(g, x, y + wh - 6, ww, 6, nt > 0.5 ? '#1e2a40' : '#b8e0c0');
-      if (nt > 0.5) { R(g, x + 4, y + 3, 1, 1, '#ffffff'); R(g, x + ww - 6, y + 6, 1, 1, '#e8e0a0'); }
-      R(g, x + 3, y + wh - 9, 6, 3, '#d8dce4'); R(g, x + ww - 10, y + wh - 11, 7, 5, '#c9ced6');          // nóc nhà xa
-      if (DTC.Weather.raining) { g.fillStyle = 'rgba(220, 235, 250, 0.7)'; const tt = now(); for (let i = 0; i < 6; i++) g.fillRect(x + ((i * 5 + Math.floor(tt * 20)) % ww), y + ((i * 7 + Math.floor(tt * 40)) % (wh - 3)), 1, 3); }
-      R(g, x + Math.floor(ww / 2), y, 1, wh, t >= 1 ? '#c9ced6' : '#5a3a22');
-      if (t >= 1) { R(g, x - 4, y - 3, 4, wh + 6, '#c8a0b8'); R(g, x + ww, y - 3, 4, wh + 6, '#c8a0b8'); R(g, x - 4, y - 3, 1, wh + 6, '#e0c0d4'); }
-      else { R(g, x - 6, y - 1, 5, wh + 2, '#6f8a5a'); for (let k = 0; k < wh; k += 3) R(g, x - 6, y + k, 5, 1, '#5a7048'); }
+      const sky = nt > 0.5 ? '#26345a' : nt > 0.15 ? '#c98a6a' : '#9fd3f0';
+      R(g, x, y, ww, wh, sky); R(g, x, y + wh - 5, ww, 5, nt > 0.5 ? '#1e2a40' : '#b8e0c0');
+      if (nt > 0.5) { R(g, x + 3, y + 3, 1, 1, '#ffffff'); if (ww > 10) R(g, x + ww - 5, y + 5, 1, 1, '#e8e0a0'); }
+      else if (ww > 12) { R(g, x + 3, y + wh - 8, 6, 3, '#d8dce4'); R(g, x + ww - 10, y + wh - 10, 7, 5, '#c9ced6'); }
+      if (DTC.Weather.raining) { g.fillStyle = 'rgba(220, 235, 250, 0.7)'; for (let i = 0; i < 4; i++) g.fillRect(x + ((i * 5 + Math.floor(tt * 20)) % ww), y + ((i * 7 + Math.floor(tt * 40)) % Math.max(1, wh - 3)), 1, 3); }
+      if (wd.room === 'wc') { g.fillStyle = 'rgba(255, 255, 255, 0.45)'; g.fillRect(x, y, ww, wh); }           // kính mờ
+      else R(g, x + Math.floor(ww / 2), y, 1, wh, t >= 1 ? '#c9ced6' : '#5a3a22');
+      if (wd.room !== 'wc' && wd.room !== 'bep') {
+        if (t >= 1) { R(g, x - 4, y - 3, 4, wh + 6, '#c8a0b8'); R(g, x + ww, y - 3, 4, wh + 6, '#c8a0b8'); R(g, x - 4, y - 3, 1, wh + 6, '#e0c0d4'); }
+        else { R(g, x - 6, y - 1, 5, wh + 2, '#6f8a5a'); for (let k = 0; k < wh; k += 3) R(g, x - 6, y + k, 5, 1, '#5a7048'); }
+      }
       R(g, x - 3, y + wh + 1, ww + 6, 2, t >= 1 ? '#f4f4f6' : '#8a6a4a');
+      if (wd.sill) A().draw(g, 'v-chau', H().level('v-chau'), x, y + wh + 1, ww, 0, {});
     }
-    // sàn
-    g.save(); g.beginPath(); g.rect(0, Y0, W, HH); g.clip();
-    A().floor(g, H().level('pk-san'), 0, Y0, W, HH);
-    g.restore();
-    R(g, 0, Y0, W, 3, 'rgba(40, 30, 50, 0.16)');
-    // đầu tường (cắt ngang): trái, phải, trước, sau
-    const wallTop = (x, y, w, h) => { R(g, x, y, w, h, TOP); R(g, x, y, w, 1, '#8a7464'); };
-    wallTop(-6, WT - 6, W + 12, 6);
-    wallTop(-6, WT, 6, ty(fr) - WT); wallTop(-6, ty(fr + 1), 6, Y0 + HH - ty(fr + 1));
-    wallTop(W, WT, 6, ty(ir) - WT); wallTop(W, ty(ir + 1), 6, Y0 + HH - ty(ir + 1));
-    wallTop(-6, Y0 + HH, W + 12, 6); R(g, -6, Y0 + HH + 6, W + 12, 4, '#3a2e28');
-    R(g, -6, ty(fr), 6, T, tier() >= 1 ? '#c9b89a' : '#8a7a60'); R(g, W, ty(ir), 6, T, '#8a7a60');        // ngạch cửa
-    R(g, -7, ty(fr) - 1, 1, T + 2, EDGE); R(g, -6, ty(fr) - 1, 6, 1, EDGE); R(g, -6, ty(fr + 1), 6, 1, EDGE);
+    // đầu tường: trên, trái (cửa chính), phải, trước, vách giữa phòng (có ô cửa)
+    wallTopStrip(g, -6, WT - 6, W + 12, 6);
+    wallTopStrip(g, -6, WT, 6, ty(fr) - WT); wallTopStrip(g, -6, ty(fr + 1), 6, Y0 + HH - ty(fr + 1));
+    wallTopStrip(g, W, WT, 6, Y0 + HH - WT);
+    wallTopStrip(g, -6, Y0 + HH, W + 12, 6); R(g, -6, Y0 + HH + 6, W + 12, 4, '#3a2e28');
+    R(g, -6, ty(fr), 6, T, t >= 1 ? '#c9b89a' : '#8a7a60');
     const door = H().level('mt-cua');                                    // cánh cửa chính mở vào trong
-    R(g, 0, ty(fr) - 12, 3, 12, ['#7a5a3a', '#8a5a3a', '#5c3820', '#3a3e48', '#2b2226'][Math.min(4, door)] || '#7a5a3a');
-    R(g, 0, ty(fr) - 12, 3, 1, '#c9a070');
-    // thảm
-    const rug = P()['pk-tham'];
-    if (rug) A().draw(g, 'pk-tham', rug.L, tx(rug.x), ty(rug.y), rug.w * T, rug.d * T, {});
-    // đồ treo tường
-    const t2 = now(), hr = DTC.Clock.hour;
-    for (const id of ['pk-dongho', 'pk-den']) { const p = P()[id]; if (p) A().draw(g, id, p.L, tx(p.x), WT, p.w * T, WH, { t: t2, hour: hr }); }
+    R(g, 0, ty(fr) - 12, 3, 12, ['#7a5a3a', '#8a5a3a', '#5c3820', '#3a3e48', '#2b2226'][Math.min(4, door)] || '#7a5a3a'); R(g, 0, ty(fr) - 12, 3, 1, '#c9a070');
+    for (const d of D().doors) {
+      const b = room(d.b), x = b.x0 - GAP;
+      wallTopStrip(g, x, WT - 6, GAP, ty(d.row) - WT + 6); wallTopStrip(g, x, ty(d.row + 1), GAP, Y0 + HH - ty(d.row + 1));
+      R(g, x, ty(d.row), GAP, T, '#8a7a60'); R(g, x, ty(d.row), GAP, 1, '#5a4a42'); R(g, x, ty(d.row + 1) - 1, GAP, 1, '#5a4a42');
+    }
+    // tên phòng trên đầu tường
+    g.font = '6px "VT323", monospace'; g.textBaseline = 'top';
+    for (const rm of ROOMS) { g.fillStyle = '#d8c8b0'; g.fillText(rm.name, rm.x0 + 2, WT - 7); }
+    // thảm, đồ treo tường
+    for (const id in P()) {
+      const p = P()[id];
+      if (drag && drag.id === id && drag.moved) continue;
+      if (p.kind === 'rug') A().draw(g, id, p.L, px(p), ty(p.y), p.w * T, p.d * T, {});
+      else if (p.kind === 'wall') A().draw(g, id, p.L, px(p), WT, p.w * T, WH, { t: tt, hour: DTC.Clock.hour, on: id === 'ng-mat' && acOn() });
+    }
   }
 
-  function sitters(sofa) {
+  function sitters(id) {
     const out = [];
-    if (owner && owner.state === 'sit') out.push({ who: 'owner' });
-    for (const p of DTC.Pets.cats) { const a = cats[p.id]; if (a && a.onSofa && !a.hop) out.push({ who: 'cat', p, a }); }
+    if (sitting(id)) out.push({ who: 'owner' });
+    for (const p of DTC.Pets.cats) { const a = cats[p.id]; if (a && a.onSeat === id && !a.hop) out.push({ who: 'cat', p, a }); }
     return out;
   }
-  function drawOwner(g, a, sit) {
+  function drawOwner(g, a, seated) {
+    const look = DTC.Profile.look;
+    if (seated && a.seat && a.seat.lie) {                                // nằm: chỉ thấy đầu trên gối, người dưới mền
+      const cv = DTC.Sprites.get(look, 'down', 0, 'ngu');
+      g.drawImage(cv, 0, 0, cv.width, 18, Math.round(a.x) - DTC.Sprites.ox, Math.round(a.y) - 4, cv.width, 18);
+      return;
+    }
     const frame = a.moving ? 1 + (Math.floor(a.walk * 6) % 2) : 0;
-    DTC.Sprites.draw(g, DTC.Profile.look, a.x, a.y - (sit ? (a.dir === 'down' ? 5 : 4) : 0), a.dir, sit ? 0 : frame, 'binh');
+    DTC.Sprites.draw(g, look, a.x, a.y - (seated ? (a.dir === 'down' ? 5 : 4) : 0), a.dir, seated ? 0 : frame, 'binh');
   }
   function drawCat(g, p, a, t) {
     DTC.PetArt.pet(g, p, a.x, a.y, a.pose, a.dir === 'left' ? -1 : 1, t);
     if (a.pose === 'sleep' && Math.floor(t * 0.8 + p.id.length) % 3 === 0) { g.fillStyle = '#ffffff'; g.font = '6px "VT323", monospace'; g.textBaseline = 'top'; g.fillText('z', a.x + 3, a.y - 10 - (t % 1) * 3); }
   }
-  function things(g) {
-    const t = now(), list = [], tvOn = !!(owner && owner.state === 'sit');
+  function zzz(g, a, t) { if (Math.floor(t * 0.7) % 2 === 0) { g.fillStyle = '#ffffff'; g.font = '8px "VT323", monospace'; g.textBaseline = 'top'; g.fillText('z', a.x + 6, a.y - 8 - (t % 1) * 4); } }
+  function drawOns(g, host, hx, hy, t) {
     for (const id in P()) {
       const p = P()[id];
-      if (p.kind === 'rug' || p.kind === 'wall') continue;
-      if (drag && drag.id === id) continue;
-      list.push({ y: ty(p.y + p.d), z: 0, draw: () => {
-        const x = tx(p.x), y = ty(p.y), w = p.w * T, d = p.d * T, o = { r: p.r, t, on: tvOn };
-        if (id === 'pk-ghe') {
-          A().sofaBase(g, p.L, x, y, w, d, p.r);
-          for (const s of sitters()) s.who === 'owner' ? drawOwner(g, owner, true) : drawCat(g, s.p, s.a, t);
-          A().sofaOver(g, p.L, x, y, w, d, p.r);
-        } else A().draw(g, id, p.L, x, y, w, d, o);
-      } });
+      if (p.kind !== 'on' || p.host !== host.id) continue;
+      const b = onBox(p), dx = hx - px(host), dy = hy - ty(host.y);
+      const on = id === 'lv-may' ? sitting('lv-ban') : id === 'bep-nau' ? ownerAt('cook') : false;
+      A().draw(g, id, p.L, b.x + dx, hy, b.w, 0, { top: b.top + dy, on, t });
+    }
+  }
+  function drawItem(g, p, x, y, t) {
+    const id = p.id, w = p.w * T, d = p.d * T, o = { r: p.r, t, on: false };
+    if (id === 'pk-tv') o.on = sitting('pk-ghe');
+    if (id === 'wc-tam') o.on = ownerAt('shower');
+    if (id === 'ng-mat') o.on = acOn();
+    const art = A().ART[id];
+    if (!art || !art.seat) { A().draw(g, id, p.L, x, y, w, d, o); drawOns(g, p, x, y, t); return; }
+    A().base(g, id, p.L, x, y, w, d, o);
+    drawOns(g, p, x, y, t);
+    const list = sitters(id), lying = id === 'ng-giuong';
+    for (const s of list) if (s.who === 'owner') drawOwner(g, owner, true); else if (!lying) drawCat(g, s.p, s.a, t);
+    A().over(g, id, p.L, x, y, w, d, Object.assign(o, { lying: lying && sitting(id) }));
+    if (lying) { for (const s of list) if (s.who === 'cat') drawCat(g, s.p, s.a, t); if (sitting(id)) zzz(g, owner, t); }
+  }
+  function things(g) {
+    const t = now(), list = [];
+    for (const id in P()) {
+      const p = P()[id];
+      if (p.kind === 'rug' || p.kind === 'wall' || p.kind === 'on') continue;
+      if (drag && drag.id === id && drag.moved) continue;
+      list.push({ y: ty(p.y + p.d), z: 0, draw: () => drawItem(g, p, px(p), ty(p.y), t) });
     }
     if (owner && owner.state !== 'sit') list.push({ y: owner.y, z: 1, draw: () => drawOwner(g, owner, false) });
-    for (const p of DTC.Pets.cats) { const a = cats[p.id]; if (a && !(a.onSofa && !a.hop)) list.push({ y: a.y, z: 1, draw: () => drawCat(g, p, a, t) }); }
+    for (const p of DTC.Pets.cats) { const a = cats[p.id]; if (a && !(a.onSeat && !a.hop)) list.push({ y: a.y, z: 1, draw: () => drawCat(g, p, a, t) }); }
     list.sort((a, b) => a.y - b.y || a.z - b.z);
     for (const e of list) e.draw();
   }
 
+  // Đêm: tối dần; phòng có chủ trọ thì đèn sáng, TV / máy tính hắt sáng; ngủ thì tắt đèn (đèn ngủ nếu có)
+  const GLOW = { bep: ['255, 220, 160', 0.45], wc: ['230, 240, 255', 0.45] };
   function lights(g, v) {
     const d = DTC.Clock.darkness();
     if (d > 0) { g.fillStyle = 'rgba(16, 20, 48, ' + d + ')'; g.fillRect(v.left, v.top, v.W, v.H); }
     const n = DTC.Clock.night;
     if (n <= 0.15 || !owner) return;
-    const gl = DTC.HomeArt.ART['pk-den'].glow(H().level('pk-den'), now());
+    const t = now(), rm = room(ownerRoom());
     g.save(); g.globalCompositeOperation = 'lighter';
-    if (gl) { g.fillStyle = 'rgba(' + gl[0] + ', ' + gl[1] * n * 0.6 + ')'; g.fillRect(0, WT, W, WH + HH); }
+    const glow = (r, gl, k) => { if (gl) { g.fillStyle = 'rgba(' + gl[0] + ', ' + gl[1] * n * (k || 0.6) + ')'; g.fillRect(r.x0, WT, r.cols * T, WH + HH); } };
+    if (ownerAt('sleep')) { if (H().level('ng-den') >= 2) glow(room('ng'), ['255, 190, 120', 0.25], 0.4); }
+    else if (rm.id === 'pk') glow(rm, DTC.HomeArt.ART['pk-den'].glow(H().level('pk-den'), t));
+    else if (rm.id === 'ng') glow(rm, DTC.HomeArt.ART['ng-den'].glow(H().level('ng-den'), t));
+    else glow(rm, GLOW[rm.id]);
     const tv = P()['pk-tv'];
-    if (tv && owner.state === 'sit') { g.fillStyle = 'rgba(90, 150, 255, ' + (0.1 + 0.04 * Math.sin(now() * 5)) * n + ')'; g.fillRect(tx(tv.x) - 8, ty(0), tv.w * T + 16, T * 4); }
+    if (tv && sitting('pk-ghe')) { g.fillStyle = 'rgba(90, 150, 255, ' + (0.1 + 0.04 * Math.sin(t * 5)) * n + ')'; g.fillRect(px(tv) - 8, ty(0), tv.w * T + 16, T * 4); }
+    const desk = P()['lv-ban'];
+    if (desk && sitting('lv-ban')) { g.fillStyle = 'rgba(120, 180, 255, ' + 0.12 * n + ')'; g.fillRect(px(desk) - 6, ty(desk.y) - 12, desk.w * T + 12, T * 2 + 12); }
     g.restore();
   }
 
-  // ---------- Bố trí ----------
+  // ---------- Bấm, Bố trí ----------
   let drag = null;
   function bbox(p) {
+    const art = A().ART[p.id] || {};
+    if (p.kind === 'on') { const b = onBox(p), h = art.h ? art.h[p.L] || 8 : 8; return { x: b.x, y: b.top - h, w: b.w, h: h + 2 }; }
+    const x = px(p);
     if (p.kind === 'wall') {
-      if (p.id === 'pk-den') return { x: tx(p.x), y: WT - 3, w: p.w * T, h: p.L >= 4 ? 30 : p.L === 3 ? 22 : 12 };
-      return p.L === 3 ? { x: tx(p.x), y: WT - 3, w: p.w * T, h: WH + 10 } : { x: tx(p.x), y: WT + 3, w: p.w * T, h: p.L === 2 ? 32 : 18 };
+      const wb = art.wallBox && art.wallBox[p.L];
+      if (wb) return { x, y: WT + wb[0], w: p.w * T, h: wb[1] };
+      if (p.id === 'pk-den') return { x, y: WT - 3, w: p.w * T, h: p.L >= 4 ? 30 : p.L === 3 ? 22 : 12 };
+      return p.L === 3 ? { x, y: WT - 3, w: p.w * T, h: WH + 10 } : { x, y: WT + 3, w: p.w * T, h: p.L === 2 ? 32 : 18 };
     }
     const h = p.kind === 'rug' ? 0 : A().height(p.id, p.L);
-    return { x: tx(p.x), y: ty(p.y) - h, w: p.w * T, h: p.d * T + h };
+    return { x, y: ty(p.y) - h, w: p.w * T, h: p.d * T + h };
   }
-  function hit(x, y, withRug) {
+  function sillBox() {
+    const wd = D().windows.find(w => w.sill);
+    if (!wd) return null;
+    const rm = room(wd.room);
+    return { x: rm.x0 + wd.col * T + 2, y: WT + 14, w: wd.w * T - 4, h: 18 };
+  }
+  function hit(x, y, arranging) {
     let best = null;
     for (const id in P()) {
       const p = P()[id];
-      if (p.kind === 'rug' && !withRug) continue;
-      const b = bbox(p), a = b.w * b.h + (p.kind === 'rug' ? 1e5 : 0);
+      if (arranging && p.kind === 'on') continue;
+      const b = bbox(p), a = b.w * b.h + (p.kind === 'rug' ? 1e5 : 0) - (p.kind === 'on' ? 1e4 : 0);
       if (x >= b.x - 1 && x <= b.x + b.w + 1 && y >= b.y - 1 && y <= b.y + b.h + 1 && (!best || a < best.a)) best = { id, a };
     }
+    if (!best && !arranging) { const s = sillBox(); if (s && x >= s.x && x <= s.x + s.w && y >= s.y && y <= s.y + s.h) return 'v-chau'; }
     return best && best.id;
   }
   function candidate(wx, wy) {
-    const p = placed[drag.id];
-    const c = Math.round((wx - drag.gx) / T), r = p.kind === 'wall' ? 0 : p.kind === 'back' ? 0 : Math.round((wy - drag.gy - Y0) / T);
+    const p = placed[drag.id], rm = room(p.room);
+    const c = U.clamp(Math.round((wx - drag.gx - rm.x0) / T), 0, rm.cols - p.w);             // bóng dừng ở mép phòng
+    const r = p.kind === 'wall' || p.kind === 'back' ? 0 : U.clamp(Math.round((wy - drag.gy - Y0) / T), 0, ROWS - p.d);
     return { x: c, y: r };
   }
+  function outline(g, x, y, w, h, c) { R(g, x, y, w, 1, c); R(g, x, y + h - 1, w, 1, c); R(g, x, y, 1, h, c); R(g, x + w - 1, y, 1, h, c); }
   function overlay(g) {
     const sel = DTC.HomeScene && DTC.HomeScene.selected;
     if (!DTC.InsideScene.arrange) {
       if (sel && P()[sel]) { const b = bbox(P()[sel]); outline(g, b.x - 1, b.y - 1, b.w + 2, b.h + 2, '#fff4a8'); }
+      else if (sel === 'v-chau') { const b = sillBox(); if (b) outline(g, b.x, b.y, b.w, b.h, '#fff4a8'); }
       hearts(g);
       return;
     }
     g.fillStyle = 'rgba(255, 255, 255, 0.12)';
-    for (let c = 1; c < COLS; c++) g.fillRect(tx(c), Y0, 1, HH);
-    for (let r = 1; r < ROWS; r++) g.fillRect(0, ty(r), W, 1);
-    for (const [c, r] of doorTiles()) { g.fillStyle = 'rgba(255, 220, 120, 0.25)'; g.fillRect(tx(c), ty(r), T, T); }
+    for (const rm of ROOMS) {
+      for (let c = 1; c < rm.cols; c++) g.fillRect(rm.x0 + c * T, Y0, 1, HH);
+      for (let r = 1; r < ROWS; r++) g.fillRect(rm.x0, ty(r), rm.cols * T, 1);
+    }
+    g.fillStyle = 'rgba(255, 220, 120, 0.25)';
+    for (const [c, r] of doorTiles()) g.fillRect(colX(c), ty(r), T, T);
     if (drag && drag.moved) {
-      const p = placed[drag.id], cd = drag.cand, ok = drag.ok, t = now();
+      const p = placed[drag.id], cd = drag.cand, rm = room(p.room), x = rm.x0 + cd.x * T, t = now();
       g.globalAlpha = 0.8;
-      if (p.kind === 'wall') A().draw(g, p.id, p.L, tx(cd.x), WT, p.w * T, WH, { t, hour: DTC.Clock.hour });
-      else if (p.id === 'pk-ghe') { A().sofaBase(g, p.L, tx(cd.x), ty(cd.y), p.w * T, p.d * T, p.r); A().sofaOver(g, p.L, tx(cd.x), ty(cd.y), p.w * T, p.d * T, p.r); }
-      else A().draw(g, p.id, p.L, tx(cd.x), ty(cd.y), p.w * T, p.d * T, { r: p.r, t });
+      if (p.kind === 'wall') A().draw(g, p.id, p.L, x, WT, p.w * T, WH, { t, hour: DTC.Clock.hour });
+      else if (p.kind === 'rug') A().draw(g, p.id, p.L, x, ty(cd.y), p.w * T, p.d * T, {});
+      else drawItem(g, p, x, ty(cd.y), t);
       g.globalAlpha = 1;
-      g.fillStyle = ok ? 'rgba(110, 220, 130, 0.35)' : 'rgba(240, 80, 70, 0.4)';
-      if (p.kind === 'wall') g.fillRect(tx(cd.x), WT, p.w * T, 4); else g.fillRect(tx(cd.x), ty(cd.y), p.w * T, p.d * T);
+      g.fillStyle = drag.ok ? 'rgba(110, 220, 130, 0.35)' : 'rgba(240, 80, 70, 0.4)';
+      if (p.kind === 'wall') g.fillRect(x, WT, p.w * T, 4); else g.fillRect(x, ty(cd.y), p.w * T, p.d * T);
     } else {
-      for (const id in P()) { const b = bbox(P()[id]); outline(g, b.x - 1, b.y - 1, b.w + 2, b.h + 2, D().items[id].turn ? 'rgba(140, 220, 255, 0.7)' : 'rgba(255, 244, 168, 0.55)'); }
+      for (const id in P()) { const p = P()[id]; if (p.kind === 'on') continue; const b = bbox(p); outline(g, b.x - 1, b.y - 1, b.w + 2, b.h + 2, D().items[id].turn ? 'rgba(140, 220, 255, 0.7)' : 'rgba(255, 244, 168, 0.55)'); }
     }
   }
-  function outline(g, x, y, w, h, c) { R(g, x, y, w, 1, c); R(g, x, y + h - 1, w, 1, c); R(g, x, y, 1, h, c); R(g, x + w - 1, y, 1, h, c); }
 
   // tim khi vuốt mèo
   const floats = [];
@@ -438,7 +609,7 @@
       const w = world(e), id = hit(w.x, w.y, true);
       if (!id) return;
       const p = placed[id];
-      drag = { id, gx: w.x - tx(p.x), gy: w.y - ty(p.y), sx: e.clientX, sy: e.clientY, moved: false, cand: { x: p.x, y: p.y }, ok: true };
+      drag = { id, gx: w.x - px(p), gy: w.y - ty(p.y), sx: e.clientX, sy: e.clientY, moved: false, cand: { x: p.x, y: p.y }, ok: true };
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
       e.stopImmediatePropagation(); e.preventDefault();
     }, true);
@@ -448,7 +619,7 @@
       if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) drag.moved = true;
       if (!drag.moved) return;
       const w = world(e), c = candidate(w.x, w.y), p = placed[drag.id];
-      drag.cand = c; drag.ok = fits(occ(drag.id), p.kind, p, c.x, c.y);
+      drag.cand = c; drag.ok = fits(occ(drag.id), p.room, p.kind, p, c.x, c.y);
     }, true);
     const end = e => {
       if (!drag) return;
@@ -461,7 +632,7 @@
         return;
       }
       if (d.ok && (d.cand.x !== p.x || d.cand.y !== p.y)) { L0[d.id] = { x: d.cand.x, y: d.cand.y, r: p.r }; dirty = true; DTC.Sound.play('buy'); }
-      else if (!d.ok) DTC.UI.toast('Chỗ đó đặt không được (đụng món khác, lối đi, hoặc cửa sổ).', 2500);
+      else if (!d.ok) DTC.UI.toast('Chỗ đó đặt không được (đụng món khác, lối đi, cửa sổ, hoặc ra khỏi phòng).', 2500);
     };
     canvas.addEventListener('pointerup', end, true);
     canvas.addEventListener('pointercancel', e => { if (drag) { drag = null; e.stopImmediatePropagation(); } }, true);
@@ -480,8 +651,9 @@
       L('trong-den', 40, lights);
       L('trong-tren', 50, overlay);
       for (const ev of ['home:buy', 'home:tier', 'game:new', 'game:loaded']) DTC.on(ev, () => { dirty = true; });
-      for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { owner = null; for (const k of Object.keys(cats)) delete cats[k]; this.arrange = false; });
-      DTC.on('place:change', ({ place }) => { if (place !== PLACE) { this.arrange = false; drag = null; owner = null; for (const k of Object.keys(cats)) delete cats[k]; } else dirty = true; });
+      const reset = () => { owner = null; for (const k of Object.keys(cats)) delete cats[k]; };
+      for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { reset(); this.arrange = false; });
+      DTC.on('place:change', ({ place }) => { if (place !== PLACE) { this.arrange = false; drag = null; reset(); } else dirty = true; });
       DTC.on('pet:pet', ({ pet }) => {
         const a = cats[pet.id];
         if (!a || DTC.Render.where !== PLACE) return;
@@ -498,9 +670,10 @@
         const a = cats[p.id];
         if (a && x >= a.x - 8 && x <= a.x + 8 && y >= a.y - 14 && y <= a.y + 2) { DTC.emit('pet:tap', { id: p.id }); return true; }
       }
-      const id = hit(x, y, true);
+      const id = hit(x, y, false);
       if (id) { DTC.emit('home:slotTap', { id }); return true; }
-      if (x >= 0 && x < W && y >= Y0 && y < Y0 + HH) { DTC.emit('home:slotTap', { id: 'pk-san' }); return true; }
+      const pk = room('pk');
+      if (x >= pk.x0 && x < pk.x0 + pk.cols * T && y >= Y0 && y < Y0 + HH) { DTC.emit('home:slotTap', { id: 'pk-san' }); return true; }
       return false;
     },
   });
