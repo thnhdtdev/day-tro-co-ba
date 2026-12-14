@@ -20,7 +20,10 @@
       if (!s.home) s.home = this.blank();
       const b = this.blank();
       for (const k of ['promise', 'askTen', 'build', 'color', 'flood', 'layout']) if (s.home[k] === undefined) s.home[k] = b[k];
+      if (s.home.tier >= 1) this.tile(s.home);                // ván cũ đã sửa nhà: sàn các phòng có gạch men
     },
+    // Sửa nhà xong: sàn còn cấp 0 lát gạch men (data/home.js repair.tiles)
+    tile(h) { for (const id of D().repair.tiles) if (!h.lv[id]) h.lv[id] = 1; },
 
     init() {
       // Cuối tháng: trả tiền điện cho đồ trong nhà (máy lạnh, tủ lạnh…)
@@ -52,6 +55,7 @@
       if (h.build && m >= h.build.doneM) {
         const to = h.build.to, rankBefore = this.rankIndex;
         h.tier = to; h.build = null;
+        if (to >= 1) this.tile(h);
         DTC.emit('home:tier', { tier: to, data: D().tiers[to] });
         this.checkRank(rankBefore);
       }

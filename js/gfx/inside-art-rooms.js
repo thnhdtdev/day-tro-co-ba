@@ -631,6 +631,64 @@
     for (let y = 0; y < H; y += 6) for (let x = 0; x < W; x += 6) R(g, x0 + x, y0 + y, 5, 5, hash(x * 3 + y) > 0.75 ? '#a8d0e8' : '#e6eef4');
     R(g, x0 + Math.floor(W / 2) - 2, y0 + H - 12, 4, 3, '#8a8f99');
   }
+  // Sàn từng phòng theo cấp món sàn (pk-san, ng-san, bep-san, wc-san). Cấp 0 – 3 phòng ngủ giống phòng khách.
+  function roomFloor(g, room, L, x0, y0, W, H) {
+    if (room === 'wc') {
+      if (L <= 1) { wcFloor(g, L, x0, y0, W, H); return; }
+      if (L === 2) {                                                      // gạch nhám chống trơn
+        R(g, x0, y0, W, H, '#9a968e');
+        for (let y = 0; y < H; y += 8) for (let x = 0; x < W; x += 8) { R(g, x0 + x, y0 + y, 7, 7, hash(x + y * 5) > 0.7 ? '#c2beb4' : '#b8b4ac'); R(g, x0 + x, y0 + y, 7, 1, '#ccc8c0'); for (let k = 0; k < 3; k++) R(g, x0 + x + 1 + Math.floor(hash(x * 7 + y + k) * 5), y0 + y + 2 + Math.floor(hash(x + y * 3 + k) * 4), 1, 1, '#a8a49a'); }
+      } else if (L === 3) {                                               // đá cuội
+        R(g, x0, y0, W, H, '#6a6458');
+        for (let y = 2; y < H; y += 5) for (let x = 2 + (y % 2) * 2; x < W; x += 5) {
+          const r = 2 + (hash(x + y * 9) > 0.6 ? 1 : 0), c = ['#a8a090', '#8a8470', '#c4bcaa', '#9a9282'][Math.floor(hash(x * 3 + y) * 4)];
+          disc(g, x0 + x, y0 + y, r, mix(c, [52, 36, 74], 0.25)); disc(g, x0 + x, y0 + y - 1, r - 1, c); R(g, x0 + x - 1, y0 + y - r + 1, 1, 1, '#e0d8c8');
+        }
+      } else { IA.floor(g, 4, x0, y0, W, H); g.fillStyle = 'rgba(255, 210, 170, 0.1)'; g.fillRect(x0, y0, W, H); for (let x = 16; x < W; x += 32) R(g, x0 + x, y0, 1, H, '#d8d0c8'); }   // cẩm thạch sưởi
+      R(g, x0 + Math.floor(W / 2) - 2, y0 + H - 12, 4, 3, '#8a8f99'); R(g, x0 + Math.floor(W / 2) - 1, y0 + H - 11, 2, 1, '#5b5f6a');   // lỗ thoát nước
+      return;
+    }
+    if (room === 'bep' && L >= 1) {
+      if (L === 1) {                                                      // gạch men chống trơn: mặt nhám lấm tấm
+        IA.floor(g, 1, x0, y0, W, H);
+        for (let i = 0; i < W * H / 14; i++) R(g, x0 + Math.floor(hash(i + 3) * W), y0 + Math.floor(hash(i + 91) * H), 1, 1, '#d4d0c6');
+      } else if (L === 2) {                                               // gạch giả gỗ: tấm dài, ron xám
+        R(g, x0, y0, W, H, '#8a7a6a');
+        for (let y = 0, row = 0; y < H; y += 8, row++) for (let x = -((row * 16) % 32); x < W; x += 32) {
+          const xa = Math.max(0, x), xb = Math.min(W, x + 31), c = ['#b0784a', '#a46c40', '#ba8458'][(row + Math.floor(x / 32) + 9) % 3];
+          if (xb <= xa) continue;
+          R(g, x0 + xa, y0 + y, xb - xa, 7, c); R(g, x0 + xa, y0 + y, xb - xa, 1, mix(c, [255, 236, 190], 0.2));
+          IA.grain(g, x0 + xa, y0 + y + 1, xb - xa, 6, c, row * 17 + x);
+        }
+      } else if (L === 3) {                                               // gạch bông mới: hoa văn xanh trắng
+        R(g, x0, y0, W, H, '#c9ced6');
+        const N = '#2e4a7a', Y = '#e8b040';
+        for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) {
+          const X = x0 + x, Yy = y0 + y;
+          R(g, X, Yy, 15, 15, '#eef0f2');
+          for (const [cx, cy] of [[0, 0], [11, 0], [0, 11], [11, 11]]) { R(g, X + cx, Yy + cy, 4, 4, N); R(g, X + (cx ? cx : 3), Yy + (cy ? cy : 3), 1, 1, '#eef0f2'); }   // 4 góc ghép thành hoa tròn
+          R(g, X + 7, Yy + 3, 1, 9, N); R(g, X + 3, Yy + 7, 9, 1, N); R(g, X + 6, Yy + 6, 3, 3, N); R(g, X + 7, Yy + 7, 1, 1, Y);
+          R(g, X + 5, Yy + 4, 1, 1, N); R(g, X + 9, Yy + 4, 1, 1, N); R(g, X + 5, Yy + 10, 1, 1, N); R(g, X + 9, Yy + 10, 1, 1, N);
+          R(g, X, Yy, 15, 1, '#ffffff');
+        }
+      } else {                                                            // đá granite đen bóng
+        R(g, x0, y0, W, H, '#16181c');
+        for (let y = 0; y < H; y += 32) for (let x = 0; x < W; x += 32) {
+          R(g, x0 + x, y0 + y, 31, 31, '#2a2c32');
+          for (let i = 0; i < 40; i++) R(g, x0 + x + Math.floor(hash(x + y + i) * 31), y0 + y + Math.floor(hash(x * 3 + y + i * 7) * 31), 1, 1, i % 5 === 0 ? '#c9ced6' : i % 2 ? '#4a4e58' : '#3a3e46');
+          g.fillStyle = 'rgba(255, 255, 255, 0.06)'; for (let i = 0; i < 31; i++) { const xx = x + 20 - i; if (xx >= x && xx + 3 < x + 31) g.fillRect(x0 + xx, y0 + y + i, 3, 1); }
+        }
+      }
+      return;
+    }
+    if (room === 'ng' && L === 4) {                                       // thảm lông cừu trải kín
+      R(g, x0, y0, W, H, '#ddd3c2');
+      for (let i = 0; i < W * H / 3; i++) R(g, x0 + Math.floor(hash(i) * W), y0 + Math.floor(hash(i + 57) * H), 1, 1, i % 3 === 0 ? '#ece4d6' : i % 3 === 1 ? '#cfc4b0' : '#e6ddce');
+      g.fillStyle = 'rgba(255, 250, 235, 0.25)'; for (let y = 6; y < H; y += 14) for (let x = 0; x < W; x += 2) g.fillRect(x0 + x, y0 + y + Math.round(Math.sin(x / 7 + y) * 2), 2, 1);
+      return;
+    }
+    IA.floor(g, L, x0, y0, W, H);
+  }
   function wallFace(g, kind, tier, x, y, w, h) {
     if (kind === 'bep') {
       if (tier >= 1) { const ty0 = y + h - 18; R(g, x, ty0, w, 14, '#f4f4f6'); for (let i = x; i < x + w; i += 6) R(g, i, ty0, 1, 14, '#d8dce4'); for (let j = ty0; j < ty0 + 14; j += 5) R(g, x, j, w, 1, '#d8dce4'); }
@@ -661,5 +719,5 @@
     'wc-bon':    { draw: (g, L, x, y) => toilet(g, L, x, y), h: [0, 9, 6, 6, 8] },
     'wc-giat':   { draw: washer, h: [0, 14, 14, 14] },
   });
-  Object.assign(IA, { wcFloor, wallFace, deskTop, counterTop });
+  Object.assign(IA, { wcFloor, roomFloor, wallFace, deskTop, counterTop });
 })();

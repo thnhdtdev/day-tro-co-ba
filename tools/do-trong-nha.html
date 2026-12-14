@@ -77,6 +77,14 @@
     for (const r in ROOM) {
       if (ONLY && ONLY !== r) continue;
       const h = document.createElement('h2'); h.textContent = ROOM[r]; out.appendChild(h);
+      const fid = D.rooms.find(x => x.id === r).floor, frow = document.createElement('div'); frow.className = 'row';   // sàn
+      const ft = document.createElement('div'); ft.className = 'title'; ft.textContent = 'Sàn (' + fid + ')'; frow.appendChild(ft);
+      names[fid].lv.forEach((lv, L) => {
+        const cv = document.createElement('canvas'); cv.width = 64 * Z; cv.height = 40 * Z;
+        const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(Z, 0, 0, Z, 0, 0); IA.roomFloor(g, r, L, 0, 0, 64, 40);
+        const c = document.createElement('div'); c.className = 'cell'; c.appendChild(cv); c.appendChild(document.createTextNode('Cấp ' + L + ': ' + lv.name)); frow.appendChild(c);
+      });
+      out.appendChild(frow);
       for (const id of byRoom[r] || []) {
         const row = document.createElement('div'); row.className = 'row';
         const tt = document.createElement('div'); tt.className = 'title'; tt.textContent = (names[id] ? names[id].name : id) + ' (' + id + ')'; row.appendChild(tt);

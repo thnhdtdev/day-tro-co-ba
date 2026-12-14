@@ -8,7 +8,7 @@
 //     sáng rửa mặt, tắm, nấu ăn; ngày ngồi máy tính, ngắm đồ; chiều nấu cơm, ăn; tối xem TV; khuya ngủ trên giường (đèn tắt).
 //     Đang làm gì thì đồ đó chạy: TV mở, máy tính sáng, bếp có lửa, vòi sen chảy, máy lạnh thổi.
 //   Mèo: đi khắp nhà, nằm thảm, nhảy lên sofa / giường, theo chủ. Bấm mèo = vuốt (pet:tap).
-//   Bấm món → 'home:slotTap' (thẻ món). Bấm sàn trống phòng khách → thẻ Sàn.
+//   Bấm món → 'home:slotTap' (thẻ món). Bấm sàn trống → thẻ Sàn của phòng đó.
 //   Bố trí (InsideScene.arrange): kéo món qua ô khác trong phòng (xanh: đặt được, đỏ: không), bấm sofa / ghế massage để xoay.
 (function () {
   const PLACE = 'trong';
@@ -390,9 +390,7 @@
       R(g, x0, WT, 3, WH, 'rgba(40, 30, 50, 0.15)'); R(g, x0 + w - 3, WT, 3, WH, 'rgba(40, 30, 50, 0.15)');
       // sàn
       g.save(); g.beginPath(); g.rect(x0, Y0, w, HH); g.clip();
-      if (rm.floor === 'pk-san') A().floor(g, H().level('pk-san'), x0, Y0, w, HH);
-      else if (rm.floor === 'wc') A().wcFloor(g, t, x0, Y0, w, HH);
-      else A().floor(g, t >= 1 ? 1 : 0, x0, Y0, w, HH);
+      A().roomFloor(g, rm.id, H().level(rm.floor), x0, Y0, w, HH);
       g.restore();
       R(g, x0, Y0, w, 3, 'rgba(40, 30, 50, 0.16)');
     }
@@ -672,8 +670,7 @@
       }
       const id = hit(x, y, false);
       if (id) { DTC.emit('home:slotTap', { id }); return true; }
-      const pk = room('pk');
-      if (x >= pk.x0 && x < pk.x0 + pk.cols * T && y >= Y0 && y < Y0 + HH) { DTC.emit('home:slotTap', { id: 'pk-san' }); return true; }
+      for (const rm of ROOMS) if (x >= rm.x0 && x < rm.x0 + rm.cols * T && y >= Y0 && y < Y0 + HH) { DTC.emit('home:slotTap', { id: rm.floor }); return true; }
       return false;
     },
   });

@@ -1,7 +1,7 @@
 // Trong nhà mình, nhìn từ trên xuống (xéo 3/4). Cảnh ở js/gfx/inside-scene.js, hình ở js/gfx/inside-art.js.
 //   Ngoài xóm Hoa Sứ vẫn nhìn ngang (js/gfx/home-scene.js); nút "Vào nhà" mới sang cảnh này (place 'trong').
 //   Mặt bằng: các phòng nằm cạnh nhau từ trái sang phải (rooms), cùng số hàng ô (rows), cách nhau một vách dày gap điểm.
-//     Mỗi phòng cols ô bề ngang, ô vuông T điểm. Tường sau cao wallH điểm (thấy mặt tường: cửa sổ, đồ treo).
+//     Mỗi phòng cols ô bề ngang, sàn theo món floor (pk-san, ng-san, bep-san, wc-san; hình ở InsideArt.roomFloor), ô vuông T điểm. Tường sau cao wallH điểm (thấy mặt tường: cửa sổ, đồ treo).
 //     Cửa: cửa chính ở tường trái phòng khách (ra sân); giữa hai phòng có một ô cửa thông ở hàng row.
 //     Ô hai bên cửa luôn để trống (lối đi), không đặt đồ được.
 //   Món (cùng id, cùng cấp với data/home.js; ở đây chỉ thêm chỗ đặt). Mỗi món nằm trong phòng room của nó:
@@ -25,9 +25,9 @@ DTC.data.inside = {
   gap: 6,                       // vách giữa hai phòng
   rooms: [
     { id: 'pk', name: 'Phòng khách', cols: 12, wall: 'son', floor: 'pk-san' },
-    { id: 'ng', name: 'Phòng ngủ', cols: 8, wall: 'son', floor: 'nha' },
-    { id: 'bep', name: 'Bếp', cols: 8, wall: 'bep', floor: 'nha' },
-    { id: 'wc', name: 'Phòng tắm', cols: 5, wall: 'wc', floor: 'wc' },
+    { id: 'ng', name: 'Phòng ngủ', cols: 8, wall: 'son', floor: 'ng-san' },
+    { id: 'bep', name: 'Bếp', cols: 8, wall: 'bep', floor: 'bep-san' },
+    { id: 'wc', name: 'Phòng tắm', cols: 5, wall: 'wc', floor: 'wc-san' },
   ],
   front: { row: 5 },                                   // cửa chính ở tường trái phòng khách
   doors: [{ a: 'pk', b: 'ng', row: 4 }, { a: 'ng', b: 'bep', row: 5 }, { a: 'bep', b: 'wc', row: 5 }],

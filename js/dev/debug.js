@@ -234,6 +234,7 @@
         else { h.owned = true; if (v === 'dang') h.build = { to: 1, doneM: s.time.m + 1 }; else if (v === '' ) h.tier = 1; }
         if (v === 'on') { h.tier = 1; h.lv['pk-loa'] = 1; DTC.Situations.schedule('nha-on-ao', null, null, t0); }
         if (v === 'ngap') { h.flood = 3000000; DTC.Situations.schedule('nha-ngap', null, null, t0); }
+        if (h.tier >= 1) DTC.Home.tile(h);
       }
       if (p.trong && p.nha === null) p.nha = '';
       if (p.nha !== null) {                           // Nhà mình: về nhà ngay, có tiền mua sắm

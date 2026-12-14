@@ -3,7 +3,7 @@
 //   Sân trước bên trái (cổng, xe, chuồng chó), nhà anh Lộc bên trái sân, nhà bà Chín (bán xôi buổi sáng) bên phải.
 //   Cấp 0 (nhà cũ Cô Ba): mái ngói rêu, tường mốc, dột có xô hứng. Cấp 1 (sửa lại, Bước 3): nâng mái, tường sạch, gạch mới,
 //     gác lửng trên phòng ngủ (góc làm việc dời lên, có cầu thang gỗ). Đang thi công: giàn giáo + bạt che mái.
-//   Món (js/gfx/home-art.js) vẽ đúng cấp. Sàn phòng khách (pk-san), sơn nhà (mt-son), nền (mt-nen) vẽ trong house();
+//   Món (js/gfx/home-art.js) vẽ đúng cấp. Sàn từng phòng (pk-san, ng-san, bep-san, wc-san), sơn nhà (mt-son), nền (mt-nen) vẽ trong house();
 //   cổng (mt-cong) vẽ đè lên người; cửa chính (mt-cua) chỉ thấy cạnh ở vách trái.
 //   Chủ trọ đi theo giờ: ngủ, đánh răng, nấu ăn, đi làm (vắng 8:00–17:30), xem TV, ngồi máy tính (cấp 1 thì leo lên gác).
 //   Bấm vào món → 'home:slotTap'. Bấm mái nhà → 'home:roofTap' (bảng Mua sắm, mục Nhà). Bấm bà Chín / ông Tám → một câu.
@@ -76,6 +76,9 @@
   // Món không vẽ trong vòng lặp items(): vẽ riêng (sàn, sơn, nền, cửa, cổng). Ô bấm riêng.
   const BOX = {
     'pk-san': () => ({ x: 2, y: G.floorY - 3, w: 118, h: 4 }),
+    'ng-san': () => ({ x: ROOMS.ng[0], y: G.floorY - 3, w: ROOMS.ng[1] - ROOMS.ng[0], h: 4 }),
+    'bep-san': () => ({ x: ROOMS.bep[0], y: G.floorY - 3, w: ROOMS.bep[1] - ROOMS.bep[0], h: 4 }),
+    'wc-san': () => ({ x: ROOMS.wc[0], y: G.floorY - 3, w: ROOMS.wc[1] - ROOMS.wc[0], h: 4 }),
     'mt-son': () => ({ x: HOUSE.x0 - 3, y: ceil() - 4, w: HOUSE.x1 - HOUSE.x0 + 6, h: 4 }),
     'mt-nen': () => ({ x: HOUSE.x0, y: G.floorY + 1, w: HOUSE.x1 - HOUSE.x0, h: 3 }),
     'mt-cua': () => ({ x: -3, y: 132, w: 5, h: 28 }),
@@ -188,13 +191,8 @@
       // phòng tắm lát gạch men nửa dưới tường
       for (let x = ROOMS.wc[0]; x < ROOMS.wc[1]; x += 4) for (let y = 136; y < G.floorY; y += 4) R(g, x, y, 4, 4, ((x + y) / 4) % 2 ? '#e8f0f2' : '#d8e4e8');
     } else for (let x = ROOMS.wc[0]; x < ROOMS.wc[1]; x += 6) R(g, x, 146, 6, 14, ((x / 6) | 0) % 2 ? '#c4ccc6' : '#b8c2bc');
-    // sàn: phòng khách theo món pk-san; các phòng khác: nhà cũ gạch bông cũ, sửa rồi gạch men
-    A().ART['pk-san'].fill(g, H().level('pk-san'), ROOMS.pk[0], ROOMS.pk[1], G.floorY - 2, 2);
-    for (const k of ['ng', 'bep', 'wc']) {
-      const r = ROOMS[k];
-      if (old) for (let x = r[0]; x < r[1]; x += 6) R(g, x, G.floorY - 2, Math.min(6, r[1] - x), 2, ((x / 6) | 0) % 2 ? '#c9b48e' : '#b59f7a');
-      else A().ART['pk-san'].fill(g, 1, r[0], r[1], G.floorY - 2, 2);
-    }
+    // sàn từng phòng theo món sàn (pk-san, ng-san, bep-san, wc-san)
+    for (const k of ['pk', 'ng', 'bep', 'wc']) A().ART[k + '-san'].fill(g, H().level(k + '-san'), ROOMS[k][0], ROOMS[k][1], G.floorY - 2, 2);
     // nền nhà (mt-nen): nâng nền thì có bậc
     if (H().level('mt-nen') >= 1) { R(g, x0 - 2, G.floorY, x1 - x0 + 4, 3, '#b8ab9c'); R(g, x0 - 2, G.floorY, x1 - x0 + 4, 1, '#d0c4b4'); R(g, -8, G.floorY + 2, 8, 2, '#9b8f80'); }
     else R(g, x0, G.floorY, x1 - x0, 3, '#9b8f80');

@@ -8,6 +8,30 @@
   const hue = t => 'hsl(' + Math.floor((t * 60) % 360) + ', 85%, 68%)';
   const WOOD = ['#c48a58', '#a46b43', '#7d4f30', '#5c3820'];
 
+  // Sàn từng phòng (pk-san, ng-san, bep-san, wc-san). Ảnh xem trước: một mẩu sàn nhìn từ trên (InsideArt.roomFloor).
+  //   Cảnh nhìn ngang chỉ thấy mép sàn: fill(g, L, x0, x1, y, h) tô dải màu theo cấp.
+  const SAN_COLOR = {
+    pk: [i => (((i / 6) | 0) % 2 ? '#c9b48e' : '#b59f7a'), i => (i % 8 === 0 ? '#c9c3b6' : '#ece8e0'), i => (i % 12 === 0 ? '#8a5a3a' : i % 12 < 6 ? '#c48a58' : '#b87e4c'), i => (i % 10 === 0 ? '#5c3820' : i % 5 === 2 ? '#b07a45' : '#9a5a3a'), i => ((i * 5) % 17 === 0 ? '#b8bcc6' : '#f0ece6')],
+    ng: [null, null, null, null, i => (i % 3 ? '#ddd3c2' : '#cfc4b0')],
+    bep: [null, i => (i % 8 === 0 ? '#b8b4aa' : i % 3 ? '#e4e2dc' : '#d4d0c6'), i => (i % 16 === 0 ? '#8a7a6a' : i % 16 < 8 ? '#b0784a' : '#a46c40'), i => (i % 8 < 2 ? '#2e4a7a' : '#eef0f2'), i => ((i * 7) % 5 === 0 ? '#5a5e68' : '#2a2c32')],
+    wc: [i => (i % 7 < 3 ? '#9a9a92' : '#8a8a82'), i => (i % 3 === 0 ? '#a8d0e8' : '#e6eef4'), i => (i % 8 === 0 ? '#9a968e' : '#b8b4ac'), i => ['#8a8470', '#a8a090', '#6a6458', '#c4bcaa'][(i * 3 + (i >> 2)) % 4], i => ((i * 5) % 17 === 0 ? '#c8b8ac' : '#f2ebe2')],
+  };
+  function sanArt(room) {
+    return {
+      w: 24, h: 14,
+      draw(g, L, x, y) {
+        if (DTC.InsideArt && DTC.InsideArt.roomFloor) { g.save(); g.beginPath(); g.rect(x, y, 24, 14); g.clip(); DTC.InsideArt.roomFloor(g, room, L, x, y, 24, 14); g.restore(); }
+        else this.fill(g, L, x, x + 24, y + 10, 4);
+      },
+      fill(g, L, x0, x1, y, h) {
+        h = h || 2;
+        const f = SAN_COLOR[room][L] || SAN_COLOR.pk[L];
+        for (let x = x0; x < x1; x++) R(g, x, y, 1, h, f(x - x0));
+        R(g, x0, y, x1 - x0, 1, L >= 4 ? 'rgba(255,255,255,0.5)' : L >= 2 ? 'rgba(255,240,210,0.35)' : 'rgba(255,255,255,0.15)');
+      },
+    };
+  }
+
   const ART = {
     // ---------- Phòng ngủ ----------
     'ng-giuong': {
@@ -425,25 +449,10 @@
       },
       glow: (L, t) => [['220, 235, 255', 0.38], ['255, 220, 160', 0.42], ['255, 225, 170', 0.5], ['255, 215, 130', 0.58], ['255, 210, 120', 0.68]][L],
     },
-    'pk-san': {
-      w: 24, h: 6,
-      // Sàn phòng khách: ô xem trước là một mẩu sàn; cảnh vẽ cả sàn bằng fill()
-      draw(g, L, x, y) { this.fill(g, L, x, x + 24, y + 4, 2); R(g, x, y, 24, 4, 'rgba(0,0,0,0)'); },
-      fill(g, L, x0, x1, y, h) {
-        h = h || 2;
-        for (let x = x0; x < x1; x++) {
-          const i = x - x0;
-          let c;
-          if (L === 0) { c = ((i / 6) | 0) % 2 ? '#c9b48e' : '#b59f7a'; if ((i * 7) % 23 === 3) c = '#8f7a5a'; }
-          else if (L === 1) c = i % 8 === 0 ? '#c9c3b6' : '#ece8e0';
-          else if (L === 2) c = i % 12 === 0 ? '#8a5a3a' : (i % 12 < 6 ? '#c48a58' : '#b87e4c');
-          else if (L === 3) c = i % 10 === 0 ? '#5c3820' : (i % 5 === 2 ? '#b07a45' : '#9a5a3a');
-          else c = (i * 5) % 17 === 0 ? '#b8bcc6' : '#f0ece6';
-          R(g, x, y, 1, h, c);
-        }
-        R(g, x0, y, x1 - x0, 1, L >= 4 ? 'rgba(255,255,255,0.5)' : L >= 2 ? 'rgba(255,240,210,0.35)' : 'rgba(255,255,255,0.15)');
-      },
-    },
+    'pk-san': sanArt('pk'),
+    'ng-san': sanArt('ng'),
+    'bep-san': sanArt('bep'),
+    'wc-san': sanArt('wc'),
     'pk-cay': {
       w: 8, h: 16,
       draw(g, L, x, y, t) {

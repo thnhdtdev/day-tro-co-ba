@@ -42,6 +42,7 @@ DTC.data.home = {
     start: 'Thợ dựng giàn giáo, che bạt. Sửa nhà 1 tháng, vẫn ở trong nhà được. Đồ gắn vào nhà (sàn, tủ bếp, phòng tắm, cổng, cửa, sơn) mua được khi sửa xong.',
     done: 'Bà Chín qua coi: “Trời đất, nhà Cô Ba giờ mới vầy nè! Hết dột, sàn sạch bong, còn có cái gác lửng nữa. Cô Ba mà thấy chắc khóc.”',
     soon: 'Đập xây nhà phố: sắp có (bước sau).',
+    tiles: ['pk-san', 'ng-san', 'bep-san', 'wc-san'],   // sửa xong thì sàn còn cấp 0 được lát gạch men (cấp 1) miễn phí
   },
   // Sơn nhà (mt-son cấp 2): chọn màu, đổi màu sau tốn changeCost
   paint: {
@@ -135,6 +136,13 @@ DTC.data.home = {
       { name: 'Ghế massage không trọng lực', price: 60000000, fx: 'Cô Ba lớn tuổi, về chơi thấy ghế massage là khen hoài.' },
     ] },
     // ----- Phòng ngủ -----
+    { id: 'ng-san', room: 'ng', name: 'Sàn', w: 2, lv: [
+      { name: 'Gạch bông cũ bể góc' },
+      { name: 'Gạch men', price: 2000000, from: 1 },
+      { name: 'Sàn gỗ công nghiệp', price: 6000000, from: 1 },
+      { name: 'Sàn gỗ tự nhiên', price: 18000000, from: 1 },
+      { name: 'Thảm lông cừu trải kín', price: 45000000, from: 3, fx: 'Đi chân trần êm ru, mèo nằm lăn ra ngủ.' },
+    ] },
     { id: 'ng-giuong', room: 'ng', name: 'Giường', w: 3, lv: [
       { name: 'Chiếu trải sàn' },
       { name: 'Nệm bông ép', price: 800000 },
@@ -171,6 +179,13 @@ DTC.data.home = {
       { name: 'Tranh sơn dầu của hoạ sĩ có tiếng', price: 60000000 },
     ] },
     // ----- Bếp -----
+    { id: 'bep-san', room: 'bep', name: 'Sàn', w: 2, lv: [
+      { name: 'Gạch bông cũ bể góc' },
+      { name: 'Gạch men chống trơn', price: 2000000, from: 1 },
+      { name: 'Gạch giả gỗ', price: 5000000, from: 1 },
+      { name: 'Gạch bông mới hoa văn', price: 12000000, from: 1 },
+      { name: 'Đá granite đen bóng', price: 35000000, from: 3 },
+    ] },
     { id: 'bep-nau', room: 'bep', name: 'Bếp nấu', w: 2, lv: [
       { name: 'Bếp cồn' },
       { name: 'Bếp ga mini', price: 300000 },
@@ -213,6 +228,13 @@ DTC.data.home = {
       { name: 'Máy lọc nóng lạnh ion kiềm', price: 15000000 },
     ] },
     // ----- Phòng tắm -----
+    { id: 'wc-san', room: 'wc', name: 'Sàn', w: 1, lv: [
+      { name: 'Xi măng loang' },
+      { name: 'Gạch mosaic', price: 1500000, from: 1 },
+      { name: 'Gạch nhám chống trơn', price: 4000000, from: 1 },
+      { name: 'Đá cuội tự nhiên', price: 12000000, from: 1 },
+      { name: 'Đá cẩm thạch sưởi sàn', price: 35000000, monthly: 100000, from: 3, fx: 'Sáng mùa lạnh bước vô phòng tắm ấm chân.' },
+    ] },
     { id: 'wc-tam', room: 'wc', name: 'Chỗ tắm', w: 2, lv: [
       { name: 'Thau + gáo múc' },
       { name: 'Vòi sen + bình nóng lạnh', price: 2500000, monthly: 80000, from: 1 },
