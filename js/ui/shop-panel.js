@@ -68,6 +68,30 @@
     card.appendChild(box);
   }
 
+  // ----- Hàng nhà trồng (Nhà mình, sân vườn): rau, trứng mỗi sáng tự lên kệ, không tốn tiền nhập -----
+  function homeView(card) {
+    const P = DTC.Home.produce, list = SH().homeItems.filter(x => P[x.id] || SH().stock(x.id) > 0);
+    if (!list.length) return;
+    card.appendChild(el('div', 'tcard-h', 'Hàng nhà trồng'));
+    const box = el('div', 'sh-items');
+    for (const x of list) {
+      const row = el('div', 'sh-item'), have = SH().stock(x.id), xc = SH().capOf(x.id);
+      row.appendChild(DTC.ShopArt.html(x.id));
+      const info = el('div', 'sh-info');
+      info.appendChild(el('b', null, x.name));
+      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + xc + ' ' + x.unit + ' · bán ' + k(SH().priceOf(x.id)) + ' (lời trọn, không tốn tiền nhập)'
+        + (P[x.id] ? ' · mỗi sáng thêm ' + P[x.id] + ' ' + x.unit : ' · vườn không còn cho ra')));
+      const dl = SH().daysLeft(x.id), ex = SH().expiring(x.id);
+      info.appendChild(el('div', 'sh-sub' + (ex ? ' warn' : ''), 'Để được ' + x.life + ' ngày' + (dl != null && have ? ' · lô cũ nhất còn ' + Math.max(0, dl) + ' ngày' : '') + (ex ? ' · ' + ex + ' ' + x.unit + ' mai hư' : '')));
+      if (ex) info.appendChild(btn('big-btn small alt sh-give', 'Biếu người thuê ' + ex + ' ' + x.unit + ' (cả dãy vui)', () => {
+        const n = SH().give(x.id); if (n) { DTC.Sound.play('buy'); note = { text: 'Đã biếu cả dãy ' + n + ' ' + x.unit + ' ' + x.name.toLowerCase() + '. Ai cũng vui.', kind: 'good' }; render(); }
+      }));
+      row.appendChild(info);
+      box.appendChild(row);
+    }
+    card.appendChild(box);
+  }
+
   // ----- Chưa mở -----
   function closedView(card) {
     const box = el('div', 'hd-person');
@@ -122,6 +146,7 @@
     seasonView(card, sh);
     tierView(card, sh);
     staffView(card, sh);
+    homeView(card);
 
     // Mức giá
     card.appendChild(el('div', 'tcard-h', 'Giá bán'));
@@ -306,7 +331,7 @@
       $('shop').addEventListener('click', e => { if (e.target.id === 'shop') close(); });
       DTC.on('shop:open', () => DTC.UI.toast('Tiệm tạp hoá mở cửa rồi! Khách tới quầy thì bấm vào khách để tính tiền.', 4500));
       DTC.on('shop:deliver', ({ items }) => DTC.UI.toast('Xe giao hàng tới tiệm: ' + Object.entries(items).map(([id, n]) => DTC.Shop.item(id).name.toLowerCase() + ' ×' + n).join(', ') + '.', 4000));
-      DTC.on('shop:spoil', ({ item, n, cost }) => DTC.UI.toast(item.name + ' để lâu hư ' + n + ' ' + item.unit + ', phải bỏ (mất ' + k(cost) + ').', 4000));
+      DTC.on('shop:spoil', ({ item, n, cost }) => DTC.UI.toast(item.name + ' để lâu hư ' + n + ' ' + item.unit + ', phải bỏ' + (cost ? ' (mất ' + k(cost) + ').' : '.'), 4000));
       DTC.on('shop:give', ({ item, n, joy }) => DTC.UI.toast('Biếu cả dãy ' + n + ' ' + item.unit + ' ' + item.name.toLowerCase() + (joy ? ': ai cũng vui (+1 hài lòng).' : ': mới biếu hôm trước, lần này người ta nhận thôi.'), 3500));
       DTC.on('shop:steal', ({ item, n }) => DTC.UI.toast('Đông khách quá, có người lén lấy ' + n + ' ' + item.unit + ' ' + item.name.toLowerCase() + ' rồi chuồn!', 4000));
       DTC.on('shop:tabLost', ({ tenant, amount }) => DTC.UI.toast(cap(tenant.call) + ' dọn đi, sổ tạp hoá ' + k(amount) + ' coi như mất.', 4500));

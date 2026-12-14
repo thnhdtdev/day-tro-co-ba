@@ -26,11 +26,13 @@
   <script src="../js/gfx/inside-art.js"></script>
   <script src="../js/gfx/inside-art-rooms.js"></script>
   <script src="../js/gfx/inside-art-more.js"></script>
+  <script src="../js/gfx/inside-art-garden.js"></script>
   <script>
     const q = new URLSearchParams(location.search), Z = +(q.get('z') || 3), ONLY = q.get('phong'), ON = q.has('on');
     const IA = DTC.InsideArt, D = DTC.data.inside, T = D.T, out = document.getElementById('out');
     const names = {}; for (const s of DTC.data.home.slots) names[s.id] = s;
-    const ROOM = { pk: 'Phòng khách', ng: 'Phòng ngủ + góc làm việc', bep: 'Bếp', wc: 'Phòng tắm' };
+    const ROOM = { pk: 'Phòng khách', ng: 'Phòng ngủ + góc làm việc', bep: 'Bếp', wc: 'Phòng tắm', san: 'Sân trước (thêm ?thang=1 xem mai Tết, ?thang=4 xoài)' };
+    if (q.get('thang')) DTC.Clock = { fake: true, month: +q.get('thang'), hour: 10, night: 0 };
     const kindOf = (id, L) => { const it = D.items[id]; return it.kinds ? it.kinds[L] : it.kind; };
     const t0 = performance.now();
     const cells = [];
@@ -47,6 +49,8 @@
       const draw = () => {
         g.setTransform(Z, 0, 0, Z, 0, 0);
         const x = 8, y = 50, t = (performance.now() - t0) / 1000;
+        const yard = it.room === 'san';
+        if (yard) { IA.yardBack(g, 1, 0, wall ? 22 : y - 40, W, 40); g.fillStyle = '#a48c6a'; g.fillRect(0, y, W, H - y); IA.draw(g, id, L, x, wall ? 22 : y, w, wall ? 40 : d, { t, hour: 10.2 }); return; }
         g.fillStyle = '#efe4cc'; g.fillRect(0, 0, W, y - (wall ? 28 : 0));          // tường
         g.fillStyle = '#b89a70'; g.fillRect(0, y - 4, W, 4);
         g.fillStyle = '#e8e6e0'; g.fillRect(0, y, W, H - y);                      // sàn
@@ -82,7 +86,7 @@
       const ft = document.createElement('div'); ft.className = 'title'; ft.textContent = 'Sàn (' + fid + ')'; frow.appendChild(ft);
       names[fid].lv.forEach((lv, L) => {
         const cv = document.createElement('canvas'); cv.width = 64 * Z; cv.height = 40 * Z;
-        const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(Z, 0, 0, Z, 0, 0); IA.roomFloor(g, r, L, 0, 0, 64, 40);
+        const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.setTransform(Z, 0, 0, Z, 0, 0); if (r === 'san') IA.yardGround(g, L, 1, 0, 0, 64, 40, 1, 16); else IA.roomFloor(g, r, L, 0, 0, 64, 40);
         const c = document.createElement('div'); c.className = 'cell'; c.appendChild(cv); c.appendChild(document.createTextNode('Cấp ' + L + ': ' + lv.name)); frow.appendChild(c);
       });
       out.appendChild(frow);

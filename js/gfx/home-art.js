@@ -801,22 +801,29 @@
   // Món chỉ có hình nhìn từ trên (js/gfx/inside-art-more.js): ảnh xem trước vẽ món đó trên một mẩu sàn / tường
   function insidePreview(id, L) {
     const IA = DTC.InsideArt, it = DTC.data.inside.items[id], c = document.createElement('canvas');
-    const kind = it ? (it.kinds ? it.kinds[L] : it.kind) : 'floor';
+    const yard = !!it && it.room === 'san', tier = DTC.state && DTC.state.home ? DTC.state.home.tier : 0;
+    if (id === 'v-loi') {                                                // nền sân
+      c.width = 52; c.height = 36;
+      IA.yardGround(c.getContext('2d'), L, tier, 2, 2, 48, 32, 1, 16);
+      return c;
+    }
+    let kind = it ? (it.kinds ? it.kinds[L] : it.kind) : 'floor';
     let s = it && it.size && it.size[L];
-    if (s == null && it && it.size) s = it.size.find(v => v != null);   // "Chưa có": khung trống cỡ món
+    if (s == null && it && it.size) { s = it.size.find(v => v != null); if (it.kinds) kind = it.kinds[it.size.indexOf(s)]; }   // "Chưa có": khung trống cỡ món
     if (kind === 'wall') {
       const w = (s || 1) * 16;
       c.width = w + 4; c.height = 36;
       const g = c.getContext('2d');
       g.fillStyle = '#efe4cc'; g.fillRect(0, 0, c.width, c.height);
+      if (yard) IA.yardBack(g, tier, 0, -2, c.width, 40);
       if (L > 0 || (it.size && it.size[0] != null)) IA.draw(g, id, L, 2, -2, w, 40, { t: 0 });
       return c;
     }
     const w = (s ? s[0] : 1) * 16, d = (s ? s[1] : 1) * 16, h = Math.max(4, IA.height(id, L)), pad = kind === 'rug' ? 2 : 4;
     c.width = w + 4; c.height = d + h + pad + 2;
     const g = c.getContext('2d');
-    g.fillStyle = '#efe4cc'; g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#e2d6bc'; g.fillRect(0, c.height - d - 2, c.width, d + 2);
+    g.fillStyle = yard ? '#cfe6ee' : '#efe4cc'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = yard ? '#a48c6a' : '#e2d6bc'; g.fillRect(0, c.height - d - 2, c.width, d + 2);
     if (it.size && it.size[L] != null) IA.draw(g, id, L, 2, c.height - d - 2, w, d, { t: 0 });
     return c;
   }

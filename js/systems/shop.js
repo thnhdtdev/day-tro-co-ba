@@ -98,16 +98,17 @@
     stock(id) { return S().stock[id] || 0; },
     pending(id) { const o = S().order, r = S().rush; return ((o && o.items[id]) || 0) + ((r && r.items[id]) || 0); },
     // Phần kệ còn hàng (0–1): số món thường còn hàng / tổng số món thường (hàng mùa có khách riêng: seasonCust)
-    get fill() { const L = this.items.filter(x => !x.season); return L.filter(x => this.stock(x.id) > 0).length / L.length; },
-    get empties() { return this.items.filter(x => this.stock(x.id) <= 0 && !(x.season && this.seasonLate(x.season))); },
+    get fill() { const L = this.items.filter(x => !x.season && !x.home); return L.filter(x => this.stock(x.id) > 0).length / L.length; },
+    get empties() { return this.items.filter(x => !x.home && this.stock(x.id) <= 0 && !(x.season && this.seasonLate(x.season))); },
     // ----- Cấp tiệm -----
     get tier() { return D().tiers[(S() && S().lvl || 1) - 1]; },
     get next() { return D().tiers[S().lvl] || null; },               // cấp kế (null = đã nâng hết)
-    get items() { const l = S() ? S().lvl : 1; return D().items.filter(x => (x.tier || 1) <= l && (!x.season || this.seasonOn(x.season))); },   // món đang bán
+    get items() { const l = S() ? S().lvl : 1; return D().items.filter(x => (x.tier || 1) <= l && (!x.season || this.seasonOn(x.season)) && (!x.home || this.stock(x.id) > 0)); },   // món đang bán (hàng nhà trồng: khi còn)
+    get homeItems() { return D().items.filter(x => x.home); },
     // Món nhập được: đang bán + hàng mùa sắp tới (đặt trước). Ngày cuối mùa thì thôi (sáng mai giao là hết mùa).
     get orderable() {
       const l = S() ? S().lvl : 1;
-      return D().items.filter(x => (x.tier || 1) <= l && (!x.season || (this.seasonOn(x.season) && !this.seasonEnds(x.season)) || this.seasonPre(x.season)));
+      return D().items.filter(x => !x.home && (x.tier || 1) <= l && (!x.season || (this.seasonOn(x.season) && !this.seasonEnds(x.season)) || this.seasonPre(x.season)));
     },
     has(id) { return (this.item(id).tier || 1) <= S().lvl; },
     // ----- Mùa (Bước D) -----
@@ -153,7 +154,7 @@
       sh.month.clear += loss; sh.total.clear += loss;
       DTC.emit('shop:clear', { list, back, loss });
     },
-    capOf(id) { const x = this.item(id); return x.season ? x.cap : Math.round(x.cap * this.tier.cap / x.pack) * x.pack; },   // hàng mùa: chỗ bày cố định
+    capOf(id) { const x = this.item(id); return x.season || x.home ? x.cap : Math.round(x.cap * this.tier.cap / x.pack) * x.pack; },   // hàng mùa, hàng nhà trồng: chỗ bày cố định
     get queue() { return this.tier.queue || D().queue; },
     get patience() { return D().patience * (this.tier.patience || 1); },
     // Độ hay mua của món (tủ mát: món lạnh bán chạy)
@@ -231,6 +232,7 @@
       const want = {}, short = [];
       let left = DTC.state.money - D().staff.keep;                // chừa lại ít tiền trong túi
       for (const x of this.items.slice().sort((a, b) => this.pop(b) - this.pop(a))) {
+        if (x.home) continue;
         if (x.season && (this.seasonLate(x.season) || this.seasonEnding(x.season, 4) || !this.orderable.includes(x))) continue;   // qua ngày lễ / mấy ngày cuối mùa: thôi nhập (nhập về bán không kịp, sang tháng xả lỗ)
         const c = this.capOf(x.id);
         if (this.stock(x.id) + this.pending(x.id) >= c * D().staff.restockAt) continue;

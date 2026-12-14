@@ -110,9 +110,29 @@
     now.appendChild(mid);
     box.appendChild(now);
     if (itemId === 'mt-son' && cur >= 2) box.appendChild(paintPicker());
+    if (x.spot) box.appendChild(el('div', 'rp-note', 'Sân: đã dùng ' + H().yardUsed + '/' + H().yardCap + ' chỗ (cây, rau, hoa, mai, hồ cá, chỗ ngồi, chuồng gà).'
+      + (x.care ? ' Món vườn tốn ' + U.moneyShort(D().yard.care) + '/tháng tiền chăm (nước, phân).' : '')));
+    if (itemId === 'v-rau' || itemId === 'v-ga') produceBox(box, itemId === 'v-rau' ? 'raunha' : 'trungta');
+    if (x.spot && cur >= 1) {                                              // dẹp bỏ món vườn: bấm hai lần cho chắc
+      const back = H().refund(itemId), id = itemId;
+      const b = btn('big-btn small alt hm-remove', 'Dẹp bỏ' + (back ? ' (bán ve chai ' + U.moneyShort(back) + ')' : ''), () => {
+        if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Bấm lần nữa để dẹp ' + x.lv[cur].name.toLowerCase(); return; }
+        if (H().removeSpot(id)) { DTC.Sound.play('click'); DTC.UI.toast('Đã dẹp ' + x.lv[cur].name.toLowerCase() + '. Sân trống thêm một chỗ.'); renderItem(); }
+      });
+      box.appendChild(b);
+    }
     if (cur + 1 < x.lv.length) box.appendChild(el('div', 'tcard-h', 'Nâng lên'));
     for (let L = cur + 1; L < x.lv.length; L++) box.appendChild(levelRow(itemId, L));
     if (cur + 1 >= x.lv.length) box.appendChild(el('p', 'rp-note', 'Món này đã tốt nhất rồi.'));
+  }
+  // Rau / trứng nhà trồng: lên kệ tiệm tạp hoá, chưa mở tiệm thì để trong giỏ, biếu người thuê
+  function produceBox(box, id) {
+    const n = H().produce[id], it = DTC.Shop.item(id);
+    if (!n) return;
+    if (DTC.Shop.opened) { box.appendChild(el('div', 'rp-note next', 'Mỗi sáng ' + n + ' ' + it.unit + ' ' + it.name.toLowerCase() + ' lên kệ tiệm tạp hoá (đang có ' + DTC.Shop.stock(id) + ' ' + it.unit + ').')); return; }
+    const b = DTC.state.home.yard.basket[id] || 0;
+    box.appendChild(el('div', 'rp-note next', 'Chưa mở tiệm tạp hoá: ' + it.name.toLowerCase() + ' để trong giỏ (đang có ' + b + '/' + n * D().yard.basketDays + ' ' + it.unit + '). Mở tiệm thì tự lên kệ bán.'));
+    if (H().basketN) box.appendChild(btn('big-btn small alt', 'Biếu cả dãy trọ giỏ rau trứng', () => { if (H().giveBasket()) { DTC.Sound.play('buy'); renderItem(); } }));
   }
   // Chọn màu nhà (Sơn nhà cấp 2 trở lên)
   function paintPicker() {
@@ -299,7 +319,7 @@
       $('btn-home-shop').addEventListener('click', () => { DTC.Sound.play('click'); DTC.HomeBuild.toggle(); });   // ngăn kéo Sắm đồ (js/ui/home-build.js)
       $('home-shop').addEventListener('click', e => { if (e.target.id === 'home-shop') closeShop(); });
       DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom', 'home:tier', 'home:build', 'home:owned']);
-      DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy', 'home:tier', 'home:paint']);
+      DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy', 'home:tier', 'home:paint', 'day:start']);
       DTC.on('home:slotTap', ({ id }) => { if (DTC.HomeBuild.tap(id)) return; DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
       DTC.on('home:tap', () => closeItem());
       DTC.on('trong:tap', () => closeItem());
@@ -321,6 +341,16 @@
           : 'Mùng 1 Tết, thắp nhang trên bàn thờ cũ của Cô Ba. Cô dặn: “Nhớ lau bàn thờ, cắm bình hoa cho ông bà nha con.”';
         setTimeout(() => DTC.UI.toast(t, 5000), 1500);
       });
+      // Sân vườn: Tết mai nở, trả chậu mai thuê, biếu giỏ rau trứng
+      DTC.on('home:mai', ({ lv, lat }) => {
+        const t = lv === 1 ? 'Mùng 1 Tết, chậu mai thuê nở vàng rực trước sân. Ai đi ngang cũng khen.'
+          : lat === 'dung' ? 'Mùng 1 Tết, mai nhà mình nở vàng rực, cả xóm qua chụp hình (Thân xóm +5). Cô Ba gọi video: “Mai nở đúng mùng 1, đẹp y như hồi cô còn ở đó. Giỏi quá con!”'
+          : lat === 'som' ? 'Mai nở bung từ hai mươi mấy tháng Chạp, tới mùng 1 rụng gần hết cánh. Ông Tám: “Lần sau đừng tưới phân kích nha con.”'
+          : 'Mùng 1 mai mới lú nụ, qua mùng 5 mới nở. Ông Tám cười: “Mai nở trễ là lộc tới trễ, không sao.”';
+        setTimeout(() => { if (lat === 'dung' && lv >= 2) DTC.Sound.play('party'); DTC.UI.toast(t, 7000); }, 3500);
+      });
+      DTC.on('home:maiBack', () => setTimeout(() => DTC.UI.toast('Qua Tết, người ta tới chở chậu mai thuê về. Sân trống một chỗ.', 4500), 2000));
+      DTC.on('home:basket', ({ joy, what }) => DTC.UI.toast('Biếu cả dãy ' + what.join(', ') + (joy ? ': ai cũng vui (+1 hài lòng).' : ': mới biếu hôm trước, lần này người ta nhận thôi.'), 4000));
       DTC.on('home:soon', ({ name }) => { DTC.Sound.play('click'); closeItem(); DTC.UI.toast(name + ': sắp có. Sau này sang tên, sửa nhà rồi mới sắm lại được.', 3500); });
       DTC.on('home:neighbor', ({ id }) => {
         DTC.Sound.play('click');

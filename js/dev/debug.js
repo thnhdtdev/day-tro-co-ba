@@ -36,6 +36,10 @@
 //   ?suanha              nhà đã sang tên + sửa xong (cấp 1, có gác lửng), về Nhà mình · ?suanha=dang: đang sửa (xong đầu tháng sau)
 //                        ?suanha=ten: Cô Ba sang tên ngay · ?suanha=on: hàng xóm than ồn ngay · ?suanha=ngap: nước vô nhà ngay
 //                        kết hợp ?nha=3 để có đồ cấp 3 (đồ gắn vào nhà chỉ mua được từ nhà cấp 1)
+//   ?vuon                sân vườn (Bước 4), vào trong nhà: rau cấp 1, xoài, lu cá, chuồng gà · ?vuon=2: các món đó cấp 2
+//                        ?vuon=rau:2,mai:2,ngoi:2,hoa:3 tự chọn món:cấp (rau cay hoa mai ho ngoi ga den loi; bỏ qua cấp nhà, số chỗ)
+//                        thêm ,trai (cây ra trái, hỏi liền) · ,trom (con nít hái trộm xoài) · ,lat (lặt lá mai) · ,tet (mai lặt đúng ngày, báo Tết nở)
+//                        kết hợp ?tiem (rau trứng lên kệ), ?thang=12 / thang=1 (tháng Chạp / Tết: xem mai), ?gio=20 (đèn sân), ?suanha (sân lát gạch)
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
@@ -49,7 +53,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -86,6 +90,7 @@
       xe: q.has('xe') ? (q.get('xe') || '2').split(',').filter(Boolean) : null,
       suanha: q.has('suanha') ? q.get('suanha') || '' : null,
       trong: q.has('trong'),
+      vuon: q.has('vuon') ? (q.get('vuon') || '').split(',').filter(Boolean) : null,
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -235,6 +240,20 @@
         if (v === 'on') { h.tier = 1; h.lv['pk-loa'] = 1; DTC.Situations.schedule('nha-on-ao', null, null, t0); }
         if (v === 'ngap') { h.flood = 3000000; DTC.Situations.schedule('nha-ngap', null, null, t0); }
         if (h.tier >= 1) DTC.Home.tile(h);
+      }
+      if (p.vuon) {                                   // sân vườn: có sẵn món, tình huống ngay
+        const h = s.home, t0 = s.time.day + s.time.t + 0.05, v = p.vuon, Hm = DTC.Home;
+        const names = { rau: 'v-rau', cay: 'v-cay', hoa: 'v-hoa', mai: 'v-mai', ho: 'v-ho', ngoi: 'v-ngoi', ga: 'v-ga', den: 'v-den', loi: 'v-loi' };
+        h.met = true; p.trong = true;
+        const set = (id, L) => { const k = Math.min(L, Hm.slot(id).lv.length - 1); if (k > 0) h.lv[id] = k; else delete h.lv[id]; };
+        const L0 = Number(v.find(x => /^\d$/.test(x)) || 1);
+        if (!v.some(x => x.includes(':'))) { set('v-rau', L0); set('v-cay', Math.max(2, L0)); set('v-ho', L0); set('v-ga', L0); }
+        for (const x of v) { const [k, n] = x.split(':'); if (names[k] && n != null) set(names[k], Number(n)); }
+        Hm.harvest();
+        if (v.includes('trai')) { h.yard.fruit = { id: 'xoai', name: 'xoài', sell: 1500000 }; DTC.Situations.schedule('nha-hai-trai', null, null, t0); }
+        if (v.includes('trom')) DTC.Situations.schedule('nha-hai-trom', null, null, t0);
+        if (v.includes('lat')) { if (Hm.level('v-mai') < 2) set('v-mai', 2); DTC.Situations.schedule('nha-lat-la', null, null, t0); }
+        if (v.includes('tet')) { if (Hm.level('v-mai') < 1) set('v-mai', 2); h.yard.lat = 'dung'; setTimeout(() => DTC.emit('home:mai', { lv: Hm.level('v-mai'), lat: 'dung', good: true }), 1200); }
       }
       if (p.trong && p.nha === null) p.nha = '';
       if (p.nha !== null) {                           // Nhà mình: về nhà ngay, có tiền mua sắm

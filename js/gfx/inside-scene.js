@@ -1,7 +1,9 @@
 // Trong nhà mình, nhìn từ trên xuống (place 'trong'). Số liệu chỗ đặt ở data/inside.js, hình ở js/gfx/inside-art.js + inside-art-rooms.js.
 //   Ngoài xóm vẫn nhìn ngang (js/gfx/home-scene.js). Nút "Vào nhà" / "Ra sân" / "Bố trí" ở js/ui/home-panel.js.
-//   Mặt bằng: phòng khách → phòng ngủ → bếp → phòng tắm nằm cạnh nhau, cách một vách; giữa hai phòng có một ô cửa thông.
-//     Lưới ô chung cho cả nhà (cột toàn cục), đi qua vách chỉ ở hàng có cửa. Cửa chính ở tường trái phòng khách (ra sân).
+//   Mặt bằng: sân trước → phòng khách → phòng ngủ → bếp → phòng tắm nằm cạnh nhau, cách một vách; giữa hai phòng có một ô cửa thông.
+//     Lưới ô chung cho cả nhà (cột toàn cục), đi qua vách chỉ ở hàng có cửa. Cửa chính giữa sân và phòng khách, cổng ở rào trái sân.
+//   Sân trước (Bước 4, phòng yard): không có tường sau mà là trời + tường rào (InsideArt.yardBack), nền theo v-loi (yardGround),
+//     nhà cũ (cấp 0) sân đất cỏ dại mọc ở ô trống. Cây, hồ cá, chuồng gà… hình ở js/gfx/inside-art-garden.js.
 //   Món: cùng cấp với Nhà mình (DTC.Home.level), chỗ đặt tính ở resolve(): chỗ người chơi chọn (state.home.layout, ô trong phòng),
 //     đụng món khác (ví dụ nâng cấp to ra) thì tự dời qua chỗ trống gần nhất trong phòng. Món 'on' (bếp, đồ bếp, máy tính) đi theo món chủ.
 //   Chủ trọ (ngày trong game chỉ 20 giây nên không chạy theo lịch ngoài xóm): thức thì làm việc nhà theo giờ —
@@ -46,7 +48,7 @@
   const tier = () => DTC.state.home.tier;
   // ô cửa: [cột toàn cục, hàng]
   function doorTiles() {
-    const out = [[room('pk').c0, D().front.row]];
+    const out = [[ROOMS[0].c0, D().front.row]];                       // cổng (rào trái sân trước)
     for (const d of D().doors) { const a = room(d.a), b = room(d.b); out.push([a.c0 + a.cols - 1, d.row], [b.c0, d.row]); }
     return out;
   }
@@ -209,6 +211,7 @@
     eat:    { item: 'bep-an', seat: true, dur: [4, 7] },
     cook:   { item: 'bep-tu', ox: 0.85, dur: [4, 7] },
     fridge: { item: 'bep-lanh', ox: 0.5, dur: [1.5, 3] },
+    bench:  { item: 'v-ngoi', seat: true, dur: [5, 9] },
     water:  { item: 'bep-nuoc', ox: 0.5, dur: [1.5, 2.5] },
     wash:   { item: 'wc-lav', ox: 0.5, dur: [2, 4] },
     shower: { item: 'wc-tam', ox: 0.5, dur: [3, 5] },
@@ -218,9 +221,9 @@
     closet: { item: 'ng-tu', ox: 0.5, dur: [2, 3] },
   };
   function plan(h) {
-    if (h < 8) return [['wash', 3], ['shower', 2], ['cook', 2], ['eat', 2], ['water', 1], ['altar', 1], ['closet', 1]];
-    if (h < 16.5) return [['desk', 4], ['look', 3], ['fridge', 1], ['water', 1], ['sofa', 1], ['fish', 1], ['shelf', 1]];
-    if (h < 19) return [['cook', 4], ['eat', 3], ['fridge', 1], ['shower', 2], ['look', 1]];
+    if (h < 8) return [['wash', 3], ['shower', 2], ['cook', 2], ['eat', 2], ['water', 1], ['altar', 1], ['closet', 1], ['yard', 2]];
+    if (h < 16.5) return [['desk', 4], ['look', 3], ['fridge', 1], ['water', 1], ['sofa', 1], ['fish', 1], ['shelf', 1], ['yard', 1]];
+    if (h < 19) return [['cook', 4], ['eat', 3], ['fridge', 1], ['shower', 2], ['look', 1], ['yard', 2], ['bench', 2]];
     return [['sofa', 5], ['desk', 2], ['shower', 1], ['look', 1], ['wash', 1]];
   }
   const asleep = h => h < 6.6 || h >= 22.6;
@@ -242,8 +245,8 @@
     a.dir = a.y > bot ? 'up' : a.y < top ? 'down' : cx < a.x ? 'left' : 'right';
   }
   function startAct(a, name) {
-    if (name === 'look') {
-      const list = Object.values(P()).filter(p => p.kind !== 'rug' && p.kind !== 'wall' && p.kind !== 'on');
+    if (name === 'look' || name === 'yard') {                          // ngắm đồ / ra sân tưới cây, cho gà ăn
+      const list = Object.values(P()).filter(p => p.kind !== 'rug' && p.kind !== 'wall' && p.kind !== 'on' && (name === 'look' || room(p.room).yard));
       const p = U.pick(list), tile = p && beside(p, px(p) + p.w * 8, ty(p.y + p.d) + 8);
       if (!tile) return false;
       a.act = 'look';
@@ -285,7 +288,8 @@
     if (a.state !== 'idle') return;
     a.wait -= dt;
     if (a.wait > 0 || sleepy) return;
-    const opts = plan(h).filter(([n]) => n === 'look' || P()[ACT[n].item]);
+    const yardHas = Object.values(P()).some(p => room(p.room).yard && p.kind === 'floor');
+    const opts = plan(h).filter(([n]) => n === 'look' || (n === 'yard' ? yardHas : P()[ACT[n].item]));
     const tot = opts.reduce((s, o) => s + o[1], 0);
     let r = Math.random() * tot, pick = 'look';
     for (const [n, w] of opts) { if ((r -= w) < 0) { pick = n; break; } }
@@ -368,16 +372,29 @@
   function wallTopStrip(g, x, y, w, h) { R(g, x, y, w, h, '#6a5648'); R(g, x, y, w, 1, '#8a7464'); }
   function walls(g, v) {
     P();
-    const t = tier(), fr = D().front.row;
+    const t = tier(), fr = D().front.row, Y = ROOMS[0], main = D().doors.find(d => d.main);
     R(g, v.left, v.top, v.W, v.H, '#1f1a22');
-    // ngoài cửa chính: sân
-    if (t >= 1) { R(g, -60, ty(fr) - 20, 54, 56, '#a85e44'); for (let y = ty(fr) - 20; y < ty(fr) + 36; y += 4) for (let x = -60 + ((y / 4) % 2) * 4; x < -6; x += 8) R(g, x, y, 7, 3, '#c47a5a'); }
-    else { R(g, -60, ty(fr) - 20, 54, 56, '#8f8466'); for (let i = 0; i < 40; i++) R(g, -58 + Math.floor(hash(i) * 50), ty(fr) - 18 + Math.floor(hash(i + 9) * 50), 1, 2, i % 2 ? '#6f9a4a' : '#86ad5a'); }
+    // ngoài cổng: ngõ xóm Hoa Sứ (bê tông)
+    R(g, -60, WT - 6, 54, Y0 + HH + 10 - WT + 6, '#8a8478');
+    for (let y = WT; y < Y0 + HH + 10; y += 12) R(g, -60, y, 54, 1, '#7a746a');
+    for (let i = 0; i < 30; i++) R(g, -58 + Math.floor(hash(i) * 50), WT + Math.floor(hash(i + 9) * (Y0 + HH - WT)), 2, 1, i % 2 ? '#9a9488' : '#76706a');
     g.font = '6px "VT323", monospace'; g.textBaseline = 'top'; g.textAlign = 'left';
-    g.fillStyle = '#e8e0c8'; g.fillText('← Sân', -40, ty(fr) + 18);
+    g.fillStyle = '#f4ecd8'; g.fillText('← Ngõ', -40, ty(fr) + 4);
     const nt = DTC.Clock.night, tt = now();
     for (const rm of ROOMS) {
       const x0 = rm.x0, w = rm.cols * T;
+      if (rm.yard) {                                                       // sân trước: trời + rào, nền sân, cỏ dại
+        A().yardBack(g, t, x0, WT, w, WH);
+        g.save(); g.beginPath(); g.rect(x0, Y0, w, HH); g.clip();
+        A().yardGround(g, H().level(rm.floor), t, x0, Y0, w, HH, fr, T);
+        if (t === 0 && H().level(rm.floor) === 0) {
+          const o = occ(null).g;
+          for (let r = 0; r < ROWS; r++) for (let c = 0; c < rm.cols; c++) if (!o[r][rm.c0 + c] && r !== fr && hash(c * 7 + r * 13) > 0.35) A().weeds(g, x0 + c * T, ty(r), c * 31 + r * 17);
+        }
+        g.restore();
+        R(g, x0, Y0, w, 2, 'rgba(40, 30, 50, 0.18)');
+        continue;
+      }
       // tường sau
       R(g, x0, WT, w, WH, t >= 1 ? '#efe4cc' : '#d6cab0');
       A().wallFace(g, rm.wall, t, x0, WT, w, WH);
@@ -412,18 +429,26 @@
       R(g, x - 3, y + wh + 1, ww + 6, 2, t >= 1 ? '#f4f4f6' : '#8a6a4a');
       if (wd.sill) A().draw(g, 'v-chau', H().level('v-chau'), x, y + wh + 1, ww, 0, {});
     }
-    // đầu tường: trên, trái (cửa chính), phải, trước, vách giữa phòng (có ô cửa)
-    wallTopStrip(g, -6, WT - 6, W + 12, 6);
-    wallTopStrip(g, -6, WT, 6, ty(fr) - WT); wallTopStrip(g, -6, ty(fr + 1), 6, Y0 + HH - ty(fr + 1));
+    // đầu tường: trên, trái (rào sân, có cổng), phải, trước, vách giữa phòng (có ô cửa)
+    const fence = (x, y, w, h) => { R(g, x, y, w, h, t >= 1 ? '#d8d0bc' : '#9a8e76'); R(g, x, y, w, 1, t >= 1 ? '#f4ecd8' : '#b8ab90'); };
+    const yw = Y.cols * T;
+    wallTopStrip(g, Y.x0 + yw, WT - 6, W - yw + 6, 6);
+    fence(-6, WT - 6, yw + 6, 6);
+    fence(-6, WT, 6, ty(fr) - WT); fence(-6, ty(fr + 1), 6, Y0 + HH - ty(fr + 1));
     wallTopStrip(g, W, WT, 6, Y0 + HH - WT);
-    wallTopStrip(g, -6, Y0 + HH, W + 12, 6); R(g, -6, Y0 + HH + 6, W + 12, 4, '#3a2e28');
-    R(g, -6, ty(fr), 6, T, t >= 1 ? '#c9b89a' : '#8a7a60');
-    const door = H().level('mt-cua');                                    // cánh cửa chính mở vào trong
-    R(g, 0, ty(fr) - 12, 3, 12, ['#7a5a3a', '#8a5a3a', '#5c3820', '#3a3e48', '#2b2226'][Math.min(4, door)] || '#7a5a3a'); R(g, 0, ty(fr) - 12, 3, 1, '#c9a070');
+    fence(-6, Y0 + HH, yw + 6, 6); wallTopStrip(g, Y.x0 + yw, Y0 + HH, W - yw + 6, 6); R(g, -6, Y0 + HH + 6, W + 12, 4, '#3a2e28');
+    R(g, -6, ty(fr), 6, T, '#8a8478');
+    const gate = H().level('mt-cong');                                   // cánh cổng mở vào sân
+    const gc = ['#7a4a32', '#3a5a8a', '#c9ced6', '#2b2226', '#3a3e48'][Math.min(4, gate)];
+    R(g, 0, ty(fr) - 12, 2, 12, gc); for (let j = ty(fr) - 11; j < ty(fr); j += 3) R(g, 1, j, 1, 1, '#d8c8a8');
     for (const d of D().doors) {
       const b = room(d.b), x = b.x0 - GAP;
       wallTopStrip(g, x, WT - 6, GAP, ty(d.row) - WT + 6); wallTopStrip(g, x, ty(d.row + 1), GAP, Y0 + HH - ty(d.row + 1));
       R(g, x, ty(d.row), GAP, T, '#8a7a60'); R(g, x, ty(d.row), GAP, 1, '#5a4a42'); R(g, x, ty(d.row + 1) - 1, GAP, 1, '#5a4a42');
+    }
+    if (main) {                                                           // cánh cửa chính mở vào phòng khách
+      const door = H().level('mt-cua'), dx = room(main.b).x0;
+      R(g, dx, ty(main.row) - 12, 3, 12, ['#7a5a3a', '#8a5a3a', '#5c3820', '#3a3e48', '#2b2226'][Math.min(4, door)] || '#7a5a3a'); R(g, dx, ty(main.row) - 12, 3, 1, '#c9a070');
     }
     // tên phòng trên đầu tường
     g.font = '6px "VT323", monospace'; g.textBaseline = 'top';
@@ -508,7 +533,8 @@
     if (ownerAt('sleep')) { if (H().level('ng-den') >= 2) glow(room('ng'), ['255, 190, 120', 0.25], 0.4); }
     else if (rm.id === 'pk') glow(rm, DTC.HomeArt.ART['pk-den'].glow(H().level('pk-den'), t));
     else if (rm.id === 'ng') glow(rm, DTC.HomeArt.ART['ng-den'].glow(H().level('ng-den'), t));
-    else glow(rm, GLOW[rm.id]);
+    else if (!rm.yard) glow(rm, GLOW[rm.id]);
+    if (H().level('v-den') >= 1) glow(ROOMS[0], ['255, 210, 140', 0.1 + 0.05 * H().level('v-den')], 1);   // đèn sân
     const tv = P()['pk-tv'];
     if (tv && sitting('pk-ghe')) { g.fillStyle = 'rgba(90, 150, 255, ' + (0.1 + 0.04 * Math.sin(t * 5)) * n + ')'; g.fillRect(px(tv) - 8, ty(0), tv.w * T + 16, T * 4); }
     const desk = P()['lv-ban'];

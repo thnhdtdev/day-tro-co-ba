@@ -1,6 +1,7 @@
 // Nhà mình (KICH-BAN-NHA.md): nhà của chủ trọ ở xóm Hoa Sứ, cảnh riêng, không liên quan cảnh dãy trọ.
 // Chương 1 ở nhà cũ của Cô Ba (chưa sang tên: chỉ sắm đồ để rời). Bước 0: cảnh nhà cũ + 13 món đầu. Bước 3: phòng khách, bếp đủ,
 // phòng tắm, mặt tiền, bàn thờ; đầu Chương 2 Cô Ba sang tên (nha-sang-ten), sửa nhà 40tr (cấp 1, 1 tháng, vẫn ở trong nhà, có gác lửng).
+// Bước 4: sân vườn (món v-*, sân trước ở cảnh trong nhà; yard: số chỗ, tiền chăm, trái theo mùa, mai Tết; tình huống nha-hai-trai / nha-hai-trom / nha-lat-la).
 //   tiers   6 cấp nhà (cấp 0–1 xây được; cấp 2 trở lên để sẵn số cho bước sau, bảng hiện "sắp có")
 //   rooms   các khu trong nhà, thứ tự = thứ tự tab trong bảng Mua sắm
 //   slots   từng món: id, room, name, w (trọng số Sang: 1 nhỏ, 2 vừa, 3 lớn), lv[0..4]:
@@ -34,7 +35,7 @@ DTC.data.home = {
     { id: 'lv', name: 'Góc làm việc' },
     { id: 'tho', name: 'Thờ cúng' },
     { id: 'mt', name: 'Mặt tiền' },
-    { id: 'v', name: 'Cây cối' },
+    { id: 'v', name: 'Sân vườn' },
   ],
   // Sửa nhà (cấp 1): Cô Ba sang tên rồi mới sửa được. Xong thì bà Chín qua coi.
   repair: {
@@ -416,6 +417,66 @@ DTC.data.home = {
       { name: 'Sen đá, xương rồng', price: 500000 },
       { name: 'Lan hồ điệp', price: 3000000 },
     ] },
+    // ----- Sân vườn (Bước 4): sân trước nhà, nhìn từ trên xuống ở cảnh trong nhà (data/inside.js phòng 'san') -----
+    //   spot: chiếm một chỗ trong sân (yard.spots theo cấp nhà) · care: tốn tiền chăm vườn mỗi tháng (yard.care)
+    //   veg / egg: mỗi ngày bao nhiêu bó rau / trứng gà ta cho tiệm tạp hoá (theo cấp) · months: chỉ mua được tháng đó (thuê mai Tết)
+    { id: 'v-rau', room: 'v', name: 'Vườn rau', w: 2, spot: true, care: true, veg: [0, 3, 6, 12], lv: [
+      { name: 'Chưa có' },
+      { name: 'Thùng xốp rau muống, cải', price: 300000, fx: 'Mỗi sáng 3 bó rau nhà trồng lên kệ tiệm tạp hoá, không tốn tiền nhập.' },
+      { name: 'Luống rau tưới nhỏ giọt', price: 3000000, fx: 'Mỗi sáng 6 bó rau cho tiệm.' },
+      { name: 'Nhà kính trồng rau thuỷ canh', price: 15000000, from: 3, fx: 'Mỗi sáng 12 bó rau cho tiệm (trên sân thượng).' },
+    ] },
+    { id: 'v-cay', room: 'v', name: 'Cây lớn', w: 3, spot: true, care: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Cây chuối', price: 200000, fx: 'Lá to che mát góc sân.' },
+      { name: 'Cây xoài', price: 2000000, fx: 'Tháng 4 xoài chín: biếu, bán hay để ăn. Cổng thấp thì con nít hay leo hái trộm.' },
+      { name: 'Xoài + mít + vú sữa', price: 8000000, from: 2, fx: 'Xoài tháng 4, mít tháng 6, vú sữa dịp Tết.' },
+      { name: 'Cây sanh cổ thụ dáng bonsai', price: 80000000, from: 4, fx: 'Không ra trái, mà ai đi ngang cũng dừng lại ngắm.' },
+    ] },
+    { id: 'v-hoa', room: 'v', name: 'Bồn hoa', w: 2, spot: true, care: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Hoa mười giờ', price: 200000, fx: 'Nở mỗi sáng, trưa là khép.' },
+      { name: 'Hoa giấy leo giàn', price: 1500000 },
+      { name: 'Hồng leo + cúc', price: 6000000 },
+      { name: 'Vườn hoa kiểu Anh', price: 30000000, from: 4 },
+    ] },
+    { id: 'v-mai', room: 'v', name: 'Mai vàng', w: 2, spot: true, care: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Thuê chậu mai Tết', price: 1000000, months: [12, 1], rent: true, fx: 'Chỉ thuê tháng Chạp và tháng Giêng. Luôn nở đúng Tết. Qua Tết trả chậu.' },
+      { name: 'Chậu mai vàng của mình', price: 8000000, fx: 'Rằm tháng Chạp nhớ lặt lá thì Tết nở đẹp: cả xóm qua chụp hình.' },
+      { name: 'Gốc mai cổ thụ', price: 50000000, from: 2, fx: 'Lặt lá đúng ngày thì Tết nở vàng cả sân.' },
+    ] },
+    { id: 'v-ho', room: 'v', name: 'Hồ cá', w: 3, spot: true, care: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Lu nước nuôi cá bảy màu', price: 300000 },
+      { name: 'Hồ xi măng cá vàng', price: 5000000 },
+      { name: 'Hồ koi có lọc tuần hoàn', price: 25000000, from: 2, fx: 'Thả cá koi được (cá koi có ở bước sau, mục Thú cưng).' },
+      { name: 'Hồ koi lớn + thác nước', price: 120000000, from: 4 },
+    ] },
+    { id: 'v-ngoi', room: 'v', name: 'Chỗ ngồi', w: 2, spot: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Ghế đá', price: 800000, fx: 'Chiều chủ trọ ra ngồi hóng mát.' },
+      { name: 'Xích đu sắt', price: 3000000 },
+      { name: 'Chòi gỗ', price: 12000000, from: 2 },
+      { name: 'Nhà kính uống trà', price: 50000000, from: 4 },
+    ] },
+    { id: 'v-ga', room: 'v', name: 'Chuồng gà', w: 1, spot: true, egg: [0, 2, 7], lv: [
+      { name: 'Chưa có' },
+      { name: 'Chuồng tre 3 gà mái', price: 500000, monthly: 60000, fx: 'Mỗi sáng 2 trứng gà ta lên kệ tiệm tạp hoá.' },
+      { name: 'Chuồng lưới 10 gà mái', price: 3000000, monthly: 150000, fx: 'Mỗi sáng 7 trứng gà ta cho tiệm.' },
+    ] },
+    { id: 'v-den', room: 'v', name: 'Đèn sân', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Đèn dây', price: 200000, from: 2 },
+      { name: 'Đèn năng lượng mặt trời', price: 1500000, from: 2 },
+      { name: 'Đèn trụ + đèn hắt lên cây', price: 8000000, from: 2 },
+    ] },
+    { id: 'v-loi', room: 'v', name: 'Nền sân', w: 2, lv: [
+      { name: 'Sân đất' },
+      { name: 'Lát gạch', price: 2000000, from: 2 },
+      { name: 'Cỏ nhung + đá bước', price: 6000000, from: 2 },
+      { name: 'Cỏ Nhật + sỏi trắng + đá tảng', price: 20000000, from: 4 },
+    ] },
   ],
 
   // Hạng nhà theo điểm Sang. Số mốc là số đầu, chỉnh bằng bot ở bước cuối.
@@ -429,6 +490,22 @@ DTC.data.home = {
   ],
 
   xom: { start: 20, max: 100, hello: 5 },
+  // Sân vườn (Bước 4): số chỗ trong sân theo cấp nhà (món spot), tiền chăm mỗi món care mỗi tháng (nước, phân),
+  //   giỏ rau trứng khi chưa mở tiệm tạp hoá giữ tối đa basketDays ngày; trái theo mùa (cây v-cay cấp from–to, tháng month,
+  //   bán cho bà Chín được sell [thấp, cao]); mai Tết: lặt lá ngày latDay tháng Chạp
+  yard: {
+    spots: [4, 4, 6, 8, 99, 99],
+    care: 50000,
+    basketDays: 3,
+    fruit: [
+      { id: 'xoai', name: 'xoài', month: 4, from: 2, to: 3, sell: [1000000, 2000000], steal: true },
+      { id: 'mit', name: 'mít', month: 6, from: 3, to: 3, sell: [1500000, 3000000] },
+      { id: 'vusua', name: 'vú sữa', month: 1, from: 3, to: 3, sell: [1000000, 2500000] },
+    ],
+    stealChance: 0.6,
+    latDay: 15,
+    full: 'Sân hết chỗ rồi ({n}/{n}). Dẹp bớt món khác (bấm món đó → Dẹp bỏ) hoặc chờ xây nhà phố (sân rộng hơn).',
+  },
   // Thân xóm mở gì (bảng Mua sắm hiện đủ, cái chưa có ghi "bước sau"). Cách lên Thân xóm ở bước này: mời uống trà lần đầu,
   // lên hạng nhà, nhận nuôi mèo cam, thi chim với ông Tám.
   xomPerks: [
@@ -472,6 +549,34 @@ DTC.data.situations.push(
       { label: 'Xin lỗi, biếu ông hộp trà', cost: 300000, effects: [{ nhaMoney: -300000 }], result: 'Ông Tám cầm hộp trà cười khà khà: “Ừ, thôi, trẻ mà, vui chút cũng được.”' },
       { label: 'Mặc kệ, nhà mình mà', lazy: true, effects: [{ xom: -3 }], result: 'Ông Tám lắc đầu bỏ về. Bà Chín nghe kể cũng không vui. (Thân xóm −3)' },
       { label: 'Bán luôn cái loa', effects: [{ home: 'sellNoise' }], result: '' },
+    ],
+  },
+  {
+    id: 'nha-hai-trai', face: 'baChin', title: 'Cây ra trái sai', who: 'none', scheduled: true, deadline: 4,
+    say: 'Cây {nha:trai} ngoài sân năm nay ra trái sai trĩu cành, chín thơm cả góc sân. Bà Chín đứng ngoài rào ngó vô: “Trời, {nha:trai} nhà con năm nay được mùa quá ta!”',
+    choices: [
+      { label: 'Hái biếu cả dãy trọ', effects: [{ happy: 3, to: 'all' }], result: 'Mỗi phòng một bịch {nha:trai} nhà trồng. Người thuê nhắn cảm ơn rần rần trong nhóm Zalo. (Ai cũng +3 hài lòng)' },
+      { label: 'Chia cả xóm Hoa Sứ', effects: [{ xom: 4 }], result: 'Nhà nào trong xóm cũng có phần. Ông Tám đem qua hộp trà đáp lễ. (Thân xóm +4)' },
+      { label: 'Bán cho bà Chín ({nha:traiTien})', effects: [{ home: 'fruitSell' }], result: 'Bà Chín gom hết ra chợ bán giùm, tối đem qua đưa con {nha:traiTien}.' },
+      { label: 'Để nhà ăn dần', lazy: true, effects: [], result: 'Sáng {nha:trai}, trưa {nha:trai}, tối sinh tố {nha:trai}. Ăn tới ngán luôn.' },
+    ],
+  },
+  {
+    id: 'nha-hai-trom', face: 'baChin', title: 'Con nít hái trộm xoài', who: 'none', scheduled: true, deadline: 3,
+    say: 'Trưa nắng, mấy đứa nhỏ trong xóm leo cổng vô hái trộm xoài nhà mình, gãy luôn một cành. Thấy chủ nhà bước ra, tụi nó đứng khựng, tay còn ôm trái.',
+    choices: [
+      { label: 'La một trận', lazy: true, effects: [{ xom: -2 }], result: 'Tụi nhỏ chạy mất dép. Tối đó mẹ tụi nó qua nói qua nói lại. (Thân xóm −2)' },
+      { label: 'Mời vô hái luôn', effects: [{ xom: 3 }, { home: 'fruitGone' }], result: 'Cả đám reo lên, leo hái sạch cây. Mùa xoài năm nay coi như hết, mà cả xóm khen nhà mình dễ thương. (Thân xóm +3)' },
+      { label: 'Làm cổng xếp inox ({nha:cong})', effects: [{ home: 'gate' }], result: '' },
+    ],
+  },
+  {
+    id: 'nha-lat-la', face: 'ongTam', title: 'Lặt lá mai', who: 'none', scheduled: true, deadline: 3,
+    say: 'Rằm tháng Chạp. Ông Tám ghé ngang, vạch lá chậu mai nhà mình coi nụ: “Nụ cỡ hạt tiêu rồi đó con. Ông chơi mai bốn chục năm: lặt đúng hôm nay là mùng 1 nở bung. Để tuần sau mới lặt là nở qua Tết. Còn tưới phân kích là nở trước Tết, tới mùng 1 rụng hết.”',
+    choices: [
+      { label: 'Lặt lá hôm nay', effects: [{ home: 'mai:dung' }], result: 'Lặt sạch lá, tưới nước đều. Cành mai trơ ra toàn nụ xanh nhỏ xíu. Chờ Tết coi sao.' },
+      { label: 'Để tuần sau rảnh rồi lặt', lazy: true, effects: [{ home: 'mai:tre' }], result: 'Tuần sau mới lặt. Ông Tám lắc đầu: “Coi chừng nở trễ đó con.”' },
+      { label: 'Lặt luôn, tưới thêm phân kích nụ', effects: [{ home: 'mai:som' }], result: 'Lặt lá xong còn tưới phân kích. Mấy hôm sau nụ lớn nhanh thấy rõ.' },
     ],
   },
   {

@@ -358,6 +358,40 @@
       mini: ['RR', 'RY', 'RR'],
       mpal: { R: '#e5534b', Y: '#ffd166' },
     },
+    // Nhà mình Bước 4: bó rau nhà trồng (cột dây lạt) và trứng gà ta trong rổ tre
+    raunha: {
+      big: [
+        '..K..K.K..K..',
+        '.KGK.KGK.KGK.',
+        'KGLGKGLGKGLGK',
+        'KGGGGGGGGGGDK',
+        '.KGGGLGGGGDK.',
+        '..KGGGGGGDK..',
+        '...KDGGGDK...',
+        '....KYYYK....',
+        '....KSSSK....',
+        '....KSSSK....',
+        '.....KKK.....',
+      ],
+      pal: { K: '#2f6e3f', G: '#6cc08b', L: '#c9f0d4', D: '#3f9b5f', Y: '#d9a441', S: '#a8d8a0' },
+      mini: ['GLG', 'GGG', '.Y.'],
+      mpal: { G: '#6cc08b', L: '#c9f0d4', Y: '#d9a441' },
+    },
+    trungta: {
+      big: [
+        '...KK..KK..KK...',
+        '..KLEKKLEKKLEK..',
+        '..KEEKKEEKKEDK..',
+        '.BBBBBBBBBBBBBB.',
+        'BWBWBWBWBWBWBWBB',
+        'BBWBWBWBWBWBWBWB',
+        '.BWBWBWBWBWBWBB.',
+        '..BBBBBBBBBBBB..',
+      ],
+      pal: { K: '#8a6a4a', L: '#fff1dc', E: '#e8c89a', D: '#c8a070', B: '#8a5a32', W: '#c8a060' },
+      mini: ['E.E', 'BBB'],
+      mpal: { E: '#e8c89a', B: '#8a5a32' },
+    },
   };
 
   function canvas(rows, pal) {
