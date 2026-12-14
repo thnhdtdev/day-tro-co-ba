@@ -9,7 +9,10 @@
 //   Chủ trọ (ngày trong game chỉ 20 giây nên không chạy theo lịch ngoài xóm): thức thì làm việc nhà theo giờ —
 //     sáng rửa mặt, tắm, nấu ăn; ngày ngồi máy tính, ngắm đồ; chiều nấu cơm, ăn; tối xem TV; khuya ngủ trên giường (đèn tắt).
 //     Đang làm gì thì đồ đó chạy: TV mở, máy tính sáng, bếp có lửa, vòi sen chảy, máy lạnh thổi.
-//   Mèo: đi khắp nhà, nằm thảm, nhảy lên sofa / giường, theo chủ. Bấm mèo = vuốt (pet:tap).
+//   Thú cưng (cats{}: mọi con đi lại được): mèo đi khắp nhà, ra sân phơi nắng, nằm thảm, nhảy lên sofa / giường, theo chủ.
+//     Chó, thỏ, rùa ở tầng có sân: chó theo chủ, canh cổng, tối nằm cổng (thân ≥ 60 thì nằm cạnh giường chủ);
+//     thỏ hay ra sân, có lúc nhảy vô nhà; rùa bò chậm quanh sân. Lồng chim treo trên rào sân (tối trùm áo lồng nếu có).
+//     Bấm con nào = vuốt (pet:tap). Cá ở hồ / bể vẽ theo món.
 //   Bấm món → 'home:slotTap' (thẻ món). Bấm sàn trống → thẻ Sàn của phòng đó.
 //   Bố trí (InsideScene.arrange): kéo món qua ô khác trong phòng (xanh: đặt được, đỏ: không), bấm sofa / ghế massage để xoay.
 (function () {
@@ -428,10 +431,7 @@
   function updateCat(p, dt) {
     let a = cats[p.id];
     const night = asleep(DTC.Clock.hour);
-    if (!a) {
-      const t = U.pick(freeTiles()) || [6, 5], f = feet(t[0], t[1]);
-      a = cats[p.id] = { x: f.x, y: f.y, dir: 'right', walk: 0, pose: 'sit', wait: U.rand(1, 4), path: null, hop: null, onSeat: null };
-    }
+    if (!a) a = spawnPet(p, false);
     a.moving = false;
     if (a.onSeat && !a.hop) {
       const s = catSpot(a.onSeat);
@@ -465,13 +465,85 @@
       if (tile && walkTo(a, tile, () => { a.pose = night ? 'sleep' : U.pick(['loaf', 'sit', 'sleep']); a.wait = U.rand(4, 10); })) return;
     }
     if (own && r < 0.5) {                                                // đi theo chủ
-      const t = tileOf(own), g = occ(null).g;
-      const near = [[t[0] + 1, t[1]], [t[0] - 1, t[1]], [t[0], t[1] + 1]].find(([c, rr]) => c >= 0 && c < COLS && rr < ROWS && !g[rr][c] && roomOfCol(c) === roomOfCol(t[0]));
+      const near = nearOwner(own);
       if (near && walkTo(a, near, () => { a.pose = U.pick(['sit', 'loaf']); a.wait = U.rand(2, 5); a.dir = own.x < a.x ? 'left' : 'right'; })) return;
     }
+    const yr = yardRoom();                                               // ban ngày hay ra sân nằm phơi nắng
+    if (yr && !night && r < 0.72) { const t = U.pick(freeTiles(yr.id)); if (t && walkTo(a, t, rest(a, ['loaf', 'sit', 'sleep'], 4, 9))) return; }
     const tile = U.pick(freeTiles());
     if (tile && walkTo(a, tile, () => { a.pose = U.pick(['sit', 'loaf', 'stand']); a.wait = U.rand(2, 6); a.dir = U.chance(0.5) ? 'left' : 'right'; })) return;
     a.wait = 1;
+  }
+
+  // Chó, thỏ, rùa chỉ ở tầng có sân; mèo tầng nào cũng có
+  const yardRoom = () => ROOMS.find(r => r.yard);
+  function walkers() {
+    const y = !!yardRoom();
+    return DTC.Pets.list.filter(p => { const k = DTC.Pets.typeOf(p); return k === 'meo' || (y && (k === 'cho' || k === 'nho')); });
+  }
+  function spawnPet(p, outside) {
+    const yr = yardRoom(), t = U.pick(outside && yr ? freeTiles(yr.id) : freeTiles()) || U.pick(freeTiles()) || [6, 5], f = feet(t[0], t[1]);
+    return (cats[p.id] = { x: f.x, y: f.y, dir: 'right', walk: 0, pose: 'sit', wait: U.rand(1, 4), path: null, hop: null, onSeat: null });
+  }
+  const rest = (a, poses, w0, w1) => () => { a.pose = U.pick(poses); a.wait = U.rand(w0, w1); };
+  const walkPose = (a, rate) => { a.pose = Math.floor(a.walk * rate) % 2 ? 'walk0' : 'walk1'; };
+  // ô trống sát chủ trọ, cùng phòng
+  function nearOwner(own) {
+    const t = tileOf(own), g = occ(null).g;
+    return [[t[0] + 1, t[1]], [t[0] - 1, t[1]], [t[0], t[1] + 1], [t[0], t[1] - 1]].find(([c, rr]) => c >= 0 && c < COLS && rr >= 0 && rr < ROWS && !g[rr][c] && roomOfCol(c) === roomOfCol(t[0]));
+  }
+  // ô trống gần cổng (rào trái sân, hàng cửa chính)
+  function gateTile() {
+    const yr = yardRoom();
+    if (!yr) return null;
+    const fr = F.front ? F.front.row : ROWS - 2, list = freeTiles(yr.id).filter(([c, r]) => Math.abs(c - yr.c0) + Math.abs(r - fr) <= 2);
+    return U.pick(list) || null;
+  }
+  // Chó: theo chủ, canh cổng, lòng vòng trong sân; tối nằm cổng hoặc cạnh giường chủ (thân ≥ 60)
+  function updateDog(p, dt) {
+    const a = cats[p.id] || spawnPet(p, true);
+    a.moving = false;
+    if (move(a, dt, 18)) { walkPose(a, 8); return; }
+    a.wait -= dt;
+    if (a.wait > 0) return;
+    const yr = yardRoom(), own = owner && owner.state !== 'away' ? owner : null, r = Math.random();
+    if (asleep(DTC.Clock.hour)) {
+      const bed = P()['ng-giuong'];
+      if (bed && p.bond >= 60 && ownerAt('sleep')) { const b = beside(bed, px(bed) + bed.w * T / 2, ty(bed.y + bed.d) + 10); if (b && walkTo(a, b, rest(a, ['sleep'], 10, 20))) return; }
+      const gt = gateTile();
+      if (gt && walkTo(a, gt, rest(a, ['sleep', 'sleep', 'lie'], 8, 16))) return;
+      a.pose = 'sleep'; a.wait = U.rand(8, 14);
+      return;
+    }
+    if (own && r < 0.5) {
+      const near = nearOwner(own);
+      if (near && walkTo(a, near, () => { a.pose = U.pick(['sit', 'lie']); a.wait = U.rand(2, 5); a.dir = own.x < a.x ? 'left' : 'right'; })) return;
+    }
+    if (yr && r < 0.65) { const gt = gateTile(); if (gt && walkTo(a, gt, () => { a.pose = U.pick(['sit', 'lie']); a.wait = U.rand(3, 7); a.dir = 'left'; })) return; }
+    const tile = U.pick(yr && r < 0.88 ? freeTiles(yr.id) : freeTiles());
+    if (tile && walkTo(a, tile, rest(a, ['stand', 'sit', 'lie'], 2, 6))) return;
+    a.wait = 1;
+  }
+  // Thỏ: nhảy quanh sân, có lúc vô nhà. Rùa: bò chậm, chỉ đi gần, hay rụt cổ.
+  function updateNho(p, dt) {
+    const turtle = p.kind === 'rua', a = cats[p.id] || spawnPet(p, true);
+    a.moving = false;
+    if (move(a, dt, turtle ? 2.5 : 9)) { walkPose(a, turtle ? 2 : 5); return; }
+    a.wait -= dt;
+    if (a.wait > 0) return;
+    if (asleep(DTC.Clock.hour)) { a.pose = 'sleep'; a.wait = U.rand(8, 15); return; }
+    const yr = yardRoom(), here = tileOf(a);
+    let list = yr && Math.random() < (turtle ? 0.92 : 0.7) ? freeTiles(yr.id) : freeTiles();
+    if (turtle) list = list.filter(([c, r]) => Math.abs(c - here[0]) + Math.abs(r - here[1]) <= 3);
+    const tile = U.pick(list);
+    if (tile && walkTo(a, tile, rest(a, turtle ? ['stand', 'stand', 'sleep'] : ['stand', 'loaf', 'loaf'], turtle ? 4 : 2, turtle ? 10 : 6))) return;
+    a.wait = 1;
+  }
+  // Lồng chim: treo trên rào sân, sát vách nhà
+  function cageSpots() {
+    const yr = yardRoom();
+    if (!yr) return [];
+    return DTC.Pets.birds.slice(0, 3).map((p, i) => ({ p, x: yr.x0 + yr.cols * T - 22 - i * 18, y: WT + 12 }));
   }
 
   function update(dt) {
@@ -480,8 +552,8 @@
     if (dirty) resolve();
     updateOwner(dt);
     if (DTC.Helpers.ready) for (const x of DTC.Helpers.list) updateHelper(x.id, dt);
-    const list = DTC.Pets.cats;
-    for (const p of list) updateCat(p, dt);
+    const list = walkers();
+    for (const p of list) { const k = DTC.Pets.typeOf(p); if (k === 'meo') updateCat(p, dt); else if (k === 'cho') updateDog(p, dt); else updateNho(p, dt); }
     for (const id of Object.keys(cats)) if (!list.find(p => p.id === id)) delete cats[id];
   }
 
@@ -678,7 +750,9 @@
     if (owner && owner.state !== 'sit' && owner.state !== 'away') list.push({ y: owner.y, z: 1, draw: () => drawOwner(g, owner, false) });
     const cb = cobaSpot();
     if (cb && !cb.lie) list.push({ y: cb.y, z: 1, draw: () => DTC.Sprites.draw(g, DTC.Looks.fixed('coBa'), cb.x, cb.y, cb.dir, 0, 'vui') });
-    for (const p of DTC.Pets.cats) { const a = cats[p.id]; if (a && !(a.onSeat && !a.hop)) list.push({ y: a.y, z: 1, draw: () => drawCat(g, p, a, t) }); }
+    for (const p of walkers()) { const a = cats[p.id]; if (a && !(a.onSeat && !a.hop)) list.push({ y: a.y, z: 1, draw: () => drawCat(g, p, a, t) }); }
+    const cover = DTC.Clock.night > 0.6;
+    for (const c of cageSpots()) list.push({ y: Y0 - 1, z: 0, draw: () => DTC.PetArt.cage(g, c.p, c.x, c.y, t + c.x * 0.1, cover && c.p.gear.wear > 0) });
     for (const a of Object.values(helpers)) if (a.state !== 'away') list.push({ y: a.y, z: 1, draw: () => drawHelper(g, a, t) });
     list.sort((a, b) => a.y - b.y || a.z - b.z);
     for (const e of list) e.draw();
@@ -882,10 +956,11 @@
     },
     tap(x, y) {
       if (!DTC.state || !DTC.state.home || this.arrange) return this.arrange;
-      for (const p of DTC.Pets.cats) {
+      for (const p of walkers()) {
         const a = cats[p.id];
-        if (a && x >= a.x - 8 && x <= a.x + 8 && y >= a.y - 14 && y <= a.y + 2) { DTC.emit('pet:tap', { id: p.id }); return true; }
+        if (a && x >= a.x - 9 && x <= a.x + 9 && y >= a.y - 14 && y <= a.y + 2) { DTC.emit('pet:tap', { id: p.id }); return true; }
       }
+      for (const c of cageSpots()) if (x >= c.x - 1 && x <= c.x + 14 && y >= c.y && y <= c.y + 17) { DTC.emit('pet:tap', { id: c.p.id }); return true; }
       for (const a of Object.values(helpers)) if (a.state !== 'away' && x >= a.x - 7 && x <= a.x + 7 && y >= a.y - 24 && y <= a.y + 2) { DTC.emit('helper:tap', { id: a.id }); return true; }
       const id = hit(x, y, false);
       if (id) { DTC.emit('home:slotTap', { id }); return true; }
