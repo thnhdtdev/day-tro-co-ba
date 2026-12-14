@@ -42,7 +42,7 @@
   }
   // Món ở mặt bằng này: phòng, chỗ mặc định (items[id].move[plan] đổi phòng, ví dụ nhà phố bàn thờ lên phòng thờ)
   function itemOf(id) {
-    const it = D().items[id], o = it && it.move && it.move[PLAN.id];
+    const it = D().items[id], o = it && it.move && (it.move[PLAN.id] || (PLAN.base && it.move[PLAN.base]));
     return o ? Object.assign({}, it, o) : it;
   }
   // tầng có phòng rid (mặt bằng hiện tại)
@@ -243,13 +243,17 @@
     fish:   { item: 'pk-ca', ox: 0.5, dur: [2, 4] },
     closet: { item: 'ng-tu', ox: 0.5, dur: [2, 3] },
     books:  { item: 'lv-sach', ox: 0.5, dur: [2, 4] },
+    laundry: { item: 'wc-giat', ox: 0.5, dur: [2, 4] },          // nhà 3 tầng: máy giặt ở phòng giặt
+    iron:   { item: 'giat-ui', ox: 0.5, dur: [3, 5] },
+    mirror: { item: 'td-guong', ox: 0.5, dur: [2, 3] },
+    grill:  { item: 'st-nuong', ox: 0.5, dur: [5, 9] },
   };
   // nhà nhiều tầng: 'stairs' = lên / xuống tầng khác một lúc (khuất), rồi quay lại
   function plan(h) {
-    if (h < 8) return [['wash', 3], ['shower', 2], ['cook', 2], ['eat', 2], ['water', 1], ['altar', 1], ['closet', 1], ['yard', 2], ['stairs', 2]];
-    if (h < 16.5) return [['desk', 4], ['look', 3], ['fridge', 1], ['water', 1], ['sofa', 1], ['fish', 1], ['shelf', 1], ['books', 1], ['yard', 1], ['stairs', 2]];
-    if (h < 19) return [['cook', 4], ['eat', 3], ['fridge', 1], ['shower', 2], ['look', 1], ['yard', 2], ['bench', 2], ['stairs', 2]];
-    return [['sofa', 5], ['desk', 2], ['shower', 1], ['look', 1], ['wash', 1], ['yard', 1], ['stairs', 2]];
+    if (h < 8) return [['wash', 3], ['shower', 2], ['cook', 2], ['eat', 2], ['water', 1], ['altar', 1], ['closet', 1], ['mirror', 1], ['yard', 2], ['stairs', 2]];
+    if (h < 16.5) return [['desk', 4], ['look', 3], ['fridge', 1], ['water', 1], ['sofa', 1], ['fish', 1], ['shelf', 1], ['books', 1], ['laundry', 1], ['iron', 1], ['yard', 1], ['stairs', 2]];
+    if (h < 19) return [['cook', 4], ['eat', 3], ['fridge', 1], ['shower', 2], ['look', 1], ['yard', 2], ['bench', 2], ['laundry', 1], ['stairs', 2]];
+    return [['sofa', 5], ['desk', 2], ['shower', 1], ['look', 1], ['wash', 1], ['yard', 1], ['grill', 2], ['stairs', 2]];
   }
   const asleep = h => h < 6.6 || h >= 22.6;
   function standUp(a, then) {
@@ -445,7 +449,7 @@
         continue;
       }
       if (rm.balcony) {                                                    // ban công: trời + mái nhà hàng xóm, sàn gạch tàu
-        A().balconyBack(g, x0, WT, w, WH);
+        if (rm.roof) A().roofBack(g, x0, WT, w, WH); else A().balconyBack(g, x0, WT, w, WH);
         g.save(); g.beginPath(); g.rect(x0, Y0, w, HH); g.clip();
         A().balconyFloor(g, x0, Y0, w, HH);
         g.restore();
@@ -610,7 +614,8 @@
   }
 
   // Đêm: tối dần; phòng có chủ trọ thì đèn sáng, TV / máy tính hắt sáng; ngủ thì tắt đèn (đèn ngủ nếu có)
-  const GLOW = { bep: ['255, 220, 160', 0.45], wc: ['230, 240, 255', 0.45], lv: ['255, 236, 200', 0.4], pcb: ['255, 214, 160', 0.4], tho: ['255, 150, 110', 0.35] };
+  const GLOW = { bep: ['255, 220, 160', 0.45], wc: ['230, 240, 255', 0.45], lv: ['255, 236, 200', 0.4], pcb: ['255, 214, 160', 0.4], tho: ['255, 150, 110', 0.35],
+    td: ['255, 230, 200', 0.42], giat: ['230, 240, 255', 0.42], thuong: ['255, 210, 140', 0.16] };
   function lights(g, v) {
     const d = DTC.Clock.darkness();
     if (d > 0) { g.fillStyle = 'rgba(16, 20, 48, ' + d + ')'; g.fillRect(v.left, v.top, v.W, v.H); }
@@ -814,11 +819,12 @@
       if (id) { DTC.emit('home:slotTap', { id }); return true; }
       const st = stairRoom();                                               // bấm cầu thang: lên / xuống tầng
       if (st && x >= st.x0 && x < st.x0 + st.cols * T && y >= WT && y < ty(D().stairRows)) {
-        const fl = planOf(tier()).floors, i = fl.findIndex(f => f.n === FLOOR), to = st.stairs === 'up' ? fl[i + 1] : fl[i - 1];
+        const up = st.stairs === 'up' || (st.stairs === 'both' && x < st.x0 + st.cols * T / 2);       // hai chiều: nửa trái lên, nửa phải xuống
+        const fl = planOf(tier()).floors, i = fl.findIndex(f => f.n === FLOOR), to = up ? fl[i + 1] : fl[i - 1];
         if (to) { DTC.Sound.play('click'); this.setFloor(to.n); }
         return true;
       }
-      for (const rm of ROOMS) if (x >= rm.x0 && x < rm.x0 + rm.cols * T && y >= Y0 && y < Y0 + HH) { if (rm.floor) DTC.emit('home:slotTap', { id: rm.floor }); return true; }
+      for (const rm of ROOMS) if (x >= rm.x0 && x < rm.x0 + rm.cols * T && y >= Y0 && y < Y0 + HH) { if (rm.floor || rm.tap) DTC.emit('home:slotTap', { id: rm.floor || rm.tap }); return true; }
       return false;
     },
   });

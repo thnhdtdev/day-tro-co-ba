@@ -14,7 +14,7 @@
   const PREF = 'day-tro-co-ba-view';
   // Giới hạn kéo: mép trên tự nâng lên khi có thêm tầng (mái tầng cao nhất + chút trời)
   const B = () => {
-    if (DTC.Render.where === 'home') return DTC.data.home.bounds;
+    if (DTC.Render.where === 'home') { const b = DTC.data.home.bounds; return DTC.HomePho && DTC.state && DTC.state.home ? Object.assign({}, b, { top: Math.min(b.top, DTC.HomePho.topY()) }) : b; }   // nhà 3 tầng cao hơn
     if (DTC.Render.where === 'trong') return DTC.data.inside.bounds;
     const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36) }) : b;
   };

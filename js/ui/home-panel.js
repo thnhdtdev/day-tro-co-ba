@@ -64,7 +64,8 @@
     if (!IS) return;
     const multi = IS.floors.length > 1;
     $('stage').classList.toggle('multi', multi);
-    if (multi) $('btn-floor').querySelector('.nav-label').textContent = IS.floor > 1 ? 'Xuống' : 'Lên lầu';
+    const top = IS.floors[IS.floors.length - 1].n;                  // nhà 3 tầng: Lên lầu tới tầng trên cùng rồi Xuống trệt
+    if (multi) $('btn-floor').querySelector('.nav-label').textContent = IS.floor < top ? 'Lên lầu' : IS.floors.length > 2 ? 'Xuống trệt' : 'Xuống';
   }
   function arrive() {
     const h = DTC.state.home;
@@ -123,7 +124,7 @@
     now.appendChild(mid);
     box.appendChild(now);
     if (itemId === 'mt-son' && cur >= 2) box.appendChild(paintPicker());
-    if (x.spot) box.appendChild(el('div', 'rp-note', 'Sân: đã dùng ' + H().yardUsed + '/' + H().yardCap + ' chỗ (cây, rau, hoa, mai, hồ cá, chỗ ngồi, chuồng gà).'
+    if (H().inYard(x)) box.appendChild(el('div', 'rp-note', 'Sân: đã dùng ' + H().yardUsed + '/' + H().yardCap + ' chỗ (cây, rau, hoa, mai, hồ cá, chỗ ngồi, chuồng gà).'
       + (x.care ? ' Món vườn tốn ' + U.moneyShort(D().yard.care) + '/tháng tiền chăm (nước, phân).' : '')));
     if (itemId === 'v-rau' || itemId === 'v-ga') produceBox(box, itemId === 'v-rau' ? 'raunha' : 'trungta');
     if (x.spot && cur >= 1) {                                              // dẹp bỏ món vườn: bấm hai lần cho chắc
@@ -252,9 +253,10 @@
     const res = H().build(n, loan);
     if (!res.ok) { DTC.UI.toast(res.why); return; }
     DTC.Sound.play('buy');
-    DTC.UI.toast(n === 1 ? D().repair.start : D().pho.start, 6000);
+    const T = D().tiers[n];
+    DTC.UI.toast(n === 1 ? D().repair.start : T.rebuild ? D().pho.start : D().pho3.start, 6000);
     if (!$('home-shop').hidden) renderShop();
-    if (n >= 2 && DTC.Render.where === 'trong') go('home');
+    if (T.rebuild && DTC.Render.where === 'trong') go('home');
   }
   // Vay chị Hằng: tự bỏ phần có, vay phần thiếu, trả mỗi tháng như nợ cũ
   function loanAsk(n) {
@@ -365,7 +367,7 @@
       DTC.on('trong:tap', () => closeItem());
       DTC.on('home:roofTap', () => { DTC.Sound.play('click'); openShop(); });
       DTC.on('home:owned', () => { if (!$('home-shop').hidden) renderShop(); });
-      $('btn-floor').addEventListener('click', () => { DTC.Sound.play('click'); const IS = DTC.InsideScene; IS.setFloor(IS.floor > 1 ? 1 : 2); });
+      $('btn-floor').addEventListener('click', () => { DTC.Sound.play('click'); const IS = DTC.InsideScene; const top = IS.floors[IS.floors.length - 1].n; IS.setFloor(IS.floor < top ? IS.floor + 1 : 1); });
       DTC.on('trong:floor', floorBtn);
       DTC.on('home:enter', ({ floor }) => { DTC.Sound.play('click'); enterFloor = floor; go('trong'); });
       DTC.on('home:tier', ({ tier }) => {
@@ -375,7 +377,7 @@
           DTC.UI.modal({
             face: DTC.Sprites.portrait(DTC.Looks.fixed('baChin'), 'vui'),
             title: D().tiers[tier].name + ' xây xong!',
-            text: [D().pho.done, D().pho.rooms],
+            text: tier === 2 ? [D().pho.done, D().pho.rooms] : [D().pho3.done, D().pho3.rooms],
             buttons: [{ label: 'Vào coi nhà mới', onClick: () => go('trong') }, { label: 'Để sau', kind: 'alt' }],
           });
           return;

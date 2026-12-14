@@ -43,6 +43,8 @@
 //   ?nhapho              nhà phố 2 tầng đã xây xong (Bước 5), về Nhà mình · ?nhapho=dang: đang đập xây lại (xong đầu tháng sau)
 //                        ?nhapho=xay: nhà cấp 1, mở nút Xây / Vay chị Hằng (kết hợp ?chuong=2), 120 triệu · ?nhapho=tangia: hỏi tiệc tân gia ngay
 //                        ?nhapho=coba: Cô Ba gọi về chơi ngay · ?nhapho=o: Cô Ba đang ở nhà (3 ngày) · kết hợp ?trong, ?nha=2, ?gio=20
+//                        Nhà 3 tầng (Bước 5B): ?nhapho=3 đã xây xong · ?nhapho=xay3: nhà phố 2 tầng, đã hết Chương 2, 200 triệu
+//                        · ?nhapho=dang3: đang xây lầu 2 (xong đầu tháng sau) · ?nhapho=tangia3: nhà 3 tầng, hỏi tiệc tân gia ngay
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
@@ -268,9 +270,14 @@
           if (s.chapter.n >= 2) s.chapter.startM = Math.min(s.chapter.startM, s.time.m - 5);
           if (p.tien === null) { s.money = 120000000; p.tien = 'x'; }
         } else if (v === 'dang') { h.tier = 1; h.build = { to: 2, doneM: s.time.m + 1 }; }
+        else if (v === 'xay3') {
+          h.tier = 2; s.chapter.done[2] = s.chapter.done[2] || { ok: true, goals: [] };
+          if (p.tien === null) { s.money = 200000000; p.tien = 'x'; }
+        } else if (v === 'dang3') { h.tier = 2; h.build = { to: 3, doneM: s.time.m + 1 }; }
+        else if (v === '3' || v === 'tangia3') h.tier = 3;
         else h.tier = 2;
         DTC.Home.tile(h);
-        if (v === 'tangia') DTC.Situations.schedule('nha-tan-gia', null, null, t0);
+        if (v === 'tangia' || v === 'tangia3') DTC.Situations.schedule('nha-tan-gia', null, null, t0);
         if (v === 'coba') { h.cobaM = s.time.m; DTC.Situations.schedule('nha-coba-ve', null, null, t0); }
         if (v === 'o') { h.coba = { from: DTC.Home.today, to: DTC.Home.today + 3, m: s.time.m }; h.cobaM = s.time.m; }
       }

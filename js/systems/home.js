@@ -99,7 +99,8 @@
     },
 
     // ----- Sân vườn (Bước 4) -----
-    get yardUsed() { return D().slots.filter(x => x.spot && this.level(x.id) >= 1).length; },
+    get yardUsed() { return D().slots.filter(x => this.inYard(x) && this.level(x.id) >= 1).length; },
+    inYard(x) { return !!x.spot && !(x.roof && S().tier >= x.roof); },   // nhà 3 tầng: vườn rau lên sân thượng, không chiếm chỗ sân
     get yardCap() { return D().yard.spots[S().tier]; },
     // Tiền chăm vườn mỗi tháng: món care có cấp ≥ 1
     get care() { return D().slots.filter(x => x.care && this.level(x.id) >= 1).length * D().yard.care; },
@@ -197,7 +198,7 @@
       const own = Math.max(this.ownPart(n), Math.min(T.price, spare));
       return Math.max(0, T.price - own);
     },
-    canLoan(n) { const T = D().tiers[n]; return !!(T && T.rebuild); },
+    canLoan(n) { return n >= 2 && !!D().tiers[n]; },                     // nhà phố trở lên: vay chị Hằng được
     build(n, loan) {
       loan = loan && this.canLoan(n);
       const c = this.buildCheck(n, loan);
@@ -245,7 +246,7 @@
         return { ok: false, why: S().owned || need > 1 ? 'Cần ' + D().tiers[need].name.toLowerCase() : 'Cần sửa nhà (chờ Cô Ba sang tên)', lock: true };
       }
       if (item.months && !item.months.includes(DTC.Clock.month)) return { ok: false, why: 'Chỉ thuê được tháng Chạp và tháng Giêng (dịp Tết).', lock: true };
-      if (x.spot && cur === 0 && this.yardUsed >= this.yardCap) return { ok: false, why: D().yard.full.replace(/\{n\}/g, this.yardCap), lock: true };
+      if (this.inYard(x) && cur === 0 && this.yardUsed >= this.yardCap) return { ok: false, why: D().yard.full.replace(/\{n\}/g, this.yardCap), lock: true };
       if (DTC.state.money < this.cost(id, L)) return { ok: false, why: 'Còn thiếu ' + DTC.util.money(this.cost(id, L) - DTC.state.money), poor: true };
       return { ok: true };
     },
@@ -372,7 +373,7 @@
     },
 
     // ----- Tân gia, Cô Ba về chơi (Bước 5) -----
-    get partySeats() { return D().party.seats[this.level('bep-an')] || 4; },
+    get partySeats() { return (D().party.seats[this.level('bep-an')] || 4) + (this.level('st-nuong') >= 1 ? D().party.grill : 0); },   // góc nướng sân thượng thêm chỗ
     partyCost(big) { const P = D().party; return big ? P.big + P.seat * Math.max(0, this.partySeats - 4) : P.small; },
     // Tối hôm tiệc (từ 17 giờ): cảnh nhà vẽ bàn tiệc ở sân
     get partyTonight() { const p = S() && S().party; return !!p && p.day === DTC.state.time.m * 30 + DTC.state.time.day && DTC.Clock.hour >= 17; },

@@ -91,13 +91,13 @@
     'mt-cong': () => ({ x: YARD0 - 2, y: 138, w: 44, h: 25 }),
   };
   const box = (id, L) => {
-    if (pho() && P5().BOX[id]) return P5().BOX[id]();
+    if (pho() && P5().boxIds().includes(id)) return P5().BOX[id]();
     if (BOX[id]) return BOX[id]();
     const p = POS[id](L), a = A().ART[id];
     return { x: p.x, y: p.y, w: a.w, h: a.h };
   };
-  const tapIds = () => site() ? YARD_IDS.filter(id => id !== 'mt-hien') : pho() ? YARD_IDS.concat(Object.keys(P5().BOX)) : Object.keys(POS).concat(Object.keys(BOX));
-  const hasBox = id => (pho() && !!P5().BOX[id]) || !!POS[id] || !!BOX[id];
+  const tapIds = () => site() ? YARD_IDS.filter(id => id !== 'mt-hien') : pho() ? YARD_IDS.concat(P5().boxIds()) : Object.keys(POS).concat(Object.keys(BOX));
+  const hasBox = id => (pho() && P5().boxIds().includes(id)) || !!POS[id] || !!BOX[id];
 
   // ---------- Trời, phố xa ----------
   const SKY = { dayTop: [143, 203, 230], dayLow: [196, 230, 240], nightTop: [21, 27, 54], nightLow: [42, 50, 88], dusk: [244, 182, 122] };
@@ -258,7 +258,7 @@
   // Đang thi công: giàn giáo tre trước nhà, bạt xanh che mái, bảng
   function scaffold(g, t) {
     const b = H().building;
-    if (!b || site()) return;
+    if (!b || site() || pho()) return;                                          // nhà phố xây lầu 2: home-pho.js vẽ
     const top = roofY() - 4;
     g.fillStyle = 'rgba(58, 111, 168, 0.75)'; g.fillRect(HOUSE.x0 - 6, top, HOUSE.x1 - HOUSE.x0 + 12, ceil() - top - 4);
     for (let x = HOUSE.x0 - 6; x < HOUSE.x1 + 6; x += 9) R(g, x, top, 1, ceil() - top - 4, 'rgba(30, 70, 120, 0.6)');
@@ -299,6 +299,7 @@
     return k === 'desk' && tier() < 1 ? Object.assign({}, s, { loft: 0 }) : s;
   };
   function plan(h) {
+    if (pho() && h >= 19 && h < 20.5 && grillNight()) return 'terrace';            // nhà 3 tầng: tối cách hai ngày lên sân thượng nướng đồ
     if (pho() && h >= 20 && h < 21 && H().level('st-ngoi') >= 1) return 'balcony';   // tối ra ban công ngồi hóng gió
     if (h < 6.6 || h >= 22.6) return 'bed';
     if (h < 6.9) return 'wc';
@@ -308,6 +309,7 @@
     if (h < 21) return 'sofa';
     return 'desk';
   }
+  const grillNight = () => P5().up() === 'done' && H().level('st-nuong') >= 1 && DTC.state.time.day % 2 === 0;
   let actor = null;
   const SPEED = 26, CLIMB = 14;
   function update(dt) {
@@ -417,6 +419,7 @@
   function phoFacade(g, t) {
     const o = { lit: litMap(), doorOpen: actor && home() && actor.at == null && Math.abs(actor.x - (P5().DOOR.x + 15)) < 20 };
     if (actor && home() && actor.at === 'balcony') o.sit = { look: DTC.Profile.look, mood: 'vui' };
+    if (actor && home() && actor.at === 'terrace') o.grill = { look: DTC.Profile.look };
     if (cobaAt() === 'balcony') { if (o.sit) o.sit2 = { look: DTC.Looks.fixed('coBa') }; else o.sit = { look: DTC.Looks.fixed('coBa') }; }
     P5().facade(g, t, o);
   }
@@ -469,7 +472,7 @@
     const t = now(), awake = actor && home() && actor.at !== 'bed', cy = ceil();
     g.save(); g.globalCompositeOperation = 'lighter';
     if (pho()) {
-      const m = litMap(), W = P5().WIN;
+      const m = litMap(), W = P5().wins();
       g.fillStyle = 'rgba(255, 200, 120, ' + 0.45 * d + ')';
       for (const k of Object.keys(m)) { const w = k === 'st' ? { x: 40, y: 72, w: 22, h: 34 } : W[k]; if (w) g.fillRect(w.x - 2, w.y - 2, w.w + 4, w.h + 4); }
       g.fillStyle = 'rgba(255, 220, 150, ' + 0.3 * d + ')'; g.fillRect(P5().DOOR.x + 8, P5().DOOR.y - 8, 14, 8);      // đèn hiên
@@ -554,9 +557,11 @@
       if (site() && x >= HOUSE.x0 - 6 && x <= HOUSE.x1 + 6 && y >= 30 && y < G.floorY) { DTC.emit('home:roofTap', {}); return true; }
       if (pho() && x >= HOUSE.x0 && x <= HOUSE.x1) {                              // nhà phố: bấm tầng nào vào tầng đó, bấm mái mở mục Nhà
         const F = P5().F;
+        const U = P5().up(), top3 = F.top - P5().UP;
         if (y >= F.mid && y < F.floor) { DTC.emit('home:enter', { floor: 1 }); return true; }
         if (y >= F.top && y < F.mid) { DTC.emit('home:enter', { floor: 2 }); return true; }
-        if (y >= 30 && y < F.top) { DTC.emit('home:roofTap', {}); return true; }
+        if (U === 'done' && y >= top3 && y < F.top) { DTC.emit('home:enter', { floor: 3 }); return true; }   // lầu 2
+        if (y >= (U ? top3 - 30 : 30) && y < (U === 'done' ? top3 : F.top)) { DTC.emit('home:roofTap', {}); return true; }
       }
       // mái nhà → bảng Mua sắm mục Nhà (sửa / xây)
       if (x >= HOUSE.x0 - 6 && x <= HOUSE.x1 + 6 && y >= roofY() - 2 && y < ceil() - 4) { DTC.emit('home:roofTap', {}); return true; }

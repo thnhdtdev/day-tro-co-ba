@@ -23,7 +23,8 @@ DTC.data.home = {
     { name: 'Nhà cấp 4 sửa lại', note: 'Chống dột, nâng mái, lát gạch, sơn lại, làm thêm gác lửng (góc làm việc dời lên gác).', price: 40000000, months: 1, sang: 50, pets: 3, ready: true },
     { name: 'Nhà phố 2 tầng', note: 'Đập nhà cấp 4 xây lại: tầng trệt phòng khách, bếp, phòng tắm; lầu 1 phòng ngủ, phòng làm việc riêng, phòng Cô Ba, phòng thờ, ban công. Sân trước rộng hơn (6 chỗ). Xây 3 tháng, ở tạm nhà bà Chín.',
       price: 280000000, months: 3, sang: 150, pets: 3, ready: true, open: { ch: 2, m: 5 }, rebuild: true },
-    { name: 'Nhà phố 3 tầng + sân thượng', note: 'Xây thêm tầng trên nhà phố.', price: 180000000, months: 2, sang: 250, pets: 4, open: { done: 2 } },
+    { name: 'Nhà phố 3 tầng + sân thượng', note: 'Xây thêm lầu 2 trên nhà phố: sân thượng (vườn rau, mái che, góc nướng), phòng giặt, phòng thờ dời lên tầng trên cùng; lầu 1 thêm phòng thay đồ. Xây 2 tháng, vẫn ở trong nhà.',
+      price: 180000000, months: 2, sang: 250, pets: 4, ready: true, open: { done: 2 } },
     { name: 'Biệt thự sân vườn', note: 'Mua lô bên cạnh rồi xây gộp hai lô.', price: 1000000000, months: 4, sang: 400, pets: 6 },
     { name: 'Biệt thự siêu VIP', note: 'Hầm xe, thang máy, hồ bơi vô cực trên sân thượng.', price: 800000000, months: 3, sang: 600, pets: 8 },
   ],
@@ -36,7 +37,9 @@ DTC.data.home = {
     { id: 'lv', name: 'Làm việc' },
     { id: 'tho', name: 'Thờ cúng' },
     { id: 'pcb', name: 'Phòng Cô Ba' },
-    { id: 'st', name: 'Ban công' },
+    { id: 'st', name: 'Ban công, sân thượng' },
+    { id: 'td', name: 'Phòng thay đồ' },
+    { id: 'giat', name: 'Phòng giặt' },
     { id: 'tm', name: 'Nhà thông minh' },
     { id: 'mt', name: 'Mặt tiền' },
     { id: 'v', name: 'Sân vườn' },
@@ -46,7 +49,7 @@ DTC.data.home = {
     lockOwn: 'Nhà còn đứng tên Cô Ba. Trả xong nợ Chương 1 thì cô sang tên, lúc đó mới sửa được.',
     start: 'Thợ dựng giàn giáo, che bạt. Sửa nhà 1 tháng, vẫn ở trong nhà được. Đồ gắn vào nhà (sàn, tủ bếp, phòng tắm, cổng, cửa, sơn) mua được khi sửa xong.',
     done: 'Bà Chín qua coi: “Trời đất, nhà Cô Ba giờ mới vầy nè! Hết dột, sàn sạch bong, còn có cái gác lửng nữa. Cô Ba mà thấy chắc khóc.”',
-    soon: 'Nhà 3 tầng: sắp có (bước sau).',
+    soon: 'Biệt thự: sắp có (bước sau).',
     tiles: ['pk-san', 'ng-san', 'bep-san', 'wc-san'],   // sửa xong thì sàn còn cấp 0 được lát gạch men (cấp 1) miễn phí
   },
   // Nhà phố (Bước 5): đập xây lại (cấp 2), không xin giấy phép. Đang xây thì ở tạm nhà bà Chín, đồ đạc gửi bà (giữ nguyên cấp).
@@ -61,8 +64,14 @@ DTC.data.home = {
     done: 'Nhà phố hai tầng xây xong! Bà Chín đứng trước cổng ngước lên: “Trời ơi, cao ráo đẹp đẽ quá! Cô Ba mà thấy chắc mừng rơi nước mắt.” Đồ đạc chuyển về đúng chỗ, phòng mới có chỗ trống chờ sắm.',
     rooms: 'Lầu 1 có phòng làm việc riêng (bàn, máy tính dời lên), phòng thờ (bàn thờ dời lên), phòng Cô Ba, ban công. Sân trước rộng 6 chỗ. Bấm “Lên lầu” trong nhà để xem tầng trên.',
   },
+  // Nhà 3 tầng (Bước 5B): xây thêm lầu 2 trên nhà phố, vẫn ở trong nhà (giàn giáo trên mái)
+  pho3: {
+    start: 'Thợ dựng giàn giáo trên sân thượng, đổ thêm sàn lầu 2. Xây 2 tháng, vẫn ở trong nhà được (hơi ồn).',
+    done: 'Nhà ba tầng xong! Ông Tám đứng dưới hẻm ngước lên: “Cao nhất xóm Hoa Sứ rồi đó nghen. Bữa nào cho ông lên sân thượng ngồi uống trà ngắm trời.”',
+    rooms: 'Lầu 2 có sân thượng (vườn rau dời lên, mái che, góc nướng), phòng giặt (máy giặt dời lên) và phòng thờ (bàn thờ dời lên tầng trên cùng). Lầu 1 thêm phòng thay đồ (tủ đồ dời qua). Sân trước 8 chỗ.',
+  },
   // Tiệc tân gia (nha-tan-gia, xong nhà cấp 2–5): tiệc lớn tốn big + seat cho mỗi chỗ ngồi hơn 4 (theo bàn ăn bep-an: seats[cấp])
-  party: { small: 2000000, big: 6000000, seat: 500000, seats: [4, 4, 6, 8, 12] },
+  party: { small: 2000000, big: 6000000, seat: 500000, seats: [4, 4, 6, 8, 12], grill: 4 },   // grill: góc nướng sân thượng (st-nuong) thêm chỗ
   // Cô Ba về chơi (nha-coba-ve): có phòng Cô Ba (nhà cấp 2 trở lên), tháng 4 và Tết (tháng 1), ở 3 ngày.
   //   Điểm vui = tổng cấp đồ phòng Cô Ba + nấu ngon (bếp nấu ≥ 3, đồ bếp ≥ 2) + ghế massage ≥ 2 + cấp nhà. Tết lì xì 200k × tổng cấp phòng Cô Ba, tối đa 1,6tr.
   coba: { months: [4, 1], days: 3, lixi: 200000, lixiMax: 1600000, taxi: 300000 },
@@ -461,6 +470,44 @@ DTC.data.home = {
       { name: 'Bồn cây + dây leo', price: 2000000, from: 2 },
       { name: 'Vườn đứng tưới tự động', price: 10000000, from: 2 },
     ] },
+    // ----- Sân thượng (Bước 5B, nhà 3 tầng) -----
+    { id: 'st-mai', room: 'st', name: 'Mái che sân thượng', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Bạt che', price: 1500000, from: 3, fx: 'Trưa nắng vẫn ra sân thượng được.' },
+      { name: 'Giàn gỗ có dây leo', price: 10000000, from: 3, fx: 'Chiều mát rượi, ông Tám hay qua ngồi.' },
+      { name: 'Mái kính lùa tự động', price: 40000000, from: 3, fx: 'Mưa tự đóng, nắng tự mở.' },
+    ] },
+    { id: 'st-nuong', room: 'st', name: 'Góc nướng', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Lò nướng than', price: 800000, from: 3, fx: 'Tiệc ở nhà thêm 4 chỗ (lên sân thượng nướng).' },
+      { name: 'Bếp nướng gas', price: 6000000, from: 3, fx: 'Tiệc ở nhà thêm 4 chỗ (lên sân thượng nướng).' },
+      { name: 'Quầy bar nướng ngoài trời', price: 25000000, from: 3, fx: 'Tiệc ở nhà thêm 4 chỗ. Tối thứ bảy chủ trọ lên sân thượng nướng.' },
+    ] },
+    // ----- Phòng thay đồ (lầu 1, nhà 3 tầng): tủ đồ (ng-tu) dời qua -----
+    { id: 'td-guong', room: 'td', name: 'Bàn trang điểm', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Gương đứng + ghế đẩu', price: 800000, from: 3 },
+      { name: 'Bàn trang điểm gương đèn', price: 6000000, from: 3 },
+      { name: 'Bàn trang điểm gỗ, gương cảm ứng', price: 18000000, from: 3 },
+    ] },
+    { id: 'td-dao', room: 'td', name: 'Kệ phụ kiện', w: 2, lv: [
+      { name: 'Chưa có' },
+      { name: 'Kệ treo túi, nón', price: 1500000, from: 3 },
+      { name: 'Tủ kính đồng hồ, túi', price: 12000000, from: 3 },
+      { name: 'Đảo phụ kiện kính có đèn', price: 35000000, from: 3 },
+    ] },
+    // ----- Phòng giặt (lầu 2, nhà 3 tầng): máy giặt (wc-giat) dời lên -----
+    { id: 'giat-ke', room: 'giat', name: 'Kệ đồ giặt', w: 1, lv: [
+      { name: 'Rổ nhựa' },
+      { name: 'Kệ inox 3 tầng', price: 500000, from: 3 },
+      { name: 'Tủ âm có bàn gấp đồ', price: 7000000, from: 3 },
+    ] },
+    { id: 'giat-ui', room: 'giat', name: 'Ủi đồ', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Bàn ủi + cầu là', price: 400000, from: 3 },
+      { name: 'Bàn ủi hơi nước đứng', price: 3000000, from: 3 },
+      { name: 'Tủ hấp quần áo', price: 20000000, monthly: 50000, from: 3, fx: 'Đồ treo vô tự thẳng thơm, khỏi ủi.' },
+    ] },
     // ----- Nhà thông minh (Bước 5): điện mặt trời giảm tiền điện đồ trong nhà (solar) -----
     { id: 'tm-nha', room: 'tm', name: 'Điều khiển nhà', w: 2, lv: [
       { name: 'Chưa có' },
@@ -527,7 +574,7 @@ DTC.data.home = {
     // ----- Sân vườn (Bước 4): sân trước nhà, nhìn từ trên xuống ở cảnh trong nhà (data/inside.js phòng 'san') -----
     //   spot: chiếm một chỗ trong sân (yard.spots theo cấp nhà) · care: tốn tiền chăm vườn mỗi tháng (yard.care)
     //   veg / egg: mỗi ngày bao nhiêu bó rau / trứng gà ta cho tiệm tạp hoá (theo cấp) · months: chỉ mua được tháng đó (thuê mai Tết)
-    { id: 'v-rau', room: 'v', name: 'Vườn rau', w: 2, spot: true, care: true, veg: [0, 3, 6, 12], lv: [
+    { id: 'v-rau', room: 'v', name: 'Vườn rau', w: 2, spot: true, roof: 3, care: true, veg: [0, 3, 6, 12], lv: [
       { name: 'Chưa có' },
       { name: 'Thùng xốp rau muống, cải', price: 300000, fx: 'Mỗi sáng 3 bó rau nhà trồng lên kệ tiệm tạp hoá, không tốn tiền nhập.' },
       { name: 'Luống rau tưới nhỏ giọt', price: 3000000, fx: 'Mỗi sáng 6 bó rau cho tiệm.' },
@@ -688,7 +735,7 @@ DTC.data.situations.push(
   },
   {
     id: 'nha-tan-gia', face: 'baChin', title: 'Tiệc tân gia', who: 'none', scheduled: true, deadline: 5,
-    say: 'Nhà mới xây xong, bà Chín qua nhắc: “Nhà mới là phải làm tân gia nghe con, mời bà con lối xóm qua cho có không khí. Bàn ăn nhà con ngồi được {nha:cho} người.”',
+    say: 'Nhà mới xây xong, bà Chín qua nhắc: “Nhà mới là phải làm tân gia nghe con, mời bà con lối xóm qua cho có không khí. Bàn ăn (với góc nướng sân thượng, nếu có) ngồi được {nha:cho} người.”',
     choices: [
       { label: 'Tiệc nhỏ, mời người thuê qua ({nha:tiecNho})', effects: [{ home: 'party:small' }, { happy: 3, to: 'all' }], result: 'Tối đó cả dãy trọ kéo qua nhà mới, ăn uống, chụp hình rần rần. (Người thuê +3 hài lòng)' },
       { label: 'Tiệc lớn, mời người thuê + cả xóm ({nha:tiecLon})', effects: [{ home: 'party:big' }, { happy: 5, to: 'all' }, { xom: 8 }], result: 'Bàn ghế bày ra tới sân, bà Chín nấu xôi gà, ông Tám đem trà, anh Lộc chở thêm đá. Vui tới khuya! (Người thuê +5 hài lòng, Thân xóm +8)' },
