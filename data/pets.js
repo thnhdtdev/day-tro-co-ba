@@ -15,7 +15,7 @@
 //   Sang    mỗi con +each, mỗi cấp đồ dùng +1 (kể cả hạt cao cấp), kỹ năng fx 'sang'
 // Tình huống 'nha-…' về thú cưng ở cuối file (đẩy vào DTC.data.situations).
 const MOUSE = { at: 50, name: 'Bắt chuột', text: 'Nhà hết chuột cắn dây điện.', fx: 'mouse' };
-const GUARD = { at: 50, name: 'Giữ nhà', text: 'Có người lạ là sủa (chuyện trộm có ở bước sau).', fx: 'guard' };
+const GUARD = { at: 50, name: 'Giữ nhà', text: 'Có người lạ là sủa: có trộm dễ bắt hơn (+25%).', fx: 'guard' };
 DTC.data.pets = {
   kinds: {
     // ----- Mèo -----

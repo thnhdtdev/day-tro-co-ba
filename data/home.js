@@ -398,7 +398,7 @@ DTC.data.home = {
     ] },
     { id: 'lv-ket', room: 'lv', name: 'Két sắt', w: 1, lv: [
       { name: 'Hộp thiếc bánh quy' },
-      { name: 'Két nhỏ', price: 2000000, fx: 'Có trộm thì giữ được nửa tiền (chuyện trộm có ở bước sau).' },
+      { name: 'Két nhỏ', price: 2000000, fx: 'Có trộm thì giữ được nửa tiền.' },
       { name: 'Két chống cháy', price: 8000000, fx: 'Có trộm thì giữ được hết tiền.' },
       { name: 'Két vân tay âm tường', price: 20000000, from: 2, fx: 'Có trộm thì giữ được hết tiền.' },
     ] },
@@ -514,7 +514,7 @@ DTC.data.home = {
       { name: 'Loa trợ lý giọng nói', price: 1500000, from: 2, fx: '“Ê loa, mở nhạc!” Chỉ cho vui.' },
       { name: 'Công tắc, đèn bật tắt bằng điện thoại', price: 10000000, from: 2 },
       { name: 'Cả nhà tự động theo giờ', price: 30000000, from: 2, fx: 'Sáng tự kéo rèm, tối tự bật đèn.' },
-      { name: 'Cả nhà + rèm + cổng + camera một ứng dụng', price: 80000000, from: 2, fx: 'Đêm cổng tự đóng, khoá kỹ (chuyện trộm có ở bước sau).' },
+      { name: 'Cả nhà + rèm + cổng + camera một ứng dụng', price: 80000000, from: 2, fx: 'Đêm cổng tự đóng, khoá kỹ: có trộm dễ bắt hơn (+10%).' },
     ] },
     { id: 'tm-dien', room: 'tm', name: 'Điện mặt trời', w: 2, solar: [0, 0.4, 0.8], lv: [
       { name: 'Chưa có' },
@@ -524,7 +524,7 @@ DTC.data.home = {
     // ----- Mặt tiền -----
     { id: 'mt-an', room: 'mt', name: 'An ninh', w: 2, lv: [
       { name: 'Ổ khoá thường' },
-      { name: 'Khoá chống cắt', price: 500000, fx: 'Có trộm thì 30% bắt được (chuyện trộm có ở bước sau).' },
+      { name: 'Khoá chống cắt', price: 500000, fx: 'Có trộm thì 30% bắt được.' },
       { name: 'Camera 2 mắt', price: 3000000, fx: 'Có trộm thì 60% bắt được.' },
       { name: 'Camera 8 mắt + chuông cửa có hình', price: 12000000, fx: 'Có trộm thì 90% bắt được.' },
       { name: 'Hệ thống báo động', price: 20000000, fx: 'Có trộm thì bắt được hết.' },
@@ -663,7 +663,7 @@ DTC.data.home = {
   // Thân xóm mở gì (bảng Mua sắm hiện đủ, cái chưa có ghi "bước sau"). Cách lên Thân xóm ở bước này: mời uống trà lần đầu,
   // lên hạng nhà, nhận nuôi mèo cam, thi chim với ông Tám.
   xomPerks: [
-    { at: 40, name: 'Trông nhà giùm', text: 'Hàng xóm để mắt nhà mình, có trộm dễ bắt hơn (chuyện trộm có ở bước sau).' },
+    { at: 40, name: 'Trông nhà giùm', text: 'Hàng xóm để mắt nhà mình, có trộm dễ bắt hơn (+10%).' },
     { at: 60, name: 'Xôi sáng', text: 'Bà Chín để dành gói xôi mỗi sáng, cho con rùa (rùa có ở bước sau).' },
     { at: 80, name: 'Tết cả xóm qua chúc', text: 'Mùng 1 cả xóm Hoa Sứ qua chúc Tết nhà mình.' },
   ],

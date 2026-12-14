@@ -207,6 +207,7 @@
     box.appendChild(bar);
     box.appendChild(el('div', 'rp-note', D().tiers[DTC.state.home.tier].name + ' · Tiền: ' + U.money(DTC.state.money)
       + ' · Đồ trong nhà, thú cưng tốn ' + U.moneyShort(H().monthly) + '/tháng (trừ cuối tháng)'));
+    if (DTC.HomeStory.titles.length) box.appendChild(el('div', 'rp-note', 'Danh hiệu: ' + DTC.HomeStory.titles.join(', ')));   // Bước 6
     box.appendChild(houseRow());
     // Thân xóm: mở được gì
     const xm = el('div', 'hm-xom');
@@ -425,7 +426,7 @@
         DTC.UI.modal({
           face: DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'vui'),
           title: 'Nhà lên hạng: ' + rank.name,
-          text: ['Cô Ba gọi: “' + rank.coba + '”'].concat(rank.xom ? ['Thân xóm +' + rank.xom + '.'] : []),
+          text: ['Cô Ba gọi: “' + rank.coba + '”'].concat(rank.xom ? ['Thân xóm +' + rank.xom + '.'] : [], DTC.data.homeStory.rumor[index] ? [DTC.data.homeStory.rumor[index]] : []),
           buttons: [{ label: 'Dạ, con cảm ơn cô' }],
         });
       });

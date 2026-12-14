@@ -63,6 +63,7 @@ DTC.data.garage = {
   mirror: { chance: 0.04, fix: 300000 },
   // Người thuê thấy xe mới (thoại, có câu hot trend)
   newBike: ['Ủa alo, chủ trọ lên đời xe rồi kìa. Nhà có điều kiện ghê.', 'Xe mới bóng loáng luôn, chủ trọ flex nhẹ hả?', 'Chủ trọ chạy xe này đi thu tiền phòng là hết khất nha.'],
+  carRaise: ['Chủ đi ô tô mà tăng phòng em 200k… còn cái nịt.', 'Ô tô chủ trọ một tháng đổ xăng bằng tiền phòng em luôn đó.'],   // có ô tô (Bước 6)
   fancyRaise: ['Chủ đi xe xịn vậy mà còn tăng giá em…', 'Xe chủ trọ đẹp ghê, tiền phòng em cũng đẹp theo luôn ha.', 'Chủ đi xe tiền tỷ mà tăng phòng em… còn cái nịt.'],
 };
 

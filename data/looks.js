@@ -102,6 +102,11 @@ DTC.data.looks = {
       skin: '#e2ad84', hair: 'hoi', hairColor: '#f4f1ea', top: 'so-mi', topColor: '#c9d6e8',
       bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: ['kinh-lao'],
     },
+    // Bạn tiktoker xin quay nhà (Bước 6, nha-tiktok)
+    banTiktok: {
+      skin: '#e8b48c', hair: 'buoc', hairColor: '#6a3a5a', top: 'khoac', topColor: '#f2c94c',
+      bottom: 'dai', bottomColor: '#3a3a5a', shoes: '#f4f1ea', gear: ['dien-thoai'],
+    },
     // Người làm ở Nhà mình (Bước 5C, data/helpers.js)
     diHai: {
       skin: '#cf9668', hair: 'bui', hairColor: '#3a3036', top: 'ba-ba', topColor: '#e88fa8',

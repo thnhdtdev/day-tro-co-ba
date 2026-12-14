@@ -392,6 +392,8 @@
       const maid = DTC.Helpers.cobaScore, score = room + (cook ? 2 : 0) + (chair ? 1 : 0) + h.tier + (car ? 2 : 0) + maid;
       const lines = [car ? 'Lái ô tô ra Tân Sơn Nhất đón cô. Cô ngồi ghế trước, cười suốt đường: “Hồi đó con chở cô bằng xe số cũ, giờ có ô tô rồi!”'
         : taxi ? 'Xe đón Cô Ba từ sân bay về tận cổng. Cô xuống xe, đứng nhìn nhà một hồi lâu.' : 'Chạy xe máy ra Tân Sơn Nhất đón cô, cô ôm va li ngồi sau, chạy về tới hẻm Hoa Sứ cô cứ ngó nhà ngó cửa.'];
+      const vet = DTC.HomeStory.vetScold();                                    // vẹt nói bậy (Bước 6)
+      if (vet) lines.push(vet);
       if (maid) lines.push('Dì Hai nấu canh chua cá lóc, kho tộ. Cô Ba ăn hai chén: “Dì nấu giống hệt cơm quê cô.”');
       if (score >= 12) lines.push('“Phòng cô đẹp như khách sạn vậy con! Cơm con nấu ăn ngon, tối ngồi ghế massage đã cái lưng. Cô về đây ở luôn quá.”');
       else if (score >= 7) lines.push('“Phòng cô sạch sẽ, mát mẻ. Con lo cho cô chu đáo quá.”');
@@ -425,7 +427,7 @@
 
     // ----- Nối với dãy trọ (chỉ con số) -----
     // Máy tính đăng tin cho thuê: phòng trống có người xem nhiều hơn
-    get viewMul() { const x = this.slot('lv-may'); return (DTC.state && DTC.state.home && x.view[this.level('lv-may')]) || 1; },
+    get viewMul() { const x = this.slot('lv-may'); return ((DTC.state && DTC.state.home && x.view[this.level('lv-may')]) || 1) * DTC.HomeStory.viewMul; },   // × clip tiktok (Bước 6)
     // Ngày vía Thần Tài (mùng 10 tháng Giêng = tháng 1, ngày 10): tiệm tạp hoá đông khách hơn
     get thanTaiDay() { return !!DTC.state && DTC.Clock.month === 1 && DTC.state.time.day === 10; },
     get shopMul() {

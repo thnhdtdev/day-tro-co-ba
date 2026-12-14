@@ -125,7 +125,7 @@
       DTC.on('xe:tap', () => { DTC.Sound.play('click'); open(); });
       DTC.on('xe:new', ({ moto }) => { if (moto.price) setTimeout(() => tenantSay(D().newBike), 1500); });
       DTC.on('xe:car', () => setTimeout(() => tenantSay(D().carNews), 1500));
-      DTC.on('tenant:price', ({ tenant, delta }) => { if (delta > 0 && G().fancy) DTC.UI.toast(tenant.call + ': “' + U.pick(D().fancyRaise) + '” (giận thêm vì chủ đi xe xịn)', 4500); });
+      DTC.on('tenant:price', ({ tenant, delta }) => { if (delta > 0 && G().fancy) DTC.UI.toast(tenant.call + ': “' + U.pick(G().hasCar ? D().carRaise : D().fancyRaise) + '” (giận thêm vì chủ đi xe xịn)', 4500); });
       DTC.on('xe:loan', ({ loan, kind }) => {
         if (kind === 'done') DTC.UI.toast(loan.call + ' trả đủ tiền mượn rồi. “Cảm ơn chủ trọ nhiều nha!”', 4000);
         else if (kind === 'bad') DTC.UI.toast(loan.call + ' xin khất tiền mượn: “Tháng này em kẹt quá…” Chắc khó đòi rồi.', 4500);

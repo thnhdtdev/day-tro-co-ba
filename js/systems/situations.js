@@ -61,7 +61,7 @@
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -91,6 +91,7 @@
       if (DTC.Spots.sitEffect(e, who, ctx)) continue;
       if (DTC.Hui.sitEffect(e, who, ctx)) continue;
       if (DTC.Pets.sitEffect(e, who, ctx)) continue;              // thú cưng nhà mình: { pet: 'adopt' | 'later' | 'trap' | 'wantCat' | 'contest' }
+      if (DTC.HomeStory.sitEffect(e, who, ctx)) continue;         // chuyện nhà mình (Bước 6): { story: 'trom' | 'tiktok' | 'bong' | 'thuY' | 'lacTim' | 'meoKeep' | 'vetTeach' | … }
       if (DTC.Home.sitEffect(e, who, ctx)) continue;              // nhà mình: { xom: n } Thân xóm · { nhaMoney: n }               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
       if (DTC.Garage.sitEffect(e, who, ctx)) continue;
       if (DTC.Helpers.sitEffect(e, who, ctx)) continue;           // người làm nhà mình: { helper: 'tetGift' | 'tetPaid' | 'tetUnpaid' | 'advance' | 'advanceGift' }            // xe nhà mình: { xe: 'keepOld' | 'sellOld' | 'plateKeep' | 'plateSell' | 'plateAuction' | 'lock2' | 'lend' | 'give' }
