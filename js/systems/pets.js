@@ -6,7 +6,9 @@
 //   Kỹ năng (data kinds.skills, mở khi thân ≥ at): fx 'mouse' bắt chuột · 'xom' đầu tháng Thân xóm +1 (tới cap) · 'sang'
 //   · 'contest' thi chim dễ thắng · 'talk' bấm lồng thì nói (Pets.talk) · 'sing', 'guard', 'party' chỉ là chữ.
 //   Mua: mèo, chó, chim từ rẻ tới đắt (kind.price, kind.tier cấp nhà tối thiểu); mèo cam hẻm không bán, chỉ nhận nuôi.
-//   Tình huống tự hẹn: nha-meo-cam (từ tháng thứ 2, đã về nhà), nha-chuot (chưa có con nào bắt chuột), nha-thi-chim (có chim, mỗi quý).
+//   Tình huống tự hẹn: nha-meo-cam (từ tháng thứ 2, đã về nhà), nha-chuot (chưa có con nào bắt chuột), nha-thi-chim (có chim, mỗi quý),
+//   nha-cho-con (Chương 2, anh Lộc cho chó ta, một lần), nha-rua (Thân xóm ≥ 60, bà Chín cho rùa; để sau thì hỏi lại 3 tháng).
+//   Loại 'nho' (thỏ, rùa): ở góc sân trước nhà (js/gfx/pet-scene.js). Rùa dùng bộ đồ dùng riêng (kinds.rua.gearSet).
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.pets;
@@ -36,7 +38,7 @@
     get list() { return (H() && H().pets) || []; },
     get(id) { return this.list.find(p => p.id === id); },
     kind(p) { return D().kinds[p.kind || p]; },
-    gearOf(p) { return D().gear[this.kind(p).kind]; },
+    gearOf(p) { const k = this.kind(p); return D().gear[k.gearSet || k.kind]; },
     get max() { return DTC.data.home.tiers[H().tier].pets; },
     get room() { return this.max - this.list.length; },
     has(kind) { return this.list.some(p => p.kind === kind); },
@@ -74,10 +76,10 @@
       return { ok: true, pet: this.add(kind) };
     },
     add(kind) {
-      const k = this.kind(kind), h = H();
+      const k = this.kind(kind), h = H(), p0 = kind;
       const used = this.list.map(p => p.name);
       const name = k.names.find(n => !used.includes(n)) || k.names[0];
-      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: !!k.female || (k.kind !== 'chim' && U.chance(0.5)), fixed: false,
+      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: !!k.female || (k.kind !== 'chim' && p0 !== 'rua' && U.chance(0.5)), fixed: false,
         gear: { bed: k.kind === 'chim' ? 1 : 0, toy: 0, wear: 0, food: 0 }, since: DTC.state.time.m };
       h.pets.push(p);
       DTC.emit('pet:new', { pet: p });
@@ -145,7 +147,7 @@
       if (!this.canPet(p)) return false;
       H().petDay[p.id] = stamp();
       this.addBond(p, D().bond.pet);
-      const lines = D().petLines[this.kind(p).kind];
+      const lines = D().petLines[p.kind] || D().petLines[this.kind(p).kind];
       DTC.emit('pet:pet', { pet: p, text: U.pick(lines).replace('{ten}', p.name) });
       return true;
     },
@@ -182,6 +184,10 @@
         const k = this.fx(p, 'xom');
         if (k && DTC.Home.xom < (k.cap || 100)) { DTC.Home.addXom(1); DTC.emit('pet:xom', { pet: p, skill: k }); }
       }
+      // Anh Lộc cho chó con: từ Chương 2, một lần
+      if (h.met && DTC.Chapters.n >= 2 && h.cat.puppy == null && !S.waiting('nha-cho-con')) { h.cat.puppy = m; S.schedule('nha-cho-con', null, null, t0()); }
+      // Bà Chín cho con rùa: Thân xóm từ 60, chưa có rùa
+      if (h.met && DTC.Home.xom >= 60 && !this.has('rua') && (h.cat.rua ?? 0) <= m && !S.waiting('nha-rua')) { h.cat.rua = 999; S.schedule('nha-rua', null, null, t0()); }
       // Thi chim: có chim, mỗi quý
       if (this.bird && m - (h.cat.last ?? -99) >= D().contest.every && m - this.bird.since >= 1 && !S.waiting('nha-thi-chim')) {
         h.cat.last = m;
@@ -194,12 +200,15 @@
       if (!e.pet) return false;
       const h = H(), m = DTC.state.time.m;
       if (e.pet === 'adopt') {
-        if (this.freeFor('meo') && !this.has(e.kind)) {
+        const type = this.typeOf(e.kind);
+        if (this.freeFor(type) && (type === 'cho' || !this.has(e.kind))) {
           const p = this.add(e.kind); h.lastNew = p.id;
-          ctx.result = 'Bé mèo được đặt tên ' + p.name + ' (đổi tên trong thẻ thú cưng). Bà Chín mừng: “Có chủ rồi nha mèo!” (Thân xóm +2) Mua cho nó cái nệm thì nó mới chịu thân.';
+          ctx.result = e.ok ? e.ok.replace('{pet:moi}', p.name)
+            : 'Bé mèo được đặt tên ' + p.name + ' (đổi tên trong thẻ thú cưng). Bà Chín mừng: “Có chủ rồi nha mèo!” (Thân xóm +2) Mua cho nó cái nệm thì nó mới chịu thân.';
         }
-        else ctx.result = 'Nhà chật rồi, bà Chín nhận nuôi giùm. Lâu lâu nó vẫn qua chơi.';
-      } else if (e.pet === 'later') h.cat.next = m + 2;
+        else ctx.result = e.full || 'Nhà chật rồi, bà Chín nhận nuôi giùm. Lâu lâu nó vẫn qua chơi.';
+      } else if (e.pet === 'ruaLater') h.cat.rua = m + 3;
+      else if (e.pet === 'later') h.cat.next = m + 2;
       else if (e.pet === 'trap') h.cat.trap = m + 1;
       else if (e.pet === 'wantCat') { if (!this.has('meo-cam') && h.cat.next > m + 1) h.cat.next = m + 1; }
       else if (e.pet === 'contest') {

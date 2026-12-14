@@ -265,7 +265,47 @@
     put(g, sprite(p, 'cho', pose, wag, dir > 0 ? 1 : -1), x, y);
   }
   function pet(g, p, x, y, pose, dir, t) {
-    if (KIND(p).kind === 'cho') dog(g, p, x, y, pose, dir, t); else cat(g, p, x, y, pose === 'lie' ? 'loaf' : pose, dir, t);
+    const k = KIND(p).kind;
+    if (k === 'cho') dog(g, p, x, y, pose, dir, t);
+    else if (k === 'nho') (p.kind === 'rua' ? turtle : rabbit)(g, p, x, y, pose, dir, t);
+    else cat(g, p, x, y, pose === 'lie' ? 'loaf' : pose, dir, t);
+  }
+  // ---------- Thỏ, rùa (Bước 3): khối chữ nhật có viền màu, như chim ----------
+  const RWEAR = [null, { bow: '#e5534b' }, { coat: '#5b8fd0', coatD: '#3f6fae' }, { tag: '#f2c94c' }];
+  function rabbit(g, p, x, y, pose, dir, t) {
+    const L = KIND(p).look, W = RWEAR[(p.gear && p.gear.wear) || 0];
+    x = Math.round(x); y = Math.round(y);
+    const hop = pose === 'walk1' ? 2 : 0, low = pose === 'loaf' || pose === 'sleep' || pose === 'lie';
+    y -= hop;
+    const twitch = Math.floor((t || 0) * 3) % 5 === 0;
+    const parts = [
+      [-6, -5, 2, 2, L.light, 1],                                     // đuôi bông
+      [-5, -5, 8, 5, L.fur, 1], [-5, -1, 8, 1, L.dark],               // thân
+      [-5, -4, 3, 4, L.light],                                        // đùi sau
+      [2, -8 + (low ? 2 : 0), 4, 4, L.fur, 1],                        // đầu
+    ];
+    if (low) parts.push([-1, -7, 4, 1, L.fur, 1], [-1, -7, 3, 1, L.ear]);   // tai cụp ra sau
+    else parts.push([2, -13, 1, 5, L.fur, 1], [4, -13 + (twitch ? 1 : 0), 1, 5, L.fur, 1], [2, -12, 1, 3, L.ear], [4, -12 + (twitch ? 1 : 0), 1, 3, L.ear]);
+    const hy = low ? 2 : 0;
+    parts.push([pose === 'sleep' ? 4 : 4, -7 + hy, 1, 1, pose === 'sleep' ? L.line : L.eye], [5, -5 + hy, 1, 1, L.nose], [3, -5 + hy, 1, 1, L.light]);
+    if (!low) parts.push([2, -1 + hop, 1, 1 + 0, L.dark], [-3, 0 - (hop ? 0 : 0), 3, 1, L.dark]);
+    if (W && W.coat) parts.push([-4, -5, 6, 3, W.coat], [-4, -3, 6, 1, W.coatD]);
+    if (W && W.bow) parts.push([1, -4 + hy, 2, 1, W.bow], [0, -5 + hy, 1, 1, W.bow], [3, -5 + hy, 1, 1, W.bow]);
+    if (W && W.tag) parts.push([1, -4 + hy, 2, 1, '#e5534b'], [1, -3 + hy, 1, 1, W.tag]);
+    shape(g, x, y, dir, parts, L.line);
+  }
+  function turtle(g, p, x, y, pose, dir, t) {
+    const L = KIND(p).look;
+    x = Math.round(x); y = Math.round(y);
+    const hide = pose === 'sleep', step = pose === 'walk1' ? 1 : 0;
+    const parts = [
+      [-6, -2, 2, 1, L.skin, 1],                                      // đuôi
+      [-4 + step, -1, 2, 1, L.skin, 1], [2 - step, -1, 2, 1, L.skin, 1],   // chân
+      [-4, -5, 8, 4, L.shell, 1], [-3, -6, 6, 1, L.shell, 1], [-3, -5, 6, 1, L.light],
+      [-2, -4, 1, 1, L.dark], [1, -4, 1, 1, L.dark], [-1, -3, 2, 1, L.dark], [-4, -2, 8, 1, L.dark],
+    ];
+    if (!hide) parts.push([4, -4, 3, 2, L.skin, 1], [6, -4, 1, 1, L.eye]);
+    shape(g, x, y, dir, parts, L.line);
   }
 
   // ---------- Chim ----------
@@ -382,8 +422,48 @@
     }
   }
 
+  // Chuồng thỏ (đáy ô ở y, rộng 16) / chỗ ở rùa theo cấp
+  function hutch(g, L, x, y, rua) {
+    if (rua) {
+      if (L === 0) { R(g, x + 1, y - 4, 14, 4, '#e5534b'); R(g, x, y - 5, 16, 1, '#f07a6a'); R(g, x + 2, y - 4, 12, 1, '#8fc3d6'); }
+      else if (L === 1) { R(g, x, y - 8, 16, 8, '#cfeaf4'); R(g, x, y - 8, 16, 1, '#ffffff'); R(g, x, y - 4, 16, 4, '#7fb8dc'); R(g, x, y - 1, 16, 1, '#c9b27a'); R(g, x, y - 8, 1, 8, '#9fb8c4'); R(g, x + 15, y - 8, 1, 8, '#9fb8c4'); }
+      else if (L === 2) { R(g, x, y - 9, 16, 9, '#cfeaf4'); R(g, x, y - 9, 16, 1, '#ffffff'); R(g, x, y - 4, 16, 4, '#5bb8f0'); R(g, x + 9, y - 6, 6, 3, '#a59577'); R(g, x + 9, y - 6, 6, 1, '#c4b594'); R(g, x, y - 9, 1, 9, '#9fb8c4'); R(g, x + 15, y - 9, 1, 9, '#9fb8c4'); R(g, x + 2, y - 3, 1, 2, '#4f9e6a'); }
+      else { R(g, x - 1, y - 5, 18, 5, '#8a8f99'); for (let i = 0; i < 18; i += 3) R(g, x - 1 + i, y - 6, 3, 2, i % 6 ? '#a9b0ba' : '#7d8290'); R(g, x + 1, y - 4, 14, 3, '#5bb8f0'); R(g, x + 3, y - 4, 3, 1, '#bfe6f4'); R(g, x + 12, y - 9, 1, 4, '#4f9e6a'); R(g, x + 13, y - 8, 2, 1, '#6cc08b'); }
+      return;
+    }
+    if (L === 0) { R(g, x + 2, y - 8, 12, 8, '#c79a5b'); R(g, x + 2, y - 8, 12, 1, '#e0b878'); R(g, x + 5, y - 5, 6, 3, '#8a6a3a'); }
+    else if (L === 1) { R(g, x, y - 10, 16, 10, '#c9ced6'); for (let i = 1; i < 16; i += 2) R(g, x + i, y - 9, 1, 8, '#eef0f2'); R(g, x, y - 1, 16, 1, '#8a8f99'); R(g, x, y - 10, 16, 1, '#8a8f99'); }
+    else if (L === 2) {
+      R(g, x, y - 16, 16, 16, '#a46b43'); R(g, x - 1, y - 17, 18, 2, '#7d4f30');
+      R(g, x + 1, y - 14, 8, 6, '#c9ced6'); for (let i = 2; i < 9; i += 2) R(g, x + i, y - 14, 1, 6, '#eef0f2');
+      R(g, x + 1, y - 6, 14, 5, '#3a2a22'); R(g, x + 10, y - 14, 4, 6, '#d8c49a');
+    } else {
+      R(g, x - 3, y - 2, 22, 2, '#6cc08b'); for (let i = -2; i < 19; i += 2) R(g, x + i, y - 3, 1, 1, '#4f9e6a');
+      R(g, x, y - 13, 16, 11, '#e8d2a6'); for (let k = 0; k < 3; k++) R(g, x - 1 + k * 2, y - 15 - k * 2, 18 - k * 4, 2, k % 2 ? '#b8453a' : '#c9563f');
+      R(g, x + 6, y - 9, 5, 7, '#3a2a22'); R(g, x + 6, y - 10, 5, 1, '#3a2a22'); R(g, x + 2, y - 11, 3, 3, '#8fd3ff');
+    }
+  }
+  function hutchToy(g, L, x, y, rua) {
+    if (L <= 0) return;
+    if (rua) {
+      R(g, x, y - 2, 3, 2, '#9aa0aa'); R(g, x + 2, y - 1, 2, 1, '#c9ced6');
+      if (L >= 2) { R(g, x - 2, y - 5, 1, 4, '#4f9e6a'); R(g, x - 3, y - 4, 1, 2, '#6cc08b'); }
+      if (L >= 3) { R(g, x + 4, y - 6, 5, 6, '#d8b07a'); R(g, x + 4, y - 7, 1, 1, '#d8b07a'); R(g, x + 8, y - 7, 1, 1, '#d8b07a'); R(g, x + 6, y - 3, 1, 3, '#5c3820'); }
+      return;
+    }
+    if (L === 1) { R(g, x, y - 4, 7, 4, '#d9715e'); R(g, x + 1, y - 3, 5, 2, '#7a3a2e'); }
+    else if (L === 2) { R(g, x, y - 5, 8, 1, '#c48a58'); R(g, x, y - 4, 1, 4, '#8a5a3a'); R(g, x + 7, y - 4, 1, 4, '#8a5a3a'); }
+    else { R(g, x - 2, y - 2, 12, 2, '#6cc08b'); for (let i = -1; i < 10; i += 2) R(g, x + i, y - 4 + (i % 4 ? 1 : 0), 1, 2, '#4f9e6a'); R(g, x + 3, y - 3, 1, 1, '#e8833a'); }
+  }
+  function lamp(g, L, x, y) {                                             // đèn sưởi cho rùa (đồ "Đèn")
+    if (L <= 0) return;
+    R(g, x + 7, y - 16, 1, 5, '#5b5866'); R(g, x + 5, y - 11, 5, 2, L >= 2 ? '#7c6fd6' : '#e8833a');
+    g.fillStyle = L >= 2 ? 'rgba(180, 160, 255, 0.25)' : 'rgba(255, 190, 90, 0.25)'; g.fillRect(x + 3, y - 9, 9, 6);
+    if (L >= 3) { R(g, x + 13, y - 6, 3, 4, '#3a3e48'); R(g, x + 14, y - 5, 1, 1, '#5cff7a'); }
+  }
+
   DTC.PetArt = {
-    cat, dog, pet, bird, cage, bed, toy, kennel, dogToy,
+    cat, dog, pet, bird, cage, bed, toy, kennel, dogToy, hutch, hutchToy, lamp,
     // ổ cao bao nhiêu (để đặt mèo nằm lên trên ổ)
     bedTop: [3, 3, 0, 0],
     portrait(p) {
@@ -393,7 +473,8 @@
       const g = c.getContext('2d');
       g.fillStyle = '#e9dcc0'; g.fillRect(0, 0, 24, 22);
       g.fillStyle = '#d6c4a0'; g.fillRect(0, 19, 24, 3);
-      if (kind === 'meo') cat(g, p, 11, 19, 'sit', 1, 0);
+      if (kind === 'nho') pet(g, p, 12, 19, 'sit', 1, 0);
+      else if (kind === 'meo') cat(g, p, 11, 19, 'sit', 1, 0);
       else if (kind === 'cho') dog(g, p, 11, 20, 'sit', 1, 0.3);
       else cage(g, p, 5, 3, 0, false);
       return c;

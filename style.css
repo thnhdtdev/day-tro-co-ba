@@ -1058,3 +1058,9 @@ b.down { color: var(--bad); }
 .pt-ups { flex: none; display: flex; flex-direction: column; gap: calc(var(--u) * 1px); align-items: stretch; max-width: 55%; }
 .pt-ups .big-btn.small { height: auto; min-height: calc(var(--u) * 8px); white-space: normal; line-height: 1.15; padding: calc(var(--u) * 0.8px) calc(var(--u) * 2px); font-size: calc(var(--u) * 3.6px); }
 .pt-wait { flex: none; }
+
+/* Nhà mình: chọn màu sơn nhà, mục Nhà trong Mua sắm (Bước 3) */
+.hm-swatches { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.5px); margin: calc(var(--u) * 1px) 0 calc(var(--u) * 2px); }
+.hm-swatch { width: calc(var(--u) * 8px); height: calc(var(--u) * 8px); border: calc(var(--u) * 0.8px) solid #6b5a4a; border-radius: calc(var(--u) * 1.5px); cursor: pointer; padding: 0; }
+.hm-swatch.on { border-color: #f2b705; box-shadow: 0 0 0 calc(var(--u) * 0.6px) #3a2a22; }
+.hm-house { background: rgba(242, 183, 5, 0.1); border-radius: calc(var(--u) * 2px); padding: calc(var(--u) * 1.5px); margin-top: calc(var(--u) * 1.5px); }

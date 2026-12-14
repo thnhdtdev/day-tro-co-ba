@@ -31,6 +31,10 @@
 //   ?xe=3                xe máy loại 3 (0–5, data/garage.js), về Nhà mình · thêm ,bagac / ,tai (xe chở hàng) · ,do (đủ phụ kiện)
 //                        ,ngap · ,bien · ,cu · ,guong · ,muon: tình huống xe ngay (chết máy, biển đẹp, xe số cũ, bẻ gương, hỏi mượn tiền)
 //                        ?thu=chuot: chuột cắn dây điện ngay · ?thu=thichim: ông Tám rủ thi chim ngay (tự có chào mào)
+//                        ?thu=tho,rua (thỏ, rùa) · ?thu=chocon: anh Lộc cho chó con ngay · ?thu=ruahoi: bà Chín cho rùa ngay
+//   ?suanha              nhà đã sang tên + sửa xong (cấp 1, có gác lửng), về Nhà mình · ?suanha=dang: đang sửa (xong đầu tháng sau)
+//                        ?suanha=ten: Cô Ba sang tên ngay · ?suanha=on: hàng xóm than ồn ngay · ?suanha=ngap: nước vô nhà ngay
+//                        kết hợp ?nha=3 để có đồ cấp 3 (đồ gắn vào nhà chỉ mua được từ nhà cấp 1)
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
@@ -44,7 +48,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -79,6 +83,7 @@
       nha: q.has('nha') ? q.get('nha') || '' : null,
       thu: q.has('thu') ? (q.get('thu') || 'meo').split(',').filter(Boolean) : null,
       xe: q.has('xe') ? (q.get('xe') || '2').split(',').filter(Boolean) : null,
+      suanha: q.has('suanha') ? q.get('suanha') || '' : null,
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -214,8 +219,19 @@
           if (id && !P.has(id)) { const pet = P.add(id); if (b) pet.bond = Number(b); if (pet.gear.bed === 0) pet.gear.bed = 1; }
           if (k === 'hoi') { h.cat.next = 999; DTC.Situations.schedule('nha-meo-cam', null, null, t0); }
           if (k === 'chuot') DTC.Situations.schedule('nha-chuot', null, null, t0);
+          if (k === 'chocon') { h.cat.puppy = s.time.m; DTC.Situations.schedule('nha-cho-con', null, null, t0); }
+          if (k === 'ruahoi') { h.cat.rua = 999; DTC.Situations.schedule('nha-rua', null, null, t0); }
           if (k === 'thichim') { if (!P.bird) P.add('chao-mao'); P.bird.since = -1; if (b) P.bird.bond = Number(b); DTC.Situations.schedule('nha-thi-chim', null, null, t0); }
         }
+      }
+      if (p.suanha !== null) {                        // sang tên, sửa nhà
+        const h = s.home, t0 = s.time.day + s.time.t + 0.05, v = p.suanha;
+        h.met = true; h.askTen = true;
+        if (p.nha === null) p.nha = '';
+        if (v === 'ten') { h.owned = false; DTC.Situations.schedule('nha-sang-ten', null, null, t0); }
+        else { h.owned = true; if (v === 'dang') h.build = { to: 1, doneM: s.time.m + 1 }; else if (v === '' ) h.tier = 1; }
+        if (v === 'on') { h.tier = 1; h.lv['pk-loa'] = 1; DTC.Situations.schedule('nha-on-ao', null, null, t0); }
+        if (v === 'ngap') { h.flood = 3000000; DTC.Situations.schedule('nha-ngap', null, null, t0); }
       }
       if (p.nha !== null) {                           // Nhà mình: về nhà ngay, có tiền mua sắm
         if (p.tien === null) s.money = 50000000;

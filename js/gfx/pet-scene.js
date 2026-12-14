@@ -4,15 +4,18 @@
 //   Chó: chuồng + đồ chơi ngoài sân (con 1 bên trái, con 2 bên phải). Chủ trọ ở nhà thì đi theo chủ, ngồi / nằm cạnh;
 //        chủ đi vắng thì nằm canh cổng, lòng vòng trong sân, ngủ trưa trước chuồng; tối ngủ ở chuồng (thân ≥ 60 hay ngủ chân giường).
 //   Chim: lồng 1 treo trước sân, lồng 2 treo trần phòng khách; sáng hót (nốt nhạc bay), tối trùm áo lồng (nếu có).
+//   Thỏ, rùa (Bước 3): chuồng / chậu ở góc sân xi măng trước phòng ngủ, lòng vòng gần đó, tối vô ngủ; rùa bò chậm, hay rụt cổ.
 //        Sáo, vẹt biết nói ('pet:say'): bóng chữ trên lồng.
 //   Bấm vào thú cưng → 'pet:tap' (vuốt + mở thẻ, js/ui/pet-panel.js). Vuốt có tim bay lên.
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const U = DTC.util;
   const FLOOR = 160, YARD = 167;
-  const CORNER = [{ bed: 58, toy: 57 }, { bed: 168, toy: 180, small: true }];
-  const KENNEL = [{ x: 0, toy: 3 }, { x: 23, toy: 21 }];
-  const CAGES = [{ x: 19, y: 119, yard: true }, { x: 84, y: 114 }];
+  const CORNER = [{ bed: 15, toy: 14 }, { bed: 168, toy: 180, small: true }];
+  const KENNEL = [{ x: -42, toy: -39 }, { x: -19, toy: -21 }];
+  const CAGES = [{ x: -23, y: 119, yard: true }, { x: 98, y: 114 }];
+  const NHO = [{ x: 132, toy: 150 }, { x: 166, toy: 184 }];       // thỏ / rùa: góc sân xi măng trước phòng ngủ
+  const NHO_Y = 175;
   const FRIDGE = [8, 13, 22, 24, 24];
   const TEXT = '"VT323", monospace';
   const now = () => performance.now() / 1000;
@@ -25,6 +28,9 @@
   const cornerOf = p => CORNER[Math.max(0, P().cats.indexOf(p))] || CORNER[0];
   const kennelOf = p => KENNEL[Math.max(0, P().dogs.indexOf(p))] || KENNEL[0];
   const cageOf = p => CAGES[Math.max(0, P().birds.indexOf(p))];
+  const nhos = () => P().list.filter(p => P().typeOf(p) === 'nho');
+  const nhoOf = p => NHO[Math.max(0, nhos().indexOf(p))] || NHO[0];
+  const FRIDGE_X = 277, SOFA = 69;
 
   // Chọn việc kế tiếp cho mèo: { x, y, pose, dur (giờ) }
   function pickCat(p, a) {
@@ -39,17 +45,18 @@
       return bedSpot();
     }
     a.nightBed = undefined;
-    if (home && own.at === 'kitchen' && U.chance(0.7)) return { x: 234 - i * 6, y: FLOOR, pose: 'sit', dur: 0.5 };
-    if (home && own.at === 'sofa' && p.bond >= 40 && U.chance(0.7)) return { x: 76 + i * 12, y: 150, pose: 'loaf', dur: 1 };
+    if (home && own.at === 'kitchen' && U.chance(0.7)) return { x: 232 - i * 6, y: FLOOR, pose: 'sit', dur: 0.5 };
+    if (home && own.at === 'sofa' && p.bond >= 40 && U.chance(0.7)) return { x: SOFA + 3 + i * 16, y: 150, pose: 'loaf', dur: 1 };
     const opts = [
-      [3, () => ({ x: U.rand(48, 250), y: FLOOR, pose: U.pick(['sit', 'loaf', 'stand']), dur: U.rand(0.4, 1.2) })],
+      [3, () => ({ x: U.rand(6, 318), y: FLOOR, pose: U.pick(['sit', 'loaf', 'stand']), dur: U.rand(0.4, 1.2) })],
       [2, () => ({ x: 134, y: 135, pose: 'loaf', dur: U.rand(0.8, 2) })],
       [g.bed ? 2 : 1, () => Object.assign(bedSpot(), { dur: U.rand(0.8, 2) })],
     ];
     const fr = DTC.Home.level('bep-lanh');
-    if (fr >= 1) opts.push([2, () => ({ x: 247, y: FLOOR - FRIDGE[fr], pose: 'loaf', dur: U.rand(0.8, 2) })]);
-    if (home && own.at !== 'sofa') opts.push([1, () => ({ x: 79, y: 150, pose: 'sleep', dur: U.rand(0.8, 1.5) })]);
-    if (home) opts.push([2, () => ({ x: 21, y: 155, pose: 'loaf', dur: U.rand(0.6, 1.5) })]);        // yên xe trong sân
+    if (fr >= 1) opts.push([2, () => ({ x: FRIDGE_X, y: FLOOR - FRIDGE[fr], pose: 'loaf', dur: U.rand(0.8, 2) })]);
+    if (home && own.at !== 'sofa') opts.push([1, () => ({ x: SOFA + 10, y: 150, pose: 'sleep', dur: U.rand(0.8, 1.5) })]);
+    const seat = DTC.HomeScene.bikeSeat;
+    if (seat) opts.push([2, () => ({ x: seat.x, y: seat.y, pose: 'loaf', dur: U.rand(0.6, 1.5) })]);        // yên xe trong sân
     if (g.toy >= 3 && !c.small) opts.push([3, () => ({ x: c.toy + 7, y: FLOOR - 29, pose: 'loaf', dur: U.rand(0.6, 1.5) })]);
     else if (g.toy) opts.push([2, () => ({ x: c.toy + 6, y: FLOOR, pose: 'play', dur: U.rand(0.3, 0.8) })]);
     return weighted(opts);
@@ -64,17 +71,28 @@
       return kennel(1);
     }
     a.nightBed = undefined;
-    if (home && own.x > 40 && U.chance(0.25 + p.bond / 160)) {   // lẽo đẽo theo chủ
-      const side = own.x > 200 ? -1 : 1, x = U.clamp(own.x - side * (12 + i * 9), 47, 252);
+    if (home && own.x > 2 && U.chance(0.25 + p.bond / 160)) {   // lẽo đẽo theo chủ (chủ trên gác thì nằm dưới chân cầu thang)
+      const side = own.x > 260 ? -1 : 1, x = U.clamp(own.x - side * (12 + i * 9), 5, 318);
       return { x, y: FLOOR, pose: own.at === 'sofa' || own.at === 'bed' || own.at === 'desk' ? 'lie' : 'sit', dur: 0.35, dir: own.x > x ? 1 : -1, follow: true };
     }
     const opts = [
-      [3, () => ({ x: U.rand(4, 36), y: YARD + U.int(0, 2), pose: U.pick(['sit', 'lie', 'stand']), dur: U.rand(0.4, 1) })],
-      [home ? 1 : 3, () => ({ x: U.rand(6, 30), y: YARD + 3, pose: 'lie', dur: U.rand(0.8, 2), dir: -1 })],      // canh cổng
+      [3, () => ({ x: U.rand(-38, -6), y: YARD + U.int(0, 2), pose: U.pick(['sit', 'lie', 'stand']), dur: U.rand(0.4, 1) })],
+      [home ? 1 : 3, () => ({ x: U.rand(-36, -12), y: YARD + 3, pose: 'lie', dur: U.rand(0.8, 2), dir: -1 })],      // canh cổng
       [2, () => kennel(U.rand(0.8, 1.6))],
     ];
     if (g.toy) opts.push([2, () => ({ x: k.toy + 4, y: YARD + 2, pose: 'play', dur: U.rand(0.3, 0.7) })]);
-    if (home) opts.push([2, () => ({ x: U.rand(48, 250), y: FLOOR, pose: U.pick(['sit', 'lie']), dur: U.rand(0.3, 0.8) })]);
+    if (home) opts.push([2, () => ({ x: U.rand(5, 318), y: FLOOR, pose: U.pick(['sit', 'lie']), dur: U.rand(0.3, 0.8) })]);
+    return weighted(opts);
+  }
+  // Thỏ, rùa: lòng vòng quanh chuồng / chậu ở góc sân, tối vô chuồng ngủ. Rùa bò chậm, hay rụt cổ ngủ.
+  function pickNho(p, a) {
+    const h = DTC.Clock.hour, c = nhoOf(p), rua = p.kind === 'rua';
+    if (h >= 21 || h < 6) return { x: c.x + 8, y: NHO_Y - 1, pose: 'sleep', dur: 1, dir: 1 };
+    const opts = [
+      [3, () => ({ x: c.x + U.rand(-6, 22), y: NHO_Y + U.int(-1, 1), pose: rua ? 'stand' : U.pick(['sit', 'loaf', 'stand']), dur: U.rand(0.4, 1.2) })],
+      [rua ? 3 : 1, () => ({ x: c.x + 8, y: NHO_Y - 1, pose: 'sleep', dur: U.rand(0.6, 1.5) })],
+    ];
+    if (p.gear.toy) opts.push([2, () => ({ x: c.toy + 3, y: NHO_Y, pose: rua ? 'stand' : 'play', dur: U.rand(0.3, 0.8) })]);
     return weighted(opts);
   }
   function weighted(opts) {
@@ -88,7 +106,7 @@
     const list = P().list.filter(p => P().typeOf(p) !== 'chim');
     for (const id of Object.keys(actors)) if (!list.some(p => p.id === id)) delete actors[id];
     for (const p of list) {
-      const dog = P().typeOf(p) === 'cho', pick = dog ? pickDog : pickCat;
+      const type = P().typeOf(p), dog = type === 'cho' || type === 'nho', pick = type === 'cho' ? pickDog : type === 'nho' ? pickNho : pickCat;
       let a = actors[p.id];
       if (!a) {                                   // mới vào nhà / vừa mở ván: đặt ngay chỗ
         a = actors[p.id] = { x: 0, y: FLOOR, dir: 1, pose: 'sit', plan: null, until: 0, walk: 0, jump: null };
@@ -96,7 +114,7 @@
         continue;
       }
       if (clock() >= a.until || clock() < a.until - 30) { a.plan = pick(p, a); a.until = clock() + a.plan.dur; }
-      if (dog) moveDog(a, dt); else move(a, dt);
+      if (dog) moveDog(a, dt, p.kind === 'rua' ? 0.25 : type === 'nho' ? 0.8 : 1); else move(a, dt);
     }
   }
   function arrive(a, T) {
@@ -129,8 +147,8 @@
     step(a, dt, T.x - a.x, 14 * DTC.CONFIG.people.walkMul);
   }
   // chó không nhảy lên đồ: đi trên đất, vừa đi vừa xích lên / xuống giữa sân và sàn nhà
-  function moveDog(a, dt) {
-    const T = a.plan, sp = (T.follow ? 18 : 13) * DTC.CONFIG.people.walkMul;
+  function moveDog(a, dt, k = 1) {
+    const T = a.plan, sp = (T.follow ? 18 : 13) * DTC.CONFIG.people.walkMul * k;
     const dx = T.x - a.x, dy = T.y - a.y;
     if (Math.abs(dx) < 0.6 && Math.abs(dy) < 0.6) return arrive(a, T);
     if (Math.abs(dy) >= 0.6) a.y += Math.sign(dy) * Math.min(Math.abs(dy), sp * 0.5 * dt);
@@ -184,11 +202,21 @@
       DTC.PetArt.kennel(g, p.gear.bed, k.x, YARD - 2);
       DTC.PetArt.dogToy(g, p.gear.toy, k.toy, YARD + 4);
     });
+    // thỏ, rùa: chuồng / chậu ở góc sân trước phòng ngủ
+    nhos().forEach((p, i) => {
+      const c = NHO[i];
+      if (!c) return;
+      const rua = p.kind === 'rua';
+      DTC.PetArt.hutch(g, p.gear.bed, c.x, NHO_Y + 1, rua);
+      DTC.PetArt.hutchToy(g, p.gear.toy, c.toy, NHO_Y + 1, rua);
+      if (rua) DTC.PetArt.lamp(g, p.gear.wear, c.x, NHO_Y + 1);
+    });
     // chim: lồng 1 trước sân (giá treo), lồng 2 treo trần phòng khách
     P().birds.forEach((b, i) => {
       const C = CAGES[i];
       if (!C) return;
-      if (C.yard) { R(g, C.x + 6, 117, 42 - C.x - 6, 1, '#5b5866'); R(g, 40, 116, 2, 3, '#5b5866'); }
+      if (C.yard) { R(g, C.x + 6, 117, -3 - C.x - 6, 1, '#5b5866'); R(g, -5, 116, 2, 3, '#5b5866'); }
+      else if (DTC.state.home.tier >= 1) R(g, C.x + 6, 86, 1, C.y - 86, '#5b5866');      // nhà nâng mái: dây treo lồng dài ra
       DTC.PetArt.cage(g, b, C.x, C.y, t + i * 1.7, night > 0.6 && b.gear.wear > 0);
       const sings = P().fx(b, 'sing') || P().fx(b, 'contest');
       if (h >= 5.5 && h < 9 && night < 0.6 && (sings || Math.floor(t / 4) % 3 === 0)) {

@@ -4,6 +4,8 @@
 //   Lần đầu về: bà Chín qua chào (Home.meet). Lên hạng nhà: Cô Ba gọi.
 //   Bấm một món trong cảnh → thẻ món #home-item (các cấp, giá, tiền mỗi tháng, tác dụng, +Sang, nút Mua).
 //   Mua sắm #home-shop: tiền, tiền mỗi tháng, hạng + thanh Sang, Thân xóm; tab theo khu; lọc "Mua được ngay" / "Lên hạng nhanh".
+//   Bước 3: mục Nhà trong Mua sắm (cấp nhà, sửa nhà, đang thi công; bấm mái nhà cũng mở), chọn màu sơn ở thẻ Sơn nhà,
+//     thông báo sang tên / xong sửa nhà / Tết cúng ông bà.
 //   Bảng không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván: tự về dãy trọ.
 (function () {
   const $ = id => document.getElementById(id);
@@ -13,7 +15,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-  let itemId = null, tab = 'ng', filter = 'all', busy = false;
+  let itemId = null, tab = 'all', filter = 'all', busy = false;
 
   // ---------- Chuyển cảnh ----------
   const atHome = () => DTC.Render.where === 'home';
@@ -94,9 +96,26 @@
     mid.appendChild(el('div', 'rp-note', (it.monthly ? 'Tốn ' + U.moneyShort(it.monthly) + '/tháng. ' : '') + (it.fx || '') + ' Sang ' + x.w * cur + '.'));
     now.appendChild(mid);
     box.appendChild(now);
+    if (itemId === 'mt-son' && cur >= 2) box.appendChild(paintPicker());
     if (cur + 1 < x.lv.length) box.appendChild(el('div', 'tcard-h', 'Nâng lên'));
     for (let L = cur + 1; L < x.lv.length; L++) box.appendChild(levelRow(itemId, L));
     if (cur + 1 >= x.lv.length) box.appendChild(el('p', 'rp-note', 'Món này đã tốt nhất rồi.'));
+  }
+  // Chọn màu nhà (Sơn nhà cấp 2 trở lên)
+  function paintPicker() {
+    const wrap = el('div', 'hm-paint'), P = D().paint, cur = DTC.state.home.color, cost = H().paintCost;
+    wrap.appendChild(el('div', 'tcard-h', 'Màu nhà' + (cost ? ' (đổi màu ' + U.moneyShort(cost) + ')' : ' (chọn lần đầu miễn phí)')));
+    const row = el('div', 'hm-swatches');
+    for (const c of P.colors) {
+      const b = btn('hm-swatch' + (cur === c.id || (!cur && c.id === P.colors[0].id) ? ' on' : ''), '', () => {
+        if (!H().setPaint(c.id)) { if (cur !== c.id) DTC.UI.toast('Còn thiếu ' + U.money(cost - DTC.state.money)); return; }
+        DTC.Sound.play('buy'); DTC.UI.toast('Sơn lại nhà màu ' + c.name.toLowerCase() + '!'); renderItem();
+      });
+      b.style.background = c.c; b.title = c.name;
+      row.appendChild(b);
+    }
+    wrap.appendChild(row);
+    return wrap;
   }
   function levelRow(id, L) {
     const x = H().slot(id), it = x.lv[L], cur = H().level(id), c = H().check(id, L);
@@ -141,7 +160,7 @@
     box.appendChild(bar);
     box.appendChild(el('div', 'rp-note', D().tiers[DTC.state.home.tier].name + ' · Tiền: ' + U.money(DTC.state.money)
       + ' · Đồ trong nhà, thú cưng tốn ' + U.moneyShort(H().monthly) + '/tháng (trừ cuối tháng)'));
-    if (!DTC.state.home.owned) box.appendChild(el('div', 'rp-note', 'Nhà còn đứng tên Cô Ba: chỉ sắm đồ được. Trả xong nợ thì cô sang tên, lúc đó mới sửa nhà.'));
+    box.appendChild(houseRow());
     // Thân xóm: mở được gì
     const xm = el('div', 'hm-xom');
     xm.appendChild(el('span', 'rp-name', 'Thân xóm ' + H().xom));
@@ -149,6 +168,34 @@
     box.appendChild(xm);
     box.appendChild(el('div', 'rp-note', D().xomHow));
     card.appendChild(box);
+  }
+  // Cấp nhà: đang ở đâu, sửa / xây cấp sau
+  function houseRow() {
+    const h = DTC.state.home, T = D().tiers, nx = h.tier + 1, r = el('div', 'up-row hm-house');
+    const mid = el('div', 'rp-mid');
+    mid.appendChild(el('div', 'rp-name', 'Nhà: ' + T[h.tier].name + (h.owned ? '' : ' (còn đứng tên Cô Ba)')));
+    if (h.build) {
+      const left = h.build.doneM - DTC.state.time.m;
+      mid.appendChild(el('div', 'rp-note next', 'Đang thi công: ' + T[h.build.to].name.toLowerCase() + '. Xong đầu ' + (left <= 1 ? 'tháng sau' : left + ' tháng nữa') + '.'));
+      r.appendChild(mid);
+      return r;
+    }
+    if (!T[nx]) { mid.appendChild(el('div', 'rp-note', 'Nhà đẹp nhất rồi.')); r.appendChild(mid); return r; }
+    const c = H().buildCheck(nx);
+    mid.appendChild(el('div', 'rp-note', 'Kế tiếp: ' + T[nx].name + ' · ' + U.moneyShort(T[nx].price) + ' · ' + T[nx].months + ' tháng · +' + (T[nx].sang - T[h.tier].sang) + ' Sang'));
+    mid.appendChild(el('div', 'rp-note next', T[nx].note));
+    if (!c.ok && c.lock) mid.appendChild(el('div', 'rp-note sv-warn', c.why));
+    r.appendChild(mid);
+    if (T[nx].ready) {
+      const b = btn('big-btn small', (nx === 1 ? 'Sửa nhà ' : 'Xây ') + U.moneyShort(T[nx].price), () => {
+        const res = H().build(nx);
+        if (!res.ok) { DTC.UI.toast(res.why); return; }
+        DTC.Sound.play('buy'); DTC.UI.toast(D().repair.start, 5000); renderShop();
+      });
+      b.disabled = !c.ok; if (!c.ok) b.title = c.why;
+      r.appendChild(b);
+    }
+    return r;
   }
   function renderShop() {
     const card = $('home-shop-card');
@@ -212,7 +259,7 @@
   const CHIN = [
     'Xôi nóng nè con, bà để dành cho con một gói.',
     'Hồi đó Cô Ba ở đây, sáng nào cũng ngồi đây uống trà với bà.',
-    'Mưa là mái nhà con dột chỗ phòng khách đó, nhớ để cái xô.',
+    'Mưa là mái nhà con dột chỗ phòng khách đó, nhớ để cái xô. Sửa nhà rồi mới hết.',
     'Thằng Lộc bên kia chạy xe tới khuya, con ngủ có nghe ồn hông?',
     'Ông Tám đầu hẻm khoe con chào mào mới, hót nghe cũng được.',
     'Sắm đồ từ từ thôi con, tiền để trả nợ cho Cô Ba trước.',
@@ -235,10 +282,28 @@
       $('btn-back').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-home-shop').addEventListener('click', () => { DTC.Sound.play('click'); if ($('home-shop').hidden) openShop(); else closeShop(); });
       $('home-shop').addEventListener('click', e => { if (e.target.id === 'home-shop') closeShop(); });
-      DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom']);
-      DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy']);
+      DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom', 'home:tier', 'home:build', 'home:owned']);
+      DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy', 'home:tier', 'home:paint']);
       DTC.on('home:slotTap', ({ id }) => { DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
       DTC.on('home:tap', () => closeItem());
+      DTC.on('home:roofTap', () => { DTC.Sound.play('click'); openShop(); });
+      DTC.on('home:owned', () => { if (!$('home-shop').hidden) renderShop(); });
+      DTC.on('home:tier', ({ tier }) => {
+        if (tier !== 1) return;
+        DTC.Sound.play('levelup');
+        DTC.UI.modal({
+          face: DTC.Sprites.portrait(DTC.Looks.fixed('baChin'), 'vui'),
+          title: 'Sửa nhà xong!',
+          text: [D().repair.done, 'Giờ mua được đồ gắn vào nhà: sàn, tủ bếp, phòng tắm, cổng, cửa, sơn nhà. Góc làm việc dời lên gác lửng.'],
+          buttons: [{ label: 'Dạ, con cảm ơn bà' }],
+        });
+      });
+      DTC.on('home:tet', ({ lv }) => {
+        const t = lv >= 2 ? 'Mùng 1 Tết, thắp nhang trên tủ thờ mới. Cô Ba gọi video: “Bàn thờ đàng hoàng quá, ông bà vui lắm con.”'
+          : lv === 1 ? 'Mùng 1 Tết, bày mâm ngũ quả lên bàn thờ gỗ mới, thắp nhang cho ông bà.'
+          : 'Mùng 1 Tết, thắp nhang trên bàn thờ cũ của Cô Ba. Cô dặn: “Nhớ lau bàn thờ, cắm bình hoa cho ông bà nha con.”';
+        setTimeout(() => DTC.UI.toast(t, 5000), 1500);
+      });
       DTC.on('home:soon', ({ name }) => { DTC.Sound.play('click'); closeItem(); DTC.UI.toast(name + ': sắp có. Sau này sang tên, sửa nhà rồi mới sắm lại được.', 3500); });
       DTC.on('home:neighbor', ({ id }) => {
         DTC.Sound.play('click');

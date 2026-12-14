@@ -1,43 +1,92 @@
 // Cảnh Nhà mình ở xóm Hoa Sứ (KICH-BAN-NHA.md). Cảnh riêng, không dính cảnh dãy trọ: chỉ vẽ khi DTC.Render.where === 'home'.
-// Bước 0: nhà cũ của Cô Ba (nhà cấp 4 xuống cấp: mái ngói rêu, tường mốc, dột có xô hứng), 3 khu: phòng khách · phòng ngủ (có góc làm việc) · bếp,
-//   sân trước có cổng sắt rỉ, nhà bà Chín (bán xôi buổi sáng) bên phải, nhà anh Lộc bên trái.
-//   13 món (js/gfx/home-art.js) vẽ đúng cấp; đồ chưa làm (salon, TV đít bự, bàn thờ ông bà, kệ bếp) vẽ cấp 0 cố định.
-//   Chủ trọ đi theo giờ: ngủ, nấu ăn, đi làm (vắng 8:00–17:30), xem TV, ngồi máy tính.
-//   Bấm vào món → DTC.HomePanel.item(id). Bấm bà Chín → bà nói một câu.
+// Nhà cấp 4 cắt mặt trước, 4 khu từ trái qua: phòng khách · phòng ngủ (có góc làm việc) · bếp (có bàn ăn) · phòng tắm.
+//   Sân trước bên trái (cổng, xe, chuồng chó), nhà anh Lộc bên trái sân, nhà bà Chín (bán xôi buổi sáng) bên phải.
+//   Cấp 0 (nhà cũ Cô Ba): mái ngói rêu, tường mốc, dột có xô hứng. Cấp 1 (sửa lại, Bước 3): nâng mái, tường sạch, gạch mới,
+//     gác lửng trên phòng ngủ (góc làm việc dời lên, có cầu thang gỗ). Đang thi công: giàn giáo + bạt che mái.
+//   Món (js/gfx/home-art.js) vẽ đúng cấp. Sàn phòng khách (pk-san), sơn nhà (mt-son), nền (mt-nen) vẽ trong house();
+//   cổng (mt-cong) vẽ đè lên người; cửa chính (mt-cua) chỉ thấy cạnh ở vách trái.
+//   Chủ trọ đi theo giờ: ngủ, đánh răng, nấu ăn, đi làm (vắng 8:00–17:30), xem TV, ngồi máy tính (cấp 1 thì leo lên gác).
+//   Bấm vào món → 'home:slotTap'. Bấm mái nhà → 'home:roofTap' (bảng Mua sắm, mục Nhà). Bấm bà Chín / ông Tám → một câu.
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
   const rgb = a => 'rgb(' + a.join(',') + ')';
+  const hex2 = (c, k) => { const n = parseInt(c.slice(1), 16); return rgb(mix([n >> 16, (n >> 8) & 255, n & 255], [40, 30, 50], k)); };
   const A = () => DTC.HomeArt;
   const H = () => DTC.Home;
   const now = () => performance.now() / 1000;
   const PLACE = 'home';
 
-  const G = { ceilY: 114, floorY: 160, groundY: 177, roofY: 96 };
-  const HOUSE = { x0: 42, x1: 258 };
-  const ROOMS = { pk: [44, 120, '#e6d8bb'], ng: [122, 204, '#d8e0c8'], bep: [206, 256, '#ece2cc'] };
+  const G = { floorY: 160, groundY: 177, loftY: 114 };
+  const HOUSE = { x0: 0, x1: 324 };
+  // khu: [x0, x1, màu tường nhà cũ, màu tường sau khi sửa]
+  const ROOMS = { pk: [2, 120, '#e6d8bb', '#f2e8d2'], ng: [122, 204, '#d8e0c8', '#e4eed8'], bep: [206, 284, '#ece2cc', '#f6eedc'], wc: [286, 322, '#d8e2e6', '#e6f0f4'] };
+  const WALLS = [120, 204, 284];
   const WINDOW = { x: 127, y: 123, w: 15, h: 12 };
-  const COUNTER = { x: 207, w: 31, top: 146 };
-  // Chỗ đặt từng món (góc trên trái của ô vẽ, xem home-art.js). Một số món đổi chỗ theo cấp (quạt đứng dưới sàn, máy lạnh trên tường).
+  const COUNTER = { x: 206, top: 146 };
+  const LADDER = { bx: 160, tx: 176 };                          // cầu thang gỗ lên gác lửng (chân / đầu)
+  const YARD0 = -42;                                            // mép trái sân
+  const tier = () => (DTC.state && DTC.state.home ? DTC.state.home.tier : 0);
+  const ceil = () => tier() >= 1 ? 86 : 114;                    // trần (cấp 1 nâng mái)
+  const roofY = () => ceil() - 18;
+  const deskFloor = () => tier() >= 1 ? G.loftY : G.floorY;
+  // Chỗ đặt từng món (góc trên trái của ô vẽ, xem home-art.js). Một số món đổi chỗ theo cấp.
   const POS = {
+    // phòng khách
+    'tho-ongba': () => ({ x: 2, y: 115 }),
+    'tho-thantai': () => ({ x: 2, y: G.floorY - 13 }),
+    'pk-tu': () => ({ x: 27, y: G.floorY - 28 }),
+    'pk-dongho': () => ({ x: 45, y: 119 }),
+    'pk-loa': () => ({ x: 43, y: G.floorY - 14 }),
+    'pk-massage': () => ({ x: 50, y: G.floorY - 18 }),
+    'pk-tham': () => ({ x: 63, y: G.floorY - 3 }),
+    'pk-ghe': () => ({ x: 65, y: G.floorY - 19 }),
+    'pk-ban': () => ({ x: 73, y: G.floorY - 8 }),
+    'pk-ca': () => ({ x: 72, y: 121 }),
+    'pk-den': () => ({ x: 74, y: ceil() }),
+    'pk-tv': () => ({ x: 95, y: G.floorY - 27 }),
+    'pk-cay': () => ({ x: 112, y: G.floorY - 16 }),
+    // phòng ngủ, góc làm việc
     'ng-giuong': () => ({ x: 124, y: G.floorY - 22 }),
-    'ng-mat': L => L === 2 || L === 3 ? { x: 127, y: 112 } : L === 4 ? { x: 150, y: G.ceilY } : { x: 150, y: G.floorY - 44 },
+    'ng-mat': L => L === 2 || L === 3 ? { x: 127, y: 112 } : L === 4 ? { x: 150, y: G.loftY } : { x: 150, y: G.floorY - 44 },
     'ng-tu': () => ({ x: 189, y: G.floorY - 28 }),
-    'ng-den': () => ({ x: 146, y: G.ceilY }),
+    'ng-den': () => ({ x: 146, y: G.loftY }),
     'ng-tranh': () => ({ x: 170, y: 121 }),
-    'lv-ban': () => ({ x: 166, y: G.floorY - 13 }),
-    'lv-may': () => ({ x: 170, y: G.floorY - 13 + A().ART['lv-ban'].top[H().level('lv-ban')] - 9 }),
-    'bep-nau': () => ({ x: COUNTER.x + 1, y: COUNTER.top - 22 }),
-    'bep-do': () => ({ x: COUNTER.x + 17, y: COUNTER.top - 12 }),
-    'bep-lanh': () => ({ x: 241, y: G.floorY - 24 }),
-    'tho-thantai': () => ({ x: 46, y: G.floorY - 13 }),
-    'mt-an': () => ({ x: 35, y: 130 }),
+    'lv-ban': () => ({ x: 166, y: deskFloor() - 13 }),
+    'lv-may': () => ({ x: 170, y: deskFloor() - 13 + A().ART['lv-ban'].top[H().level('lv-ban')] - 9 }),
     'v-chau': () => ({ x: WINDOW.x, y: WINDOW.y + WINDOW.h - 8 }),
+    // bếp
+    'bep-tu': () => ({ x: COUNTER.x, y: COUNTER.top - 22 }),
+    'bep-nau': () => ({ x: COUNTER.x + 2, y: COUNTER.top - 22 }),
+    'bep-do': () => ({ x: COUNTER.x + 17, y: COUNTER.top - 12 }),
+    'bep-nuoc': () => ({ x: 240, y: G.floorY - 13 }),
+    'bep-an': () => ({ x: 248, y: G.floorY - 14 }),
+    'bep-lanh': () => ({ x: 271, y: G.floorY - 24 }),
+    // phòng tắm
+    'wc-giat': () => ({ x: 287, y: G.floorY - 14 }),
+    'wc-lav': () => ({ x: 299, y: G.floorY - 28 }),
+    'wc-bon': () => ({ x: 308, y: G.floorY - 10 }),
+    'wc-tam': () => ({ x: 315, y: G.floorY - 34 }),
+    // mặt tiền
+    'mt-an': () => ({ x: -7, y: 130 }),
+    'mt-hien': () => ({ x: -30, y: 124 }),
+    'mt-so': () => ({ x: YARD0 - 9, y: 137 }),
   };
-  // Đồ cố định (vẽ trong house()), bấm vào báo "sắp có": [x, y, w, h, tên]
-  const SOON = [[53, 113, 16, 14, 'Bàn thờ ông bà'], [69, 141, 30, 19, 'Bộ salon'], [100, 133, 19, 27, 'TV'], [206, 145, 33, 15, 'Kệ bếp'], [88, 153, 9, 7, 'Xô hứng dột']];
-  const box = (id, L) => { const p = POS[id](L), a = A().ART[id]; return { x: p.x, y: p.y, w: a.w, h: a.h }; };
+  // Món không vẽ trong vòng lặp items(): vẽ riêng (sàn, sơn, nền, cửa, cổng). Ô bấm riêng.
+  const BOX = {
+    'pk-san': () => ({ x: 2, y: G.floorY - 3, w: 118, h: 4 }),
+    'mt-son': () => ({ x: HOUSE.x0 - 3, y: ceil() - 4, w: HOUSE.x1 - HOUSE.x0 + 6, h: 4 }),
+    'mt-nen': () => ({ x: HOUSE.x0, y: G.floorY + 1, w: HOUSE.x1 - HOUSE.x0, h: 3 }),
+    'mt-cua': () => ({ x: -3, y: 132, w: 5, h: 28 }),
+    'mt-cong': () => ({ x: YARD0 - 2, y: 138, w: 44, h: 25 }),
+  };
+  const box = (id, L) => {
+    if (BOX[id]) return BOX[id]();
+    const p = POS[id](L), a = A().ART[id];
+    return { x: p.x, y: p.y, w: a.w, h: a.h };
+  };
+  const tapIds = () => Object.keys(POS).concat(Object.keys(BOX));
 
   // ---------- Trời, phố xa ----------
   const SKY = { dayTop: [143, 203, 230], dayLow: [196, 230, 240], nightTop: [21, 27, 54], nightLow: [42, 50, 88], dusk: [244, 182, 122] };
@@ -56,17 +105,17 @@
       const i = cx / 22, w = 18 + Math.floor(hash(i + 2) * 5), top2 = 78 + Math.floor(hash(i + 0.7) * 34);
       const body = mix(mix([200, 180, 160], haze, 0.5), [20, 24, 48], d * 0.6);
       R(g, cx, top2, w, G.groundY - top2, rgb(body)); R(g, cx, top2, w, 2, rgb(mix(body, [0, 0, 0], 0.2)));
-      for (let fy = top2 + 6; fy < G.ceilY; fy += 11) {
+      for (let fy = top2 + 6; fy < 114; fy += 11) {
         const lit = d > 0.5 && hash(i * 5 + fy) > 0.5;
         R(g, cx + 4, fy, 4, 4, lit ? '#ffd98a' : rgb(mix(body, [40, 50, 80], 0.4)));
       }
     }
-    // cột điện, dây điện
-    const c = d > 0.5 ? '#1a1c2c' : '#3c3a48';
-    R(g, 348, 52, 3, G.groundY - 52, '#5b5866'); R(g, 341, 58, 17, 2, '#5b5866');
+    // cột điện, dây điện (trước nhà bà Chín)
+    const c = d > 0.5 ? '#1a1c2c' : '#3c3a48', px = 414;
+    R(g, px, 52, 3, G.groundY - 52, '#5b5866'); R(g, px - 7, 58, 17, 2, '#5b5866');
     g.fillStyle = c;
     for (let k = 0; k < 2; k++) for (let x = Math.floor(v.left); x < v.right; x++) {
-      const u = (((349 - x) % 120) + 120) % 120 / 120;
+      const u = ((((px + 1) - x) % 120) + 120) % 120 / 120;
       g.fillRect(x, 60 + k * 3 + Math.round(9 * u * (1 - u)), 1, 1);
     }
   }
@@ -82,31 +131,38 @@
       R(g, v.left, C.H, v.W, 2, '#8c8690'); R(g, v.left, C.H + 2, v.W, v.bottom - C.H - 2, '#a59d90');
       for (let x = Math.floor(v.left / 12) * 12; x < v.right; x += 12) R(g, x, C.H + 2, 1, v.bottom - C.H - 2, '#968e82');
     }
-    // sân trước nhà mình: đất, cỏ dại
-    R(g, 0, G.floorY, HOUSE.x0, 4, '#8f8466');
-    for (let x = 1; x < HOUSE.x0 - 2; x += 3) if (hash(x + 40) > 0.35) R(g, x, G.floorY - 2 - Math.floor(hash(x) * 3), 1, 3 + Math.floor(hash(x) * 2), hash(x + 1) > 0.5 ? '#6f9a4a' : '#86ad5a');
+    // sân trước nhà mình: nhà cũ đất + cỏ dại; sửa rồi lát gạch đỏ
+    if (tier() >= 1) {
+      R(g, YARD0, G.floorY, HOUSE.x0 - YARD0, 4, '#c47a5a');
+      for (let x = YARD0; x < HOUSE.x0; x += 4) R(g, x, G.floorY, 1, 4, '#a85e44');
+    } else {
+      R(g, YARD0, G.floorY, HOUSE.x0 - YARD0, 4, '#8f8466');
+      for (let x = YARD0 + 1; x < HOUSE.x0 - 2; x += 3) if (hash(x + 40) > 0.35) R(g, x, G.floorY - 2 - Math.floor(hash(x) * 3), 1, 3 + Math.floor(hash(x) * 2), hash(x + 1) > 0.5 ? '#6f9a4a' : '#86ad5a');
+    }
   }
 
   // ---------- Nhà hàng xóm (mặt tiền, không cắt) ----------
   function neighbors(g, t) {
     const h = DTC.Clock.hour, d = DTC.Clock.night;
     // Nhà anh Lộc (trái): 2 tầng, xanh ngọc, ban công có chậu cây; xe máy xanh lá đậu trước
-    R(g, -82, 66, 76, G.floorY - 66, '#a7c7b9'); R(g, -82, 66, 76, 3, '#8fb0a2'); R(g, -84, 64, 80, 2, '#7d978c');
-    R(g, -82, 110, 76, 3, '#8fb0a2'); for (let x = -80; x < -8; x += 4) R(g, x, 102, 1, 8, '#5b5866'); R(g, -82, 101, 76, 1, '#5b5866');
-    R(g, -74, 74, 14, 18, '#6d8f88'); R(g, -40, 74, 14, 18, '#6d8f88'); R(g, -73, 75, 12, 16, d > 0.5 ? '#ffd98a' : '#8fc3d6'); R(g, -39, 75, 12, 16, '#8fc3d6');
-    R(g, -60, 120, 26, 40, '#5b5866'); for (let y = 122; y < 160; y += 3) R(g, -59, y, 24, 1, '#77737f');
-    R(g, -78, 98, 5, 4, '#c8553d'); R(g, -77, 95, 3, 3, '#4f9e6a'); R(g, -18, 98, 5, 4, '#c8553d'); R(g, -17, 94, 3, 4, '#6cc08b');
-    bike(g, -30, G.floorY + 12, '#2f9e57', h >= 7.5 && h < 19);
+    const L = -124;
+    R(g, L, 66, 76, G.floorY - 66, '#a7c7b9'); R(g, L, 66, 76, 3, '#8fb0a2'); R(g, L - 2, 64, 80, 2, '#7d978c');
+    R(g, L, 110, 76, 3, '#8fb0a2'); for (let x = L + 2; x < L + 74; x += 4) R(g, x, 102, 1, 8, '#5b5866'); R(g, L, 101, 76, 1, '#5b5866');
+    R(g, L + 8, 74, 14, 18, '#6d8f88'); R(g, L + 42, 74, 14, 18, '#6d8f88'); R(g, L + 9, 75, 12, 16, d > 0.5 ? '#ffd98a' : '#8fc3d6'); R(g, L + 43, 75, 12, 16, '#8fc3d6');
+    R(g, L + 22, 120, 26, 40, '#5b5866'); for (let y = 122; y < 160; y += 3) R(g, L + 23, y, 24, 1, '#77737f');
+    R(g, L + 4, 98, 5, 4, '#c8553d'); R(g, L + 5, 95, 3, 3, '#4f9e6a'); R(g, L + 64, 98, 5, 4, '#c8553d'); R(g, L + 65, 94, 3, 4, '#6cc08b');
+    bike(g, L + 52, G.floorY + 12, '#2f9e57', h >= 7.5 && h < 19);
     // Nhà bà Chín (phải): 1 trệt + gác, vàng, cửa sắt xếp, bảng XÔI
-    R(g, 262, 104, 84, G.floorY - 104, '#e8cf96'); R(g, 260, 100, 88, 4, '#9aa3ad'); R(g, 260, 99, 88, 1, '#c4ccd4');
-    R(g, 300, 110, 16, 10, '#a07a50'); R(g, 301, 111, 14, 8, d > 0.4 ? '#ffd98a' : '#c9e3ec');
+    const B = 328;
+    R(g, B, 104, 84, G.floorY - 104, '#e8cf96'); R(g, B - 2, 100, 88, 4, '#9aa3ad'); R(g, B - 2, 99, 88, 1, '#c4ccd4');
+    R(g, B + 38, 110, 16, 10, '#a07a50'); R(g, B + 39, 111, 14, 8, d > 0.4 ? '#ffd98a' : '#c9e3ec');
     const open = h >= 5.5 && h < 21;
-    R(g, 270, 128, 26, 32, open ? '#4a3a32' : '#8a8f99');
-    if (!open) for (let y = 129; y < 160; y += 3) R(g, 270, y, 26, 1, '#6d727c'); else { R(g, 272, 140, 8, 6, '#a46b43'); R(g, 284, 136, 9, 10, '#d8cbb0'); }
-    R(g, 304, 130, 20, 14, '#a07a50'); R(g, 305, 131, 18, 12, d > 0.4 ? '#ffd98a' : '#c9e3ec'); for (let x = 307; x < 323; x += 4) R(g, x, 131, 1, 12, '#5b5866');
-    R(g, 330, 126, 12, 9, '#c8443a'); R(g, 330, 126, 12, 1, '#e5534b');
-    g.fillStyle = '#fff4dc'; g.font = '8px "VT323", monospace'; g.textBaseline = 'top'; g.fillText('XÔI', 331, 126);
-    R(g, 340, 150, 5, 10, '#c8553d'); R(g, 339, 146, 7, 4, '#4f9e6a');   // chậu cây
+    R(g, B + 8, 128, 26, 32, open ? '#4a3a32' : '#8a8f99');
+    if (!open) for (let y = 129; y < 160; y += 3) R(g, B + 8, y, 26, 1, '#6d727c'); else { R(g, B + 10, 140, 8, 6, '#a46b43'); R(g, B + 22, 136, 9, 10, '#d8cbb0'); }
+    R(g, B + 42, 130, 20, 14, '#a07a50'); R(g, B + 43, 131, 18, 12, d > 0.4 ? '#ffd98a' : '#c9e3ec'); for (let x = B + 45; x < B + 61; x += 4) R(g, x, 131, 1, 12, '#5b5866');
+    R(g, B + 68, 126, 12, 9, '#c8443a'); R(g, B + 68, 126, 12, 1, '#e5534b');
+    g.fillStyle = '#fff4dc'; g.font = '8px "VT323", monospace'; g.textBaseline = 'top'; g.fillText('XÔI', B + 69, 126);
+    R(g, B + 78, 150, 5, 10, '#c8553d'); R(g, B + 77, 146, 7, 4, '#4f9e6a');   // chậu cây
   }
   function bike(g, x, y, c, here) {
     if (!here) return;
@@ -114,86 +170,125 @@
     R(g, x + 3, y - 7, 13, 4, c); R(g, x + 6, y - 9, 7, 2, '#2b2b33'); R(g, x + 15, y - 11, 2, 6, '#5b5866'); R(g, x + 14, y - 12, 4, 1, '#2b2b33');
   }
 
-  // ---------- Nhà cũ của Cô Ba (cắt mặt trước) ----------
+  // ---------- Nhà (cắt mặt trước) ----------
   function house(g, t) {
-    const x0 = HOUSE.x0, x1 = HOUSE.x1;
-    // tường trong từng phòng (mốc, ố)
+    const x0 = HOUSE.x0, x1 = HOUSE.x1, T = tier(), cy = ceil(), old = T === 0;
+    // tường trong từng phòng
     for (const [k, r] of Object.entries(ROOMS)) {
-      R(g, r[0], G.ceilY, r[1] - r[0], G.floorY - G.ceilY, r[2]);
+      R(g, r[0], cy, r[1] - r[0], G.floorY - cy, old ? r[2] : r[3]);
       R(g, r[0], G.floorY - 8, r[1] - r[0], 8, 'rgba(120, 100, 80, 0.12)');
-      for (let i = 0; i < 3; i++) {                                         // vết mốc
-        const sx = r[0] + 6 + Math.floor(hash(k.length * 9 + i) * (r[1] - r[0] - 16)), sy = G.ceilY + 2 + Math.floor(hash(i + r[0]) * 8);
+      if (old) for (let i = 0; i < 3; i++) {                                // vết mốc
+        const sx = r[0] + 6 + Math.floor(hash(k.length * 9 + i) * (r[1] - r[0] - 16)), sy = cy + 2 + Math.floor(hash(i + r[0]) * 8);
         g.fillStyle = 'rgba(110, 120, 90, 0.22)'; g.fillRect(sx, sy, 6 + i * 2, 3); g.fillRect(sx + 2, sy + 3, 3, 4 + i);
       }
     }
-    // sàn gạch bông cũ
-    for (let x = x0 + 2; x < x1 - 2; x += 6) for (let y = G.floorY - 2; y < G.floorY; y++) R(g, x, y, 6, 1, ((x / 6) | 0) % 2 ? '#c9b48e' : '#b59f7a');
-    R(g, x0, G.floorY, x1 - x0, 3, '#9b8f80');
-    // vách ngăn, tường hai bên, trần
-    R(g, 120, G.ceilY, 2, G.floorY - G.ceilY, '#bfae8e'); R(g, 204, G.ceilY, 2, G.floorY - G.ceilY, '#bfae8e');
-    R(g, x0, G.ceilY, 2, G.floorY - G.ceilY, '#a9987a'); R(g, x1 - 2, G.ceilY, 2, G.floorY - G.ceilY, '#a9987a');
-    R(g, x0 - 2, G.ceilY - 3, x1 - x0 + 4, 3, '#8a7a62');
-    // cửa chính (vách trái) mở ra sân
-    R(g, 40, 132, 4, 28, '#6b5a4a'); R(g, 41, 133, 2, 27, '#3a2e28');
-    // cửa sổ phòng ngủ (có song sắt), cửa sang bếp phía sau
-    const W = WINDOW, d = DTC.Clock.night;
-    R(g, W.x - 1, W.y - 1, W.w + 2, W.h + 2, '#8a7a62'); R(g, W.x, W.y, W.w, W.h, d > 0.5 ? '#2a3150' : '#a9d6e8');
-    for (let x = W.x + 3; x < W.x + W.w; x += 4) R(g, x, W.y, 1, W.h, '#5b5866');
-    R(g, W.x - 2, W.y + W.h, W.w + 4, 1, '#a9987a');
-    // ----- đồ cố định (chưa làm thành món): bàn thờ ông bà, salon gỗ mọt, TV đít bự, kệ sắt V lỗ bếp, xô hứng dột -----
-    R(g, 54, 121, 14, 2, '#7a2a24'); R(g, 55, 123, 1, 3, '#5a201c'); R(g, 66, 123, 1, 3, '#5a201c');
-    R(g, 56, 115, 4, 6, '#3a2a22'); R(g, 57, 116, 2, 4, '#c9c6cf'); R(g, 62, 116, 4, 5, '#3a2a22'); R(g, 63, 117, 2, 3, '#d9cba8');
-    R(g, 60, 119, 2, 2, '#c9a24a'); g.fillStyle = 'rgba(230,230,235,0.5)'; g.fillRect(61, 116 - (Math.floor(t * 2) % 3), 1, 2);
-    R(g, 70, 142, 2, 15, '#7d4f30'); R(g, 70, 150, 28, 3, '#8a5a3a'); R(g, 70, 150, 28, 1, '#a46b43'); R(g, 96, 146, 2, 11, '#7d4f30');
-    R(g, 72, 153, 2, 7, '#5c3820'); R(g, 94, 153, 2, 7, '#5c3820'); R(g, 73, 151, 1, 1, '#5c3820'); R(g, 85, 150, 1, 1, '#5c3820'); R(g, 90, 151, 1, 1, '#5c3820');
-    R(g, 101, 151, 17, 9, '#7d4f30'); R(g, 101, 151, 17, 1, '#a46b43'); R(g, 103, 155, 13, 1, '#5c3820');
-    R(g, 103, 139, 13, 12, '#5b5866'); R(g, 104, 140, 9, 9, DTC.HomeScene.tvOn ? ['#8fb8d8', '#d9e8a8', '#e8b8a8'][Math.floor(t * 2) % 3] : '#2e3640');
-    R(g, 114, 141, 1, 6, '#3a3e48'); R(g, 107, 135, 1, 4, '#3a3340'); R(g, 111, 134, 1, 5, '#3a3340');
-    R(g, COUNTER.x, COUNTER.top, COUNTER.w, 1, '#9aa0aa'); R(g, COUNTER.x, COUNTER.top + 7, COUNTER.w, 1, '#9aa0aa');
-    for (const lx of [COUNTER.x, COUNTER.x + COUNTER.w - 1]) R(g, lx, COUNTER.top, 1, G.floorY - COUNTER.top, '#7d8290');
-    R(g, COUNTER.x + 3, COUNTER.top + 2, 3, 5, '#6cc08b'); R(g, COUNTER.x + 8, COUNTER.top + 3, 2, 4, '#e5534b'); R(g, COUNTER.x + 13, COUNTER.top + 3, 5, 4, '#d8cbb0');
-    R(g, COUNTER.x + 4, COUNTER.top + 9, 8, 5, '#c8553d'); R(g, COUNTER.x + 19, COUNTER.top + 10, 6, 4, '#3a6fa8');
-    R(g, 90, 155, 6, 5, '#d94c3d'); R(g, 90, 155, 6, 1, '#f07a6a');           // xô hứng dột
-  }
-  // Mái ngói cũ có rêu, ăng-ten TV
-  function roof(g) {
-    const x0 = HOUSE.x0 - 4, x1 = HOUSE.x1 + 4;
-    for (let y = G.roofY, k = 0; y < G.ceilY - 3; y += 3, k++) {
-      const inset = Math.max(0, 6 - k * 2);
-      R(g, x0 + inset, y, x1 - x0 - inset * 2, 3, k % 2 ? '#a5543a' : '#b8664a');
-      for (let x = x0 + inset + (k % 2) * 3; x < x1 - inset; x += 6) R(g, x, y + 2, 1, 1, '#7d3a28');
+    if (!old) {
+      // ô gió phía trên phòng khách và bếp (nhà nâng mái)
+      for (const wx of [40, 236]) { R(g, wx, 94, 18, 6, '#c9b89a'); for (let i = 1; i < 18; i += 3) R(g, wx + i, 95, 2, 4, DTC.Clock.night > 0.5 ? '#2a3150' : '#a9d6e8'); }
+      // phòng tắm lát gạch men nửa dưới tường
+      for (let x = ROOMS.wc[0]; x < ROOMS.wc[1]; x += 4) for (let y = 136; y < G.floorY; y += 4) R(g, x, y, 4, 4, ((x + y) / 4) % 2 ? '#e8f0f2' : '#d8e4e8');
+    } else for (let x = ROOMS.wc[0]; x < ROOMS.wc[1]; x += 6) R(g, x, 146, 6, 14, ((x / 6) | 0) % 2 ? '#c4ccc6' : '#b8c2bc');
+    // sàn: phòng khách theo món pk-san; các phòng khác: nhà cũ gạch bông cũ, sửa rồi gạch men
+    A().ART['pk-san'].fill(g, H().level('pk-san'), ROOMS.pk[0], ROOMS.pk[1], G.floorY - 2, 2);
+    for (const k of ['ng', 'bep', 'wc']) {
+      const r = ROOMS[k];
+      if (old) for (let x = r[0]; x < r[1]; x += 6) R(g, x, G.floorY - 2, Math.min(6, r[1] - x), 2, ((x / 6) | 0) % 2 ? '#c9b48e' : '#b59f7a');
+      else A().ART['pk-san'].fill(g, 1, r[0], r[1], G.floorY - 2, 2);
     }
-    R(g, x0 - 2, G.ceilY - 5, x1 - x0 + 4, 2, '#7d3a28');
-    for (let i = 0; i < 9; i++) { const x = x0 + 10 + Math.floor(hash(i + 70) * (x1 - x0 - 20)), y = G.roofY + 3 + Math.floor(hash(i + 71) * 12); R(g, x, y, 4, 2, '#6f8a4a'); R(g, x + 1, y - 1, 2, 1, '#86a35a'); }
-    R(g, 92, G.roofY + 6, 5, 3, '#4a3a32');                                    // chỗ ngói bể (dột)
-    R(g, 230, G.roofY - 14, 1, 16, '#6d727c'); R(g, 224, G.roofY - 12, 13, 1, '#6d727c'); R(g, 226, G.roofY - 9, 9, 1, '#6d727c');
+    // nền nhà (mt-nen): nâng nền thì có bậc
+    if (H().level('mt-nen') >= 1) { R(g, x0 - 2, G.floorY, x1 - x0 + 4, 3, '#b8ab9c'); R(g, x0 - 2, G.floorY, x1 - x0 + 4, 1, '#d0c4b4'); R(g, -8, G.floorY + 2, 8, 2, '#9b8f80'); }
+    else R(g, x0, G.floorY, x1 - x0, 3, '#9b8f80');
+    // vách ngăn, trần
+    for (const wx of WALLS) R(g, wx, cy, 2, G.floorY - cy, old ? '#bfae8e' : '#d8cdb4');
+    // gác lửng trên phòng ngủ (cấp 1): sàn gỗ, tường gác, thùng đồ, cầu thang
+    if (T >= 1) {
+      const r = ROOMS.ng;
+      R(g, r[0], cy, r[1] - r[0], G.loftY - cy, '#e6d4b0');
+      for (let x = r[0] + 6; x < r[1]; x += 10) R(g, x, cy, 1, G.loftY - cy, '#d8c49a');
+      R(g, r[0], G.loftY, r[1] - r[0], 3, '#a46b43'); R(g, r[0], G.loftY, r[1] - r[0], 1, '#c48a58'); R(g, r[0], G.loftY + 3, r[1] - r[0], 1, '#7d4f30');
+      R(g, 190, G.loftY - 8, 10, 8, '#c79a5b'); R(g, 190, G.loftY - 8, 10, 1, '#e0b878'); R(g, 192, G.loftY - 13, 7, 5, '#d8cbb0');
+      R(g, 125, G.loftY - 5, 16, 5, '#7aa6d6'); R(g, 125, G.loftY - 5, 16, 1, '#9cc0e6');                      // nệm gấp trên gác
+      ladder(g);
+    }
+    // tường hai bên (màu sơn ngoài), viền dưới mái
+    const paint = H().paintColor(), dark = hex2(paint, 0.25), stone = H().level('mt-son') >= 3;
+    R(g, x0 - 3, cy, 5, G.floorY - cy, paint); R(g, x0 - 3, cy, 1, G.floorY - cy, dark);
+    R(g, x1 - 2, cy, 5, G.floorY - cy, paint); R(g, x1 + 2, cy, 1, G.floorY - cy, dark);
+    R(g, x0 - 5, cy - 4, x1 - x0 + 10, 4, paint); R(g, x0 - 5, cy - 1, x1 - x0 + 10, 1, dark);
+    if (stone) for (let y = G.floorY - 12; y < G.floorY; y += 3) { R(g, x0 - 3, y, 5, 3, (y / 3) % 2 ? '#9a8f80' : '#b8ab9c'); R(g, x1 - 2, y, 5, 3, (y / 3) % 2 ? '#b8ab9c' : '#9a8f80'); }
+    if (old) { g.fillStyle = 'rgba(110, 120, 90, 0.3)'; g.fillRect(x0 - 3, cy + 8, 5, 10); g.fillRect(x1 - 2, cy + 20, 5, 12); }
+    // cửa chính (vách trái) mở ra sân: chỉ thấy cạnh cửa
+    A().ART['mt-cua'].strip(g, H().level('mt-cua'), -2, 132, t);
+    // cửa sổ phòng ngủ (có song sắt)
+    const W = WINDOW, d = DTC.Clock.night;
+    R(g, W.x - 1, W.y - 1, W.w + 2, W.h + 2, old ? '#8a7a62' : '#f4f1ea'); R(g, W.x, W.y, W.w, W.h, d > 0.5 ? '#2a3150' : '#a9d6e8');
+    for (let x = W.x + 3; x < W.x + W.w; x += 4) R(g, x, W.y, 1, W.h, old ? '#5b5866' : '#c9ced6');
+    R(g, W.x - 2, W.y + W.h, W.w + 4, 1, old ? '#a9987a' : '#d8cdb4');
+    if (old) { R(g, 56, 155, 6, 5, '#d94c3d'); R(g, 56, 155, 6, 1, '#f07a6a'); }    // xô hứng dột
   }
-  // Cổng sắt rỉ trước sân (vẽ đè lên người)
-  function gate(g) {
-    R(g, -6, 138, 6, 25, '#c9b89a'); R(g, -7, 136, 8, 2, '#a9987a');
-    for (let x = 2; x < HOUSE.x0 - 4; x += 4) R(g, x, 146, 1, 17, '#6b5a4a');
-    R(g, 1, 146, HOUSE.x0 - 6, 1, '#6b5a4a'); R(g, 1, 154, HOUSE.x0 - 6, 1, '#6b5a4a');
-    for (let i = 0; i < 6; i++) R(g, 4 + Math.floor(hash(i + 90) * 30), 147 + Math.floor(hash(i + 91) * 14), 1, 1, '#a0603a');
+  function ladder(g) {
+    const L = LADDER, top = G.loftY, bot = G.floorY, n = bot - top;
+    for (let k = 0; k <= n; k++) {
+      const x = Math.round(L.bx + (L.tx - L.bx) * (1 - k / n)), y = top + k;
+      R(g, x - 3, y, 1, 1, '#8a5a3a'); R(g, x + 3, y, 1, 1, '#8a5a3a');
+      if (k % 6 === 3) R(g, x - 2, y, 5, 1, '#a46b43');
+    }
+  }
+  // Mái ngói: nhà cũ có rêu, chỗ bể (dột); sửa rồi ngói mới đỏ tươi
+  function roof(g) {
+    const x0 = HOUSE.x0 - 6, x1 = HOUSE.x1 + 6, ry = roofY(), cy = ceil(), old = tier() === 0;
+    for (let y = ry, k = 0; y < cy - 4; y += 3, k++) {
+      const inset = Math.max(0, 6 - k * 2);
+      R(g, x0 + inset, y, x1 - x0 - inset * 2, 3, old ? (k % 2 ? '#a5543a' : '#b8664a') : (k % 2 ? '#c4573e' : '#d4694e'));
+      for (let x = x0 + inset + (k % 2) * 3; x < x1 - inset; x += 6) R(g, x, y + 2, 1, 1, old ? '#7d3a28' : '#9a3f2a');
+    }
+    R(g, x0 - 2, cy - 6, x1 - x0 + 4, 2, old ? '#7d3a28' : '#9a3f2a');
+    if (old) {
+      for (let i = 0; i < 9; i++) { const x = x0 + 10 + Math.floor(hash(i + 70) * (x1 - x0 - 20)), y = ry + 3 + Math.floor(hash(i + 71) * 10); R(g, x, y, 4, 2, '#6f8a4a'); R(g, x + 1, y - 1, 2, 1, '#86a35a'); }
+      R(g, 56, ry + 6, 5, 3, '#4a3a32');                                     // chỗ ngói bể (dột)
+    }
+    R(g, 262, ry - 14, 1, 16, '#6d727c'); R(g, 256, ry - 12, 13, 1, '#6d727c'); R(g, 258, ry - 9, 9, 1, '#6d727c');
+  }
+  // Đang thi công: giàn giáo tre trước nhà, bạt xanh che mái, bảng
+  function scaffold(g, t) {
+    const b = H().building;
+    if (!b) return;
+    const top = roofY() - 4;
+    g.fillStyle = 'rgba(58, 111, 168, 0.75)'; g.fillRect(HOUSE.x0 - 6, top, HOUSE.x1 - HOUSE.x0 + 12, ceil() - top - 4);
+    for (let x = HOUSE.x0 - 6; x < HOUSE.x1 + 6; x += 9) R(g, x, top, 1, ceil() - top - 4, 'rgba(30, 70, 120, 0.6)');
+    for (let x = -4; x <= HOUSE.x1 + 4; x += 41) R(g, x, top, 2, G.floorY - top, '#c9a25a');
+    for (let y = top + 10; y < G.floorY; y += 16) { R(g, -4, y, HOUSE.x1 + 10, 1, '#b08a48'); R(g, -4, y + 1, HOUSE.x1 + 10, 1, 'rgba(90, 60, 30, 0.3)'); }
+    R(g, 134, 128, 54, 10, '#f2b705'); R(g, 134, 128, 54, 1, '#ffe27a');
+    g.fillStyle = '#3a2a22'; g.font = '8px "VT323", monospace'; g.textBaseline = 'top'; g.fillText('ĐANG SỬA NHÀ', 137, 128);
+    if (Math.floor(t * 3) % 4 === 0) R(g, 90 + Math.floor(t * 20) % 120, top + 8, 2, 2, '#fff4a8');   // tia lửa hàn
+  }
+  // Cổng trước sân (vẽ đè lên người) + trụ cổng + bảng số nhà
+  function gate(g, t) {
+    R(g, YARD0 - 7, 138, 6, 25, '#c9b89a'); R(g, YARD0 - 8, 136, 8, 2, '#a9987a');
+    A().draw(g, 'mt-cong', H().level('mt-cong'), YARD0 + 1, 136, t);
+    A().draw(g, 'mt-so', H().level('mt-so'), POS['mt-so']().x, POS['mt-so']().y, t);
   }
 
   // ---------- Các món theo cấp ----------
   function items(g, t) {
     const sit = actor && actor.at;
     for (const id of Object.keys(POS)) {
-      if (!A().has(id)) continue;
+      if (!A().has(id) || id === 'mt-so') continue;
       const L = H().level(id), p = POS[id](L);
-      A().draw(g, id, L, p.x, p.y, t, id === 'lv-may' && sit === 'desk');
+      A().draw(g, id, L, p.x, p.y, t, (id === 'lv-may' && sit === 'desk') || (id === 'pk-tv' && DTC.HomeScene.tvOn));
     }
   }
 
   // ---------- Chủ trọ: lịch trong ngày ----------
-  // spot: chỗ đứng (x, hướng). out: đi làm ở dãy trọ, không có ở nhà.
+  // spot: chỗ đứng (x, hướng, loft: trên gác). out: đi làm ở dãy trọ, không có ở nhà.
   const SPOT = {
-    bed: { x: 132, dir: 'down' }, kitchen: { x: 226, dir: 'up' }, sofa: { x: 84, dir: 'down' },
-    desk: { x: 177, dir: 'up' }, door: { x: 46, dir: 'left' }, out: { x: -4, dir: 'left' },
+    bed: { x: 132, dir: 'down' }, wc: { x: 302, dir: 'up' }, kitchen: { x: 222, dir: 'up' }, sofa: { x: 80, dir: 'down' },
+    desk: { x: 177, dir: 'up', loft: 1 }, door: { x: 4, dir: 'left' }, out: { x: -46, dir: 'left' },
   };
+  const spotOf = k => { const s = SPOT[k]; return k === 'desk' && tier() < 1 ? Object.assign({}, s, { loft: 0 }) : s; };
   function plan(h) {
     if (h < 6.6 || h >= 22.6) return 'bed';
+    if (h < 6.9) return 'wc';
     if (h < 7.5) return 'kitchen';
     if (h < 17.6) return 'out';
     if (h < 19) return 'kitchen';
@@ -201,20 +296,35 @@
     return 'desk';
   }
   let actor = null;
-  const SPEED = 26;
+  const SPEED = 26, CLIMB = 14;
   function update(dt) {
     if (!DTC.state || !DTC.state.home) return;
-    const want = plan(DTC.Clock.hour), sp = SPOT[want];
-    if (!actor) { actor = { x: sp.x, dir: sp.dir, at: want, frame: 0, walk: 0 }; return; }
-    if (Math.abs(actor.x - sp.x) < 0.6) { actor.x = sp.x; actor.at = want; actor.dir = sp.dir; actor.frame = 0; return; }
+    const want = plan(DTC.Clock.hour), sp = spotOf(want), up = sp.loft ? 1 : 0;
+    if (!actor) { actor = { x: sp.x, y: up ? G.loftY : G.floorY, loft: up, dir: sp.dir, at: want, frame: 0, walk: 0, climb: null }; return; }
+    if (actor.loft && tier() < 1) { actor.loft = 0; actor.y = G.floorY; }       // vừa tải ván / đổi cấp
+    const sp2 = DTC.CONFIG.people.walkMul;
+    if (actor.climb != null) {                                                   // đang leo cầu thang: climb 0 (chân) → 1 (đầu)
+      const dirUp = actor.climbUp ? 1 : -1;
+      actor.climb = DTC.util.clamp(actor.climb + dirUp * CLIMB * sp2 * dt / (G.floorY - G.loftY), 0, 1);
+      actor.x = LADDER.bx + (LADDER.tx - LADDER.bx) * actor.climb; actor.y = G.floorY - (G.floorY - G.loftY) * actor.climb;
+      actor.dir = 'up'; actor.walk += dt; actor.frame = 1 + (Math.floor(actor.walk * 6) % 2); actor.at = null;
+      if (actor.climb === (actor.climbUp ? 1 : 0)) { actor.loft = actor.climbUp ? 1 : 0; actor.climb = null; }
+      return;
+    }
+    const tx = actor.loft !== up ? (actor.loft ? LADDER.tx : LADDER.bx) : sp.x;
+    if (Math.abs(actor.x - tx) < 0.6) {
+      actor.x = tx;
+      if (actor.loft !== up) { actor.climbUp = !!up; actor.climb = actor.loft ? 1 : 0; return; }
+      actor.at = want; actor.dir = sp.dir; actor.frame = 0; return;
+    }
     actor.at = null;
-    const step = Math.sign(sp.x - actor.x) * Math.min(Math.abs(sp.x - actor.x), SPEED * DTC.CONFIG.people.walkMul * dt);
+    const step = Math.sign(tx - actor.x) * Math.min(Math.abs(tx - actor.x), SPEED * sp2 * dt);
     actor.x += step; actor.dir = step < 0 ? 'left' : 'right';
     actor.walk += dt; actor.frame = 1 + (Math.floor(actor.walk * 6) % 2);
   }
-  const home = () => actor && !(actor.at === 'out' || (actor.x < 2 && actor.at !== 'bed'));
-  // đang đi ngang sân (ra / vô cổng) thì đội mũ bảo hiểm (Bước 2: mũ mua trong bảng Xe; mũ cũ cũng đội)
-  const inYard = () => actor && actor.at == null && actor.x < HOUSE.x0;
+  const home = () => actor && !(actor.at === 'out' || (actor.x < YARD0 + 2 && actor.at !== 'bed'));
+  // đang đi ngang sân (ra / vô cổng) thì đội mũ bảo hiểm
+  const inYard = () => actor && actor.at == null && actor.x < HOUSE.x0 && !actor.loft;
   const helmets = {};
   function helmetLook(look) {
     const L = DTC.Garage.helmet, c = DTC.data.garage.helmetColor[L] || '#8a8f99';
@@ -222,13 +332,13 @@
   }
   function bikeBox() {
     if (!actor || !home() || !DTC.Garage.ready) return null;
-    const X = DTC.state.home.xe, i = X.moto, s = DTC.XeArt.size(i), x = HOUSE.x0 - 3 - s.w, y = G.floorY + 4;
+    const X = DTC.state.home.xe, i = X.moto, s = DTC.XeArt.size(i), x = HOUSE.x0 - 4 - s.w, y = G.floorY + 4;
     return { i, x, y, w: s.w, h: s.h, o: { lock: X.acc.lock, helmet: X.acc.helmet, mod: X.acc.mod, plate: !!X.plate, t: performance.now() / 1000 } };
   }
   function cargoBox() {
     if (!DTC.Garage.ready || !DTC.state.home.xe.cargo) return null;
     const i = DTC.state.home.xe.cargo, s = DTC.XeArt.cargoSize(i);
-    return { i, x: -88, y: G.floorY + 12, w: s.w, h: s.h };
+    return { i, x: -130, y: G.floorY + 12, w: s.w, h: s.h };
   }
   function drawPeople(g, t) {
     const look = DTC.Profile.look;
@@ -241,7 +351,7 @@
         if (Math.floor(t) % 3 === 0) { g.fillStyle = '#ffffff'; g.font = '8px "VT323", monospace'; g.textBaseline = 'top'; g.fillText('z', p.x + 12, top - 22 - (t % 1) * 3); }
       } else {
         const sitting = actor.at === 'sofa';
-        DTC.Sprites.draw(g, inYard() ? helmetLook(look) : look, actor.x, G.floorY - (sitting ? 6 : 2), actor.dir, actor.frame, 'binh');
+        DTC.Sprites.draw(g, inYard() ? helmetLook(look) : look, actor.x, actor.y - (sitting ? 6 : 2), actor.dir, actor.frame, 'binh');
       }
     }
     // xe máy đậu trong sân khi chủ trọ ở nhà (js/gfx/xe-art.js); xe chở hàng đậu đầu xóm (mép trái)
@@ -250,22 +360,23 @@
     const cb = cargoBox();
     if (cb) DTC.XeArt.cargo(g, cb.i, cb.x, cb.y);
     // bà Chín: sáng bán xôi trước nhà, chiều ngồi ghế đẩu
-    const h = DTC.Clock.hour, bc = DTC.Looks.fixed('baChin');
+    const h = DTC.Clock.hour, bc = DTC.Looks.fixed('baChin'), B = 328;
     if (h >= 5.8 && h < 9.5) {
-      R(g, 276, 164, 18, 8, '#a46b43'); R(g, 276, 164, 18, 1, '#c48a58'); R(g, 278, 161, 7, 3, '#f4f1ea'); R(g, 286, 161, 6, 3, '#e8c45a');
-      R(g, 277, 172, 2, 4, '#5c3820'); R(g, 291, 172, 2, 4, '#5c3820');
-      DTC.Sprites.draw(g, bc, 299, G.floorY + 12, 'down', 0, 'vui');
+      R(g, B + 14, 164, 18, 8, '#a46b43'); R(g, B + 14, 164, 18, 1, '#c48a58'); R(g, B + 16, 161, 7, 3, '#f4f1ea'); R(g, B + 24, 161, 6, 3, '#e8c45a');
+      R(g, B + 15, 172, 2, 4, '#5c3820'); R(g, B + 29, 172, 2, 4, '#5c3820');
+      DTC.Sprites.draw(g, bc, B + 37, G.floorY + 12, 'down', 0, 'vui');
     } else if (h >= 15 && h < 18.5) {
-      R(g, 312, 166, 7, 2, '#3f8f5a'); R(g, 313, 168, 1, 4, '#2f6e3f'); R(g, 317, 168, 1, 4, '#2f6e3f');
-      DTC.Sprites.draw(g, bc, 315, G.floorY + 8, 'down', 0, 'binh');
+      R(g, B + 50, 166, 7, 2, '#3f8f5a'); R(g, B + 51, 168, 1, 4, '#2f6e3f'); R(g, B + 55, 168, 1, 4, '#2f6e3f');
+      DTC.Sprites.draw(g, bc, B + 53, G.floorY + 8, 'down', 0, 'binh');
     }
     drawOngTam(g, t);
   }
   // Ông Tám: 16:00–17:00 xách lồng chào mào đi ngang (phải sang trái) ra quán cà phê chim đầu xóm, 18:30–19:30 đi về
+  const SPAN = 554;
   const ongTamAt = () => {
     const h = DTC.Clock.hour;
-    if (h >= 16 && h < 17) return { x: 356 - (h - 16) * 446, dir: 'left' };
-    if (h >= 18.5 && h < 19.5) return { x: -90 + (h - 18.5) * 446, dir: 'right' };
+    if (h >= 16 && h < 17) return { x: 422 - (h - 16) * SPAN, dir: 'left' };
+    if (h >= 18.5 && h < 19.5) return { x: -132 + (h - 18.5) * SPAN, dir: 'right' };
     return null;
   };
   function drawOngTam(g, t) {
@@ -280,8 +391,8 @@
   }
   const baChinAt = () => {
     const h = DTC.Clock.hour;
-    if (h >= 5.8 && h < 9.5) return { x: 299, y: G.floorY + 12 };
-    if (h >= 15 && h < 18.5) return { x: 315, y: G.floorY + 8 };
+    if (h >= 5.8 && h < 9.5) return { x: 365, y: G.floorY + 12 };
+    if (h >= 15 && h < 18.5) return { x: 381, y: G.floorY + 8 };
     return null;
   };
 
@@ -289,15 +400,14 @@
   function rain(g, v) {
     if (!DTC.Weather.raining) return;
     g.fillStyle = 'rgba(70, 80, 100, 0.18)'; g.fillRect(v.left, v.top, v.W, v.H);
-    const t = now();
+    const t = now(), ry = roofY();
     g.fillStyle = 'rgba(190, 215, 235, 0.55)';
     for (let i = 0; i < 80; i++) {
       const x = v.left + ((hash(i) * (v.W + 40) + t * 30) % (v.W + 40)) - 20, y = v.top + ((hash(i + 9) * v.H + t * (130 + hash(i + 50) * 50)) % v.H);
-      if (x > HOUSE.x0 && x < HOUSE.x1 && y > G.roofY && y < G.floorY) continue;   // trong nhà không mưa
+      if (x > HOUSE.x0 - 4 && x < HOUSE.x1 + 4 && y > ry && y < G.floorY) continue;   // trong nhà không mưa
       g.fillRect(Math.round(x), Math.round(y), 1, 3);
     }
-    const dy = (t * 40) % 40;                                                    // giọt dột rơi xuống xô
-    R(g, 92, G.ceilY + dy, 1, 2, '#8fd3ff');
+    if (tier() === 0) { const dy = (t * 40) % 40; R(g, 58, ceil() + dy, 1, 2, '#8fd3ff'); }   // giọt dột rơi xuống xô
   }
   // ---------- Đêm, đèn ----------
   function night(g, v) {
@@ -307,24 +417,25 @@
   function lights(g) {
     const d = DTC.Clock.night;
     if (d <= 0.15) return;
-    const t = now(), awake = actor && home() && actor.at !== 'bed';
+    const t = now(), awake = actor && home() && actor.at !== 'bed', cy = ceil();
     g.save(); g.globalCompositeOperation = 'lighter';
     if (awake) {
-      const L = H().level('ng-den'), gl = A().ART['ng-den'].glow(L, t);
-      const room = (x0, x1, c, a) => { g.fillStyle = 'rgba(' + c + ', ' + a * d * 0.6 + ')'; g.fillRect(x0, G.ceilY, x1 - x0, G.floorY - G.ceilY); };
-      room(ROOMS.ng[0], ROOMS.ng[1], gl[0], gl[1]);
-      room(ROOMS.pk[0], ROOMS.pk[1], '255, 190, 90', 0.32);
-      if (actor.at === 'kitchen') room(ROOMS.bep[0], ROOMS.bep[1], '255, 200, 120', 0.36);
+      const room = (x0, x1, y0, y1, gl) => { if (!gl) return; g.fillStyle = 'rgba(' + gl[0] + ', ' + gl[1] * d * 0.6 + ')'; g.fillRect(x0, y0, x1 - x0, y1 - y0); };
+      room(ROOMS.ng[0], ROOMS.ng[1], tier() >= 1 ? G.loftY + 4 : cy, G.floorY, A().ART['ng-den'].glow(H().level('ng-den'), t));
+      room(ROOMS.pk[0], ROOMS.pk[1], cy, G.floorY, A().ART['pk-den'].glow(H().level('pk-den'), t));
+      if (actor.at === 'kitchen' || actor.at === 'wc') room(ROOMS.bep[0], ROOMS.wc[1], cy, G.floorY, ['255, 200, 120', 0.36]);
+      if (tier() >= 1 && actor.loft) room(ROOMS.ng[0], ROOMS.ng[1], cy, G.loftY, ['255, 210, 140', 0.4]);
     }
+    if (H().level('mt-so') >= 2) { g.fillStyle = 'rgba(255, 220, 140, ' + 0.35 * d + ')'; g.fillRect(YARD0 - 14, 128, 16, 14); }
     g.fillStyle = 'rgba(110, 90, 40, ' + 0.3 * d + ')';                          // đèn đường trước nhà bà Chín
-    for (let k = 3; k >= 1; k--) g.fillRect(349 - k * 6, 70 - k * 2, k * 12, k * 10);
+    for (let k = 3; k >= 1; k--) g.fillRect(415 - k * 6, 70 - k * 2, k * 12, k * 10);
     g.restore();
   }
   // ---------- Viền món đang chọn, chữ "+N Sang" bay lên ----------
   const floats = [];
   function top(g) {
     const sel = DTC.HomeScene.selected;
-    if (sel && POS[sel]) {
+    if (sel && (POS[sel] || BOX[sel])) {
       const b = box(sel, H().level(sel)), c = '#fff4a8';
       R(g, b.x - 1, b.y - 1, b.w + 2, 1, c); R(g, b.x - 1, b.y + b.h, b.w + 2, 1, c); R(g, b.x - 1, b.y - 1, 1, b.h + 2, c); R(g, b.x + b.w, b.y - 1, 1, b.h + 2, c);
     }
@@ -346,22 +457,26 @@
       L('nha-troi', 0, (g, v) => sky(g, v));
       L('nha-nha', 10, (g, v) => { const t = now(); ground(g, v); neighbors(g, t); house(g, t); items(g, t); roof(g); });
       L('nha-nguoi', 20, g => drawPeople(g, now()));
-      L('nha-cong', 22, gate);
+      L('nha-cong', 22, g => { const t = now(); gate(g, t); scaffold(g, t); });
       L('nha-mua', 36, rain);
       L('nha-dem', 40, night);
       L('nha-den', 45, lights);
       L('nha-tren', 50, top);
       DTC.on('home:buy', ({ id, sang }) => {
-        if (!POS[id] || !sang) return;
+        if (!(POS[id] || BOX[id]) || !sang) return;
         const b = box(id, H().level(id));
-        floats.push({ text: '+' + sang + ' Sang', x: b.x + b.w / 2 - 12, y: b.y - 4, at: now() });
+        floats.push({ text: (sang > 0 ? '+' : '') + sang + ' Sang', x: b.x + Math.min(b.w, 60) / 2 - 12, y: b.y - 4, at: now() });
       });
+      DTC.on('home:tier', () => { if (actor) { actor.loft = 0; actor.y = G.floorY; actor.climb = null; } });
       for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { actor = null; this.selected = null; });
     },
     update,
     get tvOn() { return !!(actor && actor.at === 'sofa' && home()); },
     get ownerHome() { return !!(actor && home()); },
-    get owner() { return actor || { x: -4, at: 'out' }; },
+    get owner() { return actor || { x: -46, y: G.floorY, at: 'out' }; },
+    // chỗ trên yên xe máy trong sân (mèo nằm), null = không có xe ở nhà
+    get bikeSeat() { const b = bikeBox(); return b ? { x: b.x + 10, y: b.y - Math.round(b.h * 0.62) } : null; },
+    HOUSE, ROOMS, YARD0, G,
     tap(x, y) {
       // bà Chín
       const bc = baChinAt();
@@ -372,14 +487,13 @@
       for (const b of [bikeBox(), cargoBox()]) if (b && x >= b.x - 1 && x <= b.x + b.w + 1 && y >= b.y - b.h - 1 && y <= b.y + 1) { DTC.emit('xe:tap', {}); return true; }
       // món: chọn ô nhỏ nhất chứa điểm bấm
       let best = null;
-      for (const id of Object.keys(POS)) {
+      for (const id of tapIds()) {
         const b = box(id, H().level(id)), pad = 2;
         if (x >= b.x - pad && x <= b.x + b.w + pad && y >= b.y - pad && y <= b.y + b.h + pad && (!best || b.w * b.h < best.a)) best = { id, a: b.w * b.h };
       }
       if (best) { DTC.emit('home:slotTap', { id: best.id }); return true; }
-      // đồ cố định chưa làm thành món: báo "sắp có"
-      const soon = SOON.find(b => x >= b[0] && x <= b[0] + b[2] && y >= b[1] && y <= b[1] + b[3]);
-      if (soon) { DTC.emit('home:soon', { name: soon[4] }); return true; }
+      // mái nhà → bảng Mua sắm mục Nhà (sửa / xây)
+      if (x >= HOUSE.x0 - 6 && x <= HOUSE.x1 + 6 && y >= roofY() - 2 && y < ceil() - 4) { DTC.emit('home:roofTap', {}); return true; }
       return false;
     },
   });

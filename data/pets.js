@@ -157,11 +157,28 @@ DTC.data.pets = {
       skills: [{ at: 50, name: 'Biết nói', text: 'Bấm vào lồng là nó nói một câu (câu hot trend).', fx: 'talk' }, { at: 100, name: 'Vẹt tiếp khách', text: '+10 Sang. Tiệc ở nhà mỗi khách +1 vui (bước sau).', fx: 'sang', v: 10 }],
       look: { big: true, fur: '#8e949e', belly: '#a8aeb8', line: '#3a3e48', crest: null, cheek: '#f4f4f4', beak: '#2b2b33', tail: '#d9443c', head: '#a8aeb8' },
     },
+    // ----- Thỏ, rùa (Bước 3): ở góc sân trước nhà, chuồng thỏ bên trái, chậu rùa bên phải -----
+    'tho': {
+      name: 'Thỏ', kind: 'nho', price: 1000000, food: 100000, tier: 0, bond: 15,
+      note: 'Thỏ trắng tai dài, mũi nhóp nhép. Con nít trong xóm mê lắm.',
+      names: ['Bông', 'Tuyết', 'Mochi', 'Cà Rốt', 'Bánh Bao', 'Sữa'],
+      skills: [{ at: 50, name: 'Bạn con nít', text: 'Con nít trong xóm ghé chơi với thỏ: Thân xóm +1 mỗi tháng (tới 70).', fx: 'xom', cap: 70 },
+        { at: 100, name: 'Thỏ mập', text: '+3 Sang.', fx: 'sang', v: 3 }],
+      look: { fur: '#f4f1ea', light: '#ffffff', dark: '#d8d2c4', line: '#7a6a62', ear: '#f2b8c0', eye: '#c8443a', nose: '#e88a9a' },
+    },
+    'rua': {
+      name: 'Rùa', kind: 'nho', price: 0, food: 0, tier: 0, bond: 30, gearSet: 'rua',
+      note: 'Bà Chín nuôi mấy chục năm, cho khi Thân xóm từ 60. Không bán.',
+      names: ['Cụ Rùa', 'Thọ', 'Chậm', 'Ông Già', 'Lì Xì', 'Đá'],
+      skills: [{ at: 50, name: 'Sống lâu', text: 'Không làm gì hết, chỉ sống lâu. “Rùa ơi, mày bao nhiêu tuổi rồi?”', fx: 'none' },
+        { at: 100, name: 'Rùa thọ', text: 'Nuôi rùa thọ là điềm lành: +4 Sang.', fx: 'sang', v: 4 }],
+      look: { shell: '#7a8a4a', light: '#9aab5e', dark: '#5a6a34', skin: '#a8a070', line: '#3a3a22', eye: '#1a1418' },
+    },
   },
   // Chỗ trong nhà cũ cho từng loại (2 góc mèo, 2 chuồng chó ngoài sân, 2 lồng chim). Nhà mới ở bước sau thì thêm chỗ.
-  slots: { meo: { n: 2, word: 'con mèo' }, cho: { n: 2, word: 'con chó' }, chim: { n: 2, word: 'lồng chim' } },
+  slots: { meo: { n: 2, word: 'con mèo' }, cho: { n: 2, word: 'con chó' }, chim: { n: 2, word: 'lồng chim' }, nho: { n: 2, word: 'thỏ / rùa' } },
   // Thứ tự tab trong bảng Thú cưng
-  types: [{ id: 'meo', name: 'Mèo' }, { id: 'cho', name: 'Chó' }, { id: 'chim', name: 'Chim' }],
+  types: [{ id: 'meo', name: 'Mèo' }, { id: 'cho', name: 'Chó' }, { id: 'chim', name: 'Chim' }, { id: 'nho', name: 'Thỏ, rùa' }],
   // Câu sáo / vẹt nói khi bấm (kỹ năng 'talk'), có câu hot trend
   talk: ['Chào chủ trọ!', 'Đóng tiền phòng chưa?', 'Alo alo!', 'Ét o ét!', 'Khum!', 'Một hai ba dô!', 'Đỉnh nóc kịch trần!', 'Cô Ba ơi!', 'Ăn cơm chưa?', 'Còn cái nịt!'],
 
@@ -184,6 +201,19 @@ DTC.data.pets = {
       wear: { name: 'Áo lồng', lv: [{ name: 'Không có' }, { name: 'Áo lồng vải', price: 100000 }, { name: 'Áo lồng thêu', price: 500000 }, { name: 'Áo lồng gấm', price: 2000000 }] },
       food: { name: 'Thức ăn', lv: [{ name: 'Cám chim' }, { name: 'Cám trứng + sâu', price: 0, note: 'Tiền ăn × 2, thân +1 mỗi ngày' }] },
     },
+    nho: {
+      bed: { name: 'Chuồng', lv: [{ name: 'Thùng giấy' }, { name: 'Chuồng lưới', price: 200000 }, { name: 'Chuồng gỗ hai tầng', price: 1000000 }, { name: 'Nhà gỗ có sân cỏ', price: 4000000 }] },
+      toy: { name: 'Đồ chơi', lv: [{ name: 'Không có' }, { name: 'Ống chui', price: 100000 }, { name: 'Cầu gỗ để nhảy', price: 600000 }, { name: 'Vườn cỏ mini', price: 2000000 }] },
+      wear: { name: 'Đồ đeo', lv: [{ name: 'Không có' }, { name: 'Nơ cổ', price: 100000 }, { name: 'Áo nhỏ', price: 400000 }, { name: 'Vòng có thẻ tên khắc', price: 1500000 }] },
+      food: { name: 'Thức ăn', lv: [{ name: 'Rau cải' }, { name: 'Cỏ khô + hạt', price: 0, note: 'Tiền ăn × 2, thân +1 mỗi ngày' }] },
+    },
+    // rùa dùng bộ riêng (kinds.rua.gearSet)
+    rua: {
+      bed: { name: 'Chỗ ở', lv: [{ name: 'Thau nhựa' }, { name: 'Bể kính', price: 300000 }, { name: 'Bể có đảo phơi nắng', price: 1500000 }, { name: 'Hồ đá mini', price: 5000000 }] },
+      toy: { name: 'Trang trí', lv: [{ name: 'Không có' }, { name: 'Đá cuội', price: 50000 }, { name: 'Cây thuỷ sinh', price: 400000 }, { name: 'Lâu đài mini', price: 1500000 }] },
+      wear: { name: 'Đèn', lv: [{ name: 'Không có' }, { name: 'Đèn sưởi', price: 200000 }, { name: 'Đèn UV', price: 800000 }, { name: 'Đèn UV + máy lọc', price: 2000000 }] },
+      food: { name: 'Thức ăn', lv: [{ name: 'Rau, cơm' }, { name: 'Cám rùa + tôm khô', price: 0, note: 'Thân +1 mỗi ngày' }] },
+    },
   },
   gearSlots: ['bed', 'toy', 'wear', 'food'],
 
@@ -197,6 +227,8 @@ DTC.data.pets = {
   petLines: {
     meo: ['{ten} rên rừ rừ, lăn ra cho gãi bụng.', '{ten} cọ đầu vô tay, đuôi dựng đứng.', '{ten} vờn cần câu tới mệt.', '{ten} nằm ngửa, chân co chân duỗi.', '{ten} cắn yêu một cái rồi bỏ chạy.'],
     cho: ['{ten} vẫy đuôi tít mù, liếm tay liếm mặt.', '{ten} lăn ra cho gãi bụng.', '{ten} chạy đi lụm bóng về.', '{ten} nhảy chồm lên, mừng như mấy năm không gặp.', '{ten} gác cằm lên chân, nhìn chủ đắm đuối.'],
+    nho: ['{ten} nhóp nhép mũi, gặm cọng rau.', '{ten} nhảy tưng tưng một vòng.', '{ten} nằm im cho vuốt lưng.', '{ten} dựng tai nghe ngóng.'],
+    rua: ['{ten} thò đầu ra nhìn rồi rụt vô.', '“Rùa ơi, mày bao nhiêu tuổi rồi?” {ten} không trả lời.', '{ten} bò được… hai bước.', '{ten} phơi nắng, mắt lim dim.'],
     chim: ['{ten} chuyền cầu, hót một tràng.', '{ten} xù lông, nghiêng đầu nhìn.', '{ten} ăn hết nửa trái chuối.', '{ten} tắm nước văng tung toé.'],
   },
 };
@@ -218,6 +250,24 @@ DTC.data.situations.push(
       { label: 'Gọi thợ điện tới sửa, bịt lỗ', cost: 500000, effects: [{ nhaMoney: -500000 }], result: 'Thợ đi lại dây, bịt mấy lỗ chuột. Yên được một thời gian.' },
       { label: 'Tự nối dây, đặt bẫy', cost: 50000, effects: [{ nhaMoney: -50000 }, { pet: 'trap' }], result: 'Bẫy được một con. Nhưng chắc còn ổ, coi chừng tháng sau.' },
       { label: 'Nuôi mèo đi con (Cô Ba nói)', lazy: true, effects: [{ nhaMoney: -100000 }, { pet: 'wantCat' }], result: 'Cô Ba nghe kể: “Nhà cũ là phải có mèo con ơi.” Nối tạm dây hết 100k. {pet:goiY}' },
+    ],
+  },
+  {
+    id: 'nha-cho-con', face: 'anhLoc', title: 'Anh Lộc cho chó con', who: 'none', scheduled: true, deadline: 4,
+    say: 'Anh Lộc ôm một bé chó vàng tròn vo qua cổng: “Con Vàng nhà anh đẻ bầy năm đứa, nuôi không xuể. Em nuôi giùm anh một đứa nha, chó ta giữ nhà giỏi lắm.”',
+    choices: [
+      { label: 'Nhận nuôi', effects: [{ pet: 'adopt', kind: 'cho-ta', ok: 'Bé chó được đặt tên {pet:moi} (đổi tên trong thẻ thú cưng). Anh Lộc mừng: “Có gì qua anh xin thuốc tẩy giun nha!” (Thân xóm +2) Mua cho nó cái ổ thì nó mới chịu thân.',
+        full: 'Nhà chật rồi, anh Lộc đem cho nhà khác. “Không sao, lần sau Vàng đẻ anh để dành.”' }, { xom: 2 }], result: '' },
+      { label: 'Thôi anh, em bận quá', lazy: true, effects: [], result: 'Anh Lộc gật đầu: “Ừ, để anh hỏi nhà khác.”' },
+    ],
+  },
+  {
+    id: 'nha-rua', face: 'baChin', title: 'Bà Chín cho con rùa', who: 'none', scheduled: true, deadline: 4,
+    say: 'Bà Chín bưng thau nước qua, trong có con rùa mai rêu xanh: “Con rùa này bà nuôi từ hồi Cô Ba còn ở đây đó. Bà già rồi, con nuôi giùm bà. Nó ăn rau, ăn cơm, dễ lắm.”',
+    choices: [
+      { label: 'Dạ, con nuôi cho', effects: [{ pet: 'adopt', kind: 'rua', ok: 'Bà Chín cười: “Nó tên {pet:moi} đó, bà gọi quen rồi.” Rùa ở góc sân trước nhà. (Thân xóm +2)',
+        full: 'Nhà chật rồi, bà Chín cười: “Thôi để bà nuôi, chừng nào trống chỗ bà đem qua.”' }, { xom: 2 }], result: '' },
+      { label: 'Bà nuôi đi, con qua thăm', lazy: true, effects: [{ pet: 'ruaLater' }], result: 'Bà Chín gật gù: “Ừ, chừng nào con muốn thì nói bà.”' },
     ],
   },
   {
