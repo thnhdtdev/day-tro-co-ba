@@ -30,6 +30,7 @@
     fit: 1,
     cam: null,              // { cx, cy } tâm khung nhìn trong cảnh; null = mặc định (canh giữa dãy trọ)
     lift: 0,                // số điểm cảnh nâng lên khỏi đáy màn hình (chừa chỗ thanh nút dưới), chỉ khi màn hình dư chiều cao
+    pad: 0,                 // số điểm cảnh chừa thêm ở đáy khi có ngăn kéo che (bảng Sắm đồ ở nhà, js/ui/home-build.js): kéo cảnh lên được
     layers: [],
     where: 'day',           // đang xem nơi nào: 'day' (dãy trọ) | 'home' (nhà mình)
     saved: {},              // khung nhìn của nơi không xem: { home: { cam, zoom } }
@@ -41,7 +42,7 @@
 
     // Kéo được theo chiều nào
     get canPanX() { const b = B(); return this.view.W < b.x1 - b.x0; },
-    get canPanY() { const b = B(); return this.view.H < b.bottom + this.lift - b.top; },
+    get canPanY() { const b = B(); return this.view.H < b.bottom + this.lift + this.pad - b.top; },
     get pannable() { return this.canPanX || this.canPanY; },
     get zoomRange() { return { min: (this.minS || Math.max(1, Math.ceil(this.fit / 2))) - this.fit, max: this.fit * 2 - this.fit }; },
 
@@ -87,7 +88,7 @@
     place() {
       const v = this.view, b = B(), D = house();
       let left, top;
-      const bot = b.bottom + this.lift;   // mép dưới xa nhất của khung nhìn
+      const bot = b.bottom + this.lift + this.pad;   // mép dưới xa nhất của khung nhìn
       if (this.cam) { left = this.cam.cx - v.W / 2; top = this.cam.cy - v.H / 2; }
       else if (this.where === 'home') { left = DTC.data.home.center - v.W / 2; top = bot - v.H; }
       else if (this.where === 'trong') { left = DTC.data.inside.center - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }

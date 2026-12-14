@@ -3,7 +3,8 @@
 //     "Về dãy trọ" (chấm đỏ = người chờ xem phòng + khách chờ tính tiền) và "Mua sắm". #stage có class at-home để CSS ẩn / hiện.
 //   Lần đầu về: bà Chín qua chào (Home.meet). Lên hạng nhà: Cô Ba gọi.
 //   Bấm một món trong cảnh → thẻ món #home-item (các cấp, giá, tiền mỗi tháng, tác dụng, +Sang, nút Mua).
-//   Mua sắm #home-shop: tiền, tiền mỗi tháng, hạng + thanh Sang, Thân xóm; tab theo khu; lọc "Mua được ngay" / "Lên hạng nhanh".
+//   Nút Mua sắm ở thanh dưới mở ngăn kéo Sắm đồ (js/ui/home-build.js); bảng đầy đủ #home-shop mở từ nút "Nhà & hạng" trong đó hoặc bấm mái nhà:
+//     tiền, tiền mỗi tháng, hạng + thanh Sang, Thân xóm; tab theo khu; lọc "Mua được ngay" / "Lên hạng nhanh".
 //   Bước 3: mục Nhà trong Mua sắm (cấp nhà, sửa nhà, đang thi công; bấm mái nhà cũng mở), chọn màu sơn ở thẻ Sơn nhà,
 //     thông báo sang tên / xong sửa nhà / Tết cúng ông bà.
 //   Trong nhà (4 phòng, js/gfx/inside-scene.js): nút Vào nhà / Ra sân đổi giữa 'home' và 'trong' (#stage.inside), nút Bố trí bật kéo đồ.
@@ -295,11 +296,11 @@
       $('btn-inside').addEventListener('click', () => { DTC.Sound.play('click'); go('trong'); });
       $('btn-outside').addEventListener('click', () => { DTC.Sound.play('click'); go('home'); });
       $('btn-arrange').addEventListener('click', () => { DTC.Sound.play('click'); arrange(!DTC.InsideScene.arrange); });
-      $('btn-home-shop').addEventListener('click', () => { DTC.Sound.play('click'); if ($('home-shop').hidden) openShop(); else closeShop(); });
+      $('btn-home-shop').addEventListener('click', () => { DTC.Sound.play('click'); DTC.HomeBuild.toggle(); });   // ngăn kéo Sắm đồ (js/ui/home-build.js)
       $('home-shop').addEventListener('click', e => { if (e.target.id === 'home-shop') closeShop(); });
       DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom', 'home:tier', 'home:build', 'home:owned']);
       DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy', 'home:tier', 'home:paint']);
-      DTC.on('home:slotTap', ({ id }) => { DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
+      DTC.on('home:slotTap', ({ id }) => { if (DTC.HomeBuild.tap(id)) return; DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
       DTC.on('home:tap', () => closeItem());
       DTC.on('trong:tap', () => closeItem());
       DTC.on('home:roofTap', () => { DTC.Sound.play('click'); openShop(); });
@@ -348,8 +349,9 @@
       // Esc ở nhà: đóng thẻ món / bảng mua sắm
       window.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || DTC.UI.modalOpen || !atHome()) return;
-        if (DTC.InsideScene && DTC.InsideScene.arrange) { arrange(false); return; }
         if (!$('home-shop').hidden) closeShop(); else if (itemId) closeItem();
+        else if (DTC.HomeBuild.open) DTC.HomeBuild.close();
+        else if (DTC.InsideScene && DTC.InsideScene.arrange) arrange(false);
       });
     },
     frame() {
@@ -363,6 +365,7 @@
     get open() { return atHome(); },
     go,
     openShop,
+    arrange,
     openItem,
     closeAll() { closeItem(); closeShop(); if (DTC.XePanel) DTC.XePanel.close(); },
   });

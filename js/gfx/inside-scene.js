@@ -662,6 +662,13 @@
     update,
     get placed() { return P(); },
     get _owner() { return owner; },
+    // Dời khung nhìn qua phòng có món id (bảng Sắm đồ chọn món ở phòng đang khuất)
+    focus(id) {
+      const it = D().items[id], rm = it && room(it.room), R2 = DTC.Render, v = R2.view;
+      if (!rm || R2.where !== PLACE || (rm.x0 >= v.left && rm.x0 + rm.cols * T <= v.right)) return;
+      R2.cam = { cx: rm.x0 + rm.cols * T / 2, cy: v.top + v.H / 2 };
+      R2.place();
+    },
     tap(x, y) {
       if (!DTC.state || !DTC.state.home || this.arrange) return this.arrange;
       for (const p of DTC.Pets.cats) {
