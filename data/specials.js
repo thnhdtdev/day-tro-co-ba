@@ -158,7 +158,8 @@ DTC.data.situations.push(
     id: 'sp-mai-om', title: 'Bé Su ốm', who: 'any', scheduled: true,
     say: 'Nửa đêm, {ai} gõ cửa: “Bé Su sốt cao quá em ơi, chị không có xe…”',
     choices: [
-      { label: 'Gọi taxi chở bé đi viện', cost: 300000, effects: [{ money: -300000 }, { happy: 12, to: 'who' }, { sp: 'mai', add: { tot: 1 } }], result: 'Bé Su hạ sốt lúc gần sáng. Chị Mai ôm con khóc: “Không có em chắc chị không biết sao.”' },
+      { label: 'Gọi taxi chở bé đi viện', cost: 300000, effects: [{ money: -300000 }, { happy: 12, to: 'who' }, { sp: 'mai', add: { tot: 1 } }], result: 'Bé Su hạ sốt lúc gần sáng. Chị Mai ôm con khóc: “Không có em chắc chị không biết sao.”',
+        car: { label: 'Lái ô tô chở bé đi viện', cost: 0, effects: [{ happy: 22, to: 'who' }, { sp: 'mai', add: { tot: 1 } }], result: 'Chạy ô tô ra đầu hẻm, bế bé Su ra xe, mười phút tới viện. Bé hạ sốt lúc gần sáng. Chị Mai ôm con khóc: “Không có em chắc chị không biết sao.” (Chở đi viện: +10 vui)' } },
       { label: 'Gọi hàng xóm phụ', effects: [{ happy: 6, to: 'who' }, { rel: 1, to: 'neighbors' }, { sp: 'mai', add: { tot: 1 } }], result: 'Hàng xóm chạy qua, người lau mát, người chở đi. Bé Su khỏe lại.' },
       { label: 'Khuya rồi, chị tự lo nha', lazy: true, effects: [{ happy: -8, to: 'who' }, { rep: -0.1 }, { sp: 'mai', add: { gat: 1 } }], result: 'Chị Mai bế con đi bộ ra đầu hẻm đón xe ôm.' },
     ],

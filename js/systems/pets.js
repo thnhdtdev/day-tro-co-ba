@@ -62,9 +62,11 @@
       const k = this.kind(kind);
       if (!k.price) return { ok: false, why: 'Không bán, chờ nó theo về' };
       if (this.room <= 0) return { ok: false, why: 'Nhà chật rồi (tối đa ' + this.max + ' con)', lock: true };
+      if (k.kind === 'ca' && this.has(kind)) return { ok: false, why: 'Đang nuôi rồi', lock: true };
       const slot = D().slots[k.kind];
       if (!this.freeFor(k.kind)) return { ok: false, why: 'Nhà này chỉ có chỗ cho ' + slot.n + ' ' + slot.word, lock: true };
       if (k.tier > H().tier) return { ok: false, why: 'Cần ' + DTC.data.home.tiers[k.tier].name.toLowerCase(), lock: true };
+      if (k.need && DTC.Home.level(k.need.id) < k.need.lv) return { ok: false, why: 'Cần ' + k.need.name + ' (mua ở Mua sắm)', lock: true };
       if (DTC.state.money < k.price) return { ok: false, why: 'Còn thiếu ' + U.money(k.price - DTC.state.money), poor: true };
       return { ok: true };
     },
@@ -79,8 +81,8 @@
       const k = this.kind(kind), h = H(), p0 = kind;
       const used = this.list.map(p => p.name);
       const name = k.names.find(n => !used.includes(n)) || k.names[0];
-      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: !!k.female || (k.kind !== 'chim' && p0 !== 'rua' && U.chance(0.5)), fixed: false,
-        gear: { bed: k.kind === 'chim' ? 1 : 0, toy: 0, wear: 0, food: 0 }, since: DTC.state.time.m };
+      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: !!k.female || (k.kind !== 'chim' && k.kind !== 'ca' && p0 !== 'rua' && U.chance(0.5)), fixed: false,
+        gear: { bed: k.kind === 'chim' || k.kind === 'ca' ? 1 : 0, toy: 0, wear: 0, food: 0 }, since: DTC.state.time.m };
       h.pets.push(p);
       DTC.emit('pet:new', { pet: p });
       DTC.Home.checkRank();
@@ -165,7 +167,8 @@
     // ----- Mỗi ngày / mỗi tháng -----
     day() {
       if (!H()) return;
-      for (const p of this.list) { const v = this.dailyGain(p); if (v) this.addBond(p, v); }
+      const maid = DTC.Helpers.petBond;                                   // dì Hai cho ăn, chơi với thú cưng
+      for (const p of this.list) { const v = this.dailyGain(p) + maid; if (v) this.addBond(p, v); }
       const h = H(), m = DTC.state.time.m, S = DTC.Situations;
       // Mèo cam theo về: đã về nhà mình, từ tháng thứ 2, chưa có mèo cam, còn chỗ
       if (h.met && m >= 1 && h.cat.next <= m && !this.has('meo-cam') && this.freeFor('meo') && !S.waiting('nha-meo-cam') && DTC.state.time.day >= 3) {
@@ -182,7 +185,12 @@
       // Thú cưng làm thân với xóm (kỹ năng 'xom'): mỗi con +1 đầu tháng, tới mức cap
       if (m > 0) for (const p of this.list) {
         const k = this.fx(p, 'xom');
-        if (k && DTC.Home.xom < (k.cap || 100)) { DTC.Home.addXom(1); DTC.emit('pet:xom', { pet: p, skill: k }); }
+        if (k && (!k.need || DTC.Home.level(k.need.id) >= k.need.lv) && DTC.Home.xom < (k.cap || 100)) { DTC.Home.addXom(1); DTC.emit('pet:xom', { pet: p, skill: k }); }
+      }
+      // Cá mà hồ / bể bị dẹp, bán: gửi ông Tám nuôi giùm
+      for (const p of this.list.slice()) {
+        const k = this.kind(p);
+        if (k.kind === 'ca' && k.need && DTC.Home.level(k.need.id) < k.need.lv) { h.pets = h.pets.filter(q => q !== p); DTC.emit('pet:gone', { pet: p, text: p.name + ' không còn ' + k.need.name + ' để ở, ông Tám đem về nuôi giùm.' }); }
       }
       // Anh Lộc cho chó con: từ Chương 2, một lần
       if (h.met && DTC.Chapters.n >= 2 && h.cat.puppy == null && !S.waiting('nha-cho-con')) { h.cat.puppy = m; S.schedule('nha-cho-con', null, null, t0()); }

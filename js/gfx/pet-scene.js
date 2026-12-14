@@ -130,7 +130,7 @@
 
   function update(dt) {
     if (!DTC.state || !DTC.state.home) return;
-    const list = P().list.filter(p => P().typeOf(p) !== 'chim');
+    const list = P().list.filter(p => P().typeOf(p) !== 'chim' && P().typeOf(p) !== 'ca');      // chim ở lồng, cá ở hồ / bể (vẽ trong hình món)
     for (const id of Object.keys(actors)) if (!list.some(p => p.id === id)) delete actors[id];
     for (const p of list) {
       const type = P().typeOf(p), dog = type === 'cho' || type === 'nho', pick = type === 'cho' ? pickDog : type === 'nho' ? pickNho : pickCat;

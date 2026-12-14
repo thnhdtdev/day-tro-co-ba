@@ -61,6 +61,7 @@ button { font: inherit; cursor: pointer; background: none; color: inherit; borde
 .px-icon.hood   { width: calc(var(--u) * 7.15px); height: calc(var(--u) * 5.85px); background-image: var(--px-hood); }
 .px-icon.tim    { width: calc(var(--u) * 4.55px); height: calc(var(--u) * 4.55px); background-image: var(--px-tim); }
 .px-icon.xe     { width: calc(var(--u) * 6.5px); height: calc(var(--u) * 5.2px); background-image: var(--px-xe); }
+.px-icon.lam    { width: calc(var(--u) * 5.2px); height: calc(var(--u) * 6.5px); background-image: var(--px-lam); }
 
 /* ---------- Ô chỉ số và nút ---------- */
 .pill {

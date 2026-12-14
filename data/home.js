@@ -74,7 +74,7 @@ DTC.data.home = {
   party: { small: 2000000, big: 6000000, seat: 500000, seats: [4, 4, 6, 8, 12], grill: 4 },   // grill: góc nướng sân thượng (st-nuong) thêm chỗ
   // Cô Ba về chơi (nha-coba-ve): có phòng Cô Ba (nhà cấp 2 trở lên), tháng 4 và Tết (tháng 1), ở 3 ngày.
   //   Điểm vui = tổng cấp đồ phòng Cô Ba + nấu ngon (bếp nấu ≥ 3, đồ bếp ≥ 2) + ghế massage ≥ 2 + cấp nhà. Tết lì xì 200k × tổng cấp phòng Cô Ba, tối đa 1,6tr.
-  coba: { months: [4, 1], days: 3, lixi: 200000, lixiMax: 1600000, taxi: 300000 },
+  coba: { months: [4, 1], days: 3, lixi: 200000, lixiMax: 1600000, taxi: 300000, carLixi: 500000 },   // carLixi: có ô tô đón thì Tết lì xì thêm
   // Sơn nhà (mt-son cấp 2): chọn màu, đổi màu sau tốn changeCost
   paint: {
     changeCost: 1000000,
@@ -746,7 +746,8 @@ DTC.data.situations.push(
     id: 'nha-coba-ve', face: 'coBa', title: 'Cô Ba về chơi', who: 'none', scheduled: true, deadline: 4,
     say: 'Cô Ba gọi: “Con ơi, {nha:dip} cô về Sài Gòn chơi ba bữa, ở phòng con chừa cho cô nha. Chiều mai máy bay đáp Tân Sơn Nhất.”',
     choices: [
-      { label: 'Chạy xe máy ra sân bay đón cô', effects: [{ home: 'coba:xe' }], result: '' },
+      { label: 'Chạy xe máy ra sân bay đón cô', effects: [{ home: 'coba:xe' }], result: '',
+        car: { label: 'Lái ô tô ra sân bay đón cô', effects: [{ home: 'coba:car' }] } },
       { label: 'Đặt xe đón cô ({nha:taxi})', lazy: true, effects: [{ home: 'coba:taxi' }], result: '' },
     ],
   },

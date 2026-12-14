@@ -462,6 +462,22 @@
     if (L >= 3) { R(g, x + 13, y - 6, 3, 4, '#3a3e48'); R(g, x + 14, y - 5, 1, 1, '#5cff7a'); }
   }
 
+  // ---------- Cá (Bước 5C): chân dung trong nước ----------
+  function fishPortrait(g, p) {
+    const L = KIND(p).look;
+    R(g, 0, 0, 24, 22, '#3f7fa8'); R(g, 0, 0, 24, 3, '#5f9fc8'); R(g, 0, 18, 24, 4, '#2f6a8a');
+    for (let i = 0; i < 4; i++) R(g, 3 + i * 6, 19 + (i % 2), 3, 1, '#4a8a5a');
+    if (p.kind === 'ca-rong') {                                            // cá rồng: thân dài dẹp, vảy to, râu
+      R(g, 3, 9, 17, 5, L.body); R(g, 4, 8, 14, 1, L.light); R(g, 3, 13, 17, 1, L.dark);
+      for (let x = 5; x < 18; x += 3) R(g, x, 10, 1, 3, L.dark);
+      R(g, 20, 10, 2, 3, L.body); R(g, 21, 11, 1, 1, '#1a1418'); R(g, 22, 13, 1, 2, L.light);   // đầu, mắt, râu
+      R(g, 0, 8, 3, 7, L.fin); R(g, 9, 6, 6, 2, L.fin); R(g, 9, 14, 6, 2, L.fin);
+      return;
+    }
+    const koi = (x, y, k) => { R(g, x, y, 7, 3, L.body); R(g, x + 1 + k, y, 3, 2, L.spot); R(g, x + 7, y + 1, 1, 1, '#1a1418'); R(g, x - 2, y, 2, 3, L.fin); if (k) R(g, x + 4, y + 2, 2, 1, L.spot2); };
+    koi(6, 5, 0); koi(13, 10, 1); koi(4, 13, 2);
+  }
+
   DTC.PetArt = {
     cat, dog, pet, bird, cage, bed, toy, kennel, dogToy, hutch, hutchToy, lamp,
     // ổ cao bao nhiêu (để đặt mèo nằm lên trên ổ)
@@ -473,7 +489,8 @@
       const g = c.getContext('2d');
       g.fillStyle = '#e9dcc0'; g.fillRect(0, 0, 24, 22);
       g.fillStyle = '#d6c4a0'; g.fillRect(0, 19, 24, 3);
-      if (kind === 'nho') pet(g, p, 12, 19, 'sit', 1, 0);
+      if (kind === 'ca') fishPortrait(g, p);
+      else if (kind === 'nho') pet(g, p, 12, 19, 'sit', 1, 0);
       else if (kind === 'meo') cat(g, p, 11, 19, 'sit', 1, 0);
       else if (kind === 'cho') dog(g, p, 11, 20, 'sit', 1, 0.3);
       else cage(g, p, 5, 3, 0, false);

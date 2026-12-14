@@ -197,7 +197,8 @@
   let owner = null;
   const cats = {};
   const actors = () => [owner, ...Object.values(cats)].filter(Boolean);
-  function reset() { owner = null; for (const k of Object.keys(cats)) delete cats[k]; }
+  const helpers = {};                                                    // người làm (Bước 5C): dì Hai, chú Sáu
+  function reset() { owner = null; for (const k of Object.keys(cats)) delete cats[k]; for (const k of Object.keys(helpers)) delete helpers[k]; }
   function seatOf(id, k) {
     const p = P()[id];
     if (!p) return null;
@@ -348,6 +349,74 @@
     else a.wait = 1;
   }
 
+  // ---------- Người làm (Bước 5C) ----------
+  //   dì Hai (giup-viec) 7–17 giờ: nấu, rửa chén, quét nhà, giặt, ủi, lau kệ; chú Sáu (lam-vuon) sáng sớm, chiều mát: tưới cây ngoài sân / ban công / sân thượng.
+  //   Không có việc ở tầng đang xem thì lên / xuống cầu thang (khuất một lúc). Hết giờ làm thì về.
+  const HACT = {
+    'giup-viec': [['cook', 3], ['water', 2], ['sweep', 4], ['laundry', 2], ['iron', 1], ['shelf', 1], ['fridge', 1], ['wash', 1], ['stairs', 2]],
+    'lam-vuon': [['tend', 6], ['stairs', 1]],
+  };
+  const outItems = () => Object.values(P()).filter(p => p.kind === 'floor' && outdoorRoom(room(p.room)));
+  function helperAct(a, name) {
+    if (name === 'sweep') {
+      const rms = ROOMS.filter(r => !outdoorRoom(r) && !r.stairs), rm = U.pick(rms), t = rm && U.pick(freeTiles(rm.id));
+      if (!t) return false;
+      a.act = 'sweep';
+      return walkTo(a, t, () => { a.state = 'do'; a.wait = U.rand(3, 5); });
+    }
+    if (name === 'tend') {
+      const p = U.pick(outItems()), tile = p && beside(p, px(p) + p.w * 8, ty(p.y + p.d) + 8);
+      if (!tile) return false;
+      a.act = 'tend';
+      return walkTo(a, tile, () => { a.state = 'do'; a.wait = U.rand(3, 6); face(a, p); });
+    }
+    return startAct(a, name);
+  }
+  function updateHelper(id, dt) {
+    let a = helpers[id];
+    if (!DTC.Helpers.here(id)) { if (a) delete helpers[id]; return; }
+    const garden = id === 'lam-vuon';
+    if (!a) {
+      const rms = ROOMS.filter(r => garden ? outdoorRoom(r) : !outdoorRoom(r) && !r.stairs), rm = U.pick(rms), t = rm && U.pick(freeTiles(rm.id));
+      const f = t ? feet(t[0], t[1]) : stairRoom() ? feet(...landing()) : null;
+      if (!f) return;
+      a = helpers[id] = { id, x: f.x, y: f.y, dir: 'down', walk: 0, state: t ? 'idle' : 'away', wait: t ? U.rand(0.5, 2) : U.rand(4, 12) };
+    }
+    a.moving = false;
+    if (a.state === 'away') {
+      a.wait -= dt;
+      if (a.wait > 0 || !stairRoom()) return;
+      if (garden && !outItems().length) { a.wait = U.rand(6, 12); return; }        // tầng này không có cây: ở tầng khác hoài
+      const f = feet(...landing()); a.x = f.x; a.y = f.y; a.state = 'idle'; a.act = null; a.wait = 0.3; a.dir = 'down';
+      return;
+    }
+    if (move(a, dt, 20)) return;
+    if (a.state === 'walk') { a.state = 'idle'; a.wait = 0.3; }
+    if (a.state === 'do') { a.wait -= dt; if (a.wait <= 0) { a.state = 'idle'; a.act = null; a.wait = U.rand(0.5, 1.5); } return; }
+    a.wait -= dt;
+    if (a.wait > 0) return;
+    const ok = n => n === 'sweep' || (n === 'stairs' ? !!stairRoom() : n === 'tend' ? outItems().length > 0 : !!(ACT[n] && P()[ACT[n].item]));
+    const opts = HACT[id].filter(([n]) => ok(n));
+    if (garden && !opts.some(([n]) => n === 'tend') && stairRoom()) { goAway(a, U.rand(8, 16)); return; }
+    let r = Math.random() * opts.reduce((s, o) => s + o[1], 0), pick = opts.length ? opts[0][0] : null;
+    for (const [n, w] of opts) { if ((r -= w) < 0) { pick = n; break; } }
+    if (pick && helperAct(a, pick)) { if (a.state === 'idle') a.state = 'walk'; }
+    else a.wait = 1;
+  }
+  function drawHelper(g, a, t) {
+    const look = DTC.Looks.fixed(DTC.Helpers.info(a.id).look), frame = a.moving ? 1 + (Math.floor(a.walk * 6) % 2) : 0;
+    DTC.Sprites.draw(g, look, a.x, a.y, a.dir, frame, 'vui');
+    const x = Math.round(a.x), y = Math.round(a.y), side = a.dir === 'left' ? -1 : 1;
+    if (a.state === 'do' && a.act === 'sweep') {                                // cây chổi quét qua quét lại
+      const sw = Math.round(Math.sin(t * 6) * 2), bx = x + side * 6 + sw;
+      R(g, bx, y - 12, 1, 10, '#a07a50'); R(g, bx - 2, y - 2, 5, 2, '#d8b860'); R(g, bx - 2, y - 1, 5, 1, '#b8983a');
+    } else if (a.state === 'do' && a.act === 'tend') {                          // bình tưới, nước rơi
+      const bx = x + side * 7;
+      R(g, bx - 2, y - 9, 5, 4, '#4f9e6a'); R(g, bx - 1, y - 10, 3, 1, '#6cc08b'); R(g, bx + side * 3, y - 9, 2, 1, '#4f9e6a');
+      for (let k = 0; k < 3; k++) { const u = (t * 2 + k / 3) % 1; R(g, bx + side * (4 + k), y - 8 + Math.round(u * 8), 1, 1, '#8fd3ff'); }
+    }
+  }
+
   // Mèo
   function catSpot(id) {
     const p = P()[id];
@@ -410,6 +479,7 @@
     if (DTC.Render.where !== PLACE) return;                  // chỉ chạy khi đang xem trong nhà
     if (dirty) resolve();
     updateOwner(dt);
+    if (DTC.Helpers.ready) for (const x of DTC.Helpers.list) updateHelper(x.id, dt);
     const list = DTC.Pets.cats;
     for (const p of list) updateCat(p, dt);
     for (const id of Object.keys(cats)) if (!list.find(p => p.id === id)) delete cats[id];
@@ -573,7 +643,7 @@
       const p = P()[id];
       if (p.kind !== 'on' || p.host !== host.id) continue;
       const b = onBox(p), dx = hx - px(host), dy = hy - ty(host.y);
-      const on = id === 'lv-may' ? sitting('lv-ban') : id === 'bep-nau' ? ownerAt('cook') : false;
+      const on = id === 'lv-may' ? sitting('lv-ban') : id === 'bep-nau' ? ownerAt('cook') || Object.values(helpers).some(a => a.act === 'cook' && a.state === 'do') : false;
       A().draw(g, id, p.L, b.x + dx, hy, b.w, 0, { top: b.top + dy, on, t });
     }
   }
@@ -609,6 +679,7 @@
     const cb = cobaSpot();
     if (cb && !cb.lie) list.push({ y: cb.y, z: 1, draw: () => DTC.Sprites.draw(g, DTC.Looks.fixed('coBa'), cb.x, cb.y, cb.dir, 0, 'vui') });
     for (const p of DTC.Pets.cats) { const a = cats[p.id]; if (a && !(a.onSeat && !a.hop)) list.push({ y: a.y, z: 1, draw: () => drawCat(g, p, a, t) }); }
+    for (const a of Object.values(helpers)) if (a.state !== 'away') list.push({ y: a.y, z: 1, draw: () => drawHelper(g, a, t) });
     list.sort((a, b) => a.y - b.y || a.z - b.z);
     for (const e of list) e.draw();
   }
@@ -815,6 +886,7 @@
         const a = cats[p.id];
         if (a && x >= a.x - 8 && x <= a.x + 8 && y >= a.y - 14 && y <= a.y + 2) { DTC.emit('pet:tap', { id: p.id }); return true; }
       }
+      for (const a of Object.values(helpers)) if (a.state !== 'away' && x >= a.x - 7 && x <= a.x + 7 && y >= a.y - 24 && y <= a.y + 2) { DTC.emit('helper:tap', { id: a.id }); return true; }
       const id = hit(x, y, false);
       if (id) { DTC.emit('home:slotTap', { id }); return true; }
       const st = stairRoom();                                               // bấm cầu thang: lên / xuống tầng

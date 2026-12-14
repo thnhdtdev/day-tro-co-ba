@@ -18,7 +18,8 @@
     newGame(s) { this.fix(s.home); },
     fix(h) {
       if (!h) return;
-      if (!h.xe) h.xe = { moto: 0, oldKept: false, oldGone: false, cargo: 0, acc: { lock: 0, helmet: 0, mod: 0 }, plate: null, platePending: null, ask: 0, loanM: -99, loans: [] };
+      if (!h.xe) h.xe = { moto: 0, oldKept: false, oldGone: false, cargo: 0, car: 0, acc: { lock: 0, helmet: 0, mod: 0 }, plate: null, platePending: null, ask: 0, loanM: -99, loans: [] };
+      if (h.xe.car == null) h.xe.car = 0;                                    // ván cũ trước Bước 5C
     },
 
     init() {
@@ -99,6 +100,43 @@
       DTC.Home.checkRank();
       return { ok: true };
     },
+    // ----- Ô tô (Bước 5C): gửi bãi đầu xóm -----
+    get car() { return D().car[X().car] || D().car[0]; },
+    get hasCar() { return this.ready && X().car > 0; },
+    carCost(i) { return D().car[i].price - this.refund(D().car, X().car); },
+    carCheck(i) {
+      const c = D().car[i];
+      if (!c || i === X().car) return { ok: false, why: 'Đang có' };
+      if (i < X().car) return { ok: false, why: 'Đã có xe tốt hơn' };
+      if (c.soon) return { ok: false, why: c.note, lock: true };
+      if (!this.chOpen(c.ch)) return { ok: false, why: this.chWhy(c.ch), lock: true };
+      const cost = this.carCost(i);
+      if (DTC.state.money < cost) return { ok: false, why: 'Còn thiếu ' + U.money(cost - DTC.state.money), poor: true };
+      return { ok: true };
+    },
+    buyCar(i) {
+      const c = this.carCheck(i);
+      if (!c.ok) return c;
+      const x = X(), was = x.car, k = D().car[i], back = this.refund(D().car, was);
+      DTC.Economy.add(-k.price, 'Nhà mình: mua ' + k.name.toLowerCase(), 'nha');
+      if (back) DTC.Economy.add(back, 'Bán lại ' + D().car[was].name.toLowerCase(), 'nha');
+      x.car = i;
+      DTC.emit('xe:change', { kind: 'car', lv: i, was });
+      DTC.emit('xe:car', { car: k });
+      DTC.Home.checkRank();
+      return { ok: true };
+    },
+    sellCar() {
+      const x = X(), was = x.car;
+      if (!was) return false;
+      DTC.Economy.add(this.refund(D().car, was), 'Bán lại ' + D().car[was].name.toLowerCase(), 'nha');
+      x.car = 0;
+      DTC.emit('xe:change', { kind: 'car', lv: 0, was });
+      DTC.Home.checkRank();
+      return true;
+    },
+    get carMonthly() { return this.hasCar ? this.car.month + D().park : 0; },
+
     // Giảm giá nhập hàng (auto: bé Ngân tự nhập, chỉ xe tải mới giảm)
     discount(auto) { const c = this.ready ? this.cargo : null; return !c || (auto && !c.auto) ? 0 : c.disc || 0; },
 
@@ -131,17 +169,17 @@
 
     // ----- Lối chơi -----
     get canRush() { return this.ready && !!this.moto.rush; },
-    get fancy() { return this.ready && !!this.moto.fancy; },
+    get fancy() { return this.ready && (!!this.moto.fancy || X().car > 0); },     // xe xịn: xe máy cao cấp hoặc có ô tô
     get raisePenalty() { return this.fancy ? D().fancy.raise : 0; },
     haggleOf(type) { return this.fancy && D().fancy.types.includes(type) ? D().fancy.haggle : 0.9; },
     get helmet() { return this.ready ? X().acc.helmet : 0; },
 
     // ----- Tiền, Sang -----
-    get monthly() { return this.ready ? this.moto.month + this.cargo.month : 0; },
+    get monthly() { return this.ready ? this.moto.month + this.cargo.month + this.carMonthly : 0; },
     get sang() {
       if (!this.ready) return 0;
       const x = X(), A = D().acc;
-      let n = this.moto.sang + this.cargo.sang + (x.oldKept ? D().old.keepSang : 0) + (x.plate ? x.plate.sang : 0);
+      let n = this.moto.sang + this.cargo.sang + this.car.sang + (x.oldKept ? D().old.keepSang : 0) + (x.plate ? x.plate.sang : 0);
       for (const k of Object.keys(A)) n += (x.acc[k] || 0) * A[k].sang;
       return n;
     },
@@ -165,6 +203,7 @@
       const x = X();
       if (this.moto.month) DTC.Economy.add(-this.moto.month, 'Nhà mình: xăng, bảo dưỡng xe', 'nha');
       if (this.cargo.month) DTC.Economy.add(-this.cargo.month, 'Xăng ' + this.cargo.name.toLowerCase(), 'tiem');
+      if (this.hasCar) DTC.Economy.add(-this.carMonthly, 'Nhà mình: xăng ô tô + gửi bãi đầu xóm', 'nha');
       // người thuê trả dần tiền mượn
       for (const l of x.loans) {
         if (l.left <= 0) continue;

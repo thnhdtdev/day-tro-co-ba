@@ -307,7 +307,9 @@
     // hồ koi viền đá (cấp 4 thêm thác nước)
     const wx = x + 4, wy = y + 5, ww = w - 8, wh = d - 11;
     water(g, wx, wy, ww, wh, t, '#2f6a8a');
-    fish(g, wx, wy, ww, wh, L === 4 ? 6 : 4, t, ['koi', 'koi', '#f2c230']);
+    const koi = o.koi != null ? o.koi : !!(DTC.state && DTC.state.home && DTC.Pets && DTC.Pets.has('ca-koi'));   // có mua cá koi (Thú cưng) thì thả koi, chưa thì cá vàng
+    if (koi) fish(g, wx, wy, ww, wh, L === 4 ? 7 : 5, t, ['koi', 'koi', 'koi', '#f2c230']);
+    else fish(g, wx, wy, ww, wh, 4, t, ['#f2c230', '#f08a3a', '#e8502a']);
     for (let i = 0; i < (ww + wh) * 2; i += 5) {                            // đá viền
       const p = i < ww ? [wx + i, wy - 2] : i < ww + wh ? [wx + ww, wy + i - ww] : i < ww * 2 + wh ? [wx + ww - (i - ww - wh), wy + wh] : [wx - 2, wy + wh - (i - ww * 2 - wh)];
       const c = ['#8a8a82', '#a8a8a0', '#7a7a72'][Math.floor(hash(i) * 3)];

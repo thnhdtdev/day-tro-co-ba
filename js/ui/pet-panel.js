@@ -12,8 +12,8 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   let cardId = null, naming = false, tab = 'meo';
-  const PET_WORD = { meo: 'Vuốt ve', cho: 'Gãi bụng', chim: 'Cho ăn chuối', nho: 'Vuốt lưng', rua: 'Cho ăn rau' };
-  const BED_HINT = { meo: 'Chưa có chỗ ngủ đàng hoàng nên chưa chịu thân. Mua cái nệm đi.', cho: 'Còn nằm đất nên chưa chịu thân. Mua cái ổ nệm đi.', chim: 'Chưa có lồng.', nho: 'Còn ở thùng giấy nên chưa chịu thân. Mua cái chuồng đi.', rua: 'Còn ở thau nhựa nên chưa chịu thân. Mua cái bể đi.' };
+  const PET_WORD = { meo: 'Vuốt ve', cho: 'Gãi bụng', chim: 'Cho ăn chuối', nho: 'Vuốt lưng', rua: 'Cho ăn rau', ca: 'Cho cá ăn' };
+  const BED_HINT = { meo: 'Chưa có chỗ ngủ đàng hoàng nên chưa chịu thân. Mua cái nệm đi.', cho: 'Còn nằm đất nên chưa chịu thân. Mua cái ổ nệm đi.', chim: 'Chưa có lồng.', nho: 'Còn ở thùng giấy nên chưa chịu thân. Mua cái chuồng đi.', rua: 'Còn ở thau nhựa nên chưa chịu thân. Mua cái bể đi.', ca: 'Chưa có lọc nước.' };
 
   const face = (p, k) => DTC.UI.pixelImage(DTC.PetArt.portrait(p), k || 0.9);
   function bondBar(p) {
@@ -50,7 +50,7 @@
       h.appendChild(btn('pill btn pt-rename', 'Đổi tên', () => { naming = true; renderCard(); }));
       info.appendChild(h);
     }
-    const sex = k.kind !== 'chim' && p.kind !== 'rua' ? (p.female ? ' · cái' + (p.fixed ? ' (đã triệt sản)' : '') : ' · đực') : '';
+    const sex = k.kind !== 'chim' && k.kind !== 'ca' && p.kind !== 'rua' ? (p.female ? ' · cái' + (p.fixed ? ' (đã triệt sản)' : '') : ' · đực') : '';
     info.appendChild(el('div', 'vc-sub', k.name + sex + ' · về nhà ' + DTC.Clock.label(p.since)));
     head.appendChild(info);
     box.appendChild(head);
@@ -145,7 +145,7 @@
     h.appendChild(el('h2', null, 'Thú cưng'));
     h.appendChild(btn('pill btn mg-close', '✕', closeList));
     card.appendChild(h);
-    card.appendChild(el('p', 'rp-note', 'Nhà đang nuôi ' + P().list.length + '/' + P().max + ' con (nhà to hơn nuôi được nhiều hơn). Tiền ăn ' + U.moneyShort(P().food) + '/tháng. Bấm vào con vật trong nhà để vuốt, mỗi ngày một lần.'));
+    card.appendChild(el('p', 'rp-note', 'Nhà đang nuôi ' + P().list.length + '/' + P().max + ' con (nhà to hơn nuôi được nhiều hơn). Tiền ăn ' + U.moneyShort(P().food) + '/tháng. Bấm vào con vật trong nhà để vuốt, mỗi ngày một lần (cá thì bấm Xem rồi Cho cá ăn).'));
     if (P().list.length) {
       const list = el('div', 'hd-people');
       for (const p of P().list) {
@@ -212,6 +212,7 @@
         if (cardId !== id) openCard(id);
       });
       DTC.on('pet:pet', ({ text }) => DTC.UI.toast(text, 2500));
+      DTC.on('pet:gone', ({ text }) => DTC.UI.toast(text, 5000));
       DTC.on('pet:xom', ({ pet }) => DTC.UI.toast(pet.name + ' làm thân với xóm: Thân xóm +1.', 3500));
       DTC.on('pet:skill', ({ pet, skill }) => { DTC.Sound.play('levelup'); DTC.UI.toast(pet.name + ' thân ' + skill.at + ': mở “' + skill.name + '”! ' + skill.text, 5000); });
       DTC.on('pet:new', ({ pet }) => { if (DTC.Render.where === 'home') setTimeout(() => { if (!DTC.UI.modalOpen) openCard(pet.id); }, 300); });

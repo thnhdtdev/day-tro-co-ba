@@ -30,6 +30,9 @@
 //                        tên tắt cho (chó ta), corgi, vet (vẹt xám), hoặc mã loài trong data/pets.js: ?thu=cho-husky,meo-xiem,sao-noi:60
 //   ?xe=3                xe máy loại 3 (0–5, data/garage.js), về Nhà mình · thêm ,bagac / ,tai (xe chở hàng) · ,do (đủ phụ kiện)
 //                        ,ngap · ,bien · ,cu · ,guong · ,muon: tình huống xe ngay (chết máy, biển đẹp, xe số cũ, bẻ gương, hỏi mượn tiền)
+//                        ,oto: có ô tô cũ 4 chỗ gửi bãi đầu xóm (Bước 5C) · ,cobaoto: thêm Cô Ba gọi về chơi ngay (thử lái ô tô đón)
+//   ?nguoilam            nhà phố + thuê dì Hai, chú Sáu (Bước 5C) · ?nguoilam=hai / =sau chỉ một người · =tet: dì Hai xin về quê ăn Tết ngay
+//                        · =ung: dì Hai xin ứng lương ngay · kết hợp ?trong, ?vuon, ?gio=8 (giờ làm) · cá koi / cá rồng: ?thu=ca-koi,ca-rong
 //                        ?thu=chuot: chuột cắn dây điện ngay · ?thu=thichim: ông Tám rủ thi chim ngay (tự có chào mào)
 //                        ?thu=tho,rua (thỏ, rùa) · ?thu=chocon: anh Lộc cho chó con ngay · ?thu=ruahoi: bà Chín cho rùa ngay
 //   ?trong               vào trong nhà (nhìn từ trên xuống, bản thử phòng khách), kết hợp ?nha=3, ?suanha, ?thu=meo
@@ -58,7 +61,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -97,6 +100,7 @@
       trong: q.has('trong'),
       vuon: q.has('vuon') ? (q.get('vuon') || '').split(',').filter(Boolean) : null,
       nhapho: q.has('nhapho') ? q.get('nhapho') || '' : null,
+      nguoilam: q.has('nguoilam') ? q.get('nguoilam') || '' : null,
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -215,6 +219,8 @@
           if (/^\d$/.test(x)) X.moto = Math.min(Number(x), DTC.data.garage.moto.length - 1);
           if (x === 'bagac' || x === 'tai') { X.cargo = x === 'bagac' ? 1 : 2; if (!s.shop.open) DTC.Shop.open(); }
           if (x === 'do') X.acc = { lock: 3, helmet: 2, mod: 2 };
+          if (x === 'oto' || x === 'cobaoto') X.car = 1;
+          if (x === 'cobaoto') { s.home.tier = Math.max(2, s.home.tier); DTC.Home.tile(s.home); s.home.cobaM = s.time.m; DTC.Situations.schedule('nha-coba-ve', null, null, t0); }
           if (x === 'ngap') DTC.Situations.schedule('nha-xe-ngap', null, null, t0);
           if (x === 'bien') { X.platePending = { k: 1, price: 10000000 }; DTC.Situations.schedule('nha-bien-so', null, null, t0); }
           if (x === 'cu') DTC.Situations.schedule('nha-xe-cu', null, null, t0);
@@ -280,6 +286,16 @@
         if (v === 'tangia' || v === 'tangia3') DTC.Situations.schedule('nha-tan-gia', null, null, t0);
         if (v === 'coba') { h.cobaM = s.time.m; DTC.Situations.schedule('nha-coba-ve', null, null, t0); }
         if (v === 'o') { h.coba = { from: DTC.Home.today, to: DTC.Home.today + 3, m: s.time.m }; h.cobaM = s.time.m; }
+      }
+      if (p.nguoilam !== null) {                      // người làm (Bước 5C)
+        const h = s.home, v = p.nguoilam, t0 = s.time.day + s.time.t + 0.05;
+        h.met = true; h.askTen = true; h.owned = true;
+        if (h.tier < 2) { h.tier = 2; DTC.Home.tile(h); }
+        if (p.nha === null) p.nha = '';
+        if (v !== 'sau') DTC.Helpers.hire('giup-viec');
+        if (v !== 'hai' && v !== 'tet' && v !== 'ung') DTC.Helpers.hire('lam-vuon');
+        if (v === 'tet') DTC.Situations.schedule('nha-di-hai-tet', null, null, t0);
+        if (v === 'ung') { const x = h.helpers['giup-viec']; x.ask = 3000000; DTC.Situations.schedule('nha-di-hai-ung', null, null, t0); }
       }
       if (p.trong && p.nha === null) p.nha = '';
       if (p.nha !== null) {                           // Nhà mình: về nhà ngay, có tiền mua sắm

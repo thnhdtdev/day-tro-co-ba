@@ -293,19 +293,55 @@
     g.drawImage(B.cv, x, y - B.H);
   }
 
+  // ---------- Ô tô (Bước 5C): sedan cũ 4 cửa nhìn ngang, đầu bên phải ----------
+  function sedanOld() {
+    const W = 62, H = 25, G = H - 1, r = 5, BODY = '#7f9bb5', BD = '#5f7a96';
+    const parts = [
+      { k: 'poly', p: [[2, G - 7], [60, G - 7], [60, G - 4], [2, G - 4]], c: '#3a3e48', sh: 'v' },                                  // gầm
+      { k: 'poly', p: [[1, G - 13], [9, G - 15], [47, G - 15], [57, G - 14], [61, G - 11], [61, G - 6], [1, G - 6]], c: BODY, sh: 'v', spec: true },   // thân
+      { k: 'poly', p: [[14, G - 15], [19, G - 22], [40, G - 22], [47, G - 15]], c: BODY, sh: 'v', spec: true },                       // mui
+      { k: 'poly', p: [[16, G - 15], [20, G - 21], [28, G - 21], [28, G - 15]], c: '#8fc8e8', sh: 'glass', seam: false },            // kính sau
+      { k: 'poly', p: [[30, G - 15], [30, G - 21], [39, G - 21], [45, G - 15]], c: '#a9d8f0', sh: 'glass', seam: false },            // kính trước
+      { k: 'line', p: [29.5, G - 14, 29.5, G - 7, 1], c: BD, sh: 'flat', seam: false, out: false },                                  // khe cửa
+      { k: 'line', p: [44, G - 14, 44, G - 8, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [15, G - 14, 15, G - 8, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [2, G - 10, 60, G - 10, 1], c: '#9ab4cc', sh: 'flat', seam: false, out: false },                               // gân hông
+      { k: 'line', p: [24, G - 12, 26, G - 12, 1], c: CHROME, sh: 'flat', seam: false, out: false },                                 // tay nắm
+      { k: 'line', p: [37, G - 12, 39, G - 12, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'ell', p: [46, G - 15.5, 1.4, 1], c: BODY, sh: 'r' },                                                                      // gương
+      { k: 'line', p: [55, G - 6.5, 61, G - 6.5, 1.6], c: CHROME, sh: 'flat' },                                                       // cản
+      { k: 'line', p: [1, G - 6.5, 7, G - 6.5, 1.6], c: CHROME, sh: 'flat' },
+      { k: 'ell', p: [59.6, G - 11.5, 1.4, 1.2], c: LAMP, sh: 'r', ln: LAMPLN },
+      { k: 'poly', p: [[1, G - 13], [3, G - 13], [3, G - 10], [1, G - 10]], c: '#e5534b', sh: 'flat', ln: '#6a2a2a' },               // đèn hậu
+      ...wheel(13, G - r, r, { rim: '#c9ced6', disc: true }), ...wheel(49, G - r, r, { rim: '#c9ced6', disc: true }),
+    ];
+    return { W, H, parts };
+  }
+  const CARS = [null, sedanOld];
+  function car(g, i, x, y, o = {}) {
+    const make = CARS[i] || (i ? sedanOld : null);
+    if (!make) return;
+    const B = built('o' + i, make);
+    x = Math.round(x); y = Math.round(y);
+    shadow(g, x + 3, y, B.W - 6);
+    g.drawImage(B.cv, x, y - B.H);
+    if (o.lit) { g.fillStyle = 'rgba(255, 240, 180, 0.35)'; g.fillRect(x + B.W, y - 14, 6, 4); }
+  }
+
   DTC.XeArt = {
-    moto, cargo, ramp, render,
+    moto, cargo, car, ramp, render,
+    carSize(i) { const B = built('o' + i, CARS[i] || sedanOld); return { w: B.W, h: B.H }; },
     size(i) { const B = bike(i); return { w: B.W, h: B.H }; },
     cargoSize(i) { const B = built('c' + i, CARGO[i] || bagac); return { w: B.W, h: B.H }; },
     icon(kind, i) {
-      const big = kind === 'cargo', s = big ? this.cargoSize(i) : this.size(i);
+      const big = kind === 'cargo' || kind === 'car', s = kind === 'car' ? this.carSize(i) : big ? this.cargoSize(i) : this.size(i);
       const c = document.createElement('canvas');
-      c.width = big ? 62 : 48; c.height = big ? 42 : 34;           // khung cố định để các dòng trong bảng thẳng hàng
+      c.width = kind === 'car' ? 68 : big ? 62 : 48; c.height = big ? 42 : 34;           // khung cố định để các dòng trong bảng thẳng hàng
       const g = c.getContext('2d');
       g.fillStyle = '#e9dcc0'; g.fillRect(0, 0, c.width, c.height);
       g.fillStyle = '#d6c4a0'; g.fillRect(0, c.height - 4, c.width, 4);
       const x = Math.floor((c.width - s.w) / 2);
-      if (big) cargo(g, i, x, c.height - 3); else moto(g, i, x, c.height - 3, {});
+      if (kind === 'car') car(g, i, x, c.height - 3); else if (big) cargo(g, i, x, c.height - 3); else moto(g, i, x, c.height - 3, {});
       return c;
     },
   };

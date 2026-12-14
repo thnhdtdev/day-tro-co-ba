@@ -352,6 +352,23 @@
     const X = DTC.state.home.xe, i = X.moto, s = DTC.XeArt.size(i), x = HOUSE.x0 - 4 - s.w, y = G.floorY + 4;
     return { i, x, y, w: s.w, h: s.h, o: { lock: X.acc.lock, helmet: X.acc.helmet, mod: X.acc.mod, plate: !!X.plate, t: performance.now() / 1000 } };
   }
+  // Ô tô (Bước 5C): gửi ở bãi đầu xóm, mép trái cảnh (khung nhìn kéo rộng thêm khi có ô tô)
+  const LOT = { x0: -214, x1: -136 };
+  function carBox() {
+    if (!DTC.Garage.ready || !DTC.Garage.hasCar) return null;
+    const i = DTC.state.home.xe.car, s = DTC.XeArt.carSize(i);
+    return { i, x: LOT.x0 + 8, y: G.floorY + 12, w: s.w, h: s.h };
+  }
+  function lot(g, t) {
+    if (!carBox()) return;
+    const x0 = LOT.x0, x1 = LOT.x1, top = G.floorY - 34, d = DTC.Clock.night;
+    R(g, x0, G.floorY, x1 - x0, 14, '#9d968a'); for (let x = x0 + 10; x < x1; x += 20) R(g, x, G.floorY + 2, 1, 12, '#f4f1ea');   // nền bãi, vạch kẻ
+    for (const x of [x0 + 2, x1 - 4]) { R(g, x, top, 2, G.floorY - top, '#8a8f99'); R(g, x, top, 1, G.floorY - top, '#c9ced6'); }  // cột
+    for (let i = 0; i < 6; i++) R(g, x0 - 2, top - 2 + i, x1 - x0 + 4, 1, i % 2 ? '#9aa3ad' : '#b8c0c8');                         // mái tôn
+    R(g, x1 - 30, top + 6, 26, 9, '#2f6fd0'); R(g, x1 - 30, top + 6, 26, 1, '#5b9ad8');                                           // bảng BÃI XE
+    g.fillStyle = '#ffffff'; g.font = '8px "VT323", monospace'; g.textBaseline = 'top'; g.fillText('BÃI XE', x1 - 28, top + 6);
+    R(g, x0 + 6, top + 4, 1, 3, '#5b5866'); R(g, x0 + 4, top + 7, 5, 2, d > 0.3 ? '#ffe7a8' : '#c9ced6');                         // đèn
+  }
   function cargoBox() {
     if (!DTC.Garage.ready || !DTC.state.home.xe.cargo) return null;
     const i = DTC.state.home.xe.cargo, s = DTC.XeArt.cargoSize(i);
@@ -376,6 +393,8 @@
     if (xb) DTC.XeArt.moto(g, xb.i, xb.x, xb.y, xb.o);
     const cb = cargoBox();
     if (cb) DTC.XeArt.cargo(g, cb.i, cb.x, cb.y);
+    const ob = carBox();
+    if (ob) DTC.XeArt.car(g, ob.i, ob.x, ob.y);
     // bà Chín: sáng bán xôi trước nhà, chiều ngồi ghế đẩu
     const h = DTC.Clock.hour, bc = DTC.Looks.fixed('baChin'), B = 328;
     if (h >= 5.8 && h < 9.5) {
@@ -387,6 +406,12 @@
       DTC.Sprites.draw(g, bc, B + 53, G.floorY + 8, 'down', 0, 'binh');
     }
     drawOngTam(g, t);
+    const gs = gardenerAt();
+    if (gs) {                                                                         // chú Sáu làm vườn tưới cây ngoài sân (Bước 5C)
+      DTC.Sprites.draw(g, DTC.Looks.fixed('chuSau'), gs.x, gs.y, 'left', 0, 'vui');
+      R(g, gs.x - 9, gs.y - 9, 5, 4, '#4f9e6a'); R(g, gs.x - 12, gs.y - 9, 3, 1, '#4f9e6a');
+      for (let k = 0; k < 3; k++) { const u = (t * 2 + k / 3) % 1; R(g, gs.x - 13 - k, gs.y - 8 + Math.round(u * 8), 1, 1, '#8fd3ff'); }
+    }
     if (pho() && H().partyTonight) P5().party(g, t, DTC.state.home.party.big);
     const cb2 = cobaYard();
     if (cb2) {                                                                       // Cô Ba ngồi ghế nhựa ngoài sân
@@ -394,6 +419,7 @@
       DTC.Sprites.draw(g, DTC.Looks.fixed('coBa'), cb2.x, G.floorY + 6, 'down', 0, 'vui');
     }
   }
+  const gardenerAt = () => DTC.Helpers.ready && DTC.Helpers.here('lam-vuon') && !site() ? { x: YARD0 + 12, y: G.floorY + 2 } : null;
   // Cô Ba về chơi: ban ngày ngồi sân, tối ra ban công (nếu có chỗ ngồi), khuya vô phòng
   function cobaAt() {
     if (!pho() || !H().cobaHere) return null;
@@ -514,7 +540,7 @@
       const L = (name, z, fn) => DTC.Render.layer(name, z, fn, PLACE);
       L('nha-troi', 0, (g, v) => sky(g, v));
       L('nha-nha', 10, (g, v) => {
-        const t = now(); ground(g, v); neighbors(g, t);
+        const t = now(); ground(g, v); neighbors(g, t); lot(g, t);
         if (site()) P5().site(g, t); else if (pho()) phoFacade(g, t); else house(g, t);
         items(g, t); if (!pho() && !site()) roof(g);
       });
@@ -539,14 +565,21 @@
     // chỗ trên yên xe máy trong sân (mèo nằm), null = không có xe ở nhà
     get bikeSeat() { const b = bikeBox(); return b ? { x: b.x + 10, y: b.y - Math.round(b.h * 0.62) } : null; },
     HOUSE, ROOMS, YARD0, G,
+    // Khung nhìn cảnh Nhà mình: nhà 3 tầng cao hơn (HomePho.topY), có ô tô thì kéo rộng qua bãi đầu xóm
+    bounds() {
+      const b = DTC.data.home.bounds;
+      return Object.assign({}, b, { top: Math.min(b.top, P5().topY()), x0: carBox() ? Math.min(b.x0, LOT.x0 - 6) : b.x0 });
+    },
     tap(x, y) {
       // bà Chín
       const bc = baChinAt();
       if (bc && x >= bc.x - 7 && x <= bc.x + 7 && y >= bc.y - 24 && y <= bc.y) { DTC.emit('home:neighbor', { id: 'baChin' }); return true; }
       const ot = ongTamAt();
       if (ot && x >= ot.x - 12 && x <= ot.x + 12 && y >= G.groundY - 16 && y <= G.groundY + 11) { DTC.emit('home:neighbor', { id: 'ongTam' }); return true; }
+      const gs = gardenerAt();
+      if (gs && x >= gs.x - 7 && x <= gs.x + 7 && y >= gs.y - 24 && y <= gs.y) { DTC.emit('helper:tap', { id: 'lam-vuon' }); return true; }
       // xe máy trong sân, xe chở hàng đầu xóm → bảng Xe
-      for (const b of [bikeBox(), cargoBox()]) if (b && x >= b.x - 1 && x <= b.x + b.w + 1 && y >= b.y - b.h - 1 && y <= b.y + 1) { DTC.emit('xe:tap', {}); return true; }
+      for (const b of [bikeBox(), cargoBox(), carBox()]) if (b && x >= b.x - 1 && x <= b.x + b.w + 1 && y >= b.y - b.h - 1 && y <= b.y + 1) { DTC.emit('xe:tap', {}); return true; }
       // món: chọn ô nhỏ nhất chứa điểm bấm
       let best = null;
       for (const id of tapIds()) {

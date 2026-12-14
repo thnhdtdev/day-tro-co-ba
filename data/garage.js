@@ -27,6 +27,17 @@ DTC.data.garage = {
     { id: 'ba-gac', name: 'Xe ba gác máy', price: 25000000, month: 200000, sang: 2, ch: 1, disc: 0.06, note: 'Tự chạy lên chợ đầu mối: giá nhập hàng −6%, vẫn giao sáng mai.' },
     { id: 'xe-tai', name: 'Xe tải nhỏ 1 tấn', price: 180000000, month: 600000, sang: 5, ch: 2, disc: 0.1, auto: true, note: 'Giá nhập hàng −10%, bé Ngân tự nhập cũng được giảm.' },
   ],
+  // Ô tô (Bước 5C): hẻm xóm Hoa Sứ nhỏ, ô tô không vào được nên gửi bãi đầu xóm (park mỗi tháng) tới khi có gara (biệt thự, bước sau).
+  //   soon: chưa mở (Bước 7 biệt thự). Bán lại resell như xe máy. Có ô tô thì tính là xe xịn (fancy).
+  car: [
+    { id: 'khong', name: 'Chưa có', price: 0, month: 0, sang: 0 },
+    { id: 'cu-4', name: 'Ô tô cũ 4 chỗ', price: 150000000, month: 1000000, sang: 30, ch: 2, note: 'Xe đời cũ, máy còn êm. Cô Ba về thì lái ra sân bay đón, người thuê ốm thì chở đi viện.' },
+    { id: 'sedan', name: 'Sedan mới', price: 400000000, month: 1500000, sang: 60, ch: 3, soon: true, note: 'Mở khi có biệt thự (bước sau).' },
+    { id: 'suv', name: 'SUV 7 chỗ', price: 700000000, month: 2000000, sang: 90, ch: 3, soon: true, note: 'Mở khi có biệt thự (bước sau).' },
+    { id: 'duc', name: 'Xe Đức hạng sang', price: 1500000000, month: 3000000, sang: 140, ch: 3, soon: true, note: 'Mở khi có biệt thự (bước sau).' },
+  ],
+  park: 1500000,                       // gửi bãi đầu xóm mỗi tháng
+  carNews: ['Ủa chủ trọ mua ô tô luôn rồi hả? Đỉnh nóc kịch trần!', 'Bữa nào chủ trọ chở tụi em đi Vũng Tàu nha.', 'Chủ có ô tô rồi, chắc không tăng giá phòng nữa đâu ha… ha?'],
   acc: {
     lock: { name: 'Khoá xe', lv: [{ name: 'Không có' }, { name: 'Khoá đĩa', price: 300000 }, { name: 'Khoá chống trộm có còi', price: 1500000 }, { name: 'Định vị GPS', price: 3000000 }],
       sang: 1, note: 'Từ khoá có còi thì đậu đầu xóm không ai dám bẻ gương.' },

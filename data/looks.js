@@ -102,6 +102,15 @@ DTC.data.looks = {
       skin: '#e2ad84', hair: 'hoi', hairColor: '#f4f1ea', top: 'so-mi', topColor: '#c9d6e8',
       bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: ['kinh-lao'],
     },
+    // Người làm ở Nhà mình (Bước 5C, data/helpers.js)
+    diHai: {
+      skin: '#cf9668', hair: 'bui', hairColor: '#3a3036', top: 'ba-ba', topColor: '#e88fa8',
+      bottom: 'dai', bottomColor: '#4a3a4a', shoes: '#6b5a4a', gear: [],
+    },
+    chuSau: {
+      skin: '#b57a52', hair: 'ngan', hairColor: '#5a5058', top: 'so-mi', topColor: '#7aa05a',
+      bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: [],
+    },
     xeRac: {
       skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'dong-phuc', topColor: '#e8833a',
       bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#3a2a22', gear: ['khau-trang'],

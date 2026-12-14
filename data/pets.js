@@ -174,11 +174,28 @@ DTC.data.pets = {
         { at: 100, name: 'Rùa thọ', text: 'Nuôi rùa thọ là điềm lành: +4 Sang.', fx: 'sang', v: 4 }],
       look: { shell: '#7a8a4a', light: '#9aab5e', dark: '#5a6a34', skin: '#a8a070', line: '#3a3a22', eye: '#1a1418' },
     },
+    // ----- Cá (Bước 5C): koi ở hồ ngoài sân (v-ho cấp 3), cá rồng ở bể phòng khách (pk-ca cấp 3). need: món nhà cần có -----
+    'ca-koi': {
+      name: 'Cá koi (đàn 5 con)', kind: 'ca', price: 10000000, food: 300000, tier: 2, bond: 20, need: { id: 'v-ho', lv: 3, name: 'hồ koi có lọc' },
+      note: 'Koi Nhật trắng đỏ, bơi lững lờ trong hồ ngoài sân. Người ta nói nuôi koi là hút tài lộc.',
+      names: ['Đàn Koi', 'Cá Chép Nhật', 'Lộc Phát', 'Đàn Đỏ', 'Hồng Phúc', 'Koi Nhà'],
+      skills: [{ at: 50, name: 'Phong thuỷ', text: 'Bà Chín nói: “Hồ có koi là tiền vô như nước.” +5 Sang.', fx: 'sang', v: 5 },
+        { at: 100, name: 'Hàng xóm ghé ngắm', text: 'Hồ koi lớn có thác nước (cấp 4) thì hàng xóm ghé ngắm: Thân xóm +1 mỗi tháng (tới 80).', fx: 'xom', cap: 80, need: { id: 'v-ho', lv: 4 } }],
+      look: { body: '#f8f4ec', spot: '#e8502a', spot2: '#2b2226', fin: '#f0a080' },
+    },
+    'ca-rong': {
+      name: 'Cá rồng đỏ', kind: 'ca', price: 60000000, food: 400000, tier: 3, bond: 15, need: { id: 'pk-ca', lv: 3, name: 'bể cá lớn âm tường' },
+      note: 'Cá rồng huyết long vảy đỏ ánh kim, bơi một mình trong bể lớn phòng khách. Dân chơi mới nuôi.',
+      names: ['Huyết Long', 'Rồng Đỏ', 'Kim Long', 'Đại Ca', 'Hoả Long', 'Phát Tài'],
+      skills: [{ at: 50, name: 'Dân chơi', text: 'Khách tới nhà ai cũng ngó bể cá: +15 Sang.', fx: 'sang', v: 15 },
+        { at: 100, name: 'Rồng vàng lên', text: 'Vảy đỏ rực như lửa, đỉnh nóc kịch trần: +10 Sang.', fx: 'sang', v: 10 }],
+      look: { body: '#d84a3a', light: '#f8a080', dark: '#8a2a22', fin: '#e8702a' },
+    },
   },
   // Chỗ trong nhà cũ cho từng loại (2 góc mèo, 2 chuồng chó ngoài sân, 2 lồng chim). Nhà mới ở bước sau thì thêm chỗ.
-  slots: { meo: { n: 2, word: 'con mèo' }, cho: { n: 2, word: 'con chó' }, chim: { n: 2, word: 'lồng chim' }, nho: { n: 2, word: 'thỏ / rùa' } },
+  slots: { meo: { n: 2, word: 'con mèo' }, cho: { n: 2, word: 'con chó' }, chim: { n: 2, word: 'lồng chim' }, nho: { n: 2, word: 'thỏ / rùa' }, ca: { n: 2, word: 'hồ / bể cá' } },
   // Thứ tự tab trong bảng Thú cưng
-  types: [{ id: 'meo', name: 'Mèo' }, { id: 'cho', name: 'Chó' }, { id: 'chim', name: 'Chim' }, { id: 'nho', name: 'Thỏ, rùa' }],
+  types: [{ id: 'meo', name: 'Mèo' }, { id: 'cho', name: 'Chó' }, { id: 'chim', name: 'Chim' }, { id: 'nho', name: 'Thỏ, rùa' }, { id: 'ca', name: 'Cá' }],
   // Câu sáo / vẹt nói khi bấm (kỹ năng 'talk'), có câu hot trend
   talk: ['Chào chủ trọ!', 'Đóng tiền phòng chưa?', 'Alo alo!', 'Ét o ét!', 'Khum!', 'Một hai ba dô!', 'Đỉnh nóc kịch trần!', 'Cô Ba ơi!', 'Ăn cơm chưa?', 'Còn cái nịt!'],
 
@@ -207,6 +224,13 @@ DTC.data.pets = {
       wear: { name: 'Đồ đeo', lv: [{ name: 'Không có' }, { name: 'Nơ cổ', price: 100000 }, { name: 'Áo nhỏ', price: 400000 }, { name: 'Vòng có thẻ tên khắc', price: 1500000 }] },
       food: { name: 'Thức ăn', lv: [{ name: 'Rau cải' }, { name: 'Cỏ khô + hạt', price: 0, note: 'Tiền ăn × 2, thân +1 mỗi ngày' }] },
     },
+    // cá (koi, cá rồng): hồ / bể đã có lọc nên chỗ ở bắt đầu từ cấp 1
+    ca: {
+      bed: { name: 'Lọc nước', lv: [{ name: 'Không có' }, { name: 'Lọc có sẵn', price: 0 }, { name: 'Lọc vi sinh', price: 3000000 }, { name: 'Lọc tràn + đèn UV', price: 10000000 }] },
+      toy: { name: 'Trang trí', lv: [{ name: 'Không có' }, { name: 'Đá cuội', price: 300000 }, { name: 'Cây thuỷ sinh, lũa', price: 2000000 }, { name: 'Đèn LED đổi màu', price: 6000000 }] },
+      wear: { name: 'Chăm sóc', lv: [{ name: 'Không có' }, { name: 'Muối, men vi sinh', price: 200000 }, { name: 'Máy sục oxy', price: 1500000 }, { name: 'Bác sĩ cá tới khám', price: 5000000 }] },
+      food: { name: 'Thức ăn', lv: [{ name: 'Cám cá' }, { name: 'Cám tăng màu', price: 0, note: 'Tiền ăn × 2, thân +1 mỗi ngày' }] },
+    },
     // rùa dùng bộ riêng (kinds.rua.gearSet)
     rua: {
       bed: { name: 'Chỗ ở', lv: [{ name: 'Thau nhựa' }, { name: 'Bể kính', price: 300000 }, { name: 'Bể có đảo phơi nắng', price: 1500000 }, { name: 'Hồ đá mini', price: 5000000 }] },
@@ -229,6 +253,7 @@ DTC.data.pets = {
     cho: ['{ten} vẫy đuôi tít mù, liếm tay liếm mặt.', '{ten} lăn ra cho gãi bụng.', '{ten} chạy đi lụm bóng về.', '{ten} nhảy chồm lên, mừng như mấy năm không gặp.', '{ten} gác cằm lên chân, nhìn chủ đắm đuối.'],
     nho: ['{ten} nhóp nhép mũi, gặm cọng rau.', '{ten} nhảy tưng tưng một vòng.', '{ten} nằm im cho vuốt lưng.', '{ten} dựng tai nghe ngóng.'],
     rua: ['{ten} thò đầu ra nhìn rồi rụt vô.', '“Rùa ơi, mày bao nhiêu tuổi rồi?” {ten} không trả lời.', '{ten} bò được… hai bước.', '{ten} phơi nắng, mắt lim dim.'],
+    ca: ['{ten} trồi lên đớp mồi, nước văng lách tách.', '{ten} bơi lại gần tay, há miệng chờ ăn.', '{ten} quẫy đuôi một cái, vảy lấp lánh.', 'Rải nắm cám, {ten} tranh nhau đớp.'],
     chim: ['{ten} chuyền cầu, hót một tràng.', '{ten} xù lông, nghiêng đầu nhìn.', '{ten} ăn hết nửa trái chuối.', '{ten} tắm nước văng tung toé.'],
   },
 };

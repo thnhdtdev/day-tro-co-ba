@@ -163,7 +163,21 @@
     '.KK....KK.',
   ];
 
+  const MAID = [
+    '..KKKK..',
+    '.KHHHHK.',
+    '.KSSSSK.',
+    '.KSESEK.',
+    '..KSSK..',
+    '.KAAAAK.',
+    'KAWWWWAK',
+    'KSWWWWSK',
+    '.KWWWWK.',
+    '..K..K..',
+  ];
+
   const ICONS = {
+    lam: [MAID, { K: INK, H: '#3a3036', S: '#e8b88a', E: '#2b2226', A: '#e88fa8', W: '#f4f1ea' }],
     key: [KEY, { K: '#7a5200', Y: '#f2b705', L: '#ffe27a' }],
     hammer: [HAMMER, { K: INK, G: '#9aa3ad', L: '#d7dde3', D: '#6b7480', B: '#b07a45' }],
     book: [BOOK, { K: INK, D: '#8a2f2a', R: '#c8443a', L: '#f0a070', W: '#f3e2c0' }],

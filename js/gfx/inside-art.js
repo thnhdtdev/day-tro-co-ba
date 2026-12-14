@@ -456,6 +456,13 @@
       const X = Math.max(tx, Math.min(tx + tw - 4, xx));
       R(g, X, yy, big ? 3 : 2, big ? 2 : 1, fc); R(g, back ? X + (big ? 3 : 2) : X - 1, yy, 1, 1, mix(fc, [52, 36, 74], 0.3));   // đuôi
     }
+    if (L === 3 && (o.rong != null ? o.rong : !!(DTC.state && DTC.state.home && DTC.Pets && DTC.Pets.has('ca-rong')))) {   // cá rồng đỏ (Thú cưng, Bước 5C)
+      const span = tw - 12, u = (t * 0.12) % 2, dirR = u < 1, fx = tx + 2 + Math.round((dirR ? u : 2 - u) * span), fy = ty + Math.floor(th / 2) - 2 + Math.round(Math.sin(t * 0.8));
+      R(g, fx, fy, 9, 3, '#d84a3a'); R(g, fx + 1, fy, 7, 1, '#f8a080'); R(g, fx, fy + 2, 9, 1, '#8a2a22');
+      for (let i = 2; i < 8; i += 2) R(g, fx + i, fy + 1, 1, 1, '#8a2a22');
+      if (dirR) { R(g, fx - 2, fy, 2, 3, '#e8702a'); R(g, fx + 9, fy + 1, 1, 1, '#1a1418'); R(g, fx + 9, fy + 2, 1, 1, '#f8a080'); }
+      else { R(g, fx + 9, fy, 2, 3, '#e8702a'); R(g, fx - 1, fy + 1, 1, 1, '#1a1418'); R(g, fx - 1, fy + 2, 1, 1, '#f8a080'); }
+    }
     for (let k = 0; k < 2; k++) { const by = ty + th - 3 - Math.floor(((t * 5 + k * 3) % (th - 3))); R(g, tx + tw - 4 - k * 2, by, 1, 1, '#e6f6fa'); }   // bọt
     glare(g, tx, ty, tw, th, 0.12);
     R(g, tx - 1, ty - 3, tw + 2, 2, L === 3 ? '#2e3440' : '#5a6a72'); R(g, tx - 1, ty - 3, tw + 2, 1, L === 3 ? '#4a5260' : '#8a9aa2');   // nắp
