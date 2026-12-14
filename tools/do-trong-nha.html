@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xem đồ trong nhà — Dãy Trọ Cô Ba</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <style>
+    body { margin: 0; padding: 12px; background: #2b1d16; color: #fff3dd; font: 700 13px "Nunito", sans-serif; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    h2 { font-size: 15px; margin: 14px 0 4px; color: #ffd166; }
+    p.note { margin: 0 0 8px; color: #d9b48c; font-weight: 600; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 4px 0; padding: 8px; background: #3a2a22; border-radius: 8px; }
+    .title { width: 110px; flex: none; }
+    .cell { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; color: #d9b48c; text-align: center; }
+    canvas { image-rendering: pixelated; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>Xem đồ trong nhà (nhìn từ trên xuống)</h1>
+  <p class="note">Mỗi món mọi cấp, phóng to. Hình ở js/gfx/inside-art.js + inside-art-rooms.js. Trang này chỉ để kiểm tra hình. Thêm <b>?z=4</b> để đổi cỡ, <b>?phong=ng</b> để xem một phòng, <b>?on</b> để bật đồ (TV, bếp, vòi sen…).</p>
+  <div id="out"></div>
+  <script>window.DTC = { data: { situations: [] } };</script>
+  <script src="../data/home.js"></script>
+  <script src="../data/inside.js"></script>
+  <script src="../js/gfx/inside-art.js"></script>
+  <script src="../js/gfx/inside-art-rooms.js"></script>
+  <script>
+    const q = new URLSearchParams(location.search), Z = +(q.get('z') || 3), ONLY = q.get('phong'), ON = q.has('on');
+    const IA = DTC.InsideArt, D = DTC.data.inside, T = D.T, out = document.getElementById('out');
+    const names = {}; for (const s of DTC.data.home.slots) names[s.id] = s;
+    const ROOM = { pk: 'Phòng khách', ng: 'Phòng ngủ + góc làm việc', bep: 'Bếp', wc: 'Phòng tắm' };
+    const kindOf = (id, L) => { const it = D.items[id]; return it.kinds ? it.kinds[L] : it.kind; };
+    const t0 = performance.now();
+    const cells = [];
+    function cell(id, L) {
+      const it = D.items[id], kind = kindOf(id, L);
+      let s = it.size && it.size[L];
+      if (kind === 'on') { const h = D.items[it.host]; s = h.size[Math.min(L, h.size.length - 1)]; }
+      if (kind === 'sill') s = [2, 1];
+      if (s == null) return null;
+      const wall = kind === 'wall', w = (wall ? s : s[0]) * T, d = wall ? T : s[1] * T;
+      const W = w + 16, H = d + 64, cv = document.createElement('canvas');
+      cv.width = W * Z; cv.height = H * Z; cv.style.width = W * Z + 'px';
+      const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+      const draw = () => {
+        g.setTransform(Z, 0, 0, Z, 0, 0);
+        const x = 8, y = 50, t = (performance.now() - t0) / 1000;
+        g.fillStyle = '#efe4cc'; g.fillRect(0, 0, W, y - (wall ? 28 : 0));          // tường
+        g.fillStyle = '#b89a70'; g.fillRect(0, y - 4, W, 4);
+        g.fillStyle = '#e8e6e0'; g.fillRect(0, y, W, H - y);                      // sàn
+        g.fillStyle = '#d6d2c8'; for (let i = 0; i < W; i += T) g.fillRect(i + 7, y, 1, H - y); for (let j = y; j < H; j += T) g.fillRect(0, j, W, 1);
+        const o = { r: q.get('r') || 'up', t, on: ON, hour: 10.2 };
+        if (wall) { IA.draw(g, id, L, x, 22, w, 40, o); return; }
+        if (kind === 'sill') { g.fillStyle = '#9fd3f0'; g.fillRect(x + 4, 20, w - 8, 20); g.fillStyle = '#f4f4f6'; g.fillRect(x + 1, 41, w - 2, 2); IA.draw(g, id, L, x + 4, 41, w - 8, 0, o); return; }
+        if (kind === 'on') {
+          const hid = it.host, hL = Math.min(L, D.items[hid].size.length - 1), A = IA.ART[hid];
+          IA.base(g, hid, hL, x, y, w, d, {});
+          const top = A.top(hL, y), at = it.at;
+          let bx = x, bw = w;
+          if (id !== 'lv-may') { if (at === 'left') bw = T; else { const nw = Math.min(L >= 2 ? 2 : 1, Math.max(1, s[0] - 1)); bx = x + (s[0] - nw) * T; bw = nw * T; } }
+          IA.draw(g, id, L, bx, y, bw, 0, Object.assign(o, { top }));
+          IA.over(g, hid, hL, x, y, w, d, {});
+          return;
+        }
+        IA.draw(g, id, L, x, y, w, d, o);
+      };
+      cells.push(draw);
+      const c = document.createElement('div'); c.className = 'cell';
+      c.appendChild(cv);
+      const lv = names[id] && names[id].lv[L];
+      c.appendChild(document.createTextNode('Cấp ' + L + (lv ? ': ' + lv.name : '')));
+      return c;
+    }
+    const byRoom = {};
+    for (const id in D.items) { const it = D.items[id]; if (!IA.ART[id]) continue; (byRoom[it.room] = byRoom[it.room] || []).push(id); }
+    for (const r in ROOM) {
+      if (ONLY && ONLY !== r) continue;
+      const h = document.createElement('h2'); h.textContent = ROOM[r]; out.appendChild(h);
+      for (const id of byRoom[r] || []) {
+        const row = document.createElement('div'); row.className = 'row';
+        const tt = document.createElement('div'); tt.className = 'title'; tt.textContent = (names[id] ? names[id].name : id) + ' (' + id + ')'; row.appendChild(tt);
+        const n = (IA.ART[id].h || []).length || 5;
+        for (let L = 0; L < n; L++) { const c = cell(id, L); if (c) row.appendChild(c); }
+        out.appendChild(row);
+      }
+    }
+    const loop = () => { for (const f of cells) f(); requestAnimationFrame(loop); };
+    loop();
+  </script>
+</body>
+</html>
