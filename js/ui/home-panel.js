@@ -6,6 +6,7 @@
 //   Mua sắm #home-shop: tiền, tiền mỗi tháng, hạng + thanh Sang, Thân xóm; tab theo khu; lọc "Mua được ngay" / "Lên hạng nhanh".
 //   Bước 3: mục Nhà trong Mua sắm (cấp nhà, sửa nhà, đang thi công; bấm mái nhà cũng mở), chọn màu sơn ở thẻ Sơn nhà,
 //     thông báo sang tên / xong sửa nhà / Tết cúng ông bà.
+//   Trong nhà (bản thử, js/gfx/inside-scene.js): nút Vào nhà / Ra sân đổi giữa 'home' và 'trong' (#stage.inside), nút Bố trí bật kéo đồ.
 //   Bảng không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván: tự về dãy trọ.
 (function () {
   const $ = id => document.getElementById(id);
@@ -18,16 +19,18 @@
   let itemId = null, tab = 'all', filter = 'all', busy = false;
 
   // ---------- Chuyển cảnh ----------
-  const atHome = () => DTC.Render.where === 'home';
+  const atHome = () => DTC.Render.where === 'home' || DTC.Render.where === 'trong';
   function go(place, quick) {
     if (busy || DTC.Render.where === place) return;
-    if (place === 'home' && DTC.Tutorial && DTC.Tutorial.active) { DTC.UI.toast('Làm xong hướng dẫn tháng đầu rồi hãy về nhà nha.'); return; }
+    if (place !== 'day' && DTC.Tutorial && DTC.Tutorial.active) { DTC.UI.toast('Làm xong hướng dẫn tháng đầu rồi hãy về nhà nha.'); return; }
     const swap = () => {
       DTC.UI.closePanels();
       closeItem();
       DTC.Render.go(place);
-      $('stage').classList.toggle('at-home', place === 'home');
-      if (place === 'home') arrive();
+      $('stage').classList.toggle('at-home', place !== 'day');
+      $('stage').classList.toggle('inside', place === 'trong');
+      arrange(false);
+      if (place !== 'day') arrive();
     };
     if (quick) { swap(); return; }
     busy = true;
@@ -39,6 +42,15 @@
       f.classList.remove('on');
       setTimeout(() => { f.hidden = true; busy = false; }, 260);
     }, 260);
+  }
+  // Bố trí đồ trong nhà (js/gfx/inside-scene.js): bật thì kéo món đổi chỗ, nút đổi thành "Xong"
+  function arrange(on) {
+    if (!DTC.InsideScene) return;
+    DTC.InsideScene.arrange = !!on;
+    const b = $('btn-arrange');
+    b.classList.toggle('on', !!on);
+    b.querySelector('.nav-label').textContent = on ? 'Xong' : 'Bố trí';
+    if (on) { closeItem(); closeShop(); DTC.UI.toast(DTC.data.inside.hint, 4000); }
   }
   function arrive() {
     const h = DTC.state.home;
@@ -252,7 +264,7 @@
     foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); closeShop(); }));
     card.appendChild(foot);
   }
-  function openShop() { closeItem(); if (DTC.PetPanel) DTC.PetPanel.close(); if (DTC.XePanel) DTC.XePanel.close(); renderShop(); $('home-shop').hidden = false; }
+  function openShop() { if (DTC.InsideScene && DTC.InsideScene.arrange) arrange(false); closeItem(); if (DTC.PetPanel) DTC.PetPanel.close(); if (DTC.XePanel) DTC.XePanel.close(); renderShop(); $('home-shop').hidden = false; }
   function closeShop() { $('home-shop').hidden = true; }
 
   // ---------- Câu bà Chín nói khi bấm ----------
@@ -280,12 +292,16 @@
     init() {
       $('btn-home').addEventListener('click', () => { DTC.Sound.play('click'); go('home'); });
       $('btn-back').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
+      $('btn-inside').addEventListener('click', () => { DTC.Sound.play('click'); go('trong'); });
+      $('btn-outside').addEventListener('click', () => { DTC.Sound.play('click'); go('home'); });
+      $('btn-arrange').addEventListener('click', () => { DTC.Sound.play('click'); arrange(!DTC.InsideScene.arrange); });
       $('btn-home-shop').addEventListener('click', () => { DTC.Sound.play('click'); if ($('home-shop').hidden) openShop(); else closeShop(); });
       $('home-shop').addEventListener('click', e => { if (e.target.id === 'home-shop') closeShop(); });
       DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom', 'home:tier', 'home:build', 'home:owned']);
       DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy', 'home:tier', 'home:paint']);
       DTC.on('home:slotTap', ({ id }) => { DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
       DTC.on('home:tap', () => closeItem());
+      DTC.on('trong:tap', () => closeItem());
       DTC.on('home:roofTap', () => { DTC.Sound.play('click'); openShop(); });
       DTC.on('home:owned', () => { if (!$('home-shop').hidden) renderShop(); });
       DTC.on('home:tier', ({ tier }) => {
@@ -332,6 +348,7 @@
       // Esc ở nhà: đóng thẻ món / bảng mua sắm
       window.addEventListener('keydown', e => {
         if (e.key !== 'Escape' || DTC.UI.modalOpen || !atHome()) return;
+        if (DTC.InsideScene && DTC.InsideScene.arrange) { arrange(false); return; }
         if (!$('home-shop').hidden) closeShop(); else if (itemId) closeItem();
       });
     },

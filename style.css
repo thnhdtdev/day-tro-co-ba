@@ -1033,6 +1033,9 @@ b.down { color: var(--bad); }
 /* ---------- Nhà mình (js/ui/home-panel.js) ---------- */
 #home-bar { position: absolute; left: 0; right: 0; bottom: calc(var(--u) * 2px); display: none; justify-content: center; gap: calc(var(--u) * 2px); padding: 0 calc(var(--u) * 2px); }
 #stage.at-home #home-bar { display: flex; }
+#home-bar .in-only, #stage.inside #home-bar .out-only { display: none; }
+#stage.inside #home-bar .in-only { display: inline-flex; }
+#btn-arrange.on { outline: calc(var(--u) * 1px) solid #f2b705; }
 #stage.at-home #bottom-bar, #stage.at-home #view-home { display: none; }
 .home-only { display: none !important; }
 #stage.at-home .home-only { display: flex !important; }

@@ -12,14 +12,14 @@
 
   DTC.module('Home', {
     blank() {
-      return { tier: 0, owned: false, promise: false, askTen: false, build: null, color: null, flood: 0, lv: {}, xom: DTC.data.home.xom.start, met: false, rank: 0, log: [], spent: 0,
+      return { tier: 0, owned: false, promise: false, askTen: false, build: null, color: null, flood: 0, layout: {}, lv: {}, xom: DTC.data.home.xom.start, met: false, rank: 0, log: [], spent: 0,
         pets: [], petDay: {}, cat: { next: 1, trap: -1, last: -1 } };            // thú cưng: js/systems/pets.js
     },
     newGame(s) { s.home = this.blank(); },
     afterLoad(s) {
       if (!s.home) s.home = this.blank();
       const b = this.blank();
-      for (const k of ['promise', 'askTen', 'build', 'color', 'flood']) if (s.home[k] === undefined) s.home[k] = b[k];
+      for (const k of ['promise', 'askTen', 'build', 'color', 'flood', 'layout']) if (s.home[k] === undefined) s.home[k] = b[k];
     },
 
     init() {

@@ -6,7 +6,8 @@
 //     Màn hình cao hơn cảnh (điện thoại dọc, thu nhỏ): nâng cảnh lên khỏi thanh nút dưới (lift), phần dưới vẽ nối mặt hẻm.
 //   - Toạ độ trong cảnh không đổi theo khung nhìn: mọi thứ vẽ theo toạ độ cảnh, Render lo dịch và phóng.
 // Cảnh vẽ theo lớp, lớp z nhỏ vẽ trước. Mô-đun nào cần vẽ thì tự đăng ký: DTC.Render.layer('ten', z, (ctx, view) => ...)
-// Hai nơi (place): 'day' = dãy trọ hẻm 47 (mặc định) · 'home' = nhà mình ở xóm Hoa Sứ (js/gfx/home-scene.js).
+// Ba nơi (place): 'day' = dãy trọ hẻm 47 (mặc định) · 'home' = nhà mình ở xóm Hoa Sứ, nhìn ngang (js/gfx/home-scene.js)
+//   · 'trong' = trong nhà mình, nhìn từ trên xuống (js/gfx/inside-scene.js).
 //   Lớp đăng ký kèm place, chỉ vẽ khi đang xem nơi đó. Mỗi nơi nhớ khung nhìn (tâm, nấc phóng) riêng. Đổi nơi: Render.go('home'), đang ở đâu: Render.where.
 (function () {
   const C = DTC.CONFIG.view;
@@ -14,6 +15,7 @@
   // Giới hạn kéo: mép trên tự nâng lên khi có thêm tầng (mái tầng cao nhất + chút trời)
   const B = () => {
     if (DTC.Render.where === 'home') return DTC.data.home.bounds;
+    if (DTC.Render.where === 'trong') return DTC.data.inside.bounds;
     const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36) }) : b;
   };
   const house = () => DTC.data.house;
@@ -88,6 +90,7 @@
       const bot = b.bottom + this.lift;   // mép dưới xa nhất của khung nhìn
       if (this.cam) { left = this.cam.cx - v.W / 2; top = this.cam.cy - v.H / 2; }
       else if (this.where === 'home') { left = DTC.data.home.center - v.W / 2; top = bot - v.H; }
+      else if (this.where === 'trong') { left = DTC.data.inside.center - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }
       else { left = D.gate.x + (D.yard.x + D.yard.w - D.gate.x) / 2 - v.W / 2; top = bot - v.H; }
       left = v.W >= b.x1 - b.x0 ? (b.x0 + b.x1 - v.W) / 2 : DTC.util.clamp(left, b.x0, b.x1 - v.W);
       top = DTC.util.clamp(top, Math.min(b.top, bot - v.H), bot - v.H);   // màn hình cao hơn cảnh: phần dư là trời

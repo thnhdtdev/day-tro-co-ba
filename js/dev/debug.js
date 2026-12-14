@@ -32,6 +32,7 @@
 //                        ,ngap · ,bien · ,cu · ,guong · ,muon: tình huống xe ngay (chết máy, biển đẹp, xe số cũ, bẻ gương, hỏi mượn tiền)
 //                        ?thu=chuot: chuột cắn dây điện ngay · ?thu=thichim: ông Tám rủ thi chim ngay (tự có chào mào)
 //                        ?thu=tho,rua (thỏ, rùa) · ?thu=chocon: anh Lộc cho chó con ngay · ?thu=ruahoi: bà Chín cho rùa ngay
+//   ?trong               vào trong nhà (nhìn từ trên xuống, bản thử phòng khách), kết hợp ?nha=3, ?suanha, ?thu=meo
 //   ?suanha              nhà đã sang tên + sửa xong (cấp 1, có gác lửng), về Nhà mình · ?suanha=dang: đang sửa (xong đầu tháng sau)
 //                        ?suanha=ten: Cô Ba sang tên ngay · ?suanha=on: hàng xóm than ồn ngay · ?suanha=ngap: nước vô nhà ngay
 //                        kết hợp ?nha=3 để có đồ cấp 3 (đồ gắn vào nhà chỉ mua được từ nhà cấp 1)
@@ -48,7 +49,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -84,6 +85,7 @@
       thu: q.has('thu') ? (q.get('thu') || 'meo').split(',').filter(Boolean) : null,
       xe: q.has('xe') ? (q.get('xe') || '2').split(',').filter(Boolean) : null,
       suanha: q.has('suanha') ? q.get('suanha') || '' : null,
+      trong: q.has('trong'),
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -233,6 +235,7 @@
         if (v === 'on') { h.tier = 1; h.lv['pk-loa'] = 1; DTC.Situations.schedule('nha-on-ao', null, null, t0); }
         if (v === 'ngap') { h.flood = 3000000; DTC.Situations.schedule('nha-ngap', null, null, t0); }
       }
+      if (p.trong && p.nha === null) p.nha = '';
       if (p.nha !== null) {                           // Nhà mình: về nhà ngay, có tiền mua sắm
         if (p.tien === null) s.money = 50000000;
         if (p.nha !== '') {
@@ -245,7 +248,7 @@
           }
           h.rank = DTC.Home.rankIndex;
         }
-        setTimeout(() => DTC.HomePanel.go('home', true), 300);
+        setTimeout(() => DTC.HomePanel.go(p.trong ? 'trong' : 'home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
