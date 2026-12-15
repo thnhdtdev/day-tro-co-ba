@@ -134,7 +134,14 @@
   }
 
   // Lựa chọn có bản khác khi chủ trọ có ô tô (Bước 5C, nhà mình): { car: { label, cost, effects, result } } đè lên lựa chọn gốc
-  const variant = c => c && c.car && DTC.Garage && DTC.Garage.hasCar ? Object.assign({}, c, c.car) : c;
+  //   Bước 7C: có tài xế mà lựa chọn là chở đi viện (car.hospital) thì anh Tài lái: +driver.hospital vui, thêm câu
+  const variant = c => {
+    if (!(c && c.car && DTC.Garage && DTC.Garage.hasCar)) return c;
+    const v = Object.assign({}, c, c.car), dr = DTC.data.helpers.driver;
+    if (c.car.hospital && DTC.Helpers && DTC.Helpers.has('tai-xe'))
+      Object.assign(v, { label: v.label + dr.label, effects: v.effects.concat({ happy: dr.hospital, to: 'who' }), result: v.result + dr.result });
+    return v;
+  };
 
   const newKey = () => (S().nextKey = (S().nextKey || 1) + 1);
 

@@ -28,15 +28,17 @@ DTC.data.garage = {
     { id: 'xe-tai', name: 'Xe tải nhỏ 1 tấn', price: 180000000, month: 600000, sang: 5, ch: 2, disc: 0.1, auto: true, note: 'Giá nhập hàng −10%, bé Ngân tự nhập cũng được giảm.' },
   ],
   // Ô tô (Bước 5C): hẻm xóm Hoa Sứ nhỏ, ô tô không vào được nên gửi bãi đầu xóm (park mỗi tháng) tới khi có gara (biệt thự, Bước 7A: Home.garage).
-  //   soon: chưa mở (Bước 7 biệt thự). Bán lại resell như xe máy. Có ô tô thì tính là xe xịn (fancy).
+  //   Bước 7C: xe 2–4 mở khi xong Chương 2 (ch 3). Chỗ đậu theo nhà (Home.carSlots): bãi đầu xóm 1, biệt thự 2, hầm siêu VIP 4.
+  //   call: tên gọi trong câu. Còn chỗ thì mua thêm; hết chỗ thì đổi (bán lại xe rẻ nhất). Bán lại resell như xe máy. Có ô tô thì tính là xe xịn (fancy).
   car: [
     { id: 'khong', name: 'Chưa có', price: 0, month: 0, sang: 0 },
-    { id: 'cu-4', name: 'Ô tô cũ 4 chỗ', price: 150000000, month: 1000000, sang: 30, ch: 2, note: 'Xe đời cũ, máy còn êm. Cô Ba về thì lái ra sân bay đón, người thuê ốm thì chở đi viện.' },
-    { id: 'sedan', name: 'Sedan mới', price: 400000000, month: 1500000, sang: 60, ch: 3, soon: true, note: 'Mở khi có biệt thự (bước sau).' },
-    { id: 'suv', name: 'SUV 7 chỗ', price: 700000000, month: 2000000, sang: 90, ch: 3, soon: true, note: 'Mở khi có biệt thự (bước sau).' },
-    { id: 'duc', name: 'Xe Đức hạng sang', price: 1500000000, month: 3000000, sang: 140, ch: 3, soon: true, note: 'Mở khi có biệt thự (bước sau).' },
+    { id: 'cu-4', name: 'Ô tô cũ 4 chỗ', call: 'ô tô cũ', price: 150000000, month: 1000000, sang: 30, ch: 2, note: 'Xe đời cũ, máy còn êm. Cô Ba về thì lái ra sân bay đón, người thuê ốm thì chở đi viện.' },
+    { id: 'sedan', name: 'Sedan mới', call: 'chiếc sedan trắng', price: 400000000, month: 1500000, sang: 60, ch: 3, note: 'Trắng ngọc trai, máy êm ru. Chạy ra đầu hẻm là mấy cô bán rau ngoái nhìn.' },
+    { id: 'suv', name: 'SUV 7 chỗ', call: 'chiếc SUV', price: 700000000, month: 2000000, sang: 90, ch: 3, note: 'Gầm cao lội nước ngập ầm ầm, chở cả dãy trọ đi Vũng Tàu cũng vừa.' },
+    { id: 'duc', name: 'Xe Đức hạng sang', call: 'chiếc xe Đức', price: 1500000000, month: 3000000, sang: 140, ch: 3, note: 'Xanh đêm, ghế da, đóng cửa nghe “cạch” một cái. Đậu đâu cũng có người chụp hình.' },
   ],
   park: 1500000,                       // gửi bãi đầu xóm mỗi tháng
+  full: 'Hết chỗ đậu',                 // hết chỗ mà xe mới rẻ hơn xe rẻ nhất đang có
   carNews: ['Ủa chủ trọ mua ô tô luôn rồi hả? Đỉnh nóc kịch trần!', 'Bữa nào chủ trọ chở tụi em đi Vũng Tàu nha.', 'Chủ có ô tô rồi, chắc không tăng giá phòng nữa đâu ha… ha?'],
   acc: {
     lock: { name: 'Khoá xe', lv: [{ name: 'Không có' }, { name: 'Khoá đĩa', price: 300000 }, { name: 'Khoá chống trộm có còi', price: 1500000 }, { name: 'Định vị GPS', price: 3000000 }],

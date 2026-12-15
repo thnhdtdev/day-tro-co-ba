@@ -116,6 +116,15 @@ DTC.data.looks = {
       skin: '#b57a52', hair: 'ngan', hairColor: '#5a5058', top: 'so-mi', topColor: '#7aa05a',
       bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: [],
     },
+    // Bước 7C: tài xế (áo sơ mi trắng, cà vạt), bảo vệ (đồng phục xanh)
+    anhTai: {
+      skin: '#d9a072', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['ca-vat'],
+    },
+    chuHung: {
+      skin: '#c48a5e', hair: 'ngan', hairColor: '#4a4248', top: 'dong-phuc', topColor: '#3f5a8a',
+      bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [],
+    },
     xeRac: {
       skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'dong-phuc', topColor: '#e8833a',
       bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#3a2a22', gear: ['khau-trang'],

@@ -471,8 +471,9 @@
       if (taxi) DTC.Economy.add(-C.taxi, 'Nhà mình: đặt xe đón Cô Ba', 'nha');
       h.coba = { from: this.today + 1, to: this.today + 1 + C.days, m: DTC.state.time.m };
       const cook = this.level('bep-nau') >= 3 && this.level('bep-do') >= 2, chair = this.level('pk-massage') >= 2;
-      const maid = DTC.Helpers.cobaScore, score = room + (cook ? 2 : 0) + (chair ? 1 : 0) + h.tier + (car ? 2 : 0) + maid + (this.level('tm-lift') ? 2 : 0);
-      const lines = [car ? 'Lái ô tô ra Tân Sơn Nhất đón cô. Cô ngồi ghế trước, cười suốt đường: “Hồi đó con chở cô bằng xe số cũ, giờ có ô tô rồi!”'
+      const maid = DTC.Helpers.cobaScore, score = room + (cook ? 2 : 0) + (chair ? 1 : 0) + h.tier + (car ? 2 : 0) + maid + (car ? DTC.Helpers.driverScore : 0) + (this.level('tm-lift') ? 2 : 0);
+      const lines = [car && DTC.Helpers.has('tai-xe') ? 'Anh Tài lái ' + DTC.Garage.car.call + ' ra Tân Sơn Nhất, chủ trọ ngồi sau với cô. Cô Ba cười suốt đường: “Có tài xế đưa đón nữa, con của cô giỏi quá!”'
+        : car ? 'Lái ô tô ra Tân Sơn Nhất đón cô. Cô ngồi ghế trước, cười suốt đường: “Hồi đó con chở cô bằng xe số cũ, giờ có ô tô rồi!”'
         : taxi ? 'Xe đón Cô Ba từ sân bay về tận cổng. Cô xuống xe, đứng nhìn nhà một hồi lâu.' : 'Chạy xe máy ra Tân Sơn Nhất đón cô, cô ôm va li ngồi sau, chạy về tới hẻm Hoa Sứ cô cứ ngó nhà ngó cửa.'];
       const vet = DTC.HomeStory.vetScold();                                    // vẹt nói bậy (Bước 6)
       if (vet) lines.push(vet);

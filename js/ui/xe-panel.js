@@ -19,7 +19,7 @@
     mid.appendChild(el('div', 'rp-name', x.name + (x.price ? ' · ' + k(x.price) : '')));
     if (x.note) mid.appendChild(el('div', 'rp-note', x.note));
     const tags = [];
-    if (x.month) tags.push('xăng ' + k(x.month) + '/tháng' + (kind === 'car' && !DTC.Home.garage ? ' + gửi bãi ' + k(D().park) : '')); else if (kind === 'moto') tags.push('không tính xăng');
+    if (x.month) tags.push('xăng ' + k(x.month) + '/tháng'); else if (kind === 'moto') tags.push('không tính xăng');
     if (x.sang) tags.push('+' + x.sang + ' Sang');
     if (x.rush) tags.push('chạy đi lấy hàng được');
     if (x.disc) tags.push('giá nhập −' + Math.round(x.disc * 100) + '%');
@@ -27,16 +27,53 @@
     mid.appendChild(el('div', 'rp-note next', tags.join(' · ')));
     r.appendChild(mid);
     if (i === cur) r.appendChild(el('span', 'rp-note pt-wait', kind === 'moto' ? 'Đang chạy' : 'Đang có'));
-    else if ((kind === 'cargo' || kind === 'car') && i < cur) r.appendChild(el('span', 'rp-note pt-wait', 'Có xe lớn hơn'));
+    else if (kind === 'cargo' && i < cur) r.appendChild(el('span', 'rp-note pt-wait', 'Có xe lớn hơn'));
     else {
       const c = check(i), back = cost(i);
       const b = btn('big-btn small', cur ? 'Đổi · ' + k(back) : 'Mua', () => {
-        if (buy(i).ok) { DTC.Sound.play('party'); DTC.UI.toast(kind === 'car' ? x.name + ' về đậu ở bãi đầu xóm!' : 'Xe mới về sân: ' + x.name.toLowerCase() + '!'); render(); }
+        if (buy(i).ok) { DTC.Sound.play('party'); DTC.UI.toast('Xe mới về sân: ' + x.name.toLowerCase() + '!'); render(); }
       });
       b.disabled = !c.ok;
       if (!c.ok) { b.title = c.why; if (c.lock) mid.appendChild(el('div', 'rp-note sv-warn', c.why)); }
       r.appendChild(b);
     }
+    return r;
+  }
+
+  // Chỗ đậu ô tô (Bước 7C): bãi đầu xóm 1 chiếc, biệt thự mái che 2, hầm siêu VIP 4
+  function parkName() { const t = DTC.state.home.tier; return t >= 5 ? 'tầng hầm' : t >= 4 ? 'mái che trong vườn' : 'bãi đầu xóm'; }
+  function carRow(i, x) {
+    const r = el('div', 'up-row'), pic = el('div', 'up-pic hm-pic');
+    pic.appendChild(DTC.UI.pixelImage(DTC.XeArt.icon('car', i), 0.7));
+    r.appendChild(pic);
+    const mid = el('div', 'rp-mid');
+    mid.appendChild(el('div', 'rp-name', x.name + ' · ' + k(x.price)));
+    if (x.note) mid.appendChild(el('div', 'rp-note', x.note));
+    mid.appendChild(el('div', 'rp-note next', 'xăng ' + k(x.month) + '/tháng · +' + x.sang + ' Sang'));
+    r.appendChild(mid);
+    if (G().owns(i)) {
+      r.appendChild(btn('big-btn small alt', 'Bán · ' + k(G().refund(D().car, i)), () => {
+        const quit = G().cars.length === 1 && DTC.Helpers.hired('tai-xe');     // bán chiếc cuối: tài xế nghỉ
+        if (!G().sellCar(i)) return;
+        DTC.Sound.play('click');
+        DTC.UI.toast('Bán ' + x.name.toLowerCase() + ' rồi.' + (quit ? ' Hết ô tô, anh Tài trả chìa khoá xin nghỉ.' : ''), quit ? 4500 : 2500);
+        render();
+      }));
+      return r;
+    }
+    const c = G().carCheck(i), sw = c.ok ? c.swap : G().carSwap(i);
+    if (!c.ok && !c.lock && !c.poor) { r.appendChild(el('span', 'rp-note pt-wait', c.why)); return r; }   // hết chỗ đậu / có xe tốt hơn
+    const b = btn('big-btn small', sw ? 'Đổi · ' + k(G().carCost(i)) : 'Mua', () => {
+      const res = G().buyCar(i);
+      if (!res.ok) return;
+      DTC.Sound.play('party');
+      DTC.UI.toast(x.name + ' về đậu ở ' + parkName() + '!' + (res.swap ? ' (Bán lại ' + D().car[res.swap].name.toLowerCase() + '.)' : ''));
+      render();
+    });
+    b.disabled = !c.ok;
+    if (!c.ok) { b.title = c.why; if (c.lock) mid.appendChild(el('div', 'rp-note sv-warn', c.why)); }
+    else if (sw) mid.appendChild(el('div', 'rp-note', 'Hết chỗ đậu: bán lại ' + D().car[sw].name.toLowerCase() + ' (' + k(G().refund(D().car, sw)) + ').'));
+    r.appendChild(b);
     return r;
   }
 
@@ -48,7 +85,7 @@
     h.appendChild(btn('pill btn mg-close', '✕', close));
     card.appendChild(h);
     // xe đang chạy
-    const lines = ['Đang chạy ' + m.name.toLowerCase() + (X.cargo ? ', có ' + G().cargo.name.toLowerCase() : '') + (X.car ? ', ' + G().car.name.toLowerCase() + (DTC.Home.garage ? ' đậu trong gara' : ' gửi bãi đầu xóm') : '') + '. Xăng, bảo dưỡng ' + k(G().monthly) + '/tháng (trừ cuối tháng). Sang từ xe: ' + G().sang + '.'];
+    const lines = ['Đang chạy ' + m.name.toLowerCase() + (X.cargo ? ', có ' + G().cargo.name.toLowerCase() : '') + (X.car ? ', ' + X.cars.map(i => D().car[i].name.toLowerCase()).join(', ') + (G().parking ? ' gửi bãi đầu xóm' : DTC.Home.garage ? ' đậu ở ' + parkName() : ' anh Tài đậu xa') : '') + '. Xăng, bảo dưỡng ' + k(G().monthly) + '/tháng (trừ cuối tháng). Sang từ xe: ' + G().sang + '.'];
     if (X.plate) lines.push('Biển ' + X.plate.text + ' (' + X.plate.name.toLowerCase() + ', +' + X.plate.sang + ' Sang).');
     if (X.oldKept) lines.push('Xe số cũ phủ bạt sau hè làm kỷ niệm (+' + D().old.keepSang + ' Sang).');
     for (const l of X.loans) lines.push(l.call + ' còn nợ ' + k(l.rest != null ? l.rest : l.per * l.left) + (l.warned ? ' (khất hoài, chắc không trả)' : ', trả ' + k(l.per) + ' mỗi cuối tháng') + '.');
@@ -62,16 +99,11 @@
     card.appendChild(el('div', 'tcard-h', 'Xe chở hàng cho tiệm'));
     D().cargo.forEach((x, i) => { if (i) card.appendChild(vehicleRow('cargo', i, x, X.cargo, i => G().cargoCheck(i), i => G().cargoCost(i), i => G().buyCargo(i))); });
 
-    card.appendChild(el('div', 'tcard-h', 'Ô tô'));
-    card.appendChild(el('p', 'rp-note', (DTC.Home.garage ? 'Biệt thự có mái che đậu ô tô trong vườn, khỏi gửi bãi.' : 'Hẻm nhỏ, ô tô không vào được: gửi bãi đầu xóm ' + k(D().park) + '/tháng (tới khi có gara ở biệt thự).') + ' Có ô tô thì Cô Ba về được lái ra sân bay đón, người thuê ốm thì chở đi viện. Có ô tô cũng tính là xe xịn.'));
-    D().car.forEach((x, i) => { if (i) card.appendChild(vehicleRow('car', i, x, X.car, i => G().carCheck(i), i => G().carCost(i), i => G().buyCar(i))); });
-    if (X.car) {
-      const r = el('div', 'rp-row'), mid = el('div', 'rp-mid');
-      mid.appendChild(el('div', 'rp-note', 'Bán ô tô thì lấy lại ' + Math.round(D().resell * 100) + '% giá, khỏi tốn xăng' + (DTC.Home.garage ? '.' : ' + gửi bãi.')));
-      r.appendChild(mid);
-      r.appendChild(btn('big-btn small alt', 'Bán · ' + k(G().refund(D().car, X.car)), () => { if (G().sellCar()) { DTC.Sound.play('click'); DTC.UI.toast('Bán ô tô rồi. Bãi đầu xóm trống một chỗ.'); render(); } }));
-      card.appendChild(r);
-    }
+    card.appendChild(el('div', 'tcard-h', 'Ô tô (' + X.cars.length + '/' + G().carSlots + ' chỗ đậu)'));
+    const slots = G().carSlots;
+    card.appendChild(el('p', 'rp-note', (DTC.Home.garage ? 'Đậu ở ' + parkName() + ', ' + slots + ' chỗ, khỏi gửi bãi.' : 'Hẻm nhỏ, ô tô không vào được: gửi bãi đầu xóm ' + k(D().park) + '/tháng, chỉ 1 chỗ (biệt thự có mái che 2 chiếc, siêu VIP hầm 4 chiếc; có tài xế thì khỏi gửi bãi).')
+      + ' Hết chỗ mà mua xe mới thì bán lại xe rẻ nhất ' + Math.round(D().resell * 100) + '% giá. Có ô tô thì Cô Ba về được lái ra sân bay đón, người thuê ốm thì chở đi viện, cũng tính là xe xịn.'));
+    D().car.forEach((x, i) => { if (i) card.appendChild(carRow(i, x)); });
 
     card.appendChild(el('div', 'tcard-h', 'Phụ kiện'));
     for (const [slot, A] of Object.entries(D().acc)) {
@@ -124,7 +156,7 @@
       DTC.UI.live('xe', render, ['day:start', 'money:change', 'xe:change', 'shop:open']);
       DTC.on('xe:tap', () => { DTC.Sound.play('click'); open(); });
       DTC.on('xe:new', ({ moto }) => { if (moto.price) setTimeout(() => tenantSay(D().newBike), 1500); });
-      DTC.on('xe:car', () => setTimeout(() => tenantSay(D().carNews), 1500));
+      DTC.on('xe:car', ({ more }) => { if (!more) setTimeout(() => tenantSay(D().carNews), 1500); });
       DTC.on('tenant:price', ({ tenant, delta }) => { if (delta > 0 && G().fancy) DTC.UI.toast(tenant.call + ': “' + U.pick(G().hasCar ? D().carRaise : D().fancyRaise) + '” (giận thêm vì chủ đi xe xịn)', 4500); });
       DTC.on('xe:loan', ({ loan, kind }) => {
         if (kind === 'done') DTC.UI.toast(loan.call + ' trả đủ tiền mượn rồi. “Cảm ơn chủ trọ nhiều nha!”', 4000);

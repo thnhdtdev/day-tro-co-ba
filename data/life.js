@@ -103,7 +103,7 @@ DTC.data.situations.push(
     say: '{ai} có em bé rồi! Cả dãy kéo tới xem mặt bé. Mà từ giờ chắc đêm có tiếng khóc…',
     choices: [
       { label: 'Mừng bé', cost: 300000, effects: [{ money: -300000 }, { happy: 6, to: 'who' }, { rel: 1, to: 'neighbors' }], result: '“Bé nhà em có chủ trọ thương rồi!”',
-        car: { label: 'Mừng bé + lái ô tô đón mẹ con từ viện về', effects: [{ money: -300000 }, { happy: 16, to: 'who' }, { rel: 1, to: 'neighbors' }], result: 'Ô tô đậu đầu hẻm, cả dãy ra đón mẹ con về. “Bé nhà em có chủ trọ thương rồi!” (Chở đi viện: +10 vui)' } },
+        car: { hospital: true, label: 'Mừng bé + lái ô tô đón mẹ con từ viện về', effects: [{ money: -300000 }, { happy: 16, to: 'who' }, { rel: 1, to: 'neighbors' }], result: 'Ô tô đậu đầu hẻm, cả dãy ra đón mẹ con về. “Bé nhà em có chủ trọ thương rồi!” (Chở đi viện: +10 vui)' } },
       { label: 'Nhắc giữ yên lặng ban đêm', effects: [{ happy: -3, to: 'who' }, { happy: 1, to: 'neighbors' }], result: '“Dạ… tụi em ráng dỗ bé.”' },
       { label: 'Chúc mừng', lazy: true, effects: [{ happy: 2, to: 'who' }], result: 'Cả dãy thay nhau bế bé.' },
     ],

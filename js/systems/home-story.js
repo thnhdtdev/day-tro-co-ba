@@ -135,16 +135,17 @@
       const st = S(), P = DTC.Pets, m = DTC.state.time.m;
       switch (e.story) {
         case 'trom': {
-          const T = D().trom, xom = Hm().xom, needOk = !e.xomNeed || xom >= e.xomNeed;
+          const T = D().trom, xom = Hm().xom, needOk = !e.xomNeed || xom >= e.xomNeed, lines = [];
           const dog = P.dogs.some(p => P.fx(p, 'guard'));
-          const chance = (T.catch[Hm().level('mt-an')] || 0) + (dog ? T.dog : 0) + (needOk ? e.bonus : 0.05)
+          const guard = DTC.Helpers.guard;                                   // Bước 7C: chú Hùng bảo vệ bắt được hết
+          if (guard) lines.push('Chú Hùng bảo vệ rọi đèn pin, hô một tiếng rồi lao tới.');
+          const chance = guard ? 1 : (T.catch[Hm().level('mt-an')] || 0) + (dog ? T.dog : 0) + (needOk ? e.bonus : 0.05)
             + (xom >= T.xom ? T.xomBonus : 0) + (Hm().level('tm-nha') >= T.smart ? T.smartBonus : 0);
-          const lines = [];
           if (e.xomNeed && !needOk) lines.push('Nhắn hoài anh Lộc không trả lời, chắc ngủ say.');
           if (dog) lines.push('Chó nhà mình sủa ầm lên.');
           if (U.chance(chance)) {
             Hm().addXom(3);
-            lines.push(Hm().level('mt-an') >= 2 ? 'Camera quay rõ mặt, cả xóm ùa ra vây. Tên trộm bị bắt tại trận, công an phường tới dẫn đi.' : 'Cả xóm thức dậy chạy ra, tên trộm bỏ chạy không kịp, bị anh Lộc giữ lại giao công an.');
+            lines.push(guard ? 'Tên trộm chưa kịp leo qua rào đã bị chú Hùng khoá tay, giao công an phường.' : Hm().level('mt-an') >= 2 ? 'Camera quay rõ mặt, cả xóm ùa ra vây. Tên trộm bị bắt tại trận, công an phường tới dẫn đi.' : 'Cả xóm thức dậy chạy ra, tên trộm bỏ chạy không kịp, bị anh Lộc giữ lại giao công an.');
             lines.push('(Thân xóm +3)');
           } else {
             const money = Math.max(0, DTC.state.money), loss = Math.min(T.max, Math.round(money * T.pct / 1000) * 1000);

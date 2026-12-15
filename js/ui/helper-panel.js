@@ -1,6 +1,7 @@
 // Bảng Người làm ở Nhà mình (logic js/systems/helpers.js, Bước 5C). Nút "Người làm" ở thanh dưới khi đã có nhà phố (cấp 2).
 //   Mỗi người: chân dung, lương, giờ làm, tác dụng, Thuê / Cho nghỉ (bấm hai lần). Bảng không dừng game (DTC.UI.live).
-//   Bấm vào dì Hai / chú Sáu trong cảnh ('helper:tap') thì họ nói một câu.
+//   Bước 7C: anh Tài tài xế (cần ô tô), chú Hùng bảo vệ (biệt thự).
+//   Bấm vào người làm trong cảnh ('helper:tap') thì họ nói một câu.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
@@ -10,6 +11,12 @@
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   let confirmFire = null;
   const hh = h => Math.floor(h) + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+  // [[18, 24], [0, 6]] → 18:00–6:00 (ca đêm qua nửa đêm)
+  function hours(list) {
+    const L = list.map(x => x.slice()), i = L.findIndex(x => x[1] === 24), j = L.findIndex(x => x[0] === 0);
+    if (i >= 0 && j >= 0 && i !== j) { L[i][1] = L[j][1]; L.splice(j, 1); }
+    return L.map(([a, b]) => hh(a) + '–' + hh(b)).join(', ');
+  }
 
   function render() {
     const card = $('helpers-card'), S = DTC.state.home.helpers || {};
@@ -18,14 +25,14 @@
     h.appendChild(el('h2', null, 'Người làm'));
     h.appendChild(btn('pill btn mg-close', '✕', close));
     card.appendChild(h);
-    card.appendChild(el('p', 'rp-note', 'Lương trả cuối tháng theo số ngày làm (như bé Ngân). Đang trả ' + U.moneyShort(HP().monthly) + '/tháng. Tài xế, bảo vệ có khi lên biệt thự.'));
+    card.appendChild(el('p', 'rp-note', 'Lương trả cuối tháng theo số ngày làm (như bé Ngân). Đang trả ' + U.moneyShort(HP().monthly) + '/tháng. Tài xế cần có ô tô, bảo vệ cần biệt thự.'));
     for (const x of D().list) {
       const r = el('div', 'up-row'), pic = el('div', 'up-pic hm-pic');
       pic.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Looks.fixed(x.look), 'vui'), 0.9));
       r.appendChild(pic);
       const mid = el('div', 'rp-mid'), st = S[x.id];
       mid.appendChild(el('div', 'rp-name', x.name + ' · ' + U.moneyShort(x.wage) + '/tháng'));
-      mid.appendChild(el('div', 'rp-note', x.note + ' Giờ làm: ' + x.hours.map(([a, b]) => hh(a) + '–' + hh(b)).join(', ') + '.'));
+      mid.appendChild(el('div', 'rp-note', x.note + ' Giờ làm: ' + hours(x.hours) + '.'));
       mid.appendChild(el('div', 'rp-note next', x.fx.join(' · ')));
       if (st) {
         const bits = ['Làm ' + st.days + ' ngày tháng này (lương ' + U.moneyShort(HP().wageFor(x.id, st.days)) + ')'];
@@ -73,7 +80,7 @@
     init() {
       $('btn-helpers').addEventListener('click', () => { DTC.Sound.play('click'); if ($('helpers').hidden) open(); else close(); });
       $('helpers').addEventListener('click', e => { if (e.target.id === 'helpers') close(); });
-      DTC.UI.live('helpers', render, ['day:start', 'money:change', 'helper:change', 'home:tier']);
+      DTC.UI.live('helpers', render, ['day:start', 'money:change', 'helper:change', 'home:tier', 'xe:change']);
       DTC.on('helper:tap', ({ id }) => {
         const x = HP().info(id);
         if (!x) return;

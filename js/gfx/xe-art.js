@@ -6,6 +6,7 @@
 //                                    o = { lock, helmet, mod, plate (có biển đẹp), t } → khoá, mũ treo tay lái, decal / độ, biển số
 //   DTC.XeArt.cargo(g, i, x, y)      xe chở hàng (1 ba gác máy, 2 xe tải nhỏ), góc dưới trái
 //   DTC.XeArt.size(i) / cargoSize(i) → { w, h } để bấm vào
+//   DTC.XeArt.car(g, i, x, y)        ô tô i (data/garage.js car: 1 cũ 4 chỗ, 2 sedan mới, 3 SUV, 4 xe Đức), góc dưới trái
 //   DTC.XeArt.icon(kind, i)          canvas cho bảng Xe
 (function () {
   // ---------- Màu: dải 5 tông từ một màu gốc ----------
@@ -317,7 +318,77 @@
     ];
     return { W, H, parts };
   }
-  const CARS = [null, sedanOld];
+  // ---------- Ô tô Bước 7C: sedan mới, SUV 7 chỗ, xe Đức hạng sang (vẽ riêng, không theo hãng nào) ----------
+  const LED = '#eaf6ff', TAIL = '#e5534b', TAILN = '#6a2a2a', TINT = '#5d7d9c';
+  function sedanNew() {                                    // sedan trắng ngọc: mui vuốt dài, đèn LED mảnh, mâm tối
+    const W = 66, H = 24, G = H - 1, r = 5, BODY = '#eeeff2', BD = '#b9bcc4';
+    const parts = [
+      { k: 'poly', p: [[3, G - 7], [63, G - 7], [63, G - 4], [3, G - 4]], c: '#2a2d36', sh: 'v' },
+      { k: 'poly', p: [[1, G - 12], [8, G - 14], [46, G - 14], [57, G - 13], [65, G - 10], [65, G - 6], [1, G - 6]], c: BODY, sh: 'v', spec: true },
+      { k: 'poly', p: [[12, G - 14], [21, G - 21], [37, G - 21], [49, G - 14]], c: BODY, sh: 'v', spec: true },
+      { k: 'poly', p: [[15, G - 14], [22, G - 20], [29, G - 20], [29, G - 14]], c: TINT, sh: 'glass', seam: false },
+      { k: 'poly', p: [[31, G - 14], [31, G - 20], [36, G - 20], [46, G - 14]], c: '#7aa8c8', sh: 'glass', seam: false },
+      { k: 'line', p: [30, G - 13, 30, G - 7, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [46, G - 13, 46, G - 8, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [14, G - 13, 14, G - 8, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [3, G - 9, 63, G - 9, 1], c: '#d6d8de', sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [24, G - 11, 26, G - 11, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [38, G - 11, 40, G - 11, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'ell', p: [47, G - 14.5, 1.4, 1], c: '#2a2d36', sh: 'r' },
+      { k: 'line', p: [59, G - 11, 64.5, G - 9.5, 1.2], c: LED, sh: 'flat', ln: '#5a6a7a' },
+      { k: 'line', p: [1, G - 11, 5, G - 11, 1.2], c: TAIL, sh: 'flat', ln: TAILN },
+      { k: 'line', p: [57, G - 6.5, 65, G - 6.5, 1.4], c: '#3a3e48', sh: 'flat' },
+      ...wheel(13, G - r, r, { rim: '#5b5f6b', disc: true }), ...wheel(51, G - r, r, { rim: '#5b5f6b', disc: true }),
+    ];
+    return { W, H, parts };
+  }
+  function suv() {                                         // SUV 7 chỗ đen: thân cao vuông, 3 hàng kính, giá nóc, ốp hông nhám
+    const W = 68, H = 31, G = H - 1, r = 6, BODY = '#2b2f3a', BD = '#1a1d24';
+    const parts = [
+      { k: 'poly', p: [[3, G - 8], [65, G - 8], [65, G - 4], [3, G - 4]], c: '#22242c', sh: 'v' },
+      { k: 'poly', p: [[1, G - 17], [4, G - 19], [54, G - 19], [62, G - 17], [67, G - 14], [67, G - 7], [1, G - 7]], c: BODY, sh: 'v', spec: true },
+      { k: 'poly', p: [[5, G - 19], [8, G - 27], [44, G - 27], [54, G - 19]], c: BODY, sh: 'v', spec: true },
+      { k: 'line', p: [10, G - 28, 42, G - 28, 1], c: METAL, sh: 'flat' },
+      { k: 'poly', p: [[7, G - 19], [9, G - 25], [17, G - 25], [17, G - 19]], c: TINT, sh: 'glass', seam: false },
+      { k: 'poly', p: [[19, G - 19], [19, G - 25], [31, G - 25], [31, G - 19]], c: TINT, sh: 'glass', seam: false },
+      { k: 'poly', p: [[33, G - 19], [33, G - 25], [43, G - 25], [51, G - 19]], c: '#7aa8c8', sh: 'glass', seam: false },
+      { k: 'poly', p: [[1, G - 10], [67, G - 10], [67, G - 7], [1, G - 7]], c: '#4a4e58', sh: 'flat', seam: false },
+      { k: 'line', p: [18, G - 18, 18, G - 11, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [32, G - 18, 32, G - 11, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [50, G - 18, 50, G - 11, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [27, G - 16, 29, G - 16, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [44, G - 16, 46, G - 16, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'ell', p: [52, G - 19.5, 1.6, 1.1], c: BODY, sh: 'r' },
+      { k: 'poly', p: [[62, G - 16], [66.5, G - 14], [66.5, G - 12], [62, G - 13]], c: LED, sh: 'flat', ln: '#5a6a7a' },
+      { k: 'poly', p: [[1, G - 18], [3, G - 18], [3, G - 13], [1, G - 13]], c: TAIL, sh: 'flat', ln: TAILN },
+      ...wheel(13, G - r, r, { rim: '#a9b0ba', disc: true }), ...wheel(53, G - r, r, { rim: '#a9b0ba', disc: true }),
+    ];
+    return { W, H, parts };
+  }
+  function duc() {                                         // xe Đức xanh đêm: nắp capo dài, viền kính + nẹp hông mạ, lưới tản nhiệt bạc
+    const W = 74, H = 25, G = H - 1, r = 5.4, BODY = '#1e2a48', BD = '#121a30';
+    const parts = [
+      { k: 'poly', p: [[3, G - 7], [71, G - 7], [71, G - 4], [3, G - 4]], c: '#22242c', sh: 'v' },
+      { k: 'poly', p: [[1, G - 12], [10, G - 14], [48, G - 14], [61, G - 13], [73, G - 10], [73, G - 6], [1, G - 6]], c: BODY, sh: 'v', spec: true },
+      { k: 'poly', p: [[15, G - 14], [23, G - 21], [41, G - 21], [51, G - 14]], c: BODY, sh: 'v', spec: true },
+      { k: 'poly', p: [[18, G - 14], [24, G - 20], [32, G - 20], [32, G - 14]], c: TINT, sh: 'glass', seam: false },
+      { k: 'poly', p: [[34, G - 14], [34, G - 20], [40, G - 20], [48, G - 14]], c: '#7aa8c8', sh: 'glass', seam: false },
+      { k: 'line', p: [17, G - 14, 50, G - 14, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [2, G - 9, 72, G - 9, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [33, G - 13, 33, G - 7, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [49, G - 13, 49, G - 8, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [16, G - 13, 16, G - 8, 1], c: BD, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [27, G - 11, 29, G - 11, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'line', p: [42, G - 11, 44, G - 11, 1], c: CHROME, sh: 'flat', seam: false, out: false },
+      { k: 'ell', p: [50, G - 14.5, 1.4, 1], c: BODY, sh: 'r' },
+      { k: 'poly', p: [[70, G - 11], [73, G - 10], [73, G - 7], [70, G - 7]], c: CHROME, sh: 'v' },
+      { k: 'line', p: [64, G - 11.5, 69, G - 11, 1.2], c: LED, sh: 'flat', ln: '#5a6a7a' },
+      { k: 'line', p: [1, G - 11, 6, G - 11, 1.2], c: TAIL, sh: 'flat', ln: TAILN },
+      ...wheel(14, G - r, r, { rim: CHROME, disc: true, spoke: true }), ...wheel(59, G - r, r, { rim: CHROME, disc: true, spoke: true }),
+    ];
+    return { W, H, parts };
+  }
+  const CARS = [null, sedanOld, sedanNew, suv, duc];
   function car(g, i, x, y, o = {}) {
     const make = CARS[i] || (i ? sedanOld : null);
     if (!make) return;
@@ -336,7 +407,7 @@
     icon(kind, i) {
       const big = kind === 'cargo' || kind === 'car', s = kind === 'car' ? this.carSize(i) : big ? this.cargoSize(i) : this.size(i);
       const c = document.createElement('canvas');
-      c.width = kind === 'car' ? 68 : big ? 62 : 48; c.height = big ? 42 : 34;           // khung cố định để các dòng trong bảng thẳng hàng
+      c.width = kind === 'car' ? 78 : big ? 62 : 48; c.height = big ? 42 : 34;           // khung cố định để các dòng trong bảng thẳng hàng
       const g = c.getContext('2d');
       g.fillStyle = '#e9dcc0'; g.fillRect(0, 0, c.width, c.height);
       g.fillStyle = '#d6c4a0'; g.fillRect(0, c.height - 4, c.width, 4);

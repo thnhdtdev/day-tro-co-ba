@@ -370,7 +370,7 @@
     const i = DTC.state.home.xe.car, s = DTC.XeArt.carSize(i);
     if (villa() && tier() >= 5) return null;                                   // siêu VIP: ô tô đậu dưới tầng hầm (xem trong nhà)
     if (villa()) return { i, x: V().PORT.car, y: G.floorY + 3, w: s.w, h: s.h, port: true };   // biệt thự: đậu dưới mái che trong vườn
-    return { i, x: LOT.x0 + 8, y: G.floorY + 12, w: s.w, h: s.h };
+    return { i, x: LOT.x0 + Math.max(2, Math.min(8, LOT.x1 - LOT.x0 - s.w - 4)), y: G.floorY + 12, w: s.w, h: s.h };   // xe dài (Bước 7C) lùi trái cho vừa bãi
   }
   function lot(g, t) {
     if (!carBox() || villa()) return;
@@ -407,6 +407,10 @@
     const cb = cargoBox();
     if (cb) DTC.XeArt.cargo(g, cb.i, cb.x, cb.y);
     const ob = carBox();
+    if (ob && ob.port) {                                                     // biệt thự 2 chỗ (Bước 7C): xe thứ hai đậu lùi phía sau
+      const two = DTC.state.home.xe.cars, back = two.length > 1 ? two[two.length - 2] : 0;
+      if (back) DTC.XeArt.car(g, back, ob.x + 10, ob.y - 4);
+    }
     if (ob) DTC.XeArt.car(g, ob.i, ob.x, ob.y);
     // bà Chín: sáng bán xôi trước nhà, chiều ngồi ghế đẩu
     const h = DTC.Clock.hour, bc = DTC.Looks.fixed('baChin'), B = 328;
@@ -425,6 +429,21 @@
       R(g, gs.x - 9, gs.y - 9, 5, 4, '#4f9e6a'); R(g, gs.x - 12, gs.y - 9, 3, 1, '#4f9e6a');
       for (let k = 0; k < 3; k++) { const u = (t * 2 + k / 3) % 1; R(g, gs.x - 13 - k, gs.y - 8 + Math.round(u * 8), 1, 1, '#8fd3ff'); }
     }
+    const gp = guardAt();
+    if (gp) {
+      DTC.Sprites.draw(g, DTC.Looks.fixed('chuHung'), gp.x, gp.y, 'down', 0, 'binh');
+      if (DTC.Clock.night > 0.3) {                                                    // đèn pin rọi xuống hẻm
+        g.save(); g.globalAlpha = 0.22 + 0.06 * Math.sin(t * 2); g.fillStyle = '#fff3b0';
+        g.beginPath(); g.moveTo(gp.x + 5, gp.y - 10); g.lineTo(gp.x + 26, gp.y + 6); g.lineTo(gp.x + 12, gp.y + 9); g.closePath(); g.fill(); g.restore();
+        R(g, gp.x + 4, gp.y - 11, 2, 2, '#3a3e48');
+      }
+    }
+    const dp = driverAt();
+    if (dp) {
+      DTC.Sprites.draw(g, DTC.Looks.fixed('anhTai'), dp.x, dp.y, 'left', 0, 'vui');
+      const sw = Math.round(Math.sin(t * 4) * 2);
+      R(g, dp.x - 9 + sw, dp.y - 13, 4, 3, '#f2c94c'); R(g, dp.x - 9 + sw, dp.y - 13, 4, 1, '#ffe27a');   // khăn lau xe
+    }
     if (pho() && H().partyTonight && !DTC.state.home.party.sky) P5().party(g, t, DTC.state.home.party.big);
     const cb2 = cobaYard();
     if (cb2) {                                                                       // Cô Ba ngồi ghế nhựa ngoài sân
@@ -433,6 +452,14 @@
     }
   }
   const gardenerAt = () => DTC.Helpers.ready && DTC.Helpers.here('lam-vuon') && !site() ? { x: YARD0 + 12, y: G.floorY + 2 } : null;
+  // Bước 7C: chú Hùng bảo vệ đứng cổng biệt thự ban đêm; anh Tài đứng lau ô tô (bãi đầu xóm / mái che) ban ngày
+  const guardAt = () => DTC.Helpers.ready && villa() && DTC.Helpers.here('bao-ve') ? { x: V().GATE.x + 66, y: G.floorY + 9 } : null;
+  function driverAt() {
+    if (!DTC.Helpers.ready || !DTC.Helpers.here('tai-xe')) return null;
+    const ob = carBox();
+    return ob ? { x: ob.x + ob.w + 12, y: ob.y } : null;
+  }
+  const people7c = () => [[guardAt(), 'bao-ve'], [driverAt(), 'tai-xe']].filter(p => p[0]);
   // Cô Ba về chơi: ban ngày ngồi sân, tối ra ban công (nếu có chỗ ngồi), khuya vô phòng
   function cobaAt() {
     if (!pho() || !H().cobaHere) return null;
@@ -597,6 +624,7 @@
       if (ot && x >= ot.x - 12 && x <= ot.x + 12 && y >= G.groundY - 16 && y <= G.groundY + 11) { DTC.emit('home:neighbor', { id: 'ongTam' }); return true; }
       const gs = gardenerAt();
       if (gs && x >= gs.x - 7 && x <= gs.x + 7 && y >= gs.y - 24 && y <= gs.y) { DTC.emit('helper:tap', { id: 'lam-vuon' }); return true; }
+      for (const [p, id] of people7c()) if (x >= p.x - 7 && x <= p.x + 7 && y >= p.y - 24 && y <= p.y) { DTC.emit('helper:tap', { id }); return true; }
       // xe máy trong sân, xe chở hàng đầu xóm → bảng Xe
       for (const b of [bikeBox(), cargoBox(), carBox()]) if (b && x >= b.x - 1 && x <= b.x + b.w + 1 && y >= b.y - b.h - 1 && y <= b.y + 1) { DTC.emit('xe:tap', {}); return true; }
       // món: chọn ô nhỏ nhất chứa điểm bấm

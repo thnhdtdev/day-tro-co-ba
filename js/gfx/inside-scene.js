@@ -371,7 +371,15 @@
   const HACT = {
     'giup-viec': [['cook', 3], ['water', 2], ['sweep', 4], ['laundry', 2], ['iron', 1], ['shelf', 1], ['fridge', 1], ['wash', 1], ['stairs', 2]],
     'lam-vuon': [['tend', 6], ['stairs', 1]],
+    'tai-xe': [['polish', 1]],                                              // Bước 7C: anh Tài lau xe dưới hầm (chỉ ở tầng hầm)
+    'bao-ve': [['patrol', 1]],                                              // chú Hùng đi tuần ngoài sân (chỉ ở tầng có sân)
   };
+  // Khu của người làm: 'out' sân / ban công / sân thượng, 'yard' chỉ sân trước, 'ham' tầng hầm, còn lại trong nhà
+  const HZONE = { 'lam-vuon': 'out', 'bao-ve': 'yard', 'tai-xe': 'ham' };
+  function zoneRooms(id) {
+    const z = HZONE[id];
+    return ROOMS.filter(r => z === 'out' ? outdoorRoom(r) : z === 'yard' ? r.yard : z === 'ham' ? r.id === 'ham' : !outdoorRoom(r) && !r.stairs);
+  }
   const outItems = () => Object.values(P()).filter(p => p.kind === 'floor' && outdoorRoom(room(p.room)));
   function helperAct(a, name) {
     if (name === 'sweep') {
@@ -379,6 +387,12 @@
       if (!t) return false;
       a.act = 'sweep';
       return walkTo(a, t, () => { a.state = 'do'; a.wait = U.rand(3, 5); });
+    }
+    if (name === 'patrol' || name === 'polish') {
+      const rm = U.pick(zoneRooms(a.id)), t = rm && U.pick(freeTiles(rm.id));
+      if (!t) return false;
+      a.act = name;
+      return walkTo(a, t, () => { a.state = 'do'; a.wait = U.rand(3, 6); if (name === 'polish') a.dir = 'up'; });
     }
     if (name === 'tend') {
       const p = U.pick(outItems()), tile = p && beside(p, px(p) + p.w * 8, ty(p.y + p.d) + 8);
@@ -391,9 +405,11 @@
   function updateHelper(id, dt) {
     let a = helpers[id];
     if (!DTC.Helpers.here(id)) { if (a) delete helpers[id]; return; }
-    const garden = id === 'lam-vuon';
+    const garden = id === 'lam-vuon', fixedZone = HZONE[id] === 'yard' || HZONE[id] === 'ham';
+    if (fixedZone && !zoneRooms(id).length) { if (a) delete helpers[id]; return; }   // tài xế, bảo vệ: không lên tầng khác
     if (!a) {
-      const rms = ROOMS.filter(r => garden ? outdoorRoom(r) : !outdoorRoom(r) && !r.stairs), rm = U.pick(rms), t = rm && U.pick(freeTiles(rm.id));
+      const rms = zoneRooms(id), rm = U.pick(rms), t = rm && U.pick(freeTiles(rm.id));
+      if (fixedZone && !t) return;
       const f = t ? feet(t[0], t[1]) : stairRoom() ? feet(...landing()) : null;
       if (!f) return;
       a = helpers[id] = { id, x: f.x, y: f.y, dir: 'down', walk: 0, state: t ? 'idle' : 'away', wait: t ? U.rand(0.5, 2) : U.rand(4, 12) };
@@ -411,7 +427,7 @@
     if (a.state === 'do') { a.wait -= dt; if (a.wait <= 0) { a.state = 'idle'; a.act = null; a.wait = U.rand(0.5, 1.5); } return; }
     a.wait -= dt;
     if (a.wait > 0) return;
-    const ok = n => n === 'sweep' || (n === 'stairs' ? !!stairRoom() : n === 'tend' ? outItems().length > 0 : !!(ACT[n] && P()[ACT[n].item]));
+    const ok = n => n === 'sweep' || n === 'patrol' || n === 'polish' || (n === 'stairs' ? !!stairRoom() : n === 'tend' ? outItems().length > 0 : !!(ACT[n] && P()[ACT[n].item]));
     const opts = HACT[id].filter(([n]) => ok(n));
     if (garden && !opts.some(([n]) => n === 'tend') && stairRoom()) { goAway(a, U.rand(8, 16)); return; }
     let r = Math.random() * opts.reduce((s, o) => s + o[1], 0), pick = opts.length ? opts[0][0] : null;
@@ -426,6 +442,15 @@
     if (a.state === 'do' && a.act === 'sweep') {                                // cây chổi quét qua quét lại
       const sw = Math.round(Math.sin(t * 6) * 2), bx = x + side * 6 + sw;
       R(g, bx, y - 12, 1, 10, '#a07a50'); R(g, bx - 2, y - 2, 5, 2, '#d8b860'); R(g, bx - 2, y - 1, 5, 1, '#b8983a');
+    } else if (a.state === 'do' && a.act === 'polish') {                        // khăn lau xe đưa qua đưa lại
+      const sw = Math.round(Math.sin(t * 5) * 2);
+      R(g, x - 2 + sw, y - 14, 4, 3, '#f2c94c'); R(g, x - 2 + sw, y - 14, 4, 1, '#ffe27a');
+    } else if (a.id === 'bao-ve' && DTC.Clock.night > 0.3) {                    // đèn pin ban đêm
+      const dx = a.dir === 'left' ? -1 : a.dir === 'right' ? 1 : 0, dy = a.dir === 'up' ? -1 : a.dir === 'down' ? 1 : 0;
+      g.save(); g.globalAlpha = 0.28; g.fillStyle = '#fff3b0';
+      for (let k = 1; k <= 4; k++) { const w = 2 + k * 2; g.fillRect(x + dx * (4 + k * 4) - w / 2, y - 8 + dy * (k * 4) - w / 4, w, w / 2 + 1); }
+      g.restore();
+      R(g, x + side * 5, y - 11, 2, 2, '#3a3e48'); R(g, x + side * 6, y - 11, 1, 1, '#fff3b0');
     } else if (a.state === 'do' && a.act === 'tend') {                          // bình tưới, nước rơi
       const bx = x + side * 7;
       R(g, bx - 2, y - 9, 5, 4, '#4f9e6a'); R(g, bx - 1, y - 10, 3, 1, '#6cc08b'); R(g, bx + side * 3, y - 9, 2, 1, '#4f9e6a');

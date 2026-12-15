@@ -1,4 +1,6 @@
 // Người làm ở Nhà mình (data/helpers.js, KICH-BAN-NHA.md mục Người làm, Bước 5C): dì Hai giúp việc, chú Sáu làm vườn.
+//   Bước 7C: anh Tài tài xế (cần ô tô; Garage.parking = khỏi gửi bãi, hospital vui thêm khi chở đi viện, Cô Ba +driverScore;
+//   bán hết ô tô thì tự nghỉ) · chú Hùng bảo vệ (nhà 4; guard: trộm bắt được hết).
 //   state.home.helpers = { [id]: { days (ngày làm tháng này, trả cuối tháng), since (tháng thuê), off (ngày nghỉ còn lại: không có mặt),
 //                                   adv (tiền ứng còn trừ), advPer (trừ mỗi tháng), unpaid (ngày nghỉ không lương tháng này) } }
 //   Mỗi ngày: người đang làm +1 ngày (ngày thuê tính luôn), đang nghỉ thì off−1. Cuối tháng: lương = wage × ngày / 30, trừ tiền ứng.
@@ -20,6 +22,8 @@
       DTC.on('day:start', () => this.day());
       DTC.on('month:start', () => this.month());
       DTC.on('month:end', () => this.pay());
+      // hết ô tô thì tài xế nghỉ
+      DTC.on('xe:change', ({ kind }) => { if (kind === 'car' && this.hired('tai-xe') && !DTC.Garage.hasCar) this.fire('tai-xe'); });
     },
     get ready() { return !!(DTC.state && DTC.state.home && DTC.state.home.helpers); },
 
@@ -40,6 +44,7 @@
       if (!x) return { ok: false, why: 'Không có' };
       if (this.hired(id)) return { ok: false, why: 'Đang làm' };
       if (DTC.state.home.tier < x.tier) return { ok: false, why: 'Cần ' + DTC.data.home.tiers[x.tier].name.toLowerCase(), lock: true };
+      if (x.car && !DTC.Garage.hasCar) return { ok: false, why: D().noCar, lock: true };
       return { ok: true };
     },
     hire(id) {
@@ -69,6 +74,8 @@
     get partyMul() { return this.has('giup-viec') ? D().maid.party : 1; },
     get petBond() { return this.has('giup-viec') ? D().maid.petBond : 0; },
     get cobaScore() { return this.has('giup-viec') ? D().maid.cobaScore : 0; },
+    get driverScore() { return this.has('tai-xe') ? D().driver.cobaScore : 0; },
+    get guard() { return this.has('bao-ve'); },
     get noCare() { return this.has('lam-vuon'); },
     get produceMul() { return this.has('lam-vuon') ? D().garden.produce : 1; },
     // Sang: chú Sáu chăm thì mỗi món vườn đang có +1
