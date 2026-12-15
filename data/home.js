@@ -766,14 +766,15 @@ DTC.data.home = {
     ] },
   ],
 
-  // Hạng nhà theo điểm Sang. Số mốc là số đầu, chỉnh bằng bot ở bước cuối.
+  // Hạng nhà theo điểm Sang. Mốc chỉnh bằng bot (Bước 8D): Gọn gàng đầu Chương 1, Ấm cúng cuối Chương 1 (dành ~30% tiền dư cho nhà),
+  //   Khá giả cuối Chương 2 (đã sửa nhà), Sang chảnh khi có nhà 3 tầng, Siêu VIP cần biệt thự siêu VIP.
   ranks: [
     { min: 0, name: 'Tạm bợ' },
-    { min: 50, name: 'Gọn gàng', coba: 'Bà Chín kể con sắm đồ mới rồi hả? Nhà cô hồi đó ngủ chiếu mười năm đó. Ở cho đàng hoàng nha con.' },
-    { min: 150, name: 'Ấm cúng', xom: 3, coba: 'Nghe nói nhà cô giờ ấm cúng ghê. Cô mừng, có dịp cô về coi.' },
-    { min: 300, name: 'Khá giả', xom: 3, coba: 'Con làm ăn được rồi đó. Nhưng nhớ: có tiền thì để dành, đừng khoe quá người ta mượn hoài.' },
-    { min: 550, name: 'Sang chảnh', xom: 5, coba: 'Bà Chín nói cả xóm Hoa Sứ ai cũng biết nhà con rồi. Cô nở mày nở mặt ghê!' },
-    { min: 900, name: 'Siêu VIP', xom: 5, coba: 'Đỉnh nóc, kịch trần, bay phấp phới luôn con ơi! Cô về tận nơi coi mới được.' },
+    { min: 25, name: 'Gọn gàng', coba: 'Bà Chín kể con sắm đồ mới rồi hả? Nhà cô hồi đó ngủ chiếu mười năm đó. Ở cho đàng hoàng nha con.' },
+    { min: 70, name: 'Ấm cúng', xom: 3, coba: 'Nghe nói nhà cô giờ ấm cúng ghê. Cô mừng, có dịp cô về coi.' },
+    { min: 160, name: 'Khá giả', xom: 3, coba: 'Con làm ăn được rồi đó. Nhưng nhớ: có tiền thì để dành, đừng khoe quá người ta mượn hoài.' },
+    { min: 420, name: 'Sang chảnh', xom: 5, coba: 'Bà Chín nói cả xóm Hoa Sứ ai cũng biết nhà con rồi. Cô nở mày nở mặt ghê!' },
+    { min: 750, name: 'Siêu VIP', xom: 5, coba: 'Đỉnh nóc, kịch trần, bay phấp phới luôn con ơi! Cô về tận nơi coi mới được.' },
   ],
 
   xom: { start: 20, max: 100, hello: 5 },

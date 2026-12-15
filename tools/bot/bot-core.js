@@ -1,0 +1,114 @@
+// Bot chơi Dãy Trọ Cô Ba trong trình duyệt (chạy trong trang). window.BOT.run(opts) → { months: [...] }
+// Chính sách "người chơi siêng vừa phải": nhận người xem ở giá tối đa, thu tiền cho khất, sửa đồ hư, sửa cơ bản khi bền < 50,
+// mở tiệm khi đủ tiền, nhập đầy kệ mỗi sáng, Tính hết mỗi giờ game, nâng tiệm khi dư; nâng cấp phòng rẻ nhất khi dư nhiều.
+// Nhà mình: opts.home(policyCtx) gọi mỗi ngày (bot chi tiêu nhà mình), null thì không đụng.
+(function () {
+  const STEP = 1 / 60;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const log = [];
+  const S = () => DTC.state;
+
+  function answerModal() {
+    const bar = document.getElementById('modal-buttons');
+    const b = bar.querySelector('.auto-pick') || bar.children[0];
+    if (b) { b.click(); return true; }
+    return false;
+  }
+  function monthEnd() {
+    const me = S().monthEnd;
+    if (!me) return false;
+    if (me.stage === 'rent') {
+      for (const id of DTC.Rent.rooms()) {
+        const r = me.results[id];
+        if (!r) { DTC.Rent.knock(id); return true; }
+        if (r.status === 'xinKhat' || r.status === 'neMat') { DTC.Rent.resolve(id, 'khat'); return true; }
+      }
+      if (DTC.Rent.rentDone) { DTC.Rent.toSummary(); return true; }
+      return true;
+    }
+    // Tổng kết: ghi lại rồi sang tháng
+    DTC.Rent.finish();
+    BOT.snap(me);
+    const box = document.getElementById('monthend'); if (box && !S().monthEnd) box.hidden = true;
+    return true;
+  }
+
+  function dayPolicy(opts) {
+    const s = S(), money = () => s.money;
+    // Nhận người xem đã tới (có phòng trống)
+    for (const v of s.viewing.list.slice()) {
+      if (!v.arrived) continue;
+      const empty = DTC.Viewing.emptyRooms();
+      if (!empty.length) break;
+      const room = empty.includes(v.room) ? v.room : empty[0];
+      const price = DTC.Viewing.maxPrice(v, room, true, 0);
+      DTC.Viewing.offer(v, room, price, true, 0);
+    }
+    // Sửa đồ hư, trần dột, sửa cơ bản
+    for (const r of s.rooms) {
+      for (const k of r.broken.slice()) DTC.Upkeep.fixBreak(r.id, k);
+      if (r.leak) DTC.Upkeep.fixLeak(r.id);
+      if (r.durability < 50 && money() > 3e6) DTC.Upkeep.repair(r.id, 'sua-co-ban');
+    }
+    // Tiệm tạp hoá
+    const sh = s.shop;
+    if (!sh.open && money() > 3e6 && s.time.day >= 2) DTC.Shop.open();
+    if (sh.open) {
+      if (!sh.order && money() > 2e6) DTC.Shop.order(DTC.Shop.fillUp());
+      if (opts.shopUp && DTC.Shop.next && !DTC.Shop.upgradeBlock() && money() > DTC.Shop.next.cost + opts.buffer()) DTC.Shop.upgrade();
+      if (opts.staff && DTC.Shop.canHire && !sh.staff) DTC.Shop.hire();
+    }
+    // Nâng cấp phòng (rẻ nhất) khi dư nhiều
+    if (opts.roomUp) {
+      for (let k = 0; k < 2; k++) {
+        let best = null;
+        for (const r of s.rooms) for (const l of DTC.data.upgrades.room) {
+          const n = DTC.Upkeep.next(l, DTC.Upkeep.level(r.id, l.id));
+          if (n && (!best || n.price < best.n.price)) best = { r, l, n };
+        }
+        if (!best || money() < best.n.price + opts.buffer()) break;
+        DTC.Upkeep.upRoom(best.r.id, best.l.id);
+      }
+    }
+    // Chương 2: xây tầng 2 tự bỏ tiền khi đủ (uy tín khu phố: coi như người chơi làm việc hàng xóm nhờ cho đủ 40)
+    if (opts.tang2 && DTC.Construction.unlocked() && !s.built.tang2 && !s.construction && money() >= 1e8 + 5e6) {
+      if (s.hood && s.hood.rep < DTC.data.hood.levels.permit) s.hood.rep = DTC.data.hood.levels.permit;
+      if (DTC.Construction.start('tang2', false)) BOT.log.push('T' + s.time.m + ' xây tầng 2');
+    }
+    // Nhận thưởng việc Cô Ba / nhiệm vụ
+    try { for (const c of DTC.TaskCard.pending()) DTC.TaskCard.claim(c, null); } catch (e) { }
+    if (opts.home) { try { opts.home(BOT); } catch (e) { BOT.err.push('home: ' + e.message); } }
+  }
+
+  window.BOT = {
+    log, err: [], months: [],
+    snap(me) {
+      const s = S(), H = s.home, last = s.history[s.history.length - 1];
+      BOT.months.push({
+        m: s.time.m, ch: DTC.Chapters.n, money: s.money, debt: s.debt, tenants: DTC.Tenants.list().length,
+        net: last ? last.income + last.spend : null, inc: last ? last.income : null, exp: last ? last.spend : null,
+        shop: s.shop.lvl, sang: DTC.Home.sang, rank: DTC.Home.rankIndex, tier: H.tier, nha: last && last.nha ? last.nha : null,
+        homeSpent: H.spent, monthly: DTC.Home.monthly,
+      });
+    },
+    async run(opts) {
+      opts = Object.assign({ months: 24, tang2: true, roomUp: true, shopUp: true, staff: false, buffer: () => (S().debt > 0 ? 8e6 : 5e6) }, opts || {});
+      const t0 = performance.now(), m0 = S().time.m;
+      let lastDay = -1, lastHour = -1, guard = 0;
+      while (S().time.m - m0 < opts.months && !S().lost && guard++ < 5e6) {
+        if (DTC.UI.modalOpen) { answerModal(); await sleep(0); continue; }
+        if (S().monthEnd) { monthEnd(); await sleep(0); continue; }
+        if (DTC.Tips && DTC.Tips.showing) { document.querySelector('#tip .big-btn.small:not(.alt)')?.click(); }
+        const holds = [...DTC.Game.holds].filter(h => h !== 'modal' && h !== 'month');
+        if (holds.length) { for (const h of holds) DTC.Game.release(h); BOT.log.push('release ' + holds.join(',')); }
+        // chạy 1 giờ game
+        for (let i = 0; i < 50 && DTC.Game.running && !S().monthEnd; i++) DTC.call('update', STEP);
+        const day = S().time.m * 100 + S().time.day, hour = Math.floor(DTC.Clock.hour);
+        if (hour !== lastHour) { lastHour = hour; if (S().shop.open && DTC.ShopScene.waiting) DTC.ShopScene.checkoutAll(); }
+        if (day !== lastDay) { lastDay = day; dayPolicy(opts); }
+        if (guard % 40 === 0) await sleep(0);
+      }
+      return { ms: Math.round(performance.now() - t0), lost: S().lost || null, months: BOT.months, err: BOT.err, log: BOT.log.slice(-20) };
+    },
+  };
+})();

@@ -1,0 +1,37 @@
+// Chạy bot cân tiền (Bước 8D Nhà mình). Cần: máy chủ thử đang chạy (python3 tools/serve.py), Node + playwright-core, Chromium.
+//   EXE=<đường dẫn chrome-headless-shell> node tools/bot/run.js [seed] [số tháng] [kiểu]
+//   kiểu: day (chỉ lo dãy trọ, không đụng nhà) · nha30 (dành 30% tiền dư cho nhà, không để dành xây) · menha (Chương 1 30%, Chương 2 50%,
+//         sau đó 90%, để dành xây cấp nhà) · nangphong (lo dãy trọ, dư bao nhiêu nâng cấp phòng bấy nhiêu)
+//   In tiền mỗi quý, tháng lên từng hạng nhà / cấp nhà, số tháng âm tiền. Bot chơi trong trang: tools/bot/bot-core.js, chi tiêu nhà: pol-home.js.
+const { chromium } = require('playwright-core');
+(async () => {
+  const [seed = '11', months = '72', kind = 'menha'] = process.argv.slice(2);
+  const KIND = {
+    day: { roomUp: false },
+    nangphong: { roomUp: true },
+    nha30: { roomUp: false, home: true, FRAC: [0.3, 0.3, 0.3], SAVE: 0 },
+    menha: { roomUp: false, home: true, FRAC: [0.3, 0.5, 0.9], SAVE: 1 },
+  }[kind];
+  if (!KIND) { console.log('Kiểu không có: ' + kind); process.exit(1); }
+  const b = await chromium.launch({ executablePath: process.env.EXE || undefined });
+  const p = await (await b.newContext({ viewport: { width: 1000, height: 700 } })).newPage();
+  const errs = [];
+  p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://127.0.0.1:8731/?seed=' + seed);
+  await p.waitForTimeout(1500);
+  await p.addScriptTag({ path: __dirname + '/bot-core.js' });
+  if (KIND.home) {
+    await p.evaluate(k => { window.FRAC = k.FRAC; window.SAVE = k.SAVE; }, KIND);
+    await p.addScriptTag({ path: __dirname + '/pol-home.js' });
+  }
+  const r = await p.evaluate(([m, k]) => BOT.run(Object.assign({ months: +m }, window.POLICY || {}, { roomUp: k.roomUp })), [months, KIND]);
+  const tr = n => (n / 1e6).toFixed(0) + 'tr';
+  console.log('Ván seed ' + seed + ', ' + months + ' tháng, kiểu ' + kind + ' (' + (r.ms / 1000).toFixed(1) + ' giây)' + (r.lost ? ' · THUA: ' + r.lost : ''));
+  for (const x of r.months) if (x.m % 3 === 0) console.log('  T' + x.m + ' · Chương ' + x.ch + ' · tiền ' + tr(x.money) + (x.debt ? ' · nợ ' + tr(x.debt) : '') + ' · người thuê ' + x.tenants + ' · tiệm cấp ' + x.shop + ' · Sang ' + x.sang + ' · hạng ' + x.rank + ' · nhà cấp ' + x.tier);
+  const first = {};
+  for (const x of r.months) { for (let i = 1; i <= x.rank; i++) if (first['hạng ' + i] == null) first['hạng ' + i] = x.m; if (first['nhà ' + x.tier] == null) first['nhà ' + x.tier] = x.m; }
+  console.log('Lên lần đầu (tháng): ' + JSON.stringify(first));
+  console.log('Tháng âm tiền: ' + r.months.filter(x => x.money < 0).length + ' · việc lớn: ' + (r.log.join('; ') || 'không'));
+  if (errs.length || r.err.length) console.log('LỖI:', errs.concat(r.err).slice(0, 5));
+  await b.close();
+})();

@@ -168,6 +168,7 @@ tools/do-trong-nha.html  xem thử đồ trong nhà nhìn từ trên, mọi món
 tools/icon.html       icon game 32×32 (xuất ra assets/icons/)
 privacy.html          Điều khoản & Chính sách bảo mật (màn hình đầu trỏ tới)
 firestore.rules       quy tắc bảo mật Firestore (dán vào Firebase Console): mỗi người chỉ đọc / ghi ván của mình
+tools/bot/            bot cân tiền (Bước 8D Nhà mình): bot-core.js chơi trong trang, pol-home.js chi tiêu nhà mình, run.js (Node + playwright-core) in tiền mỗi quý, tháng lên hạng / cấp nhà
 tools/version.py      đổi số phiên bản (màn hình đầu) + gắn ?v= cho file JS / CSS trong index.html trước khi đưa lên web (docs/DEPLOY.md)
 ```
 
