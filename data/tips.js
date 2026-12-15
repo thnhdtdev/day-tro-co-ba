@@ -3,7 +3,7 @@
 // tips[id]: lần đầu gặp chuyện gì thì Cô Ba nhắn một lần. Khi nào hiện: xem WHEN trong js/ui/tips.js (cùng id).
 //   { text, book: id mục Sổ tay để bấm "Xem sổ tay" (không bắt buộc), ch: chương có chuyện này (ván cũ nâng bản lưu: chương đã qua coi như đã biết) }
 // book: các mục Sổ tay (nút ? trên thanh trên). { id, title, icon (px-icon), lock: tính năng chưa mở thì khoá (DTC.Chapters.has),
-//   lockRival: khoá tới khi Trọ Xanh mở, lines: [dòng] }
+//   lockRival: khoá tới khi Trọ Xanh mở, lockHome: khoá tới khi về Nhà mình lần đầu (Bước 8B), lines: [dòng] }
 DTC.data.tips = {
   tips: {
     'tinh-huong': { ch: 1, book: 'tinh-huong',
@@ -56,6 +56,23 @@ DTC.data.tips = {
       text: 'Phòng 1 sát mặt hẻm, cải tạo thành ki-ốt cho người ta mở tiệm được. Tiền mặt bằng cao hơn tiền phòng, nhưng tiệm đắt hay ế cũng ảnh hưởng tới mình.' },
     'doi-thu': { ch: 2, book: 'doi-thu',
       text: 'Cuối hẻm mở Trọ Xanh rồi! Bên đó rẻ, sẽ giành khách, dụ người của mình qua. Giữ người ở vui, giữ sao cao là không sợ.' },
+    // ----- Nhà mình (Bước 8B) -----
+    'nha-minh': { ch: 1, book: 'nha-minh',
+      text: 'Nhà cũ của cô đó con, cứ ở đi khỏi tốn tiền. Bấm Mua sắm để sắm đồ: đồ càng xịn thì điểm Sang càng cao, lên hạng nhà, hàng xóm nể. Có món giúp dãy trọ nữa: máy tính đăng tin thêm người xem phòng, bàn thờ Thần Tài ngày vía tiệm đông khách.' },
+    'nha-trong': { ch: 1, book: 'nha-minh',
+      text: 'Trong nhà nhìn từ trên xuống cho dễ coi. Bấm vào món để xem, nâng cấp. Bấm Bố trí rồi kéo đồ để sắp xếp lại chỗ. Nhà nhiều tầng thì có nút lên lầu, xuống lầu.' },
+    'nha-sang-ten': { ch: 2, book: 'nha-xay',
+      text: 'Nhà sang tên con rồi đó! Giờ sửa được: bấm Nhà & hạng → Sửa nhà 40 triệu, một tháng xong, hết dột, lát gạch, có gác lửng. Đồ gắn vào nhà (sàn, tủ bếp, phòng tắm, cổng…) phải sửa nhà rồi mới mua được.' },
+    'nha-pho': { ch: 2, book: 'nha-xay',
+      text: 'Xây nhà phố 2 tầng được rồi con! Phải đập nhà xây lại 3 tháng, ở tạm nhà bà Chín. Thiếu tiền thì vay chị Hằng (tự bỏ một phần, còn lại cộng vào nợ ngân hàng), nhớ chừa tiền xoay cuối tháng.' },
+    'nha-lo-dat': { ch: 2, book: 'nha-xay',
+      text: 'Lô đất trống bên cạnh đang treo bảng bán đó con. Mua được thì gộp hai lô xây biệt thự sân vườn: hồ bơi, sân chơi, có chỗ đậu ô tô khỏi gửi bãi. Bấm Nhà & hạng mà coi.' },
+    'nha-thu': { ch: 1, book: 'nha-thu',
+      text: 'Có thú cưng rồi! Mỗi ngày bấm vuốt một lần cho thân. Sắm ổ nằm, đồ chơi, áo thì thân lên nhanh hơn. Thân cao là có tài: mèo bắt chuột, chó giữ nhà, chim hót thi. Tiền ăn trừ cuối tháng.' },
+    'nha-xe': { ch: 1, book: 'nha-xe',
+      text: 'Xe mới đẹp ghê! Mà xe xịn có cái giá nha con: tăng giá phòng thì người thuê giận hơn, có người thấy chủ giàu hỏi mượn tiền. Bù lại khách văn phòng, người nước ngoài tin mình, ít mặc cả.' },
+    'nha-nguoi': { ch: 2, book: 'nha-nguoi',
+      text: 'Nhà rộng rồi, một mình lo không xuể. Bấm Người làm để thuê dì Hai giúp việc (nấu ăn, chăm thú) hay chú Sáu làm vườn. Lương tính theo ngày làm, trả cuối tháng.' },
   },
 
   book: [
@@ -138,11 +155,52 @@ DTC.data.tips = {
       'Xong việc thì khung sáng lên, có nút xanh "Nhận": bấm vào mới nhận thưởng, rồi Cô Ba giao việc mới.',
       'Việc khó làm lúc đó thì bấm Đổi việc (mỗi ngày 1 lần). 30 ngày chưa làm được thì Cô Ba tự đổi.',
       'Chương 2: nhóm nhiệm vụ làm lần lượt, thêm 3 việc nhỏ mỗi tháng.',
+      'Về Nhà mình rồi thì Cô Ba giao cả việc ở nhà: sắm đồ, lên Sang, Thân xóm, vuốt thú cưng, sắm xe.',
     ] },
     { id: 'thoi-gian', title: 'Thời gian & lưu', icon: 'gear', lines: [
       'Một ngày 20 giây. Nút ×1/×2 để chạy nhanh, II (hoặc phím cách) để tạm dừng.',
       'Mở bảng (Nâng cấp, Sổ người thuê, Nhóm review…) thì game vẫn chạy. Chỉ khi có hộp cần quyết định (tình huống, Cô Ba gọi, thu tiền cuối tháng) thì thời gian đứng yên.',
       'Game tự lưu. Đăng nhập Google (Cài đặt) để lưu lên mạng, đổi máy vẫn chơi tiếp.',
+    ] },
+    // ----- Nhà mình (Bước 8B) -----
+    { id: 'nha-minh', title: 'Nhà mình', icon: 'house', lockHome: true, lines: [
+      'Nhà mình ở xóm Hoa Sứ, cảnh riêng không dính tới dãy trọ. Nút Nhà mình ở thanh dưới để qua lại, ở nhà thì dãy trọ vẫn chạy.',
+      'Lúc đầu ở nhà cũ của Cô Ba, khỏi tốn tiền. Mua sắm (ngăn kéo dưới màn hình) để sắm đồ từng khu: phòng khách, phòng ngủ, bếp, tắm, sân vườn…',
+      'Mỗi món có nhiều cấp. Món càng xịn, điểm Sang càng cao. Đủ Sang thì lên hạng nhà (6 hạng), Cô Ba gọi khen, Thân xóm tăng.',
+      'Thân xóm: hàng xóm Hoa Sứ quý mình cỡ nào. Lên khi chào hỏi, chia quà, giúp đỡ, mời tiệc; tụt khi gây ồn.',
+      'Có món nối qua dãy trọ: máy tính đăng tin (thêm người xem phòng), Thần Tài (ngày vía tiệm đông), vườn rau, gà (rau, trứng lên kệ tiệm).',
+      'Đồ dùng tốn điện nước, vườn tốn tiền chăm, trừ cuối tháng. Coi trong bảng Quản lý → Thu chi, dòng Nhà mình chia từng nhóm.',
+      'Vào nhà: nhìn từ trên xuống, bấm Bố trí để kéo đồ đổi chỗ. Âm tiền cuối tháng thì có nút Bán bớt đồ.',
+    ] },
+    { id: 'nha-xay', title: 'Sửa & xây nhà', icon: 'hammer', lockHome: true, lines: [
+      'Trả xong nợ, sang Chương 2 Cô Ba sang tên nhà cho mình. Có tên rồi mới sửa, xây được. Nhà mình không cần xin giấy phép.',
+      'Sửa nhà 40tr, 1 tháng: hết dột, gác lửng. Đồ gắn vào nhà (sàn, tủ bếp, phòng tắm, cổng, sơn) phải sửa nhà rồi mới mua.',
+      'Nhà phố 2 tầng 280tr, 3 tháng, đập nhà nên ở tạm nhà bà Chín. Có phòng Cô Ba, phòng làm việc, ban công. Xong thì tiệc tân gia.',
+      'Nhà 3 tầng + sân thượng 180tr, 2 tháng, vẫn ở trong nhà (mở khi xong Chương 2).',
+      'Biệt thự: mua lô đất bên cạnh 400tr (sang tên 3 ngày), rồi xây gộp 600tr, 4 tháng: hồ bơi, sân chơi, phòng giải trí, gym, mái che ô tô.',
+      'Siêu VIP 800tr, 3 tháng: tầng hầm 4 ô tô, thang máy kính, hồ bơi vô cực trên sân thượng.',
+      'Từ nhà phố, thiếu tiền thì vay chị Hằng: tự bỏ một phần, phần còn lại cộng vào nợ ngân hàng, trả dần cuối tháng.',
+    ] },
+    { id: 'nha-thu', title: 'Thú cưng', icon: 'star', lockHome: true, lines: [
+      'Thú cưng phải mua (từ mèo ta 300k tới vẹt xám 20tr), trừ mèo cam tự theo về. Nhà càng lớn càng nuôi được nhiều.',
+      'Mỗi ngày vuốt một lần cho thân. Ổ nằm, đồ chơi, áo, đồ ăn xịn làm thân lên nhanh.',
+      'Thân cao là có tài: mèo bắt chuột, chó giữ nhà (bắt trộm), chim hót thi với ông Tám, vẹt nói.',
+      'Mèo cái có thể đẻ (cho bớt hay nuôi hết); triệt sản thì khỏi lo. Thú biếng ăn thì đem đi thú y.',
+      'Tiền ăn trừ cuối tháng. Mỗi con +Sang.',
+    ] },
+    { id: 'nha-xe', title: 'Xe', icon: 'key', lockHome: true, lines: [
+      'Xe số cũ chạy từ hồi văn phòng. Đổi xe thì xe cũ bán lại 30%. Từ xe tay ga thì chạy đi lấy hàng liền được (2 giờ có hàng).',
+      'Xe chở hàng (ba gác, xe tải) làm giá nhập hàng tiệm rẻ hơn.',
+      'Ô tô: hẻm nhỏ phải gửi bãi đầu xóm. Biệt thự đậu 2 chiếc, siêu VIP hầm 4 chiếc. Cô Ba về thì lái ra sân bay đón, người thuê ốm thì chở đi viện.',
+      'Cái giá của xe xịn: tăng giá phòng thì người thuê giận hơn, có người hỏi mượn tiền. Khách văn phòng, người nước ngoài thì tin mình, ít mặc cả.',
+      'Phụ kiện: khoá (khỏi bị bẻ gương), mũ, dán / độ (độ pô thì ông Tám than ồn). Mua xe mới có khi bốc được biển số đẹp.',
+    ] },
+    { id: 'nha-nguoi', title: 'Người làm', icon: 'book', lockHome: true, lines: [
+      'Từ nhà phố mới thuê được. Lương tính theo ngày làm, trả cuối tháng.',
+      'Dì Hai giúp việc 5tr: tiệc ở nhà rẻ hơn, thú cưng tự thân lên, Cô Ba về vui hơn.',
+      'Chú Sáu làm vườn 2tr: khỏi tốn tiền chăm vườn, rau trái nhiều hơn, vườn +Sang.',
+      'Anh Tài tài xế 8tr (cần ô tô): khỏi gửi bãi, chở người thuê đi viện giùm, đón Cô Ba.',
+      'Chú Hùng bảo vệ 7tr (biệt thự): trộm vô là bắt được hết.',
     ] },
     { id: 'hop-dong', title: 'Hợp đồng & điện nước', icon: 'book', lock: 'hopDong', lines: [
       'Cho thuê hoặc bấm người đang ở để ký hợp đồng 6 / 12 tháng. Hài lòng từ 50 mới chịu ký.',

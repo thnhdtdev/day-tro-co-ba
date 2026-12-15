@@ -22,7 +22,7 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   life.js             cuộc đời người thuê (V2): các lần sang giai đoạn + tình huống hẹn (scheduled)
   specials.js         người đặc biệt (V2): 8 người, chương nào ghé, các bước chuỗi chuyện + tình huống của chuỗi
   tasks.js            nhiệm vụ theo chương (V2): nhóm nhiệm vụ (chỉ số / đếm việc / giữ n tháng liền) + việc trong tháng + việc Cô Ba giao thêm (side: chain, pool; Bước 8A có việc Nhà mình)
-  tips.js             chỉ dẫn đúng lúc (tips: lời Cô Ba lần đầu gặp chuyện gì) + Sổ tay chủ trọ (book: các mục, khoá theo tính năng)
+  tips.js             chỉ dẫn đúng lúc (tips: lời Cô Ba lần đầu gặp chuyện gì) + Sổ tay chủ trọ (book: các mục, khoá theo tính năng: lock chương, lockRival, lockHome; Bước 8B có chỉ dẫn + mục Nhà mình)
                       + side: việc Cô Ba giao thêm (chain làm lần lượt, hết thì bốc pool, làm hoài không hết)
   hood.js             khu phố (V2): cô Tư (lầu nhà đầu hẻm, upper), anh Sơn (quán dưới nhà cô Tư, front), chú Bảy, mốc uy tín, việc làm ở từng nhà, việc hàng xóm nhờ, tiệc mời hẻm
   rival.js            Trọ Xanh (V2): tháng mở, danh tiếng, giành khách, nhảy trọ, chuỗi chuyện chú Hai (tình huống 'tx-…')
@@ -151,7 +151,7 @@ js/ui/                GIAO DIỆN HTML
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại
   tips.js             chỉ dẫn đúng lúc: lần đầu gặp chuyện gì thì Cô Ba nhắn một lần (WHEN: theo sự kiện hoặc xét điều kiện), tắt được (state.tips)
   support.js          Ủng hộ chủ trọ: bảng VietQR + số tài khoản (nút chép), mở từ màn hình đầu và Cài đặt (CONFIG.support)
-  handbook.js         Sổ tay chủ trọ (nút ? thanh trên): mục bên trái, nội dung bên phải; mục chưa mở thì khoá
+  handbook.js         Sổ tay chủ trọ (nút ? thanh trên): mục bên trái, nội dung bên phải; mục chưa mở thì khoá; đang ở Nhà mình thì mở vào mục Nhà mình
   tutorial.js         hướng dẫn tháng đầu (sau intro + cuộc gọi Cô Ba, ván mới; xem lại trong Cài đặt): 11 bước, che màn hình chừa ô sáng + mũi tên + lời Cô Ba, bấm đúng chỗ mới sang bước (state.tut)
   intro.js            đoạn mở đầu khi bắt đầu ván mới (xem lại trong Cài đặt): 5 cảnh vẽ pixel trên canvas riêng 256×144 (văn phòng, dọn đồ, chất đồ lên xe, chạy qua Sài Gòn có Landmark 81, vào hẻm 47), chữ thoại HTML, chạm để tua, Bỏ qua
   cloud.js            đăng nhập Google + lưu ván lên mạng (Firebase Auth + Firestore saves/{uid}): nạp thư viện trong nền khi mở trên web, gửi ván lên tối đa mỗi 2 phút / cuối tháng / khi rời trang, so giờ lưu hai bên và hỏi chơi ván nào; cấu hình ở CONFIG.firebase

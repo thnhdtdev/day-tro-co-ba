@@ -1,6 +1,6 @@
 // Sổ tay chủ trọ (nút ? trên thanh trên): các mục ngắn về cách chơi, lời ở data/tips.js (book).
 //   Máy tính: danh sách mục bên trái, nội dung bên phải. Điện thoại: hàng mục ở trên (cuộn ngang), nội dung dưới.
-//   Mục của tính năng chưa mở (Chương 2, Trọ Xanh) thì khoá. Nút xem lại hướng dẫn tháng đầu.
+//   Mục của tính năng chưa mở (Chương 2, Trọ Xanh, Nhà mình chưa về lần nào) thì khoá. Đang ở Nhà mình thì mở Sổ tay vào mục Nhà mình. Nút xem lại hướng dẫn tháng đầu.
 //   Mở từ chỉ dẫn (tips.js) thì mở đúng mục. Đang mở thì thời gian đứng yên (lý do 'handbook').
 (function () {
   const $ = id => document.getElementById(id);
@@ -9,8 +9,9 @@
   const icon = name => { const s = el('span', 'px-icon ' + name); s.setAttribute('aria-hidden', 'true'); return s; };
   let cur = null;
 
-  const locked = x => (x.lock && !DTC.Chapters.has(x.lock)) || (x.lockRival && !(DTC.Rival && DTC.Rival.open));
-  const lockText = x => (x.lockRival ? 'Mở khi Trọ Xanh khai trương (giữa Chương 2).' : 'Mở ở Chương 2.');
+  const homeMet = () => !!(DTC.state && DTC.state.home && DTC.state.home.met);
+  const locked = x => (x.lock && !DTC.Chapters.has(x.lock)) || (x.lockRival && !(DTC.Rival && DTC.Rival.open)) || (x.lockHome && !homeMet());
+  const lockText = x => (x.lockRival ? 'Mở khi Trọ Xanh khai trương (giữa Chương 2).' : x.lockHome ? 'Mở khi về Nhà mình lần đầu (nút Nhà mình ở thanh dưới).' : 'Mở ở Chương 2.');
 
   function render() {
     const card = $('handbook-card'), list = DTC.data.tips.book;
@@ -57,6 +58,7 @@
     },
     open(id) {
       if (id) cur = id;
+      else if (DTC.Render && (DTC.Render.where === 'home' || DTC.Render.where === 'trong') && !/^nha-/.test(cur || '')) cur = 'nha-minh';
       render();
       $('handbook').hidden = false;
     },
