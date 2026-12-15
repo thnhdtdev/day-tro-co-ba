@@ -42,9 +42,9 @@
       // Cuối tháng: trả tiền điện cho đồ trong nhà (máy lạnh, tủ lạnh…)
       DTC.on('month:end', () => {
         const m = this.itemsMonthly;                        // tiền ăn thú cưng trừ riêng ở pets.js
-        if (m > 0) DTC.Economy.add(-m, 'Nhà mình: điện nước đồ dùng', 'nha');
+        if (m > 0) DTC.Economy.add(-m, 'Nhà mình: điện nước đồ dùng', 'nha.song');
         const c = this.care;
-        if (c > 0) DTC.Economy.add(-c, 'Nhà mình: chăm vườn (nước, phân)', 'nha');
+        if (c > 0) DTC.Economy.add(-c, 'Nhà mình: chăm vườn (nước, phân)', 'nha.song');
       });
       // Mở tiệm tạp hoá: rau trứng trong giỏ lên kệ luôn
       DTC.on('shop:open', () => {
@@ -126,7 +126,7 @@
       const x = this.slot(id), L = this.level(id);
       if (!x || !x.spot || L < 1) return null;
       const back = this.refund(id);
-      if (back > 0) DTC.Economy.add(back, 'Bán ve chai: ' + x.lv[L].name.toLowerCase(), 'nha');
+      if (back > 0) DTC.Economy.add(back, 'Bán ve chai: ' + x.lv[L].name.toLowerCase(), 'nha.do');
       delete S().lv[id];
       DTC.emit('home:buy', { id, lv: 0, from: L, slot: x, item: x.lv[0], sang: -x.w * L });
       return { back };
@@ -223,7 +223,7 @@
       const c = this.lotCheck(loan);
       if (!c.ok) return c;
       const T = D().tiers[4], s = DTC.state, borrow = loan ? this.lotLoanAmount() : 0;
-      DTC.Economy.add(-(T.lot - borrow), 'Nhà mình: mua lô đất bên cạnh', 'nha');
+      DTC.Economy.add(-(T.lot - borrow), 'Nhà mình: mua lô đất bên cạnh', 'nha.xay');
       if (borrow > 0) { s.debt += borrow; DTC.emit('debt:change', { paid: 0, debt: s.debt }); }
       S().spent += T.lot;
       S().lot = { at: this.today + T.lotDays, done: false };
@@ -272,7 +272,7 @@
       const c = this.buildCheck(n, loan);
       if (!c.ok) return c;
       const T = D().tiers[n], s = DTC.state, borrow = loan ? this.loanAmount(n) : 0;
-      DTC.Economy.add(-(T.price - borrow), 'Nhà mình: ' + T.name.toLowerCase(), 'nha');
+      DTC.Economy.add(-(T.price - borrow), 'Nhà mình: ' + T.name.toLowerCase(), 'nha.xay');
       if (borrow > 0) { s.debt += borrow; DTC.emit('debt:change', { paid: 0, debt: s.debt }); }
       S().spent += T.price;
       S().build = { to: n, doneM: s.time.m + T.months };
@@ -293,7 +293,7 @@
     setPaint(id) {
       const h = S(), cost = this.paintCost;
       if (this.level('mt-son') < 2 || h.color === id || DTC.state.money < cost) return false;
-      if (cost) DTC.Economy.add(-cost, 'Nhà mình: sơn lại màu nhà', 'nha');
+      if (cost) DTC.Economy.add(-cost, 'Nhà mình: sơn lại màu nhà', 'nha.do');
       h.color = id;
       DTC.emit('home:paint', { id });
       return true;
@@ -329,8 +329,8 @@
       const c = this.check(id, L);
       if (!c.ok) return c;
       const x = this.slot(id), h = S(), cur = this.level(id), back = this.refund(id), rankBefore = this.rankIndex;
-      DTC.Economy.add(-x.lv[L].price, 'Nhà mình: ' + x.lv[L].name.toLowerCase(), 'nha');
-      if (back > 0) DTC.Economy.add(back, 'Bán ve chai: ' + x.lv[cur].name.toLowerCase(), 'nha');
+      DTC.Economy.add(-x.lv[L].price, 'Nhà mình: ' + x.lv[L].name.toLowerCase(), 'nha.do');
+      if (back > 0) DTC.Economy.add(back, 'Bán ve chai: ' + x.lv[cur].name.toLowerCase(), 'nha.do');
       h.lv[id] = L;
       h.spent += x.lv[L].price;
       h.log.unshift({ m: DTC.state.time.m, id, lv: L });
@@ -385,7 +385,7 @@
     // { home: 'own' | 'promise' | 'sellNoise' | 'flood' | 'floodHalf' }
     sitEffect(e, who, ctx) {
       if (e.xom != null) { this.addXom(e.xom); return true; }
-      if (e.nhaMoney != null) { DTC.Economy.add(e.nhaMoney, ctx.title, 'nha'); return true; }
+      if (e.nhaMoney != null) { DTC.Economy.add(e.nhaMoney, ctx.title, 'nha.vui'); return true; }
       if (!e.home) return false;
       const h = S();
       if (e.home === 'own' || e.home === 'promise') {
@@ -396,14 +396,14 @@
         const L = this.level('pk-loa'), x = this.slot('pk-loa');
         if (L > 0) {
           const back = Math.round(x.lv[L].price * 0.3 / 1000) * 1000;
-          DTC.Economy.add(back, 'Bán lại ' + x.lv[L].name.toLowerCase(), 'nha');
+          DTC.Economy.add(back, 'Bán lại ' + x.lv[L].name.toLowerCase(), 'nha.do');
           delete h.lv['pk-loa'];
           DTC.emit('home:buy', { id: 'pk-loa', lv: 0, from: L, slot: x, item: x.lv[0], sang: -x.w * L });
           ctx.result = 'Bán lại ' + x.lv[L].name.toLowerCase() + ' được ' + DTC.util.moneyShort(back) + '. Ông Tám gật gù: “Vậy là được rồi con.”';
         } else ctx.result = 'Loa bán rồi mà. Ông Tám gật gù bỏ về.';
       } else if (e.home === 'fruitSell') {
         const f = h.yard.fruit;
-        if (f && f.sell) DTC.Economy.add(f.sell, 'Bán ' + f.name + ' nhà trồng cho bà Chín', 'nha');
+        if (f && f.sell) DTC.Economy.add(f.sell, 'Bán ' + f.name + ' nhà trồng cho bà Chín', 'nha.song');
       } else if (e.home === 'fruitGone') {
         h.yard.gone = DTC.state.time.m;
         DTC.state.sit.queue = DTC.state.sit.queue.filter(q => q.id !== 'nha-hai-trai');     // hết xoài để hái
@@ -415,22 +415,22 @@
         h.yard.lat = e.home.slice(4);
       } else if (e.home === 'party:small' || e.home === 'party:big') {
         const big = e.home === 'party:big', v = this.partyCost(big);
-        DTC.Economy.add(-v, 'Nhà mình: tiệc tân gia', 'nha');
+        DTC.Economy.add(-v, 'Nhà mình: tiệc tân gia', 'nha.vui');
         h.party = { day: DTC.state.time.m * 30 + DTC.state.time.day, big };
       } else if (e.home === 'coba:xe' || e.home === 'coba:taxi' || e.home === 'coba:car') {
         this.cobaVisit(e.home.slice(5), ctx);
       } else if (e.home === 'sky:big' || e.home === 'sky:small') {           // tiệc hồ bơi sân thượng (Bước 7B)
         const big = e.home === 'sky:big', v = this.skyCost(big);
-        DTC.Economy.add(-v, 'Nhà mình: tiệc hồ bơi sân thượng', 'nha');
+        DTC.Economy.add(-v, 'Nhà mình: tiệc hồ bơi sân thượng', 'nha.vui');
         h.party = { day: DTC.state.time.m * 30 + DTC.state.time.day, big, sky: true };
       } else if (e.home === 'pool') {
-        DTC.Economy.add(-D().pool.water, 'Nhà mình: nước hồ bơi (mời người thuê qua bơi)', 'nha');
+        DTC.Economy.add(-D().pool.water, 'Nhà mình: nước hồ bơi (mời người thuê qua bơi)', 'nha.vui');
       } else if (e.home === 'fun') {                                             // phòng giải trí: khách tiệc vui thêm (Streamer, Sinh viên gấp đôi)
         const b = this.funBonus, dbl = D().fun.double;
         if (b) for (const t of DTC.Tenants.list()) t.happy = DTC.util.clamp(t.happy + (dbl.includes(t.type) ? b * 2 : b), 0, 100);
       } else if (e.home === 'flood' || e.home === 'floodHalf') {
         const v = e.home === 'flood' ? h.flood : Math.round(h.flood / 2 / 1000) * 1000;
-        if (v > 0) DTC.Economy.add(-v, 'Nhà mình: dọn nhà sau ngập', 'nha');
+        if (v > 0) DTC.Economy.add(-v, 'Nhà mình: dọn nhà sau ngập', 'nha.vui');
       }
       return true;
     },
@@ -468,7 +468,7 @@
     // mode: 'xe' xe máy · 'taxi' đặt xe · 'car' lái ô tô (Bước 5C: Cô Ba vui hơn, Tết lì xì thêm carLixi)
     cobaVisit(mode, ctx) {
       const h = S(), C = D().coba, room = this.cobaRoom, tet = DTC.Clock.month === 1, taxi = mode === 'taxi', car = mode === 'car';
-      if (taxi) DTC.Economy.add(-C.taxi, 'Nhà mình: đặt xe đón Cô Ba', 'nha');
+      if (taxi) DTC.Economy.add(-C.taxi, 'Nhà mình: đặt xe đón Cô Ba', 'nha.vui');
       h.coba = { from: this.today + 1, to: this.today + 1 + C.days, m: DTC.state.time.m };
       const cook = this.level('bep-nau') >= 3 && this.level('bep-do') >= 2, chair = this.level('pk-massage') >= 2;
       const maid = DTC.Helpers.cobaScore, score = room + (cook ? 2 : 0) + (chair ? 1 : 0) + h.tier + (car ? 2 : 0) + maid + (car ? DTC.Helpers.driverScore : 0) + (this.level('tm-lift') ? 2 : 0);
@@ -487,7 +487,7 @@
       this.addXom(2);
       if (tet && room > 0) {
         const lx = Math.min(C.lixi * room, C.lixiMax) + (car ? C.carLixi : 0);
-        DTC.Economy.add(lx, 'Cô Ba lì xì Tết', 'nha');
+        DTC.Economy.add(lx, 'Cô Ba lì xì Tết', 'nha.vui');
         lines.push('Mùng 2 cô dúi bao lì xì: “Lì xì con lấy hên, phòng cô đẹp quá.” (+' + DTC.util.moneyShort(lx) + ')');
       }
       ctx.result = lines.join(' ') + ' (Thân xóm +2)';
@@ -501,6 +501,16 @@
       for (const x of D().slots) { const it = x.lv[this.level(x.id)]; n += (it && it.monthly) || 0; }
       const sun = this.slot('tm-dien').solar[this.level('tm-dien')] || 0;          // điện mặt trời: giảm tiền điện đồ dùng
       return Math.round(n * (1 - sun) / 1000) * 1000;
+    },
+    // Giá trị căn nhà + đất (tab Tài sản, Bước 8A): nhà cũ khi đã sang tên + tiền xây các cấp (cả cấp đang xây) + lô đất mua thêm
+    get houseValue() {
+      const h = S(), W = D().worth;
+      if (!h || !h.owned) return 0;
+      const top = h.build ? Math.max(h.tier, h.build.to) : h.tier;
+      let n = W.base;
+      for (let k = 1; k <= top; k++) n += Math.round((D().tiers[k].price || 0) * W.build);
+      if (h.lot) n += D().tiers[4].lot;
+      return n;
     },
     // Giá trị đồ đạc (tab Tài sản): 30% tiền đã mua của đồ đang dùng
     get value() {

@@ -30,7 +30,7 @@
       DTC.on('month:start', () => this.month());
       DTC.on('month:end', () => {
         const n = this.food;
-        if (n > 0) DTC.Economy.add(-n, 'Nhà mình: tiền ăn thú cưng', 'nha');
+        if (n > 0) DTC.Economy.add(-n, 'Nhà mình: tiền ăn thú cưng', 'nha.thu');
       });
     },
 
@@ -74,7 +74,7 @@
       const c = this.canBuy(kind);
       if (!c.ok) return c;
       const k = this.kind(kind);
-      DTC.Economy.add(-k.price, 'Nhà mình: ' + k.name.toLowerCase(), 'nha');
+      DTC.Economy.add(-k.price, 'Nhà mình: ' + k.name.toLowerCase(), 'nha.thu');
       return { ok: true, pet: this.add(kind) };
     },
     add(kind) {
@@ -114,8 +114,8 @@
       const c = this.gearCheck(p, slot, L);
       if (!c.ok) return c;
       const g = this.gearOf(p)[slot], cur = p.gear[slot] || 0, back = this.gearRefund(p, slot), price = g.lv[L].price || 0;
-      if (price) DTC.Economy.add(-price, 'Nhà mình: ' + g.lv[L].name.toLowerCase() + ' cho ' + p.name, 'nha');
-      if (back) DTC.Economy.add(back, 'Bán ve chai: ' + g.lv[cur].name.toLowerCase(), 'nha');
+      if (price) DTC.Economy.add(-price, 'Nhà mình: ' + g.lv[L].name.toLowerCase() + ' cho ' + p.name, 'nha.thu');
+      if (back) DTC.Economy.add(back, 'Bán ve chai: ' + g.lv[cur].name.toLowerCase(), 'nha.thu');
       p.gear[slot] = L;
       DTC.emit('pet:change', { pet: p, slot, lv: L, sang: L - cur });
       DTC.Home.checkRank();
@@ -125,7 +125,7 @@
     setFood(p, L) { p.gear.food = L ? 1 : 0; DTC.emit('pet:change', { pet: p, slot: 'food' }); DTC.Home.checkRank(); },
     spay(p) {
       if (!p.female || p.fixed || DTC.state.money < D().spay) return false;
-      DTC.Economy.add(-D().spay, 'Nhà mình: triệt sản cho ' + p.name, 'nha');
+      DTC.Economy.add(-D().spay, 'Nhà mình: triệt sản cho ' + p.name, 'nha.thu');
       p.fixed = true;
       DTC.emit('pet:change', { pet: p });
       return true;

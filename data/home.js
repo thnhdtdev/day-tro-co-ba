@@ -10,9 +10,12 @@
 //   ranks   6 hạng nhà theo điểm Sang (min), lời Cô Ba khi lên hạng, Thân xóm cộng thêm
 //   xom     Thân xóm (hàng xóm xóm Hoa Sứ): bắt đầu, tối đa
 //   resell  lên cấp thì đồ cũ bán ve chai lấy lại bao nhiêu phần giá
+//   worth   giá trị căn nhà ở tab Tài sản (Bước 8A): base nhà cũ + đất khi đã sang tên, cộng tiền xây các cấp đã xây / đang xây
+//           (build × giá) và lô đất mua thêm; chưa sang tên thì là nhà của Cô Ba, không tính
 DTC.data.home = {
   place: 'Xóm Hoa Sứ',
   resell: 0.1,
+  worth: { base: 200000000, build: 1 },
 
   // Khung nhìn cảnh nhà mình (js/gfx/render.js khi Render.where = 'home'): giới hạn kéo, tâm mặc định
   bounds: { x0: -254, x1: 422, top: 20, bottom: 200 },             // Bước 7A: rộng thêm lô đất trống bên trái

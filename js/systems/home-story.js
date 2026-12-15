@@ -123,7 +123,7 @@
       const o = this.sellOffer;
       if (!o) return null;
       const x = Hm().slot(o.id);
-      DTC.Economy.add(o.back, 'Bán bớt đồ: ' + o.name.toLowerCase(), 'nha');
+      DTC.Economy.add(o.back, 'Bán bớt đồ: ' + o.name.toLowerCase(), 'nha.do');
       delete H().lv[o.id];
       DTC.emit('home:buy', { id: o.id, lv: 0, from: o.L, slot: x, item: x.lv[0], sang: -x.w * o.L });
       return o;
@@ -150,7 +150,7 @@
           } else {
             const money = Math.max(0, DTC.state.money), loss = Math.min(T.max, Math.round(money * T.pct / 1000) * 1000);
             const keep = Math.round(loss * (T.keep[Hm().level('lv-ket')] || 0) / 1000) * 1000, lost = loss - keep;
-            if (lost > 0) DTC.Economy.add(-lost, 'Nhà mình: bị trộm', 'nha');
+            if (lost > 0) DTC.Economy.add(-lost, 'Nhà mình: bị trộm', 'nha.vui');
             lines.push('Tên trộm phóng qua rào mất dạng.');
             lines.push(loss <= 0 ? 'May mà trong nhà không có tiền mặt, nó lục hoài không được gì.'
               : keep >= loss ? 'Nó cạy két không được, tiền còn nguyên. Hú hồn!'
@@ -160,13 +160,13 @@
           break;
         }
         case 'tiktok': st.viewUntil = m + D().tiktok.months - 1; break;
-        case 'bong': DTC.Economy.add(-D().bong.cost, 'Nhà mình: mồi xem bóng', 'nha'); break;
-        case 'bongXom': DTC.Economy.add(-D().bong.xomCost, 'Nhà mình: mồi xem bóng', 'nha'); break;
+        case 'bong': DTC.Economy.add(-D().bong.cost, 'Nhà mình: mồi xem bóng', 'nha.vui'); break;
+        case 'bongXom': DTC.Economy.add(-D().bong.xomCost, 'Nhà mình: mồi xem bóng', 'nha.vui'); break;
         case 'thuY': case 'thuYWait': {
           const sk = st.sick, p = sk && P.get(sk.id);
           if (!p) { st.sick = null; ctx.result = 'Ủa, khỏe lại rồi. Chắc nó làm nũng thôi.'; break; }
           if (e.story === 'thuY') {
-            DTC.Economy.add(-sk.cost, 'Nhà mình: thú y cho ' + p.name, 'nha');
+            DTC.Economy.add(-sk.cost, 'Nhà mình: thú y cho ' + p.name, 'nha.thu');
             P.addBond(p, 5);
             st.sick = null;
             ctx.result = 'Bác sĩ khám, chích một mũi, dặn ăn cháo. Hai bữa sau ' + p.name + ' ăn lại ngon lành, quấn chủ hơn. (Thân +5)';

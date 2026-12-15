@@ -558,6 +558,9 @@ b.down { color: var(--bad); }
 .tc-src { border: calc(var(--u) * 0.5px) solid #ead9b8; border-radius: calc(var(--u) * 2.5px); background: #fffaf0; overflow: hidden; }
 .tc-row { display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr 1.4fr; align-items: center; gap: calc(var(--u) * 1.5px); padding: calc(var(--u) * 1.2px) calc(var(--u) * 2.5px); font-size: calc(var(--u) * 3.6px); border-top: calc(var(--u) * 0.4px) solid #f1e4cb; }
 .tc-row > span:not(.tc-name) { text-align: right; font-weight: 800; }
+.tc-row.tc-sub { border-top: none; padding-top: 0; font-size: calc(var(--u) * 3.1px); color: #8a6d4c; }       /* nhóm nhỏ Nhà mình (Bước 8A) */
+.tc-row.tc-sub .tc-name { padding-left: calc(var(--u) * 3px); }
+.tc-row.tc-sub > span:not(.tc-name) { font-weight: 700; }
 .tc-hdr { border-top: 0; color: #8a6d55; font-size: calc(var(--u) * 3.1px); font-weight: 800; }
 .tc-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tc-n { position: relative; display: block; height: calc(var(--u) * 5px); }

@@ -21,7 +21,7 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   situations.js       tình huống (khung + 2 mẫu; Bước 6 viết đủ 16)
   life.js             cuộc đời người thuê (V2): các lần sang giai đoạn + tình huống hẹn (scheduled)
   specials.js         người đặc biệt (V2): 8 người, chương nào ghé, các bước chuỗi chuyện + tình huống của chuỗi
-  tasks.js            nhiệm vụ theo chương (V2): nhóm nhiệm vụ (chỉ số / đếm việc / giữ n tháng liền) + việc trong tháng
+  tasks.js            nhiệm vụ theo chương (V2): nhóm nhiệm vụ (chỉ số / đếm việc / giữ n tháng liền) + việc trong tháng + việc Cô Ba giao thêm (side: chain, pool; Bước 8A có việc Nhà mình)
   tips.js             chỉ dẫn đúng lúc (tips: lời Cô Ba lần đầu gặp chuyện gì) + Sổ tay chủ trọ (book: các mục, khoá theo tính năng)
                       + side: việc Cô Ba giao thêm (chain làm lần lượt, hết thì bốc pool, làm hoài không hết)
   hood.js             khu phố (V2): cô Tư (lầu nhà đầu hẻm, upper), anh Sơn (quán dưới nhà cô Tư, front), chú Bảy, mốc uy tín, việc làm ở từng nhà, việc hàng xóm nhờ, tiệc mời hẻm
@@ -52,7 +52,7 @@ js/core/              LÕI: không biết gì về dãy trọ
 
 js/systems/           LOGIC game (không vẽ, không HTML)
   clock.js            ngày → tháng, giờ, sáng tối
-  economy.js          tiền, nợ, sổ thu chi
+  economy.js          tiền, nợ, sổ thu chi; cat có nhóm nhỏ 'nha.xe' → dòng sổ { cat: 'nha', sub: 'xe' } (Bước 8A), subBreakdown, history[].nha
   chapters.js         chương V2: has('tính năng'), mục tiêu, hết chương, bản lưu đầu chương
   reputation.js       danh tiếng, đánh giá
   house.js            phòng, độ bền, giá hợp lý, sát vách
@@ -71,7 +71,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   situations.js       tình huống: bốc 2–4 cái mỗi tháng, áp dụng hệ quả, hạn 3 ngày; schedule() hẹn đúng người
   life.js             cuộc đời (V2): sang giai đoạn cuối tháng, ở chung, người cũ quay lại, album (t.life)
   specials.js         người đặc biệt (V2): ghé xem phòng theo chương, chuỗi chuyện riêng (t.special), việc riêng từng chuỗi (OPS)
-  tasks.js            nhiệm vụ theo chương (V2): đếm việc qua sự kiện, chấm điều kiện cuối tháng, thưởng (state.tasks)
+  tasks.js            nhiệm vụ theo chương (V2): đếm việc qua sự kiện, chấm điều kiện cuối tháng, thưởng (state.tasks); Nhà mình: chỉ số sang / xom / pets, việc homeBuy / petPet / petNew / xeBuy, need home / homeSet / pet / petRoom
                       + việc giao thêm (state.tasks.side): luôn có 1 việc, xong là bốc việc mới; 30 ngày chưa làm được thì tự đổi
   hood.js             khu phố (V2): uy tín, thân, việc nhờ, ưu đãi; bấm vào nhà trong hẻm (state.hood); bấm tiệm tạp hoá của mình (house.shopLot) → shop:tap
   rival.js            Trọ Xanh (V2): mở giữa Chương 2, danh tiếng riêng, giành khách, người buồn nhảy trọ, chuỗi chuyện chú Hai (state.rival)
@@ -85,7 +85,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   hui.js              chơi hụi: cô Tư rủ ('hui-moi'), góp cuối tháng (nhóm sổ 'hui'), hốt (Nâng cấp → Kiếm thêm), tin đồn ('hui-tin-don'), bể ('hui-be'), hết dây tự hốt cuối (state.hui)
   shop.js             tiệm tạp hoá: mở tiệm, nhập hàng (sáng mai giao), sell / lost, sổ hôm nay / tháng (nhóm sổ 'tiem', gộp theo ngày); mức giá, lô hàng có hạn (lots, hư đầu ngày), biếu người thuê, ghi sổ (tab, trả khi gõ cửa cuối tháng, mất khi dọn đi), steal; Shop.parts → hài lòng; cấp tiệm (upgrade, capOf, items đang bán), người trông (hire / fire / setStaff, lương trả cuối tháng, autoOrder buổi tối); mùa (seasonOn / seasonPre / seasonLate, orderable = món nhập được kể cả đặt trước, seasonCust, clearOff xả hàng hết mùa đầu tháng, seasonNews) (state.shop)
   kiosk.js            ki-ốt mặt bằng (V2): cải tạo P1 (P1 rời state.rooms, cất trong state.kiosk.saved), người hỏi thuê, mặc cả, thu tiền mặt bằng cuối tháng, ảnh hưởng hài lòng, hết hợp đồng, đổi lại thành phòng; bước B: đầu tháng chấm tiệm đắt / ế, hẹn tình huống 'ks-…', trùng nghề hàng xóm, khách quen hỏi phòng (state.kiosk)
-  profile.js          hồ sơ chủ trọ: tên chủ trọ, tên dãy trọ (bảng hiệu ở cổng), tài sản ước tính (state.profile)
+  profile.js          hồ sơ chủ trọ: tên chủ trọ, tên dãy trọ (bảng hiệu ở cổng), tài sản ước tính (state.profile); balance có nhà mình (Home.houseValue, Home.value, Garage.value, Garage.lent; nợ Helpers.owed)
   quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
   endings.js          3 kết thúc, chế độ chơi tiếp
   weather.js          mưa theo mùa
@@ -145,7 +145,7 @@ js/ui/                GIAO DIỆN HTML
   home-story-ui.js    chuyện nhà mình (HomeStoryUI): toast người thuê nhắc nhà mình; cắt cảnh Siêu VIP (#story-cut, #stage.cutscene, lớp vẽ 'story-cut' cảnh home, Game.hold 'vip'), hộp danh hiệu
   shop-panel.js       bảng Tiệm tạp hoá (bấm tiệm, hoặc Nâng cấp → Kiếm thêm): mở tiệm, sổ hôm nay / tháng, mùa đang có / tháng sau, cấp tiệm, người trông tiệm, giá bán, nhập hàng (hàng mùa ghi bán tới khi nào, đặt trước, ế); nút "N khách chờ" + Tính hết ở góc trái dưới
   hood-panel.js       bảng Khu phố (nút Khu phố, ô uy tín trên thanh trên, bấm nhà trong hẻm): uy tín, hàng xóm, ghé từng nhà
-  manage.js           bảng Quản lý dãy trọ (bấm avatar góc trái thanh trên): thẻ chủ trọ, đổi tên, bảng hiệu, ô chỉ số
+  manage.js           bảng Quản lý dãy trọ (bấm avatar góc trái thanh trên): thẻ chủ trọ, đổi tên, bảng hiệu, ô chỉ số (ô Nhà mình), Thu chi (nhóm nhỏ Nhà mình NHA_SUB), Tài sản (mục Nhà mình bấm mở bảng)
   reviews-ui.js       màn hình nhóm review
   view-ctrl.js        nút phóng to / thu nhỏ / về dãy trọ
   settings.js         cài đặt: nhạc, hiệu ứng, toàn màn hình, về màn hình đầu, chơi lại

@@ -41,6 +41,9 @@
     shopOpen: () => (DTC.Shop.opened ? 1 : 0),
     shopFull: () => (DTC.Shop.opened && !DTC.Shop.empties.length ? 1 : 0),
     shopLvl: () => (DTC.Shop.opened ? DTC.state.shop.lvl : 0),
+    sang: () => (DTC.state.home ? DTC.Home.sang : 0),                           // Nhà mình (Bước 8A)
+    xom: () => (DTC.state.home ? DTC.Home.xom : 0),
+    pets: () => DTC.Pets.list.length,
   };
   const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
 
@@ -55,6 +58,10 @@
     shop: () => DTC.Shop.opened,
     shopSeason: () => DTC.Shop.opened && DTC.Shop.items.some(x => x.season && !DTC.Shop.seasonLate(x.season)),   // đang mùa có hàng mùa bán
     hopDong: () => DTC.Chapters.has('hopDong'),
+    home: () => !!(DTC.state.home && DTC.state.home.met),                      // đã về Nhà mình
+    homeSet: () => !!(DTC.state.home && DTC.state.home.met) && !DTC.Home.rebuilding,   // không đang ở tạm nhà bà Chín
+    pet: () => DTC.Pets.list.some(p => DTC.Pets.kind(p).kind !== 'ca'),        // có thú vuốt được
+    petRoom: () => !!(DTC.state.home && DTC.state.home.met) && ['meo', 'cho', 'chim'].some(k => DTC.Pets.freeFor(k)),
   };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
@@ -89,6 +96,11 @@
     'hood:job': e => (e.ok ? ['hoodJob'] : []),
     'hood:fund': () => ['hoodFund'],
     'neighbors:gossip': () => ['gossip'],
+    'home:buy': e => (e.lv > e.from ? ['homeBuy'] : []),                         // Nhà mình (Bước 8A)
+    'pet:pet': () => ['petPet'],
+    'pet:new': () => ['petNew'],
+    'xe:change': e => (e.kind !== 'car' ? ['xeBuy'] : []),                     // mua xe máy, xe chở hàng, phụ kiện
+    'xe:car': () => ['xeBuy'],                                                   // mua ô tô
   };
 
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;     // ngày thứ mấy kể từ đầu game

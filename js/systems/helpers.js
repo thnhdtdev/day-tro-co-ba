@@ -60,7 +60,7 @@
       const x = S()[id];
       if (!x) return false;
       const paid = this.wageFor(id, x.days) - x.adv;
-      if (paid > 0) DTC.Economy.add(-paid, 'Lương ' + this.info(id).call + ' (' + x.days + ' ngày, nghỉ làm)', 'nha');
+      if (paid > 0) DTC.Economy.add(-paid, 'Lương ' + this.info(id).call + ' (' + x.days + ' ngày, nghỉ làm)', 'nha.nguoi');
       delete S()[id];
       DTC.emit('helper:change', { id, on: false });
       DTC.Home.checkRank();
@@ -69,6 +69,12 @@
     wageFor(id, n) { return Math.round(this.info(id).wage * Math.max(0, n) / days() / 10000) * 10000; },
     // Lương cả tháng của người đang thuê (để hiện trong bảng, tiền mỗi tháng của nhà)
     get monthly() { return this.ready ? Object.keys(S()).reduce((n, id) => n + this.info(id).wage, 0) : 0; },
+
+    // Lương đã làm tháng này, chưa trả (tab Tài sản: đang nợ), trừ phần ứng sẽ khấu
+    get owed() {
+      if (!this.ready) return 0;
+      return Object.keys(S()).reduce((n, id) => { const x = S()[id], a = this.wageFor(id, x.days); return n + a - Math.min(a, x.adv ? Math.min(x.adv, x.advPer) : 0); }, 0);
+    },
 
     // ----- Tác dụng -----
     get partyMul() { return this.has('giup-viec') ? D().maid.party : 1; },
@@ -110,7 +116,7 @@
         let a = this.wageFor(id, x.days);
         const cut = Math.min(a, x.adv ? Math.min(x.adv, x.advPer) : 0);
         a -= cut; x.adv -= cut;
-        if (a > 0) DTC.Economy.add(-a, 'Lương ' + info.call + ' (' + x.days + ' ngày' + (cut ? ', trừ ứng ' + U.moneyShort(cut) : '') + ')', 'nha');
+        if (a > 0) DTC.Economy.add(-a, 'Lương ' + info.call + ' (' + x.days + ' ngày' + (cut ? ', trừ ứng ' + U.moneyShort(cut) : '') + ')', 'nha.nguoi');
         x.days = 0; x.unpaid = 0;
       }
     },
@@ -123,11 +129,11 @@
       if (!x) { ctx.result = 'Dì Hai nghỉ làm rồi.'; return true; }
       const T = D().tet;
       switch (e.helper) {
-        case 'tetGift': DTC.Economy.add(-T.lixi, 'Lì xì Tết dì Hai', 'nha'); x.off = T.days; break;
+        case 'tetGift': DTC.Economy.add(-T.lixi, 'Lì xì Tết dì Hai', 'nha.nguoi'); x.off = T.days; break;
         case 'tetPaid': x.off = T.days; break;
         case 'tetUnpaid': x.off = T.days; x.offUnpaid = true; break;
-        case 'advance': DTC.Economy.add(-x.ask, 'Cho dì Hai ứng lương', 'nha'); x.adv = x.ask; x.advPer = Math.ceil(x.ask / D().advance.months / 10000) * 10000; break;
-        case 'advanceGift': DTC.Economy.add(-x.ask, 'Giúp dì Hai tiền con đi học', 'nha'); break;
+        case 'advance': DTC.Economy.add(-x.ask, 'Cho dì Hai ứng lương', 'nha.nguoi'); x.adv = x.ask; x.advPer = Math.ceil(x.ask / D().advance.months / 10000) * 10000; break;
+        case 'advanceGift': DTC.Economy.add(-x.ask, 'Giúp dì Hai tiền con đi học', 'nha.nguoi'); break;
       }
       DTC.emit('helper:change', { id: 'giup-viec' });
       return true;
