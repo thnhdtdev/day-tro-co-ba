@@ -230,10 +230,12 @@
     }
     if (!T[nx]) { mid.appendChild(el('div', 'rp-note', 'Nhà đẹp nhất rồi.')); r.appendChild(mid); return r; }
     const c = H().buildCheck(nx);
-    mid.appendChild(el('div', 'rp-note', 'Kế tiếp: ' + T[nx].name + ' · ' + U.moneyShort(T[nx].price) + ' · ' + T[nx].months + ' tháng · +' + (T[nx].sang - T[h.tier].sang) + ' Sang'));
+    mid.appendChild(el('div', 'rp-note', 'Kế tiếp: ' + T[nx].name + ' · ' + (T[nx].lot ? 'lô đất ' + U.moneyShort(T[nx].lot) + ' + xây ' : '') + U.moneyShort(T[nx].price) + ' · ' + T[nx].months + ' tháng · +' + (T[nx].sang - T[h.tier].sang) + ' Sang'));
     mid.appendChild(el('div', 'rp-note next', T[nx].note));
-    if (!c.ok && c.lock) mid.appendChild(el('div', 'rp-note sv-warn', c.why));
+    const lotFirst = T[nx].lot && H().lotState !== 'own';                // biệt thự: mua lô đất bên cạnh trước (Bước 7A)
+    if (!c.ok && c.lock && !lotFirst) mid.appendChild(el('div', 'rp-note sv-warn', c.why));
     r.appendChild(mid);
+    if (lotFirst) { r.appendChild(lotRow(nx)); return r; }
     if (T[nx].ready) {
       const act = el('div', 'hm-act');
       const b = btn('big-btn small', (nx === 1 ? 'Sửa nhà ' : 'Xây ') + U.moneyShort(T[nx].price), () => startBuild(nx, false));
@@ -250,12 +252,49 @@
     }
     return r;
   }
+  // Lô đất trống bên cạnh (biệt thự): mua → sang tên vài ngày → mới xây được
+  function lotRow(nx) {
+    const T = D().tiers[nx], B = D().biet, act = el('div', 'hm-act');
+    if (H().lotState === 'wait') { act.appendChild(el('div', 'rp-note next', B.lotWait.replace('{n}', H().lotDaysLeft))); return act; }
+    const c = H().lotCheck();
+    const b = btn('big-btn small', 'Mua lô đất ' + U.moneyShort(T.lot), () => buyLot(false));
+    b.disabled = !c.ok; if (!c.ok) b.title = c.why;
+    act.appendChild(b);
+    if (!c.ok && !c.lock) {
+      const cl = H().lotCheck(true);
+      const v = btn('big-btn small alt', 'Vay chị Hằng', () => lotLoanAsk());
+      v.disabled = !cl.ok; if (!cl.ok) v.title = cl.why;
+      act.appendChild(v);
+    }
+    if (!c.ok) act.appendChild(el('div', 'rp-note sv-warn', c.why));
+    return act;
+  }
+  function buyLot(loan) {
+    const res = H().buyLot(loan);
+    if (!res.ok) { DTC.UI.toast(res.why); return; }
+    DTC.Sound.play('buy');
+    DTC.UI.toast(D().biet.lotBuy.replace('{n}', D().tiers[4].lotDays), 6000);
+    if (!$('home-shop').hidden) renderShop();
+  }
+  function lotLoanAsk() {
+    const T = D().tiers[4], borrow = H().lotLoanAmount();
+    DTC.UI.modal({
+      face: DTC.Sprites.portrait(DTC.Looks.fixed('chiHang'), 'vui'),
+      title: 'Chị Hằng, nhân viên tín dụng',
+      text: [D().biet.lotLoan.replace('{gia}', U.money(T.lot)).replace('{tu}', U.money(T.lot - borrow)).replace('{vay}', U.money(borrow)),
+        'Cộng vào khoản nợ, mỗi cuối tháng trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + '. Âm tiền hai tháng liền là ngân hàng siết nha.'],
+      buttons: [
+        { label: 'Ký vay, mua đất', onClick: () => buyLot(true) },
+        { label: 'Để suy nghĩ thêm', kind: 'alt' },
+      ],
+    });
+  }
   function startBuild(n, loan) {
     const res = H().build(n, loan);
     if (!res.ok) { DTC.UI.toast(res.why); return; }
     DTC.Sound.play('buy');
     const T = D().tiers[n];
-    DTC.UI.toast(n === 1 ? D().repair.start : T.rebuild ? D().pho.start : D().pho3.start, 6000);
+    DTC.UI.toast(n === 1 ? D().repair.start : n >= 4 ? D().biet.start : T.rebuild ? D().pho.start : D().pho3.start, 6000);
     if (!$('home-shop').hidden) renderShop();
     if (T.rebuild && DTC.Render.where === 'trong') go('home');
   }
@@ -361,7 +400,8 @@
       $('btn-arrange').addEventListener('click', () => { DTC.Sound.play('click'); arrange(!DTC.InsideScene.arrange); });
       $('btn-home-shop').addEventListener('click', () => { DTC.Sound.play('click'); DTC.HomeBuild.toggle(); });   // ngăn kéo Sắm đồ (js/ui/home-build.js)
       $('home-shop').addEventListener('click', e => { if (e.target.id === 'home-shop') closeShop(); });
-      DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom', 'home:tier', 'home:build', 'home:owned']);
+      DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom', 'home:tier', 'home:build', 'home:owned', 'home:lot']);
+      DTC.on('home:lot', ({ done }) => { if (done) { DTC.Sound.play('levelup'); DTC.UI.toast(D().biet.lotDone, 6000); } });
       DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy', 'home:tier', 'home:paint', 'day:start']);
       DTC.on('home:slotTap', ({ id }) => { if (DTC.HomeBuild.tap(id)) return; DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
       DTC.on('home:tap', () => closeItem());
@@ -378,7 +418,7 @@
           DTC.UI.modal({
             face: DTC.Sprites.portrait(DTC.Looks.fixed('baChin'), 'vui'),
             title: D().tiers[tier].name + ' xây xong!',
-            text: tier === 2 ? [D().pho.done, D().pho.rooms] : [D().pho3.done, D().pho3.rooms],
+            text: tier === 2 ? [D().pho.done, D().pho.rooms] : tier === 4 ? [D().biet.done, D().biet.rooms] : [D().pho3.done, D().pho3.rooms],
             buttons: [{ label: 'Vào coi nhà mới', onClick: () => go('trong') }, { label: 'Để sau', kind: 'alt' }],
           });
           return;

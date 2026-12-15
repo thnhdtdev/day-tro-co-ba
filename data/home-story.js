@@ -74,7 +74,7 @@ DTC.data.situations.push(
     id: 'nha-xem-bong', face: 'anhLoc', title: 'Chung kết bóng đá!', who: 'none', scheduled: true, deadline: 3,
     say: 'Tối nay đội tuyển đá chung kết. Anh Lộc nhắn: “Nhà em có TV bự, tính coi ở đâu?” Người thuê dưới dãy trọ cũng hỏi nhau coi ở quán nào.',
     choices: [
-      { label: 'Mời cả dãy qua nhà xem (mồi {chuyen:bong})', effects: [{ story: 'bong' }, { happy: 4, to: 'all' }, { happy: 4, to: 'trait:hay-nhau' }], result: 'Cả dãy kéo qua, cờ đỏ sao vàng phất tưng bừng. Ghi bàn là cả xóm Hoa Sứ nghe tiếng hò. (Người thuê vui +4, người hay nhậu +8)' },
+      { label: 'Mời cả dãy qua nhà xem (mồi {chuyen:bong})', effects: [{ story: 'bong' }, { happy: 4, to: 'all' }, { happy: 4, to: 'trait:hay-nhau' }, { home: 'fun' }], result: 'Cả dãy kéo qua, cờ đỏ sao vàng phất tưng bừng. Ghi bàn là cả xóm Hoa Sứ nghe tiếng hò. (Người thuê vui +4, người hay nhậu +8){nha:vui}' },
       { label: 'Rủ hàng xóm xóm Hoa Sứ qua (mồi {chuyen:bongXom})', effects: [{ story: 'bongXom' }, { xom: 3 }], result: 'Bà Chín mang xôi, ông Tám mang trà, anh Lộc mang khô mực. Coi xong cả xóm ở lại nói chuyện tới khuya. (Thân xóm +3)' },
       { label: 'Xem một mình cho yên', lazy: true, effects: [], result: 'Nằm sofa coi một mình. Ghi bàn la một tiếng, con mèo giật mình nhảy khỏi ghế.' },
     ],

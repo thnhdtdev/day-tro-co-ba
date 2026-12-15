@@ -135,7 +135,7 @@
       DTC.Home.checkRank();
       return true;
     },
-    get carMonthly() { return this.hasCar ? this.car.month + D().park : 0; },
+    get carMonthly() { return this.hasCar ? this.car.month + (DTC.Home.garage ? 0 : D().park) : 0; },   // biệt thự có gara: khỏi gửi bãi
 
     // Giảm giá nhập hàng (auto: bé Ngân tự nhập, chỉ xe tải mới giảm)
     discount(auto) { const c = this.ready ? this.cargo : null; return !c || (auto && !c.auto) ? 0 : c.disc || 0; },
@@ -203,7 +203,7 @@
       const x = X();
       if (this.moto.month) DTC.Economy.add(-this.moto.month, 'Nhà mình: xăng, bảo dưỡng xe', 'nha');
       if (this.cargo.month) DTC.Economy.add(-this.cargo.month, 'Xăng ' + this.cargo.name.toLowerCase(), 'tiem');
-      if (this.hasCar) DTC.Economy.add(-this.carMonthly, 'Nhà mình: xăng ô tô + gửi bãi đầu xóm', 'nha');
+      if (this.hasCar) DTC.Economy.add(-this.carMonthly, DTC.Home.garage ? 'Nhà mình: xăng ô tô' : 'Nhà mình: xăng ô tô + gửi bãi đầu xóm', 'nha');
       // người thuê trả dần tiền mượn
       for (const l of x.loans) {
         if (l.left <= 0) continue;

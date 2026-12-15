@@ -7,8 +7,8 @@
 (function () {
   const D = () => DTC.data.homeStory;
   const U = DTC.util;
-  const CAM = { lot: -150, house: 40 };
-  const FLOOR = 166, TAXI_X = -128, WALK = [-104, -24];
+  const CAM = { lot: -270, house: 40 };                                    // Bước 7A: bãi xe dời trái (chừa lô đất trống)
+  const FLOOR = 166, TAXI_X = -250, WALK = [-226, -24];
   let cut = null;                 // { i, t0, from, to, start, el, cap }
   let waiting = false;
 
@@ -71,8 +71,8 @@
   // Taxi + Cô Ba kéo va li (vẽ trên cảnh nhà mình, chỉ khi đang cắt cảnh)
   function draw(g) {
     if (!cut) return;
-    const t = now() - cut.start, walkT = Math.max(0, Math.min(1, (t - 1.2) / 5));
-    if (DTC.XeArt && t < 9) DTC.XeArt.car(g, 1, TAXI_X, FLOOR + 6);
+    const t = now() - cut.start, walkT = Math.max(0, Math.min(1, (t - 1.2) / 8));
+    if (DTC.XeArt && t < 12) DTC.XeArt.car(g, 1, TAXI_X, FLOOR + 6);
     const x = WALK[0] + (WALK[1] - WALK[0]) * walkT, moving = walkT > 0 && walkT < 1;
     if (t < 1.2) return;
     const frame = moving ? 1 + (Math.floor(t * 6) % 2) : 0;

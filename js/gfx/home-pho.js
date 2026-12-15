@@ -49,7 +49,7 @@
   const boxIds = () => Object.keys(BOX).filter(id => up() === 'done' || !BOX3.includes(id));
 
   // ---------- Mặt tiền ----------
-  function wallColor() { return L('mt-son') <= 0 ? '#d6d0c2' : H().paintColor(); }
+  function wallColor() { return L('mt-son') <= 0 ? (DTC.state.home.tier >= 4 ? '#f4f0e6' : '#d6d0c2') : H().paintColor(); }   // biệt thự: tường trắng ngà
   function facade(g, t, o) {
     const c = wallColor(), dk = shade(c, -0.22), lt = shade(c, 0.35), d = DTC.Clock.night;
     // mái: tường mái, bồn nước inox, pin mặt trời (nhà 3 tầng: ở trên lầu 2; đang xây lầu 2: dẹp hết, thành sàn công trường)

@@ -27,7 +27,7 @@ DTC.data.garage = {
     { id: 'ba-gac', name: 'Xe ba gác máy', price: 25000000, month: 200000, sang: 2, ch: 1, disc: 0.06, note: 'Tự chạy lên chợ đầu mối: giá nhập hàng −6%, vẫn giao sáng mai.' },
     { id: 'xe-tai', name: 'Xe tải nhỏ 1 tấn', price: 180000000, month: 600000, sang: 5, ch: 2, disc: 0.1, auto: true, note: 'Giá nhập hàng −10%, bé Ngân tự nhập cũng được giảm.' },
   ],
-  // Ô tô (Bước 5C): hẻm xóm Hoa Sứ nhỏ, ô tô không vào được nên gửi bãi đầu xóm (park mỗi tháng) tới khi có gara (biệt thự, bước sau).
+  // Ô tô (Bước 5C): hẻm xóm Hoa Sứ nhỏ, ô tô không vào được nên gửi bãi đầu xóm (park mỗi tháng) tới khi có gara (biệt thự, Bước 7A: Home.garage).
   //   soon: chưa mở (Bước 7 biệt thự). Bán lại resell như xe máy. Có ô tô thì tính là xe xịn (fancy).
   car: [
     { id: 'khong', name: 'Chưa có', price: 0, month: 0, sang: 0 },

@@ -33,6 +33,7 @@ DTC.data.inside = {
   //     Plan có base: không ghi move riêng thì lấy move của plan base (nhà 3 tầng 'pho3' dựa trên 'pho').
   //   Nhà 3 tầng (cấp 3, Bước 5B): lầu 1 thêm phòng thay đồ, cầu thang hai chiều (stairs 'both': nửa trái lên, nửa phải xuống);
   //     lầu 2 sân thượng (roof: ngoài trời như ban công, nhìn ra mái nhà xóm; bấm sàn trống mở Mái che), phòng giặt, phòng thờ.
+  //   Biệt thự (cấp 4–5, Bước 7A): plan 'biet' (base 'pho3'; base nối tiếp: 'biet' → 'pho3' → 'pho'), vườn lớn, phòng giải trí, phòng gym.
   plans: [
     { id: 'cu', tiers: [0, 1], floors: [{
       n: 1, name: 'Nhà',
@@ -72,7 +73,7 @@ DTC.data.inside = {
       doors: [{ a: 'st', b: 'ng', row: 5, glass: true }, { a: 'ng', b: 'cau', row: 5 }, { a: 'cau', b: 'lv', row: 5 }, { a: 'lv', b: 'pcb', row: 5 }, { a: 'pcb', b: 'tho', row: 5 }],
       windows: [{ room: 'ng', col: 3, w: 2, sill: true }, { room: 'lv', col: 5, w: 2 }, { room: 'pcb', col: 5, w: 2 }],
     }] },
-    { id: 'pho3', base: 'pho', tiers: [3, 4, 5], floors: [{
+    { id: 'pho3', base: 'pho', tiers: [3], floors: [{
       n: 1, name: 'Tầng trệt',
       rooms: [
         { id: 'san', name: 'Sân trước', cols: 10, wall: 'rao', floor: 'v-loi', yard: true },
@@ -106,6 +107,45 @@ DTC.data.inside = {
       ],
       doors: [{ a: 'thuong', b: 'giat', row: 5, glass: true }, { a: 'giat', b: 'cau', row: 5 }, { a: 'cau', b: 'tho', row: 5 }],
       windows: [{ room: 'giat', col: 5, w: 2 }],
+    }] },
+    // Biệt thự (cấp 4–5, Bước 7A): gộp hai lô. Trệt: vườn lớn 18 ô (hồ bơi, sân chơi, tiểu cảnh), phòng khách, bếp rộng (bếp đảo);
+    //   lầu 1 thêm phòng giải trí (gt); lầu 2 sân thượng, phòng gym (gym), phòng giặt, phòng thờ. base 'pho3': món dời phòng như nhà 3 tầng.
+    { id: 'biet', base: 'pho3', tiers: [4, 5], floors: [{
+      n: 1, name: 'Tầng trệt',
+      rooms: [
+        { id: 'san', name: 'Sân vườn', cols: 18, wall: 'rao', floor: 'v-loi', yard: true },
+        { id: 'pk', name: 'Phòng khách', cols: 14, wall: 'son', floor: 'pk-san' },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 4, stairs: 'up' },
+        { id: 'bep', name: 'Bếp', cols: 11, wall: 'bep', floor: 'bep-san' },
+        { id: 'wc', name: 'Phòng tắm', cols: 6, wall: 'wc', floor: 'wc-san' },
+      ],
+      front: { row: 5 },
+      doors: [{ a: 'san', b: 'pk', row: 5, main: true }, { a: 'pk', b: 'cau', row: 5 }, { a: 'cau', b: 'bep', row: 5 }, { a: 'bep', b: 'wc', row: 5 }],
+      windows: [{ room: 'pk', col: 1, w: 2 }, { room: 'pk', col: 9, w: 3 }, { room: 'bep', col: 5, w: 3 }, { room: 'wc', col: 3, w: 1 }],
+    }, {
+      n: 2, name: 'Lầu 1',
+      rooms: [
+        { id: 'st', name: 'Ban công', cols: 6, wall: 'ban', ground: 'ban', balcony: true },
+        { id: 'ng', name: 'Phòng ngủ', cols: 10, wall: 'son', floor: 'ng-san' },
+        { id: 'td', name: 'Phòng thay đồ', cols: 7, wall: 'son', ground: 3 },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 4, stairs: 'both' },
+        { id: 'lv', name: 'Phòng làm việc', cols: 8, wall: 'son', ground: 3 },
+        { id: 'pcb', name: 'Phòng Cô Ba', cols: 8, wall: 'son', ground: 3 },
+        { id: 'gt', name: 'Phòng giải trí', cols: 13, wall: 'son', ground: 3 },
+      ],
+      doors: [{ a: 'st', b: 'ng', row: 5, glass: true }, { a: 'ng', b: 'td', row: 5 }, { a: 'td', b: 'cau', row: 5 }, { a: 'cau', b: 'lv', row: 5 }, { a: 'lv', b: 'pcb', row: 5 }, { a: 'pcb', b: 'gt', row: 5 }],
+      windows: [{ room: 'ng', col: 3, w: 2, sill: true }, { room: 'lv', col: 5, w: 2 }, { room: 'pcb', col: 5, w: 2 }],
+    }, {
+      n: 3, name: 'Lầu 2',
+      rooms: [
+        { id: 'thuong', name: 'Sân thượng', cols: 14, wall: 'ban', ground: 'ban', balcony: true, roof: true, tap: 'st-mai' },
+        { id: 'gym', name: 'Phòng gym', cols: 10, wall: 'son', ground: 2 },
+        { id: 'giat', name: 'Phòng giặt', cols: 8, wall: 'wc', ground: 1 },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 4, stairs: 'down' },
+        { id: 'tho', name: 'Phòng thờ', cols: 6, wall: 'tho', ground: 3 },
+      ],
+      doors: [{ a: 'thuong', b: 'gym', row: 5, glass: true }, { a: 'gym', b: 'giat', row: 5 }, { a: 'giat', b: 'cau', row: 5 }, { a: 'cau', b: 'tho', row: 5 }],
+      windows: [{ room: 'gym', col: 1, w: 2 }, { room: 'giat', col: 5, w: 2 }],
     }] },
   ],
   stairRows: 4,                 // cầu thang chiếm 4 hàng ô trên cùng của phòng cầu thang
@@ -190,6 +230,20 @@ DTC.data.inside = {
     'v-mai':      { room: 'san', kind: 'floor', size: [null, [1, 1], [1, 1], [2, 2]], def: { x: 6, y: 3 } },
     'v-ga':       { room: 'san', kind: 'floor', size: [null, [1, 1], [2, 1]], def: { x: 6, y: 6 } },
     'v-den':      { room: 'san', kinds: [null, 'wall', 'wall', 'floor'], size: [null, 4, 2, [1, 1]], def: { x: 2, y: 4 } },
+    // ----- Vườn lớn biệt thự (Bước 7A): hồ bơi, tiểu cảnh, sân chơi -----
+    'v-boi':      { room: 'san', kind: 'floor', size: [null, [2, 2], [5, 3], [6, 3]], def: { x: 9, y: 1 } },
+    'v-tieu':     { room: 'san', kind: 'floor', size: [null, [1, 1], [2, 2], [3, 2]], def: { x: 15, y: 0 } },
+    'v-choi':     { room: 'san', kind: 'floor', size: [null, [2, 2], [3, 2]], def: { x: 15, y: 3 } },
+    // ----- Phòng giải trí (biệt thự lầu 1) -----
+    'gt-game':    { room: 'gt', kinds: [null, 'back', 'back', 'back', 'floor'], size: [null, [2, 1], [2, 1], [3, 1], [2, 2]], def: { x: 0, y: 0 } },
+    'gt-chieu':   { room: 'gt', kind: 'wall', size: [null, 3, 4, 5], def: { x: 4 } },
+    'gt-bar':     { room: 'gt', kind: 'back', size: [null, [2, 1], [3, 1], [4, 1]], def: { x: 9, y: 0 } },
+    'gt-karaoke': { room: 'gt', kind: 'floor', size: [null, [1, 1], [3, 2], [3, 2]], def: { x: 0, y: 4 } },
+    'gt-bida':    { room: 'gt', kind: 'floor', size: [null, [2, 1], [3, 2], [4, 2]], def: { x: 5, y: 3 } },
+    // ----- Phòng gym (biệt thự lầu 2) -----
+    'gym-chay':   { room: 'gym', kind: 'floor', size: [null, [1, 2], [1, 2], [2, 2]], def: { x: 0, y: 1 } },
+    'gym-ta':     { room: 'gym', kinds: [null, 'floor', 'floor', 'back'], size: [null, [1, 1], [2, 2], [4, 1]], def: { x: 3, y: 0 } },
+    'gym-xong':   { room: 'gym', kind: 'floor', size: [null, [2, 2], [3, 2]], def: { x: 7, y: 0 } },
   },
   // thứ tự xếp chỗ (món trước được giữ chỗ, món sau đụng thì dời)
   order: ['pk-tv', 'tho-ongba', 'pk-tu', 'pk-ghe', 'pk-ban', 'pk-ca', 'pk-loa', 'pk-massage', 'pk-cay', 'tho-thantai', 'pk-tham', 'pk-den', 'pk-dongho',
@@ -200,6 +254,7 @@ DTC.data.inside = {
     'st-mai', 'st-nuong', 'td-guong', 'td-dao', 'giat-ke', 'giat-ui',
     'bep-tu', 'bep-lanh', 'bep-an', 'bep-nuoc', 'bep-lo', 'bep-rac', 'bep-ke',
     'wc-tam', 'wc-lav', 'wc-bon', 'wc-giat', 'wc-ke', 'wc-tham',
-    'v-cay', 'v-ho', 'v-rau', 'v-hoa', 'v-ngoi', 'v-mai', 'v-ga', 'v-den'],
+    'v-boi', 'v-cay', 'v-ho', 'v-rau', 'v-hoa', 'v-ngoi', 'v-mai', 'v-ga', 'v-den', 'v-tieu', 'v-choi',
+    'gt-game', 'gt-bar', 'gt-chieu', 'gt-bida', 'gt-karaoke', 'gym-ta', 'gym-chay', 'gym-xong'],
   hint: 'Kéo đồ để dời chỗ trong phòng. Bấm sofa, ghế massage để xoay. Xong thì bấm "Xong".',
 };

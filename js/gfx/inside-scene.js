@@ -45,7 +45,9 @@
   }
   // Món ở mặt bằng này: phòng, chỗ mặc định (items[id].move[plan] đổi phòng, ví dụ nhà phố bàn thờ lên phòng thờ)
   function itemOf(id) {
-    const it = D().items[id], o = it && it.move && (it.move[PLAN.id] || (PLAN.base && it.move[PLAN.base]));
+    const it = D().items[id];
+    let o = null;
+    for (let pl = PLAN; pl && it && it.move && !o; pl = pl.base && D().plans.find(x => x.id === pl.base)) o = it.move[pl.id];   // plan base nối tiếp: biet → pho3 → pho
     return o ? Object.assign({}, it, o) : it;
   }
   // tầng có phòng rid (mặt bằng hiện tại)
@@ -251,13 +253,18 @@
     iron:   { item: 'giat-ui', ox: 0.5, dur: [3, 5] },
     mirror: { item: 'td-guong', ox: 0.5, dur: [2, 3] },
     grill:  { item: 'st-nuong', ox: 0.5, dur: [5, 9] },
+    run:    { item: 'gym-chay', ox: 0.5, dur: [5, 9] },             // biệt thự (Bước 7A): sáng tập gym
+    lift:   { item: 'gym-ta', ox: 0.5, dur: [3, 6] },
+    game:   { item: 'gt-game', ox: 0.5, dur: [5, 9] },              // tối chơi game, đánh bida, pha nước ở quầy bar
+    bida:   { item: 'gt-bida', ox: 0.2, dur: [4, 7] },
+    bar:    { item: 'gt-bar', ox: 0.5, dur: [2, 4] },
   };
   // nhà nhiều tầng: 'stairs' = lên / xuống tầng khác một lúc (khuất), rồi quay lại
   function plan(h) {
-    if (h < 8) return [['wash', 3], ['shower', 2], ['cook', 2], ['eat', 2], ['water', 1], ['altar', 1], ['closet', 1], ['mirror', 1], ['yard', 2], ['stairs', 2]];
+    if (h < 8) return [['wash', 3], ['shower', 2], ['cook', 2], ['eat', 2], ['water', 1], ['altar', 1], ['closet', 1], ['mirror', 1], ['yard', 2], ['run', 3], ['lift', 2], ['stairs', 2]];
     if (h < 16.5) return [['desk', 4], ['look', 3], ['fridge', 1], ['water', 1], ['sofa', 1], ['fish', 1], ['shelf', 1], ['books', 1], ['laundry', 1], ['iron', 1], ['yard', 1], ['stairs', 2]];
     if (h < 19) return [['cook', 4], ['eat', 3], ['fridge', 1], ['shower', 2], ['look', 1], ['yard', 2], ['bench', 2], ['laundry', 1], ['stairs', 2]];
-    return [['sofa', 5], ['desk', 2], ['shower', 1], ['look', 1], ['wash', 1], ['yard', 1], ['grill', 2], ['stairs', 2]];
+    return [['sofa', 5], ['desk', 2], ['shower', 1], ['look', 1], ['wash', 1], ['yard', 1], ['grill', 2], ['game', 3], ['bida', 2], ['bar', 1], ['stairs', 2]];
   }
   const asleep = h => h < 6.6 || h >= 22.6;
   function standUp(a, then) {
@@ -725,6 +732,8 @@
     if (id === 'wc-tam') o.on = ownerAt('shower');
     if (id === 'ng-mat') o.on = acOn();
     if (id === 'pcb-mat') o.on = H().cobaHere;
+    if (id === 'gym-chay') o.on = ownerAt('run');
+    if (id === 'gt-game') o.on = ownerAt('game');
     const art = A().ART[id];
     if (!art || !art.seat) { A().draw(g, id, p.L, x, y, w, d, o); drawOns(g, p, x, y, t); return; }
     const list = sitters(id), lying = id === 'ng-giuong' || id === 'pcb-giuong', coba = list.find(s => s.who === 'coba');
