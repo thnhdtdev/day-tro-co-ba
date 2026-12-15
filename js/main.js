@@ -123,7 +123,9 @@
     R.draw(ctx);
     DTC.call('frame');
     DTC.Save.tick();
+    if (bootEl) { bootEl.remove(); bootEl = null; }      // vẽ xong khung đầu: gỡ màn "Đang tải" (index.html)
     requestAnimationFrame(frame);
   }
+  let bootEl = document.getElementById('boot');
   requestAnimationFrame(frame);
 })();
