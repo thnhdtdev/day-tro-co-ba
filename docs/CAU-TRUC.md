@@ -169,7 +169,7 @@ tools/icon.html       icon game 32×32 (xuất ra assets/icons/)
 privacy.html          Điều khoản & Chính sách bảo mật (màn hình đầu trỏ tới)
 firestore.rules       quy tắc bảo mật Firestore (dán vào Firebase Console): mỗi người chỉ đọc / ghi ván của mình
 tools/bot/            bot cân tiền (Bước 8D Nhà mình): bot-core.js chơi trong trang, pol-home.js chi tiêu nhà mình, run.js (Node + playwright-core) in tiền mỗi quý, tháng lên hạng / cấp nhà
-tools/version.py      đổi số phiên bản (màn hình đầu) + gắn ?v= cho file JS / CSS trong index.html trước khi đưa lên web (docs/DEPLOY.md)
+tools/version.py      đổi số phiên bản (màn hình đầu), ?v= trong index.html, gộp mọi file JS thành js/game.js (web chỉ nạp file gộp) trước khi đưa lên web (docs/DEPLOY.md); `goi` chỉ gộp lại, `where N` dòng N của game.js là file nào
 ```
 
 ## 5 luật nhà
@@ -192,7 +192,7 @@ Thêm: đồ chỉ để nhìn (người đi lại, mây trôi) dùng `Math.rand
      init() { DTC.on('month:end', () => { if (DTC.state.wifi.on) DTC.Economy.add(-300000, 'Tiền wifi'); }); },
    });
    ```
-3. Thêm `<script src="js/systems/wifi.js">` vào `index.html` (đúng nhóm).
+3. Thêm `'js/systems/wifi.js',` vào danh sách `FILES` trong đoạn nạp script cuối `index.html` (đúng nhóm). Máy làm game nạp từng file trong danh sách; trên web nạp file gộp `js/game.js` do tools/version.py tạo lúc phát hành.
 4. Nếu người chơi đã có bản lưu cũ: tăng `DTC.Save.VERSION` và thêm hàm vào `DTC.Save.migrations` để bản cũ có `s.wifi`.
 5. Vẽ thêm gì thì `DTC.Render.layer('wifi', 46, ctx => {...})`.
 
@@ -203,7 +203,7 @@ Không phải sửa `main.js`.
 | Hàm | Khi nào chạy |
 | --- | --- |
 | `init()` | 1 lần lúc mở game, sau khi nạp mọi file |
-| `newGame(state)` | ván mới, theo thứ tự thẻ `<script>` |
+| `newGame(state)` | ván mới, theo thứ tự file trong `FILES` (index.html) |
 | `afterLoad(state)` | vừa tải bản lưu |
 | `update(dt)` | mỗi bước 1/60 giây, chỉ khi game đang chạy |
 | `frame()` | mỗi khung hình, kể cả lúc dừng (cập nhật HTML) |

@@ -21,9 +21,9 @@ Thử nhanh từng phần bằng tham số (không lưu, chỉ chạy trên máy
 python3 tools/version.py 0.2.0 "Chương 1–2"
 ```
 
-Đổi số ở màn hình đầu và gắn `?v=0.2.0` vào mọi file JS / CSS trong `index.html`, để trình duyệt người chơi tải file mới (không lẫn file cũ còn giữ với file mới). **Lần nào đưa lên cũng tăng số**: sửa nhỏ tăng số cuối (0.2.1), thêm chương tăng số giữa (0.3.0).
+Đổi số ở màn hình đầu, đổi `var V` trong đoạn nạp script cuối `index.html` và `?v=0.2.0` ở file CSS, để trình duyệt người chơi tải file mới (không lẫn file cũ còn giữ với file mới). Đồng thời **gộp mọi file JS thành `js/game.js`** (+ `js/game.js.map`): trên daytro.io.vn game chỉ nạp file gộp này (xin ~150 file một lúc thì GitHub Pages từ chối bớt, 503). Đừng sửa tay `js/game.js`. Thử file gộp trên máy: `python3 tools/version.py goi` rồi mở `http://127.0.0.1:8731/?goi`. Người chơi gửi lỗi kiểu `js/game.js:12345` thì `python3 tools/version.py where 12345` ra file gốc, dòng gốc. **Lần nào đưa lên cũng tăng số**: sửa nhỏ tăng số cuối (0.2.1), thêm chương tăng số giữa (0.3.0).
 
-Commit: `🔖 chore: release 0.2.0`
+Commit (nhớ thêm `js/game.js`, `js/game.js.map`): `🔖 chore: release 0.2.0`
 
 ## 3. Gộp vào `main` và đẩy lên
 

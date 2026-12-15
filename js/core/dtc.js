@@ -1,6 +1,6 @@
 // Gốc của game: namespace DTC, sổ đăng ký mô-đun và bus sự kiện.
 // Mọi file khác chỉ gắn thêm vào DTC, không tạo biến toàn cục mới.
-// File này phải nạp đầu tiên (xem thứ tự <script> trong index.html).
+// File này phải nạp đầu tiên (xem danh sách FILES trong đoạn nạp script ở cuối index.html).
 // Game lỗi lúc chạy: hiện hộp báo lỗi (thay vì màn hình đứng im) để biết lỗi gì và cách tải lại.
 // Lỗi gần nhất (tối đa 5) giữ ở DTC.errors để nút Góp ý / báo lỗi gửi kèm (js/ui/feedback.js).
 (function () {
@@ -23,26 +23,15 @@
     if (window.DTC && window.DTC.Feedback) button('Báo lỗi cho chủ game', () => { box.remove(); window.DTC.Feedback.open('loi'); });
     document.body.appendChild(box);
   }
-  // File script tải hỏng (mạng chập chờn, vừa đưa bản mới lên mà máy chủ chưa kịp có file → 404; GitHub Pages gửi nosniff nên
-  //   trình duyệt bỏ qua lặng lẽ, file sau dùng tới mới báo lỗi). Tải lại ngay một lần bằng đường dẫn mới (khỏi dùng bản hỏng
-  //   trình duyệt đã giữ), chèn đúng chỗ cũ để thứ tự file không đổi. Vẫn hỏng thì báo "tải thiếu file" + nút Tải lại trang.
-  let missing = null;
-  window.addEventListener('error', e => {
-    const t = e.target;
-    if (!t || t.tagName !== 'SCRIPT' || !t.src) return;
-    const name = t.src.split('?')[0].split('/').slice(-2).join('/');
-    if (document.readyState === 'loading' && !t.getAttribute('data-retry')) {
-      document.write('<script data-retry="1" src="' + t.src + (t.src.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now() + '"><\/script>');
-      return;
-    }
-    dtcNoteError('Không tải được file ' + name, 'script');
-    if (!missing) missing = name;
-  }, true);
+  // File script tải hỏng: đoạn nạp script trong index.html đã tải lại một lần, vẫn hỏng thì ghi DTC_BOOT.missing (tên file).
+  const missingFile = () => window.DTC_BOOT && window.DTC_BOOT.missing;
   window.addEventListener('unhandledrejection', e => { const r = e.reason || {}; dtcNoteError(r.message || r, (r.stack || '').split('\n')[1]); });
   window.addEventListener('error', e => {
-    if (e.target && e.target !== window) return;      // lỗi tải file: xử lý ở trên
+    if (e.target && e.target !== window) return;      // lỗi tải file: đoạn nạp script trong index.html lo
     dtcNoteError(e.message || e, e.filename ? e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ':' + e.colno : (e.error && e.error.stack || '').split('\n')[1]);
+    const missing = missingFile();
     if (missing) {
+      dtcNoteError('Không tải được file ' + missing, 'script');
       crashBox('Game tải thiếu file rồi 😢 (' + missing + ')\nThường do mạng chập chờn hoặc game vừa có bản mới.\n\nBấm Tải lại trang. Còn lỗi thì đợi vài phút rồi thử lại.', true);
       return;
     }

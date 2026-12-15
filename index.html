@@ -33,10 +33,15 @@
   <link rel="icon" type="image/png" href="assets/icons/icon-64.png">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/fonts/fonts.css?v=0.4.1">
-  <link rel="stylesheet" href="style.css?v=0.4.1">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=0.4.2">
+  <link rel="stylesheet" href="style.css?v=0.4.2">
 </head>
 <body>
+  <!-- Màn "Đang tải" che khung giao diện lúc script chưa nạp xong (js/main.js gỡ sau khung vẽ đầu tiên) -->
+  <div id="boot" style="position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#2b1d16;color:#f3e2c7;font:700 22px/1.3 sans-serif;text-align:center">
+    <div>Dãy Trọ Cô Ba</div>
+    <div style="font-size:15px;font-weight:400;opacity:.75">Đang tải…</div>
+  </div>
   <div id="app">
     <div id="stage">
       <canvas id="game"></canvas>
@@ -215,162 +220,193 @@
     </div>
   </div>
 
-  <!-- 1. Lõi: phải nạp trước -->
-  <script src="js/core/dtc.js?v=0.4.1"></script>
-  <script src="js/core/config.js?v=0.4.1"></script>
-  <script src="js/core/util.js?v=0.4.1"></script>
+  <!-- Nạp script của game (thứ tự quan trọng: thêm file mới thì ghi vào FILES đúng chỗ).
+       Trên daytro.io.vn nạp MỘT file gộp js/game.js (tools/version.py gộp lúc phát hành): xin ~150 file một lúc thì GitHub Pages
+       từ chối bớt (503), game vào chậm cả chục giây. Máy làm game (localhost, file://) nạp từng file như cũ; thêm ?goi để thử file gộp.
+       File tải hỏng (404 lúc GitHub đang thay file, 503, mạng chập chờn): tải lại ngay một lần bằng đường dẫn mới, chèn đúng chỗ;
+       vẫn hỏng thì ghi DTC_BOOT.missing để js/core/dtc.js báo "tải thiếu file". -->
+  <script>
+  (function () {
+    var V = '0.4.2';                                     // tools/version.py đổi
+    var FILES = [
+      // 1. Lõi: phải nạp trước
+      'js/core/dtc.js',
+      'js/core/config.js',
+      'js/core/util.js',
 
-  <!-- 2. Nội dung game (chỉ dữ liệu) -->
-  <script src="data/house.js?v=0.4.1"></script>
-  <script src="data/chapters.js?v=0.4.1"></script>
-  <script src="data/story.js?v=0.4.1"></script>
-  <script src="data/tenant-types.js?v=0.4.1"></script>
-  <script src="data/traits.js?v=0.4.1"></script>
-  <script src="data/compat.js?v=0.4.1"></script>
-  <script src="data/upgrades.js?v=0.4.1"></script>
-  <script src="data/months.js?v=0.4.1"></script>
-  <script src="data/situations.js?v=0.4.1"></script>
-  <script src="data/life.js?v=0.4.1"></script>
-  <script src="data/specials.js?v=0.4.1"></script>
-  <script src="data/tasks.js?v=0.4.1"></script>
-  <script src="data/tips.js?v=0.4.1"></script>
-  <script src="data/hood.js?v=0.4.1"></script>
-  <script src="data/rival.js?v=0.4.1"></script>
-  <script src="data/events.js?v=0.4.1"></script>
-  <script src="data/kiosk.js?v=0.4.1"></script>
-  <script src="data/spots.js?v=0.4.1"></script>
-  <script src="data/hui.js?v=0.4.1"></script>
-  <script src="data/shop.js?v=0.4.1"></script>
-  <script src="data/home.js?v=0.4.1"></script>
-  <script src="data/pets.js?v=0.4.1"></script>
-  <script src="data/inside.js?v=0.4.1"></script>
-  <script src="data/garage.js?v=0.4.1"></script>
-  <script src="data/helpers.js?v=0.4.1"></script>
-  <script src="data/home-story.js?v=0.4.1"></script>
-  <script src="data/achieve.js?v=0.4.1"></script>
-  <script src="data/lines.js?v=0.4.1"></script>
-  <script src="data/lines-trend.js?v=0.4.1"></script>
-  <script src="data/looks.js?v=0.4.1"></script>
-  <script src="data/names.js?v=0.4.1"></script>
+      // 2. Nội dung game (chỉ dữ liệu)
+      'data/house.js',
+      'data/chapters.js',
+      'data/story.js',
+      'data/tenant-types.js',
+      'data/traits.js',
+      'data/compat.js',
+      'data/upgrades.js',
+      'data/months.js',
+      'data/situations.js',
+      'data/life.js',
+      'data/specials.js',
+      'data/tasks.js',
+      'data/tips.js',
+      'data/hood.js',
+      'data/rival.js',
+      'data/events.js',
+      'data/kiosk.js',
+      'data/spots.js',
+      'data/hui.js',
+      'data/shop.js',
+      'data/home.js',
+      'data/pets.js',
+      'data/inside.js',
+      'data/garage.js',
+      'data/helpers.js',
+      'data/home-story.js',
+      'data/achieve.js',
+      'data/lines.js',
+      'data/lines-trend.js',
+      'data/looks.js',
+      'data/names.js',
 
-  <!-- 3. Vẽ nhân vật (không phụ thuộc gì ngoài dữ liệu: dùng được cả ở tools/nhan-vat.html) -->
-  <script src="js/gfx/palette.js?v=0.4.1"></script>
-  <script src="js/gfx/sprites.js?v=0.4.1"></script>
-  <script src="js/gfx/looks.js?v=0.4.1"></script>
+      // 3. Vẽ nhân vật (không phụ thuộc gì ngoài dữ liệu: dùng được cả ở tools/nhan-vat.html)
+      'js/gfx/palette.js',
+      'js/gfx/sprites.js',
+      'js/gfx/looks.js',
 
-  <!-- 4. Lõi chạy game -->
-  <script src="js/core/state.js?v=0.4.1"></script>
-  <script src="js/core/save.js?v=0.4.1"></script>
-  <script src="js/core/game.js?v=0.4.1"></script>
+      // 4. Lõi chạy game
+      'js/core/state.js',
+      'js/core/save.js',
+      'js/core/game.js',
 
-  <!-- 5. Hệ thống logic (thứ tự = thứ tự gọi newGame/update) -->
-  <script src="js/systems/clock.js?v=0.4.1"></script>
-  <script src="js/systems/economy.js?v=0.4.1"></script>
-  <script src="js/systems/chapters.js?v=0.4.1"></script>
-  <script src="js/systems/reputation.js?v=0.4.1"></script>
-  <script src="js/systems/house.js?v=0.4.1"></script>
-  <script src="js/systems/contracts.js?v=0.4.1"></script>
-  <script src="js/systems/tenants.js?v=0.4.1"></script>
-  <script src="js/systems/lines.js?v=0.4.1"></script>
-  <script src="js/systems/viewing.js?v=0.4.1"></script>
-  <script src="js/systems/utility.js?v=0.4.1"></script>
-  <script src="js/systems/rent.js?v=0.4.1"></script>
-  <script src="js/systems/neighbors.js?v=0.4.1"></script>
-  <script src="js/systems/upkeep.js?v=0.4.1"></script>
-  <script src="js/systems/construction.js?v=0.4.1"></script>
-  <script src="js/systems/happiness.js?v=0.4.1"></script>
-  <script src="js/systems/reviews.js?v=0.4.1"></script>
-  <script src="js/systems/story.js?v=0.4.1"></script>
-  <script src="js/systems/situations.js?v=0.4.1"></script>
-  <script src="js/systems/life.js?v=0.4.1"></script>
-  <script src="js/systems/specials.js?v=0.4.1"></script>
-  <script src="js/systems/tasks.js?v=0.4.1"></script>
-  <script src="js/systems/hood.js?v=0.4.1"></script>
-  <script src="js/systems/rival.js?v=0.4.1"></script>
-  <script src="js/systems/events.js?v=0.4.1"></script>
-  <script src="js/systems/kiosk.js?v=0.4.1"></script>
-  <script src="js/systems/spots.js?v=0.4.1"></script>
-  <script src="js/systems/hui.js?v=0.4.1"></script>
-  <script src="js/systems/shop.js?v=0.4.1"></script>
-  <script src="js/systems/home.js?v=0.4.1"></script>
-  <script src="js/systems/pets.js?v=0.4.1"></script>
-  <script src="js/systems/garage.js?v=0.4.1"></script>
-  <script src="js/systems/helpers.js?v=0.4.1"></script>
-  <script src="js/systems/home-story.js?v=0.4.1"></script>
-  <script src="js/systems/achieve.js?v=0.4.1"></script>
-  <script src="js/systems/profile.js?v=0.4.1"></script>
-  <script src="js/systems/quests.js?v=0.4.1"></script>
-  <script src="js/systems/endings.js?v=0.4.1"></script>
-  <script src="js/systems/weather.js?v=0.4.1"></script>
-  <script src="js/systems/people.js?v=0.4.1"></script>
+      // 5. Hệ thống logic (thứ tự = thứ tự gọi newGame/update)
+      'js/systems/clock.js',
+      'js/systems/economy.js',
+      'js/systems/chapters.js',
+      'js/systems/reputation.js',
+      'js/systems/house.js',
+      'js/systems/contracts.js',
+      'js/systems/tenants.js',
+      'js/systems/lines.js',
+      'js/systems/viewing.js',
+      'js/systems/utility.js',
+      'js/systems/rent.js',
+      'js/systems/neighbors.js',
+      'js/systems/upkeep.js',
+      'js/systems/construction.js',
+      'js/systems/happiness.js',
+      'js/systems/reviews.js',
+      'js/systems/story.js',
+      'js/systems/situations.js',
+      'js/systems/life.js',
+      'js/systems/specials.js',
+      'js/systems/tasks.js',
+      'js/systems/hood.js',
+      'js/systems/rival.js',
+      'js/systems/events.js',
+      'js/systems/kiosk.js',
+      'js/systems/spots.js',
+      'js/systems/hui.js',
+      'js/systems/shop.js',
+      'js/systems/home.js',
+      'js/systems/pets.js',
+      'js/systems/garage.js',
+      'js/systems/helpers.js',
+      'js/systems/home-story.js',
+      'js/systems/achieve.js',
+      'js/systems/profile.js',
+      'js/systems/quests.js',
+      'js/systems/endings.js',
+      'js/systems/weather.js',
+      'js/systems/people.js',
 
-  <!-- 6. Cảnh, tiếng -->
-  <script src="js/gfx/render.js?v=0.4.1"></script>
-  <script src="js/gfx/icons.js?v=0.4.1"></script>
-  <script src="js/gfx/upgrade-art.js?v=0.4.1"></script>
-  <script src="js/gfx/scene.js?v=0.4.1"></script>
-  <script src="js/gfx/hood-scene.js?v=0.4.1"></script>
-  <script src="js/gfx/kiosk-scene.js?v=0.4.1"></script>
-  <script src="js/gfx/spots-scene.js?v=0.4.1"></script>
-  <script src="js/gfx/shop-art.js?v=0.4.1"></script>
-  <script src="js/gfx/shop-scene.js?v=0.4.1"></script>
-  <script src="js/gfx/home-art.js?v=0.4.1"></script>
-  <script src="js/gfx/home-pho.js?v=0.4.1"></script>
-  <script src="js/gfx/home-villa.js?v=0.4.1"></script>
-  <script src="js/gfx/home-scene.js?v=0.4.1"></script>
-  <script src="js/gfx/pet-art.js?v=0.4.1"></script>
-  <script src="js/gfx/xe-art.js?v=0.4.1"></script>
-  <script src="js/gfx/pet-scene.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-art.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-art-rooms.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-art-more.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-art-garden.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-art-pho.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-art-pho3.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-art-villa.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-art-vip.js?v=0.4.1"></script>
-  <script src="js/gfx/inside-scene.js?v=0.4.1"></script>
-  <script src="js/audio/sound.js?v=0.4.1"></script>
+      // 6. Cảnh, tiếng
+      'js/gfx/render.js',
+      'js/gfx/icons.js',
+      'js/gfx/upgrade-art.js',
+      'js/gfx/scene.js',
+      'js/gfx/hood-scene.js',
+      'js/gfx/kiosk-scene.js',
+      'js/gfx/spots-scene.js',
+      'js/gfx/shop-art.js',
+      'js/gfx/shop-scene.js',
+      'js/gfx/home-art.js',
+      'js/gfx/home-pho.js',
+      'js/gfx/home-villa.js',
+      'js/gfx/home-scene.js',
+      'js/gfx/pet-art.js',
+      'js/gfx/xe-art.js',
+      'js/gfx/pet-scene.js',
+      'js/gfx/inside-art.js',
+      'js/gfx/inside-art-rooms.js',
+      'js/gfx/inside-art-more.js',
+      'js/gfx/inside-art-garden.js',
+      'js/gfx/inside-art-pho.js',
+      'js/gfx/inside-art-pho3.js',
+      'js/gfx/inside-art-villa.js',
+      'js/gfx/inside-art-vip.js',
+      'js/gfx/inside-scene.js',
+      'js/audio/sound.js',
 
-  <!-- 7. Giao diện -->
-  <script src="js/ui/ui.js?v=0.4.1"></script>
-  <script src="js/ui/hud.js?v=0.4.1"></script>
-  <script src="js/ui/upgrade-row.js?v=0.4.1"></script>
-  <script src="js/ui/room-panel.js?v=0.4.1"></script>
-  <script src="js/ui/shared-panel.js?v=0.4.1"></script>
-  <script src="js/ui/month-end.js?v=0.4.1"></script>
-  <script src="js/ui/tenant-card.js?v=0.4.1"></script>
-  <script src="js/ui/viewing-card.js?v=0.4.1"></script>
-  <script src="js/ui/book.js?v=0.4.1"></script>
-  <script src="js/ui/situation-ui.js?v=0.4.1"></script>
-  <script src="js/ui/task-card.js?v=0.4.1"></script>
-  <script src="js/ui/manage.js?v=0.4.1"></script>
-  <script src="js/ui/hood-panel.js?v=0.4.1"></script>
-  <script src="js/ui/kiosk-panel.js?v=0.4.1"></script>
-  <script src="js/ui/shop-panel.js?v=0.4.1"></script>
-  <script src="js/ui/home-panel.js?v=0.4.1"></script>
-  <script src="js/ui/home-build.js?v=0.4.1"></script>
-  <script src="js/ui/pet-panel.js?v=0.4.1"></script>
-  <script src="js/ui/xe-panel.js?v=0.4.1"></script>
-  <script src="js/ui/helper-panel.js?v=0.4.1"></script>
-  <script src="js/ui/home-story-ui.js?v=0.4.1"></script>
-  <script src="js/ui/achieve-ui.js?v=0.4.1"></script>
-  <script src="js/ui/reviews-ui.js?v=0.4.1"></script>
-  <script src="js/ui/view-ctrl.js?v=0.4.1"></script>
-  <script src="js/ui/settings.js?v=0.4.1"></script>
-  <script src="js/ui/title-bg.js?v=0.4.1"></script>
-  <script src="js/ui/title.js?v=0.4.1"></script>
-  <script src="js/ui/intro.js?v=0.4.1"></script>
-  <script src="js/ui/tutorial.js?v=0.4.1"></script>
-  <script src="js/ui/tips.js?v=0.4.1"></script>
-  <script src="js/ui/handbook.js?v=0.4.1"></script>
-  <script src="js/ui/support.js?v=0.4.1"></script>
-  <script src="js/ui/feedback.js?v=0.4.1"></script>
-  <script src="js/ui/cloud.js?v=0.4.1"></script>
-  <script src="js/ui/coba.js?v=0.4.1"></script>
+      // 7. Giao diện
+      'js/ui/ui.js',
+      'js/ui/hud.js',
+      'js/ui/upgrade-row.js',
+      'js/ui/room-panel.js',
+      'js/ui/shared-panel.js',
+      'js/ui/month-end.js',
+      'js/ui/tenant-card.js',
+      'js/ui/viewing-card.js',
+      'js/ui/book.js',
+      'js/ui/situation-ui.js',
+      'js/ui/task-card.js',
+      'js/ui/manage.js',
+      'js/ui/hood-panel.js',
+      'js/ui/kiosk-panel.js',
+      'js/ui/shop-panel.js',
+      'js/ui/home-panel.js',
+      'js/ui/home-build.js',
+      'js/ui/pet-panel.js',
+      'js/ui/xe-panel.js',
+      'js/ui/helper-panel.js',
+      'js/ui/home-story-ui.js',
+      'js/ui/achieve-ui.js',
+      'js/ui/reviews-ui.js',
+      'js/ui/view-ctrl.js',
+      'js/ui/settings.js',
+      'js/ui/title-bg.js',
+      'js/ui/title.js',
+      'js/ui/intro.js',
+      'js/ui/tutorial.js',
+      'js/ui/tips.js',
+      'js/ui/handbook.js',
+      'js/ui/support.js',
+      'js/ui/feedback.js',
+      'js/ui/cloud.js',
+      'js/ui/coba.js',
 
-  <!-- 8. Thử nghiệm, rồi khởi động (luôn cuối cùng) -->
-  <script src="js/dev/debug.js?v=0.4.1"></script>
-  <script src="js/main.js?v=0.4.1"></script>
+      // 8. Thử nghiệm, rồi khởi động (luôn cuối cùng)
+      'js/dev/debug.js',
+      'js/main.js',
+    ];
+    var boot = window.DTC_BOOT = { missing: null, files: FILES };
+    addEventListener('error', function (e) {
+      var t = e.target;
+      if (!t || t.tagName !== 'SCRIPT' || !t.src || t.async) return;                       // script ngoài nạp sau (Firebase, đếm lượt) thì kệ
+      if (t.src.indexOf(location.protocol + '//' + location.host + '/') !== 0) return;
+      if (document.readyState === 'loading' && !t.getAttribute('data-retry')) {
+        document.write('<script data-retry="1" src="' + t.src + (t.src.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now() + '"><\/script>');
+        return;
+      }
+      if (boot.missing) return;
+      boot.missing = t.src.split('?')[0].split('/').slice(-2).join('/');
+      var b = document.getElementById('boot');                                            // màn Đang tải → báo + nút Tải lại
+      if (b) b.innerHTML = '<div>Không tải được game 😢</div><div style="font-size:15px;font-weight:400;opacity:.8">Mạng chập chờn hoặc game vừa có bản mới.</div>'
+        + '<button type="button" onclick="location.reload()" style="margin-top:6px;padding:8px 18px;border:2px solid #c8553d;border-radius:6px;background:#fff3dd;color:#3a2a22;font:700 16px sans-serif">Tải lại trang</button>';
+    }, true);
+    var one = /(^|\.)daytro\.io\.vn$/.test(location.hostname) || /[?&]goi(&|=|$)/.test(location.search);
+    var list = one ? ['js/game.js'] : FILES, html = '';
+    for (var i = 0; i < list.length; i++) html += '<script src="' + list[i] + '?v=' + V + '"><\/script>';
+    document.write(html);
+  })();
+  </script>
 </body>
 </html>
