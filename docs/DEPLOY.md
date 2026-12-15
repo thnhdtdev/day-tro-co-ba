@@ -35,7 +35,7 @@ git push origin v2
 
 → GitHub → **Pull requests → New** → base `main`, compare `v2` → Create → **Merge pull request**.
 
-Đợi 1–2 phút, mở **https://daytro.io.vn** (tên miền riêng, file `CNAME` ở gốc repo). Lần đầu bật Pages: repo → **Settings → Pages** → Source: *Deploy from a branch*, Branch: `main`, thư mục `/ (root)` → Save.
+Đợi 1–2 phút, mở **https://daytro.io.vn**. Lúc GitHub đang thay file (khoảng 10 phút sau khi Merge) máy người chơi có thể tải thiếu file mới (404); js/core/dtc.js tự tải lại file hỏng một lần, vẫn hỏng thì báo "tải thiếu file". Nên **đợi chừng 10 phút rồi mới đăng link** quảng bá (tên miền riêng, file `CNAME` ở gốc repo). Lần đầu bật Pages: repo → **Settings → Pages** → Source: *Deploy from a branch*, Branch: `main`, thư mục `/ (root)` → Save.
 
 ## Tên miền daytro.io.vn (mua ở iNET)
 

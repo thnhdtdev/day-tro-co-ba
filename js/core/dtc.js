@@ -10,24 +10,44 @@
     L.push({ msg: String(msg || '').slice(0, 300), where: String(where || '').slice(0, 200), at: Date.now() });
     if (L.length > 5) L.shift();
   }
-  window.addEventListener('unhandledrejection', e => { const r = e.reason || {}; dtcNoteError(r.message || r, (r.stack || '').split('\n')[1]); });
-  window.addEventListener('error', e => {
-    dtcNoteError(e.message || e, e.filename ? e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ':' + e.colno : (e.error && e.error.stack || '').split('\n')[1]);
+  const BTN = 'display:block;margin-top:8px;padding:6px 12px;border:2px solid #c8553d;border-radius:6px;background:#fff;color:#3a2a22;font:700 14px sans-serif;cursor:pointer';
+  function crashBox(text, missing) {
     if (document.getElementById('crash')) return;
     const box = document.createElement('div');
     box.id = 'crash';
     box.style.cssText = 'position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:99;max-width:90%;padding:12px 16px;'
       + 'background:#fff3dd;color:#3a2a22;border:2px solid #c8553d;border-radius:8px;font:14px/1.4 sans-serif;white-space:pre-wrap';
-    box.textContent = 'Game bị lỗi rồi 😢\n' + (e.message || e) + (e.filename ? '\n' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno : '')
-      + '\n\nThử tải lại hẳn: Cmd + Shift + R (Windows: Ctrl + F5). Còn lỗi thì ' + (window.DTC && window.DTC.Feedback ? 'bấm Báo lỗi bên dưới.' : 'chụp hộp này gửi lại.');
-    if (window.DTC && window.DTC.Feedback) {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = 'Báo lỗi cho chủ game';
-      b.style.cssText = 'display:block;margin-top:8px;padding:6px 12px;border:2px solid #c8553d;border-radius:6px;background:#fff;color:#3a2a22;font:700 14px sans-serif;cursor:pointer';
-      b.addEventListener('click', () => { box.remove(); window.DTC.Feedback.open('loi'); });
-      box.appendChild(b);
-    }
+    box.textContent = text;
+    const button = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = BTN; b.addEventListener('click', fn); box.appendChild(b); };
+    if (missing) button('Tải lại trang', () => location.reload());
+    if (window.DTC && window.DTC.Feedback) button('Báo lỗi cho chủ game', () => { box.remove(); window.DTC.Feedback.open('loi'); });
     document.body.appendChild(box);
+  }
+  // File script tải hỏng (mạng chập chờn, vừa đưa bản mới lên mà máy chủ chưa kịp có file → 404; GitHub Pages gửi nosniff nên
+  //   trình duyệt bỏ qua lặng lẽ, file sau dùng tới mới báo lỗi). Tải lại ngay một lần bằng đường dẫn mới (khỏi dùng bản hỏng
+  //   trình duyệt đã giữ), chèn đúng chỗ cũ để thứ tự file không đổi. Vẫn hỏng thì báo "tải thiếu file" + nút Tải lại trang.
+  let missing = null;
+  window.addEventListener('error', e => {
+    const t = e.target;
+    if (!t || t.tagName !== 'SCRIPT' || !t.src) return;
+    const name = t.src.split('?')[0].split('/').slice(-2).join('/');
+    if (document.readyState === 'loading' && !t.getAttribute('data-retry')) {
+      document.write('<script data-retry="1" src="' + t.src + (t.src.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now() + '"><\/script>');
+      return;
+    }
+    dtcNoteError('Không tải được file ' + name, 'script');
+    if (!missing) missing = name;
+  }, true);
+  window.addEventListener('unhandledrejection', e => { const r = e.reason || {}; dtcNoteError(r.message || r, (r.stack || '').split('\n')[1]); });
+  window.addEventListener('error', e => {
+    if (e.target && e.target !== window) return;      // lỗi tải file: xử lý ở trên
+    dtcNoteError(e.message || e, e.filename ? e.filename.split('/').slice(-2).join('/') + ':' + e.lineno + ':' + e.colno : (e.error && e.error.stack || '').split('\n')[1]);
+    if (missing) {
+      crashBox('Game tải thiếu file rồi 😢 (' + missing + ')\nThường do mạng chập chờn hoặc game vừa có bản mới.\n\nBấm Tải lại trang. Còn lỗi thì đợi vài phút rồi thử lại.', true);
+      return;
+    }
+    crashBox('Game bị lỗi rồi 😢\n' + (e.message || e) + (e.filename ? '\n' + e.filename.split('/').slice(-2).join('/') + ':' + e.lineno : '')
+      + '\n\nThử tải lại hẳn: Cmd + Shift + R (Windows: Ctrl + F5). Còn lỗi thì ' + (window.DTC && window.DTC.Feedback ? 'bấm Báo lỗi bên dưới.' : 'chụp hộp này gửi lại.'));
   });
 })();
 
