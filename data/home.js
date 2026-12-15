@@ -27,7 +27,8 @@ DTC.data.home = {
       price: 180000000, months: 2, sang: 250, pets: 4, ready: true, open: { done: 2 } },
     { name: 'Biệt thự sân vườn', note: 'Mua lô đất trống bên cạnh rồi đập nhà phố, xây gộp hai lô: vườn lớn (hồ bơi, sân chơi, tiểu cảnh), mái che đậu ô tô (khỏi gửi bãi), bếp đảo; lầu 1 thêm phòng giải trí, lầu 2 phòng gym. Xây 4 tháng, ở tạm nhà bà Chín.',
       price: 600000000, lot: 400000000, lotDays: 3, months: 4, sang: 400, pets: 6, ready: true, rebuild: true },
-    { name: 'Biệt thự siêu VIP', note: 'Hầm xe, thang máy, hồ bơi vô cực trên sân thượng.', price: 800000000, months: 3, sang: 600, pets: 8 },
+    { name: 'Biệt thự siêu VIP', note: 'Hoàn thiện cao cấp, không đập nhà: đào tầng hầm đậu 4 ô tô (dốc xuống hầm thay mái che), lắp giếng thang máy kính từ hầm lên sân thượng, chống thấm sân thượng để làm hồ bơi vô cực; phòng giải trí làm được rạp phim, phòng gym làm được xông hơi ướt. Thi công 3 tháng, vẫn ở trong nhà.',
+      price: 800000000, months: 3, sang: 600, pets: 8, ready: true },
   ],
 
   rooms: [
@@ -44,6 +45,7 @@ DTC.data.home = {
     { id: 'gt', name: 'Giải trí' },
     { id: 'gym', name: 'Gym, thư giãn' },
     { id: 'tm', name: 'Nhà thông minh' },
+    { id: 'ham', name: 'Tầng hầm' },
     { id: 'mt', name: 'Mặt tiền' },
     { id: 'v', name: 'Sân vườn' },
   ],
@@ -52,7 +54,7 @@ DTC.data.home = {
     lockOwn: 'Nhà còn đứng tên Cô Ba. Trả xong nợ Chương 1 thì cô sang tên, lúc đó mới sửa được.',
     start: 'Thợ dựng giàn giáo, che bạt. Sửa nhà 1 tháng, vẫn ở trong nhà được. Đồ gắn vào nhà (sàn, tủ bếp, phòng tắm, cổng, cửa, sơn) mua được khi sửa xong.',
     done: 'Bà Chín qua coi: “Trời đất, nhà Cô Ba giờ mới vầy nè! Hết dột, sàn sạch bong, còn có cái gác lửng nữa. Cô Ba mà thấy chắc khóc.”',
-    soon: 'Biệt thự siêu VIP: sắp có (bước sau).',
+    soon: 'Cấp này chưa có.',
     tiles: ['pk-san', 'ng-san', 'bep-san', 'wc-san'],   // sửa xong thì sàn còn cấp 0 được lát gạch men (cấp 1) miễn phí
   },
   // Nhà phố (Bước 5): đập xây lại (cấp 2), không xin giấy phép. Đang xây thì ở tạm nhà bà Chín, đồ đạc gửi bà (giữ nguyên cấp).
@@ -89,6 +91,17 @@ DTC.data.home = {
     sign: 'CHÍNH CHỦ BÁN ĐẤT',
     phone: '09xx.xxx.xxx',
   },
+  // Biệt thự siêu VIP (Bước 7B): chữ khi xây, xong
+  vip: {
+    start: 'Thợ tới đào tầng hầm dưới vườn, khoan giếng thang máy, chống thấm sân thượng. Thi công 3 tháng, ồn một chút mà vẫn ở trong nhà được. Không cần xin giấy phép.',
+    done: 'Nâng cấp siêu VIP xong! Xe đổ dốc xuống hầm, bấm thang máy kính một cái là lên sân thượng. Ông Tám đứng ngoài cổng lắc đầu: “Đời ông chưa thấy nhà ai trong hẻm có thang máy.” Anh Lộc: “Bữa nào cho em lên sân thượng ngó cái hồ bơi nha anh.”',
+    rooms: 'Tầng hầm đậu được 4 ô tô (xe đậu dưới hầm, vườn trước thoáng hẳn), có sàn hầm, hầm rượu, góc rửa xe. Sân thượng làm được hồ bơi vô cực. Lắp được thang máy kính (bấm thang máy trong nhà để chọn tầng). Phòng giải trí làm được rạp mini, gym làm được xông hơi ướt + bồn ngâm đá.',
+    lift: 'Thang máy',
+    noLift: 'Giếng thang máy để trống. Mua thang máy kính (Nhà thông minh) để đi thẳng lên xuống các tầng.',
+    sign: 'ĐANG NÂNG CẤP SIÊU VIP',
+  },
+  // Tiệc hồ bơi vô cực trên sân thượng (nha-tiec-thuong): có st-boi, mỗi skyEvery tháng, skyChance mỗi tháng (tháng 3–9)
+  sky: { months: [3, 4, 5, 6, 7, 8, 9], chance: 0.35, every: 4, big: 8000000, small: 3000000, happyBig: 6, happySmall: 4, xom: 4 },
   // Phòng giải trí (gt, Bước 7A): mỗi món từ cấp 2 thêm vui cho khách tới tiệc ở nhà (tối đa funMax), Streamer / Sinh viên vui gấp đôi.
   //   Karaoke cách âm (gt-karaoke cấp 2+): hết bị hàng xóm than ồn (nha-on-ao).
   fun: { per: 2, max: 6, from: 2, double: ['streamer', 'sinh-vien'] },
@@ -508,6 +521,10 @@ DTC.data.home = {
       { name: 'Bếp nướng gas', price: 6000000, from: 3, fx: 'Tiệc ở nhà thêm 4 chỗ (lên sân thượng nướng).' },
       { name: 'Quầy bar nướng ngoài trời', price: 25000000, from: 3, fx: 'Tiệc ở nhà thêm 4 chỗ. Tối thứ bảy chủ trọ lên sân thượng nướng.' },
     ] },
+    { id: 'st-boi', room: 'st', name: 'Hồ bơi vô cực', w: 3, lv: [
+      { name: 'Chưa có' },
+      { name: 'Hồ bơi vô cực trên sân thượng', price: 300000000, monthly: 1500000, from: 5, fx: 'Món đắt nhất nhà. Mùa nắng có tiệc hồ bơi trên sân thượng; tiktoker hay xin quay nhà hơn.' },
+    ] },
     // ----- Phòng thay đồ (lầu 1, nhà 3 tầng): tủ đồ (ng-tu) dời qua -----
     { id: 'td-guong', room: 'td', name: 'Bàn trang điểm', w: 1, lv: [
       { name: 'Chưa có' },
@@ -595,6 +612,26 @@ DTC.data.home = {
       { name: 'Chưa có' },
       { name: 'Pin mặt trời mái nhà', price: 40000000, from: 2, fx: 'Tiền điện đồ trong nhà mỗi tháng giảm 40%.' },
       { name: 'Pin + bình trữ điện', price: 90000000, from: 2, fx: 'Tiền điện đồ trong nhà mỗi tháng giảm 80%. Cúp điện nhà mình vẫn có điện.' },
+    ] },
+    { id: 'tm-lift', room: 'tm', name: 'Thang máy', w: 3, lv: [
+      { name: 'Giếng thang để trống' },
+      { name: 'Thang máy kính gia đình', price: 400000000, monthly: 300000, from: 5, fx: 'Bấm thang máy trong nhà để đi thẳng tầng nào cũng được. Cô Ba về chơi khỏi leo cầu thang, vui hơn.' },
+    ] },
+    // ----- Tầng hầm (Bước 7B, biệt thự siêu VIP): đậu 4 ô tô -----
+    { id: 'ham-san', room: 'ham', name: 'Sàn hầm', w: 1, lv: [
+      { name: 'Bê tông trơn' },
+      { name: 'Sơn epoxy xanh', price: 15000000, from: 5, fx: 'Sàn bóng, xe chạy không kêu két két.' },
+      { name: 'Đá mài + đèn LED âm sàn', price: 50000000, from: 5, fx: 'Hầm sáng như sảnh khách sạn.' },
+    ] },
+    { id: 'ham-ruou', room: 'ham', name: 'Hầm rượu', w: 2, fun: true, lv: [
+      { name: 'Chưa có' },
+      { name: 'Kệ rượu gỗ', price: 20000000, from: 5 },
+      { name: 'Tủ rượu kính giữ nhiệt', price: 80000000, monthly: 200000, from: 5, fx: 'Tiệc ở nhà sang hẳn: khách +2 vui.' },
+    ] },
+    { id: 'ham-rua', room: 'ham', name: 'Góc rửa xe', w: 1, lv: [
+      { name: 'Chưa có' },
+      { name: 'Vòi xịt + xô', price: 2000000, from: 5, fx: 'Chủ nhật tự rửa xe.' },
+      { name: 'Máy rửa xe áp lực + kệ đồ', price: 12000000, from: 5, fx: 'Xe lúc nào cũng bóng loáng.' },
     ] },
     // ----- Mặt tiền -----
     { id: 'mt-an', room: 'mt', name: 'An ninh', w: 2, lv: [
@@ -851,6 +888,15 @@ DTC.data.situations.push(
       { label: 'Mời cả dãy trọ qua bơi ({nha:nuocHo})', effects: [{ home: 'pool' }, { happy: 4, to: 'all' }, { home: 'fun' }], result: 'Chiều đó cả dãy trọ kéo qua, phao vịt, phao cá mập đủ kiểu, chụp hình đăng nhóm Zalo rần rần. (Người thuê +4 hài lòng){nha:vui}' },
       { label: 'Rủ con nít trong xóm qua tắm', effects: [{ xom: 3 }], result: 'Tụi nhỏ trong xóm la hét cả buổi chiều, phụ huynh đứng ngoài rào cười. Bà Chín: “Nhà con giờ thành công viên nước của xóm rồi.” (Thân xóm +3)' },
       { label: 'Bơi một mình cho đã', lazy: true, effects: [], result: 'Nằm phao giữa hồ, nhâm nhi ly nước dừa. Anh Lộc đứng ngoài cổng nhìn một hồi rồi chạy đi.' },
+    ],
+  },
+  {
+    id: 'nha-tiec-thuong', face: 'anhLoc', title: 'Tiệc hồ bơi sân thượng', who: 'none', scheduled: true, deadline: 4,
+    say: 'Chiều cuối tuần trời trong veo, hoàng hôn đỏ rực sau dãy cao ốc. Hồ bơi vô cực trên sân thượng soi nguyên bầu trời, nhìn như nước tràn ra tới chân trời. Anh Lộc nhắn: “Anh ơi tối nay mở tiệc trên sân thượng đi, em vác loa qua!”',
+    choices: [
+      { label: 'Tiệc lớn: người thuê + cả xóm ({nha:skyLon})', effects: [{ home: 'sky:big' }, { happy: 6, to: 'all' }, { xom: 4 }, { home: 'fun' }], result: 'Tối đó sân thượng sáng đèn dây, nhạc xập xình, người thuê với hàng xóm vừa bơi vừa nướng đồ tới khuya. Ông Tám ngồi ghế nằm ngó xuống hẻm: “Đứng trên này thấy cả Sài Gòn.” (Người thuê +6 hài lòng, Thân xóm +4){nha:vui}' },
+      { label: 'Tiệc nhỏ, mời người thuê ({nha:skyNho})', effects: [{ home: 'sky:small' }, { happy: 4, to: 'all' }, { home: 'fun' }], result: 'Người thuê lên sân thượng bơi, chụp hình hoàng hôn đăng nhóm Zalo, ai cũng khen chủ trọ chịu chơi. (Người thuê +4 hài lòng){nha:vui}' },
+      { label: 'Tối nay ngồi một mình ngắm hoàng hôn', lazy: true, effects: [], result: 'Thả chân xuống hồ, ngó đèn thành phố lên dần. Yên tĩnh mà cũng hơi trống.' },
     ],
   },
   {

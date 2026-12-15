@@ -10,6 +10,7 @@
 //     ra sân / ra ban công mới thấy. Đang đập xây lại: công trường, chủ trọ ở tạm nhà bà Chín. Bấm tầng trệt / lầu 1 → 'home:enter' { floor }.
 //   Bước 7A: lô đất trống bên trái sân (giữa nhà anh Lộc và cổng, js/gfx/home-villa.js) — nhà anh Lộc, bãi xe dời sang trái chừa chỗ.
 //     Biệt thự (cấp 4+): mặt tiền nhà phố 3 tầng + kiểu biệt thự (HomeVilla.decorate), vườn hai lô, cổng lớn bên trái, ô tô đậu dưới mái che.
+//     Siêu VIP (cấp 5, Bước 7B): HomeVilla.vip (hồ bơi vô cực, thang máy kính, lối xuống hầm thay mái che: ô tô đậu dưới hầm, không vẽ ngoài).
 //   Bấm vào món → 'home:slotTap'. Bấm mái nhà → 'home:roofTap' (bảng Mua sắm, mục Nhà). Bấm bà Chín / ông Tám → một câu.
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -367,6 +368,7 @@
   function carBox() {
     if (!DTC.Garage.ready || !DTC.Garage.hasCar) return null;
     const i = DTC.state.home.xe.car, s = DTC.XeArt.carSize(i);
+    if (villa() && tier() >= 5) return null;                                   // siêu VIP: ô tô đậu dưới tầng hầm (xem trong nhà)
     if (villa()) return { i, x: V().PORT.car, y: G.floorY + 3, w: s.w, h: s.h, port: true };   // biệt thự: đậu dưới mái che trong vườn
     return { i, x: LOT.x0 + 8, y: G.floorY + 12, w: s.w, h: s.h };
   }
@@ -423,7 +425,7 @@
       R(g, gs.x - 9, gs.y - 9, 5, 4, '#4f9e6a'); R(g, gs.x - 12, gs.y - 9, 3, 1, '#4f9e6a');
       for (let k = 0; k < 3; k++) { const u = (t * 2 + k / 3) % 1; R(g, gs.x - 13 - k, gs.y - 8 + Math.round(u * 8), 1, 1, '#8fd3ff'); }
     }
-    if (pho() && H().partyTonight) P5().party(g, t, DTC.state.home.party.big);
+    if (pho() && H().partyTonight && !DTC.state.home.party.sky) P5().party(g, t, DTC.state.home.party.big);
     const cb2 = cobaYard();
     if (cb2) {                                                                       // Cô Ba ngồi ghế nhựa ngoài sân
       R(g, cb2.x - 5, G.floorY + 2, 10, 2, '#e5534b'); R(g, cb2.x - 5, G.floorY - 5, 2, 7, '#e5534b'); R(g, cb2.x - 4, G.floorY + 4, 1, 5, '#c8443a'); R(g, cb2.x + 4, G.floorY + 4, 1, 5, '#c8443a');
@@ -554,7 +556,11 @@
         const t = now(); ground(g, v); neighbors(g, t); lot(g, t);
         if (villaSite()) V().site(g, t);
         else { if (!villa()) V().lot(g, t); if (site()) P5().site(g, t); else if (pho()) phoFacade(g, t); else house(g, t); }
-        if (villa()) { V().decorate(g, t, { lit: litMap() }); V().garden(g, t); }
+        if (villa()) {
+          V().decorate(g, t, { lit: litMap() }); V().garden(g, t);
+          if (tier() >= 5) V().vip(g, t, {});                                  // siêu VIP (Bước 7B): hồ vô cực, thang máy kính, hầm
+          if (H().building && H().building.to === 5) V().vipSite(g, t);        // đang nâng cấp: máy đào, giàn giáo giếng thang
+        }
         items(g, t); if (!pho() && !site()) roof(g);
       });
       L('nha-nguoi', 20, g => drawPeople(g, now()));

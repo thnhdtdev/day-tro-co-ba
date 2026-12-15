@@ -13,6 +13,8 @@
 //   Bước 7A: biệt thự sân vườn (cấp 4): mua lô đất trống bên cạnh (buyLot, tiers[4].lot, sang tên lotDays ngày: state.home.lot = { at }),
 //           rồi đập nhà phố xây gộp hai lô (rebuild). Có gara: ô tô khỏi gửi bãi (Garage hỏi Home.garage). Hồ bơi (v-boi cấp 2+): nha-boi hè;
 //           sân chơi (v-choi): Thân xóm +1 mỗi tháng tới 80; karaoke cách âm (gt-karaoke cấp 2+): hết nha-on-ao; phòng giải trí: tiệc thêm vui ({ home: 'fun' }).
+//   Bước 7B: biệt thự siêu VIP (cấp 5, không đập nhà): tầng hầm 4 ô tô (carSlots, basement), thang máy tm-lift (lift: Cô Ba về +2 điểm),
+//           hồ bơi vô cực st-boi: nha-boi cũng hỏi, tiệc sân thượng nha-tiec-thuong (sky, state.home.skyM), tiktok hay hỏi hơn (HomeStory).
 //   Còn nối với dãy trọ bằng con số (người dùng chốt giữ): máy tính đăng tin → người xem phòng (viewMul), Thần Tài → khách tiệm ngày vía (shopMul).
 // state.home = { tier, owned, promise, askTen, build, color, flood, party: { day, big }, coba: { from, to, m }, cobaM, lv: { slotId: cấp }, xom, met, rank, log: [{ m, id, lv }], spent, pets, petDay, cat (js/systems/pets.js) }
 //   Nhóm sổ 'nha' (Thu chi: "Nhà mình").
@@ -22,7 +24,7 @@
 
   DTC.module('Home', {
     blank() {
-      return { tier: 0, owned: false, promise: false, askTen: false, build: null, lot: null, poolY: -1, color: null, flood: 0, party: null, coba: null, cobaM: -1, layout: {}, lv: {}, xom: DTC.data.home.xom.start, met: false, rank: 0, log: [], spent: 0,
+      return { tier: 0, owned: false, promise: false, askTen: false, build: null, lot: null, poolY: -1, skyM: -99, color: null, flood: 0, party: null, coba: null, cobaM: -1, layout: {}, lv: {}, xom: DTC.data.home.xom.start, met: false, rank: 0, log: [], spent: 0,
         yard: { basket: {}, giveDay: -9, fruit: null, gone: null, lat: null },        // sân vườn (Bước 4)
         pets: [], petDay: {}, cat: { next: 1, trap: -1, last: -1 } };            // thú cưng: js/systems/pets.js
     },
@@ -30,7 +32,7 @@
     afterLoad(s) {
       if (!s.home) s.home = this.blank();
       const b = this.blank();
-      for (const k of ['promise', 'askTen', 'build', 'color', 'flood', 'layout', 'yard', 'party', 'coba', 'cobaM', 'lot', 'poolY']) if (s.home[k] === undefined) s.home[k] = b[k];
+      for (const k of ['promise', 'askTen', 'build', 'color', 'flood', 'layout', 'yard', 'party', 'coba', 'cobaM', 'lot', 'poolY', 'skyM']) if (s.home[k] === undefined) s.home[k] = b[k];
       if (s.home.tier >= 1) this.tile(s.home);                // ván cũ đã sửa nhà: sàn các phòng có gạch men
     },
     // Sửa nhà xong: sàn còn cấp 0 lát gạch men (data/home.js repair.tiles)
@@ -176,16 +178,27 @@
       if (m === 0 || h.build) return;
       if (this.level('v-choi') >= 1 && h.xom < D().play.max) this.addXom(Math.min(D().play.xom, D().play.max - h.xom));
       const M = DTC.Clock.month, last = P.months[P.months.length - 1];
-      if (this.level('v-boi') >= 2 && P.months.includes(M) && (h.poolY < 0 || m - h.poolY >= 6) && (M === last || U.chance(P.chance)) && !DTC.Situations.waiting('nha-boi')) {
+      if ((this.level('v-boi') >= 2 || this.level('st-boi')) && P.months.includes(M) && (h.poolY < 0 || m - h.poolY >= 6) && (M === last || U.chance(P.chance)) && !DTC.Situations.waiting('nha-boi')) {
         h.poolY = m;                                                           // poolY: tháng đã có nha-boi (mỗi mùa hè một lần)
         DTC.Situations.plan();
         DTC.Situations.schedule('nha-boi', null, null, U.int(6, 22) + 0.5);
+      }
+      const K = D().sky;                                                       // hồ bơi vô cực (Bước 7B): tiệc trên sân thượng, cách K.every tháng
+      if (this.level('st-boi') && K.months.includes(M) && m - (h.skyM ?? -99) >= K.every && U.chance(K.chance) && !DTC.Situations.waiting('nha-tiec-thuong') && !DTC.Situations.waiting('nha-boi')) {
+        h.skyM = m;
+        DTC.Situations.plan();
+        DTC.Situations.schedule('nha-tiec-thuong', null, null, U.int(8, 24) + 0.6);
       }
     },
     // Karaoke cách âm: hát khuya không ai than
     get quiet() { return this.level('gt-karaoke') >= 2; },
     // Có gara ô tô (biệt thự): mái che trong vườn, khỏi gửi bãi đầu xóm
     get garage() { return !!DTC.state && !!DTC.state.home && DTC.state.home.tier >= 4; },
+    // Chỗ đậu ô tô: biệt thự 2 (mái che), siêu VIP 4 (tầng hầm) — ô tô 2–4 ở Bước 7C
+    get carSlots() { const t = DTC.state && DTC.state.home ? DTC.state.home.tier : 0; return t >= 5 ? 4 : t >= 4 ? 2 : 1; },
+    // Siêu VIP: xe đậu dưới hầm, có thang máy kính
+    get basement() { return !!DTC.state && !!DTC.state.home && DTC.state.home.tier >= 5; },
+    get lift() { return this.level('tm-lift') >= 1; },
     // Phòng giải trí: mỗi món fun từ cấp 2 thêm per vui cho khách tiệc, tối đa max
     get funBonus() { const F = D().fun; return Math.min(F.max, D().slots.filter(x => x.fun && this.level(x.id) >= F.from).length * F.per); },
     // Lô đất bên cạnh: null chưa mua · 'wait' đang sang tên · 'own' của mình
@@ -406,6 +419,10 @@
         h.party = { day: DTC.state.time.m * 30 + DTC.state.time.day, big };
       } else if (e.home === 'coba:xe' || e.home === 'coba:taxi' || e.home === 'coba:car') {
         this.cobaVisit(e.home.slice(5), ctx);
+      } else if (e.home === 'sky:big' || e.home === 'sky:small') {           // tiệc hồ bơi sân thượng (Bước 7B)
+        const big = e.home === 'sky:big', v = this.skyCost(big);
+        DTC.Economy.add(-v, 'Nhà mình: tiệc hồ bơi sân thượng', 'nha');
+        h.party = { day: DTC.state.time.m * 30 + DTC.state.time.day, big, sky: true };
       } else if (e.home === 'pool') {
         DTC.Economy.add(-D().pool.water, 'Nhà mình: nước hồ bơi (mời người thuê qua bơi)', 'nha');
       } else if (e.home === 'fun') {                                             // phòng giải trí: khách tiệc vui thêm (Streamer, Sinh viên gấp đôi)
@@ -430,6 +447,8 @@
       if (f === 'tiecLon') return DTC.util.moneyShort(this.partyCost(true));
       if (f === 'dip') return DTC.Clock.month === 1 ? 'Tết này' : 'tháng này';
       if (f === 'taxi') return DTC.util.moneyShort(D().coba.taxi);
+      if (f === 'skyLon') return DTC.util.moneyShort(this.skyCost(true));
+      if (f === 'skyNho') return DTC.util.moneyShort(this.skyCost(false));
       if (f === 'nuocHo') return DTC.util.moneyShort(D().pool.water);
       if (f === 'vui') { const b = this.funBonus; return b ? ' Phòng giải trí đủ trò: ai cũng vui thêm +' + b + ' (Streamer, Sinh viên +' + b * 2 + ').' : ''; }
       return '';
@@ -437,6 +456,7 @@
 
     // ----- Tân gia, Cô Ba về chơi (Bước 5) -----
     get partySeats() { return (D().party.seats[this.level('bep-an')] || 4) + (this.level('st-nuong') >= 1 ? D().party.grill : 0); },   // góc nướng sân thượng thêm chỗ
+    skyCost(big) { const K = D().sky; return Math.round((big ? K.big : K.small) * DTC.Helpers.partyMul / 100000) * 100000; },
     partyCost(big) { const P = D().party, v = big ? P.big + P.seat * Math.max(0, this.partySeats - 4) : P.small; return Math.round(v * DTC.Helpers.partyMul / 100000) * 100000; },   // dì Hai nấu: rẻ hơn
     // Tối hôm tiệc (từ 17 giờ): cảnh nhà vẽ bàn tiệc ở sân
     get partyTonight() { const p = S() && S().party; return !!p && p.day === DTC.state.time.m * 30 + DTC.state.time.day && DTC.Clock.hour >= 17; },
@@ -451,11 +471,12 @@
       if (taxi) DTC.Economy.add(-C.taxi, 'Nhà mình: đặt xe đón Cô Ba', 'nha');
       h.coba = { from: this.today + 1, to: this.today + 1 + C.days, m: DTC.state.time.m };
       const cook = this.level('bep-nau') >= 3 && this.level('bep-do') >= 2, chair = this.level('pk-massage') >= 2;
-      const maid = DTC.Helpers.cobaScore, score = room + (cook ? 2 : 0) + (chair ? 1 : 0) + h.tier + (car ? 2 : 0) + maid;
+      const maid = DTC.Helpers.cobaScore, score = room + (cook ? 2 : 0) + (chair ? 1 : 0) + h.tier + (car ? 2 : 0) + maid + (this.level('tm-lift') ? 2 : 0);
       const lines = [car ? 'Lái ô tô ra Tân Sơn Nhất đón cô. Cô ngồi ghế trước, cười suốt đường: “Hồi đó con chở cô bằng xe số cũ, giờ có ô tô rồi!”'
         : taxi ? 'Xe đón Cô Ba từ sân bay về tận cổng. Cô xuống xe, đứng nhìn nhà một hồi lâu.' : 'Chạy xe máy ra Tân Sơn Nhất đón cô, cô ôm va li ngồi sau, chạy về tới hẻm Hoa Sứ cô cứ ngó nhà ngó cửa.'];
       const vet = DTC.HomeStory.vetScold();                                    // vẹt nói bậy (Bước 6)
       if (vet) lines.push(vet);
+      if (this.level('tm-lift')) lines.push('Cô Ba bấm thang máy kính lên sân thượng, cười như con nít: “Già rồi khỏi leo cầu thang, sướng ghê con.”');
       if (maid) lines.push('Dì Hai nấu canh chua cá lóc, kho tộ. Cô Ba ăn hai chén: “Dì nấu giống hệt cơm quê cô.”');
       if (score >= 12) lines.push('“Phòng cô đẹp như khách sạn vậy con! Cơm con nấu ăn ngon, tối ngồi ghế massage đã cái lưng. Cô về đây ở luôn quá.”');
       else if (score >= 7) lines.push('“Phòng cô sạch sẽ, mát mẻ. Con lo cho cô chu đáo quá.”');

@@ -15,7 +15,7 @@
 //   sell     âm tiền: bảng cuối tháng có nút Bán bớt đồ, món đắt nhất được pct giá
 DTC.data.homeStory = {
   trom: { from: 1, chance: 0.03, catch: [0, 0.3, 0.6, 0.9, 1], dog: 0.25, xom: 40, xomBonus: 0.1, smart: 4, smartBonus: 0.1, pct: 0.1, max: 5000000, keep: [0, 0.5, 1, 1] },
-  tiktok: { rank: 3, every: 12, chance: 0.3, view: 1.2, months: 2 },
+  tiktok: { rank: 3, every: 12, chance: 0.3, pool: 0.6, view: 1.2, months: 2 },   // pool: có hồ bơi vô cực (st-boi, Bước 7B) thì hay hỏi hơn
   bong: { month: 12, tv: 2, cost: 500000, xomCost: 300000 },
   thuY: { chance: 0.05, pct: 0.15, min: 500000, max: 3000000 },
   lac: { chance: 0.03, gate: 2 },

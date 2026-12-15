@@ -14,6 +14,7 @@
     pk: [i => (((i / 6) | 0) % 2 ? '#c9b48e' : '#b59f7a'), i => (i % 8 === 0 ? '#c9c3b6' : '#ece8e0'), i => (i % 12 === 0 ? '#8a5a3a' : i % 12 < 6 ? '#c48a58' : '#b87e4c'), i => (i % 10 === 0 ? '#5c3820' : i % 5 === 2 ? '#b07a45' : '#9a5a3a'), i => ((i * 5) % 17 === 0 ? '#b8bcc6' : '#f0ece6')],
     ng: [null, null, null, null, i => (i % 3 ? '#ddd3c2' : '#cfc4b0')],
     bep: [null, i => (i % 8 === 0 ? '#b8b4aa' : i % 3 ? '#e4e2dc' : '#d4d0c6'), i => (i % 16 === 0 ? '#8a7a6a' : i % 16 < 8 ? '#b0784a' : '#a46c40'), i => (i % 8 < 2 ? '#2e4a7a' : '#eef0f2'), i => ((i * 7) % 5 === 0 ? '#5a5e68' : '#2a2c32')],
+    ham: [i => (i % 9 === 0 ? '#7a7770' : '#8f8c86'), i => (i % 6 === 0 ? '#5a9a8a' : '#4a8a7a'), i => (i % 12 === 0 ? '#e8fbff' : '#c9c6c0')],
     wc: [i => (i % 7 < 3 ? '#9a9a92' : '#8a8a82'), i => (i % 3 === 0 ? '#a8d0e8' : '#e6eef4'), i => (i % 8 === 0 ? '#9a968e' : '#b8b4ac'), i => ['#8a8470', '#a8a090', '#6a6458', '#c4bcaa'][(i * 3 + (i >> 2)) % 4], i => ((i * 5) % 17 === 0 ? '#c8b8ac' : '#f2ebe2')],
   };
   function sanArt(room) {
@@ -453,6 +454,7 @@
     'ng-san': sanArt('ng'),
     'bep-san': sanArt('bep'),
     'wc-san': sanArt('wc'),
+    'ham-san': sanArt('ham'),
     'pk-cay': {
       w: 8, h: 16,
       draw(g, L, x, y, t) {

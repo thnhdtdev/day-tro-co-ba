@@ -41,7 +41,7 @@
       if (h.tier >= D().trom.from && !Hm().rebuilding && U.chance(D().trom.chance)) sched('nha-trom', U.int(3, 25) + 0.03);
       // Tiktoker: từ hạng Khá giả, mỗi năm tối đa một lần
       const T = D().tiktok;
-      if (rank >= T.rank && m - (st.tiktokM ?? -99) >= T.every && U.chance(T.chance) && sched('nha-tiktok', at(5, 22))) st.tiktokM = m;
+      if (rank >= T.rank && m - (st.tiktokM ?? -99) >= T.every && U.chance(Hm().level('st-boi') ? T.pool : T.chance) && sched('nha-tiktok', at(5, 22))) st.tiktokM = m;
       // Chung kết bóng đá: tháng 12, có TV cấp 2+
       if (DTC.Clock.month === D().bong.month && Hm().level('pk-tv') >= D().bong.tv && st.bongM !== m && sched('nha-xem-bong', at(12, 20))) st.bongM = m;
       // Thú cưng biếng ăn (không tính cá); để theo dõi mà chưa khỏi thì tháng sau hỏi lại

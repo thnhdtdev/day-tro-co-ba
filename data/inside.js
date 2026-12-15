@@ -110,7 +110,7 @@ DTC.data.inside = {
     }] },
     // Biệt thự (cấp 4–5, Bước 7A): gộp hai lô. Trệt: vườn lớn 18 ô (hồ bơi, sân chơi, tiểu cảnh), phòng khách, bếp rộng (bếp đảo);
     //   lầu 1 thêm phòng giải trí (gt); lầu 2 sân thượng, phòng gym (gym), phòng giặt, phòng thờ. base 'pho3': món dời phòng như nhà 3 tầng.
-    { id: 'biet', base: 'pho3', tiers: [4, 5], floors: [{
+    { id: 'biet', base: 'pho3', tiers: [4], floors: [{
       n: 1, name: 'Tầng trệt',
       rooms: [
         { id: 'san', name: 'Sân vườn', cols: 18, wall: 'rao', floor: 'v-loi', yard: true },
@@ -145,6 +145,58 @@ DTC.data.inside = {
         { id: 'tho', name: 'Phòng thờ', cols: 6, wall: 'tho', ground: 3 },
       ],
       doors: [{ a: 'thuong', b: 'gym', row: 5, glass: true }, { a: 'gym', b: 'giat', row: 5 }, { a: 'giat', b: 'cau', row: 5 }, { a: 'cau', b: 'tho', row: 5 }],
+      windows: [{ room: 'gym', col: 1, w: 2 }, { room: 'giat', col: 5, w: 2 }],
+    }] },
+    // Biệt thự siêu VIP (Bước 7B): như biệt thự, thêm tầng hầm (n 0, under: dốc lên ngõ bên trái) đậu 4 ô tô (bays: ô đậu, không đặt đồ),
+    //   giếng thang máy (lift: 2 cột cạnh cầu thang mỗi tầng, món tm-lift; bấm vào chọn tầng), tầng trệt cầu thang hai chiều (xuống hầm).
+    { id: 'vip', base: 'biet', tiers: [5], floors: [{
+      n: 0, name: 'Tầng hầm', under: true,
+      rooms: [
+        { id: 'ham', name: 'Hầm xe', cols: 22, wall: 'ham', floor: 'ham-san' },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 4, stairs: 'up' },
+        { id: 'lift', name: 'Thang máy', cols: 2, wall: 'lift', lift: true, tap: 'tm-lift' },
+      ],
+      bays: { room: 'ham', x: 6, w: 4, n: 4, d: 5 },
+      doors: [{ a: 'ham', b: 'cau', row: 5 }, { a: 'cau', b: 'lift', row: 5 }],
+      windows: [],
+    }, {
+      n: 1, name: 'Tầng trệt',
+      rooms: [
+        { id: 'san', name: 'Sân vườn', cols: 18, wall: 'rao', floor: 'v-loi', yard: true },
+        { id: 'pk', name: 'Phòng khách', cols: 14, wall: 'son', floor: 'pk-san' },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 4, stairs: 'both' },
+        { id: 'lift', name: 'Thang máy', cols: 2, wall: 'lift', lift: true, tap: 'tm-lift' },
+        { id: 'bep', name: 'Bếp', cols: 11, wall: 'bep', floor: 'bep-san' },
+        { id: 'wc', name: 'Phòng tắm', cols: 6, wall: 'wc', floor: 'wc-san' },
+      ],
+      front: { row: 5 },
+      doors: [{ a: 'san', b: 'pk', row: 5, main: true }, { a: 'pk', b: 'cau', row: 5 }, { a: 'cau', b: 'lift', row: 5 }, { a: 'lift', b: 'bep', row: 5 }, { a: 'bep', b: 'wc', row: 5 }],
+      windows: [{ room: 'pk', col: 1, w: 2 }, { room: 'pk', col: 9, w: 3 }, { room: 'bep', col: 5, w: 3 }, { room: 'wc', col: 3, w: 1 }],
+    }, {
+      n: 2, name: 'Lầu 1',
+      rooms: [
+        { id: 'st', name: 'Ban công', cols: 6, wall: 'ban', ground: 'ban', balcony: true },
+        { id: 'ng', name: 'Phòng ngủ', cols: 10, wall: 'son', floor: 'ng-san' },
+        { id: 'td', name: 'Phòng thay đồ', cols: 7, wall: 'son', ground: 3 },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 4, stairs: 'both' },
+        { id: 'lift', name: 'Thang máy', cols: 2, wall: 'lift', lift: true, tap: 'tm-lift' },
+        { id: 'lv', name: 'Phòng làm việc', cols: 8, wall: 'son', ground: 3 },
+        { id: 'pcb', name: 'Phòng Cô Ba', cols: 8, wall: 'son', ground: 3 },
+        { id: 'gt', name: 'Phòng giải trí', cols: 13, wall: 'son', ground: 3 },
+      ],
+      doors: [{ a: 'st', b: 'ng', row: 5, glass: true }, { a: 'ng', b: 'td', row: 5 }, { a: 'td', b: 'cau', row: 5 }, { a: 'cau', b: 'lift', row: 5 }, { a: 'lift', b: 'lv', row: 5 }, { a: 'lv', b: 'pcb', row: 5 }, { a: 'pcb', b: 'gt', row: 5 }],
+      windows: [{ room: 'ng', col: 3, w: 2, sill: true }, { room: 'lv', col: 5, w: 2 }, { room: 'pcb', col: 5, w: 2 }],
+    }, {
+      n: 3, name: 'Lầu 2',
+      rooms: [
+        { id: 'thuong', name: 'Sân thượng', cols: 14, wall: 'ban', ground: 'ban', balcony: true, roof: true, tap: 'st-mai' },
+        { id: 'gym', name: 'Phòng gym', cols: 10, wall: 'son', ground: 2 },
+        { id: 'giat', name: 'Phòng giặt', cols: 8, wall: 'wc', ground: 1 },
+        { id: 'cau', name: 'Cầu thang', cols: 3, wall: 'cau', ground: 4, stairs: 'down' },
+        { id: 'lift', name: 'Thang máy', cols: 2, wall: 'lift', lift: true, tap: 'tm-lift' },
+        { id: 'tho', name: 'Phòng thờ', cols: 6, wall: 'tho', ground: 3 },
+      ],
+      doors: [{ a: 'thuong', b: 'gym', row: 5, glass: true }, { a: 'gym', b: 'giat', row: 5 }, { a: 'giat', b: 'cau', row: 5 }, { a: 'cau', b: 'lift', row: 5 }, { a: 'lift', b: 'tho', row: 5 }],
       windows: [{ room: 'gym', col: 1, w: 2 }, { room: 'giat', col: 5, w: 2 }],
     }] },
   ],
@@ -199,6 +251,12 @@ DTC.data.inside = {
     // ----- Sân thượng, phòng thay đồ, phòng giặt (nhà 3 tầng, Bước 5B) -----
     'st-mai':     { room: 'thuong', kind: 'wall', size: [null, 5, 5, 6], def: { x: 1 } },
     'st-nuong':   { room: 'thuong', kind: 'floor', size: [null, [1, 1], [2, 1], [3, 1]], def: { x: 2, y: 1 } },
+    // ----- Siêu VIP (Bước 7B): hồ bơi vô cực trên sân thượng, thang máy (cố định trong giếng thang), tầng hầm -----
+    'st-boi':     { room: 'thuong', kind: 'floor', size: [null, [7, 3]], def: { x: 6, y: 3 } },
+    'tm-lift':    { room: 'lift', kind: 'floor', size: [null, [2, 4]], def: { x: 0, y: 0 }, fixed: true },
+    'ham-san':    { room: 'ham', kind: 'floor-all' },
+    'ham-ruou':   { room: 'ham', kind: 'back', size: [null, [3, 1], [4, 1]], def: { x: 0, y: 0 } },
+    'ham-rua':    { room: 'ham', kind: 'floor', size: [null, [1, 1], [2, 1]], def: { x: 1, y: 3 } },
     'td-guong':   { room: 'td', kind: 'back', size: [null, [1, 1], [2, 1], [2, 1]], def: { x: 4, y: 0 } },
     'td-dao':     { room: 'td', kind: 'floor', size: [null, [1, 1], [2, 1], [2, 2]], def: { x: 2, y: 2 } },
     'giat-ke':    { room: 'giat', kind: 'back', size: [[1, 1], [1, 1], [2, 1]], def: { x: 3, y: 0 } },
@@ -251,7 +309,7 @@ DTC.data.inside = {
     'tho-hoanh', 'tho-don', 'tm-nha',
     'ng-giuong', 'ng-tu', 'lv-ban', 'ng-mat', 'ng-den', 'ng-tranh', 'ng-dau', 'ng-sach', 'ng-guong', 'lv-ket', 'lv-sach',
     'pcb-giuong', 'pcb-tu', 'pcb-mat', 'pcb-trang', 'st-phoi', 'st-ngoi', 'st-cay',
-    'st-mai', 'st-nuong', 'td-guong', 'td-dao', 'giat-ke', 'giat-ui',
+    'st-mai', 'st-nuong', 'st-boi', 'tm-lift', 'ham-ruou', 'ham-rua', 'td-guong', 'td-dao', 'giat-ke', 'giat-ui',
     'bep-tu', 'bep-lanh', 'bep-an', 'bep-nuoc', 'bep-lo', 'bep-rac', 'bep-ke',
     'wc-tam', 'wc-lav', 'wc-bon', 'wc-giat', 'wc-ke', 'wc-tham',
     'v-boi', 'v-cay', 'v-ho', 'v-rau', 'v-hoa', 'v-ngoi', 'v-mai', 'v-ga', 'v-den', 'v-tieu', 'v-choi',

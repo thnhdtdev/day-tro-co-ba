@@ -296,6 +296,7 @@
     }
   }
 
+  IA.water = water;                                                       // hồ bơi vô cực (inside-art-vip.js) dùng chung
   Object.assign(IA.ART, {
     'v-boi':      { draw: pool, h: [0, 4, 2, 2] },
     'v-tieu':     { draw: scenery, h: [0, 10, 12, 14] },

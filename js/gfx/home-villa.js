@@ -7,6 +7,9 @@
 //   decorate() đè lên mặt tiền nhà phố cho ra kiểu biệt thự: chân tường ốp đá, sảnh cột trước cửa, vách kính phòng khách,
 //              lan can kính, cửa sổ phòng giải trí (tối có đèn màu khi hát karaoke), mái Thái ngói xám trên lầu 2.
 //   site()     đang xây biệt thự (đập nhà phố, gộp lô): công trường hai lô, cẩu tháp, nhà lên dần ba tầng.
+//   vip()      biệt thự siêu VIP (Bước 7B): hồ bơi vô cực trên sân thượng (st-boi), giếng thang máy kính chạy lên xuống (tm-lift),
+//              lối xuống tầng hầm thay mái che ô tô, đèn LED viền tầng ban đêm, tiệc sân thượng (party.sky).
+//   vipSite()  đang nâng cấp siêu VIP (vẫn ở trong nhà): máy đào hầm trong vườn, giàn giáo giếng thang, bảng.
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -58,6 +61,7 @@
     R(g, PORT.x0, FLOOR, PORT.x1 - PORT.x0, 4, '#b8ab9c'); for (let x = PORT.x0; x < PORT.x1; x += 6) R(g, x, FLOOR, 1, 4, '#9b8f80');
     // tường bên trái (ranh nhà anh Lộc)
     R(g, YARD.x0 - 4, 110, 4, FLOOR - 110, '#e8e2d4'); R(g, YARD.x0 - 4, 110, 4, 1, '#ffffff');
+    if (DTC.state.home.tier >= 5) { rampMouth(g, t, d); tree(g, -40, L('v-cay'), t); pool(g, L('v-boi'), t, d); play(g, L('v-choi'), t); scenery(g, L('v-tieu'), t); return; }
     // mái che đậu ô tô: cột thép, mái bằng tấm poly, đèn
     const top = FLOOR - 40;
     for (const px of [PORT.x0 + 2, PORT.x1 - 4]) { R(g, px, top, 2, FLOOR - top, '#5b5f6a'); R(g, px, top, 1, FLOOR - top, '#8a8f99'); }
@@ -235,10 +239,93 @@
     text(g, 'ĐANG XÂY BIỆT THỰ', 115, FLOOR - 29, '#3a2a22');
   }
 
+  // ---------- Biệt thự siêu VIP (Bước 7B) ----------
+  const SHAFT = { x0: 196, x1: 212 };                                // giếng thang máy kính giữa cầu thang và bếp
+  // lối xuống tầng hầm (thay mái che đậu ô tô): tường chắn hai bên, khung cửa cuốn, bảng HẦM XE
+  function rampMouth(g, t, d) {
+    const x0 = PORT.x0 + 4, x1 = PORT.x1 - 4, top = FLOOR - 28;
+    R(g, x0, top, x1 - x0, FLOOR - top, '#1a1820');
+    for (let k = 0; k < 6; k++) R(g, x0 + 4, FLOOR - 4 - k * 4, x1 - x0 - 8, 1, 'rgba(120, 120, 130, ' + (0.4 - k * 0.06) + ')');   // dốc chìm xuống
+    const open = 0.55, sh = Math.floor((FLOOR - top - 4) * (1 - open));                                    // cửa cuốn kéo lên nửa chừng
+    R(g, x0 + 2, top + 4, x1 - x0 - 4, sh, '#8a8f99'); for (let y = top + 5; y < top + 4 + sh; y += 2) R(g, x0 + 2, y, x1 - x0 - 4, 1, '#6d727c');
+    if (d > 0.3) { g.fillStyle = 'rgba(255, 240, 200, 0.18)'; g.fillRect(x0 + 2, top + 4 + sh, x1 - x0 - 4, FLOOR - top - 4 - sh); }
+    for (const px of [x0 - 4, x1]) { R(g, px, top - 4, 4, FLOOR - top + 4, '#e8e2d4'); R(g, px, top - 4, 4, 1, '#ffffff'); }
+    R(g, x0 - 4, top - 6, x1 - x0 + 8, 4, '#3a3e48'); R(g, x0 - 4, top - 6, x1 - x0 + 8, 1, '#6d727c');
+    for (let i = 0; i < x1 - x0 + 8; i++) R(g, x0 - 4 + i, top - 2, 1, 2, Math.floor(i / 3) % 2 ? '#2b2226' : '#f2c230');
+    R(g, x0 + 18, top - 16, 32, 9, '#2a5aa8'); R(g, x0 + 18, top - 16, 32, 1, '#5a8ad8'); text(g, 'HẦM XE', x0 + 21, top - 17, '#ffffff');
+    R(g, x0 + 22, top - 7, 1, 1, '#3a3e48'); R(g, x0 + 45, top - 7, 1, 1, '#3a3e48');
+    R(g, (x0 + x1) / 2 - 2, top + 1, 4, 2, Math.floor(t * 2) % 2 && d > 0.3 ? '#f2c230' : '#8a6a10');      // đèn báo xe
+  }
+  function vip(g, t, o) {
+    const F = P5().F, UP = P5().UP, d = DTC.Clock.night, slab = F.top - 6;
+    // hồ bơi vô cực trên sân thượng: vách kính thay lan can, nước tràn mép
+    if (L('st-boi')) {
+      const x0 = 6, x1 = 96, wy = slab - 13;
+      R(g, x0 - 2, wy - 2, x1 - x0 + 4, slab - wy + 2, '#3a3e48');
+      for (let y = wy; y < slab; y++) R(g, x0, y, x1 - x0, 1, mix2(d > 0.4 ? '#2a8cc8' : '#4ab8e8', '#1a5a90', (y - wy) / 13));
+      if (d > 0.4) { g.fillStyle = 'rgba(140, 230, 255, 0.3)'; g.fillRect(x0, wy, x1 - x0, slab - wy); }
+      for (let x = x0; x < x1; x += 4) if ((x + Math.floor(t * 5)) % 12 < 5) R(g, x, wy, 3, 1, '#e8fbff');
+      g.fillStyle = 'rgba(255, 255, 255, 0.35)'; for (let x = x0 + 8; x < x1; x += 22) g.fillRect(x, wy + 2, 2, 9);
+      for (let y = wy; y < slab + 10; y += 1) if ((y + Math.floor(t * 12)) % 4 < 2) R(g, x0 - 3, y, 1, 1, '#8ad8f8');   // nước tràn mép trái
+      R(g, x0 - 4, slab, 3, 2, '#5ab8e8');
+      if (d < 0.4 && DTC.Clock.hour >= 8 && DTC.Clock.hour < 18) { R(g, 60, wy - 1, 10, 2, '#f28bc0'); R(g, 67, wy - 5, 2, 4, '#f28bc0'); }   // phao hồng hạc
+    }
+    // giếng thang máy kính: từ tầng trệt xuyên lên trên mái, cabin chạy lên xuống
+    if (L('tm-lift')) {
+      const x0 = SHAFT.x0, x1 = SHAFT.x1, top = F.top - UP - 34, w = x1 - x0;
+      R(g, x0 - 1, top, w + 2, FLOOR - top, '#3a3e48');
+      R(g, x0, top + 1, w, FLOOR - top - 1, d > 0.5 ? '#26345a' : '#9fcfe2');
+      for (let y = top + 6; y < FLOOR; y += 14) R(g, x0, y, w, 1, '#3a3e48');
+      g.fillStyle = 'rgba(255, 255, 255, 0.3)'; for (let y = top + 2; y < FLOOR; y += 14) g.fillRect(x0 + 2, y, 2, 10);
+      R(g, x0 - 3, top - 3, w + 6, 4, '#2b2f3a'); R(g, x0 - 3, top - 3, w + 6, 1, '#6d727c');
+      const stops = [FLOOR, F.slab + 6, F.top - 6], ph = (t * 0.08) % 2, k = ph < 1 ? ph : 2 - ph;           // đi lên rồi đi xuống, dừng ở các tầng
+      const seg = k * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(seg)), f = seg - i, ease = f < 0.25 ? 0 : f > 0.75 ? 1 : (f - 0.25) * 2;
+      const cy = Math.round(stops[i] + (stops[i + 1] - stops[i]) * ease) - 24;
+      R(g, x0 + 1, cy, w - 2, 24, '#5b5f6a'); R(g, x0 + 2, cy + 2, w - 4, 20, d > 0.3 ? '#ffe7a8' : '#d8eef6'); R(g, x0 + w / 2, cy + 2, 1, 20, '#8a8f99');
+      R(g, x0 + 1, cy, w - 2, 1, '#c9ced6');
+    }
+    // đèn LED viền tầng ban đêm, đèn rọi vườn
+    if (d > 0.35) {
+      g.fillStyle = 'rgba(255, 236, 190, 0.8)'; g.fillRect(F.x0 - 4, F.slab - 1, F.x1 - F.x0 + 8, 1); g.fillRect(F.x0 - 4, F.top - 7, F.x1 - F.x0 + 8, 1);
+      g.fillStyle = 'rgba(255, 236, 190, 0.12)'; g.fillRect(F.x0 - 4, F.slab, F.x1 - F.x0 + 8, 6);
+    }
+    // tiệc trên sân thượng (tối hôm tiệc): dây đèn, ánh màu, khách
+    if (H().partyTonight && DTC.state.home.party.sky) {
+      for (let x = 4; x < 150; x += 1) { const y = slab - 34 + Math.round(Math.sin((x - 4) / 146 * Math.PI) * 6); R(g, x, y, 1, 1, '#3a3e48'); if (x % 8 === 0) R(g, x, y + 1, 2, 2, ['#f2d040', '#e5534b', '#6cc08b', '#5a8ae0'][(x / 8 + Math.floor(t * 2)) % 4]); }
+      g.fillStyle = ['rgba(200, 90, 160, 0.15)', 'rgba(90, 140, 230, 0.15)'][Math.floor(t) % 2]; g.fillRect(4, slab - 34, 146, 34);
+      for (let i = 0; i < 7; i++) { const px = 104 + (i % 4) * 11, py = slab - 14 - (i > 3 ? 1 : 0) + (Math.floor(t * 3 + i) % 2); R(g, px, py, 4, 4, ['#e0b090', '#c88a60', '#f0c8a0'][i % 3]); R(g, px, py - 1, 4, 2, ['#2b2226', '#5a3a22', '#8a5a3a'][i % 3]); R(g, px - 1, py + 4, 6, 6, ['#e5534b', '#5a8ae0', '#f2d040', '#6cc08b'][i % 4]); }
+    }
+  }
+  const mix2 = (a, b, k) => { const p = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)], A = p(a), B = p(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',') + ')'; };
+  // Đang nâng cấp siêu VIP: máy đào hầm trong vườn, đống đất, giàn giáo quanh giếng thang, bảng
+  function vipSite(g, t) {
+    const F = P5().F, UP = P5().UP, work = DTC.Clock.hour >= 7 && DTC.Clock.hour < 17 && DTC.Clock.night < 0.5;
+    const x0 = PORT.x0 + 4, x1 = PORT.x1 - 4;
+    R(g, x0, FLOOR - 4, x1 - x0, 8, '#6a4a32');                                                          // hố đào
+    for (let i = 0; i < 5; i++) R(g, -90 + i * 4, FLOOR - 4 - Math.min(i, 4 - i) * 3, 24 - i * 4, 4 + Math.min(i, 4 - i) * 3, i % 2 ? '#8a6a4a' : '#7a5a3a');   // đống đất
+    // máy đào: thân vàng, xích, cần gật gù
+    const ex = -150, ey = FLOOR - 12, sw = work ? Math.sin(t * 1.2) : 0;
+    R(g, ex, ey + 6, 30, 6, '#2b2f3a'); for (let k = 0; k < 6; k++) R(g, ex + 2 + k * 5, ey + 8, 3, 2, '#5b5f6a');
+    R(g, ex + 2, ey - 8, 22, 14, '#f2b705'); R(g, ex + 2, ey - 8, 22, 2, '#ffd84a'); R(g, ex + 14, ey - 6, 8, 7, '#9fcfe2');
+    const ax = ex + 24, ay = ey - 4, bx = ax + 18, by = ay - 10 + Math.round(sw * 4), cx = bx + 10, cy = by + 14 + Math.round(sw * 4);
+    for (let k = 0; k <= 18; k++) R(g, Math.round(ax + (bx - ax) * k / 18), Math.round(ay + (by - ay) * k / 18), 3, 3, '#e8a805');
+    for (let k = 0; k <= 14; k++) R(g, Math.round(bx + (cx - bx) * k / 14), Math.round(by + (cy - by) * k / 14), 2, 2, '#e8a805');
+    R(g, cx - 3, cy, 7, 5, '#5b5f6a'); R(g, cx - 3, cy + 5, 7, 1, '#3a3e48');
+    // giàn giáo + lưới quanh giếng thang
+    const sx0 = SHAFT.x0 - 6, sx1 = SHAFT.x1 + 6, top = F.top - UP - 34;
+    for (const x of [sx0, sx1]) R(g, x, top, 2, FLOOR - top, '#c9a25a');
+    for (let y = top + 4; y < FLOOR; y += 12) R(g, sx0, y, sx1 - sx0 + 2, 1, '#b08a48');
+    g.fillStyle = 'rgba(40, 140, 80, 0.28)'; g.fillRect(sx0, top, sx1 - sx0 + 2, FLOOR - top);
+    if (work && Math.floor(t * 3) % 4 === 0) R(g, SHAFT.x0 + 4, top + 20 + Math.floor(t * 20) % 100, 2, 2, '#fff4a8');   // tia hàn
+    // bảng
+    R(g, -60, FLOOR - 36, 96, 12, '#f2b705'); R(g, -60, FLOOR - 36, 96, 1, '#ffe27a'); R(g, -56, FLOOR - 24, 2, 18, '#7a5a3a'); R(g, 30, FLOOR - 24, 2, 18, '#7a5a3a');
+    text(g, DTC.data.home.vip.sign, -57, FLOOR - 35, '#3a2a22');
+  }
+
   // khung cửa sổ đang dùng (đèn ban đêm): phòng khách là vách kính rộng, phòng giải trí cửa rộng
   function wins() {
     return Object.assign({}, P5().wins(), { pk: { x: 68, y: 118, w: 60, h: 38 }, gt: { x: 268, y: 72, w: 48, h: 26 } });
   }
 
-  DTC.HomeVilla = { LOT, YARD, GATE, PORT, FENCE, villa, lot, garden, fence, decorate, site, wins };
+  DTC.HomeVilla = { LOT, YARD, GATE, PORT, FENCE, SHAFT, villa, lot, garden, fence, decorate, site, vip, vipSite, wins };
 })();

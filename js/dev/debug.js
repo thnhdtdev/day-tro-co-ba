@@ -56,6 +56,9 @@
 //                        ?bietthu=sang: lô đang sang tên (xong sau 1 ngày) · ?bietthu=xay: đã có lô, 700 triệu, mở nút Xây biệt thự
 //                        ?bietthu=dang: đang xây biệt thự (cần cẩu) · ?bietthu=boi: hỏi mời cả dãy qua bơi ngay · ?bietthu=tangia: tiệc tân gia
 //                        kết hợp ?trong (vào nhà), ?gio=20 (đèn, phòng giải trí sáng màu)
+//   ?sieuvip             biệt thự siêu VIP xong (Bước 7B): hồ bơi vô cực, thang máy, tầng hầm · ?sieuvip=xay: biệt thự, 900 triệu, mở nút nâng cấp
+//                        ?sieuvip=dang: đang nâng cấp (máy đào, giàn giáo) · ?sieuvip=tiec: hỏi tiệc hồ bơi sân thượng · ?sieuvip=tangia
+//                        ?sieuvip=gieng: chưa lắp thang máy (giếng trống), đồ ít · kết hợp ?trong, ?xe=oto (ô tô dưới hầm), ?gio=19
 //   ?huongdan            chạy hướng dẫn tháng đầu ngay (ván mới)
 //   ?chidan              bật chỉ dẫn đúng lúc (chơi thử bằng tham số thì mặc định tắt), ví dụ ?chidan&gio=6.1
 //   ?full                bật hết để thử: Chương 2, tầng 2, 200 triệu, uy tín khu phố 70, thân 60 với cả hẻm, Trọ Xanh mở, có thêm ×10, 9 giờ sáng
@@ -69,7 +72,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -110,6 +113,7 @@
       nhapho: q.has('nhapho') ? q.get('nhapho') || '' : null,
       nguoilam: q.has('nguoilam') ? q.get('nguoilam') || '' : null,
       bietthu: q.has('bietthu') ? q.get('bietthu') || '' : null,
+      sieuvip: q.has('sieuvip') ? q.get('sieuvip') || '' : null,
       chuyen: q.has('chuyen') ? (q.get('chuyen') || 'trom').split(',').filter(Boolean) : null,
     },
     get testing() { return [...q.keys()].length > 0; },
@@ -314,6 +318,19 @@
         Hm.tile(h);
         if (h.tier >= 4) p.biet = [['v-boi', 2], ['v-choi', 2], ['v-tieu', 2], ['gt-game', 2], ['gt-karaoke', 2], ['gt-bida', 2], ['gt-bar', 1], ['gt-chieu', 1], ['gym-chay', 2], ['gym-ta', 2], ['gym-xong', 1]];
         if (v === 'boi' || v === 'tangia') DTC.Situations.schedule(v === 'boi' ? 'nha-boi' : 'nha-tan-gia', null, null, t0);
+      }
+      if (p.sieuvip !== null) {                       // biệt thự siêu VIP (Bước 7B)
+        const h = s.home, t0 = s.time.day + s.time.t + 0.05, v = p.sieuvip, Hm = DTC.Home;
+        h.met = true; h.askTen = true; h.owned = true; h.lot = { at: Hm.today, done: true };
+        if (p.nha === null) p.nha = '';
+        s.chapter.done[2] = s.chapter.done[2] || { ok: true, goals: [] };
+        if (v === 'xay') { h.tier = 4; if (p.tien === null) { s.money = 900000000; p.tien = 'x'; } }
+        else if (v === 'dang') { h.tier = 4; h.build = { to: 5, doneM: s.time.m + 1 }; }
+        else { h.tier = 5; if (p.nha === '' && v !== 'gieng') p.nha = '3'; if (p.tien === null) { s.money = 300000000; p.tien = 'x'; } }
+        Hm.tile(h);
+        const base = [['v-boi', 2], ['v-choi', 2], ['v-tieu', 2], ['gt-game', 2], ['gt-karaoke', 2], ['gt-bida', 2], ['gt-bar', 1], ['gt-chieu', 2], ['gym-chay', 2], ['gym-ta', 2], ['gym-xong', 1]];
+        p.biet = h.tier >= 5 ? base.concat([['gt-chieu', 3], ['gym-xong', 2], ['st-boi', 1], ['ham-san', 1], ['ham-ruou', 2], ['ham-rua', 2]], v === 'gieng' ? [] : [['tm-lift', 1]]) : base;
+        if (v === 'tiec' || v === 'tangia') DTC.Situations.schedule(v === 'tiec' ? 'nha-tiec-thuong' : 'nha-tan-gia', null, null, t0);
       }
       if (p.nguoilam !== null) {                      // người làm (Bước 5C)
         const h = s.home, v = p.nguoilam, t0 = s.time.day + s.time.t + 0.05;

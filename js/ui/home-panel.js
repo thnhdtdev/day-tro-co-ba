@@ -58,15 +58,40 @@
     b.querySelector('.nav-label').textContent = on ? 'Xong' : 'Bố trí';
     if (on) { closeItem(); closeShop(); DTC.UI.toast(DTC.data.inside.hint, 4000); }
   }
-  // Nút Lên lầu / Xuống: chỉ hiện khi nhà nhiều tầng
+  // Nút Lên lầu / Xuống: chỉ hiện khi nhà nhiều tầng. Thứ tự: trệt → lầu → … → (hầm) → trệt. Có thang máy (Bước 7B): nút Thang máy, chọn tầng.
+  function nextFloor() {
+    const IS = DTC.InsideScene, ns = IS.floors.map(f => f.n), top = Math.max(...ns), cur = IS.floor;
+    if (cur >= 1 && cur < top) return cur + 1;
+    if (cur === top && ns.includes(0)) return 0;
+    return 1;
+  }
   function floorBtn() {
     const IS = DTC.InsideScene;
     if (!IS) return;
     const multi = IS.floors.length > 1;
     $('stage').classList.toggle('multi', multi);
-    const top = IS.floors[IS.floors.length - 1].n;                  // nhà 3 tầng: Lên lầu tới tầng trên cùng rồi Xuống trệt
-    if (multi) $('btn-floor').querySelector('.nav-label').textContent = IS.floor < top ? 'Lên lầu' : IS.floors.length > 2 ? 'Xuống trệt' : 'Xuống';
+    if (!multi) return;
+    const nx = nextFloor(), cur = IS.floor;
+    $('btn-floor').querySelector('.nav-label').textContent = H().lift ? D().vip.lift : nx === 0 ? 'Xuống hầm' : cur === 0 ? 'Lên trệt' : nx > cur ? 'Lên lầu' : IS.floors.length > 2 ? 'Xuống trệt' : 'Xuống';
   }
+  // Hộp chọn tầng của thang máy (không dừng game): nút từng tầng, tầng đang đứng tô sáng
+  function liftPop() {
+    const IS = DTC.InsideScene;
+    let el = $('lift-pop');
+    if (el && !el.hidden) { liftClose(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'lift-pop'; el.className = 'lift-pop'; $('stage').appendChild(el); }
+    el.innerHTML = '';
+    const head = document.createElement('div'); head.className = 'lift-head'; head.textContent = D().vip.lift; el.appendChild(head);
+    for (const f of IS.floors.slice().sort((a, b) => b.n - a.n)) {
+      const b = document.createElement('button');
+      b.className = 'lift-btn' + (f.n === IS.floor ? ' on' : '');
+      b.textContent = (f.n === 0 ? 'H' : f.n === 1 ? 'T' : f.n - 1) + ' · ' + f.name;
+      b.addEventListener('click', e => { e.stopPropagation(); DTC.Sound.play('click'); liftClose(); if (f.n !== IS.floor) IS.setFloor(f.n); });
+      el.appendChild(b);
+    }
+    el.hidden = false;
+  }
+  function liftClose() { const el = $('lift-pop'); if (el) el.hidden = true; }
   function arrive() {
     const h = DTC.state.home;
     if (h.met) return;
@@ -294,7 +319,7 @@
     if (!res.ok) { DTC.UI.toast(res.why); return; }
     DTC.Sound.play('buy');
     const T = D().tiers[n];
-    DTC.UI.toast(n === 1 ? D().repair.start : n >= 4 ? D().biet.start : T.rebuild ? D().pho.start : D().pho3.start, 6000);
+    DTC.UI.toast(n === 1 ? D().repair.start : n === 5 ? D().vip.start : n === 4 ? D().biet.start : T.rebuild ? D().pho.start : D().pho3.start, 6000);
     if (!$('home-shop').hidden) renderShop();
     if (T.rebuild && DTC.Render.where === 'trong') go('home');
   }
@@ -408,8 +433,10 @@
       DTC.on('trong:tap', () => closeItem());
       DTC.on('home:roofTap', () => { DTC.Sound.play('click'); openShop(); });
       DTC.on('home:owned', () => { if (!$('home-shop').hidden) renderShop(); });
-      $('btn-floor').addEventListener('click', () => { DTC.Sound.play('click'); const IS = DTC.InsideScene; const top = IS.floors[IS.floors.length - 1].n; IS.setFloor(IS.floor < top ? IS.floor + 1 : 1); });
-      DTC.on('trong:floor', floorBtn);
+      $('btn-floor').addEventListener('click', () => { DTC.Sound.play('click'); if (H().lift) liftPop(); else DTC.InsideScene.setFloor(nextFloor()); });
+      DTC.on('trong:floor', () => { floorBtn(); liftClose(); });
+      DTC.on('trong:lift', () => liftPop());
+      DTC.on('place:change', () => liftClose());
       DTC.on('home:enter', ({ floor }) => { DTC.Sound.play('click'); enterFloor = floor; go('trong'); });
       DTC.on('home:tier', ({ tier }) => {
         floorBtn();
@@ -417,8 +444,8 @@
           DTC.Sound.play('levelup');
           DTC.UI.modal({
             face: DTC.Sprites.portrait(DTC.Looks.fixed('baChin'), 'vui'),
-            title: D().tiers[tier].name + ' xây xong!',
-            text: tier === 2 ? [D().pho.done, D().pho.rooms] : tier === 4 ? [D().biet.done, D().biet.rooms] : [D().pho3.done, D().pho3.rooms],
+            title: tier === 5 ? 'Nâng cấp siêu VIP xong!' : D().tiers[tier].name + ' xây xong!',
+            text: tier === 2 ? [D().pho.done, D().pho.rooms] : tier === 4 ? [D().biet.done, D().biet.rooms] : tier === 5 ? [D().vip.done, D().vip.rooms] : [D().pho3.done, D().pho3.rooms],
             buttons: [{ label: 'Vào coi nhà mới', onClick: () => go('trong') }, { label: 'Để sau', kind: 'alt' }],
           });
           return;

@@ -80,6 +80,7 @@
   }
   // Cầu thang: phòng stairs, bậc chiếm stairRows hàng trên cùng; ô chân thang (landing) ngay dưới, giữa phòng
   const stairRoom = () => ROOMS.find(r => r.stairs);
+  const liftRoom = () => ROOMS.find(r => r.lift);
   function landing() { const s = stairRoom(); return [s.c0 + Math.floor(s.cols / 2), D().stairRows]; }
 
   // ---------- Chỗ đặt ----------
@@ -96,9 +97,14 @@
     for (const [c, r] of doorTiles()) g[r][c] = '#door';
     const st = stairRoom();
     if (st) for (let r = 0; r < D().stairRows; r++) for (let c = 0; c < st.cols; c++) g[r][st.c0 + c] = '#stair';
+    const lf = liftRoom();                                            // giếng thang máy (Bước 7B): chỉ món tm-lift đặt được
+    if (lf && skip !== 'tm-lift') for (let r = 0; r < D().stairRows; r++) for (let c = 0; c < lf.cols; c++) g[r][lf.c0 + c] = '#lift';
+    const B = F.bays;                                                 // ô đậu ô tô dưới hầm: không đặt đồ, không đi qua
+    if (B) { const c0 = room(B.room).c0 + B.x; for (let r = 0; r < B.d; r++) for (let c = 0; c < B.w * B.n; c++) g[r][c0 + c] = '#bay'; }
     const wall = new Array(COLS).fill(null);
     for (const w of F.windows) { const rm = room(w.room); for (let i = 0; i < w.w; i++) wall[rm.c0 + w.col + i] = '#win'; }
     if (st) for (let c = 0; c < st.cols; c++) wall[st.c0 + c] = '#stair';
+    if (lf) for (let c = 0; c < lf.cols; c++) wall[lf.c0 + c] = '#lift';
     for (const id in placed) {
       if (id === skip) continue;
       const p = placed[id], c0 = room(p.room).c0;
@@ -134,7 +140,7 @@
       const it = itemOf(id), L = H().level(id), s = sizeOf(id, L), kind = kindOf(id, L);
       if (!s || !room(it.room)) continue;                                // phòng không có ở tầng này
       const mine = L0[id] && (L0[id].rm || D().items[id].room) === it.room ? L0[id] : null;   // chỗ người chơi dời (cùng phòng)
-      const want = mine || it.def, wy = kind === 'wall' ? 0 : want.y || 0, o = occ(null);
+      const want = mine || it.def, wy = kind === 'wall' ? 0 : want.y || 0, o = occ(id);
       const pos = fits(o, it.room, kind, s, want.x, wy) ? { x: want.x, y: wy } : nearest(o, it.room, kind, s, want.x, wy);
       if (!pos) continue;
       placed[id] = { id, room: it.room, kind, x: pos.x, y: pos.y, w: s.w, d: s.d, L, r: (mine && mine.r) || (it.def && it.def.r) || 'up' };
@@ -565,6 +571,13 @@
   }
 
   // ---------- Vẽ ----------
+  // ô tô đậu dưới hầm (Bước 7B): ô tô đang có (Bước 7C thêm xe 2–4 vào state.home.xe.cars)
+  function parkedCars() {
+    if (!DTC.Garage.ready) return [];
+    const x = DTC.state.home.xe, list = (x.cars || []).slice();
+    if (DTC.Garage.hasCar && !list.includes(x.car)) list.unshift(x.car);
+    return list.slice(0, F.bays ? F.bays.n : 0);
+  }
   const ownerAt = act => !!owner && owner.act === act && (owner.state === 'do' || owner.state === 'sit');
   const sitting = id => !!owner && owner.state === 'sit' && !!owner.seat && owner.seat.id === id;
   const ownerRoom = () => owner ? roomOfCol(tileOf(owner)[0]).id : null;
@@ -581,7 +594,8 @@
       for (let y = WT; y < Y0 + HH + 10; y += 12) R(g, -60, y, 54, 1, '#7a746a');
       for (let i = 0; i < 30; i++) R(g, -58 + Math.floor(hash(i) * 50), WT + Math.floor(hash(i + 9) * (Y0 + HH - WT)), 2, 1, i % 2 ? '#9a9488' : '#76706a');
       g.fillStyle = '#f4ecd8'; g.fillText('← Ngõ', -40, ty(fr) + 4);
-    } else A().below(g, -60, WT - 6, 54, Y0 + HH + 10 - WT + 6);           // trên lầu: nhìn xuống ngõ
+    } else if (F.under) A().hamRamp(g, -60, WT - 6, 54, Y0 + HH + 10 - WT + 6, now());   // tầng hầm: dốc lên ngõ
+    else A().below(g, -60, WT - 6, 54, Y0 + HH + 10 - WT + 6);           // trên lầu: nhìn xuống ngõ
     const nt = DTC.Clock.night, tt = now();
     for (const rm of ROOMS) {
       const x0 = rm.x0, w = rm.cols * T;
@@ -605,6 +619,14 @@
         R(g, x0, Y0, w, 2, 'rgba(40, 30, 50, 0.18)');
         continue;
       }
+      if (rm.lift) {                                                       // giếng thang máy: vách kính sau, sàn đá, chưa có thang thì ván che
+        A().liftWall(g, x0, WT, w, WH, H().lift, F.n, PLAN.floors, tt);
+        g.save(); g.beginPath(); g.rect(x0, Y0, w, HH); g.clip();
+        A().liftFloor(g, x0, Y0, w, HH, D().stairRows * T, H().lift);
+        g.restore();
+        R(g, x0, Y0, w, 3, 'rgba(40, 30, 50, 0.16)');
+        continue;
+      }
       // tường sau
       R(g, x0, WT, w, WH, t >= 1 ? '#efe4cc' : '#d6cab0');
       A().wallFace(g, rm.wall, t, x0, WT, w, WH);
@@ -613,7 +635,7 @@
         for (let i = 0; i < 3; i++) { const x = x0 + Math.floor(hash(i + rm.c0) * (w - 20)); R(g, x, WT + 2, 8 + Math.floor(hash(i + 5) * 10), 4 + Math.floor(hash(i + 1) * 8), 'rgba(120, 120, 80, 0.25)'); }
         R(g, x0 + 20 + Math.floor(hash(rm.c0 + 20) * (w - 40)), WT + 2, 2, 16, 'rgba(140, 120, 90, 0.3)');
       }
-      if (rm.wall !== 'wc') { R(g, x0, Y0 - 4, w, 4, t >= 1 ? '#b89a70' : '#9a8a6a'); R(g, x0, Y0 - 4, w, 1, t >= 1 ? '#d8bc90' : '#b0a080'); }
+      if (rm.wall !== 'wc' && rm.wall !== 'ham') { R(g, x0, Y0 - 4, w, 4, t >= 1 ? '#b89a70' : '#9a8a6a'); R(g, x0, Y0 - 4, w, 1, t >= 1 ? '#d8bc90' : '#b0a080'); }
       R(g, x0, WT, 3, WH, 'rgba(40, 30, 50, 0.15)'); R(g, x0 + w - 3, WT, 3, WH, 'rgba(40, 30, 50, 0.15)');
       // sàn: theo món sàn của phòng, phòng mới của nhà phố có sàn cố định (ground)
       g.save(); g.beginPath(); g.rect(x0, Y0, w, HH); g.clip();
@@ -624,6 +646,7 @@
       R(g, x0, Y0, w, 3, 'rgba(40, 30, 50, 0.16)');
       if (rm.stairs) A().stairsWall(g, rm.stairs, x0, WT, w, WH);
     }
+    if (F.bays) { const B = F.bays; A().bays(g, room(B.room).x0 + B.x * T, Y0, B, T, parkedCars(), tt); }
     // cửa sổ
     for (const wd of F.windows) {
       const rm = room(wd.room), x = rm.x0 + wd.col * T + 4, ww = wd.w * T - 8, y = WT + 8, wh = wd.room === 'wc' ? 12 : 20;
@@ -882,7 +905,7 @@
     canvas.addEventListener('pointerdown', e => {
       if (!on() || e.button > 0) return;
       const w = world(e), id = hit(w.x, w.y, true);
-      if (!id) return;
+      if (!id || D().items[id].fixed) return;                             // món cố định (thang máy) không kéo
       const p = placed[id];
       drag = { id, gx: w.x - px(p), gy: w.y - ty(p.y), sx: e.clientX, sy: e.clientY, moved: false, cand: { x: p.x, y: p.y }, ok: true };
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
@@ -971,6 +994,8 @@
       }
       for (const c of cageSpots()) if (x >= c.x - 1 && x <= c.x + 14 && y >= c.y && y <= c.y + 17) { DTC.emit('pet:tap', { id: c.p.id }); return true; }
       for (const a of Object.values(helpers)) if (a.state !== 'away' && x >= a.x - 7 && x <= a.x + 7 && y >= a.y - 24 && y <= a.y + 2) { DTC.emit('helper:tap', { id: a.id }); return true; }
+      const lf = liftRoom();                                                // bấm thang máy (đã lắp): chọn tầng
+      if (lf && H().lift && x >= lf.x0 && x < lf.x0 + lf.cols * T && y >= WT && y < ty(D().stairRows)) { DTC.Sound.play('click'); DTC.emit('trong:lift', { floor: FLOOR }); return true; }
       const id = hit(x, y, false);
       if (id) { DTC.emit('home:slotTap', { id }); return true; }
       const st = stairRoom();                                               // bấm cầu thang: lên / xuống tầng
