@@ -233,6 +233,10 @@
     box.appendChild(el('div', 'rp-note', D().tiers[DTC.state.home.tier].name + ' · Tiền: ' + U.money(DTC.state.money)
       + ' · Đồ trong nhà, thú cưng tốn ' + U.moneyShort(H().monthly) + '/tháng (trừ cuối tháng)'));
     if (DTC.HomeStory.titles.length) box.appendChild(el('div', 'rp-note', 'Danh hiệu: ' + DTC.HomeStory.titles.join(', ')));   // Bước 6
+    const ach = el('button', 'hm-ach', '🏆 Thành tựu nhà mình ' + DTC.Achieve.view('nha').filter(v => v.got).length + '/' + DTC.Achieve.view('nha').length + ' ›');   // Bước 8C
+    ach.type = 'button';
+    ach.addEventListener('click', () => { DTC.Sound.play('click'); DTC.UI.closePanels(); DTC.Manage.open('thanhtuu'); });
+    box.appendChild(ach);
     box.appendChild(houseRow());
     // Thân xóm: mở được gì
     const xm = el('div', 'hm-xom');

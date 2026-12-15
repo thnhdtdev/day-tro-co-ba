@@ -145,6 +145,7 @@
           if (dog) lines.push('Chó nhà mình sủa ầm lên.');
           if (U.chance(chance)) {
             Hm().addXom(3);
+            DTC.emit('story:caught', {});                                   // thành tựu (achieve.js)
             lines.push(guard ? 'Tên trộm chưa kịp leo qua rào đã bị chú Hùng khoá tay, giao công an phường.' : Hm().level('mt-an') >= 2 ? 'Camera quay rõ mặt, cả xóm ùa ra vây. Tên trộm bị bắt tại trận, công an phường tới dẫn đi.' : 'Cả xóm thức dậy chạy ra, tên trộm bỏ chạy không kịp, bị anh Lộc giữ lại giao công an.');
             lines.push('(Thân xóm +3)');
           } else {

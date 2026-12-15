@@ -36,6 +36,8 @@
 //   ?xe7c                ô tô 2–4 + tài xế + bảo vệ (Bước 7C): đủ ô tô theo chỗ đậu (bãi 1, biệt thự 2, siêu VIP 4), thuê anh Tài,
 //                        chú Hùng (nếu biệt thự) · =mua: chưa có ô tô, 3 tỷ để thử mua · =vien: thêm "em bé chào đời" (anh Tài chở)
 //                        · =trom: trộm vô nhà ngay · =coba: Cô Ba gọi về chơi ngay. Dùng kèm ?bietthu / ?sieuvip, ?gio=21 (bảo vệ), ?trong
+//   ?thanhtuu            thành tựu (Bước 8C): về Nhà mình, 4,5 giây sau đạt "Nhà lên xu hướng" (hiện khung Thành tựu mới)
+//                        · =nhieu: đạt 4 cái một lúc (khung gộp). Mở Quản lý → Thành tựu để xem. Kết hợp ?nhapho=3&thu=meo,cho,chim…
 //   ?chuyen=trom         chuyện nhà mình (Bước 6) xảy ra ngay: trom (trộm; thêm ,camera / ,ket / ,cho để có an ninh, két, chó giữ nhà)
 //                        · tiktok · bong (chung kết, tự có TV cấp 2) · thuy (thú biếng ăn, tự có mèo) · lac (chó sổng, tự có chó)
 //                        · meode (mèo đẻ, tự có mèo cái) · vet (vẹt nói bậy, tự có vẹt + TV) · chuhai (chú Hai nói móc, mở Trọ Xanh)
@@ -75,7 +77,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -118,6 +120,7 @@
       xe7c: q.has('xe7c') ? q.get('xe7c') || '' : null,
       bietthu: q.has('bietthu') ? q.get('bietthu') || '' : null,
       sieuvip: q.has('sieuvip') ? q.get('sieuvip') || '' : null,
+      thanhtuu: q.has('thanhtuu') ? q.get('thanhtuu') || '' : null,
       chuyen: q.has('chuyen') ? (q.get('chuyen') || 'trom').split(',').filter(Boolean) : null,
     },
     get testing() { return [...q.keys()].length > 0; },
@@ -383,6 +386,14 @@
         if (has('talk')) st.talkDay = s.time.day + 1;
         if (has('vip')) setTimeout(() => DTC.emit('story:vip', {}), 1500);
         if (has('ban')) { s.money = -2000000; p.tien = 'x'; }
+      }
+      if (p.thanhtuu !== null) {                      // thành tựu (Bước 8C)
+        const v = p.thanhtuu;
+        if (p.nha === null) p.nha = '';
+        setTimeout(() => {
+          DTC.Achieve.check();                        // những gì đã đạt sẵn: ghi lặng lẽ
+          for (const id of v === 'nhieu' ? ['tiktok', 'xem-bong', 'bat-trom', 'mai-tet'] : ['tiktok']) DTC.Achieve.grant(id);
+        }, 4500);
       }
       if (p.trong && p.nha === null) p.nha = '';
       if (p.nha !== null) {                           // Nhà mình: về nhà ngay, có tiền mua sắm

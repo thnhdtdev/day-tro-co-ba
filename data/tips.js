@@ -171,6 +171,7 @@ DTC.data.tips = {
       'Có món nối qua dãy trọ: máy tính đăng tin (thêm người xem phòng), Thần Tài (ngày vía tiệm đông), vườn rau, gà (rau, trứng lên kệ tiệm).',
       'Đồ dùng tốn điện nước, vườn tốn tiền chăm, trừ cuối tháng. Coi trong bảng Quản lý → Thu chi, dòng Nhà mình chia từng nhóm.',
       'Vào nhà: nhìn từ trên xuống, bấm Bố trí để kéo đồ đổi chỗ. Âm tiền cuối tháng thì có nút Bán bớt đồ.',
+      'Thành tựu: sắm đồ, xây nhà, nuôi thú, có chuyện vui là có huy hiệu. Xem ở Quản lý (bấm avatar) → Thành tựu, hoặc nút 🏆 trong bảng Nhà & hạng.',
     ] },
     { id: 'nha-xay', title: 'Sửa & xây nhà', icon: 'hammer', lockHome: true, lines: [
       'Trả xong nợ, sang Chương 2 Cô Ba sang tên nhà cho mình. Có tên rồi mới sửa, xây được. Nhà mình không cần xin giấy phép.',

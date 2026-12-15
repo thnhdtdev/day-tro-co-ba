@@ -7,14 +7,16 @@
 //   Thu chi: dòng Nhà mình có các nhóm nhỏ bên dưới (NHA_SUB, Economy.subBreakdown; tháng cũ ghi từ Bước 8A).
 //   Nhiệm vụ: thưởng chờ nhận (nút Nhận dùng chung task-card.js) · mục tiêu chương · nhiệm vụ chương / nhiệm vụ mùa Chương 1
 //             (đã xong / đang làm / sắp tới) · việc trong tháng · việc Cô Ba giao thêm (đổi việc) · đã làm được bao nhiêu.
+//   Thành tựu (Bước 8C): js/ui/achieve-ui.js vẽ (AchieveUI.render); tab có chấm khi có thành tựu mới chưa xem.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const low1 = s => s.charAt(0).toLowerCase() + s.slice(1);     // chỉ hạ chữ đầu (giữ tên riêng: Cô Ba)
   let editing = null;          // 'name' | 'house' | null
-  let tab = 'tong';            // 'tong' | 'thuchi' | 'taisan' | 'nhiemvu'
+  let tab = 'tong';            // 'tong' | 'thuchi' | 'taisan' | 'nhiemvu' | 'thanhtuu'
   let pick = null;             // tab Thu chi: null = tháng này, số = chỉ số trong state.history
 
   // Tên các nguồn tiền (Economy.source)
@@ -71,11 +73,13 @@
       : { label: 'Ở lâu nhất', value: '—', sub: 'Chưa có ai ở' });
 
     out.push({ label: 'Người từng ở', value: String(L.length + s.book.length), sub: s.book.length + ' người đã dọn đi', open: () => DTC.Book.open() });
+    const A = DTC.Achieve, fr = A.fresh.length;
+    out.push({ label: 'Thành tựu', value: A.count + '/' + A.total, sub: fr ? fr + ' thành tựu mới!' : A.count ? 'Bấm để xem huy hiệu' : 'Về Nhà mình để bắt đầu', cls: fr ? 'good' : '', tab: 'thanhtuu' });
 
     const hm = s.home;
     if (hm && hm.met) {                                        // Nhà mình (Bước 8A)
       const Hm = DTC.Home, b = hm.build;
-      out.push({ label: 'Nhà mình', value: Hm.rank.name, sub: 'Sang ' + Hm.sang + ' · ' + (b ? 'đang xây ' + DTC.data.home.tiers[b.to].name.toLowerCase() : Hm.tier.name.toLowerCase()) + ' · tốn ' + U.moneyShort(Hm.monthly) + '/tháng', tab: 'taisan' });
+      out.push({ label: 'Nhà mình', value: Hm.rank.name, sub: 'Sang ' + Hm.sang + ' · ' + (b ? 'đang xây ' + low1(DTC.data.home.tiers[b.to].name) : low1(Hm.tier.name)) + ' · tốn ' + U.moneyShort(Hm.monthly) + '/tháng', tab: 'taisan' });
     }
 
     const ch = DTC.Chapters.data;
@@ -332,7 +336,7 @@
     };
     const shop = () => DTC.HomePanel.openShop();
     const b = h.build && D.tiers[h.build.to];
-    tile('Căn nhà', Hm.tier.name, b ? 'Đang xây ' + b.name.toLowerCase() + ', xong ' + DTC.Clock.label(h.build.doneM) : h.owned ? 'Đã sang tên · giá trị ~' + U.moneyShort(Hm.houseValue) : 'Nhà Cô Ba, chưa sang tên', shop, b ? '' : 'good');
+    tile('Căn nhà', Hm.tier.name, b ? 'Đang xây ' + low1(b.name) + ', xong ' + DTC.Clock.label(h.build.doneM) : h.owned ? 'Đã sang tên · giá trị ~' + U.moneyShort(Hm.houseValue) : 'Nhà Cô Ba, chưa sang tên', shop, b ? '' : 'good');
     const nx = Hm.nextRank;
     tile('Hạng nhà', Hm.rank.name, 'Sang ' + Hm.sang + (nx ? ' · còn ' + (nx.min - Hm.sang) + ' lên ' + nx.name : ' · hạng cao nhất'), shop);
     const own = D.slots.filter(x => Hm.level(x.id) > 0).length;
@@ -480,13 +484,16 @@
     head.appendChild(btn('pill btn mg-close', '✕', close));
     card.appendChild(head);
     const tabs = el('div', 'mg-tabs');
-    for (const [id, label] of [['tong', 'Tổng quan'], ['thuchi', 'Thu chi'], ['taisan', 'Tài sản'], ['nhiemvu', 'Nhiệm vụ']]) {
-      tabs.appendChild(btn('mg-tab' + (tab === id ? ' on' : ''), label, () => { if (tab === id) return; DTC.Sound.play('click'); tab = id; editing = null; pick = null; render(); }));
+    for (const [id, label] of [['tong', 'Tổng quan'], ['thuchi', 'Thu chi'], ['taisan', 'Tài sản'], ['nhiemvu', 'Nhiệm vụ'], ['thanhtuu', 'Thành tựu']]) {
+      const t = btn('mg-tab' + (tab === id ? ' on' : ''), label, () => { if (tab === id) return; DTC.Sound.play('click'); tab = id; editing = null; pick = null; DTC.AchieveUI.reset(); render(); });
+      if (id === 'thanhtuu' && tab !== id && DTC.Achieve.fresh.length) t.appendChild(el('span', 'mg-dot', String(DTC.Achieve.fresh.length)));
+      tabs.appendChild(t);
     }
     card.appendChild(tabs);
     if (tab === 'thuchi') { renderMoney(card); return; }
     if (tab === 'taisan') { renderAssets(card); return; }
     if (tab === 'nhiemvu') { renderTasks(card); return; }
+    if (tab === 'thanhtuu') { DTC.AchieveUI.render(card); return; }
 
     // Thẻ chủ trọ
     const owner = el('div', 'mg-owner');
@@ -539,7 +546,7 @@
 
   DTC.module('Manage', {
     init() {
-      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done', 'home:buy', 'home:tier', 'xe:change', 'pet:new', 'helper:change']);   // bảng không dừng game: có chuyện thì vẽ lại
+      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done', 'home:buy', 'home:tier', 'xe:change', 'pet:new', 'helper:change', 'ach:new']);   // bảng không dừng game: có chuyện thì vẽ lại
       $('btn-profile').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
       $('manage').addEventListener('click', e => { if (e.target.id === 'manage') close(); });   // bấm ra ngoài thì đóng
       window.addEventListener('resize', () => { faceDrawn = false; });
@@ -547,6 +554,7 @@
     frame() { if (!faceDrawn && DTC.state && DTC.Render.view.ui) drawFace(); },
     open(which) {
       editing = null; tab = which || 'tong'; pick = null;
+      DTC.AchieveUI.reset();
       render();
       $('manage').hidden = false;
     },

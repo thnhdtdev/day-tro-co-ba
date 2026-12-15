@@ -225,6 +225,7 @@
         const win = U.chance(C.base + C.perBond * b.bond + (this.fx(b, 'contest') ? 0.25 : 0));
         DTC.Home.addXom(win ? C.win : C.lose);
         this.addBond(b, 3);
+        DTC.emit('pet:contest', { pet: b, win });                            // thành tựu (achieve.js)
         ctx.result = win ? b.name + ' hót át cả xóm, đoạt giải nhì! Ông Tám vỗ vai: “Chim nhà con lửa ghê!” (Thân xóm +' + C.win + ')'
           : b.name + ' run run không chịu hót. Ông Tám cười: “Lần đầu ra hội mà, nuôi thêm đi con.” (Thân xóm +' + C.lose + ')';
       }

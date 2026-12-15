@@ -1193,3 +1193,41 @@ button.sd-card:hover { border-color: #b98a4f; }
   background: #3a3e48; color: #f4ecd8; border: 1px solid #5b5f6a; border-radius: 4px; cursor: pointer; }
 .lift-pop .lift-btn:hover { background: #4a4e58; }
 .lift-pop .lift-btn.on { background: #1f5a3a; border-color: #6af0a0; color: #ffffff; }
+
+/* ---------- Thành tựu (Bước 8C, js/ui/achieve-ui.js) ---------- */
+.ach-pop { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; z-index: 31; right: calc(var(--u) * 3px); top: calc(var(--u) * 16px);
+  display: flex; align-items: center; gap: calc(var(--u) * 2.5px); max-width: min(92%, calc(var(--u) * 120px)); padding: calc(var(--u) * 2px) calc(var(--u) * 3.5px) calc(var(--u) * 2px) calc(var(--u) * 2.5px);
+  border: calc(var(--u) * 0.8px) solid #b5651d; border-radius: calc(var(--u) * 3px); background: #fff6df; box-shadow: 0 calc(var(--u) * 1px) 0 #8a5a12, 0 calc(var(--u) * 2px) calc(var(--u) * 5px) rgba(0,0,0,.25);
+  animation: ach-in 0.28s ease-out; }
+.ach-pop[hidden] { display: none; }
+.ach-pop.out { animation: ach-out 0.22s ease-in forwards; }
+.ach-pop:hover { border-color: #d9a441; }
+@keyframes ach-in { from { transform: translateX(110%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ach-out { to { transform: translateX(110%); opacity: 0; } }
+.ach-pop-face { flex: none; display: flex; }
+.ach-pop-mid { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.ach-pop-head { color: #b5651d; font-weight: 900; font-size: calc(var(--u) * 3.2px); letter-spacing: 0.06em; text-transform: uppercase; }
+.ach-pop-name { color: #3a2a22; font-weight: 900; font-size: calc(var(--u) * 4.4px); }
+.ach-pop-text { color: #8a6d55; font-weight: 700; font-size: calc(var(--u) * 3.4px); }
+#stage.cutscene .ach-pop { visibility: hidden; }
+
+.ach-sum { padding: calc(var(--u) * 2px) calc(var(--u) * 2.5px); border: calc(var(--u) * 0.5px) solid #ead9b8; border-radius: calc(var(--u) * 2.5px); background: #fffaf0; }
+.ach-sum b { color: #3a2a22; font-weight: 900; font-size: calc(var(--u) * 4.2px); }
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 72px), 1fr)); gap: calc(var(--u) * 1.5px); margin-top: calc(var(--u) * 1px); }
+.ach-item { display: flex; align-items: flex-start; gap: calc(var(--u) * 2px); padding: calc(var(--u) * 1.5px) calc(var(--u) * 2px); border-radius: calc(var(--u) * 2px); background: #f7efe0; opacity: 0.8; }
+.ach-item.got { background: #fff3d2; opacity: 1; box-shadow: inset 0 0 0 calc(var(--u) * 0.4px) #f0c060; }
+.ach-item.fresh { box-shadow: inset 0 0 0 calc(var(--u) * 0.7px) #c8643a; background: #ffe9c4; }
+.ach-face { flex: none; display: flex; padding-top: calc(var(--u) * 0.5px); }
+.ach-mid { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+.ach-name { display: flex; align-items: center; gap: calc(var(--u) * 1.2px); color: #5a4636; font-weight: 900; font-size: calc(var(--u) * 3.7px); }
+.ach-item.got .ach-name { color: #3a2a22; }
+.ach-new { padding: 0 calc(var(--u) * 1.2px); border-radius: 999px; background: #c8643a; color: #fff4dc; font-size: calc(var(--u) * 2.8px); font-weight: 900; }
+.ach-text { color: #8a6d55; font-weight: 600; font-size: calc(var(--u) * 3.3px); }
+.ach-when { color: var(--good); font-weight: 800; font-size: calc(var(--u) * 3px); margin-top: calc(var(--u) * 0.3px); }
+.ach-prog { display: flex; align-items: center; gap: calc(var(--u) * 1.5px); }
+.ach-prog .ts-dur { flex: 1 1 auto; height: calc(var(--u) * 2.4px); margin-top: 0; }
+.ach-prog span { flex: none; color: #5a4636; font-weight: 800; font-size: calc(var(--u) * 3px); }
+.mg-tab { position: relative; }
+.mg-dot { position: absolute; top: calc(var(--u) * -1.5px); right: calc(var(--u) * -1.5px); min-width: calc(var(--u) * 4px); padding: 0 calc(var(--u) * 0.8px); border-radius: 999px; background: #c8463a; color: #fff; font-size: calc(var(--u) * 2.8px); line-height: calc(var(--u) * 4px); text-align: center; }
+.hm-ach { all: unset; box-sizing: border-box; cursor: pointer; align-self: flex-start; padding: calc(var(--u) * 0.6px) calc(var(--u) * 2.5px); border: calc(var(--u) * 0.5px) solid #f0c060; border-radius: 999px; background: #fff3d2; color: #8a5a12; font-weight: 900; font-size: calc(var(--u) * 3.6px); }
+.hm-ach:hover { border-color: #b5651d; }

@@ -377,6 +377,7 @@
       if (h.met) return;
       h.met = true;
       if (invite) this.addXom(D().xom.hello);
+      DTC.emit('home:met', {});
     },
 
     // Có gì xóm Hoa Sứ được: perks đã mở theo Thân xóm
