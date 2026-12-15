@@ -46,4 +46,12 @@ DTC.data.linesTrend = [
   { text: 'Tổ mình phải “ăn chắc mặc bền”.',      who: 'chuBay', kind: 'tinDon', year: 2026 },
   { text: 'Trọ Xanh là “best choice” nha.',        who: 'chuHai', kind: 'motMinh', year: 2026 },
   { text: 'Cạnh tranh lành mạnh, “no cap”.',       who: 'chuHai', kind: 'khoe', year: 2026 },
+  // Nhà mình Bước 6: người thuê nhắc nhà chủ trọ theo hạng (kind 'nhaHang' + chỉ số hạng, js/systems/home-story.js)
+  { text: 'Nhà chủ trọ nhìn “chill” ghê, đúng vibe luôn.',   who: 'chung', kind: 'nhaHang2', year: 2026 },
+  { text: 'Chủ trọ dạo này flex nhẹ nha.',                   who: 'chung', kind: 'nhaHang3', year: 2026 },
+  { text: 'Nhà chủ trọ là “dream house” của em đó.',         who: 'chung', kind: 'nhaHang3', year: 2026 },
+  { text: 'Chủ trọ giàu mà tăng giá phòng em… còn cái nịt.', who: 'chung', kind: 'nhaHang4', year: 2026 },
+  { text: 'Nhà chủ trọ sang hết nước chấm.',                  who: 'chung', kind: 'nhaHang4', year: 2026 },
+  { text: 'Đỉnh nóc, kịch trần, bay phấp phới luôn!',         who: 'chung', kind: 'nhaHang5', year: 2026 },
+  { text: 'Chủ trọ nhà mình đúng “rich kid” phiên bản Sài Gòn.', who: 'chung', kind: 'nhaHang5', year: 2026 },
 ];

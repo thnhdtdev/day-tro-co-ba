@@ -1,6 +1,8 @@
 // Tiệm tạp hoá của chủ trọ (nhà sát cổng): mở tiệm, nhập hàng, bán, sổ ngày / tháng. Số liệu: data/shop.js.
 //   - Chưa mở: bấm tiệm → bảng (js/ui/shop-panel.js) → Mở tiệm (tốn openCost, cô Tư để lại ít hàng).
 //   - Nhập hàng: chọn món, số lượng, trả tiền liền; sáng mai 6 giờ xe giao (đặt thêm thì gộp vào chuyến đang chờ).
+//     Có xe chở hàng (Nhà mình, data/garage.js) thì giá nhập rẻ hơn (buyOf); xe máy chở được thì "Chạy đi lấy liền" (rushOrder):
+//     món đang bán về sau 2 giờ, tốn 20k xăng (state.shop.rush = { items, at: giờ tuyệt đối trong tháng }).
 //   - Bán: khách tới quầy (js/gfx/shop-scene.js), chủ trọ bấm tính tiền → sell(basket): bán được món nào còn hàng,
 //     tiền vào liền (sổ nhóm 'tiem', gộp từng ngày). Khách bỏ đi (chờ lâu, hết hàng, đông quá) → lost().
 //   Bước B:
@@ -78,6 +80,11 @@
     update() {
       const sh = S();
       if (sh && sh.order && dayNo() > sh.order.at && DTC.Clock.hour >= D().deliverAt) this.deliver();
+      if (sh && sh.rush && (this.rushHour >= sh.rush.at || this.rushHour < sh.rush.at - 30)) {   // sang tháng (ngày về 1) cũng giao luôn
+        const r = sh.rush; sh.rush = null;
+        for (const [id, n] of Object.entries(r.items)) this.add(id, n);
+        DTC.emit('shop:deliver', { items: r.items, rush: true });
+      }
       if (sh && sh.staff && sh.staff.restock && this.tier.auto && sh.staff.autoDay !== dayNo() && DTC.Clock.hour >= D().staff.restockHour) {
         sh.staff.autoDay = dayNo();
         this.autoOrder();
@@ -89,18 +96,19 @@
     get selling() { const h = DTC.Clock.hour; return this.opened && h >= D().open[0] && h < D().open[1]; },
     item(id) { return D().items.find(x => x.id === id); },
     stock(id) { return S().stock[id] || 0; },
-    pending(id) { const o = S().order; return (o && o.items[id]) || 0; },
+    pending(id) { const o = S().order, r = S().rush; return ((o && o.items[id]) || 0) + ((r && r.items[id]) || 0); },
     // Phần kệ còn hàng (0–1): số món thường còn hàng / tổng số món thường (hàng mùa có khách riêng: seasonCust)
-    get fill() { const L = this.items.filter(x => !x.season); return L.filter(x => this.stock(x.id) > 0).length / L.length; },
-    get empties() { return this.items.filter(x => this.stock(x.id) <= 0 && !(x.season && this.seasonLate(x.season))); },
+    get fill() { const L = this.items.filter(x => !x.season && !x.home); return L.filter(x => this.stock(x.id) > 0).length / L.length; },
+    get empties() { return this.items.filter(x => !x.home && this.stock(x.id) <= 0 && !(x.season && this.seasonLate(x.season))); },
     // ----- Cấp tiệm -----
     get tier() { return D().tiers[(S() && S().lvl || 1) - 1]; },
     get next() { return D().tiers[S().lvl] || null; },               // cấp kế (null = đã nâng hết)
-    get items() { const l = S() ? S().lvl : 1; return D().items.filter(x => (x.tier || 1) <= l && (!x.season || this.seasonOn(x.season))); },   // món đang bán
+    get items() { const l = S() ? S().lvl : 1; return D().items.filter(x => (x.tier || 1) <= l && (!x.season || this.seasonOn(x.season)) && (!x.home || this.stock(x.id) > 0)); },   // món đang bán (hàng nhà trồng: khi còn)
+    get homeItems() { return D().items.filter(x => x.home); },
     // Món nhập được: đang bán + hàng mùa sắp tới (đặt trước). Ngày cuối mùa thì thôi (sáng mai giao là hết mùa).
     get orderable() {
       const l = S() ? S().lvl : 1;
-      return D().items.filter(x => (x.tier || 1) <= l && (!x.season || (this.seasonOn(x.season) && !this.seasonEnds(x.season)) || this.seasonPre(x.season)));
+      return D().items.filter(x => !x.home && (x.tier || 1) <= l && (!x.season || (this.seasonOn(x.season) && !this.seasonEnds(x.season)) || this.seasonPre(x.season)));
     },
     has(id) { return (this.item(id).tier || 1) <= S().lvl; },
     // ----- Mùa (Bước D) -----
@@ -146,7 +154,7 @@
       sh.month.clear += loss; sh.total.clear += loss;
       DTC.emit('shop:clear', { list, back, loss });
     },
-    capOf(id) { const x = this.item(id); return x.season ? x.cap : Math.round(x.cap * this.tier.cap / x.pack) * x.pack; },   // hàng mùa: chỗ bày cố định
+    capOf(id) { const x = this.item(id); return x.season || x.home ? x.cap : Math.round(x.cap * this.tier.cap / x.pack) * x.pack; },   // hàng mùa, hàng nhà trồng: chỗ bày cố định
     get queue() { return this.tier.queue || D().queue; },
     get patience() { return D().patience * (this.tier.patience || 1); },
     // Độ hay mua của món (tủ mát: món lạnh bán chạy)
@@ -224,18 +232,19 @@
       const want = {}, short = [];
       let left = DTC.state.money - D().staff.keep;                // chừa lại ít tiền trong túi
       for (const x of this.items.slice().sort((a, b) => this.pop(b) - this.pop(a))) {
+        if (x.home) continue;
         if (x.season && (this.seasonLate(x.season) || this.seasonEnding(x.season, 4) || !this.orderable.includes(x))) continue;   // qua ngày lễ / mấy ngày cuối mùa: thôi nhập (nhập về bán không kịp, sang tháng xả lỗ)
         const c = this.capOf(x.id);
         if (this.stock(x.id) + this.pending(x.id) >= c * D().staff.restockAt) continue;
         const r = this.room(x.id), n = x.life || x.season ? Math.min(r, Math.ceil(c * 0.5 / x.pack) * x.pack) : Math.floor(r / x.pack) * x.pack || r;   // món có hạn: nhập nửa kệ thôi cho khỏi hư
         if (n <= 0) continue;
-        const k = Math.min(n, Math.floor(left / x.buy / x.pack) * x.pack);
+        const b = this.buyOf(x, true), k = Math.min(n, Math.floor(left / b / x.pack) * x.pack);
         if (k < n) short.push(x);
-        if (k > 0) { want[x.id] = k; left -= k * x.buy; }
+        if (k > 0) { want[x.id] = k; left -= k * b; }
       }
-      const cost = this.cost(want);
+      const cost = this.cost(want, true);
       if (short.length) DTC.emit('shop:autoFail', { items: short, cost });
-      if (cost && this.order(want)) { DTC.emit('shop:autoOrder', { items: want, cost }); return true; }
+      if (cost && this.order(want, true)) { DTC.emit('shop:autoOrder', { items: want, cost }); return true; }
       return false;
     },
     // Ki-ốt P1 đang mở tạp hoá: giành khách
@@ -248,6 +257,7 @@
       r *= this.level.cust * this.tier.cust;
       r += this.seasonCust * this.level.cust;                 // khách tới mua hàng mùa (không nhân theo cấp tiệm)
       if (this.kioskRival) r *= C.kioskMul;
+      r *= DTC.Home.shopMul;                                  // Nhà mình: ngày vía Thần Tài
       return r;
     },
 
@@ -313,12 +323,14 @@
 
     // ----- Nhập hàng: items { món: số } -----
     room(id) { return Math.max(0, this.capOf(id) - this.stock(id) - this.pending(id)); },   // kệ còn chỗ (trừ hàng đang chờ giao)
-    cost(items) { return Object.entries(items).reduce((a, [id, n]) => a + n * this.item(id).buy, 0); },
-    order(items) {
+    // Giá nhập một món (có xe chở hàng thì rẻ hơn; auto: bé Ngân tự nhập, chỉ xe tải mới giảm)
+    buyOf(x, auto) { return Math.round(x.buy * (1 - DTC.Garage.discount(auto)) / 100) * 100; },
+    cost(items, auto) { return Object.entries(items).reduce((a, [id, n]) => a + n * this.buyOf(this.item(id), auto), 0); },
+    order(items, auto) {
       const sh = S();
       const clean = {};
       for (const [id, n] of Object.entries(items)) { const k = this.orderable.includes(this.item(id)) ? Math.min(n, this.room(id)) : 0; if (k > 0) clean[id] = k; }
-      const cost = this.cost(clean);
+      const cost = this.cost(clean, auto);
       if (!cost || DTC.state.money < cost) return false;
       DTC.Economy.add(-cost, 'Nhập hàng tạp hoá', 'tiem');
       if (!sh.order) sh.order = { items: {}, cost: 0, at: dayNo() };
@@ -337,6 +349,34 @@
         const r = this.room(x.id), n = Math.floor(r / x.pack) * x.pack || r; if (n > 0) out[x.id] = n;
       }
       return out;
+    },
+    // "Chạy đi lấy liền" (xe máy chở hàng được, Bước 2 Nhà mình): món đang bán, về sau vài giờ, tốn tiền xăng
+    get rushHour() { return DTC.state.time.day * 24 + DTC.Clock.hour; },
+    rushCheck(items) {
+      const R = DTC.data.garage.rush, h = DTC.Clock.hour;
+      if (!DTC.Garage.canRush) return { ok: false, why: 'Xe số chở hàng không nổi' };
+      if (S().rush) return { ok: false, why: 'Đang chạy đi lấy hàng rồi' };
+      if (h < R.from || h >= R.to) return { ok: false, why: 'Chợ đóng rồi (' + R.from + '–' + R.to + ' giờ)' };
+      const clean = this.rushItems(items), cost = this.cost(clean);
+      if (!cost) return { ok: false, why: 'Chưa chọn món đang bán' };
+      if (DTC.state.money < cost + R.fuel) return { ok: false, why: 'Không đủ tiền', poor: true };
+      return { ok: true, items: clean, cost };
+    },
+    rushItems(items) {
+      const out = {};
+      for (const [id, n] of Object.entries(items)) { const x = this.item(id), k = this.items.includes(x) ? Math.min(n, this.room(id)) : 0; if (k > 0) out[id] = k; }
+      return out;
+    },
+    rushOrder(items) {
+      const c = this.rushCheck(items);
+      if (!c.ok) return c;
+      const sh = S(), R = DTC.data.garage.rush;
+      DTC.Economy.add(-c.cost, 'Nhập hàng tạp hoá (chạy đi lấy)', 'tiem');
+      DTC.Economy.add(-R.fuel, 'Xăng chạy đi lấy hàng', 'tiem');
+      sh.rush = { items: c.items, at: this.rushHour + R.hours };
+      sh.today.buy += c.cost; sh.month.buy += c.cost; sh.total.buy += c.cost;
+      DTC.emit('shop:order', { items: c.items, cost: c.cost, rush: true });
+      return { ok: true, cost: c.cost };
     },
     deliver() {
       const sh = S(), o = sh.order;
@@ -362,7 +402,7 @@
         if (n < b.n) miss.push(x);
         if (n <= 0) continue;
         sold.push({ id: b.id, n });
-        amount += n * this.priceOf(b.id); cost += n * x.buy;
+        amount += n * this.priceOf(b.id); cost += n * this.buyOf(x);
         if (x.season) sea += n;
       }
       if (o.cut) amount = Math.round(amount * (1 - o.cut) / 1000) * 1000;

@@ -2,25 +2,31 @@
 //   Tổng quan: thẻ chủ trọ (chân dung, tên, đổi tên) · bảng hiệu dãy trọ (đổi tên, cổng trên cảnh đổi theo) · các ô chỉ số.
 //   Ô nào bấm được thì mở bảng liên quan (người thuê → album, danh tiếng → nhóm review, uy tín khu phố → bảng Khu phố).
 //   Thu chi: biểu đồ các tháng (bấm cột để xem tháng đó) · thu / chi / còn · lời lỗ theo nguồn · sổ chi tiết tháng này.
-//   Tài sản: tổng tài sản đã trừ nợ · đang có / đang nợ (Profile.balance) · từng phòng (bấm để mở bảng phòng) · cả dãy (tầng, nâng cấp chung, kiếm thêm).
+//   Tài sản: tổng tài sản đã trừ nợ · đang có / đang nợ (Profile.balance) · từng phòng (bấm để mở bảng phòng) · cả dãy (tầng, nâng cấp chung, kiếm thêm)
+//            · Nhà mình (Bước 8A: cấp nhà, hạng, đồ, xe, thú cưng, người làm, tiền mỗi tháng, Thân xóm; bấm mở bảng).
+//   Thu chi: dòng Nhà mình có các nhóm nhỏ bên dưới (NHA_SUB, Economy.subBreakdown; tháng cũ ghi từ Bước 8A).
 //   Nhiệm vụ: thưởng chờ nhận (nút Nhận dùng chung task-card.js) · mục tiêu chương · nhiệm vụ chương / nhiệm vụ mùa Chương 1
 //             (đã xong / đang làm / sắp tới) · việc trong tháng · việc Cô Ba giao thêm (đổi việc) · đã làm được bao nhiêu.
+//   Thành tựu (Bước 8C): js/ui/achieve-ui.js vẽ (AchieveUI.render); tab có chấm khi có thành tựu mới chưa xem.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const low1 = s => s.charAt(0).toLowerCase() + s.slice(1);     // chỉ hạ chữ đầu (giữ tên riêng: Cô Ba)
   let editing = null;          // 'name' | 'house' | null
-  let tab = 'tong';            // 'tong' | 'thuchi' | 'taisan' | 'nhiemvu'
+  let tab = 'tong';            // 'tong' | 'thuchi' | 'taisan' | 'nhiemvu' | 'thanhtuu'
   let pick = null;             // tab Thu chi: null = tháng này, số = chỉ số trong state.history
 
   // Tên các nguồn tiền (Economy.source)
   const SRC = {
     phong: 'Tiền phòng', diennuoc: 'Điện nước', tiem: 'Tiệm tạp hoá', matbang: 'Mặt bằng ki-ốt', chothue: 'Cho thuê chỗ',
     hui: 'Hụi cô Tư', coc: 'Tiền cọc', coba: 'Cô Ba thưởng, gửi', tinhhuong: 'Tình huống', sua: 'Sửa chữa',
-    nangcap: 'Nâng cấp', no: 'Trả nợ ngân hàng', khac: 'Khác',
+    nangcap: 'Nâng cấp', nha: 'Nhà mình', no: 'Trả nợ ngân hàng', khac: 'Khác',
   };
+  // Nhóm nhỏ của tiền Nhà mình (Economy.add cat 'nha.xxx')
+  const NHA_SUB = { xay: 'Xây sửa nhà, đất', do: 'Sắm đồ, bán đồ cũ', xe: 'Xe cộ', thu: 'Thú cưng', nguoi: 'Người làm', song: 'Điện nước, chăm vườn', vui: 'Tiệc, Cô Ba, chuyện nhà', khac: 'Khác' };
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + U.moneyShort(Math.abs(n));
 
   // ----- Các ô chỉ số: [{ label, value, sub, cls, open }] -----
@@ -67,6 +73,14 @@
       : { label: 'Ở lâu nhất', value: '—', sub: 'Chưa có ai ở' });
 
     out.push({ label: 'Người từng ở', value: String(L.length + s.book.length), sub: s.book.length + ' người đã dọn đi', open: () => DTC.Book.open() });
+    const A = DTC.Achieve, fr = A.fresh.length;
+    out.push({ label: 'Thành tựu', value: A.count + '/' + A.total, sub: fr ? fr + ' thành tựu mới!' : A.count ? 'Bấm để xem huy hiệu' : 'Về Nhà mình để bắt đầu', cls: fr ? 'good' : '', tab: 'thanhtuu' });
+
+    const hm = s.home;
+    if (hm && hm.met) {                                        // Nhà mình (Bước 8A)
+      const Hm = DTC.Home, b = hm.build;
+      out.push({ label: 'Nhà mình', value: Hm.rank.name, sub: 'Sang ' + Hm.sang + ' · ' + (b ? 'đang xây ' + low1(DTC.data.home.tiers[b.to].name) : low1(Hm.tier.name)) + ' · tốn ' + U.moneyShort(Hm.monthly) + '/tháng', tab: 'taisan' });
+    }
 
     const ch = DTC.Chapters.data;
     out.push(ch.goals
@@ -109,10 +123,10 @@
     const s = DTC.state;
     if (i == null) {
       const inc = s.ledger.filter(e => e.amount > 0).reduce((a, e) => a + e.amount, 0);
-      return { m: s.time.m, now: true, inc, out: s.ledger.reduce((a, e) => a + Math.min(0, e.amount), 0), by: DTC.Economy.breakdown(s.ledger) };
+      return { m: s.time.m, now: true, inc, out: s.ledger.reduce((a, e) => a + Math.min(0, e.amount), 0), by: DTC.Economy.breakdown(s.ledger), nha: DTC.Economy.subBreakdown(s.ledger) };
     }
     const h = s.history[i];
-    return { m: h.m, now: false, inc: h.income, out: h.spend, by: h.by || null };
+    return { m: h.m, now: false, inc: h.income, out: h.spend, by: h.by || null, nha: h.nha || null };
   }
 
   function renderMoney(card) {
@@ -181,6 +195,17 @@
           nb.appendChild(fill); nb.appendChild(el('b', null, signed(r.n)));
           row.appendChild(nb);
           list.appendChild(row);
+          if (r.k === 'nha' && cur.nha) {                                   // nhóm nhỏ của Nhà mình
+            const subs = Object.entries(cur.nha).map(([k, [a, b]]) => ({ k, a, b, n: a + b })).sort((x, y) => x.n - y.n);
+            if (subs.length > 1 || (subs[0] && subs[0].k !== 'khac')) for (const x of subs) {
+              const sr = el('div', 'tc-row tc-sub');
+              sr.appendChild(el('span', 'tc-name', '· ' + (NHA_SUB[x.k] || x.k)));
+              sr.appendChild(el('span', 'tc-in', x.a ? '+' + U.moneyShort(x.a) : ''));
+              sr.appendChild(el('span', 'tc-out', x.b ? '−' + U.moneyShort(-x.b) : ''));
+              sr.appendChild(el('span', 'tc-n ' + (x.n < 0 ? 'bad' : 'good'), signed(x.n)));
+              list.appendChild(sr);
+            }
+          }
         }
         card.appendChild(list);
       }
@@ -293,6 +318,39 @@
     if (l) tile('Hụi cô Tư', U.moneyShort(l.size) + '/tháng', 'Góp ' + l.paid + '/' + DTC.data.hui.parts + (l.took != null ? ' · đã hốt ' + U.moneyShort(l.got) : ' · chưa hốt'));
     card.appendChild(g);
     card.appendChild(el('p', 'tc-note', 'Giá trị nhà và phòng là ước tính theo giá thuê hợp lý: phòng tốt, nâng cấp nhiều, danh tiếng cao thì đáng giá hơn.'));
+    if (s.home && s.home.met) homeTiles(card);
+  }
+
+  // Nhà mình (Bước 8A): mỗi ô bấm mở bảng tương ứng
+  function homeTiles(card) {
+    const s = DTC.state, h = s.home, Hm = DTC.Home, D = DTC.data.home;
+    card.appendChild(el('div', 'tc-title', 'Nhà mình ở ' + D.place));
+    const g = el('div', 'mg-grid ts-grid');
+    const tile = (label, value, sub, open, cls) => {
+      const t = el(open ? 'button' : 'div', 'mg-tile' + (cls ? ' ' + cls : '') + (open ? ' link' : ''));
+      if (open) { t.type = 'button'; t.addEventListener('click', () => { DTC.Sound.play('click'); close(); open(); }); }
+      t.appendChild(el('div', 'mg-label', label + (open ? ' ›' : '')));
+      t.appendChild(el('div', 'mg-value', value));
+      if (sub) t.appendChild(el('div', 'mg-tsub', sub));
+      g.appendChild(t);
+    };
+    const shop = () => DTC.HomePanel.openShop();
+    const b = h.build && D.tiers[h.build.to];
+    tile('Căn nhà', Hm.tier.name, b ? 'Đang xây ' + low1(b.name) + ', xong ' + DTC.Clock.label(h.build.doneM) : h.owned ? 'Đã sang tên · giá trị ~' + U.moneyShort(Hm.houseValue) : 'Nhà Cô Ba, chưa sang tên', shop, b ? '' : 'good');
+    const nx = Hm.nextRank;
+    tile('Hạng nhà', Hm.rank.name, 'Sang ' + Hm.sang + (nx ? ' · còn ' + (nx.min - Hm.sang) + ' lên ' + nx.name : ' · hạng cao nhất'), shop);
+    const own = D.slots.filter(x => Hm.level(x.id) > 0).length;
+    tile('Đồ trong nhà', own + '/' + D.slots.length + ' món', 'Đồ đang dùng đáng ~' + U.moneyShort(Hm.value) + ' (bán lại)', shop);
+    const G = DTC.Garage, cars = G.cars.length;
+    tile('Xe', G.moto.name, (cars ? cars + ' ô tô · ' : '') + (h.xe.cargo ? G.cargo.name.toLowerCase() + ' · ' : '') + 'xăng ' + U.moneyShort(G.monthly) + '/tháng', () => DTC.XePanel.open());
+    const P = DTC.Pets.list;
+    tile('Thú cưng', P.length ? P.length + ' con' : 'Chưa nuôi', P.length ? P.map(p => p.name).join(', ') + ' · ăn ' + U.moneyShort(DTC.Pets.food) + '/tháng' : 'Mua ở nút Thú cưng khi ở nhà', () => DTC.PetPanel.openList());
+    const HL = Object.keys(h.helpers || {});
+    tile('Người làm', HL.length ? HL.length + ' người' : 'Chưa thuê', HL.length ? HL.map(id => DTC.Helpers.info(id).call).join(', ') + ' · lương ' + U.moneyShort(DTC.Helpers.monthly) + '/tháng' : h.tier >= 2 ? 'Thuê ở nút Người làm' : 'Có từ nhà phố', h.tier >= 2 ? () => DTC.HelperPanel.open() : null);
+    const parts = [['đồ dùng', Hm.itemsMonthly + Hm.care], ['xe', DTC.Garage.monthly], ['thú', DTC.Pets.food], ['người làm', DTC.Helpers.monthly]].filter(x => x[1] > 0);
+    tile('Tiền nhà mỗi tháng', U.moneyShort(Hm.monthly), parts.length ? parts.map(x => x[0] + ' ' + U.moneyShort(x[1])).join(' · ') : 'Chưa tốn gì', null, Hm.monthly > 0 ? 'bad' : '');
+    tile('Thân xóm', Hm.xom + '/' + D.xom.max, 'Hàng xóm ' + D.place.charAt(0).toLowerCase() + D.place.slice(1) + ' quý mình cỡ nào');
+    card.appendChild(g);
   }
 
   // ----- Tab Nhiệm vụ -----
@@ -426,13 +484,16 @@
     head.appendChild(btn('pill btn mg-close', '✕', close));
     card.appendChild(head);
     const tabs = el('div', 'mg-tabs');
-    for (const [id, label] of [['tong', 'Tổng quan'], ['thuchi', 'Thu chi'], ['taisan', 'Tài sản'], ['nhiemvu', 'Nhiệm vụ']]) {
-      tabs.appendChild(btn('mg-tab' + (tab === id ? ' on' : ''), label, () => { if (tab === id) return; DTC.Sound.play('click'); tab = id; editing = null; pick = null; render(); }));
+    for (const [id, label] of [['tong', 'Tổng quan'], ['thuchi', 'Thu chi'], ['taisan', 'Tài sản'], ['nhiemvu', 'Nhiệm vụ'], ['thanhtuu', 'Thành tựu']]) {
+      const t = btn('mg-tab' + (tab === id ? ' on' : ''), label, () => { if (tab === id) return; DTC.Sound.play('click'); tab = id; editing = null; pick = null; DTC.AchieveUI.reset(); render(); });
+      if (id === 'thanhtuu' && tab !== id && DTC.Achieve.fresh.length) t.appendChild(el('span', 'mg-dot', String(DTC.Achieve.fresh.length)));
+      tabs.appendChild(t);
     }
     card.appendChild(tabs);
     if (tab === 'thuchi') { renderMoney(card); return; }
     if (tab === 'taisan') { renderAssets(card); return; }
     if (tab === 'nhiemvu') { renderTasks(card); return; }
+    if (tab === 'thanhtuu') { DTC.AchieveUI.render(card); return; }
 
     // Thẻ chủ trọ
     const owner = el('div', 'mg-owner');
@@ -485,7 +546,7 @@
 
   DTC.module('Manage', {
     init() {
-      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done']);   // bảng không dừng game: có chuyện thì vẽ lại
+      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done', 'home:buy', 'home:tier', 'xe:change', 'pet:new', 'helper:change', 'ach:new']);   // bảng không dừng game: có chuyện thì vẽ lại
       $('btn-profile').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
       $('manage').addEventListener('click', e => { if (e.target.id === 'manage') close(); });   // bấm ra ngoài thì đóng
       window.addEventListener('resize', () => { faceDrawn = false; });
@@ -493,6 +554,7 @@
     frame() { if (!faceDrawn && DTC.state && DTC.Render.view.ui) drawFace(); },
     open(which) {
       editing = null; tab = which || 'tong'; pick = null;
+      DTC.AchieveUI.reset();
       render();
       $('manage').hidden = false;
     },

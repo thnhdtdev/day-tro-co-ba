@@ -12,6 +12,7 @@
   const S = () => DTC.state;
   const me = () => S().monthEnd;
   const has = f => DTC.Chapters.has(f);
+  const atHome = () => !!S().home && (DTC.Render.where === 'home' || DTC.Render.where === 'trong');
   const hated = () => {
     const L = DTC.Tenants.list(), hate = DTC.CONFIG.neighbors.hate;
     for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (DTC.Neighbors.rel(L[i].id, L[j].id) <= hate) return true;
@@ -45,6 +46,15 @@
     'xay-tang': { poll: () => has('xayTang') && DTC.Hood.rep >= DTC.data.hood.levels.permit && !S().built.tang2 },
     'ki-ot': { poll: () => has('kiot') && S().time.m > S().chapter.startM && DTC.Kiosk.stage === 'none' },
     'doi-thu': { on: 'rival:open' },
+    // Nhà mình (Bước 8B): chỉ nhắn khi đang ở nhà (trừ xe mới, sang tên)
+    'nha-minh': { poll: () => !me() && atHome() && S().home.met },
+    'nha-trong': { poll: () => !me() && DTC.Render.where === 'trong' },
+    'nha-sang-ten': { on: 'home:owned' },
+    'nha-pho': { poll: () => !me() && atHome() && S().home.owned && S().home.tier === 1 && !S().home.build && DTC.Home.tierOpen(2).ok },
+    'nha-lo-dat': { poll: () => !me() && atHome() && S().home.tier === 3 && !S().home.build && !S().home.lot && DTC.Home.tierOpen(4).ok },
+    'nha-thu': { poll: () => !me() && atHome() && DTC.Pets.list.length > 0 },
+    'nha-xe': { on: 'xe:change', match: e => e.kind === 'moto' || e.kind === 'car' && e.lv > 0 },
+    'nha-nguoi': { poll: () => !me() && atHome() && S().home.tier >= 2 && !S().home.build && !Object.keys(S().home.helpers || {}).length },
   };
 
   let showing = null, root = null, parts = {}, queue = [], tick = 0, lastAt = -1e9;

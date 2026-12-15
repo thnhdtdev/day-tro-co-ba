@@ -127,6 +127,17 @@
     if (s.money < 0 && s.debt > 0) card.appendChild(el('p', 'me-warn', s.negMonths >= 1
       ? 'Âm tiền tháng thứ hai liền! Sang tháng là ngân hàng siết nhà.'
       : 'Đang âm tiền! Tháng sau còn âm nữa là ngân hàng siết nhà.'));
+    // Nhà mình (Bước 6): âm tiền thì bán bớt đồ trong nhà, món đắt nhất được nửa giá. Không ép.
+    const sell = s.money < 0 && DTC.HomeStory.sellOffer;
+    if (sell) {
+      const box = el('div', 'me-extra');
+      box.appendChild(el('span', null, 'Kẹt tiền?'));
+      box.appendChild(btn('pill btn', 'Bán bớt đồ: ' + sell.name.toLowerCase() + ' (+' + U.moneyShort(sell.back) + ')', () => {
+        const o = DTC.HomeStory.sellBest();
+        if (o) { DTC.Sound.play('coin'); DTC.UI.toast('Bán ' + o.name.toLowerCase() + ' được ' + U.moneyShort(o.back) + '.'); render(); }
+      }));
+      card.appendChild(box);
+    }
 
     if (s.debt > 0 && s.money > 0) {
       const extra = el('div', 'me-extra');

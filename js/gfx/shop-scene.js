@@ -56,7 +56,7 @@
     R(g, x0, iy, w, fl - iy, '#4a3a32');
     // Kệ hàng: 3 tầng, món chia đều các cột (cấp càng cao càng nhiều món); số hàng vẽ theo còn bao nhiêu so với kệ chứa.
     // Có tủ mát (cấp 3) thì món lạnh bày trong tủ bên phải quầy.
-    const fridge = !!DTC.Shop.tier.cold, all = DTC.Shop.items.filter(x => !x.season), items = all.filter(x => !(fridge && x.cold));   // hàng mùa treo riêng
+    const fridge = !!DTC.Shop.tier.cold, all = DTC.Shop.items.filter(x => !x.season && !x.home), items = all.filter(x => !(fridge && x.cold));   // hàng mùa treo riêng
     const cx = counterX() - 9, cols = Math.max(2, Math.ceil(items.length / 3)), sw = Math.floor((cx - x0 - 4) / cols);
     const row = (it, x, y, wd) => {
       const m = DTC.ShopArt.mini(it.id), slots = Math.max(1, Math.floor((wd - 1) / (m.width + 1))), n = Math.ceil(slots * DTC.Shop.stock(it.id) / DTC.Shop.capOf(it.id));
@@ -114,6 +114,16 @@
       const y = fl + 5 - s * 4;
       R(g, x0 + 1, y, 10, 4, '#3d6fa8'); R(g, x0 + 1, y, 10, 1, '#5b8fc8');
       for (let i = 0; i < 4; i++) R(g, x0 + 2 + i * 2.5, y - 1, 1, 1, '#e5534b');
+    }
+    // Hàng nhà trồng (Nhà mình, sân vườn): rổ tre trước tiệm cạnh két nước
+    let bx = x0 + 13;
+    for (const it of DTC.Shop.homeItems) {
+      const n = DTC.Shop.stock(it.id);
+      if (n <= 0) continue;
+      const m = DTC.ShopArt.mini(it.id), k = Math.max(1, Math.min(3, Math.ceil(3 * n / DTC.Shop.capOf(it.id))));
+      R(g, bx, fl + 5, 11, 4, '#8a5a32'); R(g, bx + 1, fl + 5, 9, 1, '#c8a060'); R(g, bx + 1, fl + 7, 9, 1, '#a87a48');
+      for (let i = 0; i < k; i++) g.drawImage(m, bx + 1 + i * 3, fl + 5 - m.height + 1);
+      bx += 13;
     }
     if (DTC.Shop.stock('nuocda') > 0 && DTC.Shop.seasonOn('nong')) {         // mùa nóng: thùng đá xốp trên két nước
       const y = fl + 5 - (full - 1) * 4 - 6;

@@ -68,7 +68,7 @@
       if (delta > 0 && DTC.Contracts.active(t)) return false;              // đang trong hợp đồng: không tăng giá
       t.rent += delta;
       t.priceChangedM = DTC.state.time.m;
-      t.happy = U.clamp(t.happy + (delta < 0 ? H.discountJoy : -Math.round(H.raiseGrief * DTC.Life.raiseGriefMul(t))), 0, 100);
+      t.happy = U.clamp(t.happy + (delta < 0 ? H.discountJoy : -Math.round(H.raiseGrief * DTC.Life.raiseGriefMul(t)) - DTC.Garage.raisePenalty), 0, 100);   // chủ đi xe xịn mà tăng giá: giận thêm
       DTC.emit('tenant:price', { tenant: t, delta });
       return true;
     },

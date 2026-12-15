@@ -61,7 +61,7 @@
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -89,7 +89,12 @@
       if (DTC.BigEvents.effect(e, who, ctx)) continue;         // sự kiện lớn (V2 Bước 6): { event } · { flood } · { blackout, gen } · { rentAll }
       if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;
       if (DTC.Spots.sitEffect(e, who, ctx)) continue;
-      if (DTC.Hui.sitEffect(e, who, ctx)) continue;               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
+      if (DTC.Hui.sitEffect(e, who, ctx)) continue;
+      if (DTC.Pets.sitEffect(e, who, ctx)) continue;              // thú cưng nhà mình: { pet: 'adopt' | 'later' | 'trap' | 'wantCat' | 'contest' }
+      if (DTC.HomeStory.sitEffect(e, who, ctx)) continue;         // chuyện nhà mình (Bước 6): { story: 'trom' | 'tiktok' | 'bong' | 'thuY' | 'lacTim' | 'meoKeep' | 'vetTeach' | … }
+      if (DTC.Home.sitEffect(e, who, ctx)) continue;              // nhà mình: { xom: n } Thân xóm · { nhaMoney: n }               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
+      if (DTC.Garage.sitEffect(e, who, ctx)) continue;
+      if (DTC.Helpers.sitEffect(e, who, ctx)) continue;           // người làm nhà mình: { helper: 'tetGift' | 'tetPaid' | 'tetUnpaid' | 'advance' | 'advanceGift' }            // xe nhà mình: { xe: 'keepOld' | 'sellOld' | 'plateKeep' | 'plateSell' | 'plateAuction' | 'lock2' | 'lend' | 'give' }
       // Rẽ nhánh theo uy tín khu phố / thân với hàng xóm / quan hệ chú Hai; { result } đổi câu kết quả
       if (e.ifHood != null) { apply(DTC.Hood.rep >= e.ifHood ? e.yes : e.no, who, ctx); continue; }
       if (e.ifClose) { apply(DTC.Hood.close(e.ifClose[0]) >= e.ifClose[1] ? e.yes : e.no, who, ctx); continue; }
@@ -127,6 +132,16 @@
       if (e.chance != null) apply(U.chance(e.chance) ? e.yes : e.no, who, ctx);
     }
   }
+
+  // Lựa chọn có bản khác khi chủ trọ có ô tô (Bước 5C, nhà mình): { car: { label, cost, effects, result } } đè lên lựa chọn gốc
+  //   Bước 7C: có tài xế mà lựa chọn là chở đi viện (car.hospital) thì anh Tài lái: +driver.hospital vui, thêm câu
+  const variant = c => {
+    if (!(c && c.car && DTC.Garage && DTC.Garage.hasCar)) return c;
+    const v = Object.assign({}, c, c.car), dr = DTC.data.helpers.driver;
+    if (c.car.hospital && DTC.Helpers && DTC.Helpers.has('tai-xe'))
+      Object.assign(v, { label: v.label + dr.label, effects: v.effects.concat({ happy: dr.hospital, to: 'who' }), result: v.result + dr.result });
+    return v;
+  };
 
   const newKey = () => (S().nextKey = (S().nextKey || 1) + 1);
 
@@ -242,7 +257,7 @@
       S().pending = S().pending.filter(p => p.key !== inst.key);
       S().open = (S().open || []).filter(p => p.key !== inst.key);
       if (!x || (inst.who && !who)) return '';
-      const c = x.choices[i];
+      const c = variant(x.choices[i]);
       const other = inst.other ? DTC.Tenants.get(inst.other) : null;
       const ctx = { title: fill(x.title, who, other), result: fill(c.result, who, other), other };
       apply(c.effects, who, ctx);
@@ -276,7 +291,7 @@
     },
     // Áp dụng một danh sách thao tác (khu phố, tiệc… dùng chung)
     apply(effects, who, ctx) { apply(effects, who, ctx || { title: '', result: '' }); },
-    label(x, c, who, other) { return fill(c.label, who, other) + (c.cost ? ' (' + U.moneyShort(c.cost) + ')' : ''); },
+    label(x, c, who, other) { c = variant(c); return fill(c.label, who, other) + (c.cost ? ' (' + U.moneyShort(c.cost) + ')' : ''); },
     fill,
   });
 })();

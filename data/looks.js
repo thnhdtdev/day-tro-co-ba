@@ -89,6 +89,42 @@ DTC.data.looks = {
       skin: '#cf9668', hair: 'bui', hairColor: '#c9c6cf', top: 'ba-ba', topColor: '#6cc08b',
       bottom: 'dai', bottomColor: '#2b2b33', shoes: '#3a2a22', gear: [],
     },
+    // Nhà mình (data/home.js): hàng xóm xóm Hoa Sứ
+    baChin: {
+      skin: '#e2ad84', hair: 'bui', hairColor: '#e4e1ea', top: 'ba-ba', topColor: '#d9715e',
+      bottom: 'dai', bottomColor: '#3a3340', shoes: '#5a4636', gear: [],
+    },
+    anhLoc: {
+      skin: '#cf9668', hair: 'ngan', hairColor: '#2e2630', top: 'khoac', topColor: '#2f9e57',
+      bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [], acc: '#2f9e57',
+    },
+    ongTam: {
+      skin: '#e2ad84', hair: 'hoi', hairColor: '#f4f1ea', top: 'so-mi', topColor: '#c9d6e8',
+      bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: ['kinh-lao'],
+    },
+    // Bạn tiktoker xin quay nhà (Bước 6, nha-tiktok)
+    banTiktok: {
+      skin: '#e8b48c', hair: 'buoc', hairColor: '#6a3a5a', top: 'khoac', topColor: '#f2c94c',
+      bottom: 'dai', bottomColor: '#3a3a5a', shoes: '#f4f1ea', gear: ['dien-thoai'],
+    },
+    // Người làm ở Nhà mình (Bước 5C, data/helpers.js)
+    diHai: {
+      skin: '#cf9668', hair: 'bui', hairColor: '#3a3036', top: 'ba-ba', topColor: '#e88fa8',
+      bottom: 'dai', bottomColor: '#4a3a4a', shoes: '#6b5a4a', gear: [],
+    },
+    chuSau: {
+      skin: '#b57a52', hair: 'ngan', hairColor: '#5a5058', top: 'so-mi', topColor: '#7aa05a',
+      bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: [],
+    },
+    // Bước 7C: tài xế (áo sơ mi trắng, cà vạt), bảo vệ (đồng phục xanh)
+    anhTai: {
+      skin: '#d9a072', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['ca-vat'],
+    },
+    chuHung: {
+      skin: '#c48a5e', hair: 'ngan', hairColor: '#4a4248', top: 'dong-phuc', topColor: '#3f5a8a',
+      bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [],
+    },
     xeRac: {
       skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'dong-phuc', topColor: '#e8833a',
       bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#3a2a22', gear: ['khau-trang'],

@@ -21,6 +21,7 @@
 //             speed giây tính tiền một khách, theft nhân tỉ lệ trộm, restockAt món dưới mức này (phần kệ) thì tự đặt hàng lúc restockHour, chừa lại keep trong túi
 // Bước D (hàng theo mùa):
 //   items.season  món chỉ bán trong mùa đó (seasons) · không ghi = bán quanh năm
+//   items.home    hàng nhà trồng (Nhà mình, sân vườn): không nhập được, mỗi sáng tự có, chỉ bày khi còn hàng
 //   seasons   months tháng ngoài đời (1–12) · until: tháng cuối của mùa, qua ngày này thì ế (khách mua ít, nhân seasonRule.late)
 //             cust thêm khách mỗi ngày khi kệ còn hàng mùa · boost nhân độ hay mua món thường trong mùa · say: cô Tư mách lúc sắp vào mùa
 //   seasonRule  pre: mấy ngày cuối tháng trước được đặt hàng trước (hàng giao tới, vào mùa mới bán)
@@ -52,6 +53,10 @@ DTC.data.shop = {
     { id: 'banhchung', name: 'Bánh chưng', unit: 'đòn', buy: 60000, sell: 90000, cap: 10, pack: 2, pop: 0.8, qty: [1, 1], season: 'tet', life: 10, color: '#3f9b5f', dark: '#2f6e3f' },
     { id: 'mut',     name: 'Mứt Tết',     unit: 'hộp',  buy: 45000, sell: 70000, cap: 12, pack: 4, pop: 0.8, qty: [1, 2], season: 'tet', color: '#e5534b', dark: '#f2b705' },
     { id: 'lixi',    name: 'Bao lì xì',   unit: 'xấp',  buy: 8000,  sell: 15000, cap: 20, pack: 5, pop: 1.5, qty: [1, 3], season: 'tet', color: '#e5534b', dark: '#ffd166' },
+    // Nhà mình Bước 4: hàng nhà trồng (home = món vườn cho ra). Không nhập được, không tốn tiền: mỗi sáng tự lên kệ (js/systems/home.js harvest),
+    //   chỉ bày khi còn hàng, chỗ bày cố định (cap). Có hạn dùng như trứng.
+    { id: 'raunha',  name: 'Rau nhà trồng', unit: 'bó', buy: 0, sell: 8000, cap: 24, pack: 1, pop: 2, qty: [1, 2], life: 3, home: 'v-rau', color: '#6cc08b', dark: '#3f9b5f' },
+    { id: 'trungta', name: 'Trứng gà ta', unit: 'quả', buy: 0, sell: 6000, cap: 30, pack: 1, pop: 1.5, qty: [2, 6], life: 8, home: 'v-ga', color: '#e8c89a', dark: '#b08a5a' },
   ],
   lines: [1, 3],             // khách mua mấy món khác nhau
   customers: { base: 5, perTenant: 0.5, emptyMul: 0.35, kioskMul: 0.7 },

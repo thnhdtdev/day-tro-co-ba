@@ -63,12 +63,13 @@
     if (drag && !drag.moved) {
       const w = R.toWorld(canvas, e.clientX, e.clientY);
       // Mô-đun nạp sau (vẽ đè lên trên) được hỏi trước; ai có hàm tap() trả về true là đã nhận
+      // Mỗi mô-đun thuộc một nơi (m.place, mặc định 'day' = dãy trọ): chỉ hỏi mô-đun của nơi đang xem
       let taken = false;
       for (let i = DTC.modules.length - 1; i >= 0 && !taken; i--) {
         const m = DTC.modules[i];
-        if (typeof m.tap === 'function') taken = m.tap(w.x, w.y);
+        if (typeof m.tap === 'function' && (m.place || 'day') === R.where) taken = m.tap(w.x, w.y);
       }
-      if (!taken) DTC.emit('scene:tap', { x: w.x, y: w.y });
+      if (!taken) DTC.emit(R.where === 'day' ? 'scene:tap' : R.where + ':tap', { x: w.x, y: w.y });
     }
     drag = null;
   });

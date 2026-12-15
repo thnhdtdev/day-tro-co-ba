@@ -129,6 +129,9 @@ DTC.data.tasks = {
   //     add: (now) lấy số hiện tại cộng thêm chừng này, step làm tròn lên, cap trần (đạt trần thì không bốc) }
   //   Chỉ số thêm: allDur mọi phòng độ bền từ 60 · rep số sao. Việc thêm: gossip hỏi chuyện bác Sáu.
   //   need thêm: tenants có người ở · gossip hỏi bác Sáu được · khuPho / hopDong đã mở tính năng.
+  //   Nhà mình (Bước 8A): chỉ số sang (điểm Sang) · xom (Thân xóm) · pets (số thú cưng); việc homeBuy sắm / nâng đồ trong nhà ·
+  //   petPet vuốt thú cưng · petNew nuôi thêm thú · xeBuy mua xe / phụ kiện xe; need home đã về nhà · homeSet không đang ở tạm
+  //   nhà bà Chín · pet có thú vuốt được · petRoom còn chỗ nuôi thêm.
   //   Giữa chừng hết điều kiện need mà chưa làm được chút nào (ví dụ người khác sửa mất đồ hư) thì đổi việc khác.
   side: {
     reward: 300000,          // việc trong chain
@@ -150,6 +153,8 @@ DTC.data.tasks = {
       { id: 'tien-15', now: 'money', n: 15000000, text: 'Có {n} trong túi' },
       { id: 'nang-cap-3', count: 'upgrade', n: 3, text: 'Nâng cấp {n} lần' },
       { id: 'sao-4', now: 'rep', n: 4, text: 'Đạt {n} sao' },
+      { id: 'nha-sam-1', count: 'homeBuy', n: 1, text: 'Sắm 1 món cho Nhà mình (nút Nhà mình → Mua sắm)', need: 'homeSet' },
+      { id: 'nha-vuot', count: 'petPet', n: 1, text: 'Vuốt thú cưng ở Nhà mình 1 lần', need: 'pet' },
     ],
     pool: [
       { id: 'p-sua', count: 'fix', n: 2, text: 'Sửa {n} đồ hư', need: 'broken' },
@@ -168,6 +173,13 @@ DTC.data.tasks = {
       { id: 'p-sao', now: 'rep', add: 0.2, step: 0.1, cap: 4.8, text: 'Đạt {n} sao' },
       { id: 'p-giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm 1 việc', need: 'khuPho' },
       { id: 'p-hop-dong', count: 'contract', n: 1, text: 'Ký 1 hợp đồng thuê', need: 'hopDong' },
+      // Nhà mình (Bước 8A)
+      { id: 'p-nha-sam', count: 'homeBuy', n: 2, text: 'Sắm {n} món cho Nhà mình', need: 'homeSet' },
+      { id: 'p-nha-sang', now: 'sang', add: 20, step: 10, text: 'Nhà mình đạt {n} Sang', need: 'homeSet' },
+      { id: 'p-nha-xom', now: 'xom', add: 5, cap: 100, text: 'Thân xóm Hoa Sứ từ {n}', need: 'home' },
+      { id: 'p-nha-vuot', count: 'petPet', n: 3, text: 'Vuốt thú cưng {n} lần (mỗi con mỗi ngày 1 lần)', need: 'pet' },
+      { id: 'p-nha-thu', count: 'petNew', n: 1, text: 'Nuôi thêm 1 thú cưng', need: 'petRoom' },
+      { id: 'p-nha-xe', count: 'xeBuy', n: 1, text: 'Sắm xe hoặc đồ cho xe 1 lần', need: 'home' },
     ],
   },
 };
