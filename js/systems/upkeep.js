@@ -92,10 +92,12 @@
       return true;
     },
     // Sửa chữa làm lại được nhiều lần (sửa chữa cơ bản: độ bền lên 80)
+    // Giá sửa chữa lớn (chú Bốn thợ sửa: rẻ hơn 20%)
+    repairPrice(x) { return Math.round(x.price * DTC.Staff.repairMul / 10000) * 10000; },
     repair(roomId, id) {
-      const r = DTC.House.get(roomId), x = UP.repairs.find(p => p.id === id);
-      if (!r || !x || DTC.state.money < x.price || (x.setDur && r.durability >= x.setDur)) return false;
-      DTC.Economy.add(-x.price, x.name + ' ' + roomId, 'sua');
+      const r = DTC.House.get(roomId), x = UP.repairs.find(p => p.id === id), price = x && this.repairPrice(x);
+      if (!r || !x || DTC.state.money < price || (x.setDur && r.durability >= x.setDur)) return false;
+      DTC.Economy.add(-price, x.name + ' ' + roomId, 'sua');
       if (x.setDur) r.durability = Math.max(r.durability, x.setDur);
       bump(r.tenant && DTC.Tenants.get(r.tenant), x.joy || 0);
       DTC.emit('room:fix', { room: roomId, kind: x, by: null });
@@ -135,10 +137,10 @@
       return true;
     },
     sharedInfo(lineId) { return this.current(sharedLine(lineId), this.sharedLevel(lineId)); },
-    repBonus() { return UP.shared.reduce((a, l) => a + ((this.sharedInfo(l.id) || {}).repBonus || 0), 0); },
+    repBonus() { return UP.shared.reduce((a, l) => a + ((this.sharedInfo(l.id) || {}).repBonus || 0), 0) + (DTC.Staff ? DTC.Staff.repBonus : 0); },   // chị Út dọn vệ sinh (Chương 3)
     // Có nâng cấp nào chặn tình huống này không (Bước 6): 'mat-xe', 'mat-do', 'xe-uot', 'xe-chan'
     guards(kind) {
-      return UP.shared.some(l => l.levels.slice(0, this.sharedLevel(l.id)).some(x => x.guard === kind));
+      return UP.shared.some(l => l.levels.slice(0, this.sharedLevel(l.id)).some(x => x.guard === kind)) || DTC.Staff.guards(kind);   // anh Khánh bảo vệ đêm
     },
 
     // Phần hài lòng do phòng và tiện nghi (Happiness gọi): [{ v, why }]
@@ -173,6 +175,7 @@
         const t = r.tenant && DTC.Tenants.get(r.tenant);
         let w = t ? (DTC.Tenants.typeOf(t).wear || 4) + U.int(CD.wearRand[0], CD.wearRand[1]) : CD.emptyWear;
         if (t && t.traits.includes('sach-se')) w = Math.ceil(w / 2);
+        w = Math.round(w * DTC.Staff.wearMul);                 // chị Út dọn vệ sinh: hao chậm 30%
         const from = r.durability;
         r.durability = Math.max(0, r.durability - w);
         rep.wear.push({ room: r.id, from, to: r.durability });

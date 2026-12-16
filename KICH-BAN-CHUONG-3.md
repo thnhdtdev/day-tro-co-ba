@@ -351,6 +351,7 @@ Thuê đủ 4 người: **10,5tr/tháng.**
   - Cho qua: không gì.
 - **nl-phat-re** · Anh Phát cho người xem thuê rẻ hơn giá chủ muốn (vì giá hợp lý thấp). Chỉ là chuyện kể, có nút "Dặn anh Phát": từ nay anh tự cho thuê ở giá hợp lý +5%.
 - **nl-thuong-tet** · Tháng 1 (Tết): thưởng mỗi người nửa tháng lương (người làm +, uy tín +2) / thưởng 500k / không thưởng (20% mỗi người nghỉ sau Tết).
+- **Lúc làm Bước 5 đổi:** làm mô-đun riêng `Staff` (data/staff.js, js/systems/staff.js, js/gfx/staff-scene.js), không gộp vào người làm Nhà mình (data/helpers.js) vì hai bên lưu khác chỗ, tác dụng khác hẳn. Anh Phát: người xem chịu không tới giá hợp lý mà vẫn từ 90% thì anh chốt giá người đó chịu, dưới nữa thì thôi; mỗi người xem anh tiếp một lần; không tiếp người đặc biệt (để chủ trọ tự gặp). Chú Bốn: mỗi 1,5 giờ trong game sửa một món hư vặt (làm biếng 3 giờ), không sửa trần dột. Anh Khánh làm biếng: chặn được 70% lần, 1–4 giờ sáng thấy ngủ gật trên cảnh. Thưởng Tết nửa tháng lương: người làm biếng thành bình thường. Chưa làm phần Chương 4 của anh Phát.
 
 ## Nội thất theo bộ
 
@@ -537,7 +538,7 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 2. ✅ **Metro chạy.** Tàu chạy thử rồi chạy thật trên cảnh (lịch tàu, đèn tối, tiếng tàu, người thuê ngước nhìn), `mt-tang-gia`, `mt-moi-gioi`, người đi metro, tiệm / chỗ trống ăn theo, tổng kết chương.
 3. ✅ **Tầng 3 + sân thượng.** Xây, vay 120tr, tính chất tầng 3, dời dây phơi + bồn nước lên trên, nâng cấp Sân thượng, `t3-nhau`.
 4. ✅ **Căn hộ mini.** Gộp / tách, người xem riêng, giá, 4 tình huống căn hộ, hình.
-5. **Người làm cho dãy trọ.** 4 người, tính cách, 4 tình huống, vẽ đi làm trong cảnh.
+5. ✅ **Người làm cho dãy trọ.** 4 người, tính cách, 4 tình huống, vẽ đi làm trong cảnh.
 6. **Nội thất theo bộ + Tìm khách.** 5 bộ có hình, 3 cách tìm khách, băng rôn Trọ Xanh.
 7. **Chú Hai.** `tx-kiot`, `tx-review-war`, `tx-ca-phe`, `tx-sang-lai`.
 8. **Hoàn thiện Chương 3.** Thành tựu, việc Cô Ba giao, chỉ dẫn, Sổ tay, Tài sản / Thu chi, bot cân tiền, phát hành.

@@ -451,7 +451,7 @@ DTC.data.chapters = [
     // KICH-BAN-CHUONG-3.md. Bước 1: metro thi công (BigEvents, data/events.js metro). Các bước sau thêm unlock:
     //   tang3 (Bước 3) · canHo (Bước 4) · nguoiLamDay (Bước 5) · boNoiThat, timKhach (Bước 6)
     n: 3, name: 'Metro về hẻm', months: 12, debtPerMonth: 6000000,
-    unlocks: ['metro', 'tang3', 'canHo'],
+    unlocks: ['metro', 'tang3', 'canHo', 'nguoiLam'],
     goals: [
       { id: 'tang3', text: 'Xây xong tầng 3' },
       { id: 'quaMetro', text: 'Giữ người qua mùa metro', max: 2 },
@@ -834,12 +834,12 @@ DTC.data.months = [
 //   skipIfGuard              bỏ qua nếu dãy đã có nâng cấp chặn ('xe-uot'…) · guard + guarded: có thì tự giải quyết đẹp
 //   unlock: 'khuPho'         chỉ khi chương đã mở tính năng đó · hoodBelow: n  chỉ khi uy tín khu phố dưới n
 //   roof: n                  cần tầng 3 + Sân thượng từ cấp n (Chương 3) · notType: ['huu-tri'] người liên quan không phải kiểu đó
-//   minPeople: n             dãy có từ n người thuê
+//   minPeople: n             dãy có từ n người thuê · nightGate: chuyện gõ cổng đêm (có anh Khánh bảo vệ đêm thì không xảy ra, Chương 3)
 //   deadline                 số ngày để chọn; quá hạn tự chọn lựa chọn có lazy: true
 //   auto                     không có lựa chọn: xảy ra là áp dụng luôn (effects ở ngoài)
 //   weight                   tỉ lệ được bốc (mặc định 1)
 //   face: 'chuHai'           chân dung người ngoài dãy hiện trong hộp (data/looks.js → people), khi không có người thuê liên quan
-//                            (faceOver: true thì hiện chân dung này cả khi có người thuê liên quan)
+//                            (faceOver: true thì hiện chân dung này cả khi có người thuê liên quan) · 'nl' = người làm dãy trọ đang nói tới
 //   choices: [{ label, cost, effects, result, lazy }]
 //
 // Hệ quả (effects) — danh sách thao tác, thêm tình huống không cần viết code:
@@ -870,6 +870,8 @@ DTC.data.months = [
 //   { hood: n }                          uy tín khu phố ± (V2 Bước 5, chỉ tính từ Chương 2) · { close: { coTu: n } } thân với hàng xóm
 //   { apt: 'move' | 'split' | 'cut' | 'visaRisk' }  căn hộ mini (Chương 3): người đó qua căn hộ trống · tách căn hộ đang hỏi
 //                                        · giảm 10% · giấy tờ qua loa (tháng sau 20% dọn đi). Chữ: {canHo:ten|gia|giaMoi|giam}
+//   { staff: 'raise' | 'noRaise' | 'napWarn' | 'napCut' | 'phatPlus' | 'tetHalf' | 'tetSmall' | 'tetNone' }  người làm dãy trọ
+//                                        (Chương 3, data/staff.js). Chữ: {nl:ten|thang|moi|khach|phong|gia|ds|tet}
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
   {
@@ -1032,7 +1034,7 @@ DTC.data.situations = [
   },
   // ----- V2: kiểu người mới (Chương 2) -----
   {
-    id: 'cn-tang-ca', title: 'Tăng ca về khuya', who: 'type:cong-nhan', cooldown: 3, deadline: 3,
+    id: 'cn-tang-ca', title: 'Tăng ca về khuya', who: 'type:cong-nhan', cooldown: 3, deadline: 3, nightGate: true,
     say: '{ai} gõ cổng lúc 11 giờ đêm: “Chủ trọ ơi, tháng này em tăng ca hoài, cho em xin chìa khoá cổng nha?”',
     choices: [
       { label: 'Đưa chìa khoá cổng riêng', effects: [{ happy: 6, to: 'who' }, { chance: 0.3, yes: [{ happy: -2, to: 'others' }], no: [] }], result: '“Cảm ơn chủ trọ, em ra vào nhẹ nhàng lắm!”' },
@@ -2804,6 +2806,105 @@ DTC.data.apts = {
   idleTach: 2,                 // trống 2 tháng liền: Cô Ba gợi ý tách lại hoặc giảm giá (ch-tach)
   visaLeave: 0.2,              // ch-giay-to làm qua loa: 20% tháng sau dọn đi
 };
+;// ===== data/staff.js
+// Người làm cho dãy trọ (Chương 3 Bước 5, KICH-BAN-CHUONG-3.md mục "Người làm cho dãy trọ"). Logic: js/systems/staff.js.
+//   Thuê trong bảng Nâng cấp (phần "Người làm"), lương theo ngày đã làm trả cuối tháng (nhóm sổ 'nguoiLam'), cho nghỉ bấm 2 lần.
+//   list  id, name, call, age, wage (lương tháng), hours ([[từ, tới]] giờ có mặt), look (data/looks.js), note, fx (chữ trong bảng)
+//   moods tính cách bốc lúc thuê: w tỉ lệ, mul nhân tác dụng, skip: mỗi tháng có chừng này khả năng nghỉ một ngày không báo
+//   phat  anh Phát quản lý: người xem đợi quá waitDays (ngày) mà chủ chưa bấm thì tự cho thuê giá hợp lý (dặn rồi thì +plus), có cọc,
+//         không hợp đồng; người xem chịu tối đa từ minFair × giá hợp lý thì chốt giá đó. Tình huống treo máy chỉ một người, tiền ≤ small
+//         thì chọn lựa chọn tốt nhất thay vì lựa chọn lười.
+//   bon   chú Bốn thợ sửa: hư vặt tự sửa (mỗi every giờ một món), giá × (1 − breakCut × mul); sửa lớn × (1 − repairCut × mul)
+//         ông Năm (người đặc biệt, đã dạy sửa đồ) đang ở thì làm thay, lương namWage
+//   ut    chị Út dọn vệ sinh: độ bền hao chậm wear × mul, người sạch sẽ +clean, danh tiếng +rep × mul
+//   khanh anh Khánh bảo vệ đêm: chặn guards (như camera / khoá vân tay), khỏi gõ cổng đêm, tiệm hết trộm vặt ban đêm.
+//         Làm biếng thì chặn được với khả năng mul
+DTC.data.staff = {
+  unlock: 'nguoiLam',
+  list: [
+    { id: 'phat', name: 'Anh Phát', role: 'quản lý', call: 'anh Phát', age: 34, wage: 4000000, hours: [[8, 17]], look: 'anhPhat',
+      note: 'Từng quản lý toà nhà văn phòng, nói chuyện lịch sự, sổ sách rõ ràng.',
+      fx: ['Người xem đợi nửa ngày mà chủ chưa ra: anh tự cho thuê giá hợp lý, có cọc', 'Chủ treo máy: chuyện nhỏ (một người, dưới 1 triệu) anh chọn cách tốt nhất'] },
+    { id: 'bon', name: 'Chú Bốn', role: 'thợ sửa', call: 'chú Bốn', age: 52, wage: 1500000, hours: [[7, 11], [14, 17]], look: 'chuBon',
+      note: 'Thợ quen trong hẻm, xách thùng đồ nghề đi khắp nơi.',
+      fx: ['Hư vặt tự sửa trong ngày, rẻ hơn 30%', 'Sửa chữa lớn rẻ hơn 20%'] },
+    { id: 'ut', name: 'Chị Út', role: 'dọn vệ sinh', call: 'chị Út', age: 45, wage: 2000000, hours: [[7, 10]], look: 'chiUt',
+      note: 'Sáng nào cũng quét hành lang, lau cầu thang sạch bong.',
+      fx: ['Độ bền mọi phòng hao chậm 30%', 'Người sạch sẽ +2 hài lòng mỗi tháng', 'Danh tiếng +0,1'] },
+    { id: 'khanh', name: 'Anh Khánh', role: 'bảo vệ đêm', call: 'anh Khánh', age: 28, wage: 3000000, hours: [[21, 24], [0, 6]], look: 'anhKhanh',
+      note: 'Bộ đội xuất ngũ, ngồi ghế nhựa cạnh cổng với cây đèn pin.',
+      fx: ['Hết mất xe, mất đồ (như camera + khoá vân tay)', 'Người về khuya khỏi gõ cổng', 'Tiệm tạp hoá hết trộm vặt ban đêm'] },
+  ],
+  moods: [
+    { id: 'cham', name: 'Chăm chỉ', w: 30, mul: 1.2 },
+    { id: 'thuong', name: 'Bình thường', w: 45, mul: 1 },
+    { id: 'bieng', name: 'Làm biếng', w: 25, mul: 0.7, skip: 0.1 },
+  ],
+  phat: { waitDays: 0.5, plus: 0.05, minFair: 0.9, small: 1000000 },
+  bon: { breakCut: 0.3, repairCut: 0.2, every: 1.5, namWage: 800000 },
+  ut: { wear: 0.3, clean: 2, rep: 0.1 },
+  khanh: { guards: ['mat-xe', 'mat-do'] },
+  raise: { after: 6, chance: 0.4, pct: 0.1, quit: 0.3 },       // nl-tang-luong
+  nap: { chance: 0.3, months: 3, quit: 0.5 },                  // nl-ngu-gat (anh Khánh làm biếng)
+  tet: { half: 0.5, small: 500000, quit: 0.2 },                // nl-thuong-tet (tháng 1)
+  hire: {
+    phat: '“Dạ chào anh chủ. Khách tới xem phòng cứ để em tiếp, giấy tờ em làm đâu ra đó.”',
+    bon: '“Hư gì cứ kêu chú. Ống nước, ổ khoá, bóng đèn, chú làm hết, khỏi gọi thợ ngoài.”',
+    ut: '“Sáng chị tới sớm quét dọn, hành lang sạch bóng, khách tới là ưng liền.”',
+    khanh: '“Ban đêm để em canh. Có em ở cổng, con kiến cũng không lọt vô.”',
+    nam: '“Tui thương chủ trọ. Lương bao nhiêu cũng được, có việc làm cho vui tay.”',
+  },
+  fire: {
+    phat: 'Anh Phát bàn giao sổ sách: “Cảm ơn anh chủ thời gian qua.”',
+    bon: 'Chú Bốn xách thùng đồ nghề: “Có hư gì cứ gọi chú nghen.”',
+    ut: 'Chị Út dựng cây chổi vô góc: “Nhớ quét hành lang thường xuyên nha.”',
+    khanh: 'Anh Khánh trả cây đèn pin: “Nhớ khoá cổng kỹ nha anh.”',
+  },
+  talk: {
+    phat: ['“Phòng trống em chụp hình đăng nhóm rồi.”', '“Sổ thu chi tháng này em ghi đủ.”', '“Khách hỏi giá, em báo giá hợp lý nha anh.”', '“Hôm nay có hai người gọi hỏi phòng.”'],
+    bon: ['“Ống nước chỗ này sắp rỉ, chú thay luôn.”', '“Đồ nghề đủ hết, hư gì chú cũng chơi.”', '“Thời buổi này đồ dỏm, xài lẹ hư lắm.”'],
+    ut: ['“Hành lang sạch bong nè.”', '“Ai vứt vỏ mì gói ở cầu thang vậy trời!”', '“Lau cầu thang xong, đi chậm kẻo trượt nha.”'],
+    khanh: ['“Đêm nay yên, anh chủ ngủ ngon.”', '“Mới có con mèo leo cổng, em đuổi rồi.”', '“Em đi một vòng ban công nữa.”'],
+  },
+};
+
+// ----- Tình huống người làm (scheduled: js/systems/staff.js tự hẹn). face 'nl' = chân dung người làm đang nói tới -----
+DTC.data.situations.push(
+  {
+    id: 'nl-tang-luong', face: 'nl', title: 'Người làm xin tăng lương', who: 'none', scheduled: true, deadline: 3,
+    say: '{nl:ten} làm cho dãy được {nl:thang} tháng rồi, gãi đầu: “Giá cả lên quá, anh chủ tăng cho em 10% nha, thành {nl:moi} một tháng.”',
+    choices: [
+      { label: 'Đồng ý, lên {nl:moi}', effects: [{ staff: 'raise' }], result: '{nl:ten} cười tươi rói: “Cảm ơn anh chủ, em làm hết sức!”' },
+      { label: 'Từ chối khéo', lazy: true, effects: [{ staff: 'noRaise' }], result: '{nl:ten} gật đầu, mà mặt buồn thiu. Không biết còn làm lâu không.' },
+    ],
+  },
+  {
+    id: 'nl-ngu-gat', face: 'anhKhanh', title: 'Anh Khánh ngủ gật', who: 'none', scheduled: true,
+    say: 'Hai giờ sáng chủ trọ dậy uống nước, thấy anh Khánh ngủ gục trên ghế nhựa, cổng còn mở toang, đèn pin rớt dưới đất.',
+    choices: [
+      { label: 'Nhắc nhở', effects: [{ staff: 'napWarn' }], result: 'Anh Khánh giật mình đứng dậy: “Em xin lỗi, không có lần sau!” Ba tháng tới anh canh kỹ.' },
+      { label: 'Trừ 3 ngày lương', effects: [{ staff: 'napCut' }], result: '' },
+      { label: 'Cho qua', lazy: true, effects: [], result: 'Chủ trọ khép cổng giùm rồi đi ngủ. Anh Khánh vẫn ngáy đều.' },
+    ],
+  },
+  {
+    id: 'nl-phat-re', face: 'anhPhat', title: 'Anh Phát cho thuê hơi rẻ', who: 'none', scheduled: true,
+    say: 'Anh Phát báo: “Bữa em cho {nl:khach} thuê {nl:phong} giá {nl:gia}, đúng giá hợp lý. Mà coi bộ người ta còn chịu trả cao hơn chút…”',
+    choices: [
+      { label: 'Dặn anh Phát: từ nay cho thuê giá hợp lý +5%', effects: [{ staff: 'phatPlus' }], result: 'Anh Phát ghi vô sổ: “Dạ, từ nay em báo giá nhỉnh hơn chút.”' },
+      { label: 'Thôi, giữ khách là được', lazy: true, effects: [], result: '“Dạ, em cứ giá hợp lý cho chắc ăn nha.”' },
+    ],
+  },
+  {
+    id: 'nl-thuong-tet', face: 'anhPhat', title: 'Thưởng Tết người làm', who: 'none', scheduled: true, deadline: 3,
+    say: 'Tết tới rồi. Mấy người làm trong dãy ({nl:ds}) ngóng tiền thưởng. Thưởng mỗi người nửa tháng lương thì tổng cộng {nl:tet}.',
+    choices: [
+      { label: 'Thưởng nửa tháng lương ({nl:tet})', effects: [{ staff: 'tetHalf' }, { hood: 2 }], result: 'Ai cũng cầm bao lì xì dày cộm. Cả hẻm khen chủ trọ chịu chơi. (Uy tín khu phố +2)' },
+      { label: 'Thưởng mỗi người 500k', effects: [{ staff: 'tetSmall' }], result: 'Người làm cảm ơn, Tết có thêm chút đỉnh.' },
+      { label: 'Không thưởng', lazy: true, effects: [{ staff: 'tetNone' }], result: 'Không khí hơi chùng. Không biết qua Tết còn ai quay lại không.' },
+    ],
+  },
+);
 ;// ===== data/spots.js
 // Cho thuê chỗ trống quanh dãy (có từ Chương 1). js/systems/spots.js đọc file này.
 // Không cần cải tạo gì: người ta tự tới hỏi thuê (hộp tình huống 'ct-…' trong data/situations.js), mình đồng ý / đòi thêm / từ chối.
@@ -5451,6 +5552,23 @@ DTC.data.looks = {
       skin: '#c48a5e', hair: 'ngan', hairColor: '#4a4248', top: 'dong-phuc', topColor: '#3f5a8a',
       bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [],
     },
+    // Người làm dãy trọ (Chương 3 Bước 5, data/staff.js)
+    anhPhat: {
+      skin: '#e2ad84', hair: 'ngan', hairColor: '#2a2226', top: 'so-mi', topColor: '#bcd6ee',
+      bottom: 'dai', bottomColor: '#3a3f52', shoes: '#1f1a22', gear: ['ca-vat', 'dien-thoai'], acc: '#3d6fa8',
+    },
+    chuBon: {
+      skin: '#b57a52', hair: 'ngan', hairColor: '#6a6266', top: 'thun', topColor: '#8a7a5a',
+      bottom: 'dai', bottomColor: '#4a4a52', shoes: '#3a2a22', gear: [],
+    },
+    chiUt: {
+      skin: '#cf9668', hair: 'bui', hairColor: '#2e2630', top: 'ba-ba', topColor: '#9fd0b0',
+      bottom: 'dai', bottomColor: '#3f4a5a', shoes: '#6b5a4a', gear: ['khau-trang'],
+    },
+    anhKhanh: {
+      skin: '#c48a5e', hair: 'ngan', hairColor: '#1f1a22', top: 'dong-phuc', topColor: '#4f6a3a',
+      bottom: 'dai', bottomColor: '#2f3a2a', shoes: '#1f1a22', gear: [],
+    },
     xeRac: {
       skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'dong-phuc', topColor: '#e8833a',
       bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#3a2a22', gear: ['khau-trang'],
@@ -7825,10 +7943,12 @@ DTC.State = {
       return true;
     },
     // Sửa chữa làm lại được nhiều lần (sửa chữa cơ bản: độ bền lên 80)
+    // Giá sửa chữa lớn (chú Bốn thợ sửa: rẻ hơn 20%)
+    repairPrice(x) { return Math.round(x.price * DTC.Staff.repairMul / 10000) * 10000; },
     repair(roomId, id) {
-      const r = DTC.House.get(roomId), x = UP.repairs.find(p => p.id === id);
-      if (!r || !x || DTC.state.money < x.price || (x.setDur && r.durability >= x.setDur)) return false;
-      DTC.Economy.add(-x.price, x.name + ' ' + roomId, 'sua');
+      const r = DTC.House.get(roomId), x = UP.repairs.find(p => p.id === id), price = x && this.repairPrice(x);
+      if (!r || !x || DTC.state.money < price || (x.setDur && r.durability >= x.setDur)) return false;
+      DTC.Economy.add(-price, x.name + ' ' + roomId, 'sua');
       if (x.setDur) r.durability = Math.max(r.durability, x.setDur);
       bump(r.tenant && DTC.Tenants.get(r.tenant), x.joy || 0);
       DTC.emit('room:fix', { room: roomId, kind: x, by: null });
@@ -7868,10 +7988,10 @@ DTC.State = {
       return true;
     },
     sharedInfo(lineId) { return this.current(sharedLine(lineId), this.sharedLevel(lineId)); },
-    repBonus() { return UP.shared.reduce((a, l) => a + ((this.sharedInfo(l.id) || {}).repBonus || 0), 0); },
+    repBonus() { return UP.shared.reduce((a, l) => a + ((this.sharedInfo(l.id) || {}).repBonus || 0), 0) + (DTC.Staff ? DTC.Staff.repBonus : 0); },   // chị Út dọn vệ sinh (Chương 3)
     // Có nâng cấp nào chặn tình huống này không (Bước 6): 'mat-xe', 'mat-do', 'xe-uot', 'xe-chan'
     guards(kind) {
-      return UP.shared.some(l => l.levels.slice(0, this.sharedLevel(l.id)).some(x => x.guard === kind));
+      return UP.shared.some(l => l.levels.slice(0, this.sharedLevel(l.id)).some(x => x.guard === kind)) || DTC.Staff.guards(kind);   // anh Khánh bảo vệ đêm
     },
 
     // Phần hài lòng do phòng và tiện nghi (Happiness gọi): [{ v, why }]
@@ -7906,6 +8026,7 @@ DTC.State = {
         const t = r.tenant && DTC.Tenants.get(r.tenant);
         let w = t ? (DTC.Tenants.typeOf(t).wear || 4) + U.int(CD.wearRand[0], CD.wearRand[1]) : CD.emptyWear;
         if (t && t.traits.includes('sach-se')) w = Math.ceil(w / 2);
+        w = Math.round(w * DTC.Staff.wearMul);                 // chị Út dọn vệ sinh: hao chậm 30%
         const from = r.durability;
         r.durability = Math.max(0, r.durability - w);
         rep.wear.push({ room: r.id, from, to: r.durability });
@@ -8044,7 +8165,8 @@ DTC.State = {
     out.push(...DTC.Utility.parts(t));
     out.push(...DTC.Life.parts(t));
     out.push(...DTC.Kiosk.parts(t));
-    out.push(...DTC.Apts.parts(t));                            // Chương 3: căn hộ rộng rãi / thiếu máy lạnh, nước nóng · đục tường gộp phòng ồn
+    out.push(...DTC.Apts.parts(t));
+    out.push(...DTC.Staff.parts(t));                           // Chương 3: chị Út dọn sạch (người sạch sẽ)                            // Chương 3: căn hộ rộng rãi / thiếu máy lạnh, nước nóng · đục tường gộp phòng ồn
     out.push(...DTC.Spots.parts(t));
     out.push(...DTC.BigEvents.parts(t));                       // Chương 3: mùa metro thi công, nét riêng than bụi / ồn
     out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
@@ -8432,6 +8554,7 @@ DTC.State = {
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
     if (sit.roof && !(s.built.tang3 && DTC.Upkeep.sharedLevel('san-thuong') >= sit.roof)) return false;   // Chương 3: cấp Sân thượng
     if (sit.minPeople && DTC.Tenants.list().length < sit.minPeople) return false;
+    if (sit.nightGate && DTC.Staff.nightGate) return false;   // có anh Khánh bảo vệ đêm: khỏi gõ cổng
     return candidates(sit).length > 0;
   }
 
@@ -8443,7 +8566,7 @@ DTC.State = {
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f)).replace(/\{canHo:(\w+)\}/g, (_, f) => DTC.Apts.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f)).replace(/\{canHo:(\w+)\}/g, (_, f) => DTC.Apts.text(f)).replace(/\{nl:(\w+)\}/g, (_, f) => DTC.Staff.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -8475,7 +8598,8 @@ DTC.State = {
       if (DTC.Rival.effect(e, who, ctx)) continue;             // Trọ Xanh (V2 Bước 6): { rival: { rep, rel, mode } } · { loseViewers }
       if (DTC.BigEvents.effect(e, who, ctx)) continue;         // sự kiện lớn (V2 Bước 6): { event } · { flood } · { blackout, gen } · { rentAll }
       if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;
-      if (DTC.Apts.sitEffect(e, who, ctx)) continue;              // căn hộ mini (Chương 3): { apt: 'move' | 'split' | 'cut' | 'visaRisk' }
+      if (DTC.Apts.sitEffect(e, who, ctx)) continue;
+      if (DTC.Staff.sitEffect(e, who, ctx)) continue;             // người làm dãy trọ (Chương 3): { staff: 'raise' | 'napCut' | 'tetHalf' | … }              // căn hộ mini (Chương 3): { apt: 'move' | 'split' | 'cut' | 'visaRisk' }
       if (DTC.Spots.sitEffect(e, who, ctx)) continue;
       if (DTC.Hui.sitEffect(e, who, ctx)) continue;
       if (DTC.Pets.sitEffect(e, who, ctx)) continue;              // thú cưng nhà mình: { pet: 'adopt' | 'later' | 'trap' | 'wantCat' | 'contest' }
@@ -8667,7 +8791,7 @@ DTC.State = {
     },
     flushPending() { for (const p of S().pending.slice()) this.autoLazy(p); },
     autoLazy(p) {
-      const x = byId(p.id), i = Math.max(0, x.choices.findIndex(c => c.lazy));
+      const x = byId(p.id), pick = DTC.Staff.bestChoice(x, p), i = pick != null ? pick : Math.max(0, x.choices.findIndex(c => c.lazy));   // anh Phát chọn giùm chuyện nhỏ
       const text = this.choose(p, i);
       DTC.emit('situation:expired', { inst: p, sit: x, text });
     },
@@ -10935,6 +11059,266 @@ DTC.State = {
     log(text) { const L = A().log; L.push({ m: DTC.state.time.m, text }); if (L.length > 20) L.shift(); },
   });
 })();
+;// ===== js/systems/staff.js
+// Người làm cho dãy trọ (Chương 3 Bước 5). Số liệu + tình huống: data/staff.js. Vẽ: js/gfx/staff-scene.js. Bảng: js/ui/shared-panel.js (phần Người làm).
+//   Anh Phát (quản lý): người xem đợi lâu thì tự cho thuê giá hợp lý; treo máy thì chọn giùm lựa chọn tốt (situation-ui.js hỏi bestChoice).
+//   Chú Bốn (thợ sửa): hư vặt tự sửa trong giờ làm, rẻ hơn; sửa lớn rẻ hơn (Upkeep.repairPrice). Ông Năm đã dạy sửa đồ thì làm thay.
+//   Chị Út (dọn vệ sinh): độ bền hao chậm (Upkeep.monthEnd), người sạch sẽ vui, danh tiếng +0,1 (Upkeep.repBonus).
+//   Anh Khánh (bảo vệ đêm): Upkeep.guards (mất xe, mất đồ), khỏi gõ cổng (tình huống nightGate), tiệm hết trộm ban đêm (Shop.steal).
+//   Tính cách bốc lúc thuê: chăm chỉ ×1,2 · bình thường · làm biếng ×0,7, có ngày nghỉ không báo.
+// state.staff = { list: { id: { days, since, mood, wage, goodUntil, skipDay, askM, quitAt, nam } }, phatPlus, re, reDone, ask, tetM, bonAt, bonJob }
+// Sự kiện: staff:change { id, on } · staff:rent { viewer, tenant, price } · staff:fix { room, kind, cost, who } · staff:quit { id, call, why }
+//          · staff:skip { id }
+(function () {
+  const U = DTC.util;
+  const D = () => DTC.data.staff;
+  const S = () => DTC.state.staff;
+  const now = () => DTC.state.time.day + DTC.state.time.t;
+  const days = () => DTC.CONFIG.time.daysPerMonth;
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const r10k = n => Math.round(n / 10000) * 10000;
+
+  // Ông Năm (người đặc biệt Chương 3) đang ở và đã dạy chủ trọ sửa đồ: làm thay chú Bốn
+  const namHere = () => DTC.Tenants.list().find(t => t.special && t.special.id === 'nam' && t.leavingAt == null) && DTC.state.specials && DTC.state.specials.suaRe;
+
+  DTC.module('Staff', {
+    newGame(s) { s.staff = { list: {}, phatPlus: false, re: null, reDone: false, ask: null, tetM: -1, bonAt: -9, bonJob: null }; },
+    afterLoad(s) { if (!s.staff) this.newGame(s); },
+
+    init() {
+      DTC.on('day:start', () => this.day());
+      DTC.on('month:start', () => this.month());
+      DTC.on('month:end', () => this.pay());
+      DTC.on('tenant:out', ({ tenant }) => {           // ông Năm dọn đi thì thôi làm
+        const x = this.ready && S().list.bon;
+        if (x && x.nam && tenant.special && tenant.special.id === 'nam') this.fire('bon', 'namDi');
+      });
+    },
+
+    get ready() { return !!(DTC.state && DTC.state.staff); },
+    get on() { return this.ready && DTC.Chapters.has(D().unlock); },
+    info(id) { return D().list.find(x => x.id === id); },
+    get(id) { return this.ready ? S().list[id] || null : null; },
+    hired(id) { return !!this.get(id); },
+    ids() { return this.ready ? Object.keys(S().list) : []; },
+    callOf(id) { const x = this.get(id); return x && x.nam ? 'ông Năm' : this.info(id).call; },
+    lookOf(id) {
+      const x = this.get(id), nam = x && x.nam && DTC.Tenants.list().find(t => t.special && t.special.id === 'nam');
+      return nam ? nam.look : DTC.Looks.fixed(this.info(id).look);
+    },
+    // Tính cách đang có hiệu lực (làm biếng mà vừa bị nhắc thì tạm như bình thường)
+    mood(id) { const x = this.get(id); if (!x) return null; return x.mood === 'bieng' && x.goodUntil >= DTC.state.time.m ? 'thuong' : x.mood; },
+    moodData(id) { return D().moods.find(m => m.id === this.mood(id)) || D().moods[1]; },
+    mul(id) { return this.has(id) ? this.moodData(id).mul : 0; },
+    // Đang làm (đã thuê, hôm nay không nghỉ ngang)
+    has(id) { const x = this.get(id); return !!x && x.skipDay !== DTC.state.time.day; },
+    // Đang có mặt ở dãy (theo giờ làm)
+    here(id) {
+      if (!this.has(id)) return false;
+      const h = DTC.Clock.hour;
+      return this.info(id).hours.some(([a, b]) => h >= a && h < b);
+    },
+
+    // ----- Thuê / cho nghỉ -----
+    hireCheck(id) {
+      if (!this.on) return { ok: false, why: 'Mở từ Chương 3' };
+      if (this.hired(id)) return { ok: false, why: 'Đang làm' };
+      return { ok: true };
+    },
+    hire(id) {
+      const c = this.hireCheck(id);
+      if (!c.ok) return c;
+      const m = DTC.state.time.m, M = D().moods, sum = M.reduce((a, x) => a + x.w, 0);
+      let r = U.random() * sum, mood = M[1].id;
+      for (const x of M) { r -= x.w; if (r <= 0) { mood = x.id; break; } }
+      const nam = id === 'bon' && !!namHere();
+      S().list[id] = { days: 1, since: m, mood: nam ? 'cham' : mood, wage: nam ? D().bon.namWage : this.info(id).wage, goodUntil: -1, skipDay: null, askM: m, quitAt: null, nam };
+      DTC.Reputation.recalc();
+      DTC.emit('staff:change', { id, on: true });
+      return { ok: true, nam };
+    },
+    // Cho nghỉ (hoặc tự nghỉ): trả lương những ngày đã làm
+    fire(id, why) {
+      const x = this.get(id);
+      if (!x) return false;
+      const call = this.callOf(id), paid = this.wageFor(id, x.days);
+      if (paid > 0) DTC.Economy.add(-paid, 'Lương ' + call + ' (' + x.days + ' ngày, nghỉ làm)', 'nguoiLam');
+      delete S().list[id];
+      if (S().ask === id) S().ask = null;
+      DTC.Reputation.recalc();
+      DTC.emit('staff:change', { id, on: false });
+      if (why) DTC.emit('staff:quit', { id, call, why });
+      return true;
+    },
+    wageFor(id, n) { const x = this.get(id); return x ? r10k(x.wage * Math.max(0, n) / days()) : 0; },
+    get monthly() { return this.ids().reduce((a, id) => a + S().list[id].wage, 0); },
+    // Lương đã làm tháng này, chưa trả (tab Tài sản: đang nợ)
+    get owed() { return this.ids().reduce((a, id) => a + this.wageFor(id, S().list[id].days), 0); },
+
+    // ----- Mỗi ngày / tháng -----
+    day() {
+      if (!this.ready) return;
+      const d = DTC.state.time.day;
+      for (const id of this.ids()) {
+        const x = S().list[id];
+        if (x.skipDay === d) DTC.emit('staff:skip', { id });
+        else x.days++;
+      }
+    },
+    month() {
+      if (!this.on) return;
+      const s = DTC.state, m = s.time.m, Sit = DTC.Situations, from = Math.max(3, s.time.day + 1);
+      for (const id of this.ids()) {
+        const x = S().list[id], md = this.moodData(id);
+        x.skipDay = md.skip && U.chance(md.skip) ? U.int(from, 27) : null;
+      }
+      // Xin tăng lương: làm đủ 6 tháng, 40% mỗi lần (cách nhau ít nhất 6 tháng)
+      if (!Sit.waiting('nl-tang-luong')) {
+        const R = D().raise, ask = this.ids().find(id => { const x = S().list[id]; return !x.nam && m - x.since >= R.after && m - x.askM >= R.after; });
+        if (ask) { S().list[ask].askM = m; if (U.chance(R.chance)) { S().ask = ask; Sit.schedule('nl-tang-luong', null, null, U.int(from, 24) + 0.4); } }
+      }
+      // Anh Khánh làm biếng: bắt gặp ngủ gật
+      if (this.hired('khanh') && this.mood('khanh') === 'bieng' && U.chance(D().nap.chance) && !Sit.waiting('nl-ngu-gat')) Sit.schedule('nl-ngu-gat', null, null, U.int(from, 24) + 0.05);
+      // Tết: thưởng người làm
+      if (DTC.Clock.month === 1 && this.ids().length && S().tetM !== m && !Sit.waiting('nl-thuong-tet')) { S().tetM = m; Sit.schedule('nl-thuong-tet', null, null, U.int(from, 8) + 0.4); }
+    },
+    pay() {
+      if (!this.ready) return;
+      const m = DTC.state.time.m;
+      for (const id of this.ids()) {
+        const x = S().list[id], a = this.wageFor(id, x.days);
+        if (a > 0) DTC.Economy.add(-a, 'Lương ' + this.callOf(id) + ' (' + x.days + ' ngày)', 'nguoiLam');
+        x.days = 0;
+        if (x.quitAt != null && x.quitAt <= m) { x.days = 0; this.fire(id, 'nghi'); }
+      }
+    },
+
+    update() {
+      if (!this.on || !this.ids().length) return;
+      this.phatTick();
+      this.bonTick();
+    },
+
+    // ----- Anh Phát: người xem đợi lâu thì tự cho thuê -----
+    phatTick() {
+      if (!this.here('phat')) return;
+      const P = D().phat, n = now(), wait = P.waitDays / this.mul('phat');
+      for (const v of DTC.Viewing.present()) {
+        if (v.special || v.phatSkip || n - v.arrive < wait || !DTC.Viewing.roomsFor(v).includes(v.room)) continue;
+        const room = v.room, fair = DTC.House.fairPrice(room), want = r10k(fair * (S().phatPlus ? 1 + P.plus : 1));
+        const max = DTC.Viewing.maxPrice(v, room, true, 0);
+        const price = max >= want ? want : max >= fair * P.minFair ? max : 0;
+        v.phatSkip = true;                                  // mỗi người anh chỉ tiếp một lần
+        if (!price) continue;
+        const r = DTC.Viewing.offer(v, room, price, true, 0);
+        if (r.result !== 'dongY') continue;
+        DTC.emit('staff:rent', { viewer: v, tenant: r.tenant, price, room });
+        // Người ta còn chịu trả cao hơn: anh Phát kể (một lần)
+        if (!S().phatPlus && !S().reDone && v.budget >= price * 1.1 && !DTC.Situations.waiting('nl-phat-re')) {
+          S().reDone = true;
+          S().re = { khach: r.tenant.call, phong: DTC.House.label(room), gia: price };
+          DTC.Situations.schedule('nl-phat-re', null, null, n + 0.3);
+        }
+        return;
+      }
+    },
+
+    // Treo máy: chuyện nhỏ (chỉ một người thuê, tiền ≤ 1tr) anh Phát chọn lựa chọn tốt nhất. Trả số thứ tự hoặc null.
+    bestChoice(x, inst) {
+      if (!this.here('phat') || !inst || !inst.who || !x.choices || x.who === 'none' || inst.other) return null;
+      const small = D().phat.small, n = DTC.Tenants.list().length;
+      const out = effs => (effs || []).reduce((a, e) => a + Math.max(0, -(e.money || 0)), 0);
+      if (x.choices.some(c => (c.cost || 0) > small || out(c.effects) > small)) return null;
+      const count = to => !to || to === 'who' || to === 'other' ? 1 : to === 'neighbors' ? 2 : to === 'nhau' ? 3 : to.startsWith('type:') || to.startsWith('trait:') || to.startsWith('floor:') ? 2 : Math.max(1, n - 1);
+      const score = effs => (effs || []).reduce((a, e) => a
+        + (e.happy || 0) * count(e.to) + (e.money || 0) / 250000 + (e.rep || 0) * 30 + (e.hood || 0) + (e.rel || 0)
+        + (e.evict ? -15 : 0) + (e.leaveAt != null ? -10 : 0) + (e.review === 'bad' ? -8 : e.review === 'good' ? 5 : 0)
+        + (e.ongoing ? e.ongoing.v * e.ongoing.months * count(e.ongoing.to) : 0) + (e.income ? e.income.amount * e.income.months / 250000 : 0)
+        + (e.chance != null ? e.chance * score(e.yes) + (1 - e.chance) * score(e.no) : 0), 0);
+      let best = 0, bv = -Infinity;
+      x.choices.forEach((c, i) => { const v = score(c.effects); if (v > bv) { bv = v; best = i; } });
+      return best;
+    },
+
+    // ----- Chú Bốn: hư vặt tự sửa (mỗi 1,5 giờ một món, làm biếng thì lâu gấp đôi) -----
+    get breakMul() { return this.has('bon') ? 1 - D().bon.breakCut * this.mul('bon') : 1; },
+    get repairMul() { return this.has('bon') ? 1 - D().bon.repairCut * this.mul('bon') : 1; },
+    bonTick() {
+      if (!this.here('bon')) return;
+      const st = S(), n = now(), every = D().bon.every / 18 * (this.mood('bon') === 'bieng' ? 2 : 1);   // 18 giờ một ngày trong game
+      if (n - st.bonAt < every) return;
+      const r = DTC.state.rooms.find(x => x.broken.length);
+      if (!r) return;
+      const kind = DTC.data.upgrades.breakdowns.find(b => b.id === r.broken[0]);
+      const cost = r10k(DTC.Upkeep.breakCost(kind) * this.breakMul);
+      if (DTC.state.money < cost) return;
+      st.bonAt = n;
+      st.bonJob = { room: r.id, until: n + 0.1 };
+      DTC.Economy.add(-cost, this.callOf('bon') + ' sửa ' + kind.name.toLowerCase() + ' ' + r.id, 'sua');
+      r.broken.shift();
+      const t = r.tenant && DTC.Tenants.get(r.tenant);
+      if (t) t.happy = U.clamp(t.happy + 1, 0, 100);
+      DTC.emit('staff:fix', { room: r.id, kind, cost, who: this.callOf('bon') });
+      DTC.emit('room:fix', { room: r.id, kind, by: null });
+    },
+
+    // ----- Chị Út -----
+    get wearMul() { return this.has('ut') ? 1 - D().ut.wear * this.mul('ut') : 1; },
+    get repBonus() { return this.has('ut') ? Math.round(D().ut.rep * this.mul('ut') * 100) / 100 : 0; },
+    parts(t) {
+      if (!this.has('ut') || !t.traits.includes('sach-se')) return [];
+      return [{ v: Math.round(D().ut.clean * this.mul('ut')), why: 'chị Út dọn sạch' }];
+    },
+
+    // ----- Anh Khánh -----
+    guards(kind) { return this.has('khanh') && D().khanh.guards.includes(kind) && (this.mood('khanh') !== 'bieng' || U.chance(this.mul('khanh'))); },
+    get nightGate() { return this.has('khanh'); },
+    get nightWatch() { return this.here('khanh'); },
+
+    // ----- Tình huống: { staff: 'raise' | 'noRaise' | 'napWarn' | 'napCut' | 'phatPlus' | 'tetHalf' | 'tetSmall' | 'tetNone' } -----
+    sitEffect(e, who, ctx) {
+      if (!e.staff) return false;
+      const st = S(), m = DTC.state.time.m;
+      const each = fn => { for (const id of this.ids()) fn(st.list[id], id); };
+      switch (e.staff) {
+        case 'raise': { const x = this.get(st.ask); if (x) { x.wage = Math.round(x.wage * (1 + D().raise.pct) / 50000) * 50000; if (x.mood === 'thuong') x.mood = 'cham'; } st.ask = null; break; }
+        case 'noRaise': { const x = this.get(st.ask); if (x && U.chance(D().raise.quit)) x.quitAt = m; st.ask = null; break; }
+        case 'napWarn': { const x = this.get('khanh'); if (x) x.goodUntil = m + D().nap.months - 1; break; }
+        case 'napCut': {
+          const x = this.get('khanh');
+          if (!x) break;
+          x.days = Math.max(0, x.days - 3);
+          if (U.chance(D().nap.quit)) { x.mood = 'thuong'; ctx.result = 'Anh Khánh cúi đầu nhận lỗi. Từ đó canh cổng đàng hoàng, không ngủ gật nữa.'; }
+          else { x.quitAt = m; ctx.result = 'Anh Khánh tự ái: “Vậy cuối tháng em nghỉ.” Từ tháng sau không còn ai canh đêm.'; }
+          break;
+        }
+        case 'phatPlus': st.phatPlus = true; break;
+        case 'tetHalf': each((x, id) => { DTC.Economy.add(-r10k(x.wage * D().tet.half), 'Thưởng Tết ' + this.callOf(id), 'nguoiLam'); if (x.mood === 'bieng') x.mood = 'thuong'; }); break;
+        case 'tetSmall': each((x, id) => DTC.Economy.add(-D().tet.small, 'Thưởng Tết ' + this.callOf(id), 'nguoiLam')); break;
+        case 'tetNone': each(x => { if (U.chance(D().tet.quit)) x.quitAt = m; }); break;
+      }
+      DTC.emit('staff:change', { id: null });
+      return true;
+    },
+    // Chữ cho tình huống: {nl:ten|thang|moi|khach|phong|gia|ds|tet}
+    text(f) {
+      const st = S(), x = this.get(st.ask), m = DTC.state.time.m;
+      switch (f) {
+        case 'ten': return st.ask ? cap(this.callOf(st.ask)) : '';
+        case 'thang': return x ? String(m - x.since) : '';
+        case 'moi': return x ? U.moneyShort(Math.round(x.wage * (1 + D().raise.pct) / 50000) * 50000) : '';
+        case 'khach': return st.re ? st.re.khach : '';
+        case 'phong': return st.re ? st.re.phong : '';
+        case 'gia': return st.re ? U.moneyShort(st.re.gia) : '';
+        case 'ds': return this.ids().map(id => this.callOf(id)).join(', ');
+        case 'tet': return U.moneyShort(this.ids().reduce((a, id) => a + r10k(st.list[id].wage * D().tet.half), 0));
+      }
+      return '';
+    },
+    // Chân dung cho face 'nl' (người đang xin tăng lương)
+    get askLook() { const st = S(); return st && st.ask ? this.lookOf(st.ask) : DTC.Looks.fixed('anhPhat'); },
+  });
+})();
 ;// ===== js/systems/spots.js
 // Cho thuê chỗ trống quanh dãy: biển quảng cáo trên mái, xe bánh mì trước cổng, cột ăng-ten (có từ Chương 1). Dữ liệu: data/spots.js.
 //   - Tới tháng (firstM, rồi cách gap tháng) có người tới hỏi thuê: hẹn tình huống 'ct-<chỗ>' (data/situations.js) → đồng ý / đòi thêm / từ chối.
@@ -11684,6 +12068,7 @@ DTC.State = {
     },
     // Trộm vặt: lấy vài món nhỏ còn hàng
     steal(max) {
+      if (DTC.Staff && DTC.Staff.nightWatch) return null;           // anh Khánh canh đêm (Chương 3)
       const L = this.items.filter(x => this.stock(x.id) > 0 && !x.life && x.buy < 15000);   // món nhỏ dễ bỏ túi
       if (!L.length) return null;
       const x = L[Math.floor(Math.random() * L.length)], n = this.take(x.id, 1 + Math.floor(Math.random() * max));
@@ -13423,6 +13808,7 @@ DTC.State = {
       put(owe, 'coc', 'Tiền cọc của người thuê', T.reduce((a, t) => a + (t.deposit || 0), 0), 'Trả lại khi dọn đi (trừ tiền còn nợ)');
       if (k) put(owe, 'cocmb', 'Tiền cọc mặt bằng', k.deposit, 'Trả ' + k.call + ' khi hết hợp đồng');
       put(owe, 'luong', 'Lương người làm tháng này', DTC.Helpers.owed, 'Trả cuối tháng theo ngày làm');
+      put(owe, 'luongDay', 'Lương người làm dãy trọ', DTC.Staff.owed, 'Trả cuối tháng theo ngày làm');
       if (l && l.took != null) put(owe, 'huino', 'Hụi đã hốt, còn phải góp', (parts - l.paid) * l.size, 'Còn ' + (parts - l.paid) + ' tháng × ' + U.moneyShort(l.size));
 
       const sum = L => L.reduce((a, x) => a + x.value, 0);
@@ -15951,6 +16337,114 @@ DTC.State = {
       }
       if (x >= r.x && x < r.x + r.w && y >= r.top - 8 && y <= r.bottom) { DTC.emit('kiosk:tap', {}); return true; }
       return false;
+    },
+  });
+})();
+;// ===== js/gfx/staff-scene.js
+// Vẽ người làm dãy trọ (Chương 3 Bước 5, js/systems/staff.js) theo giờ làm:
+//   anh Phát đứng bàn nhựa ở sân phơi (sổ sách) · chú Bốn đứng trước phòng đang sửa (thùng đồ nghề), rảnh thì ngồi sân
+//   · chị Út cầm chổi quét hành lang (có tầng 2 thì nửa sau quét ban công) · anh Khánh ngồi ghế nhựa cạnh cổng, rọi đèn pin.
+// Bấm vào người làm: họ nói một câu (data/staff.js talk).
+(function () {
+  const D = DTC.data.house, FL = D.floors;
+  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const ST = () => DTC.Staff;
+  const now = () => DTC.state.time.day + DTC.state.time.t;
+  const talk = {};                                   // { id: { text, until (giờ thật, giây) } }
+
+  // Vị trí từng người lúc này: { id, x, y, dir, frame, prop }
+  function spots() {
+    const out = [], h = DTC.Clock.hour, t = performance.now() / 1000;
+    if (!ST() || !ST().on) return out;
+    if (ST().here('phat')) out.push({ id: 'phat', x: 284, y: FL[0].walk, dir: 'down', frame: 0, prop: 'ban' });
+    if (ST().here('bon')) {
+      const job = DTC.state.staff.bonJob, l = job && now() < job.until && DTC.House.layout(job.room);
+      if (l && DTC.House.get(job.room)) out.push({ id: 'bon', x: l.x + Math.min(l.w - 10, 42), y: FL[l.floor].walk, dir: 'up', frame: 0, prop: 'thung' });
+      else out.push({ id: 'bon', x: 328, y: FL[0].walk, dir: 'left', frame: 0, prop: 'thung' });
+    }
+    if (ST().here('ut')) {
+      const k = (h - 7) / 3, up = DTC.state.built.tang2 && k >= 0.5, kk = up ? (k - 0.5) * 2 : DTC.state.built.tang2 ? k * 2 : k;
+      const ph = (kk * 3) % 1, tri = ph < 0.5 ? ph * 2 : 2 - ph * 2, x0 = 40, x1 = 268;
+      out.push({ id: 'ut', x: x0 + tri * (x1 - x0), y: FL[up ? 1 : 0].walk, dir: ph < 0.5 ? 'right' : 'left', frame: [1, 0, 2, 0][Math.floor(t * 4) % 4], prop: 'choi' });
+    }
+    if (ST().here('khanh')) {
+      const nap = ST().mood('khanh') === 'bieng' && h >= 1 && h < 4;
+      out.push({ id: 'khanh', x: 46, y: FL[0].walk, dir: nap ? 'down' : 'right', frame: 0, prop: 'ghe', nap });
+    }
+    return out;
+  }
+
+  function drawProp(g, p, t) {
+    const x = p.x, y = p.y;
+    if (p.prop === 'ban') {                          // bàn nhựa xanh + sổ + ly cà phê
+      R(g, x + 6, y - 10, 14, 2, '#3d8fc4'); R(g, x + 7, y - 8, 1, 8, '#2f6f9a'); R(g, x + 18, y - 8, 1, 8, '#2f6f9a');
+      R(g, x + 8, y - 12, 6, 2, '#f4f1ea'); R(g, x + 8, y - 12, 6, 1, '#d94c3d'); R(g, x + 16, y - 13, 2, 3, '#6b4430');
+    } else if (p.prop === 'thung') {                 // thùng đồ nghề đỏ
+      const bx = p.dir === 'left' ? x - 14 : x + 6;
+      R(g, bx, y - 6, 9, 6, '#c8362b'); R(g, bx, y - 6, 9, 1, '#e5534b'); R(g, bx + 3, y - 8, 3, 2, '#3a2a22');
+      if (p.dir === 'up' && Math.floor(t * 3) % 2) R(g, x - 3, y - 24, 2, 2, '#ffd166');   // tia lửa / ánh đèn
+    } else if (p.prop === 'choi') {                  // cây chổi
+      const d = p.dir === 'right' ? 1 : -1, sx = x + d * 5;
+      for (let k = 0; k < 9; k++) R(g, sx + d * Math.floor(k / 3), y - 14 + k, 1, 1, '#a8744f');
+      R(g, sx + d * 3 - 2, y - 5, 5, 4, '#d9b45a'); R(g, sx + d * 3 - 2, y - 2, 5, 1, '#b8923a');
+      if (Math.floor(t * 4) % 2) R(g, sx + d * 6, y - 2, 1, 1, '#c9bfa8');   // bụi
+    } else if (p.prop === 'ghe') {                   // ghế nhựa đỏ
+      R(g, x - 10, y - 9, 8, 2, '#d94c3d'); R(g, x - 10, y - 16, 2, 7, '#d94c3d'); R(g, x - 10, y - 7, 1, 7, '#b8362b'); R(g, x - 3, y - 7, 1, 7, '#b8362b');
+    }
+  }
+
+  function bubble(g, text, x, y) {
+    g.save();
+    g.font = '6px "VT323", monospace'; g.textAlign = 'center';
+    const w = Math.ceil(g.measureText(text).width) + 6;
+    R(g, x - w / 2, y - 9, w, 9, '#ffffff'); R(g, x - w / 2, y, w, 1, '#c9c2b0'); R(g, x - 1, y, 2, 2, '#ffffff');
+    g.fillStyle = '#2b2b33'; g.fillText(text, x, y - 2);
+    g.restore();
+  }
+
+  function draw(g) {
+    const t = performance.now() / 1000;
+    for (const p of spots()) {
+      if (p.prop !== 'thung' && p.prop !== 'choi') drawProp(g, p, t);
+      DTC.Sprites.draw(g, ST().lookOf(p.id), p.x, p.y, p.dir, p.frame, p.nap ? 'buon' : 'binh');
+      if (p.prop === 'thung' || p.prop === 'choi') drawProp(g, p, t);
+      if (p.nap) { g.save(); g.font = '6px "VT323", monospace'; g.fillStyle = '#ffffff'; g.fillText('z', p.x + 6 + (t % 2) * 2, p.y - 28 - (t % 2) * 3); g.restore(); }
+      const b = talk[p.id];
+      if (b && b.until > t) bubble(g, b.text, p.x, p.y - 28);
+    }
+  }
+
+  // Đèn pin anh Khánh (lớp sáng ban đêm)
+  function glow(g) {
+    if (!ST() || !ST().on || !ST().here('khanh') || DTC.Clock.night < 0.3) return;
+    const p = spots().find(x => x.id === 'khanh');
+    if (!p || p.nap) return;
+    const t = performance.now() / 1000, sw = Math.sin(t * 0.8) * 10;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgba(120, 110, 60, ' + 0.45 * DTC.Clock.night + ')';
+    g.beginPath(); g.moveTo(p.x + 4, p.y - 14); g.lineTo(p.x - 40 + sw, p.y + 6); g.lineTo(p.x - 18 + sw, p.y + 10); g.closePath(); g.fill();
+    g.restore();
+  }
+
+  DTC.module('StaffScene', {
+    init() {
+      DTC.Render.layer('nguoi-lam', 20.6, draw);
+      DTC.Render.layer('nguoi-lam-den', 45.8, glow);
+      const say = (id, text) => { talk[id] = { text, until: performance.now() / 1000 + 2.5 }; };
+      DTC.on('staff:rent', () => say('phat', 'Để em làm giấy tờ!'));
+      DTC.on('staff:fix', () => say('bon', 'Xong rồi nha!'));
+    },
+    // Bấm trúng người làm: nói một câu
+    tap(x, y) {
+      if (DTC.Render.where !== 'day') return false;
+      const p = spots().find(a => Math.abs(x - a.x) <= 7 && y >= a.y - 26 && y <= a.y + 1);
+      if (!p) return false;
+      const S = DTC.data.staff, line = DTC.util.pick(S.talk[p.id]);
+      talk[p.id] = { text: line.replace(/[“”]/g, '').slice(0, 34), until: performance.now() / 1000 + 3 };
+      DTC.Sound.play('click');
+      DTC.UI.toast(ST().callOf(p.id).replace(/^./, c => c.toUpperCase()) + ': ' + line, 3500);
+      return true;
     },
   });
 })();
@@ -25587,7 +26081,8 @@ DTC.State = {
       mid.appendChild(el('div', 'rp-name', x.name));
       mid.appendChild(el('div', 'rp-note', x.effect + (r.durability >= x.setDur ? ' (đang ' + r.durability + ', chưa cần)' : '')));
       r2.appendChild(mid);
-      const b = buy(x.price, () => act(DTC.Upkeep.repair(r.id, x.id), x.name + ' ' + r.id), 'Sửa ' + U.moneyShort(x.price));
+      const price = DTC.Upkeep.repairPrice(x);                    // có chú Bốn thợ sửa: rẻ hơn
+      const b = buy(price, () => act(DTC.Upkeep.repair(r.id, x.id), x.name + ' ' + r.id), 'Sửa ' + U.moneyShort(price));
       if (r.durability >= x.setDur) b.disabled = true;
       r2.appendChild(b);
       box.appendChild(r2);
@@ -25708,6 +26203,7 @@ DTC.State = {
     // Xây dựng (V2): tầng 2...
     build(card);
     utility(card);
+    staff(card);                                      // Chương 3: người làm cho dãy trọ
 
     // Từng phòng: mỗi phòng một nút, hiện số cấp đã nâng; bấm là mở bảng phòng đó
     card.appendChild(el('div', 'tcard-h', 'Từng phòng'));
@@ -25889,12 +26385,69 @@ DTC.State = {
     });
   }
 
-  function close() { $('shared').hidden = true; }
+  // ----- Người làm cho dãy trọ (Chương 3 Bước 5, js/systems/staff.js) -----
+  let fireSure = null;
+  const hh = h => Math.floor(h) + 'g' + (h % 1 ? String(Math.round((h % 1) * 60)).padStart(2, '0') : '');
+  function hours(list) {   // [[21, 24], [0, 6]] → 21g–6g
+    const L = list.map(x => x.slice()), i = L.findIndex(x => x[1] === 24), j = L.findIndex(x => x[0] === 0);
+    if (i >= 0 && j >= 0 && i !== j) { L[i][1] = L[j][1]; L.splice(j, 1); }
+    return L.map(([a, b]) => hh(a) + '–' + hh(b)).join(', ');
+  }
+  function staff(card) {
+    const ST = DTC.Staff, SD = DTC.data.staff;
+    if (!ST.on) return;
+    card.appendChild(el('div', 'tcard-h', 'Người làm'));
+    card.appendChild(el('p', 'rp-note', 'Lương trả cuối tháng theo ngày làm' + (ST.monthly ? ', đang trả ' + U.moneyShort(ST.monthly) + '/tháng' : '') + '. Tính cách biết khi thuê: chăm chỉ làm tốt hơn, làm biếng có bữa nghỉ ngang.'));
+    for (const x of SD.list) {
+      const st = ST.get(x.id), r = el('div', 'up-row'), pic = el('div', 'up-pic hm-pic');
+      pic.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(st ? ST.lookOf(x.id) : DTC.Looks.fixed(x.look), 'vui'), 0.9));
+      r.appendChild(pic);
+      const mid = el('div', 'rp-mid'), nam = st && st.nam;
+      mid.appendChild(el('div', 'rp-name', (nam ? 'Ông Năm (làm thay chú Bốn)' : x.name) + ' · ' + x.role + ' · ' + U.moneyShort(st ? st.wage : x.wage) + '/tháng'));
+      mid.appendChild(el('div', 'rp-note', (nam ? 'Ông Năm thương chủ trọ, nhận lương 800k.' : x.note + ' ' + x.age + ' tuổi.') + ' Giờ làm ' + hours(x.hours) + '.'));
+      mid.appendChild(el('div', 'rp-note next', x.fx.join(' · ')));
+      if (st) {
+        const md = ST.moodData(x.id), bits = [md.name, 'làm ' + st.days + ' ngày tháng này (' + U.moneyShort(ST.wageFor(x.id, st.days)) + ')'];
+        if (st.skipDay === DTC.state.time.day) bits.push('hôm nay nghỉ ngang');
+        if (st.quitAt != null) bits.push('cuối tháng nghỉ');
+        mid.appendChild(el('div', 'rp-note', bits.join(' · ') + '.'));
+      }
+      r.appendChild(mid);
+      if (st) {
+        const sure = fireSure === x.id;
+        r.appendChild(btn('big-btn small alt', sure ? 'Bấm lần nữa để cho nghỉ' : 'Cho nghỉ', () => {
+          if (!sure) { fireSure = x.id; DTC.Sound.play('click'); render(); return; }
+          fireSure = null;
+          const was = st.nam;
+          if (ST.fire(x.id)) { DTC.Sound.play('click'); DTC.UI.toast(was ? 'Ông Năm: “Ừ, có gì hư cứ kêu tui.”' : SD.fire[x.id], 4500); render(); }
+        }));
+      } else {
+        const b = btn('big-btn small', 'Thuê', () => {
+          const res = ST.hire(x.id);
+          if (!res.ok) return;
+          DTC.Sound.play('party');
+          const md = ST.moodData(x.id);
+          DTC.UI.toast((res.nam ? 'Ông Năm: ' + SD.hire.nam : x.name + ': ' + SD.hire[x.id]) + ' (' + md.name.toLowerCase() + ')', 5500);
+          render();
+        });
+        r.appendChild(b);
+      }
+      card.appendChild(r);
+    }
+  }
+
+  function close() { $('shared').hidden = true; fireSure = null; }
 
   DTC.module('SharedPanel', {
     init() {
       $('shared').addEventListener('click', e => { if (e.target.id === 'shared') close(); });   // bấm ra ngoài: đóng
-      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change']);   // bảng không dừng game: có chuyện thì vẽ lại
+      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change', 'staff:change']);
+      // Người làm dãy trọ (Chương 3): báo việc họ tự làm
+      const capf = s => s.charAt(0).toUpperCase() + s.slice(1);
+      DTC.on('staff:rent', ({ tenant, price, room }) => DTC.UI.toast('Anh Phát cho ' + tenant.call + ' thuê ' + DTC.House.label(room) + ' giá ' + U.moneyShort(price) + ', đã nhận cọc.', 5000));
+      DTC.on('staff:fix', ({ room, kind, cost, who }) => DTC.UI.toast(capf(who) + ' sửa ' + kind.name.toLowerCase() + ' ở ' + room + ' (' + U.moneyShort(cost) + ')', 3500));
+      DTC.on('staff:skip', ({ id }) => DTC.UI.toast(capf(DTC.Staff.callOf(id)) + ' nay nghỉ ngang không báo.', 3500));
+      DTC.on('staff:quit', ({ call, why }) => DTC.UI.toast(why === 'namDi' ? 'Ông Năm dọn đi, không còn ai sửa đồ giùm.' : capf(call) + ' nghỉ làm rồi.', 5000));   // bảng không dừng game: có chuyện thì vẽ lại
     },
     open() { render(); $('shared').hidden = false; },
   });
@@ -26739,7 +27292,7 @@ DTC.State = {
     const info = DTC.Situations.info(inst), x = info.sit, who = info.who;
     if (!auto && !fromChip && remember[x.id] != null) return replay(inst, x, remember[x.id]);
     DTC.Sound.play('event');
-    const look = x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face && x.face.startsWith('ct:') ? DTC.Spots.look(x.face.slice(3)) : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
+    const look = x.face === 'nl' ? DTC.Staff.askLook : x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face && x.face.startsWith('ct:') ? DTC.Spots.look(x.face.slice(3)) : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
     const face = look && (!who || x.faceOver || x.face === 'kiosk' || x.face.startsWith('ct:')) ? DTC.Sprites.portrait(look, 'binh') : who ? DTC.Sprites.portrait(who.look, 'buon') : null;
     if (auto) {
       DTC.UI.modal({
@@ -26776,6 +27329,8 @@ DTC.State = {
   // Treo máy không chọn: có hạn thì "Để sau" (tới hạn tự chọn lười), không thì lựa chọn lười, không có thì lựa chọn rẻ nhất
   // (bằng giá nhau thì lấy lựa chọn đầu: thường là cách nhẹ nhàng, không phải "Đuổi")
   function autoIndex(x, inst) {
+    const phat = DTC.Staff.bestChoice(x, inst);                  // Chương 3: anh Phát có mặt thì chọn giùm chuyện nhỏ
+    if (phat != null) return phat;
     if (inst.due != null) return x.choices.length;
     const lazy = x.choices.findIndex(c => c.lazy);
     if (lazy >= 0) return lazy;
@@ -27043,7 +27598,7 @@ DTC.State = {
   const SRC = {
     phong: 'Tiền phòng', diennuoc: 'Điện nước', tiem: 'Tiệm tạp hoá', matbang: 'Mặt bằng ki-ốt', chothue: 'Cho thuê chỗ',
     hui: 'Hụi cô Tư', coc: 'Tiền cọc', coba: 'Cô Ba thưởng, gửi', tinhhuong: 'Tình huống', sua: 'Sửa chữa',
-    nangcap: 'Nâng cấp', nha: 'Nhà mình', no: 'Trả nợ ngân hàng', khac: 'Khác',
+    nangcap: 'Nâng cấp', nguoiLam: 'Người làm dãy trọ', nha: 'Nhà mình', no: 'Trả nợ ngân hàng', khac: 'Khác',
   };
   // Nhóm nhỏ của tiền Nhà mình (Economy.add cat 'nha.xxx')
   const NHA_SUB = { xay: 'Xây sửa nhà, đất', do: 'Sắm đồ, bán đồ cũ', xe: 'Xe cộ', thu: 'Thú cưng', nguoi: 'Người làm', song: 'Điện nước, chăm vườn', vui: 'Tiệc, Cô Ba, chuyện nhà', khac: 'Khác' };
@@ -32040,6 +32595,8 @@ DTC.State = {
 //   ?canho               Chương 3, có tầng 2, căn hộ P6–7 trống (đủ máy lạnh + nước nóng) · ?canho=xay đang đục tường
 //                        ?canho=o có nhà gia đình ở · =sinhnhat / =giayto: có người ở + tình huống ch-sinh-nhat / ch-giay-to liền
 //                        =chuyen: căn hộ trống + người ở phòng đơn đã cưới, hẹn ch-chuyen · =tach: trống 2 tháng, Cô Ba hỏi ch-tach
+//   ?nguoilamday         Chương 3, thuê đủ 4 người làm dãy trọ (anh Phát, chú Bốn, chị Út, anh Khánh) · =phat,bon: chỉ mấy người đó
+//                        =tangluong / =ngugat / =phatre / =tet: có đủ người + tình huống nl-… hiện liền · =bieng: ai cũng làm biếng
 //   ?santhuong=3         có tầng 3 + Sân thượng cấp 1–3 (tối 19–21 giờ người thuê lên ngồi; =3 có tình huống nhậu t3-nhau liền)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
@@ -32113,7 +32670,7 @@ DTC.State = {
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -32133,6 +32690,7 @@ DTC.State = {
       tang3: q.has('tang3') ? q.get('tang3') || 'xong' : null,
       santhuong: q.has('santhuong') ? Number(q.get('santhuong') || 1) : null,
       canho: q.has('canho') ? q.get('canho') || 'xong' : null,
+      nguoilamday: q.has('nguoilamday') ? q.get('nguoilamday') || 'all' : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -32192,6 +32750,7 @@ DTC.State = {
       if (p.santhuong && !p.tang3) p.tang3 = 'xong';
       if (p.canho && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); p.tang2 = true; }
       if (p.canho) p.tang2 = true;
+      if (p.nguoilamday && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
       if (p.tang3) {                                  // Chương 3: tầng 3 (có tầng 2 trước)
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
         p.tang2 = true;
@@ -32224,6 +32783,17 @@ DTC.State = {
           if (t) { t.married = true; t.stage = { id: 'thangChuc', from: s.time.m }; setTimeout(() => DTC.Situations.schedule('ch-chuyen', t.id, null, at()), 200); }
         }
         if (p.canho === 'tach') { x.idle = 2; s.apts.tach = 'P6'; setTimeout(() => DTC.Situations.schedule('ch-tach', null, null, at()), 200); }
+      }
+      if (p.nguoilamday) {                            // người làm dãy trọ (Chương 3 Bước 5)
+        const v = p.nguoilamday, at = () => DTC.state.time.day + DTC.state.time.t + 0.05;
+        const ids = /^[a-z,]+$/.test(v) && v.split(',').every(id => DTC.Staff.info(id)) ? v.split(',') : ['phat', 'bon', 'ut', 'khanh'];
+        for (const id of ids) DTC.Staff.hire(id);
+        if (v === 'bieng') for (const id of ids) s.staff.list[id].mood = 'bieng';
+        const sched = id => setTimeout(() => DTC.Situations.schedule(id, null, null, at()), 200);
+        if (v === 'tangluong') { s.staff.list.phat.since = s.time.m - 6; s.staff.ask = 'phat'; sched('nl-tang-luong'); }
+        if (v === 'ngugat') { s.staff.list.khanh.mood = 'bieng'; sched('nl-ngu-gat'); }
+        if (v === 'phatre') { s.staff.re = { khach: 'chị Lan', phong: 'P3', gia: 1800000 }; s.staff.reDone = true; sched('nl-phat-re'); }
+        if (v === 'tet') sched('nl-thuong-tet');
       }
       if (p.santhuong) {
         s.shared['san-thuong'] = { level: Math.min(3, p.santhuong), since: s.time.m };

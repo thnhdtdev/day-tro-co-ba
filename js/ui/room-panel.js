@@ -65,7 +65,8 @@
       mid.appendChild(el('div', 'rp-name', x.name));
       mid.appendChild(el('div', 'rp-note', x.effect + (r.durability >= x.setDur ? ' (đang ' + r.durability + ', chưa cần)' : '')));
       r2.appendChild(mid);
-      const b = buy(x.price, () => act(DTC.Upkeep.repair(r.id, x.id), x.name + ' ' + r.id), 'Sửa ' + U.moneyShort(x.price));
+      const price = DTC.Upkeep.repairPrice(x);                    // có chú Bốn thợ sửa: rẻ hơn
+      const b = buy(price, () => act(DTC.Upkeep.repair(r.id, x.id), x.name + ' ' + r.id), 'Sửa ' + U.moneyShort(price));
       if (r.durability >= x.setDur) b.disabled = true;
       r2.appendChild(b);
       box.appendChild(r2);

@@ -14,6 +14,8 @@
 //   ?canho               Chương 3, có tầng 2, căn hộ P6–7 trống (đủ máy lạnh + nước nóng) · ?canho=xay đang đục tường
 //                        ?canho=o có nhà gia đình ở · =sinhnhat / =giayto: có người ở + tình huống ch-sinh-nhat / ch-giay-to liền
 //                        =chuyen: căn hộ trống + người ở phòng đơn đã cưới, hẹn ch-chuyen · =tach: trống 2 tháng, Cô Ba hỏi ch-tach
+//   ?nguoilamday         Chương 3, thuê đủ 4 người làm dãy trọ (anh Phát, chú Bốn, chị Út, anh Khánh) · =phat,bon: chỉ mấy người đó
+//                        =tangluong / =ngugat / =phatre / =tet: có đủ người + tình huống nl-… hiện liền · =bieng: ai cũng làm biếng
 //   ?santhuong=3         có tầng 3 + Sân thượng cấp 1–3 (tối 19–21 giờ người thuê lên ngồi; =3 có tình huống nhậu t3-nhau liền)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
@@ -87,7 +89,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -107,6 +109,7 @@
       tang3: q.has('tang3') ? q.get('tang3') || 'xong' : null,
       santhuong: q.has('santhuong') ? Number(q.get('santhuong') || 1) : null,
       canho: q.has('canho') ? q.get('canho') || 'xong' : null,
+      nguoilamday: q.has('nguoilamday') ? q.get('nguoilamday') || 'all' : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -166,6 +169,7 @@
       if (p.santhuong && !p.tang3) p.tang3 = 'xong';
       if (p.canho && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); p.tang2 = true; }
       if (p.canho) p.tang2 = true;
+      if (p.nguoilamday && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
       if (p.tang3) {                                  // Chương 3: tầng 3 (có tầng 2 trước)
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
         p.tang2 = true;
@@ -198,6 +202,17 @@
           if (t) { t.married = true; t.stage = { id: 'thangChuc', from: s.time.m }; setTimeout(() => DTC.Situations.schedule('ch-chuyen', t.id, null, at()), 200); }
         }
         if (p.canho === 'tach') { x.idle = 2; s.apts.tach = 'P6'; setTimeout(() => DTC.Situations.schedule('ch-tach', null, null, at()), 200); }
+      }
+      if (p.nguoilamday) {                            // người làm dãy trọ (Chương 3 Bước 5)
+        const v = p.nguoilamday, at = () => DTC.state.time.day + DTC.state.time.t + 0.05;
+        const ids = /^[a-z,]+$/.test(v) && v.split(',').every(id => DTC.Staff.info(id)) ? v.split(',') : ['phat', 'bon', 'ut', 'khanh'];
+        for (const id of ids) DTC.Staff.hire(id);
+        if (v === 'bieng') for (const id of ids) s.staff.list[id].mood = 'bieng';
+        const sched = id => setTimeout(() => DTC.Situations.schedule(id, null, null, at()), 200);
+        if (v === 'tangluong') { s.staff.list.phat.since = s.time.m - 6; s.staff.ask = 'phat'; sched('nl-tang-luong'); }
+        if (v === 'ngugat') { s.staff.list.khanh.mood = 'bieng'; sched('nl-ngu-gat'); }
+        if (v === 'phatre') { s.staff.re = { khach: 'chị Lan', phong: 'P3', gia: 1800000 }; s.staff.reDone = true; sched('nl-phat-re'); }
+        if (v === 'tet') sched('nl-thuong-tet');
       }
       if (p.santhuong) {
         s.shared['san-thuong'] = { level: Math.min(3, p.santhuong), since: s.time.m };

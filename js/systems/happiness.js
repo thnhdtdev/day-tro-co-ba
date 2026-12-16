@@ -26,7 +26,8 @@
     out.push(...DTC.Utility.parts(t));
     out.push(...DTC.Life.parts(t));
     out.push(...DTC.Kiosk.parts(t));
-    out.push(...DTC.Apts.parts(t));                            // Chương 3: căn hộ rộng rãi / thiếu máy lạnh, nước nóng · đục tường gộp phòng ồn
+    out.push(...DTC.Apts.parts(t));
+    out.push(...DTC.Staff.parts(t));                           // Chương 3: chị Út dọn sạch (người sạch sẽ)                            // Chương 3: căn hộ rộng rãi / thiếu máy lạnh, nước nóng · đục tường gộp phòng ồn
     out.push(...DTC.Spots.parts(t));
     out.push(...DTC.BigEvents.parts(t));                       // Chương 3: mùa metro thi công, nét riêng than bụi / ồn
     out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)

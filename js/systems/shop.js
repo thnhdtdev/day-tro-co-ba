@@ -427,6 +427,7 @@
     },
     // Trộm vặt: lấy vài món nhỏ còn hàng
     steal(max) {
+      if (DTC.Staff && DTC.Staff.nightWatch) return null;           // anh Khánh canh đêm (Chương 3)
       const L = this.items.filter(x => this.stock(x.id) > 0 && !x.life && x.buy < 15000);   // món nhỏ dễ bỏ túi
       if (!L.length) return null;
       const x = L[Math.floor(Math.random() * L.length)], n = this.take(x.id, 1 + Math.floor(Math.random() * max));
