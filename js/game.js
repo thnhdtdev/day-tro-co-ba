@@ -395,10 +395,11 @@ DTC.data.house = {
 //                   hopDong  hợp đồng 6/12 tháng · dienNuoc  điện nước theo đồng hồ · cuocDoi  người thuê có cuộc đời (life.js)
 //                   dacBiet  người đặc biệt có chuỗi chuyện riêng (specials.js, data/specials.js)
 //                   khuPho  khu phố hẻm 47: cô Tư, anh Sơn, chú Bảy, uy tín khu phố (hood.js, data/hood.js)
+//                   metro  Chương 3: metro thi công / chạy, tình huống 'mt-…', tuyến metro trên cảnh (events.js, metro-scene.js)
 //   goals         mục tiêu chương: id do chapters.js kiểm tra (đạt hết thì nhận thưởng cuối chương)
 //   reward        thưởng khi đạt hết mục tiêu
 //   intro / outro Cô Ba gọi lúc vào chương / hết chương
-//   soon          chưa làm (Bước 7, 8): tới đây thì chơi tiếp tự do
+//   soon          chưa làm: tới đây thì chơi tiếp tự do (ván đã xong chương trước mà chương sau mới mở: đầu tháng sau vào luôn)
 DTC.data.chapters = [
   {
     n: 1, name: 'Về tiếp quản', months: 12, debtPerMonth: 5000000, unlocks: [],
@@ -424,7 +425,28 @@ DTC.data.chapters = [
     outroGood: ['Một năm rồi đó con! Tầng 2 đông nghẹt, tiếng thơm cả hẻm.', 'Cô gửi con 10 triệu thưởng nè. Giỏi lắm!'],
     outroBad: ['Một năm rồi đó con. Năm nay chưa được như ý, mà không sao.', 'Dãy trọ còn đó, người thuê còn đó. Năm sau mình làm tốt hơn nha.'],
   },
-  { n: 3, name: 'Metro về hẻm', months: 12, debtPerMonth: 6000000, unlocks: [], soon: true },
+  {
+    // KICH-BAN-CHUONG-3.md. Bước 1: metro thi công (BigEvents, data/events.js metro). Các bước sau thêm unlock:
+    //   tang3 (Bước 3) · canHo (Bước 4) · nguoiLamDay (Bước 5) · boNoiThat, timKhach (Bước 6)
+    n: 3, name: 'Metro về hẻm', months: 12, debtPerMonth: 6000000,
+    unlocks: ['metro'],
+    goals: [
+      { id: 'tang3', text: 'Xây xong tầng 3' },
+      { id: 'quaMetro', text: 'Giữ người qua mùa metro', max: 2 },
+      { id: 'troXanh', text: 'Không thua Trọ Xanh' },
+      { id: 'rep', text: 'Giữ từ 4 sao', at: 4 },
+    ],
+    reward: 15000000,
+    intro: [
+      'Con ơi! Năm thứ ba rồi đó. Cô ở Đà Lạt coi tin thấy metro làm ngay đầu đường mình luôn!',
+      'Sáu tháng tới bụi với ồn dữ lắm. Người thuê sẽ than, khách xem phòng cũng thưa. Con ráng giữ chân người ta nha, ai đi lúc này khó kiếm người thay.',
+      'Mà qua được thì sướng: metro chạy rồi là hẻm mình hết bị chê xa. Giá phòng lên, người có tiền kéo tới.',
+      'Chị Hằng nói ngân hàng cho vay xây tầng 3 đó. Tầng trên cùng view đẹp mà nóng, con tính kỹ nha. Xây lúc metro đang đào thì người ta khổ gấp đôi.',
+      'Năm nay: xây xong tầng 3, giữ người qua mùa metro, đừng thua chú Hai, giữ từ 4 sao. Được hết cô thưởng 15 triệu!',
+    ],
+    outroGood: ['Metro chạy, tầng 3 sáng đèn, chú Hai cũng phải nể. Con giỏi quá trời!', 'Cô gửi con 15 triệu nè. Năm sau cô tính chuyện lớn hơn nữa…'],
+    outroBad: ['Năm nay cực quá ha con. Bụi bặm, ồn ào, mà con vẫn giữ được dãy trọ.', 'Năm sau metro chạy rồi, mình gỡ lại.'],
+  },
   { n: 4, name: 'Dãy thứ hai', months: 12, debtPerMonth: 7500000, unlocks: [], soon: true },
 ];
 ;// ===== data/story.js
@@ -613,6 +635,10 @@ DTC.data.traits = [
   { id: 'quen-tat-dien', name: 'Hay quên tắt điện', chapter: 2, hints: ['Em hay ngủ quên, đèn bật tới sáng.', 'Quạt nhà em chạy cả ngày à.'], power: 1.5, gossip: '{ai} đi làm mà máy lạnh vẫn chạy ro ro, đồng hồ điện quay tít.' },
   { id: 'hieu-khach', name: 'Hiếu khách',       chapter: 2, hints: ['Bạn em hay ghé chơi lắm.', 'Nhà em lúc nào cũng đông vui.'], refer: 0.25, gossip: 'Bạn bè {ai} tới hoài, ồn chút mà toàn người đàng hoàng.' },
   { id: 'ngai-giao-tiep', name: 'Ngại giao tiếp', chapter: 2, hints: ['Em ít nói lắm.', 'Em ở trong phòng là chính.'], gossip: '{ai} ít nói, chẳng thân ai mà cũng chẳng giận ai.' },
+
+  // ----- Chương 3 (mùa metro, data/events.js metro: tác dụng ở BigEvents.parts) -----
+  { id: 'di-ca-dem', name: 'Đi ca đêm',         chapter: 3, hints: ['Em làm ca đêm, sáng mới về.', 'Ban ngày em ngủ, ồn chút hổng sao.'], gossip: '{ai} 6 giờ sáng mới về, mở cửa cạch cạch, hàng xóm giật mình hoài.' },
+  { id: 'di-ung-bui', name: 'Dị ứng bụi',       chapter: 3, hints: ['Em hay hắt xì lắm, mũi yếu.', 'Chỗ này có bụi nhiều hông chủ trọ?'], gossip: '{ai} hắt xì suốt, khẩu trang đeo cả ngày.' },
 ];
 ;// ===== data/compat.js
 // Điểm hợp nhau giữa các kiểu người thuê (KICH-BAN-V1.md, mục "Quan hệ hàng xóm").
@@ -655,6 +681,7 @@ DTC.data.compatTraits = {
   'me-cay': { withType: { 'huu-tri': 3, 'gia-dinh': 1 } },
   'hieu-khach': { all: -1 },
   'ngai-giao-tiep': { mute: true },
+  'di-ca-dem': { all: -1 },          // Chương 3: về lúc 6 giờ sáng, mở cửa cạch cạch
 };
 ;// ===== data/upgrades.js
 // Nâng cấp theo bậc và sửa chữa (KICH-BAN-V1.md, mục "Phòng và nâng cấp"). js/systems/upkeep.js đọc các số này.
@@ -1105,10 +1132,104 @@ DTC.data.situations = [
   },
   {
     id: 'ev-metro-thi-cong', title: 'Metro bắt đầu thi công', who: 'none', scheduled: true,
-    say: 'Máy khoan, xe ủi rầm rầm đầu đường. Bụi bay vô tận trong hẻm. Thi công kéo dài nửa năm.',
+    say: 'Máy khoan, xe ủi rầm rầm đầu đường. Rào tôn dựng kín đầu hẻm, bụi bay vô tận trong hẻm. Thi công kéo dài nửa năm.',
     choices: [
-      { label: 'Lắp kính + máy lọc không khí cả dãy', cost: 4000000, effects: [{ money: -4000000 }, { event: 'metroThiCong' }, { ongoing: { months: 6, v: -1, to: 'all', why: 'thi công metro' } }], result: 'Đóng cửa kính lại là đỡ bụi hẳn. Người thuê than ít hơn.' },
+      { label: 'Lắp kính + máy lọc không khí cả dãy', cost: 4000000, effects: [{ money: -4000000 }, { event: 'metroThiCong' }, { metro: 'purifier' }, { ongoing: { months: 6, v: -1, to: 'all', why: 'thi công metro' } }], result: 'Đóng cửa kính lại là đỡ bụi hẳn. Người thuê than ít hơn.' },
+      { label: 'Nhờ chú Bảy xin ban quản lý dự án hỗ trợ', effects: [{ event: 'metroThiCong' }, { ifHood: 50,
+        yes: [{ money: -1000000 }, { metro: 'purifier' }, { ongoing: { months: 6, v: -1, to: 'all', why: 'thi công metro' } }, { result: 'Chú Bảy đi xin giùm, dự án hỗ trợ 3 triệu. Mình bù thêm 1 triệu là đủ lắp kính với máy lọc cả dãy.' }],
+        no: [{ ongoing: { months: 6, v: -3, to: 'all', why: 'thi công metro' } }, { result: 'Chú Bảy nói người ta chưa biết hẻm mình là ai, xin không được. Đành ráng chịu bụi. (Cần uy tín khu phố từ 50)' }] }] },
       { label: 'Ráng chịu', lazy: true, effects: [{ event: 'metroThiCong' }, { ongoing: { months: 6, v: -3, to: 'all', why: 'thi công metro' } }], result: 'Sáu tháng bụi bặm. Ai cũng ho, ai cũng than.' },
+    ],
+  },
+  // ----- Chương 3: mùa metro thi công (js/systems/events.js hẹn, data/events.js metro). Thao tác riêng: { metro: 'purifier' | 'haGia' | 'locKhi' | 'poach' | 'worker' }
+  {
+    id: 'mt-cup-dien', title: 'Đào trúng cáp, cúp điện', who: 'none', scheduled: true,
+    say: 'Máy xúc đầu đường đào trúng cáp điện. Cả hẻm tối thui, điện lực nói hai ngày mới nối lại.',
+    choices: [
+      { label: 'Thuê máy phát cho cả dãy', cost: 1500000, effects: [{ money: -1500000 }, { blackout: 2, gen: true }], result: 'Máy phát nổ giòn, dãy mình vẫn sáng đèn. Không ai than câu nào.' },
+      { label: 'Ráng chịu hai ngày', lazy: true, effects: [{ blackout: 2 }, { happy: -4, to: 'all' }, { happy: -4, to: 'type:streamer' }, { happy: -4, to: 'type:van-phong' }],
+        result: 'Hai ngày không điện. Mấy người làm online than trời: “Live đang hay mà sập nguồn!”',
+        car: { label: 'Cho người thuê ra ô tô sạc điện thoại', effects: [{ blackout: 2 }, { happy: -2, to: 'all' }], result: 'Cả dãy xếp hàng ra ô tô sạc điện thoại. Cực mà vui, ai cũng cảm ơn.' } },
+    ],
+  },
+  {
+    id: 'mt-nut-tuong', title: 'Nứt tường phòng {phong}', who: 'any', groundOnly: true, scheduled: true,
+    say: 'Máy ép cọc metro rung cả hẻm. Sáng ra {ai} chỉ vết nứt dài trên tường phòng {phong}: “Chủ trọ ơi, nhà có sập hông?”',
+    choices: [
+      { label: 'Tự kêu thợ sửa liền', cost: 2000000, effects: [{ money: -2000000 }, { happy: 2, to: 'who' }], result: 'Thợ trám xong trong buổi sáng, sơn lại phẳng lì, {ai} yên tâm hẳn.' },
+      { label: 'Làm đơn đòi dự án bồi thường', effects: [{ ifHood: 50,
+        yes: [{ money: 5000000 }, { money: -2000000 }, { result: 'Có chú Bảy ký xác nhận, dự án đền 5 triệu. Sửa hết 2 triệu, còn dư.' }],
+        no: [{ dur: -15 }, { happy: -5, to: 'who' }, { money: 1000000 }, { result: 'Đơn nằm chờ cả tháng, cuối cùng dự án đền có 1 triệu. Cả tháng ở với vết nứt, {ai} ấm ức lắm. (Cần uy tín khu phố từ 50)' }] }] },
+      { label: 'Kệ, nứt chút xíu thôi', lazy: true, effects: [{ dur: -15 }, { happy: -5, to: 'who' }], result: 'Vết nứt cứ dài ra. Đêm nào {ai} cũng ngó lên tường.' },
+    ],
+  },
+  {
+    id: 'mt-cong-nhan', title: 'Công nhân metro hỏi thuê ngắn hạn', who: 'none', scheduled: true,
+    say: 'Anh Lực với anh Tâm, công nhân metro, hỏi thuê một phòng 3 tháng: “Tụi em trả trước luôn, giá cao hơn chút cũng được. Tụi em đi ca đêm, sáng mới về.”',
+    choices: [
+      { label: 'Cho thuê phòng trống (trả trước 3 tháng, giá +30%)', effects: [{ metro: 'worker' }], result: 'Hai anh dọn vô liền, đóng đủ 3 tháng tiền phòng. Hết công trình thì tự dọn đi.' },
+      { label: 'Thôi, để dành khách lâu dài', lazy: true, effects: [], result: '“Dạ, phòng con để dành khách lâu dài.” Hai anh gật đầu, qua hỏi bên Trọ Xanh.' },
+    ],
+  },
+  {
+    id: 'mt-bui-phoi', title: 'Bụi bám đồ phơi', who: 'none', scheduled: true,
+    say: 'Gió thổi bụi công trường bay vô sân phơi. Đồ mới giặt xong đã lấm tấm nâu. Cả dãy càm ràm.',
+    choices: [
+      { label: 'Mua lưới che sân phơi', cost: 800000, effects: [{ money: -800000 }, { happy: 1, to: 'all' }], result: 'Lưới xanh che kín sân phơi. Đồ khô sạch sẽ, cả dãy khen chủ trọ chu đáo.' },
+      { label: 'Kệ, phơi trong phòng đi', lazy: true, effects: [{ happy: -5, to: 'trait:sach-se' }], result: 'Ai sạch sẽ thì giặt đi giặt lại, mặt nhăn như khỉ ăn ớt.' },
+    ],
+  },
+  {
+    id: 'mt-cam-duong', title: 'Phân luồng, shipper than', who: 'type:shipper', scheduled: true,
+    say: 'Đầu hẻm rào kín, xe máy phải đi vòng ra tận chợ. {ai} than: “Mỗi đơn chạy thêm hai cây số, chủ trọ ơi!”',
+    choices: [
+      { label: 'Cho shipper gửi xe trong sân, khỏi tính tiền', effects: [{ happy: -1, to: 'all' }, { happy: 5, to: 'type:shipper' }], result: 'Shipper dắt xe vô sân, đi bộ ra đường lớn lấy hàng. Sân chật chút, người khác hơi khó chịu.' },
+      { label: 'Thôi, ai cũng khổ như nhau', lazy: true, effects: [{ happy: -3, to: 'type:shipper' }], result: '{ai} thở dài, ngày nào cũng chạy vòng.' },
+    ],
+  },
+  {
+    id: 'mt-quy-hem', face: 'chuBay', title: 'Góp quỹ hẻm mùa metro', who: 'none', scheduled: true, unlock: 'khuPho',
+    say: 'Chú Bảy đi từng nhà: “Bụi quá, tổ dân phố góp quỹ thuê người rửa đường mỗi tuần, làm mái che đầu hẻm. Nhà con góp bao nhiêu?”',
+    choices: [
+      { label: 'Góp 1 triệu', cost: 1000000, effects: [{ money: -1000000 }, { hood: 5 }], result: 'Chú Bảy ghi sổ, gật gù: “Vậy là được rồi con.”' },
+      { label: 'Góp 3 triệu', cost: 3000000, effects: [{ money: -3000000 }, { hood: 10 }, { close: { coTu: 3, chuBay: 3 } }], result: 'Chú Bảy cảm động. Cô Tư nghe kể, đi khoe khắp hẻm: “Chủ trọ đó chịu chơi ghê!”' },
+      { label: 'Không góp', lazy: true, effects: [{ hood: -3 }], result: 'Chú Bảy không nói gì, mà hẻm này ai cũng biết.' },
+    ],
+  },
+  {
+    id: 'mt-chu-hai-ha-gia', face: 'chuHai', title: 'Chú Hai thừa nước đục', who: 'none', scheduled: true,
+    say: 'Chú Hai treo bảng mới: “TRỌ XANH CUỐI HẺM – KHÔNG BỤI – GIẢM 10%”. Người thuê bên mình nhìn qua, xì xào.',
+    choices: [
+      { label: 'Giảm 100k mỗi phòng tới hết mùa thi công', effects: [{ metro: 'haGia' }, { happy: 3, to: 'all' }], result: 'Người thuê mừng: “Chủ trọ biết điều ghê.” Không ai còn ngó qua Trọ Xanh.' },
+      { label: 'Tặng mỗi phòng một máy lọc không khí (1tr/phòng)', effects: [{ metro: 'locKhi' }], result: 'Máy lọc chạy rì rì, phòng mát mà sạch. Người thuê khoe lên nhóm review luôn.' },
+      { label: 'Kệ chú', lazy: true, effects: [{ metro: 'poach' }], result: 'Hai tháng tới ai đang buồn mà nghe chú Hai rủ là dễ qua bển lắm đó.' },
+    ],
+  },
+  {
+    id: 'mt-chu-hai-luoi', face: 'chuHai', title: 'Chú Hai rủ góp lưới che', who: 'none', scheduled: true,
+    say: 'Chú Hai ghé qua: “Bụi quá con. Hai dãy mình góp tiền mua lưới che chung cho cả hẻm hông? Chú bỏ một nửa.”',
+    choices: [
+      { label: 'Góp 1 triệu với chú', cost: 1000000, effects: [{ money: -1000000 }, { hood: 3 }, { rival: { rel: 1 } }, { happy: 1, to: 'all' }], result: 'Lưới che giăng từ đầu hẻm tới cuối hẻm. Chú Hai cười: “Làm ăn chung vậy mới vui.”' },
+      { label: 'Thôi chú, con kẹt', lazy: true, effects: [], result: 'Chú Hai gật đầu: “Ừ, để chú tự lo.”' },
+    ],
+  },
+  {
+    id: 'mt-dem-on', title: 'Đổ bê tông xuyên đêm', who: 'none', scheduled: true,
+    say: 'Công trường đổ bê tông trụ cầu tới 3 giờ sáng. Xe bồn gầm rú, đèn pha rọi sáng trưng cả hẻm. Không ai ngủ được.',
+    choices: [
+      { label: 'Đi phản ánh với chú Bảy', effects: [{ ifHood: 40,
+        yes: [{ happy: 2, to: 'all' }, { result: 'Chú Bảy lên phường nói một tiếng, công trường dời giờ đổ bê tông. Cả dãy ngủ ngon.' }],
+        no: [{ happy: -3, to: 'all' }, { result: 'Chú Bảy nói chưa giúp được. Đêm nào cũng rầm rầm. (Cần uy tín khu phố từ 40)' }] }] },
+      { label: 'Phát nút tai cho cả dãy', cost: 200000, effects: [{ money: -200000 }, { happy: -1, to: 'all' }], result: 'Nút tai bớt được chút. Mà ồn cỡ đó thì cũng ráng thôi.' },
+      { label: 'Kệ, vài bữa là xong', lazy: true, effects: [{ happy: -3, to: 'all' }, { happy: -3, to: 'type:huu-tri' }, { happy: -3, to: 'type:gia-dinh' }], result: 'Mấy đêm liền không ai ngủ. Người già với con nít khổ nhất.' },
+    ],
+  },
+  {
+    id: 'mt-xong', face: 'chuBay', title: 'Metro dỡ rào!', who: 'none', scheduled: true,
+    say: 'Sáng nay công trường dỡ rào tôn, đường mới trải nhựa phẳng lì. Cầu cạn đã nối xong, chỉ chờ ngày tàu chạy. Chú Bảy rủ cả hẻm dọn dẹp.',
+    choices: [
+      { label: 'Rủ cả hẻm dọn dẹp, nấu nồi chè', cost: 1000000, effects: [{ money: -1000000 }, { event: 'metroXong' }, { hood: 5 }, { happy: 3, to: 'all' }], result: 'Cả hẻm quét dọn, chiều ngồi ăn chè đậu xanh. Sáu tháng bụi bặm coi như qua.' },
+      { label: 'Thôi, dọn dãy mình là được', lazy: true, effects: [{ event: 'metroXong' }], result: 'Hết bụi rồi. Người thuê thở phào.' },
     ],
   },
   {
@@ -2412,11 +2533,12 @@ DTC.data.rival = {
 //   random: season ('mua' | 'nong' …) + chance mỗi tháng, từ chương from, mỗi chương tối đa một lần
 // Thao tác riêng (events.js): { event: 'metroTin' | 'metroChay' } đổi giá hợp lý · { flood: true } ngập · { blackout: n } mất điện n ngày
 //   (gen: true có máy phát, dãy mình vẫn sáng đèn) · { rentAll: n } giá thuê cả dãy ± · { ifHood: n, yes, no } (hood.js)
-// Chương 3, 4 chưa làm (Bước 7–8): sự kiện của chương đó đã có sẵn, tới chương đó tự chạy (thử: ?chuong=3).
+// Chương 3 (KICH-BAN-CHUONG-3.md): metro thi công 6 tháng (metro bên dưới), dỡ rào, metro chạy. Chương 4 chưa làm.
 DTC.data.events = {
   list: [
     { id: 'metro-tin', chapter: 2, at: 10, day: 6, sit: 'ev-metro-tin' },          // cuối Chương 2: cô Tư kể tin metro
     { id: 'metro-thi-cong', chapter: 3, at: 0, day: 4, sit: 'ev-metro-thi-cong' }, // 6 tháng đầu Chương 3: bụi, ồn
+    { id: 'metro-xong', chapter: 3, at: 6, day: 3, sit: 'mt-xong' },               // Chương 3: dỡ rào, hết bụi
     { id: 'metro-chay', chapter: 3, at: 11, day: 5, sit: 'ev-metro-chay' },        // cuối Chương 3: metro chạy
     { id: 'mo-duong', chapter: 4, at: 3, day: 8, sit: 'ev-mo-duong' },             // Chương 4: mở rộng đường
     { id: 'ngap', random: true, season: 'mua', chance: 0.25, from: 2, sit: 'ev-ngap' },          // ngập lịch sử
@@ -2430,8 +2552,32 @@ DTC.data.events = {
   news: {
     metroTin: 'Tin đồn metro: giá hợp lý các phòng +5%',
     metroThiCong: 'Metro đang thi công: bụi, ồn',
+    metroXong: 'Metro xong phần đào, đường mới trải nhựa, chờ ngày chạy',
     metroChay: 'Metro đã chạy: giá hợp lý +20%, người có tiền tới xem nhiều hơn',
     moDuong: 'Đường mở rộng',
+  },
+  // ----- Chương 3: mùa metro thi công (js/systems/events.js, KICH-BAN-CHUONG-3.md mục Metro) -----
+  //   Bắt đầu khi chọn ở ev-metro-thi-cong (news 'metroThiCong'), hết khi mt-xong (news 'metroXong').
+  metro: {
+    // 8 tình huống thi công rải tháng 1–5 của chương, mỗi tháng tối đa perMonth cái. pref: sớm nhất từ tháng đó (ưu tiên đúng tháng)
+    sits: [
+      { sit: 'mt-quy-hem', pref: 1 }, { sit: 'mt-cong-nhan', pref: 2 }, { sit: 'mt-chu-hai-ha-gia', pref: 3 },
+      { sit: 'mt-cup-dien' }, { sit: 'mt-nut-tuong' }, { sit: 'mt-bui-phoi' }, { sit: 'mt-cam-duong' }, { sit: 'mt-dem-on' },
+    ],
+    perMonth: 2,
+    viewerCut: 1,            // đầu tháng mỗi phòng trống bớt 1 người xem (còn ít nhất 1)
+    trickleMul: 0.6,         // người xem rải rác giữa tháng
+    typeMul: { 'cong-nhan': 1.5, 'gia-dinh': 0.6 },   // kiểu người tới xem: công nhân đông, gia đình có con nhỏ ngại bụi
+    viewerLine: 0.35,        // tỉ lệ người xem than đường đào (lời giới thiệu)
+    shopMul: 0.8,            // tiệm tạp hoá: khách vãng lai ít đi
+    lunch: { from: 11, to: 13, n: 3, items: ['nuoc', 'mi', 'ngot', 'caphe'], share: 0.65 },   // công nhân ghé mua trưa: thêm n khách/ngày
+    rivalRep: -0.2,          // Trọ Xanh cũng khổ (danh tiếng trôi về base thấp hơn)
+    traits: { 'sach-se': -1, 'kho-tinh': -1 },        // nét riêng ghét bụi / ồn: thêm mỗi tháng
+    dust: -2,                // nét dị ứng bụi: mỗi tháng (có máy lọc không khí thì không sao)
+    night: 1,                // nét đi ca đêm: ngủ ngày, không nghe khoan (bù phần than thi công)
+    worker: { months: 3, priceMul: 1.3, name: 'Lực', call: 'anh Lực', age: 31 },   // mt-cong-nhan: thuê ngắn hạn, trả trước
+    haGia: 100000,           // mt-chu-hai-ha-gia: giảm mỗi phòng có người tới hết mùa thi công
+    lockhi: 1000000,         // máy lọc không khí mỗi phòng có người
   },
 };
 ;// ===== data/kiosk.js
@@ -4917,6 +5063,10 @@ DTC.data.lines = {
     motMinh: ['Phòng mới tinh nè!', 'Giá rẻ nhất hẻm nè!', 'Khách ơi, ghé coi phòng!', 'Mới sơn lại, đẹp chưa?'],
     khoe: ['Bên chú mới lắp máy lạnh hết.', 'Tháng này bên chú kín phòng.', 'Làm ăn mà, ai rẻ người ta ở.', 'Chú làm trọ ba chục năm rồi.'],
   },
+  // Chương 3: mùa metro thi công (viewing.js: người xem than đường đào)
+  metro: {
+    nguoiXem: ['Đường đào tùm lum, kiếm muốn xỉu.', 'Rào chắn đầu hẻm, em chạy vòng ba vòng mới tới.', 'Bụi quá trời, mà nghe nói metro xong là ngon lắm.', 'Gần công trường metro hả? Ồn hông chủ trọ?'],
+  },
   baXoi: { rao: ['Xôi nóng đâyyy!', 'Xôi mặn xôi ngọt đây!', 'Xôi gấc xôi đậu nè!'] },
   xeRac: { rao: ['Rác đâyyy!', 'Đổ rác nè bà con ơi!', 'Leng keng… rác đây!'] },
 
@@ -4960,6 +5110,8 @@ DTC.data.linesTrend = [
   { text: 'Thôi kệ, tới đâu hay tới đó.',          who: 'chung', kind: 'motMinh', year: 2026 },
   { text: 'Chủ trọ dỗ khéo vậy ai mà cãi lại.',    who: 'chung', kind: 'giuChan', year: 2026 },
   { text: 'Ok fine, em quay xe, ở lại!',            who: 'chung', kind: 'giuChan', year: 2026 },
+  { text: 'Đường vô hẻm như mê cung, em lạc ba lần.', who: 'metro', kind: 'nguoiXem', year: 2026 },
+  { text: 'Bụi metro mà em vẫn ráng tới, tâm huyết ghê chưa.', who: 'metro', kind: 'nguoiXem', year: 2026 },
   { text: 'Phòng này đúng vibe luôn.',             who: 'chung', kind: 'dongY', year: 2026 },
   { text: 'Một chữ thôi: khum.',                   who: 'chung', kind: 'boDi', year: 2026 },
   // Theo kiểu người
@@ -6290,7 +6442,7 @@ DTC.State = {
 // Mỗi chương mở thêm tính năng (DTC.Chapters.has('hopDong')...), có mục tiêu và thưởng cuối chương.
 // Vào chương mới: lưu một bản "đầu chương" (thua thì chơi lại từ đầu chương, xem core/save.js).
 // state.chapter = { n, startM (tháng bắt đầu chương), intro (Cô Ba đã gọi giới thiệu chưa), pending (chương sắp vào),
-//                   done: { n: { ok, goals: [{ id, ok }] } } }
+//                   done: { n: { ok, goals: [{ id, ok }] } }, metroLost (Chương 3: số người dọn đi vì buồn trong mùa metro) }
 // Sự kiện: chapter:start { chapter } · chapter:end { chapter, ok, goals, reward }
 (function () {
   const D = () => DTC.data.chapters;
@@ -6306,6 +6458,21 @@ DTC.State = {
       return { ok: n >= total, text: n + '/' + total + ' phòng có người' };
     },
     rep: g => ({ ok: DTC.state.rep >= g.at, text: DTC.state.rep.toFixed(1).replace('.', ',') + '/' + String(g.at).replace('.', ',') + ' sao' }),
+    // Chương 3
+    tang3: () => {
+      const s = DTC.state, ok = !!s.built.tang3;
+      return { ok, text: ok ? 'tầng 3 xong' : s.construction && s.construction.key === 'tang3' ? 'đang xây tầng 3' : 'chưa xây tầng 3' };
+    },
+    // Trong mùa metro thi công không quá g.max người dọn đi vì buồn (đếm ở tenant:out, state.chapter.metroLost)
+    quaMetro: g => {
+      const n = DTC.state.chapter.metroLost || 0, ok = n <= g.max, work = DTC.BigEvents.metroWork;
+      return { ok, text: work || !DTC.BigEvents.metroDone ? 'mùa metro: đã đi ' + n + '/' + g.max + ' người' : ok ? 'qua mùa metro' : 'mất ' + n + ' người mùa metro' };
+    },
+    troXanh: () => {
+      const R = DTC.Rival, hoa = R.open && R.mode === 'hoa', mine = DTC.state.rep, theirs = R.open ? R.rep : 0;
+      const f = n => n.toFixed(1).replace('.', ',');
+      return { ok: hoa || mine > theirs, text: hoa ? 'đã bắt tay chú Hai' : R.open ? 'mình ' + f(mine) + ' · Trọ Xanh ' + f(theirs) + ' sao' : 'Trọ Xanh chưa mở' };
+    },
   };
 
   DTC.module('Chapters', {
@@ -6315,6 +6482,11 @@ DTC.State = {
       // Trả xong nợ Chương 1 (Endings): tháng sau vào Chương 2
       DTC.on('game:ending', () => { const c = DTC.state.chapter; if (c.n === 1 && !c.pending) c.pending = 2; });
       DTC.on('month:start', () => this.monthStart());
+      // Chương 3: người dọn đi vì buồn (hài lòng thấp, nhảy sang Trọ Xanh) trong mùa metro thi công
+      DTC.on('tenant:out', ({ reason }) => {
+        const c = DTC.state.chapter;
+        if (c.n === 3 && DTC.BigEvents.metroWork && (reason === 'khongHaiLong' || reason === 'troXanh')) c.metroLost = (c.metroLost || 0) + 1;
+      });
     },
 
     // Bản lưu cũ vừa nâng lên Chương 2 (chưa có bản đầu chương): chụp luôn
@@ -6342,7 +6514,7 @@ DTC.State = {
 
     begin(n) {
       const s = DTC.state, c = s.chapter;
-      c.n = n; c.startM = s.time.m; c.intro = false; c.pending = null;
+      c.n = n; c.startM = s.time.m; c.intro = false; c.pending = null; c.metroLost = 0;
       DTC.emit('chapter:start', { chapter: this.data });
       setTimeout(() => DTC.Save.checkpoint(), 0);      // chờ mọi hệ thống xử lý xong đầu tháng rồi mới chụp bản đầu chương
     },
@@ -6351,7 +6523,9 @@ DTC.State = {
       const s = DTC.state, c = s.chapter;
       if (c.pending) { this.begin(c.pending); return; }
       const d = this.data;
-      if (!d.goals || c.done[c.n] || s.time.m < c.startM + d.months) return;
+      // Đã xong chương này (bản trước chương sau còn "sắp có"), giờ chương sau đã mở: vào luôn
+      if (c.done[c.n]) { const nx = D().find(x => x.n === c.n + 1); if (nx && !nx.soon) this.begin(nx.n); return; }
+      if (!d.goals || s.time.m < c.startM + d.months) return;
       // Hết chương: chấm mục tiêu, thưởng
       const goals = this.goals(), ok = goals.every(g => g.ok);
       c.done[c.n] = { ok, goals: goals.map(g => ({ id: g.id, ok: g.ok })) };
@@ -6725,7 +6899,7 @@ DTC.State = {
 
   function pickType() {
     const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open);
-    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1));
+    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id));   // Chương 3: mùa metro
     let r = U.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < types.length; i++) { r -= w[i]; if (r <= 0) return types[i]; }
     return types[0];
@@ -6767,7 +6941,8 @@ DTC.State = {
       id: 'v' + s.viewing.nextId++, name, call, gender, type: type.id, age, budget, traits,
       hints: traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
       budgetHint: [lo, lo + 300000],
-      intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.' : DTC.Lines.pick([type.id], 'gioiThieu'),
+      intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.'
+        : DTC.BigEvents.metroWork && U.chance(DTC.data.events.metro.viewerLine) ? DTC.Lines.pick(['metro'], 'nguoiXem') : DTC.Lines.pick([type.id], 'gioiThieu'),
       look: DTC.Looks.random(type.id, U.random, gender),
       room, arrive, leave: arrive + U.rand(CV.stayDays[0], CV.stayDays[1]) + DTC.Hood.stayBonus,   // thân anh Sơn: ngồi quán đợi thêm
       arrived: false, bargained: false, counter: null,
@@ -6805,6 +6980,7 @@ DTC.State = {
         if (s.rep < 2.5) n = Math.max(1, n - 1);
         if (DTC.Specials.viral) n += 1;                    // V2: clip Vy – Vân đang nổi
         n = Math.max(1, n - DTC.Rival.viewerCut);          // V2 Bước 6: Trọ Xanh hơn sao thì giành bớt khách
+        n = Math.max(1, n - DTC.BigEvents.viewerCut);      // Chương 3: đường đào tùm lum, ít người kiếm tới
         if (U.chance(DTC.Home.viewMul - 1)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
         let at = start + U.rand(0.08, 0.4);
         for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
@@ -6876,7 +7052,7 @@ DTC.State = {
       const s = DTC.state;
       for (const room of this.emptyRooms()) {
         if (s.viewing.list.some(v => v.room === room)) continue;
-        if (U.chance(CV.dailyChance * s.rep / 3 * (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
+        if (U.chance(CV.dailyChance * s.rep / 3 * (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul * DTC.BigEvents.trickleMul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
       }
     },
 
@@ -7651,6 +7827,7 @@ DTC.State = {
     out.push(...DTC.Life.parts(t));
     out.push(...DTC.Kiosk.parts(t));
     out.push(...DTC.Spots.parts(t));
+    out.push(...DTC.BigEvents.parts(t));                       // Chương 3: mùa metro thi công, nét riêng than bụi / ồn
     out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
     // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
     const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);
@@ -9580,7 +9757,7 @@ DTC.State = {
     price(room) { return Math.round(DTC.House.fairPrice(room) * (1 - D().priceCut) / 10000) * 10000; },
 
     init() {
-      DTC.on('chapter:start', ({ chapter }) => { if (chapter.n === 2) this.plan(); });
+      DTC.on('chapter:start', ({ chapter }) => { if (chapter.n >= 2) this.plan(); });
       DTC.on('month:start', () => this.monthStart());
     },
     afterLoad(s) { if (s.chapter.n >= 2 && s.rival.planM == null && !s.rival.open) this.plan(); },
@@ -9609,7 +9786,7 @@ DTC.State = {
         return;
       }
       // Danh tiếng trôi về mức của chế độ hiện tại, phòng có người theo danh tiếng
-      const base = D().base[r.mode];
+      const base = D().base[r.mode] + (DTC.BigEvents.metroWork ? DTC.data.events.metro.rivalRep : 0);   // Chương 3: bên đó cũng bụi
       r.rep = U.clamp(r.rep + U.clamp(base - r.rep, -D().drift, D().drift) + U.rand(-D().noise, D().noise), 1.5, 4.8);
       r.rep = Math.round(r.rep * 100) / 100;
       r.full = U.clamp(Math.round((r.rep - 2.4) * 4) + U.int(-1, 1) + Math.min(2, r.poached), 1, D().rooms);
@@ -9634,7 +9811,7 @@ DTC.State = {
     // Cuối tháng (happiness.js): người này có nhảy trọ sang Trọ Xanh không
     poach(t) {
       if (!this.open || t.happy >= D().poachBelow) return false;
-      return U.chance(D().poach[S().mode] || 0);
+      return U.chance((D().poach[S().mode] || 0) * DTC.BigEvents.poachMul);   // Chương 3: chú Hai hạ giá câu khách mùa metro
     },
     poached(t) { S().poached++; DTC.emit('rival:poach', { tenant: t }); },
 
@@ -9680,39 +9857,117 @@ DTC.State = {
 //   - Ngẫu nhiên theo mùa: ngập lịch sử (mùa mưa), mất điện cả tuần (mùa nóng); mỗi chương tối đa một lần.
 //   - Giá hợp lý nhân theo tin metro (house.js), người xem chịu chi hơn khi metro chạy (viewing.js).
 //   - Ngập: nước ngập hẻm vài ngày (vẽ), phòng tầng trệt mất độ bền, hư đồ. Mất điện: tối không đèn (people.js, hood-scene.js).
-// state.events = { done: { id hoặc id:chương: tháng }, price: null | 'metroTin' | 'metroChay', news: [khoá], floodUntil, blackoutUntil, gen }
+//   Chương 3 (KICH-BAN-CHUONG-3.md, data/events.js metro):
+//   - Mùa metro thi công (metroWork): từ lúc chọn ở ev-metro-thi-cong tới mt-xong. 8 tình huống 'mt-…' rải tháng 1–5 của chương.
+//     Người xem thưa (viewing.js), tiệm tạp hoá ít khách vãng lai mà có công nhân ghé mua trưa (shop.js, shop-scene.js),
+//     Trọ Xanh cũng khổ (rival.js), vài nét riêng than thêm (parts, happiness.js).
+//   - Tuyến metro trên cảnh (js/gfx/metro-scene.js) theo metroStage(): trụ → dầm → cầu xong → chạy thử → chạy thật.
+// state.events = { done: { id hoặc id:chương: tháng }, price: null | 'metroTin' | 'metroChay', news: [khoá], floodUntil, blackoutUntil, gen,
+//                  metro: { sits: { id: tháng đã hẹn }, purifier (đã có máy lọc không khí), poachUntil, stage (thử: ép giai đoạn trên cảnh) } }
 //   (ngày tuyệt đối: tháng × 30 + ngày)
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.events;
   const E = () => DTC.state.events;
+  const MD = () => DTC.data.events.metro;
   const today = () => DTC.state.time.m * DTC.CONFIG.time.daysPerMonth + DTC.state.time.day;
+  const blankMetro = () => ({ sits: {}, purifier: false, poachUntil: -1, stage: null });
+
+  // Tình huống thi công còn hợp lúc này không (cần có ai / có gì để xảy ra)
+  const fits = {
+    'mt-cong-nhan': () => DTC.Viewing.emptyRooms().length > 0,
+    'mt-cam-duong': () => DTC.Tenants.list().some(t => t.type === 'shipper' && t.leavingAt == null),
+    'mt-nut-tuong': () => DTC.Tenants.list().some(t => DTC.House.floorOf(t.room) === 0 && t.leavingAt == null),
+    'mt-chu-hai-ha-gia': () => DTC.Rival.open,
+  };
 
   DTC.module('BigEvents', {
-    newGame(s) { s.events = { done: {}, price: null, news: [], floodUntil: -1, blackoutUntil: -1, gen: false }; },
+    newGame(s) { s.events = { done: {}, price: null, news: [], floodUntil: -1, blackoutUntil: -1, gen: false, metro: blankMetro() }; },
+    afterLoad(s) { if (!s.events.metro) s.events.metro = blankMetro(); },
 
     get priceMul() { const e = DTC.state && DTC.state.events; return e && e.price ? D().priceMul[e.price] || 1 : 1; },
     get budgetMul() { const e = DTC.state && DTC.state.events; return e && e.price ? D().budgetMul[e.price] || 1 : 1; },
     get flooding() { const e = DTC.state && DTC.state.events; return !!e && today() <= e.floodUntil; },
     get blackout() { const e = DTC.state && DTC.state.events; return !!e && today() <= e.blackoutUntil; },
     get lightsOut() { return this.blackout && !E().gen; },       // dãy mình tối (không có máy phát)
-    news() { return (E().news || []).map(k => D().news[k]).filter(Boolean); },
+    news() {
+      return (E().news || []).map(k => {
+        const t = D().news[k];
+        if (k === 'metroThiCong' && t && this.metroMonth >= 0) return t + ' (tháng ' + Math.min(6, this.metroMonth + 1) + '/6)';
+        return t;
+      }).filter(Boolean);
+    },
 
-    init() { DTC.on('month:start', () => this.monthStart()); },
+    // ----- Chương 3: metro -----
+    // Đang mùa thi công (bụi, ồn): từ lúc khởi công tới khi dỡ rào
+    get metroWork() { const e = DTC.state && DTC.state.events; return !!e && (e.news || []).includes('metroThiCong'); },
+    // Đã qua mùa thi công
+    get metroDone() { const e = DTC.state && DTC.state.events; return !!e && ((e.news || []).includes('metroXong') || e.price === 'metroChay'); },
+    get metroRunning() { const e = DTC.state && DTC.state.events; return !!e && e.price === 'metroChay'; },
+    get purifier() { const e = DTC.state && DTC.state.events; return !!(e && e.metro && e.metro.purifier); },
+    // Bên Trọ Xanh đang câu khách mạnh (mt-chu-hai-ha-gia, chọn Kệ): tỉ lệ nhảy trọ ×2
+    get poachMul() { const e = DTC.state && DTC.state.events; return e && e.metro && e.metro.poachUntil >= DTC.state.time.m ? 2 : 1; },
+    // Tháng thứ mấy của Chương 3 (0 = tháng vào chương); chưa tới Chương 3: −1; đã qua: 99
+    get metroMonth() {
+      const s = DTC.state, c = s && s.chapter;
+      if (!c) return -1;
+      return c.n === 3 ? s.time.m - c.startM : c.n > 3 ? 99 : -1;
+    },
+    // Tuyến metro trên cảnh: 0 chưa có · 1 trụ đầu tiên · 2 thêm trụ · 3 dầm · 4 cầu xong · 5 chạy thử · 6 chạy thật
+    metroStage() {
+      const e = DTC.state && DTC.state.events;
+      if (!e) return 0;
+      if (e.metro && e.metro.stage != null) return e.metro.stage;
+      if (e.price === 'metroChay') return 6;
+      const k = this.metroMonth;
+      return k < 0 ? 0 : k >= 11 ? 6 : k >= 9 ? 5 : k >= 6 ? 4 : k >= 4 ? 3 : k >= 2 ? 2 : 1;
+    },
+    // Ảnh hưởng mùa thi công cho người xem phòng / tiệm (viewing.js, shop.js hỏi)
+    get viewerCut() { return this.metroWork ? MD().viewerCut : 0; },
+    get trickleMul() { return this.metroWork ? MD().trickleMul : 1; },
+    typeMul(id) { return this.metroWork ? MD().typeMul[id] || 1 : 1; },
+    get shopMul() { return this.metroWork ? MD().shopMul : 1; },
+    // Giờ trưa công nhân metro ghé tiệm
+    get lunchTime() { const L = MD().lunch, h = DTC.Clock.hour; return this.metroWork && h >= L.from && h < L.to; },
+
+    // Hài lòng cuối tháng (happiness.js): nét riêng than bụi / ồn
+    parts(t) {
+      if (!this.metroWork) return [];
+      const M = MD(), out = [];
+      for (const id of t.traits) {
+        if (M.traits[id]) out.push({ v: M.traits[id], why: id === 'sach-se' ? 'bụi metro bám đồ' : 'ồn công trường' });
+        if (id === 'di-ung-bui' && !this.purifier) out.push({ v: M.dust, why: 'dị ứng bụi metro' });
+        if (id === 'di-ca-dem') out.push({ v: M.night, why: 'ngủ ngày, ít nghe khoan' });
+      }
+      return out;
+    },
+
+    init() {
+      DTC.on('month:start', () => this.monthStart());
+      // Vào chương giữa tháng (thử nghiệm ?chuong=3): hẹn luôn chuyện tháng 0. Vào chương lúc đầu tháng thì để monthStart hẹn,
+      // vì Situations bốc tình huống tháng mới (plan) chạy sau chapter:start và xoá hàng đợi.
+      DTC.on('chapter:start', () => { if (DTC.state.sit.m === DTC.state.time.m) this.fixed(); });
+    },
 
     monthStart() {
       const s = DTC.state, ev = E(), ch = s.chapter, md = DTC.Clock.monthData;
       for (const x of D().list) {
-        if (x.random) {
-          const key = x.id + ':' + ch.n;
-          if (ch.n < x.from || ev.done[key] != null || md.season !== x.season || !U.chance(x.chance)) continue;
-          ev.done[key] = s.time.m;
-          this.schedule(x, U.int(5, 24));
-        } else {
-          if (ch.n !== x.chapter || s.time.m - ch.startM !== x.at || ev.done[x.id] != null) continue;
-          ev.done[x.id] = s.time.m;
-          this.schedule(x, x.day);
-        }
+        if (!x.random) continue;
+        const key = x.id + ':' + ch.n;
+        if (ch.n < x.from || ev.done[key] != null || md.season !== x.season || !U.chance(x.chance)) continue;
+        ev.done[key] = s.time.m;
+        this.schedule(x, U.int(5, 24));
+      }
+      this.fixed();
+      this.metroMonthStart();
+    },
+    // Sự kiện hẹn theo chương (mỗi cái một lần)
+    fixed() {
+      const s = DTC.state, ev = E(), ch = s.chapter;
+      for (const x of D().list) {
+        if (x.random || ch.n !== x.chapter || s.time.m - ch.startM !== x.at || ev.done[x.id] != null) continue;
+        ev.done[x.id] = s.time.m;
+        this.schedule(x, x.day);
       }
     },
     schedule(x, day) {
@@ -9720,13 +9975,75 @@ DTC.State = {
       DTC.Situations.schedule(x.sit, null, null, Math.max(day + 0.4, s.time.day + s.time.t + 0.3));
     },
 
-    // Thao tác tình huống: { event } · { flood } · { blackout, gen } · { rentAll }
+    // Đầu tháng trong mùa thi công: hẹn tình huống 'mt-…' (tháng 1–5 của chương); lỡ quá tháng 6 mà chưa dỡ rào thì tự hết
+    metroMonthStart() {
+      const k = this.metroMonth;
+      if (!this.metroWork) return;
+      if (k >= 7) { this.effect({ event: 'metroXong' }); return; }
+      if (k >= 1 && k <= 5) this.planSits(k);
+    },
+    planSits(k, fast) {
+      const s = DTC.state, ms = E().metro, M = MD();
+      const ok = x => !fits[x.sit] || fits[x.sit]();
+      const left = M.sits.filter(x => ms.sits[x.sit] == null && (fast || !x.pref || x.pref <= k));
+      // Ưu tiên chuyện đúng tháng của nó, còn lại bốc ngẫu nhiên
+      const rest = left.filter(x => x.pref !== k && ok(x)).map(x => [U.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+      const pick = left.filter(x => x.pref === k && ok(x)).concat(rest);
+      const remain = M.sits.filter(x => ms.sits[x.sit] == null).length;
+      const n = fast ? pick.length : Math.min(M.perMonth, Math.max(1, Math.ceil(remain / Math.max(1, 6 - k))), pick.length);
+      const start = Math.max(5, s.time.day + 1), days = [];
+      for (const x of pick.slice(0, n)) {
+        let day = start;
+        for (let i = 0; i < 10; i++) { day = U.int(start, 25); if (!days.some(d => Math.abs(d - day) < 4)) break; }
+        days.push(day);
+        ms.sits[x.sit] = s.time.m;
+        const id = x.sit === 'mt-chu-hai-ha-gia' && DTC.Rival.mode === 'hoa' ? 'mt-chu-hai-luoi' : x.sit;   // đã bắt tay chú Hai: chuyện khác
+        DTC.Situations.schedule(id, null, null, fast ? s.time.day + s.time.t + 0.3 + days.length * 0.8 : day + U.rand(0.2, 0.6));
+      }
+      if (k >= 5 && !fast) for (const x of M.sits) if (ms.sits[x.sit] == null) ms.sits[x.sit] = -1;   // hết mùa: chuyện không hợp thì thôi
+    },
+
+    // Công nhân metro thuê ngắn hạn (mt-cong-nhan): trả trước, hết hạn tự dọn đi
+    worker() {
+      const s = DTC.state, W = MD().worker, room = U.pick(DTC.Viewing.emptyRooms());
+      if (!room || DTC.Tenants.get('cn-metro')) return false;
+      const m = s.time.m, rent = Math.round(DTC.House.fairPrice(room) * W.priceMul / 10000) * 10000;
+      for (const v of DTC.state.viewing.list.filter(x => x.room === room)) DTC.Viewing.remove(v, 'hetPhong', true);
+      const look = DTC.Looks.random('cong-nhan', U.random, 'nam');
+      const t = DTC.Tenants.add({ id: 'cn-metro', name: W.name, call: W.call, gender: 'nam', type: 'cong-nhan', age: W.age, room, rent,
+        traits: ['di-ca-dem'], revealed: ['di-ca-dem'], happy: 62, look, sinceDay: s.time.day, registered: false });
+      t.prepaidUntil = m + W.months - 1;
+      t.leavingAt = m + W.months - 1;
+      t.sudden = true;
+      t.leaveReason = 'hetHan';
+      DTC.Economy.add(rent * W.months, 'Công nhân metro trả trước ' + W.months + ' tháng', 'phong');
+      return true;
+    },
+
+    // Thao tác tình huống: { event } · { flood } · { blackout, gen } · { rentAll } · { metro: 'purifier' | 'haGia' | 'locKhi' | 'poach' | 'worker' }
     effect(e) {
       const ev = E();
       if (e.event) {
         if (D().priceMul[e.event]) ev.price = e.event;
         if (!ev.news.includes(e.event)) ev.news.push(e.event);
-        if (e.event === 'metroChay') ev.news = ev.news.filter(k => k !== 'metroTin' && k !== 'metroThiCong');
+        if (e.event === 'metroXong') ev.news = ev.news.filter(k => k !== 'metroThiCong');
+        if (e.event === 'metroChay') ev.news = ev.news.filter(k => k !== 'metroTin' && k !== 'metroThiCong' && k !== 'metroXong');
+        if (e.event === 'metroThiCong' || e.event === 'metroXong') DTC.emit('metro:stage', { event: e.event });
+        return true;
+      }
+      if (e.metro) {
+        const M = MD(), ms = ev.metro, m = DTC.state.time.m, n = DTC.Tenants.list().length;
+        if (e.metro === 'purifier') ms.purifier = true;
+        else if (e.metro === 'locKhi') {
+          DTC.Economy.add(-M.lockhi * n, 'Máy lọc không khí cho ' + n + ' phòng', 'tinhhuong');
+          for (const t of DTC.Tenants.list()) t.happy = U.clamp(t.happy + 5, 0, 100);
+          ms.purifier = true;
+        } else if (e.metro === 'haGia') {
+          // Bớt mỗi phòng có người tới hết mùa thi công (tính bằng khoản thu âm hằng tháng)
+          const until = DTC.state.chapter.startM + 5;
+          if (until >= m && n) DTC.state.sit.income.push({ until, amount: -M.haGia * n, label: 'Giảm giá mùa metro', who: null });
+        } else if (e.metro === 'poach') ms.poachUntil = m + 1;
+        else if (e.metro === 'worker') this.worker();
         return true;
       }
       if (e.flood) { this.flood(); return true; }
@@ -10689,6 +11006,11 @@ DTC.State = {
       r += this.seasonCust * this.level.cust;                 // khách tới mua hàng mùa (không nhân theo cấp tiệm)
       if (this.kioskRival) r *= C.kioskMul;
       r *= DTC.Home.shopMul;                                  // Nhà mình: ngày vía Thần Tài
+      r *= DTC.BigEvents.shopMul;                             // Chương 3: metro thi công, hẻm vắng
+      if (DTC.BigEvents.lunchTime) {                          // công nhân metro ghé mua trưa: thêm lunch.n khách trong mấy giờ trưa
+        const L = DTC.data.events.metro.lunch, O = D().open;
+        r += L.n * (O[1] - O[0]) / (L.to - L.from);
+      }
       return r;
     },
 
@@ -15042,6 +15364,215 @@ DTC.State = {
     },
   });
 })();
+;// ===== js/gfx/metro-scene.js
+// Tuyến metro trên cảnh dãy trọ (Chương 3, KICH-BAN-CHUONG-3.md mục "Tuyến metro trên cảnh"). Chỉ để nhìn, không bấm được.
+//   - Cầu cạn chạy ngang phía sau dãy nhà, cao hơn mái nhà 2 tầng; vẽ ở lớp nền (sau trời, trước nhà) nên nhà cao lên thì che bớt.
+//   - Theo BigEvents.metroStage(): 1 cần cẩu + vài trụ mới đổ · 2 đủ trụ, tối có đèn cam · 3 dầm cầu, công nhân trên dầm
+//     · 4 cầu xong (lan can, ray, cột điện kéo dây), dỡ cần cẩu · 5 chạy thử · 6 chạy thật (tàu: Bước 2).
+//   - Mùa thi công (BigEvents.metroWork): rào tôn đầu hẻm có bảng, bụi bay ngang hẻm ban ngày, đèn công trường cam nhấp nháy
+//     ban đêm, công nhân mũ vàng đi ngang hẻm (ghé tiệm tạp hoá: shop-scene.js dùng workerLook), tiếng khoan lâu lâu một lần.
+// Lớp vẽ: 0.5 cầu cạn + cần cẩu (nền) · 21.2 công nhân ngoài hẻm · 33 rào đầu hẻm · 37 bụi · 45.7 đèn ban đêm
+(function () {
+  const H = DTC.data.house;
+  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const hash = n => { const x = Math.sin(n * 91.7 + 17.3) * 43758.5453; return x - Math.floor(x); };
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const rgb = a => 'rgb(' + a.join(',') + ')';
+  const TEXT = '"VT323", monospace';
+  const rnd = Math.random, rr = (a, b) => a + rnd() * (b - a);
+
+  // Kích thước cầu cạn (toạ độ cảnh)
+  const DECK = 14, GIRDER = 6, CAP = 4;          // mặt cầu ở y 14, dầm dày 6, đầu trụ dày 4
+  const STEP = 72, PX0 = -216;                   // trụ cách đều, trụ đầu tiên ở x −216
+  const PW = 8;                                  // bề ngang thân trụ
+  const CRANE_X = 352;                           // cần cẩu đứng sau khoảng trống giữa sân phơi và nhà chú Bảy
+  const pillars = () => { const out = []; for (let x = PX0; x <= 680; x += STEP) out.push(x); return out; };
+  const stage = () => (DTC.state && DTC.BigEvents ? DTC.BigEvents.metroStage() : 0);
+  const work = () => !!(DTC.state && DTC.BigEvents && DTC.BigEvents.metroWork);
+  const dark = () => DTC.Clock.night;
+  const hour = () => DTC.Clock.hour;
+  // Nhà cao tới đâu (đèn trên cầu nằm sau nhà thì đừng vẽ đè lên nhà)
+  const hidden = (x, y) => x > -2 && x < H.world.W + 2 && y > DTC.House.roofTop() - 4;
+
+  // Màu bê tông: hơi mờ theo xa, tối dần theo đêm
+  function tone(base) {
+    const d = dark(), haze = mix([196, 230, 240], [42, 50, 88], d);
+    return rgb(mix(mix(base, haze, 0.18), [20, 24, 48], d * 0.55));
+  }
+  const C = () => ({ hi: tone([214, 209, 200]), mid: tone([184, 178, 170]), lo: tone([150, 144, 138]), dk: tone([112, 106, 102]),
+    rust: tone([150, 92, 60]), steel: tone([92, 98, 110]), yel: tone([242, 183, 5]), yelD: tone([190, 135, 0]) });
+
+  // ---------- Cầu cạn ----------
+  // Trụ: đã đổ tới đâu (1 = xong). Giai đoạn 1 chỉ vài trụ gần cần cẩu, đang đổ dở
+  function pillarDone(x, st) {
+    if (st >= 2) return 1;
+    const near = Math.abs(x - CRANE_X) < STEP * 1.6;
+    return near ? 0.45 + hash(x) * 0.35 : 0;
+  }
+  function pillar(g, x, k, c, st) {
+    const base = H.groundY, top = DECK + GIRDER + CAP, h = Math.round((base - top) * k), y = base - h;
+    R(g, x, y, PW, h, c.mid); R(g, x, y, 2, h, c.hi); R(g, x + PW - 2, y, 2, h, c.lo);
+    for (let yy = y + 10; yy < base; yy += 22) R(g, x, yy, PW, 1, c.lo);           // ron cốp pha
+    if (k < 1 || (st === 2 && hash(x + 3) > 0.6)) {                                // đang đổ: thép chờ ló lên, giàn thép quanh đầu trụ
+      for (let i = 0; i < 4; i++) R(g, x + 1 + i * 2, y - 6, 1, 6, c.rust);
+      R(g, x - 3, y + 2, PW + 6, 1, c.steel); R(g, x - 3, y + 8, PW + 6, 1, c.steel);
+      R(g, x - 3, y + 2, 1, 14, c.steel); R(g, x + PW + 2, y + 2, 1, 14, c.steel);
+      return;
+    }
+    R(g, x - 4, top - CAP, PW + 8, CAP, c.mid); R(g, x - 4, top - CAP, PW + 8, 1, c.hi); R(g, x - 4, top - 1, PW + 8, 1, c.dk);   // đầu trụ
+  }
+  // Nhịp cầu giữa hai trụ: giai đoạn 3 thiếu vài nhịp (chưa lao dầm)
+  const spanUp = (x, st) => st >= 4 || (st === 3 && hash(x * 0.37) > 0.28);
+  function span(g, x0, x1, c, st) {
+    R(g, x0, DECK, x1 - x0, GIRDER, c.mid); R(g, x0, DECK, x1 - x0, 1, c.hi); R(g, x0, DECK + GIRDER - 1, x1 - x0, 1, c.dk);
+    R(g, x0, DECK + 2, x1 - x0, 1, c.lo);
+    if (st < 4) return;
+    R(g, x0, DECK - 3, x1 - x0, 3, c.lo); R(g, x0, DECK - 3, x1 - x0, 1, c.hi);     // lan can bê tông
+    for (let x = x0 + 4; x < x1; x += 9) R(g, x, DECK - 3, 1, 3, c.dk);
+  }
+  function catenary(g, v, c) {                     // cột điện kéo dây trên cầu (cầu xong)
+    for (let x = Math.floor(v.left / 36) * 36 - 36; x < v.right + 36; x += 36) {
+      R(g, x, DECK - 13, 1, 10, c.steel); R(g, x - 3, DECK - 13, 7, 1, c.steel);
+    }
+    g.fillStyle = c.steel;
+    for (let x = Math.floor(v.left); x < v.right; x++) {
+      const u = (((x % 36) + 36) % 36) / 36;
+      g.fillRect(x, DECK - 12 + Math.round(2 * u * (1 - u) * 2), 1, 1);
+    }
+  }
+  // Cần cẩu tháp: cần quay chậm (vẽ dài ngắn theo góc), móc treo đung đưa
+  function crane(g, c) {
+    const x = CRANE_X, top = 2, t = performance.now() / 1000;
+    for (let y = top + 6; y < H.groundY; y += 6) { R(g, x, y, 1, 6, c.yel); R(g, x + 5, y, 1, 6, c.yel); R(g, x + 1, y, 4, 1, c.yelD); R(g, x + 1 + (y / 6 % 2 ? 0 : 3), y + 3, 1, 1, c.yelD); }
+    R(g, x - 1, top + 1, 8, 5, c.yel); R(g, x, top + 2, 6, 3, c.dk);               // cabin
+    const a = Math.sin(t * 0.08) * 0.9, L = Math.round(62 * Math.cos(a)), back = Math.round(20 * Math.cos(a));
+    const dir = -1;                                                                  // cần chĩa về phía dãy trọ
+    const j0 = dir < 0 ? x - L : x + 6, jw = L;
+    R(g, j0, top, jw, 2, c.yel); for (let i = 0; i < jw; i += 4) R(g, j0 + i, top + 2, 1, 1, c.yelD);
+    R(g, dir < 0 ? x + 6 : x - back, top, back, 2, c.yel);                          // cần đối trọng
+    R(g, dir < 0 ? x + 6 + back - 5 : x - back, top + 2, 5, 4, c.dk);                // đối trọng
+    R(g, x + 2, top - 6, 2, 6, c.yel);                                               // đỉnh tháp
+    const hx = dir < 0 ? x - Math.round(L * 0.7) : x + 6 + Math.round(L * 0.7), sw = Math.round(Math.sin(t * 0.9) * 1.5);
+    const hy = top + 30 + Math.round(Math.sin(t * 0.21) * 10);
+    R(g, hx, top + 2, 1, hy - top - 2, c.dk); R(g, hx - 1 + sw, hy, 3, 2, c.dk);
+    if (Math.sin(t * 0.21) > 0.2) R(g, hx - 5 + sw, hy + 2, 11, 3, c.lo);           // bó thép đang kéo lên
+  }
+  function bridge(g, v) {
+    const st = stage();
+    if (!st) return;
+    const c = C(), P = pillars();
+    if (st <= 3) crane(g, c);
+    for (let i = 0; i < P.length - 1; i++) if (st >= 3 && spanUp(P[i], st)) span(g, P[i] + PW / 2, P[i + 1] + PW / 2, c, st);
+    for (const x of P) { const k = pillarDone(x, st); if (k > 0) pillar(g, x, k, c, st); }
+    if (st >= 4) catenary(g, v, c);
+    if (st === 3) {                                                                  // công nhân nhỏ xíu đi trên dầm
+      const t = performance.now() / 1000;
+      for (let i = 0; i < 5; i++) {
+        const x0 = P[2 + i * 2] + 10;
+        if (!spanUp(P[2 + i * 2], st)) continue;
+        const x = x0 + Math.round((Math.sin(t * 0.25 + i * 2.1) * 0.5 + 0.5) * 48);
+        R(g, x, DECK - 4, 2, 4, tone([232, 121, 43])); R(g, x, DECK - 5, 2, 1, c.yel);
+      }
+    }
+  }
+
+  // ---------- Mùa thi công: rào đầu hẻm, bụi, đèn ----------
+  const FENCE = { x: -194, w: 84, y: H.groundY + 6 };   // rào tôn sọc xanh trắng ở mép trước hẻm, đầu hẻm (bên trái)
+  function fence(g) {
+    if (!work()) return;
+    const f = FENCE, h = 200 - f.y, d = dark() > 0.5;
+    for (let x = f.x; x < f.x + f.w; x += 4) R(g, x, f.y, 4, h, (x / 4) % 2 ? (d ? '#4f6283' : '#3d6fa8') : (d ? '#8f939e' : '#f4f1ea'));
+    R(g, f.x, f.y, f.w, 1, d ? '#6f737d' : '#d5d2c8');
+    const bx = f.x + 4, bw = f.w - 8, by = f.y + 2;                                 // bảng
+    R(g, bx, by, bw, 12, d ? '#b9b4a8' : '#f4f1ea'); R(g, bx, by, bw, 1, '#d6302a'); R(g, bx, by + 11, bw, 1, '#d6302a');
+    g.save();                                                                       // giữ cách canh chữ cho lớp vẽ sau (bong bóng thoại)
+    g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillStyle = d ? '#8a2420' : '#c0392b'; g.font = '7px ' + TEXT;
+    g.fillText('CÔNG TRÌNH METRO', bx + bw / 2, by + 0.5);
+    g.fillStyle = d ? '#2a2430' : '#3a3440'; g.font = '5px ' + TEXT;
+    g.fillText('XIN LỖI VÌ SỰ BẤT TIỆN', bx + bw / 2, by + 6.2);
+    g.restore();
+  }
+  const dust = [];
+  function dustDraw(g, v) {
+    const h = hour();
+    if (!work() || h < 6.5 || h > 18.5 || DTC.BigEvents.flooding) { dust.length = 0; return; }
+    while (dust.length < 26) dust.push({ x: rr(v.left - 30, v.right), y: rr(110, 196), s: rr(6, 16), a: rr(0.15, 0.35), w: rnd() < 0.3 ? 2 : 1 });
+    for (const p of dust) {
+      g.fillStyle = 'rgba(196, 164, 120, ' + p.a + ')';
+      g.fillRect(Math.round(p.x), Math.round(p.y), p.w, 1);
+    }
+  }
+  function lights(g, v) {
+    const st = stage(), d = dark();
+    if (!st || d < 0.35) return;
+    const t = performance.now() / 1000, blink = Math.sin(t * 3) > 0;
+    const dot = (x, y, c, glow) => {
+      if (hidden(x, y) || x < v.left - 4 || x > v.right + 4) return;
+      if (glow) { g.fillStyle = glow; g.fillRect(x - 2, y - 2, 5, 5); }
+      R(g, x, y, 1, 1, c);
+    };
+    if (st <= 3) {                                                                  // đèn công trường cam trên đầu trụ, đèn đỏ đỉnh cần cẩu
+      for (const x of pillars()) if (pillarDone(x, st) >= 1 || st >= 2) dot(x + PW / 2, DECK + GIRDER - 1, blink ? '#ffb347' : '#c96a1c', blink ? 'rgba(255,160,60,0.35)' : null);
+      dot(CRANE_X + 3, -4, blink ? '#ff5a4a' : '#8a2a22', blink ? 'rgba(255,80,60,0.4)' : null);
+    } else {                                                                        // cầu xong: đèn trắng dọc lan can
+      for (let x = Math.floor(v.left / 36) * 36; x < v.right; x += 36) dot(x + 18, DECK - 4, '#fff4c8', 'rgba(255,244,200,0.25)');
+    }
+  }
+
+  // ---------- Công nhân mũ vàng đi ngang hẻm ----------
+  const walkers = [];
+  let nextW = 4, drillIn = 20;
+  function workerLook(r = rnd) {
+    const look = DTC.Looks.random('cong-nhan', r, 'nam');
+    look.gear = ['mu-bao-hiem', 'khau-trang'];
+    look.acc = '#f2b705';                                                           // mũ bảo hộ vàng
+    look.topColor = r() < 0.6 ? '#e8792b' : '#3d6fa8';                              // áo phản quang cam / đồng phục xanh
+    return look;
+  }
+  function update(dt) {
+    if (!DTC.state) return;
+    const h = hour(), b = H.bounds, wm = DTC.CONFIG.people.walkMul || 1;
+    if (work() && h >= 6.5 && h < 19 && !DTC.BigEvents.flooding && (nextW -= dt) <= 0) {
+      nextW = rr(9, 22);
+      const left = rnd() < 0.5;
+      walkers.push({ look: workerLook(), x: left ? H.outX - 10 : b.x1 + 12, y: 183 + Math.round(rr(-1, 3)), to: left ? b.x1 + 12 : H.outX - 10, speed: rr(26, 36), walkT: 0, frame: 0 });
+    }
+    for (const w of walkers.slice()) {
+      const dx = w.to - w.x;
+      w.dir = dx > 0 ? 'right' : 'left';
+      w.x += Math.sign(dx) * Math.min(Math.abs(dx), w.speed * wm * dt);
+      w.walkT += dt * wm; w.frame = [1, 0, 2, 0][Math.floor(w.walkT / 0.14) % 4];
+      if (Math.abs(w.to - w.x) < 0.5) walkers.splice(walkers.indexOf(w), 1);
+    }
+    // Tiếng khoan lâu lâu một lần (ban ngày, đang xem dãy trọ)
+    if (work() && h >= 7 && h < 18 && DTC.Render.where === 'day' && (drillIn -= dt) <= 0) {
+      drillIn = rr(35, 70);
+      DTC.Sound.play('khoan');
+    }
+    // Bụi trôi ngang
+    for (const p of dust) { p.x += p.s * dt; p.y += Math.sin(p.x * 0.05) * 0.05; if (p.x > DTC.Render.view.right + 10) { p.x = DTC.Render.view.left - rr(5, 40); p.y = rr(110, 196); } }
+  }
+  function drawWalkers(g) {
+    const v = DTC.Render.view;
+    for (const w of walkers) if (w.x > v.left - 20 && w.x < v.right + 20) DTC.Sprites.draw(g, w.look, w.x, w.y, w.dir, w.frame, 'binh');
+  }
+
+  DTC.module('Metro', {
+    workerLook,
+    walkers,
+    init() {
+      DTC.Render.layer('metro-cau', 0.5, bridge);
+      DTC.Render.layer('metro-cong-nhan', 21.2, drawWalkers);
+      DTC.Render.layer('metro-rao', 33, fence);
+      DTC.Render.layer('metro-bui', 37, dustDraw);
+      DTC.Render.layer('metro-den', 45.7, lights);
+    },
+    newGame() { walkers.length = 0; dust.length = 0; },
+    afterLoad() { walkers.length = 0; dust.length = 0; },
+    update,
+  });
+})();
 ;// ===== js/gfx/shop-art.js
 // Hình pixel hàng tạp hoá (data/shop.js items): lưới ký tự, mỗi ký tự 1 pixel, '.' trong suốt.
 //   big  : hình trong bảng nhập hàng (js/ui/shop-panel.js), gắn vào biến CSS --px-hang-<món>
@@ -15639,12 +16170,19 @@ DTC.State = {
       const outs = DTC.People.actors.filter(a => a.out && !a.visitor && !a.leaving && !busy.has(a.id) && DTC.Tenants.get(a.id));
       if (outs.length) { const a = pick(outs); tenant = a.id; look = DTC.Tenants.get(a.id).look; a.wait = 1e6; }   // giữ chân: chưa cho về phòng
     }
+    let lunch = null;                                          // Chương 3: công nhân metro ghé mua trưa (nước, mì, cà phê)
+    if (!look && DTC.BigEvents.lunchTime && rnd() < DTC.data.events.metro.lunch.share) { look = DTC.Metro.workerLook(rnd); lunch = workerBasket(); }
     if (!look) look = DTC.Looks.random(pick(['sinh-vien', 'van-phong', 'shipper', 'huu-tri', 'cong-nhan', 'ban-online']), rnd);
     const t = tenant && DTC.Tenants.get(tenant);
     const ask = t && DTC.Shop.wantsCredit(t) ? 'so' : sinceBot >= SD().haggle.gap && rnd() < DTC.Shop.level.haggle ? 'bot' : null;   // xin ghi sổ / mặc cả
     sinceBot = ask === 'bot' ? 0 : sinceBot + 1;
     customers.push({ look, tenant, ask, x: H.outX, y: Y + Math.round(rr(-1, 1)), to: null, state: 'in', wait: 0, max: DTC.Shop.patience * rr(0.85, 1.15) * (ask ? 1.4 : 1),
-      basket: basket(), dir: 'right', frame: 0, walkT: 0, bubble: null, speed: SPEED });
+      basket: lunch && lunch.length ? lunch : basket(), dir: 'right', frame: 0, walkT: 0, bubble: null, speed: SPEED });
+  }
+  function workerBasket() {
+    const ids = DTC.data.events.metro.lunch.items, have = DTC.Shop.items.filter(x => ids.includes(x.id)), out = [];
+    for (const it of have) if (!out.length || rnd() < 0.45) out.push({ id: it.id, n: Math.floor(rr(it.qty[0], Math.min(it.qty[1], 3) + 1)) });
+    return out.slice(0, 3);
   }
   function leave(c, text) {
     c.state = 'out';
@@ -23854,6 +24392,7 @@ DTC.State = {
         case 'coba': T(1175, 0.08, 'triangle', 0.05); T(1175, 0.08, 'triangle', 0.05, 0.14); break;      // chuông gọi video
         case 'party': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => T(f, 0.16, 'square', 0.05, i * 0.11)); break;
         case 'lose': [392, 349, 311, 262].forEach((f, i) => T(f, 0.3, 'triangle', 0.08, i * 0.25)); break;
+        case 'khoan': for (let i = 0; i < 9; i++) T(70 + (i % 2) * 18, 0.05, 'sawtooth', 0.025, i * 0.06); break;   // khoan công trường metro (xa, nhỏ)
         case 'meo': T(900, 0.12, 'triangle', 0.04, 0, 1300); T(1300, 0.18, 'triangle', 0.03, 0.12, 800); break;
       }
     },
@@ -24828,7 +25367,9 @@ DTC.State = {
     box.appendChild(hp);
     const parts = DTC.Happiness.preview(t);
     if (parts.length) box.appendChild(el('p', 'tcard-why', 'Cuối tháng: ' + parts.map(p => p.why + ' ' + (p.v > 0 ? '+' : '−') + Math.abs(p.v)).join(', ')));
-    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại'
+    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.'
+      : t.sudden ? 'Sẽ dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + (t.leaveReason === 'hetHan' ? ', hết hạn thuê ngắn hạn.' : ', vì chuyện riêng, không giữ được.')
+      : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại'
       + (DTC.Tenants.canKeep(t) ? ', hoặc bấm Giữ chân.' : '.')));
 
     // Hàng xóm
@@ -25256,7 +25797,7 @@ DTC.State = {
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const REASON = { khongHaiLong: 'không hài lòng', biMoiDi: 'bị mời đi', veQue: 'về quê không quay lại', tronNo: 'trốn nợ', oChung: 'dọn sang ở chung với người yêu',
-    vanPhongMoi: 'dọn sang văn phòng lớn', chuyenDi: 'chuyển đi gần chỗ làm', troXanh: 'nhảy sang Trọ Xanh' };
+    vanPhongMoi: 'dọn sang văn phòng lớn', chuyenDi: 'chuyển đi gần chỗ làm', troXanh: 'nhảy sang Trọ Xanh', hetHan: 'hết hạn thuê ngắn hạn' };
   const stars = n => n.toFixed(1).replace('.', ',') + '★';
   let tab = 'now';
 
@@ -30667,6 +31208,9 @@ DTC.State = {
 //   ?khupho=70           vào Chương 2, uy tín khu phố = 70; hàng xóm nhờ việc ngay (không có số: giữ 30)
 //   ?doithu              Trọ Xanh mở ngay, chuỗi chuyện chú Hai hẹn hết trong vài ngày (khai trương, review giả, câu khách, bắt tay)
 //   ?sukien=ngap         sự kiện lớn xảy ra ngay: ngap · matdien · metrotin · thicong · metrochay · moduong
+//   ?metro               Chương 3, metro đang thi công (bỏ qua hộp khởi công). ?metro=khoicong: hộp khởi công hiện ngay
+//                        ?metro=tru / dam / xong / chaythu: tuyến metro trên cảnh tới giai đoạn đó · ?metro=mt: 8 tình huống thi công hẹn liền
+//                        (kết hợp &tang2: nhà 2 tầng như người chơi thật; ?chuong=3: vào Chương 3 từ đầu)
 //   ?kiot                vào Chương 2, P1 thành ki-ốt trống, người hỏi thuê tới ngay · ?kiot=banh-mi: có sẵn tiệm (giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail)
 //   ?kiot=banh-mi&ks=giam-gia   có tiệm và tình huống ki-ốt hiện ngay (giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don; nhiều cái: ks=lan-hem,phan-nan)
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
@@ -30728,7 +31272,7 @@ DTC.State = {
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -30752,6 +31296,7 @@ DTC.State = {
       full: q.has('full'),
       doithu: q.has('doithu'),
       sukien: q.get('sukien'),
+      metro: q.has('metro') ? q.get('metro') || 'thicong' : null,
       kiot: q.has('kiot') ? q.get('kiot') || '' : null,
       huongdan: q.has('huongdan'),
       chidan: q.has('chidan'),
@@ -30818,6 +31363,19 @@ DTC.State = {
         if (s.chapter.n < 2) DTC.Chapters.jump(2);
         DTC.Rival.fast = !!p.doithu;
         DTC.Rival.openNow();
+      }
+      if (p.metro) {                                  // Chương 3: metro thi công / tuyến trên cảnh
+        if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); DTC.Viewing.batch(); }
+        const ev = s.events, back = { thicong: 0, mt: 1, khoicong: 0, tru: 2, dam: 4, xong: 6, chaythu: 9 }[p.metro] || 0;
+        s.chapter.startM = s.time.m - back;
+        ev.done['metro-thi-cong'] = s.chapter.startM;
+        if (p.metro === 'khoicong') DTC.Situations.schedule('ev-metro-thi-cong', null, null, s.time.day + s.time.t + 0.05);
+        else {
+          DTC.state.sit.queue = DTC.state.sit.queue.filter(x => x.id !== 'ev-metro-thi-cong');
+          if (back < 6) DTC.BigEvents.effect({ event: 'metroThiCong' });
+          else { ev.done['metro-xong'] = s.time.m; DTC.BigEvents.effect({ event: 'metroXong' }); }
+        }
+        if (p.metro === 'mt') DTC.BigEvents.planSits(1, true);
       }
       if (p.sukien) {
         if (s.chapter.n < 2) DTC.Chapters.jump(2);

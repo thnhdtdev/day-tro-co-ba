@@ -347,10 +347,104 @@ DTC.data.situations = [
   },
   {
     id: 'ev-metro-thi-cong', title: 'Metro bắt đầu thi công', who: 'none', scheduled: true,
-    say: 'Máy khoan, xe ủi rầm rầm đầu đường. Bụi bay vô tận trong hẻm. Thi công kéo dài nửa năm.',
+    say: 'Máy khoan, xe ủi rầm rầm đầu đường. Rào tôn dựng kín đầu hẻm, bụi bay vô tận trong hẻm. Thi công kéo dài nửa năm.',
     choices: [
-      { label: 'Lắp kính + máy lọc không khí cả dãy', cost: 4000000, effects: [{ money: -4000000 }, { event: 'metroThiCong' }, { ongoing: { months: 6, v: -1, to: 'all', why: 'thi công metro' } }], result: 'Đóng cửa kính lại là đỡ bụi hẳn. Người thuê than ít hơn.' },
+      { label: 'Lắp kính + máy lọc không khí cả dãy', cost: 4000000, effects: [{ money: -4000000 }, { event: 'metroThiCong' }, { metro: 'purifier' }, { ongoing: { months: 6, v: -1, to: 'all', why: 'thi công metro' } }], result: 'Đóng cửa kính lại là đỡ bụi hẳn. Người thuê than ít hơn.' },
+      { label: 'Nhờ chú Bảy xin ban quản lý dự án hỗ trợ', effects: [{ event: 'metroThiCong' }, { ifHood: 50,
+        yes: [{ money: -1000000 }, { metro: 'purifier' }, { ongoing: { months: 6, v: -1, to: 'all', why: 'thi công metro' } }, { result: 'Chú Bảy đi xin giùm, dự án hỗ trợ 3 triệu. Mình bù thêm 1 triệu là đủ lắp kính với máy lọc cả dãy.' }],
+        no: [{ ongoing: { months: 6, v: -3, to: 'all', why: 'thi công metro' } }, { result: 'Chú Bảy nói người ta chưa biết hẻm mình là ai, xin không được. Đành ráng chịu bụi. (Cần uy tín khu phố từ 50)' }] }] },
       { label: 'Ráng chịu', lazy: true, effects: [{ event: 'metroThiCong' }, { ongoing: { months: 6, v: -3, to: 'all', why: 'thi công metro' } }], result: 'Sáu tháng bụi bặm. Ai cũng ho, ai cũng than.' },
+    ],
+  },
+  // ----- Chương 3: mùa metro thi công (js/systems/events.js hẹn, data/events.js metro). Thao tác riêng: { metro: 'purifier' | 'haGia' | 'locKhi' | 'poach' | 'worker' }
+  {
+    id: 'mt-cup-dien', title: 'Đào trúng cáp, cúp điện', who: 'none', scheduled: true,
+    say: 'Máy xúc đầu đường đào trúng cáp điện. Cả hẻm tối thui, điện lực nói hai ngày mới nối lại.',
+    choices: [
+      { label: 'Thuê máy phát cho cả dãy', cost: 1500000, effects: [{ money: -1500000 }, { blackout: 2, gen: true }], result: 'Máy phát nổ giòn, dãy mình vẫn sáng đèn. Không ai than câu nào.' },
+      { label: 'Ráng chịu hai ngày', lazy: true, effects: [{ blackout: 2 }, { happy: -4, to: 'all' }, { happy: -4, to: 'type:streamer' }, { happy: -4, to: 'type:van-phong' }],
+        result: 'Hai ngày không điện. Mấy người làm online than trời: “Live đang hay mà sập nguồn!”',
+        car: { label: 'Cho người thuê ra ô tô sạc điện thoại', effects: [{ blackout: 2 }, { happy: -2, to: 'all' }], result: 'Cả dãy xếp hàng ra ô tô sạc điện thoại. Cực mà vui, ai cũng cảm ơn.' } },
+    ],
+  },
+  {
+    id: 'mt-nut-tuong', title: 'Nứt tường phòng {phong}', who: 'any', groundOnly: true, scheduled: true,
+    say: 'Máy ép cọc metro rung cả hẻm. Sáng ra {ai} chỉ vết nứt dài trên tường phòng {phong}: “Chủ trọ ơi, nhà có sập hông?”',
+    choices: [
+      { label: 'Tự kêu thợ sửa liền', cost: 2000000, effects: [{ money: -2000000 }, { happy: 2, to: 'who' }], result: 'Thợ trám xong trong buổi sáng, sơn lại phẳng lì, {ai} yên tâm hẳn.' },
+      { label: 'Làm đơn đòi dự án bồi thường', effects: [{ ifHood: 50,
+        yes: [{ money: 5000000 }, { money: -2000000 }, { result: 'Có chú Bảy ký xác nhận, dự án đền 5 triệu. Sửa hết 2 triệu, còn dư.' }],
+        no: [{ dur: -15 }, { happy: -5, to: 'who' }, { money: 1000000 }, { result: 'Đơn nằm chờ cả tháng, cuối cùng dự án đền có 1 triệu. Cả tháng ở với vết nứt, {ai} ấm ức lắm. (Cần uy tín khu phố từ 50)' }] }] },
+      { label: 'Kệ, nứt chút xíu thôi', lazy: true, effects: [{ dur: -15 }, { happy: -5, to: 'who' }], result: 'Vết nứt cứ dài ra. Đêm nào {ai} cũng ngó lên tường.' },
+    ],
+  },
+  {
+    id: 'mt-cong-nhan', title: 'Công nhân metro hỏi thuê ngắn hạn', who: 'none', scheduled: true,
+    say: 'Anh Lực với anh Tâm, công nhân metro, hỏi thuê một phòng 3 tháng: “Tụi em trả trước luôn, giá cao hơn chút cũng được. Tụi em đi ca đêm, sáng mới về.”',
+    choices: [
+      { label: 'Cho thuê phòng trống (trả trước 3 tháng, giá +30%)', effects: [{ metro: 'worker' }], result: 'Hai anh dọn vô liền, đóng đủ 3 tháng tiền phòng. Hết công trình thì tự dọn đi.' },
+      { label: 'Thôi, để dành khách lâu dài', lazy: true, effects: [], result: '“Dạ, phòng con để dành khách lâu dài.” Hai anh gật đầu, qua hỏi bên Trọ Xanh.' },
+    ],
+  },
+  {
+    id: 'mt-bui-phoi', title: 'Bụi bám đồ phơi', who: 'none', scheduled: true,
+    say: 'Gió thổi bụi công trường bay vô sân phơi. Đồ mới giặt xong đã lấm tấm nâu. Cả dãy càm ràm.',
+    choices: [
+      { label: 'Mua lưới che sân phơi', cost: 800000, effects: [{ money: -800000 }, { happy: 1, to: 'all' }], result: 'Lưới xanh che kín sân phơi. Đồ khô sạch sẽ, cả dãy khen chủ trọ chu đáo.' },
+      { label: 'Kệ, phơi trong phòng đi', lazy: true, effects: [{ happy: -5, to: 'trait:sach-se' }], result: 'Ai sạch sẽ thì giặt đi giặt lại, mặt nhăn như khỉ ăn ớt.' },
+    ],
+  },
+  {
+    id: 'mt-cam-duong', title: 'Phân luồng, shipper than', who: 'type:shipper', scheduled: true,
+    say: 'Đầu hẻm rào kín, xe máy phải đi vòng ra tận chợ. {ai} than: “Mỗi đơn chạy thêm hai cây số, chủ trọ ơi!”',
+    choices: [
+      { label: 'Cho shipper gửi xe trong sân, khỏi tính tiền', effects: [{ happy: -1, to: 'all' }, { happy: 5, to: 'type:shipper' }], result: 'Shipper dắt xe vô sân, đi bộ ra đường lớn lấy hàng. Sân chật chút, người khác hơi khó chịu.' },
+      { label: 'Thôi, ai cũng khổ như nhau', lazy: true, effects: [{ happy: -3, to: 'type:shipper' }], result: '{ai} thở dài, ngày nào cũng chạy vòng.' },
+    ],
+  },
+  {
+    id: 'mt-quy-hem', face: 'chuBay', title: 'Góp quỹ hẻm mùa metro', who: 'none', scheduled: true, unlock: 'khuPho',
+    say: 'Chú Bảy đi từng nhà: “Bụi quá, tổ dân phố góp quỹ thuê người rửa đường mỗi tuần, làm mái che đầu hẻm. Nhà con góp bao nhiêu?”',
+    choices: [
+      { label: 'Góp 1 triệu', cost: 1000000, effects: [{ money: -1000000 }, { hood: 5 }], result: 'Chú Bảy ghi sổ, gật gù: “Vậy là được rồi con.”' },
+      { label: 'Góp 3 triệu', cost: 3000000, effects: [{ money: -3000000 }, { hood: 10 }, { close: { coTu: 3, chuBay: 3 } }], result: 'Chú Bảy cảm động. Cô Tư nghe kể, đi khoe khắp hẻm: “Chủ trọ đó chịu chơi ghê!”' },
+      { label: 'Không góp', lazy: true, effects: [{ hood: -3 }], result: 'Chú Bảy không nói gì, mà hẻm này ai cũng biết.' },
+    ],
+  },
+  {
+    id: 'mt-chu-hai-ha-gia', face: 'chuHai', title: 'Chú Hai thừa nước đục', who: 'none', scheduled: true,
+    say: 'Chú Hai treo bảng mới: “TRỌ XANH CUỐI HẺM – KHÔNG BỤI – GIẢM 10%”. Người thuê bên mình nhìn qua, xì xào.',
+    choices: [
+      { label: 'Giảm 100k mỗi phòng tới hết mùa thi công', effects: [{ metro: 'haGia' }, { happy: 3, to: 'all' }], result: 'Người thuê mừng: “Chủ trọ biết điều ghê.” Không ai còn ngó qua Trọ Xanh.' },
+      { label: 'Tặng mỗi phòng một máy lọc không khí (1tr/phòng)', effects: [{ metro: 'locKhi' }], result: 'Máy lọc chạy rì rì, phòng mát mà sạch. Người thuê khoe lên nhóm review luôn.' },
+      { label: 'Kệ chú', lazy: true, effects: [{ metro: 'poach' }], result: 'Hai tháng tới ai đang buồn mà nghe chú Hai rủ là dễ qua bển lắm đó.' },
+    ],
+  },
+  {
+    id: 'mt-chu-hai-luoi', face: 'chuHai', title: 'Chú Hai rủ góp lưới che', who: 'none', scheduled: true,
+    say: 'Chú Hai ghé qua: “Bụi quá con. Hai dãy mình góp tiền mua lưới che chung cho cả hẻm hông? Chú bỏ một nửa.”',
+    choices: [
+      { label: 'Góp 1 triệu với chú', cost: 1000000, effects: [{ money: -1000000 }, { hood: 3 }, { rival: { rel: 1 } }, { happy: 1, to: 'all' }], result: 'Lưới che giăng từ đầu hẻm tới cuối hẻm. Chú Hai cười: “Làm ăn chung vậy mới vui.”' },
+      { label: 'Thôi chú, con kẹt', lazy: true, effects: [], result: 'Chú Hai gật đầu: “Ừ, để chú tự lo.”' },
+    ],
+  },
+  {
+    id: 'mt-dem-on', title: 'Đổ bê tông xuyên đêm', who: 'none', scheduled: true,
+    say: 'Công trường đổ bê tông trụ cầu tới 3 giờ sáng. Xe bồn gầm rú, đèn pha rọi sáng trưng cả hẻm. Không ai ngủ được.',
+    choices: [
+      { label: 'Đi phản ánh với chú Bảy', effects: [{ ifHood: 40,
+        yes: [{ happy: 2, to: 'all' }, { result: 'Chú Bảy lên phường nói một tiếng, công trường dời giờ đổ bê tông. Cả dãy ngủ ngon.' }],
+        no: [{ happy: -3, to: 'all' }, { result: 'Chú Bảy nói chưa giúp được. Đêm nào cũng rầm rầm. (Cần uy tín khu phố từ 40)' }] }] },
+      { label: 'Phát nút tai cho cả dãy', cost: 200000, effects: [{ money: -200000 }, { happy: -1, to: 'all' }], result: 'Nút tai bớt được chút. Mà ồn cỡ đó thì cũng ráng thôi.' },
+      { label: 'Kệ, vài bữa là xong', lazy: true, effects: [{ happy: -3, to: 'all' }, { happy: -3, to: 'type:huu-tri' }, { happy: -3, to: 'type:gia-dinh' }], result: 'Mấy đêm liền không ai ngủ. Người già với con nít khổ nhất.' },
+    ],
+  },
+  {
+    id: 'mt-xong', face: 'chuBay', title: 'Metro dỡ rào!', who: 'none', scheduled: true,
+    say: 'Sáng nay công trường dỡ rào tôn, đường mới trải nhựa phẳng lì. Cầu cạn đã nối xong, chỉ chờ ngày tàu chạy. Chú Bảy rủ cả hẻm dọn dẹp.',
+    choices: [
+      { label: 'Rủ cả hẻm dọn dẹp, nấu nồi chè', cost: 1000000, effects: [{ money: -1000000 }, { event: 'metroXong' }, { hood: 5 }, { happy: 3, to: 'all' }], result: 'Cả hẻm quét dọn, chiều ngồi ăn chè đậu xanh. Sáu tháng bụi bặm coi như qua.' },
+      { label: 'Thôi, dọn dãy mình là được', lazy: true, effects: [{ event: 'metroXong' }], result: 'Hết bụi rồi. Người thuê thở phào.' },
     ],
   },
   {

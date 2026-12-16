@@ -27,6 +27,7 @@
     out.push(...DTC.Life.parts(t));
     out.push(...DTC.Kiosk.parts(t));
     out.push(...DTC.Spots.parts(t));
+    out.push(...DTC.BigEvents.parts(t));                       // Chương 3: mùa metro thi công, nét riêng than bụi / ồn
     out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
     // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
     const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);

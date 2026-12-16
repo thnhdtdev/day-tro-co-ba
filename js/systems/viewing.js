@@ -17,7 +17,7 @@
 
   function pickType() {
     const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open);
-    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1));
+    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id));   // Chương 3: mùa metro
     let r = U.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < types.length; i++) { r -= w[i]; if (r <= 0) return types[i]; }
     return types[0];
@@ -59,7 +59,8 @@
       id: 'v' + s.viewing.nextId++, name, call, gender, type: type.id, age, budget, traits,
       hints: traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
       budgetHint: [lo, lo + 300000],
-      intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.' : DTC.Lines.pick([type.id], 'gioiThieu'),
+      intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.'
+        : DTC.BigEvents.metroWork && U.chance(DTC.data.events.metro.viewerLine) ? DTC.Lines.pick(['metro'], 'nguoiXem') : DTC.Lines.pick([type.id], 'gioiThieu'),
       look: DTC.Looks.random(type.id, U.random, gender),
       room, arrive, leave: arrive + U.rand(CV.stayDays[0], CV.stayDays[1]) + DTC.Hood.stayBonus,   // thân anh Sơn: ngồi quán đợi thêm
       arrived: false, bargained: false, counter: null,
@@ -97,6 +98,7 @@
         if (s.rep < 2.5) n = Math.max(1, n - 1);
         if (DTC.Specials.viral) n += 1;                    // V2: clip Vy – Vân đang nổi
         n = Math.max(1, n - DTC.Rival.viewerCut);          // V2 Bước 6: Trọ Xanh hơn sao thì giành bớt khách
+        n = Math.max(1, n - DTC.BigEvents.viewerCut);      // Chương 3: đường đào tùm lum, ít người kiếm tới
         if (U.chance(DTC.Home.viewMul - 1)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
         let at = start + U.rand(0.08, 0.4);
         for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
@@ -168,7 +170,7 @@
       const s = DTC.state;
       for (const room of this.emptyRooms()) {
         if (s.viewing.list.some(v => v.room === room)) continue;
-        if (U.chance(CV.dailyChance * s.rep / 3 * (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
+        if (U.chance(CV.dailyChance * s.rep / 3 * (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul * DTC.BigEvents.trickleMul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
       }
     },
 

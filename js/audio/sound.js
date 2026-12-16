@@ -80,6 +80,7 @@
         case 'coba': T(1175, 0.08, 'triangle', 0.05); T(1175, 0.08, 'triangle', 0.05, 0.14); break;      // chuông gọi video
         case 'party': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => T(f, 0.16, 'square', 0.05, i * 0.11)); break;
         case 'lose': [392, 349, 311, 262].forEach((f, i) => T(f, 0.3, 'triangle', 0.08, i * 0.25)); break;
+        case 'khoan': for (let i = 0; i < 9; i++) T(70 + (i % 2) * 18, 0.05, 'sawtooth', 0.025, i * 0.06); break;   // khoan công trường metro (xa, nhỏ)
         case 'meo': T(900, 0.12, 'triangle', 0.04, 0, 1300); T(1300, 0.18, 'triangle', 0.03, 0.12, 800); break;
       }
     },

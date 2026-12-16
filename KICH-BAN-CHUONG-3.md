@@ -102,18 +102,18 @@ Tháng tính từ 0 (tháng vào chương). "Hẹn" là tình huống có ngày 
 
 | Tháng | Chuyện chính | Ghi chú |
 | --- | --- | --- |
-| 0 | Cô Ba gọi · ngày 4 **metro khởi công** (`ev-metro-thi-cong`, đã có) · chị Hằng mời vay tầng 3 | Rào chắn, cần cẩu hiện trên cảnh |
+| 0 | Cô Ba gọi · ngày 4 **metro khởi công** (`ev-metro-thi-cong`, đã có) · chị Hằng mời vay tầng 3 | Rào chắn, cần cẩu, trụ cầu cạn đầu tiên hiện trên cảnh |
 | 1 | Tình huống thi công (ngẫu nhiên) · chú Bảy nhắc góp quỹ hẻm | |
 | 2 | Tình huống thi công · **công nhân metro hỏi thuê ngắn hạn** | |
 | 3 | Tình huống thi công · chú Hai "Trọ Xanh không bụi" | |
 | 4 | Tình huống thi công · **chú Hai mở ki-ốt** (nếu mình có ki-ốt) | |
 | 5 | Tình huống thi công · tháng cuối bụi | |
-| 6 | Ngày 3 **dỡ rào** (`mt-xong`): dọn hẻm, nồi chè | Chốt mục tiêu `quaMetro` |
+| 6 | Ngày 3 **dỡ rào** (`mt-xong`): dọn hẻm, nồi chè | Chốt mục tiêu `quaMetro` · cầu cạn xong, chưa có tàu |
 | 7 | Người đặc biệt (đã có) · nóng: tầng 3 than nóng nếu đã xây | |
 | 8 | Tìm khách: Trọ Xanh treo băng rôn "GẦN GA METRO" | |
-| 9 | **Môi giới đất** hỏi mua dãy trọ lần đầu (chỉ hỏi, chưa bán được) | |
+| 9 | **Môi giới đất** hỏi mua dãy trọ lần đầu (chỉ hỏi, chưa bán được) | Tàu chạy thử trên cầu cạn |
 | 10 | Ngày 12 **chú Hai muốn sang lại Trọ Xanh** | Mở màn Chương 4 |
-| 11 | Ngày 5 **metro chạy** (`ev-metro-chay`, đã có) · hỏi tăng giá người cũ · tổng kết | |
+| 11 | Ngày 5 **metro chạy** (`ev-metro-chay`, đã có) · hỏi tăng giá người cũ · tổng kết | Tàu chạy thật phía sau dãy |
 
 Người đặc biệt Chương 3 (Hạnh, Năm, Min-jun) đã làm ở Bước 4, giữ lịch như cũ.
 
@@ -134,11 +134,12 @@ Người đặc biệt Chương 3 (Hạnh, Năm, Min-jun) đã làm ở Bước 
 - Ki-ốt: ế (đã có, `thiCong −1,2`).
 - Tiệm tạp hoá: khách vãng lai ×0,8, **nhưng** công nhân metro ghé mua nước, thuốc lá, mì gói buổi trưa 11–13 giờ: thêm 2–4 khách mỗi ngày (món nước, mì, cà phê lon). Bù lại gần đủ nếu tiệm đủ hàng.
 - Trọ Xanh cũng khổ: danh tiếng base −0,2 trong 6 tháng. Nhà chú ở cuối hẻm, xa công trường hơn nên khổ ít hơn mình.
-- Người có nét riêng *sạch sẽ*, *ngủ sớm*: thêm −1/tháng.
+- Người có nét riêng *sạch sẽ*, *khó tính*: thêm −1/tháng (game chưa có nét *ngủ sớm*, dùng *khó tính* thay).
 
 **Cảnh:**
 - Rào tôn sọc xanh trắng đầu hẻm, bảng "CÔNG TRÌNH METRO – XIN LỖI VÌ SỰ BẤT TIỆN".
 - Cần cẩu vàng xa xa phía sau dãy nhà, cần quay chậm.
+- Trụ cầu cạn metro mọc dần phía sau dãy nhà (xem mục **Tuyến metro trên cảnh**).
 - Bụi: hạt nâu nhạt bay ngang hẻm ban ngày.
 - Tối: đèn công trường cam nhấp nháy.
 - Công nhân mũ vàng đi ngang hẻm, ghé tiệm tạp hoá.
@@ -201,6 +202,34 @@ Người đặc biệt Chương 3 (Hạnh, Năm, Min-jun) đã làm ở Bước 
 - Ở Chương 3 **chưa bán được**. Kết thúc *Bán dãy trọ* để tới Bước 9 / Chương 4.
 - **Không bán đâu anh:** cả dãy +3 ("Chủ trọ không bỏ tụi mình").
 - **Để em suy nghĩ:** ghi cờ `flags.moiGioi`. Chương 4 anh Quân quay lại, lúc đó bán được.
+
+### Tuyến metro trên cảnh (cả chương)
+
+Người chơi thấy metro lớn dần ngay trên cảnh dãy trọ, không chỉ đọc tin. Tuyến là **cầu cạn chạy ngang phía sau dãy nhà**, cao hơn mái nhà 2 tầng, vẽ ở lớp nền (sau trời, trước nhà). Nhà cao lên (tầng 3, sân thượng) thì che bớt một đoạn, cho thấy nhà đứng trước tuyến.
+
+**Theo tháng của chương:**
+
+| Tháng | Trên cảnh |
+| --- | --- |
+| Trước Chương 3 | Trống. Không vẽ gì. |
+| 0–1 | Cần cẩu, 1–2 trụ bê tông xám mới đổ, có giàn thép. |
+| 2–3 | Thêm trụ, cách đều nhau khắp ngang cảnh. Tối có đèn cam trên đỉnh trụ. |
+| 4–5 | Dầm cầu (thanh bê tông dài) nối các trụ. Công nhân nhỏ xíu đi trên dầm. |
+| 6–8 | Dỡ cần cẩu. Cầu cạn xong, có lan can, đường ray, cột điện kéo dây trên cao. Chưa có tàu. |
+| 9–10 | **Tàu chạy thử**: 1–2 chuyến mỗi ngày, ban ngày, chạy chậm, không có người, kính tối. |
+| 11 trở đi | **Tàu chạy thật**, ở lại mãi sang Chương 4. |
+
+**Tàu chạy thật:**
+- Tàu 3 toa, thân trắng có sọc màu (tự vẽ, không chép hình tàu thật), chạy ngang từ trái qua phải hoặc ngược lại, khoảng 3–4 giây qua hết cảnh.
+- Lịch: 5 giờ 30 tới 23 giờ trong game, giờ cao điểm (6–9 giờ, 16–19 giờ) mỗi 1 giờ một chuyến, giờ khác mỗi 2 giờ. Khuya không có tàu.
+- Ban ngày thấy bóng người trong cửa sổ. Tối cửa sổ sáng vàng, đèn đầu tàu trắng, đèn đuôi đỏ.
+- Âm thanh: tiếng tàu lướt nhỏ, nhẹ hơn tiếng khoan (nút tắt chung như các âm khác).
+- Lúc tàu qua, người thuê đang đứng ban công / sân thượng đôi khi ngước nhìn (bong bóng nhỏ "Ga gần quá trời!"). Chỉ để vui, không cộng trừ gì.
+- Ở cảnh Nhà mình (xóm Hoa Sứ) và khu phố: không vẽ tuyến, tuyến chỉ chạy sau dãy trọ.
+
+**Ga:** không vẽ ga trên cảnh (ga ở xa, ngoài khung). Băng rôn Trọ Xanh "GẦN GA METRO" và thoại người xem nói tới ga là đủ.
+
+**Hình chỉ để nhìn**, không bấm được. Bấm vào tàu không làm gì, để khỏi nuốt cú chạm vào phòng phía trước.
 
 ## Tầng 3 và sân thượng
 
@@ -486,21 +515,22 @@ Tổng cộng **26 tình huống mới**, 2 tình huống cũ sửa thêm.
 | --- | --- | --- |
 | Chương | `data/chapters.js` (n 3: goals, reward 15tr, intro / outro, unlocks, bỏ `soon`) · `js/systems/chapters.js` | Ván đã có `done[2]` mà đang đứng ở Chương 2 (vì Chương 3 từng là `soon`): `monthStart` thấy chương sau đã có thì `begin(3)`. Mục tiêu mới: `tang3`, `quaMetro` (đếm qua `tenant:out` có `reason` khongHaiLong / troXanh trong khoảng tháng thi công, lưu `state.chapter.metroLost`), `troXanh`, `rep4`. |
 | Metro | `data/events.js`, `data/situations.js` ('mt-…'), `js/systems/events.js` | `BigEvents.metroWork` (đang thi công) cho viewing / shop / rival / happiness hỏi. Tình huống ngẫu nhiên lấy từ một danh sách `metroSits`, mỗi tháng tối đa 2. |
+| Tuyến metro trên cảnh | `js/gfx/metro-scene.js` (mới, lớp vẽ nền place 'day', sau trời trước nhà), `BigEvents.metroStage()` trả 0 không có · 1 trụ · 2 thêm trụ · 3 dầm · 4 xong · 5 chạy thử · 6 chạy thật (tính từ tháng trong chương, ván đã qua Chương 3 luôn là 6) | Lịch tàu tính từ giờ trong game, không lưu gì thêm. Không có `tap`. Âm `metro` trong sound.js. Bong bóng ngước nhìn: người đang ở ban công / sân thượng, tối đa 1 người mỗi chuyến. |
 | Tầng 3 | `data/house.js` (floors[2], rooms P9–P12, stairs 1→2, build `tang3`, `hood: 50`), `js/systems/construction.js`, `js/gfx/scene.js` (mái + sân thượng lên tầng trên cùng) | Hàm vẽ mái đang tính theo tầng trên cùng đã xây; kiểm tra người đi cầu thang 2 đoạn (`people.js` walk). |
 | Căn hộ | `js/systems/apartments.js` (mới), `state.apts = { P6: { with: 'P7', stage: 'build' \| 'done' \| 'split', untilM } }` | Theo cách ki-ốt rời P1: phòng phải rời `state.rooms`. `House.layout(id)` trả khung gộp (w cộng hai phòng). Viewing: căn hộ chỉ sinh người xem kiểu cho phép. |
 | Người làm dãy | `data/helpers.js` thêm nhóm `day` (place 'day'), `js/systems/helpers.js` dùng chung, `js/ui/helper-panel.js` | Lương nhóm sổ `nguoiLam`. Anh Phát móc vào `Viewing.update` (người xem đợi lâu) và `Situations` (chọn lựa chọn tốt). |
 | Bộ nội thất | `data/upgrades.js` thêm `sets`, `state.rooms[i].set`, vẽ trong `js/gfx/scene.js` | `Viewing.maxPrice` nhân 1,1 khi kiểu người khớp bộ. |
 | Tìm khách | `js/systems/ads.js` (mới), `state.ads = { sign, postUntil, firstCut: { P3: true } }`, `js/ui/reviews-ui.js` | `Viewing.trickle` nhân hệ số; `batch` cộng người khi đang có bài đăng. |
 | Lưu game | `js/core/save.js` | Bản lưu v25, hàm nâng: thêm `apts`, `ads`, `set`, `chapter.metroLost`. |
-| Thử nhanh | `js/dev/debug.js` | `?chuong=3`, `?metro=thicong` / `chay`, `?tang3`, `?tang3=xay`, `?canho`, `?canho=P6`, `?nguoilamday`, `?bonoithat`, `?timkhach`, `?chuhai=kiot` / `sanglai` |
+| Thử nhanh | `js/dev/debug.js` | `?chuong=3`, `?metro=thicong` / `chay`, `?metro=tru` / `dam` / `xong` / `chaythu` (giai đoạn tuyến trên cảnh), `?tang3`, `?tang3=xay`, `?canho`, `?canho=P6`, `?nguoilamday`, `?bonoithat`, `?timkhach`, `?chuhai=kiot` / `sanglai` |
 
 ## Các bước làm
 
 Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo làm bước tiếp.
 
 0. ✅ **Kịch bản** (file này).
-1. **Mở Chương 3 + metro thi công.** Dữ liệu chương, vào chương cho cả ván đã qua Chương 2, mục tiêu, 8 tình huống thi công + `mt-xong`, cảnh công trường (rào, cần cẩu, bụi, công nhân), ảnh hưởng người xem / tiệm / Trọ Xanh, 2 nét riêng mới, công nhân thuê ngắn hạn.
-2. **Metro chạy.** `mt-tang-gia`, `mt-moi-gioi`, người đi metro, tiệm / chỗ trống ăn theo, tổng kết chương.
+1. ✅ **Mở Chương 3 + metro thi công.** Dữ liệu chương, vào chương cho cả ván đã qua Chương 2, mục tiêu, 8 tình huống thi công + `mt-xong`, cảnh công trường (rào, cần cẩu, bụi, công nhân), tuyến metro trên cảnh giai đoạn trụ → dầm → xong, ảnh hưởng người xem / tiệm / Trọ Xanh, 2 nét riêng mới, công nhân thuê ngắn hạn.
+2. **Metro chạy.** Tàu chạy thử rồi chạy thật trên cảnh (lịch tàu, đèn tối, tiếng tàu, người thuê ngước nhìn), `mt-tang-gia`, `mt-moi-gioi`, người đi metro, tiệm / chỗ trống ăn theo, tổng kết chương.
 3. **Tầng 3 + sân thượng.** Xây, vay 120tr, tính chất tầng 3, dời dây phơi + bồn nước lên trên, nâng cấp Sân thượng, `t3-nhau`.
 4. **Căn hộ mini.** Gộp / tách, người xem riêng, giá, 4 tình huống căn hộ, hình.
 5. **Người làm cho dãy trọ.** 4 người, tính cách, 4 tình huống, vẽ đi làm trong cảnh.

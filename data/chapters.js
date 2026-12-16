@@ -6,10 +6,11 @@
 //                   hopDong  hợp đồng 6/12 tháng · dienNuoc  điện nước theo đồng hồ · cuocDoi  người thuê có cuộc đời (life.js)
 //                   dacBiet  người đặc biệt có chuỗi chuyện riêng (specials.js, data/specials.js)
 //                   khuPho  khu phố hẻm 47: cô Tư, anh Sơn, chú Bảy, uy tín khu phố (hood.js, data/hood.js)
+//                   metro  Chương 3: metro thi công / chạy, tình huống 'mt-…', tuyến metro trên cảnh (events.js, metro-scene.js)
 //   goals         mục tiêu chương: id do chapters.js kiểm tra (đạt hết thì nhận thưởng cuối chương)
 //   reward        thưởng khi đạt hết mục tiêu
 //   intro / outro Cô Ba gọi lúc vào chương / hết chương
-//   soon          chưa làm (Bước 7, 8): tới đây thì chơi tiếp tự do
+//   soon          chưa làm: tới đây thì chơi tiếp tự do (ván đã xong chương trước mà chương sau mới mở: đầu tháng sau vào luôn)
 DTC.data.chapters = [
   {
     n: 1, name: 'Về tiếp quản', months: 12, debtPerMonth: 5000000, unlocks: [],
@@ -35,6 +36,27 @@ DTC.data.chapters = [
     outroGood: ['Một năm rồi đó con! Tầng 2 đông nghẹt, tiếng thơm cả hẻm.', 'Cô gửi con 10 triệu thưởng nè. Giỏi lắm!'],
     outroBad: ['Một năm rồi đó con. Năm nay chưa được như ý, mà không sao.', 'Dãy trọ còn đó, người thuê còn đó. Năm sau mình làm tốt hơn nha.'],
   },
-  { n: 3, name: 'Metro về hẻm', months: 12, debtPerMonth: 6000000, unlocks: [], soon: true },
+  {
+    // KICH-BAN-CHUONG-3.md. Bước 1: metro thi công (BigEvents, data/events.js metro). Các bước sau thêm unlock:
+    //   tang3 (Bước 3) · canHo (Bước 4) · nguoiLamDay (Bước 5) · boNoiThat, timKhach (Bước 6)
+    n: 3, name: 'Metro về hẻm', months: 12, debtPerMonth: 6000000,
+    unlocks: ['metro'],
+    goals: [
+      { id: 'tang3', text: 'Xây xong tầng 3' },
+      { id: 'quaMetro', text: 'Giữ người qua mùa metro', max: 2 },
+      { id: 'troXanh', text: 'Không thua Trọ Xanh' },
+      { id: 'rep', text: 'Giữ từ 4 sao', at: 4 },
+    ],
+    reward: 15000000,
+    intro: [
+      'Con ơi! Năm thứ ba rồi đó. Cô ở Đà Lạt coi tin thấy metro làm ngay đầu đường mình luôn!',
+      'Sáu tháng tới bụi với ồn dữ lắm. Người thuê sẽ than, khách xem phòng cũng thưa. Con ráng giữ chân người ta nha, ai đi lúc này khó kiếm người thay.',
+      'Mà qua được thì sướng: metro chạy rồi là hẻm mình hết bị chê xa. Giá phòng lên, người có tiền kéo tới.',
+      'Chị Hằng nói ngân hàng cho vay xây tầng 3 đó. Tầng trên cùng view đẹp mà nóng, con tính kỹ nha. Xây lúc metro đang đào thì người ta khổ gấp đôi.',
+      'Năm nay: xây xong tầng 3, giữ người qua mùa metro, đừng thua chú Hai, giữ từ 4 sao. Được hết cô thưởng 15 triệu!',
+    ],
+    outroGood: ['Metro chạy, tầng 3 sáng đèn, chú Hai cũng phải nể. Con giỏi quá trời!', 'Cô gửi con 15 triệu nè. Năm sau cô tính chuyện lớn hơn nữa…'],
+    outroBad: ['Năm nay cực quá ha con. Bụi bặm, ồn ào, mà con vẫn giữ được dãy trọ.', 'Năm sau metro chạy rồi, mình gỡ lại.'],
+  },
   { n: 4, name: 'Dãy thứ hai', months: 12, debtPerMonth: 7500000, unlocks: [], soon: true },
 ];

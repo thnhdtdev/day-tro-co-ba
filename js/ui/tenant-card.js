@@ -62,7 +62,9 @@
     box.appendChild(hp);
     const parts = DTC.Happiness.preview(t);
     if (parts.length) box.appendChild(el('p', 'tcard-why', 'Cuối tháng: ' + parts.map(p => p.why + ' ' + (p.v > 0 ? '+' : '−') + Math.abs(p.v)).join(', ')));
-    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại'
+    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.'
+      : t.sudden ? 'Sẽ dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + (t.leaveReason === 'hetHan' ? ', hết hạn thuê ngắn hạn.' : ', vì chuyện riêng, không giữ được.')
+      : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại'
       + (DTC.Tenants.canKeep(t) ? ', hoặc bấm Giữ chân.' : '.')));
 
     // Hàng xóm

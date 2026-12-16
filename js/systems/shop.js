@@ -258,6 +258,11 @@
       r += this.seasonCust * this.level.cust;                 // khách tới mua hàng mùa (không nhân theo cấp tiệm)
       if (this.kioskRival) r *= C.kioskMul;
       r *= DTC.Home.shopMul;                                  // Nhà mình: ngày vía Thần Tài
+      r *= DTC.BigEvents.shopMul;                             // Chương 3: metro thi công, hẻm vắng
+      if (DTC.BigEvents.lunchTime) {                          // công nhân metro ghé mua trưa: thêm lunch.n khách trong mấy giờ trưa
+        const L = DTC.data.events.metro.lunch, O = D().open;
+        r += L.n * (O[1] - O[0]) / (L.to - L.from);
+      }
       return r;
     },
 

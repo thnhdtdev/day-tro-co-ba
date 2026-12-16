@@ -32,7 +32,7 @@
     price(room) { return Math.round(DTC.House.fairPrice(room) * (1 - D().priceCut) / 10000) * 10000; },
 
     init() {
-      DTC.on('chapter:start', ({ chapter }) => { if (chapter.n === 2) this.plan(); });
+      DTC.on('chapter:start', ({ chapter }) => { if (chapter.n >= 2) this.plan(); });
       DTC.on('month:start', () => this.monthStart());
     },
     afterLoad(s) { if (s.chapter.n >= 2 && s.rival.planM == null && !s.rival.open) this.plan(); },
@@ -61,7 +61,7 @@
         return;
       }
       // Danh tiếng trôi về mức của chế độ hiện tại, phòng có người theo danh tiếng
-      const base = D().base[r.mode];
+      const base = D().base[r.mode] + (DTC.BigEvents.metroWork ? DTC.data.events.metro.rivalRep : 0);   // Chương 3: bên đó cũng bụi
       r.rep = U.clamp(r.rep + U.clamp(base - r.rep, -D().drift, D().drift) + U.rand(-D().noise, D().noise), 1.5, 4.8);
       r.rep = Math.round(r.rep * 100) / 100;
       r.full = U.clamp(Math.round((r.rep - 2.4) * 4) + U.int(-1, 1) + Math.min(2, r.poached), 1, D().rooms);
@@ -86,7 +86,7 @@
     // Cuối tháng (happiness.js): người này có nhảy trọ sang Trọ Xanh không
     poach(t) {
       if (!this.open || t.happy >= D().poachBelow) return false;
-      return U.chance(D().poach[S().mode] || 0);
+      return U.chance((D().poach[S().mode] || 0) * DTC.BigEvents.poachMul);   // Chương 3: chú Hai hạ giá câu khách mùa metro
     },
     poached(t) { S().poached++; DTC.emit('rival:poach', { tenant: t }); },
 

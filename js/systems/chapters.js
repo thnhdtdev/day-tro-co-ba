@@ -2,7 +2,7 @@
 // Mỗi chương mở thêm tính năng (DTC.Chapters.has('hopDong')...), có mục tiêu và thưởng cuối chương.
 // Vào chương mới: lưu một bản "đầu chương" (thua thì chơi lại từ đầu chương, xem core/save.js).
 // state.chapter = { n, startM (tháng bắt đầu chương), intro (Cô Ba đã gọi giới thiệu chưa), pending (chương sắp vào),
-//                   done: { n: { ok, goals: [{ id, ok }] } } }
+//                   done: { n: { ok, goals: [{ id, ok }] } }, metroLost (Chương 3: số người dọn đi vì buồn trong mùa metro) }
 // Sự kiện: chapter:start { chapter } · chapter:end { chapter, ok, goals, reward }
 (function () {
   const D = () => DTC.data.chapters;
@@ -18,6 +18,21 @@
       return { ok: n >= total, text: n + '/' + total + ' phòng có người' };
     },
     rep: g => ({ ok: DTC.state.rep >= g.at, text: DTC.state.rep.toFixed(1).replace('.', ',') + '/' + String(g.at).replace('.', ',') + ' sao' }),
+    // Chương 3
+    tang3: () => {
+      const s = DTC.state, ok = !!s.built.tang3;
+      return { ok, text: ok ? 'tầng 3 xong' : s.construction && s.construction.key === 'tang3' ? 'đang xây tầng 3' : 'chưa xây tầng 3' };
+    },
+    // Trong mùa metro thi công không quá g.max người dọn đi vì buồn (đếm ở tenant:out, state.chapter.metroLost)
+    quaMetro: g => {
+      const n = DTC.state.chapter.metroLost || 0, ok = n <= g.max, work = DTC.BigEvents.metroWork;
+      return { ok, text: work || !DTC.BigEvents.metroDone ? 'mùa metro: đã đi ' + n + '/' + g.max + ' người' : ok ? 'qua mùa metro' : 'mất ' + n + ' người mùa metro' };
+    },
+    troXanh: () => {
+      const R = DTC.Rival, hoa = R.open && R.mode === 'hoa', mine = DTC.state.rep, theirs = R.open ? R.rep : 0;
+      const f = n => n.toFixed(1).replace('.', ',');
+      return { ok: hoa || mine > theirs, text: hoa ? 'đã bắt tay chú Hai' : R.open ? 'mình ' + f(mine) + ' · Trọ Xanh ' + f(theirs) + ' sao' : 'Trọ Xanh chưa mở' };
+    },
   };
 
   DTC.module('Chapters', {
@@ -27,6 +42,11 @@
       // Trả xong nợ Chương 1 (Endings): tháng sau vào Chương 2
       DTC.on('game:ending', () => { const c = DTC.state.chapter; if (c.n === 1 && !c.pending) c.pending = 2; });
       DTC.on('month:start', () => this.monthStart());
+      // Chương 3: người dọn đi vì buồn (hài lòng thấp, nhảy sang Trọ Xanh) trong mùa metro thi công
+      DTC.on('tenant:out', ({ reason }) => {
+        const c = DTC.state.chapter;
+        if (c.n === 3 && DTC.BigEvents.metroWork && (reason === 'khongHaiLong' || reason === 'troXanh')) c.metroLost = (c.metroLost || 0) + 1;
+      });
     },
 
     // Bản lưu cũ vừa nâng lên Chương 2 (chưa có bản đầu chương): chụp luôn
@@ -54,7 +74,7 @@
 
     begin(n) {
       const s = DTC.state, c = s.chapter;
-      c.n = n; c.startM = s.time.m; c.intro = false; c.pending = null;
+      c.n = n; c.startM = s.time.m; c.intro = false; c.pending = null; c.metroLost = 0;
       DTC.emit('chapter:start', { chapter: this.data });
       setTimeout(() => DTC.Save.checkpoint(), 0);      // chờ mọi hệ thống xử lý xong đầu tháng rồi mới chụp bản đầu chương
     },
@@ -63,7 +83,9 @@
       const s = DTC.state, c = s.chapter;
       if (c.pending) { this.begin(c.pending); return; }
       const d = this.data;
-      if (!d.goals || c.done[c.n] || s.time.m < c.startM + d.months) return;
+      // Đã xong chương này (bản trước chương sau còn "sắp có"), giờ chương sau đã mở: vào luôn
+      if (c.done[c.n]) { const nx = D().find(x => x.n === c.n + 1); if (nx && !nx.soon) this.begin(nx.n); return; }
+      if (!d.goals || s.time.m < c.startM + d.months) return;
       // Hết chương: chấm mục tiêu, thưởng
       const goals = this.goals(), ok = goals.every(g => g.ok);
       c.done[c.n] = { ok, goals: goals.map(g => ({ id: g.id, ok: g.ok })) };

@@ -165,12 +165,19 @@
       const outs = DTC.People.actors.filter(a => a.out && !a.visitor && !a.leaving && !busy.has(a.id) && DTC.Tenants.get(a.id));
       if (outs.length) { const a = pick(outs); tenant = a.id; look = DTC.Tenants.get(a.id).look; a.wait = 1e6; }   // giữ chân: chưa cho về phòng
     }
+    let lunch = null;                                          // Chương 3: công nhân metro ghé mua trưa (nước, mì, cà phê)
+    if (!look && DTC.BigEvents.lunchTime && rnd() < DTC.data.events.metro.lunch.share) { look = DTC.Metro.workerLook(rnd); lunch = workerBasket(); }
     if (!look) look = DTC.Looks.random(pick(['sinh-vien', 'van-phong', 'shipper', 'huu-tri', 'cong-nhan', 'ban-online']), rnd);
     const t = tenant && DTC.Tenants.get(tenant);
     const ask = t && DTC.Shop.wantsCredit(t) ? 'so' : sinceBot >= SD().haggle.gap && rnd() < DTC.Shop.level.haggle ? 'bot' : null;   // xin ghi sổ / mặc cả
     sinceBot = ask === 'bot' ? 0 : sinceBot + 1;
     customers.push({ look, tenant, ask, x: H.outX, y: Y + Math.round(rr(-1, 1)), to: null, state: 'in', wait: 0, max: DTC.Shop.patience * rr(0.85, 1.15) * (ask ? 1.4 : 1),
-      basket: basket(), dir: 'right', frame: 0, walkT: 0, bubble: null, speed: SPEED });
+      basket: lunch && lunch.length ? lunch : basket(), dir: 'right', frame: 0, walkT: 0, bubble: null, speed: SPEED });
+  }
+  function workerBasket() {
+    const ids = DTC.data.events.metro.lunch.items, have = DTC.Shop.items.filter(x => ids.includes(x.id)), out = [];
+    for (const it of have) if (!out.length || rnd() < 0.45) out.push({ id: it.id, n: Math.floor(rr(it.qty[0], Math.min(it.qty[1], 3) + 1)) });
+    return out.slice(0, 3);
   }
   function leave(c, text) {
     c.state = 'out';

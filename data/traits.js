@@ -30,4 +30,8 @@ DTC.data.traits = [
   { id: 'quen-tat-dien', name: 'Hay quên tắt điện', chapter: 2, hints: ['Em hay ngủ quên, đèn bật tới sáng.', 'Quạt nhà em chạy cả ngày à.'], power: 1.5, gossip: '{ai} đi làm mà máy lạnh vẫn chạy ro ro, đồng hồ điện quay tít.' },
   { id: 'hieu-khach', name: 'Hiếu khách',       chapter: 2, hints: ['Bạn em hay ghé chơi lắm.', 'Nhà em lúc nào cũng đông vui.'], refer: 0.25, gossip: 'Bạn bè {ai} tới hoài, ồn chút mà toàn người đàng hoàng.' },
   { id: 'ngai-giao-tiep', name: 'Ngại giao tiếp', chapter: 2, hints: ['Em ít nói lắm.', 'Em ở trong phòng là chính.'], gossip: '{ai} ít nói, chẳng thân ai mà cũng chẳng giận ai.' },
+
+  // ----- Chương 3 (mùa metro, data/events.js metro: tác dụng ở BigEvents.parts) -----
+  { id: 'di-ca-dem', name: 'Đi ca đêm',         chapter: 3, hints: ['Em làm ca đêm, sáng mới về.', 'Ban ngày em ngủ, ồn chút hổng sao.'], gossip: '{ai} 6 giờ sáng mới về, mở cửa cạch cạch, hàng xóm giật mình hoài.' },
+  { id: 'di-ung-bui', name: 'Dị ứng bụi',       chapter: 3, hints: ['Em hay hắt xì lắm, mũi yếu.', 'Chỗ này có bụi nhiều hông chủ trọ?'], gossip: '{ai} hắt xì suốt, khẩu trang đeo cả ngày.' },
 ];
