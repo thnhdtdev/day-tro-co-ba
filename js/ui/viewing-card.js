@@ -118,10 +118,14 @@
   function offer() {
     const v = DTC.Viewing.get(cur.id);
     if (!v) return close();
+    // Đánh dấu bận TRƯỚC khi đưa giá: người xem bỏ đi (chê mắc) thì Viewing phát 'viewer:leave' ngay trong lúc này,
+    // thẻ chưa bận sẽ tự đóng (cur = null) rồi dòng dưới lỗi "Cannot set properties of null" (người chơi báo, 0.4.3)
+    cur.busy = true;
     const r = DTC.Viewing.offer(v, cur.room, cur.price, cur.deposit, cur.contract);
+    if (!cur) return;
     if (r.result === 'doiPhong') { moved(); return; }
     cur.reply = r.text;
-    if (r.result !== 'mac') cur.busy = true;          // người này đã rời danh sách chờ: thẻ dùng bản giữ lại
+    cur.busy = r.result !== 'mac';                     // dongY / boDi: người này đã rời danh sách chờ, thẻ dùng bản giữ lại
     DTC.People.say(v.id, r.text, r.result === 'dongY' ? 'vui' : 'than');
     if (r.result === 'dongY') {
       DTC.Sound.play('buy');
