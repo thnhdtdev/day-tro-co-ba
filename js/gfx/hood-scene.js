@@ -118,7 +118,12 @@
     R(g, gx, gy + 6, 22, D.floorY - gy - 6, '#24342c');
     for (let i = 0; i < 8; i++) R(g, gx + 1 + i * 3, gy + 6, 1, D.floorY - gy - 6, '#5b6a62');
     // Băng rôn khai trương (2 tháng đầu) hoặc bảng giá
-    if (DTC.state.time.m - r.openM < 2) {
+    if (DTC.BigEvents.metroMonth >= 7 && DTC.state.time.m - r.openM >= 2) {   // Chương 3 tháng 8: băng rôn to giành khách gần ga
+      R(g, L.x - 2, gy - 13, L.w + 2, 8, '#2f7a4c'); R(g, L.x - 2, gy - 13, L.w + 2, 1, '#4f9a6a'); R(g, L.x - 2, gy - 6, L.w + 2, 1, '#1f4f40');
+      R(g, L.x - 2, gy - 13, 1, 8, '#ffd166'); R(g, L.x + L.w - 1, gy - 13, 1, 8, '#ffd166');
+      g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffffff';
+      g.fillText('TRỌ XANH – PHÒNG MỚI – GẦN GA', L.x + L.w / 2 - 1, gy - 7.5);
+    } else if (DTC.state.time.m - r.openM < 2) {
       R(g, L.x + 2, gy - 12, L.w - 6, 7, '#c8443a'); R(g, L.x + 2, gy - 12, L.w - 6, 1, '#e5534b');
       g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffd166';
       g.fillText('KHAI TRƯƠNG · RẺ HƠN 15%', L.x + L.w / 2 - 1, gy - 7);

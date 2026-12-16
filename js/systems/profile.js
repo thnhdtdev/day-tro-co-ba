@@ -61,6 +61,7 @@
       put(have, 'donha', 'Đồ đạc nhà mình', DTC.Home.value, 'Tính 30% tiền đã mua (đồ cũ bán lại rẻ)');
       put(have, 'xe', 'Xe cộ', DTC.Garage.value, DTC.Garage.valueNote);
       put(have, 'muon', 'Người thuê đang mượn', DTC.Garage.lent, s.home && s.home.xe ? s.home.xe.loans.filter(l => l.left > 0 && !l.warned).map(l => l.call).join(', ') : '');
+      put(have, 'bonoithat', 'Bộ nội thất trong phòng', DTC.Furnish.value, DTC.Furnish.on ? DTC.Furnish.count + ' bộ · tính 50% tiền đã mua' : '');   // Chương 3
       const owed = T.reduce((a, t) => a + (t.owedAmount || 0), 0);
       put(have, 'khat', 'Tiền phòng đang khất', owed, T.filter(t => t.owedAmount > 0).map(t => t.call).join(', '));
       const k = s.kiosk && s.kiosk.shop;

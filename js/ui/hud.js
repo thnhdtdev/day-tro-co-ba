@@ -27,8 +27,13 @@
     frame() {
       const s = DTC.state, T = s.time, C = DTC.CONFIG;
       const waiting = DTC.Viewing.present().length;                  // chấm đỏ: số người đang đợi xem phòng
-      const dot = $('viewing-dot');
-      if (dot.textContent !== String(waiting)) { dot.textContent = waiting; dot.hidden = !waiting; }
+      const hint = !waiting && DTC.Ads.on && DTC.Viewing.emptyRooms().length > 0;   // Chương 3: chấm vàng nhắc "Có thể tìm khách"
+      const dot = $('viewing-dot'), dk = waiting + '|' + hint;
+      if (dot.dataset.k !== dk) {
+        dot.dataset.k = dk; dot.textContent = waiting || '';
+        dot.hidden = !waiting && !hint; dot.classList.toggle('hint', hint);
+        $('btn-viewing').title = hint ? 'Có thể tìm khách' : '';
+      }
       const key = [Math.round(s.money), s.debt, T.m, T.day, DTC.Clock.clockText, s.rep.toFixed(1), DTC.Game.paused, DTC.Game.speed].join('|');
       if (key === last) return;
       last = key;

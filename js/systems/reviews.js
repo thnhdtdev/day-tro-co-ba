@@ -11,10 +11,10 @@
     newGame(s) { s.posts = []; },
 
     // by: người thuê (hoặc object có call, type, look, happy). tone: 'tot' | 'tb' | 'xau' | null (theo hài lòng)
-    // countRep: false nếu đánh giá đã được tính ở chỗ khác (người dọn đi)
-    post(by, tone, text, countRep = true) {
+    // countRep: false nếu đánh giá đã được tính ở chỗ khác (người dọn đi). fixed: số sao cố định (Chương 3: người lạ chê bài tìm khách, 2 sao)
+    post(by, tone, text, countRep = true, fixed) {
       const s = DTC.state;
-      const stars = tone === 'tot' ? U.pick([4.5, 5]) : tone === 'xau' ? U.pick([1, 1.5, 2]) : tone === 'tb' ? 3 : U.clamp(Math.round((by.happy || 50) / 10) / 2, 1, 5);
+      const stars = fixed ? fixed : tone === 'tot' ? U.pick([4.5, 5]) : tone === 'xau' ? U.pick([1, 1.5, 2]) : tone === 'tb' ? 3 : U.clamp(Math.round((by.happy || 50) / 10) / 2, 1, 5);
       const t = tone || toneOf(stars);
       const B = DTC.data.lines.binhLuan;
       const p = {
@@ -27,6 +27,20 @@
       s.posts.push(p);
       if (s.posts.length > 60) s.posts.shift();
       if (countRep) DTC.Reputation.addReview({ stars, by: by.id, call: by.call, type: by.type, weight: DTC.CONFIG.rep.leaveWeight, text: p.text, quiet: true });
+      DTC.emit('review:post', { post: p });
+      return p;
+    },
+
+    // Chương 3 Bước 6: chủ trọ đăng bài tìm khách (js/systems/ads.js). Không có sao, không tính danh tiếng
+    ad(text) {
+      const s = DTC.state, B = DTC.data.lines.binhLuan;
+      const p = {
+        id: (s.posts.length ? s.posts[s.posts.length - 1].id : 0) + 1, ad: true,
+        by: 'chuTro', call: DTC.Profile.name, type: null, look: DTC.Profile.look, stars: 0, text, m: s.time.m,
+        likes: DTC.util.int(5, 30), comments: [{ name: DTC.util.pick(B.ten), text: DTC.util.pick(['Phòng còn không ạ?', 'Ib em giá với ạ', 'Gần ga không chủ ơi?', 'Có cho nuôi mèo không ạ?', 'Up cho chủ trọ nè']) }],
+      };
+      s.posts.push(p);
+      if (s.posts.length > 60) s.posts.shift();
       DTC.emit('review:post', { post: p });
       return p;
     },

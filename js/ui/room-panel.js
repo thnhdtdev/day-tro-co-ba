@@ -32,6 +32,7 @@
     else head.appendChild(el('span', 'rp-note', 'Đang trống'));
     box.appendChild(head);
     if (lay.note) box.appendChild(el('p', 'rp-note', lay.note));
+    if (DTC.Ads.promoOn(r.id)) box.appendChild(el('p', 'rp-note next', 'Đang giảm giá tháng đầu −' + Math.round(DTC.data.ads.promo.cut * 100) + '% (Nhóm review → Tìm khách).'));
 
     // Độ bền
     const db = el('div', 'tcard-happy');
@@ -72,6 +73,8 @@
       box.appendChild(r2);
     }
 
+    setSection(box, r, t);
+
     // Nâng cấp theo cấp
     box.appendChild(el('div', 'tcard-h', 'Nâng cấp phòng'));
     for (const line of UP.room) {
@@ -82,6 +85,38 @@
         act(DTC.Upkeep.upRoom(r.id, line.id), nx.name + ' cho ' + r.id, true);
       }, { lover }));
     }
+  }
+
+  // Bộ nội thất (Chương 3 Bước 6, js/systems/furnish.js): mỗi phòng / căn hộ một bộ. Bấm hai lần cho chắc.
+  function setSection(box, r, t) {
+    const F = DTC.Furnish, FD = DTC.data.furnish;
+    if (!F.on) return;
+    box.appendChild(el('div', 'tcard-h', 'Bộ nội thất'));
+    const cur = F.of(r.id), apt = DTC.Apts.isApt(r.id);
+    box.appendChild(el('p', 'rp-note', (cur ? 'Đang có bộ ' + cur.name + '. ' : 'Chưa có bộ nào. ')
+      + 'Người xem hợp gu chịu giá +' + Math.round((FD.viewerMul - 1) * 100) + '%, người ở hợp gu +' + FD.happy + ' mỗi tháng.'
+      + (cur ? ' Đổi bộ thì bộ cũ bán ve chai ' + U.moneyShort(F.refundOf(r.id)) + '.' : '') + (apt ? ' Căn hộ: giá ×' + String(FD.aptMul).replace('.', ',') + '.' : '')));
+    if (cur && cur.id === 'gaming') box.appendChild(el('p', 'rp-note', 'Gaming: streamer +1 nữa nếu có wifi mesh cả dãy. Hưu trí ở sát vách thì than đèn chớp (−' + FD.gamingOld + ').'));
+    const wrap = el('div', 'rp-set');
+    for (const x of FD.sets) {
+      const on = cur && cur.id === x.id, k = 'bo' + x.id, price = F.priceOf(r.id, x.id), why = F.whyNot(r.id, x.id);
+      const love = t && x.likes.includes(t.type) ? ' ♥ ' + cap(t.call) + ' mê' : '';
+      const b = btn('pill btn' + (on ? ' on' : ''), '', () => {
+        if (on) return;
+        if (sure !== k) { sure = k; render(); return; }
+        sure = null;
+        act(F.buy(r.id, x.id), 'Đã kê bộ ' + x.name.toLowerCase() + ' cho ' + DTC.Apts.short(r.id), true);
+      });
+      const pic = DTC.UI.pixelImage(DTC.FurnishArt.preview(x.id), 0.42);
+      pic.style.display = 'block';
+      b.appendChild(pic);
+      b.appendChild(document.createTextNode((on ? '✓ ' : '') + (sure === k ? 'Chắc chưa? ' : '') + x.name + (on ? '' : ' · ' + U.moneyShort(price)) + love));
+      b.appendChild(el('small', null, 'Hút: ' + F.likeNames(x).toLowerCase()));
+      b.title = x.note;
+      if (!on && why && why !== 'dangCo') b.disabled = true;
+      wrap.appendChild(b);
+    }
+    box.appendChild(wrap);
   }
 
   // Căn hộ mini (Chương 3, js/systems/apartments.js): gộp với phòng kề bên / tách lại. Bấm hai lần cho chắc.
@@ -165,7 +200,7 @@
       if (!openId || $('room-panel').hidden) return;
       const r = DTC.House.get(openId);
       if (!r) { close(); return; }                 // phòng vừa thành ki-ốt (rời state.rooms): đóng bảng
-      const x = DTC.Apts.get(openId), k = DTC.state.money + '|' + r.broken.join() + '|' + (x ? x.stage : '') + '|' + !!r.tenant;
+      const x = DTC.Apts.get(openId), k = DTC.state.money + '|' + r.broken.join() + '|' + (x ? x.stage : '') + '|' + !!r.tenant + '|' + (r.set || '');
       if (k !== this.k && !DTC.UI.pressing) { this.k = k; render(); }   // đang bấm dở thì chờ nhả tay
     },
   });

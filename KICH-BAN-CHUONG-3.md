@@ -387,6 +387,7 @@ Thuê đủ 4 người: **10,5tr/tháng.**
 
 - Sau metro chạy: bảng tự thêm dòng "Gần ga metro 5 phút", người xem rải rác ×1,2, không tốn tiền.
 - Trọ Xanh cũng treo băng rôn to (vẽ trên cảnh): "TRỌ XANH – PHÒNG MỚI – GẦN GA".
+- **Lúc làm Bước 6 đổi / thêm:** bộ nội thất là mô-đun `Furnish` (data/furnish.js, js/systems/furnish.js, hình js/gfx/furnish-art.js), tìm khách là mô-đun `Ads` (js/systems/ads.js, số liệu chung file data/furnish.js). Bộ kê bên phải giường, thay đồ theo kiểu người thuê; phòng trống có bộ thì có giường trải sẵn; căn hộ kê ở nửa phòng ngủ. Người xem hợp gu: +10% nhân sau mức ngân sách (mê thì chịu vượt ngân sách chút). Hưu trí chỉ than đèn chớp khi phòng Gaming sát vách có người ở. Bộ nằm trên phòng: phòng thành ki-ốt hoặc là phòng phải khi gộp căn hộ thì mất bộ. Đăng nhóm review hiện thành bài của chủ trọ trong nhóm (không sao, không tính danh tiếng); mỗi phòng tối đa 3 người đang hẹn, phòng trống nào cũng đủ 3 thì nút đăng ghi "Đủ người hẹn" (khỏi mất tiền oan). Giảm giá tháng đầu: bật cho phòng trống, người thuê kế tiếp dùng xong thì tự tắt. Bấm Xem phòng khi chưa ai tới (có phòng trống) thì mở thẳng phần Tìm khách. Băng rôn Trọ Xanh hiện từ tháng 8 Chương 3 (thay bảng giá nhỏ trước cổng).
 
 ## Chú Hai và Trọ Xanh
 
@@ -539,7 +540,7 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 3. ✅ **Tầng 3 + sân thượng.** Xây, vay 120tr, tính chất tầng 3, dời dây phơi + bồn nước lên trên, nâng cấp Sân thượng, `t3-nhau`.
 4. ✅ **Căn hộ mini.** Gộp / tách, người xem riêng, giá, 4 tình huống căn hộ, hình.
 5. ✅ **Người làm cho dãy trọ.** 4 người, tính cách, 4 tình huống, vẽ đi làm trong cảnh.
-6. **Nội thất theo bộ + Tìm khách.** 5 bộ có hình, 3 cách tìm khách, băng rôn Trọ Xanh.
+6. ✅ **Nội thất theo bộ + Tìm khách.** 5 bộ có hình, 3 cách tìm khách, băng rôn Trọ Xanh.
 7. **Chú Hai.** `tx-kiot`, `tx-review-war`, `tx-ca-phe`, `tx-sang-lai`.
 8. **Hoàn thiện Chương 3.** Thành tựu, việc Cô Ba giao, chỉ dẫn, Sổ tay, Tài sản / Thu chi, bot cân tiền, phát hành.
 

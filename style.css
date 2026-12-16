@@ -1234,3 +1234,13 @@ button.sd-card:hover { border-color: #b98a4f; }
 .mg-dot { position: absolute; top: calc(var(--u) * -1.5px); right: calc(var(--u) * -1.5px); min-width: calc(var(--u) * 4px); padding: 0 calc(var(--u) * 0.8px); border-radius: 999px; background: #c8463a; color: #fff; font-size: calc(var(--u) * 2.8px); line-height: calc(var(--u) * 4px); text-align: center; }
 .hm-ach { all: unset; box-sizing: border-box; cursor: pointer; align-self: flex-start; padding: calc(var(--u) * 0.6px) calc(var(--u) * 2.5px); border: calc(var(--u) * 0.5px) solid #f0c060; border-radius: 999px; background: #fff3d2; color: #8a5a12; font-weight: 900; font-size: calc(var(--u) * 3.6px); }
 .hm-ach:hover { border-color: #b5651d; }
+
+/* ---------- Chương 3 Bước 6: Tìm khách (Nhóm review), chấm nhắc ở nút Xem phòng ---------- */
+.dot.hint { background: #f2c14e; min-width: calc(var(--u) * 4px); height: calc(var(--u) * 4px); padding: 0; top: calc(var(--u) * -1.5px); }
+#bottom-bar .nav-btn .dot.hint { top: calc(var(--u) * -1.5px); right: calc(var(--u) * -0.5px); }
+.rv-ads { border-color: #3d6fa8; }
+.rv-ads .vc-rooms { margin-top: calc(var(--u) * 1px); }
+.rv-post.rv-mine { background: #fffbea; border-color: #ecd9a0; }
+.rp-set { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1px); margin-top: calc(var(--u) * 1px); }
+.rp-set .pill { width: 100%; display: flex; align-items: center; gap: calc(var(--u) * 2px); height: auto; min-height: calc(var(--u) * 8px); padding: calc(var(--u) * 0.6px) calc(var(--u) * 2px); font-size: calc(var(--u) * 3.8px); line-height: 1.2; white-space: normal; text-align: left; }
+.rp-set .pill small { display: block; font-weight: 600; opacity: 0.8; }

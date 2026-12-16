@@ -16,6 +16,10 @@
 //                        =chuyen: căn hộ trống + người ở phòng đơn đã cưới, hẹn ch-chuyen · =tach: trống 2 tháng, Cô Ba hỏi ch-tach
 //   ?nguoilamday         Chương 3, thuê đủ 4 người làm dãy trọ (anh Phát, chú Bốn, chị Út, anh Khánh) · =phat,bon: chỉ mấy người đó
 //                        =tangluong / =ngugat / =phatre / =tet: có đủ người + tình huống nl-… hiện liền · =bieng: ai cũng làm biếng
+//   ?bonoithat          Chương 3, có tầng 2: P1–P5 mỗi phòng một bộ nội thất, P6–P8 trống có bộ pastel / gaming / vintage
+//                        =toi-gian / vintage / pastel / gaming / gia-dinh: mọi phòng cùng bộ đó · =streamer: P4 bộ gaming có streamer ở, P3 hưu trí sát vách
+//   ?timkhach           Chương 3, có tầng 2 (P5–P8 trống), đủ tiền tìm khách · =bang đã treo bảng "CÒN PHÒNG" · =ga bảng + metro chạy
+//                        =giam P5, P6 đang giảm giá tháng đầu · =tram danh tiếng 2,5 (đăng bài dễ bị chê) · =troxanh băng rôn Trọ Xanh (tháng 8)
 //   ?santhuong=3         có tầng 3 + Sân thượng cấp 1–3 (tối 19–21 giờ người thuê lên ngồi; =3 có tình huống nhậu t3-nhau liền)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
@@ -89,7 +93,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -110,6 +114,8 @@
       santhuong: q.has('santhuong') ? Number(q.get('santhuong') || 1) : null,
       canho: q.has('canho') ? q.get('canho') || 'xong' : null,
       nguoilamday: q.has('nguoilamday') ? q.get('nguoilamday') || 'all' : null,
+      bonoithat: q.has('bonoithat') ? q.get('bonoithat') || 'all' : null,
+      timkhach: q.has('timkhach') ? q.get('timkhach') || 'co' : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -170,6 +176,10 @@
       if (p.canho && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); p.tang2 = true; }
       if (p.canho) p.tang2 = true;
       if (p.nguoilamday && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
+      if ((p.bonoithat || p.timkhach) && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
+      if (p.bonoithat || p.timkhach) p.tang2 = true;
+      if (p.timkhach === 'ga') p.metro = 'chay';
+      if (p.timkhach === 'troxanh') { p.metro = p.metro || 'chaythu'; p.moTroXanh = true; }
       if (p.tang3) {                                  // Chương 3: tầng 3 (có tầng 2 trước)
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
         p.tang2 = true;
@@ -214,6 +224,34 @@
         if (v === 'phatre') { s.staff.re = { khach: 'chị Lan', phong: 'P3', gia: 1800000 }; s.staff.reDone = true; sched('nl-phat-re'); }
         if (v === 'tet') sched('nl-thuong-tet');
       }
+      if (p.bonoithat) {                              // bộ nội thất (Chương 3 Bước 6)
+        const v = p.bonoithat, F = DTC.Furnish, one = DTC.data.furnish.sets.find(x => x.id === v);
+        const plan = one ? {} : { P1: 'toi-gian', P2: 'vintage', P3: 'pastel', P4: 'gaming', P5: 'gia-dinh', P6: 'pastel', P7: 'gaming', P8: 'vintage' };
+        if (one) for (const r of s.rooms) plan[r.id] = v;
+        if (v === 'streamer') {                       // P4 streamer ở phòng gaming, P3 bác hưu trí sát vách
+          for (const [id, type] of [['P4', 'streamer'], ['P3', 'huu-tri']]) {
+            const r = DTC.House.get(id); if (!r) continue;
+            if (r.tenant) DTC.Tenants.remove(r.tenant, 'debug');
+            s.viewing.list = s.viewing.list.filter(o => o.room !== id);
+            DTC.Viewing.batch([id]);
+            const o = s.viewing.list.find(x => x.room === id);
+            if (!o) continue;
+            o.type = type; o.look = DTC.Looks.random(type, Math.random, o.gender);
+            if (type === 'huu-tri') o.call = 'bác ' + o.name;
+            DTC.Viewing.accept(o, id, DTC.House.fairPrice(id), true, 0);
+          }
+          s.shared.wifi = { level: 3, since: s.time.m };
+        }
+        s.money = Math.max(s.money, 40000000);
+        for (const [id, set] of Object.entries(plan)) if (DTC.House.get(id)) F.buy(id, set);
+      }
+      if (p.timkhach) {                               // tìm khách (Chương 3 Bước 6)
+        const v = p.timkhach;
+        s.money = Math.max(s.money, 10000000);
+        if (v === 'bang' || v === 'ga') DTC.Ads.buySign();
+        if (v === 'giam') { DTC.Ads.togglePromo('P5'); DTC.Ads.togglePromo('P6'); }
+        if (v === 'tram') s.rep = 2.5;
+      }
       if (p.santhuong) {
         s.shared['san-thuong'] = { level: Math.min(3, p.santhuong), since: s.time.m };
         DTC.Reputation.recalc();
@@ -241,6 +279,7 @@
         if (s.chapter.n < 2) DTC.Chapters.jump(2);
         DTC.Rival.fast = !!p.doithu;
         DTC.Rival.openNow();
+        if (p.timkhach === 'troxanh') s.rival.openM -= 10;   // qua 2 tháng khai trương: thấy băng rôn "GẦN GA"
       }
       if (p.metro) {                                  // Chương 3: metro thi công / tuyến trên cảnh
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); DTC.Viewing.batch(); }

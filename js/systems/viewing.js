@@ -108,6 +108,7 @@
         n = Math.max(1, n - DTC.Rival.viewerCut);          // V2 Bước 6: Trọ Xanh hơn sao thì giành bớt khách
         n = Math.max(1, n - DTC.BigEvents.viewerCut);      // Chương 3: đường đào tùm lum, ít người kiếm tới
         if (U.chance(DTC.Home.viewMul - 1) && !DTC.Apts.isApt(room)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
+        n = Math.round(n * DTC.Ads.batchMul(room));        // Chương 3: giảm giá tháng đầu, người xem ×2
         let at = start + U.rand(0.08, 0.4);
         for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
           s.viewing.list.push(makeViewer(room, at));
@@ -173,12 +174,22 @@
       return v;
     },
 
+    // Chương 3 Bước 6: đăng nhóm review tìm khách (ads.js), một người tới xem phòng room lúc at. Mỗi phòng tối đa 3 người đang đợi
+    addAd(room, at) {
+      const s = DTC.state;
+      if (!this.emptyRooms().includes(room) || s.viewing.list.filter(v => v.room === room).length >= 3) return null;
+      const v = makeViewer(room, at);
+      s.viewing.list.push(v);
+      return v;
+    },
+
     // Giữa tháng: phòng trống mà không ai đang xem thì thỉnh thoảng có người ghé
     trickle() {
       const s = DTC.state;
       for (const room of this.emptyRooms()) {
         if (s.viewing.list.some(v => v.room === room)) continue;
-        if (U.chance(CV.dailyChance * s.rep / 3 * (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul * DTC.BigEvents.trickleMul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
+        const mul = (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul * DTC.BigEvents.trickleMul * DTC.Ads.trickleMul(room);   // Ads: bảng "Còn phòng", giảm giá tháng đầu
+        if (U.chance(CV.dailyChance * s.rep / 3 * mul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
       }
     },
 
@@ -208,7 +219,8 @@
     maxPrice(v, roomId, deposit, contract) {
       const fair = DTC.House.fairPrice(roomId);
       const fl = DTC.Construction.viewerMul(v, roomId);         // hưu trí xem tầng 3: chịu giá ×0,8
-      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * fl * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
+      const like = DTC.Furnish.viewerMul(v, roomId) * DTC.Ads.priceMul(roomId);   // Chương 3: mê bộ nội thất ×1,1 · giảm giá tháng đầu ×1,05
+      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * fl * like * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
     },
 
     // Chủ trọ đưa giá. Trả về { result: 'dongY' | 'mac' | 'boDi', price, text }

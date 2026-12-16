@@ -46,7 +46,7 @@
     due(t) {
       const s = DTC.state, days = DTC.CONFIG.time.daysPerMonth;
       const stayed = t.since === s.time.m && t.sinceDay ? days - t.sinceDay + 1 : days;
-      return Math.round(t.rent * stayed / days / 10000) * 10000;
+      return Math.round(t.rent * stayed / days * DTC.Ads.dueMul(t) / 10000) * 10000;   // Chương 3: giảm giá tháng đầu trả 70%
     },
 
     // Ghi tiền thu được: phần điện nước vào nhóm 'diennuoc', còn lại là tiền phòng

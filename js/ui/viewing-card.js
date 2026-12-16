@@ -57,13 +57,17 @@
     const rr = el('div', 'vc-rooms');
     for (const id of rooms) {
       const fair = DTC.House.fairPrice(id), broken = DTC.House.get(id).durability < DTC.CONFIG.durability.brokenBelow;
-      const b = btn('pill btn' + (id === cur.room ? ' on' : ''), DTC.Apts.short(id) + ' · ' + U.moneyShort(fair) + (broken ? ' · dột' : ''), () => {
+      const mark = (DTC.Furnish.likes(v.type, id) ? ' ♥' : '') + (DTC.Ads.promoOn(id) ? ' %' : '');   // Chương 3: mê bộ nội thất · giảm giá tháng đầu
+      const b = btn('pill btn' + (id === cur.room ? ' on' : ''), DTC.Apts.short(id) + ' · ' + U.moneyShort(fair) + (broken ? ' · dột' : '') + mark, () => {
         cur.room = id; cur.price = DTC.House.fairPrice(id); v.room = id; render();
       });
       b.title = 'Giá hợp lý ' + U.money(fair);
       rr.appendChild(b);
     }
     box.appendChild(rr);
+    const love = DTC.Furnish.viewerLine(v, cur.room);
+    if (love) box.appendChild(el('p', 'vc-trait vc-special', '♥ ' + love + ' (chịu giá +' + Math.round((DTC.data.furnish.viewerMul - 1) * 100) + '%)'));
+    if (DTC.Ads.promoOn(cur.room)) box.appendChild(el('p', 'vc-hint', 'Phòng này đang giảm ' + Math.round(DTC.data.ads.promo.cut * 100) + '% tháng đầu: người xem dễ chốt hơn chút.'));
 
     // Dự đoán hàng xóm nếu ở phòng này (chỉ tính những gì chủ trọ đã biết)
     const guess = DTC.Neighbors.partFor({ id: v.id, type: v.type, traits: [], revealed: [] }, cur.room, true);
@@ -210,6 +214,11 @@
       const list = DTC.Viewing.present();
       if (!list.length) {
         // Phòng trống mà tồi tàn (độ bền dưới mức cho thuê) thì không ai tới xem: nói rõ, đừng báo "kín phòng"
+        if (DTC.Ads.on && DTC.Viewing.emptyRooms().length) {      // Chương 3: mở phần Tìm khách trong Nhóm review
+          DTC.UI.toast('Chưa có ai đến xem phòng. Thử tìm khách nha!', 3500);
+          DTC.ReviewsUI.open(true);
+          return;
+        }
         const ruined = DTC.state.rooms.filter(r => !r.tenant && r.durability < DTC.CONFIG.durability.unrentableBelow).map(r => r.id);
         DTC.UI.toast(DTC.Viewing.emptyRooms().length ? 'Chưa có ai đến xem phòng'
           : ruined.length ? 'Phòng ' + ruined.join(', ') + ' tồi tàn quá, không ai thuê. Bấm vào phòng để sửa nha.'

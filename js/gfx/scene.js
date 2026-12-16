@@ -199,11 +199,14 @@
       for (let k = 0; k < 5; k++) g.fillRect(x + r.w - 14 + k, top + 26 + k * 2, 1, 2);
     }
 
+    const set = st && st.set && DTC.FurnishArt ? st.set : null;   // Chương 3: bộ nội thất (js/gfx/furnish-art.js) thay đồ theo kiểu người
+    if (set) DTC.FurnishArt.draw(g, r, set, t, !!lit, now);
     if (t) {
-      bed(g, x + D.bed.x, fl, t, st.levels && st.levels['noi-that'] >= 2);
-      (DECOR[t.type] || DECOR.chung)(g, r, t);
+      bed(g, x + D.bed.x, fl, t, st.levels && st.levels['noi-that'] >= 2, set);
+      if (!set) (DECOR[t.type] || DECOR.chung)(g, r, t);
       R(g, x + 46, top + 9, 6, 7, '#f4f1ea'); R(g, x + 46, top + 9, 6, 2, '#d94c3d');   // lịch treo tường
     } else {
+      if (set) bed(g, x + D.bed.x, fl, null, st.levels && st.levels['noi-that'] >= 2, set);   // phòng trống có bộ: giường trải sẵn
       R(g, x + 22, top + 25, 18, 9, '#f4f1ea'); R(g, x + 22, top + 25, 18, 1, '#d9d2c2');   // giấy "Cho thuê"
       g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8362b';
       g.fillText('CHO THUÊ', x + 31, top + 32);
@@ -286,10 +289,14 @@
     R(g, X + 34, fl - 22, 16, 11, '#22252b'); R(g, X + 35, fl - 21, 14, 9, lit ? (Math.floor(now / 2) % 2 ? '#6fb3d8' : '#8fd0a0') : '#30343c'); R(g, X + 41, fl - 11, 2, 2, '#22252b');   // TV
     R(g, X + 10, fl - 3, 30, 1, '#c97a5a');                                                                                // thảm
     R(g, X + 54, fl - 7, 4, 4, '#b0563c'); R(g, X + 53, fl - 13, 6, 6, '#5f9e58'); R(g, X + 54, fl - 15, 3, 2, '#77b86e');   // chậu cây
+    const set = st && st.set && DTC.FurnishArt ? st.set : null;   // Chương 3: bộ nội thất kê ở phòng ngủ (nửa phải)
+    if (set) DTC.FurnishArt.draw(g, half, set, t, !!lit, now);
+    if (set && !t) bed(g, BX + D.bed.x, fl, null, (L['noi-that'] || 0) >= 2, set);
     if (t) {
-      bed(g, BX + D.bed.x, fl, t, (L['noi-that'] || 0) >= 2);
+      bed(g, BX + D.bed.x, fl, t, (L['noi-that'] || 0) >= 2, set);
       R(g, BX + 46, top + 9, 6, 7, '#f4f1ea'); R(g, BX + 46, top + 9, 6, 2, '#d94c3d');   // lịch
-      if (t.type === 'gia-dinh' || (t.stage && t.stage.id === 'coEmBe')) {   // đồ chơi con nít, xe đẩy
+      if (set) { /* có bộ nội thất: khỏi đồ theo kiểu người */ }
+      else if (t.type === 'gia-dinh' || (t.stage && t.stage.id === 'coEmBe')) {   // đồ chơi con nít, xe đẩy
         R(g, X + 28, fl - 5, 3, 2, '#e5534b'); R(g, X + 31, fl - 5, 2, 2, '#ffd166'); R(g, X + 15, fl - 6, 3, 3, '#6cc08b');
         R(g, BX + 34, fl - 11, 9, 5, '#e9a3b8'); R(g, BX + 33, fl - 13, 3, 3, '#d98aa0'); R(g, BX + 35, fl - 6, 1, 2, '#3a2a22'); R(g, BX + 41, fl - 6, 1, 2, '#3a2a22');
       } else if (t.type === 'nuoc-ngoai') {                      // vali dán sticker, cờ nhỏ
@@ -317,14 +324,16 @@
     }
   }
 
-  function bed(g, bx, fl, t, fancy) {
-    const sheet = ramp(t.look ? t.look.acc || '#5bb8f0' : '#5bb8f0');
-    R(g, bx, fl - 7, D.bed.w, 4, '#8a5a3c'); R(g, bx, fl - 4, 2, 1, '#6b4430'); R(g, bx + D.bed.w - 2, fl - 4, 2, 1, '#6b4430');
-    if (fancy) { R(g, bx, fl - 16, 3, 11, '#a8744f'); R(g, bx, fl - 16, 3, 1, '#c9946a'); R(g, bx + 1, fl - 11, D.bed.w - 1, 1, '#d9cfe8'); }   // giường mới: đầu giường cao, nệm dày
-    else R(g, bx, fl - 13, 2, 8, '#8a5a3c');                     // đầu giường
+  // t: người ở (null: phòng trống có bộ nội thất). set: id bộ nội thất (màu khung giường, ga theo bộ)
+  function bed(g, bx, fl, t, fancy, set) {
+    const B = set && DTC.FurnishArt ? DTC.FurnishArt.bed(set) : null, wood = B ? B.wood : '#8a5a3c', wr = ramp(wood);
+    const sheet = ramp(B ? B.sheet : t && t.look ? t.look.acc || '#5bb8f0' : '#5bb8f0');
+    R(g, bx, fl - 7, D.bed.w, 4, wood); R(g, bx, fl - 4, 2, 1, wr[3]); R(g, bx + D.bed.w - 2, fl - 4, 2, 1, wr[3]);
+    if (fancy) { R(g, bx, fl - 16, 3, 11, B ? wood : '#a8744f'); R(g, bx, fl - 16, 3, 1, B ? wr[1] : '#c9946a'); R(g, bx + 1, fl - 11, D.bed.w - 1, 1, '#d9cfe8'); }   // giường mới: đầu giường cao, nệm dày
+    else R(g, bx, fl - 13, 2, 8, wood);                          // đầu giường
     R(g, bx + 1, fl - 10, D.bed.w - 1, 3, '#ece6d8'); R(g, bx + 1, fl - 10, D.bed.w - 1, 1, '#f8f4ea');   // nệm
     R(g, bx + 2, fl - 12, 6, 3, '#ffffff'); R(g, bx + 2, fl - 10, 6, 1, '#d9d2c2');                     // gối
-    if (!(P() && P().sleeping(t.id))) {                          // mền gấp ở cuối giường
+    if (!t || !(P() && P().sleeping(t.id))) {                    // mền gấp ở cuối giường
       R(g, bx + D.bed.w - 8, fl - 12, 7, 3, sheet[2]); R(g, bx + D.bed.w - 8, fl - 12, 7, 1, sheet[1]);
     }
   }

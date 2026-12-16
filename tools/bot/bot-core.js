@@ -94,6 +94,17 @@
     if (opts.staff && DTC.Staff.on) for (const id of opts.staff) {
       if (!DTC.Staff.hired(id) && money() >= 15e6 + opts.buffer() && DTC.Staff.hire(id).ok) BOT.log.push('T' + s.time.m + ' thuê ' + DTC.Staff.callOf(id));
     }
+    // Chương 3 Bước 6: tìm khách (opts.ads): treo bảng "Còn phòng"; có phòng trống mà không ai đợi xem thì đăng nhóm review
+    if (opts.ads && DTC.Ads.on) {
+      if (!s.ads.sign && money() >= 3e5 + opts.buffer() && DTC.Ads.buySign()) BOT.log.push('T' + s.time.m + ' treo bảng còn phòng');
+      if (!DTC.Viewing.present().length && !DTC.Ads.whyNotPost() && money() >= 5e5 + opts.buffer()) { const r = DTC.Ads.post(); if (r) BOT.log.push('T' + s.time.m + ' đăng nhóm +' + r.added + (r.bad ? ' bị chê' : '')); }
+    }
+    // Chương 3 Bước 6: bộ nội thất (opts.sets): phòng có người mà chưa có bộ hợp gu thì mua bộ người đó mê
+    if (opts.sets && DTC.Furnish.on) for (const t of DTC.Tenants.list()) {
+      const x = DTC.data.furnish.sets.find(z => z.likes.includes(t.type));
+      if (!x || DTC.Furnish.likes(t.type, t.room) || money() < DTC.Furnish.priceOf(t.room, x.id) + 10e6 + opts.buffer()) continue;
+      if (DTC.Furnish.buy(t.room, x.id)) BOT.log.push('T' + s.time.m + ' bộ ' + x.id + ' ' + t.room);
+    }
     // Nhận thưởng việc Cô Ba / nhiệm vụ
     try { for (const c of DTC.TaskCard.pending()) DTC.TaskCard.claim(c, null); } catch (e) { }
     if (opts.home) { try { opts.home(BOT); } catch (e) { BOT.err.push('home: ' + e.message); } }
