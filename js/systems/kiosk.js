@@ -130,6 +130,7 @@
       if (DTC.BigEvents.flooding || DTC.BigEvents.blackout) out.push({ v: B.event, why: 'ngập / mất điện' });
       if (d.rival && DTC.Hood.on) out.push({ v: B.rival, why: 'giành khách với ' + DTC.Hood.place(d.rival).call });
       if (sh.sidewalk) out.push({ v: B.sidewalk, why: 'kê bàn ra hẻm' });
+      out.push(...DTC.Rival.kioskParts(sh));                // Chương 3: chú Hai mở tiệm dưới Trọ Xanh (trùng nghề / chỉ khách / giữ chân)
       const luck = Math.round(U.rand(-B.luck, B.luck) * 10) / 10;
       if (luck) out.push({ v: luck, why: luck > 0 ? 'tháng này may' : 'tháng này xui' });
       return out;

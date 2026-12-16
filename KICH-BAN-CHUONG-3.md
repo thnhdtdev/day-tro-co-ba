@@ -421,6 +421,7 @@ Chế độ (`chua` / `canh` / `hoa`) giữ từ Chương 2.
   - **Con tính mua, chú chờ con tới đầu năm:** ghi `flags.troXanh = 'giu'`. Chương 4 có lựa chọn "Sang lại Trọ Xanh" bên cạnh ba khu khác, gần nhà, quen hẻm.
   - **Thôi chú bán người khác đi:** Chương 4 Trọ Xanh có chủ mới (đối thủ mới hoặc bạn mới, để Chương 4).
 - Chế độ `canh` mà quan hệ ≤ −6: chú không hỏi mình, bán thẳng cho người khác (cô Tư kể lại).
+- **Lúc làm Bước 7 đổi / thêm:** chú Hai mở tiệm dưới Trọ Xanh ở tháng 4 **dù mình có ki-ốt hay không** (vẽ trên cảnh, phòng trái tầng trệt Trọ Xanh thành tiệm có bảng tên, mái hiên, quầy; tối đóng cửa cuốn); chỉ khi trùng nghề tiệm ki-ốt mình (chưa bắt tay) mới có `tx-kiot`. "Qua nói chuyện" cần quan hệ từ 2 (thêm +1 nếu được). "Giảm 10% giữ chân": tiệm mình +1 điểm buôn bán trong 3 tháng. "Kệ": 2 tháng sau nếu còn trùng nghề thì 30% tiệm xin dọn hết tháng đó (trả cọc như hết hạn). Sau này tiệm ki-ốt mình đổi người mà trùng nghề chú Hai thì vẫn −0,4, không hỏi lại. `tx-review-war`: bài chê hiện trên nhóm review lúc tình huống mở ra nhưng không tự trừ danh tiếng (lựa chọn quyết định); tố lên nhóm thắng thì Trọ Xanh −0,2. `tx-ca-phe` thêm lựa chọn "Bao chú ly cà phê muối" (50k). `tx-sang-lai`: lựa chọn tự chọn khi treo máy là "chú chờ con tới đầu năm" (giữ đường cho Chương 4). Chế độ `chua` (chưa bắt tay cũng chưa tuyên chiến) thì không có `tx-review-war` hay `tx-ca-phe`. Bảng Khu phố ghi tiệm chú Hai và chuyện sang lại.
 
 ## Người thuê trong Chương 3
 
@@ -541,7 +542,7 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 4. ✅ **Căn hộ mini.** Gộp / tách, người xem riêng, giá, 4 tình huống căn hộ, hình.
 5. ✅ **Người làm cho dãy trọ.** 4 người, tính cách, 4 tình huống, vẽ đi làm trong cảnh.
 6. ✅ **Nội thất theo bộ + Tìm khách.** 5 bộ có hình, 3 cách tìm khách, băng rôn Trọ Xanh.
-7. **Chú Hai.** `tx-kiot`, `tx-review-war`, `tx-ca-phe`, `tx-sang-lai`.
+7. ✅ **Chú Hai.** `tx-kiot`, `tx-review-war`, `tx-ca-phe`, `tx-sang-lai`.
 8. **Hoàn thiện Chương 3.** Thành tựu, việc Cô Ba giao, chỉ dẫn, Sổ tay, Tài sản / Thu chi, bot cân tiền, phát hành.
 
 ## Cần người dùng chốt

@@ -2598,7 +2598,8 @@ DTC.data.hood = {
 //   - Chuỗi chuyện chú Hai (chain): mỗi bước là một tình huống trong data/situations.js (id 'tx-…'), after = mấy tháng sau khi mở.
 //     Thao tác riêng: { rival: { rep, rel, mode } } · { ifRel: n, yes, no } · { loseViewers: n }
 //   - mode: 'chua' (mới mở, đang giành khách) · 'canh' (cạnh tranh tới cùng: hạ giá, giành dữ hơn) · 'hoa' (bạn làm ăn: giới thiệu khách cho nhau)
-//   Cuối Chương 3 chú Hai muốn sang lại Trọ Xanh (Bước 7–8).
+//   Chương 3 (Bước 7, ch3 bên dưới, js/systems/rival.js ch3Month): chú Hai mở ki-ốt dưới Trọ Xanh (tháng 4, tx-kiot nếu trùng nghề tiệm ki-ốt mình),
+//     canh: tx-review-war (tháng 7–9) · hoa: tx-ca-phe (tháng 5–8) · tháng 10 tx-sang-lai (muốn sang lại Trọ Xanh, ghi flags.troXanh 'giu' | 'ban').
 DTC.data.rival = {
   name: 'Trọ Xanh', lot: 3, x: 530, open: [6, 22],
   owner: { id: 'chuHai', name: 'Hai Lúa', call: 'chú Hai', role: 'Chủ Trọ Xanh' },
@@ -2630,8 +2631,74 @@ DTC.data.rival = {
     hoa: 'Bạn làm ăn: bên nào hết phòng thì giới thiệu khách qua bên kia',
   },
   relText: [{ at: 5, text: 'thân' }, { at: 1, text: 'dễ chịu' }, { at: -2, text: 'bình thường' }, { at: -6, text: 'không ưa' }, { at: -99, text: 'ghét ra mặt' }],
+  // Chương 3 (tháng tính từ lúc vào chương, BigEvents.metroMonth)
+  //   kiotAt / kiotDay  chú Hai mở tiệm dưới Trọ Xanh. Mình có ki-ốt có tiệm + chưa bắt tay: mở cùng nghề → tx-kiot. Đã bắt tay: nghề khác, giới thiệu khách (hoaBiz)
+  //   clashBiz  trùng nghề: điểm buôn bán tiệm mình mỗi tháng · talkRel  qua nói chuyện: quan hệ từ mức này thì chú đổi nghề
+  //   keepBiz / keepMonths  giảm 10% mặt bằng giữ chân: tiệm mình + điểm trong mấy tháng · ignoreAfter / ignoreQuit  kệ: mấy tháng sau có khả năng tiệm xin dọn
+  //   caPhe / war  khoảng tháng hẹn tx-ca-phe (hoa) / tx-review-war (canh) · sangAt / sangDay  tx-sang-lai
+  //   price / priceHoa  giá sang lại (đã bắt tay: giá người nhà) · sellRel  cạnh tranh mà quan hệ tới mức này thì chú bán thẳng người khác
+  ch3: {
+    kiotAt: 4, kiotDay: 6, clashBiz: -0.4, hoaBiz: 0.3, talkRel: 2, keepBiz: 1, keepMonths: 3, ignoreAfter: 2, ignoreQuit: 0.3,
+    caPhe: [5, 8], war: [7, 9], sangAt: 10, sangDay: 12, price: 180000000, priceHoa: 160000000, sellRel: -6,
+    warRep: 4,
+    news: {
+      kiotHoa: 'Chú Hai mở tiệm {tiem} dưới Trọ Xanh. Khác nghề tiệm ki-ốt mình, chú còn chỉ khách qua bên mình mua.',
+      kiot: 'Chú Hai mở tiệm {tiem} dưới tầng trệt Trọ Xanh.',
+      swap: 'Chú Hai đổi tiệm dưới Trọ Xanh thành {tiem}, hết giành khách với tiệm ki-ốt mình.',
+      quit: '{chuTiem} than: “Bên chú Hai bán y chang mà rẻ hơn, em trụ không nổi.” Hết tháng này tiệm xin dọn.',
+      ban: 'Cô Tư kể: “Chú Hai bán Trọ Xanh cho người khác rồi con. Ổng giận dãy mình nên hỏi mình một tiếng cũng không.”',
+    },
+    // Bài chê dãy mình trên nhóm review (tx-review-war đăng lúc hiện)
+    warPost: 'Ở dãy cuối hẻm 47 bụi muốn xỉu, chủ trả lời tin nhắn chậm rì. Qua Trọ Xanh gần ga, phòng mới, “xịn xò” hơn nhiều nha mọi người.',
+  },
+
   teaser: 'Nhà cuối hẻm có người mua lại rồi đó con. Nghe nói sửa thành dãy trọ, phòng mới tinh. Coi chừng giành khách nha!',
 };
+
+// ----- Chương 3 Bước 7: chú Hai (js/systems/rival.js ch3Month hẹn) -----
+//   Thao tác riêng: { rival: { kiot: 'swap' | 'keep' | 'ignore' } } · { ifRep: sao, yes, no } (situations.js) · { flag: 'troXanh', value: 'giu' | 'ban' }
+//   Chữ: {tiem} tiệm ki-ốt mình · {chuTiem} chủ tiệm · {tx:gia} giá sang lại Trọ Xanh
+DTC.data.situations.push(
+  {
+    id: 'tx-kiot', face: 'kiosk', title: 'Chú Hai mở tiệm giành khách', who: 'none', scheduled: true, deadline: 3,
+    say: '{chuTiem} chạy qua, mặt méo xẹo: “Chủ trọ ơi, chú Hai mở tiệm {tiem} y chang tiệm em ngay dưới Trọ Xanh, còn bán rẻ hơn! Ổng mở y chang tiệm tui, chủ nhà tính sao?”',
+    choices: [
+      { label: 'Qua nói chuyện với chú Hai', effects: [{ ifRel: 2,
+        yes: [{ rival: { kiot: 'swap', rel: 1 } }, { result: 'Chú Hai gãi đầu: “Ờ, chú cũng không muốn giành với tiệm bên con. Để chú đổi qua bán món khác.” Hết giành khách.' }],
+        no: [{ rival: { rel: -1 } }, { result: 'Chú Hai cười trừ: “Buôn bán tự do mà con.” Nói hoài không ăn thua. (Cần thân với chú Hai hơn chút)' }] }] },
+      { label: 'Giảm 10% tiền mặt bằng giữ chân tiệm', effects: [{ kiosk: 'cut', pct: 0.1 }, { rival: { kiot: 'keep' } }], result: '{chuTiem} đỡ lo hẳn: “Chủ trọ chịu chơi, em ráng bán, cạnh tranh tới bến!” Mấy tháng tới tiệm bán hăng hơn.' },
+      { label: 'Kệ, buôn bán tự do', lazy: true, effects: [{ rival: { kiot: 'ignore' } }], result: '{chuTiem} thở dài đi về. Coi bộ tiệm khó trụ.' },
+    ],
+  },
+  {
+    id: 'tx-review-war', title: 'Bài chê dãy trọ gần ga', who: 'none', scheduled: true,
+    say: 'Nhóm review có bài mới: “Ở dãy cuối hẻm 47 bụi muốn xỉu, chủ trả lời chậm rì. Qua Trọ Xanh gần ga, phòng mới, xịn xò hơn nhiều!”. Tài khoản lạ, mà ai cũng đoán là người bên chú Hai.',
+    choices: [
+      { label: 'Tố lên nhóm, đưa bằng chứng', effects: [{ ifRep: 4,
+        yes: [{ rep: 0.1 }, { rival: { rep: -0.2, rel: -1 } }, { result: 'Người thuê cũ vô bình luận bênh dãy mình một loạt. Bài chê bị gỡ. Danh tiếng +0,1.' }],
+        no: [{ rep: -0.1 }, { rival: { rel: -1 } }, { result: 'Dãy mình chưa đủ 4 sao, nói gì người ta cũng không tin. Cãi càng nhiều bài càng nổi. Danh tiếng −0,1.' }] }] },
+      { label: 'Đăng bài đáp lễ chê Trọ Xanh', effects: [{ rival: { rep: -0.2, rel: -3 } }, { hood: -3 }], result: 'Hai bên đá xéo nhau trên nhóm. Trọ Xanh mất tiếng, mà cả hẻm ngán cảnh “drama không hồi kết”. (Uy tín khu phố −3)' },
+      { label: 'Im lặng', lazy: true, effects: [], result: 'Bài chê trôi dần xuống. Mình làm tốt thì người ta biết.' },
+    ],
+  },
+  {
+    id: 'tx-ca-phe', face: 'chuHai', title: 'Chú Hai rủ cà phê', who: 'none', scheduled: true,
+    say: 'Chú Hai ngoắc ra quán anh Sơn: “Ngồi chút con. Hồi trẻ chú chạy xe ôm nuôi hai đứa nhỏ ăn học, giờ tụi nó ở quê kêu chú về hoài. Già rồi, nhớ quê lắm…”',
+    choices: [
+      { label: 'Ngồi nghe chú kể', effects: [{ rival: { rel: 1 } }, { hood: 1 }, { flag: 'chuHaiKe', value: true }], result: 'Hai chú cháu ngồi tới trưa. Chú Hai kể chuyện con cháu ở quê, mắt rưng rưng. “Có bữa chú tính chuyện này, chú hỏi con trước nghen.”' },
+      { label: 'Bao chú ly cà phê muối', cost: 50000, effects: [{ money: -50000 }, { rival: { rel: 1 } }, { flag: 'chuHaiKe', value: true }], result: 'Chú Hai hớp một ngụm: “Cà phê muối gì mà ngon dữ, tụi trẻ bây giờ chịu chơi ghê.” Chú kể chuyện quê tới chiều.' },
+      { label: 'Bận, hẹn chú bữa khác', lazy: true, effects: [], result: 'Chú Hai gật gù: “Ừ, làm ăn mà. Bữa nào rảnh ghé chú.”' },
+    ],
+  },
+  {
+    id: 'tx-sang-lai', face: 'chuHai', title: 'Chú Hai muốn sang lại Trọ Xanh', who: 'none', scheduled: true,
+    say: 'Chú Hai ghé cổng, giọng trầm hẳn: “Con cái chú ở quê kêu về hoài. Chú già rồi, tính sang lại Trọ Xanh. Con có muốn hông? {tx:gia}.”',
+    choices: [
+      { label: 'Con tính mua, chú chờ con tới đầu năm', lazy: true, effects: [{ flag: 'troXanh', value: 'giu' }, { rival: { rel: 1 } }], result: 'Chú Hai cười tít mắt: “Được! Chú giữ cho con tới đầu năm. Bán cho người quen chú mới yên tâm.”' },
+      { label: 'Thôi, chú bán người khác đi', effects: [{ flag: 'troXanh', value: 'ban' }], result: 'Chú Hai gật đầu: “Ừ, để chú kiếm người. Có gì sau này hai dãy vẫn là hàng xóm nghen.”' },
+    ],
+  },
+);
 ;// ===== data/events.js
 // Sự kiện lớn của khu phố (V2 Bước 6, KICH-BAN-V2.md mục 3 "Sự kiện lớn"). js/systems/events.js đọc file này.
 // Mỗi sự kiện là một tình huống trong data/situations.js (id 'ev-…'), được hẹn đúng lúc:
@@ -8655,7 +8722,7 @@ DTC.State = {
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f)).replace(/\{canHo:(\w+)\}/g, (_, f) => DTC.Apts.text(f)).replace(/\{nl:(\w+)\}/g, (_, f) => DTC.Staff.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f)).replace(/\{canHo:(\w+)\}/g, (_, f) => DTC.Apts.text(f)).replace(/\{nl:(\w+)\}/g, (_, f) => DTC.Staff.text(f)).replace(/\{tx:(\w+)\}/g, (_, f) => DTC.Rival.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -8686,20 +8753,21 @@ DTC.State = {
       if (DTC.Hood.effect(e, who, ctx)) continue;              // khu phố (V2): { hood: n } uy tín · { close: { người: n } } thân
       if (DTC.Rival.effect(e, who, ctx)) continue;             // Trọ Xanh (V2 Bước 6): { rival: { rep, rel, mode } } · { loseViewers }
       if (DTC.BigEvents.effect(e, who, ctx)) continue;         // sự kiện lớn (V2 Bước 6): { event } · { flood } · { blackout, gen } · { rentAll }
-      if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;
+      if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
       if (DTC.Apts.sitEffect(e, who, ctx)) continue;              // căn hộ mini (Chương 3): { apt: 'move' | 'split' | 'cut' | 'visaRisk' }
       if (DTC.Staff.sitEffect(e, who, ctx)) continue;             // người làm dãy trọ (Chương 3): { staff: 'raise' | 'napCut' | 'tetHalf' | … }
-      if (DTC.Spots.sitEffect(e, who, ctx)) continue;
-      if (DTC.Hui.sitEffect(e, who, ctx)) continue;
+      if (DTC.Spots.sitEffect(e, who, ctx)) continue;             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }
+      if (DTC.Hui.sitEffect(e, who, ctx)) continue;               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }
       if (DTC.Pets.sitEffect(e, who, ctx)) continue;              // thú cưng nhà mình: { pet: 'adopt' | 'later' | 'trap' | 'wantCat' | 'contest' }
       if (DTC.HomeStory.sitEffect(e, who, ctx)) continue;         // chuyện nhà mình (Bước 6): { story: 'trom' | 'tiktok' | 'bong' | 'thuY' | 'lacTim' | 'meoKeep' | 'vetTeach' | … }
-      if (DTC.Home.sitEffect(e, who, ctx)) continue;              // nhà mình: { xom: n } Thân xóm · { nhaMoney: n }               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
-      if (DTC.Garage.sitEffect(e, who, ctx)) continue;
-      if (DTC.Helpers.sitEffect(e, who, ctx)) continue;           // người làm nhà mình: { helper: 'tetGift' | 'tetPaid' | 'tetUnpaid' | 'advance' | 'advanceGift' }            // xe nhà mình: { xe: 'keepOld' | 'sellOld' | 'plateKeep' | 'plateSell' | 'plateAuction' | 'lock2' | 'lend' | 'give' }
+      if (DTC.Home.sitEffect(e, who, ctx)) continue;              // nhà mình: { xom: n } Thân xóm · { nhaMoney: n }
+      if (DTC.Garage.sitEffect(e, who, ctx)) continue;            // xe nhà mình: { xe: 'keepOld' | 'sellOld' | 'plateKeep' | 'plateSell' | 'plateAuction' | 'lock2' | 'lend' | 'give' }
+      if (DTC.Helpers.sitEffect(e, who, ctx)) continue;           // người làm nhà mình: { helper: 'tetGift' | 'tetPaid' | 'tetUnpaid' | 'advance' | 'advanceGift' }
       // Rẽ nhánh theo uy tín khu phố / thân với hàng xóm / quan hệ chú Hai; { result } đổi câu kết quả
       if (e.ifHood != null) { apply(DTC.Hood.rep >= e.ifHood ? e.yes : e.no, who, ctx); continue; }
       if (e.ifClose) { apply(DTC.Hood.close(e.ifClose[0]) >= e.ifClose[1] ? e.yes : e.no, who, ctx); continue; }
       if (e.ifRel != null) { apply(DTC.Rival.rel >= e.ifRel ? e.yes : e.no, who, ctx); continue; }
+      if (e.ifRep != null) { apply(s.rep >= e.ifRep ? e.yes : e.no, who, ctx); continue; }   // Chương 3: tx-review-war (từ 4 sao thì thắng)
       if (e.result != null) { ctx.result = fill(e.result, who, ctx.other); continue; }
       if (e.money) DTC.Economy.add(e.money, ctx.title, 'tinhhuong');
       if (e.happy) for (const t of targets(e.to, who, ctx.other)) t.happy = U.clamp(t.happy + e.happy, 0, 100);
@@ -10173,8 +10241,10 @@ DTC.State = {
 //   - Chuỗi chuyện chú Hai: khai trương → review giả → câu khách → bắt tay hay cạnh tranh tới cùng.
 //   - Làm hoà: chú Hai thỉnh thoảng giới thiệu khách qua.
 // state.rival = { planM (tháng sẽ mở), open, openM, rep, rel (−10..10 với chú Hai), mode: 'chua' | 'canh' | 'hoa', full (phòng có người),
-//                 teased, chain: { sit: tháng đã hẹn }, chatDay, poached }
-// Sự kiện: rival:open · rival:teaser { text } · rival:refer · rival:poach { tenant } · rival:mode { mode }
+//                 teased, chain: { sit: tháng đã hẹn }, chatDay, poached,
+//                 ch3: { kiot: { type, m } (tiệm chú Hai dưới Trọ Xanh), keepUntil, ignoreM, quitDone, caPhe, war, sang (tháng đã hẹn) } }
+// Chương 3 (Bước 7, data/rival.js ch3): ch3Month mỗi đầu tháng; kiosk.js hỏi kioskParts(shop) (trùng nghề / giới thiệu khách / giữ chân)
+// Sự kiện: rival:open · rival:teaser { text } · rival:refer · rival:poach { tenant } · rival:mode { mode } · rival:news { text } (Chương 3)
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.rival;
@@ -10201,6 +10271,12 @@ DTC.State = {
 
     init() {
       DTC.on('chapter:start', ({ chapter }) => { if (chapter.n >= 2) this.plan(); });
+      DTC.on('situation:show', ({ sit }) => {               // Chương 3: bài chê dãy mình hiện trên nhóm review lúc tình huống hiện
+        if (sit && sit.id === 'tx-review-war' && !this.c3.warPost) {
+          this.c3.warPost = true;
+          DTC.Reviews.post({ id: 'la', call: U.pick(DTC.data.lines.binhLuan.ten), type: 'van-phong', look: DTC.Looks.random('van-phong', U.random, 'nam') }, 'xau', D().ch3.warPost, false, 2);   // không tự tính danh tiếng: lựa chọn quyết định
+        }
+      });
       DTC.on('month:start', () => this.monthStart());
     },
     afterLoad(s) { if (s.chapter.n >= 2 && s.rival.planM == null && !s.rival.open) this.plan(); },
@@ -10237,6 +10313,70 @@ DTC.State = {
         if (DTC.Viewing.addFriend({ id: 'chuHai', call: 'chú Hai' })) DTC.emit('rival:refer', {});
       }
       this.scheduleChain();
+      if (DTC.Chapters.n === 3) this.ch3Month();
+    },
+
+    // ----- Chương 3 (Bước 7) -----
+    get c3() { const r = S(); return r.ch3 || (r.ch3 = {}); },
+    // Tiệm chú Hai dưới Trọ Xanh: { type, data } hoặc null (cảnh vẽ, bảng Khu phố)
+    get kiot() { const r = DTC.state && DTC.state.rival; const k = r && r.open && r.ch3 && r.ch3.kiot; return k ? { type: k.type, data: DTC.Kiosk.shopData(k.type) } : null; },
+    // Tiệm ki-ốt mình đang trùng nghề tiệm chú Hai
+    get clash() { const k = this.kiot, ks = DTC.state.kiosk; return !!k && !!ks && ks.stage === 'shop' && !!ks.shop && ks.shop.type === k.type; },
+    news(key, extra) {
+      const C = D().ch3, k = this.kiot;
+      let text = C.news[key].replace(/\{chuTiem\}/g, DTC.Kiosk.ownerCall);
+      text = text.replace(/\{tiem\}/g, extra || (k ? k.data.sign.toLowerCase() : ''));
+      DTC.emit('rival:news', { text });
+    },
+    ch3Month() {
+      const r = S(), c = this.c3, C = D().ch3, s = DTC.state, m = s.time.m, k = DTC.BigEvents.metroMonth;
+      if (!r.open || k < 0) return;
+      const at = day => Math.max(day + U.rand(0.2, 0.6), s.time.day + s.time.t + 0.3);
+      // Tháng 4: chú Hai mở tiệm dưới Trọ Xanh
+      if (k >= C.kiotAt && !c.kiot) {
+        const ks = s.kiosk, mine = ks && ks.stage === 'shop' && ks.shop ? ks.shop.type : null;
+        const others = DTC.data.kiosk.shops.map(x => x.id).filter(id => id !== mine);
+        if (mine && r.mode !== 'hoa') {
+          c.kiot = { type: mine, m };
+          DTC.Situations.schedule('tx-kiot', null, null, at(C.kiotDay));
+        } else {
+          c.kiot = { type: U.pick(others), m };
+          this.news(mine && r.mode === 'hoa' ? 'kiotHoa' : 'kiot');
+        }
+      }
+      // Kệ chú Hai: mấy tháng sau tiệm mình có khi xin dọn
+      if (c.ignoreM != null && !c.quitDone && m >= c.ignoreM + C.ignoreAfter) {
+        c.quitDone = true;
+        if (this.clash && U.chance(C.ignoreQuit)) { DTC.Kiosk.sitEffect({ kiosk: 'leaveEnd' }); this.news('quit'); }
+      }
+      // Làm hoà: rủ cà phê kể chuyện (tháng 5–8) · cạnh tranh: bài chê trên nhóm (tháng 7–9)
+      if (r.mode === 'hoa' && c.caPhe == null && k >= C.caPhe[0] && k <= C.caPhe[1] && (k === C.caPhe[1] || U.chance(0.4))) {
+        c.caPhe = m; DTC.Situations.schedule('tx-ca-phe', null, null, at(U.int(5, 20)));
+      }
+      if (r.mode === 'canh' && c.war == null && k >= C.war[0] && k <= C.war[1] && (k === C.war[1] || U.chance(0.5))) {
+        c.war = m; DTC.Situations.schedule('tx-review-war', null, null, at(U.int(5, 20)));
+      }
+      // Tháng 10: muốn sang lại Trọ Xanh. Cạnh tranh mà ghét nhau quá thì bán thẳng người khác
+      if (k >= C.sangAt && c.sang == null) {
+        c.sang = m;
+        if (r.mode === 'canh' && r.rel <= C.sellRel) { s.flags.troXanh = 'ban'; this.news('ban'); }
+        else DTC.Situations.schedule('tx-sang-lai', null, null, at(C.sangDay));
+      }
+    },
+    get sellPrice() { return S().mode === 'hoa' ? D().ch3.priceHoa : D().ch3.price; },
+    // Chữ tình huống {tx:gia}
+    text(f) {
+      if (f === 'gia') return 'Chú để lại ' + U.moneyShort(this.sellPrice) + (S().mode === 'hoa' ? ', giá người nhà đó' : '');
+      return '';
+    },
+    // Điểm buôn bán tiệm ki-ốt mình (kiosk.js bizParts): [{ v, why }]
+    kioskParts(sh) {
+      if (!this.open || !this.kiot || !sh) return [];
+      const C = D().ch3, c = this.c3, out = [], m = DTC.state.time.m;
+      if (this.clash) out.push({ v: C.clashBiz, why: 'chú Hai mở tiệm y chang' });
+      else if (S().mode === 'hoa') out.push({ v: C.hoaBiz, why: 'chú Hai chỉ khách qua' });
+      if (c.keepUntil != null && m < c.keepUntil) out.push({ v: C.keepBiz, why: 'được bớt mặt bằng, bán hăng' });
+      return out;
     },
 
     // Hẹn các bước chuỗi chuyện tới tháng (thử nghiệm: hẹn hết trong vài ngày)
@@ -10283,6 +10423,16 @@ DTC.State = {
         if (x.rep) r.rep = U.clamp(Math.round((r.rep + x.rep) * 100) / 100, 1.5, 4.8);
         if (x.rel) this.shiftRel(x.rel);
         if (x.mode && x.mode !== r.mode) { r.mode = x.mode; DTC.emit('rival:mode', { mode: x.mode }); }
+        if (x.kiot) {                                         // Chương 3 tx-kiot
+          const c = this.c3, m = DTC.state.time.m;
+          if (x.kiot === 'swap' && c.kiot) {
+            const mine = DTC.state.kiosk && DTC.state.kiosk.shop ? DTC.state.kiosk.shop.type : null;
+            c.kiot.type = U.pick(DTC.data.kiosk.shops.map(z => z.id).filter(id => id !== mine));
+            this.news('swap');
+          }
+          if (x.kiot === 'keep') c.keepUntil = m + D().ch3.keepMonths;
+          if (x.kiot === 'ignore') c.ignoreM = m;
+        }
         return true;
       }
       if (e.loseViewers) {
@@ -10683,6 +10833,7 @@ DTC.State = {
       if (DTC.BigEvents.flooding || DTC.BigEvents.blackout) out.push({ v: B.event, why: 'ngập / mất điện' });
       if (d.rival && DTC.Hood.on) out.push({ v: B.rival, why: 'giành khách với ' + DTC.Hood.place(d.rival).call });
       if (sh.sidewalk) out.push({ v: B.sidewalk, why: 'kê bàn ra hẻm' });
+      out.push(...DTC.Rival.kioskParts(sh));                // Chương 3: chú Hai mở tiệm dưới Trọ Xanh (trùng nghề / chỉ khách / giữ chân)
       const luck = Math.round(U.rand(-B.luck, B.luck) * 10) / 10;
       if (luck) out.push({ v: luck, why: luck > 0 ? 'tháng này may' : 'tháng này xui' });
       return out;
@@ -16131,13 +16282,32 @@ DTC.State = {
     g.fillText('CHO THUÊ', px + 13, py + 7);
   }
 
+  // Tiệm chú Hai dưới Trọ Xanh (Chương 3 Bước 7): bảng tên theo loại tiệm (data/kiosk.js shops), mái hiên sọc, quầy; ngoài giờ thì kéo cửa cuốn
+  function kiotFront(g, x, gy, d) {
+    const W = 30, top = gy + 6, h = DTC.Clock.hour, open = h >= d.open[0] && h < d.open[1];
+    R(g, x, top, W, 6, d.color); R(g, x, top, W, 1, '#ffffff');
+    g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffffff';
+    g.fillText(d.sign, x + W / 2, top + 5);
+    for (let i = 0; i < W; i += 4) { R(g, x + i, top + 6, 2, 3, d.color); R(g, x + i + 2, top + 6, 2, 3, '#f4f1ea'); }   // mái hiên sọc
+    const iy = top + 9, ih = D.floorY - iy;
+    if (!open) { shutter(g, x + 1, iy, W - 2, ih); return; }
+    R(g, x + 1, iy, W - 2, ih, '#3a2f28');
+    R(g, x + 3, iy + 2, W - 6, 1, '#6b5444');                                             // kệ trong tiệm
+    for (let i = 0; i < 6; i++) R(g, x + 4 + i * 4, iy, 2, 2, ['#e5534b', '#ffd166', '#6cc08b', '#7fc8f8', '#f28bc0', '#f4f1ea'][i]);
+    R(g, x + 2, D.floorY - 7, W - 4, 7, '#c9a47e'); R(g, x + 2, D.floorY - 7, W - 4, 1, '#e0c09a');   // quầy
+    R(g, x + 6, D.floorY - 10, 4, 3, d.color); R(g, x + 18, D.floorY - 9, 5, 2, '#f4f1ea');
+    if (DTC.Clock.night > 0.5) R(g, x + 12, iy + 1, 6, 1, '#ffe9a0');                    // đèn tiệm
+  }
+
   // ---------- Trọ Xanh (V2 Bước 6, js/systems/rival.js): cổng sắt, bảng hiệu xanh, băng rôn khai trương ----------
   function troXanh(g, L, gy) {
     const RD = DTC.data.rival, r = DTC.state.rival, x0 = L.x + 4, w = L.w - 10, pr = DTC.Palette.ramp(RD.color);
     sign(g, x0 + 10, gy - 3, w - 20, 7, '#2f7a4c', '#1f4f40', '#ffd166', 'TRỌ XANH · PHÒNG MỚI');
     R(g, x0, gy + 5, w, D.floorY - gy - 5, pr[1]);
-    // Hai phòng tầng trệt nhìn qua cửa sổ, cổng ở giữa
-    for (const wx of [x0 + 6, x0 + w - 30]) {
+    // Hai phòng tầng trệt nhìn qua cửa sổ, cổng ở giữa. Chương 3: phòng trái thành tiệm của chú Hai (Rival.kiot)
+    const kiot = DTC.Rival.kiot;
+    if (kiot) kiotFront(g, x0 + 3, gy, kiot.data);
+    for (const wx of kiot ? [x0 + w - 30] : [x0 + 6, x0 + w - 30]) {
       R(g, wx, gy + 8, 24, 11, '#2f5a46'); R(g, wx + 1, gy + 9, 22, 9, DTC.Clock.night > 0.5 && !DTC.BigEvents.blackout ? '#ffd98a' : '#a9d6c0');
       for (let i = 1; i < 6; i++) R(g, wx + i * 4, gy + 9, 1, 9, '#2f5a46');
     }
@@ -28773,6 +28943,12 @@ DTC.State = {
       : R.mode === 'hoa' ? '✓ Bạn làm ăn: không giành khách, chú Hai hết phòng là dẫn khách qua.'
       : '✓ Dãy mình hơn sao: khách vẫn ghé đông. Người thuê đang buồn vẫn có thể nhảy qua bển.'));
     if (s.rival.poached) box.appendChild(el('div', 'hd-job', 'Đã có ' + s.rival.poached + ' người thuê nhảy sang Trọ Xanh.'));
+    // Chương 3: tiệm chú Hai dưới Trọ Xanh, chuyện sang lại
+    const k = R.kiot;
+    if (k) box.appendChild(el('div', 'hd-perk' + (R.clash ? '' : ' on'), R.clash ? '⚠ Chú Hai mở tiệm ' + k.data.sign.toLowerCase() + ' y chang tiệm ki-ốt mình: tiệm mình bán chậm hơn.'
+      : 'Dưới Trọ Xanh có tiệm ' + k.data.sign.toLowerCase() + ' của chú Hai' + (R.mode === 'hoa' && DTC.state.kiosk && DTC.state.kiosk.shop ? ', chú chỉ khách qua tiệm ki-ốt mình.' : '.')));
+    const tx = s.flags.troXanh;
+    if (tx) box.appendChild(el('div', 'hd-job', tx === 'giu' ? 'Chú Hai giữ Trọ Xanh chờ mình tới đầu năm (giá ' + U.moneyShort(R.sellPrice) + ').' : 'Chú Hai đã tính bán Trọ Xanh cho người khác.'));
   }
   function rivalCard(card) {
     const r = DTC.state.rival;
@@ -28993,6 +29169,7 @@ DTC.State = {
       // V2 Bước 6: Trọ Xanh
       DTC.on('rival:teaser', ({ text }) => DTC.UI.toast('Cô Tư mách: “' + text + '”', 6000));
       DTC.on('rival:open', () => DTC.UI.toast('Trọ Xanh khai trương ở cuối hẻm! Xem trong bảng Khu phố.', 5000));
+      DTC.on('rival:news', ({ text }) => DTC.UI.toast(text, 6000));   // Chương 3: chú Hai mở tiệm, đổi tiệm, bán Trọ Xanh
       DTC.on('rival:refer', () => DTC.UI.toast('Chú Hai giới thiệu khách: “Bên chú hết phòng, qua bên chủ trọ coi nha.”', 4500));
       DTC.on('rival:mode', ({ mode }) => { lastHud = ''; if (mode === 'canh') DTC.UI.toast('Trọ Xanh tuyên chiến: hạ giá, giành khách dữ hơn!', 4500); });
       DTC.on('hood:change', ({ delta, why }) => { if (Math.abs(delta) >= 3) DTC.UI.toast('Uy tín khu phố ' + (delta > 0 ? '+' : '−') + Math.abs(delta) + ': ' + why, 3500); });
@@ -33170,6 +33347,9 @@ DTC.State = {
 //                        =toi-gian / vintage / pastel / gaming / gia-dinh: mọi phòng cùng bộ đó · =streamer: P4 bộ gaming có streamer ở, P3 hưu trí sát vách
 //   ?timkhach           Chương 3, có tầng 2 (P5–P8 trống), đủ tiền tìm khách · =bang đã treo bảng "CÒN PHÒNG" · =ga bảng + metro chạy
 //                        =giam P5, P6 đang giảm giá tháng đầu · =tram danh tiếng 2,5 (đăng bài dễ bị chê) · =troxanh băng rôn Trọ Xanh (tháng 8)
+//   ?chuhai             Chương 3 Bước 7, Trọ Xanh đã mở: =kiot tiệm ki-ốt bánh mì + tx-kiot liền · =hoa đã bắt tay, chú Hai mở tiệm khác (chỉ khách)
+//                        =review cạnh tranh, tx-review-war liền · =caphe đã bắt tay, tx-ca-phe liền · =sang tx-sang-lai liền (=sanghoa: giá người nhà)
+//                        =ban cạnh tranh + ghét nhau (quan hệ −7): tháng 10 chú bán thẳng người khác (cô Tư kể)
 //   ?santhuong=3         có tầng 3 + Sân thượng cấp 1–3 (tối 19–21 giờ người thuê lên ngồi; =3 có tình huống nhậu t3-nhau liền)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
@@ -33243,7 +33423,7 @@ DTC.State = {
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -33266,6 +33446,7 @@ DTC.State = {
       nguoilamday: q.has('nguoilamday') ? q.get('nguoilamday') || 'all' : null,
       bonoithat: q.has('bonoithat') ? q.get('bonoithat') || 'all' : null,
       timkhach: q.has('timkhach') ? q.get('timkhach') || 'co' : null,
+      chuhai: q.has('chuhai') ? q.get('chuhai') || 'kiot' : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -33330,6 +33511,11 @@ DTC.State = {
       if (p.bonoithat || p.timkhach) p.tang2 = true;
       if (p.timkhach === 'ga') p.metro = 'chay';
       if (p.timkhach === 'troxanh') { p.metro = p.metro || 'chaythu'; p.moTroXanh = true; }
+      if (p.chuhai) {
+        if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
+        p.moTroXanh = true;
+        if (p.chuhai === 'kiot' || p.chuhai === 'hoa') p.kiot = p.kiot || 'banh-mi';
+      }
       if (p.tang3) {                                  // Chương 3: tầng 3 (có tầng 2 trước)
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
         p.tang2 = true;
@@ -33478,6 +33664,24 @@ DTC.State = {
             const who = id === 'phan-nan' ? (bad[0] || DTC.Tenants.list()[0] || {}).id : null;
             DTC.Situations.schedule('ks-' + id, who || null, null, t0 + 0.05 + i * 0.15);
           });
+        }
+      }
+      if (p.chuhai) {                                 // chú Hai Chương 3 (Bước 7)
+        const v = p.chuhai, r = s.rival, now = () => DTC.state.time.day + DTC.state.time.t + 0.05;
+        r.openM = s.time.m - 12; r.ch3 = {};
+        for (const c of DTC.data.rival.chain) r.chain[c.sit] = r.openM;          // chuỗi Chương 2 coi như xong
+        s.sit.queue = s.sit.queue.filter(x => !/^tx-/.test(x.id));
+        r.mode = ['hoa', 'caphe', 'sanghoa'].includes(v) ? 'hoa' : ['review', 'ban'].includes(v) ? 'canh' : 'chua';
+        if (r.mode === 'hoa') r.rel = 5;
+        if (v === 'ban') r.rel = -7;
+        const back = { kiot: 4, hoa: 4, review: 9, caphe: 8, sang: 10, sanghoa: 10, ban: 10 }[v] || 4;
+        s.chapter.startM = s.time.m - back;
+        if (v === 'kiot') { r.ch3.kiot = { type: s.kiosk.shop ? s.kiosk.shop.type : 'banh-mi', m: s.time.m }; setTimeout(() => DTC.Situations.schedule('tx-kiot', null, null, now()), 200); }
+        else if (v === 'hoa' || v === 'ban') DTC.Rival.ch3Month();
+        else {
+          r.ch3.kiot = { type: 'toc-nail', m: s.time.m - 3 };
+          const id = { review: 'tx-review-war', caphe: 'tx-ca-phe', sang: 'tx-sang-lai', sanghoa: 'tx-sang-lai' }[v];
+          if (id) { r.ch3[{ review: 'war', caphe: 'caPhe' }[v] || 'sang'] = s.time.m; setTimeout(() => DTC.Situations.schedule(id, null, null, now()), 200); }
         }
       }
       if (p.ct) {                                     // cho thuê chỗ trống: người hỏi tới ngay, hoặc thuê sẵn

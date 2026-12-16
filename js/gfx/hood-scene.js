@@ -104,13 +104,32 @@
     g.fillText('CHO THUÊ', px + 13, py + 7);
   }
 
+  // Tiệm chú Hai dưới Trọ Xanh (Chương 3 Bước 7): bảng tên theo loại tiệm (data/kiosk.js shops), mái hiên sọc, quầy; ngoài giờ thì kéo cửa cuốn
+  function kiotFront(g, x, gy, d) {
+    const W = 30, top = gy + 6, h = DTC.Clock.hour, open = h >= d.open[0] && h < d.open[1];
+    R(g, x, top, W, 6, d.color); R(g, x, top, W, 1, '#ffffff');
+    g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffffff';
+    g.fillText(d.sign, x + W / 2, top + 5);
+    for (let i = 0; i < W; i += 4) { R(g, x + i, top + 6, 2, 3, d.color); R(g, x + i + 2, top + 6, 2, 3, '#f4f1ea'); }   // mái hiên sọc
+    const iy = top + 9, ih = D.floorY - iy;
+    if (!open) { shutter(g, x + 1, iy, W - 2, ih); return; }
+    R(g, x + 1, iy, W - 2, ih, '#3a2f28');
+    R(g, x + 3, iy + 2, W - 6, 1, '#6b5444');                                             // kệ trong tiệm
+    for (let i = 0; i < 6; i++) R(g, x + 4 + i * 4, iy, 2, 2, ['#e5534b', '#ffd166', '#6cc08b', '#7fc8f8', '#f28bc0', '#f4f1ea'][i]);
+    R(g, x + 2, D.floorY - 7, W - 4, 7, '#c9a47e'); R(g, x + 2, D.floorY - 7, W - 4, 1, '#e0c09a');   // quầy
+    R(g, x + 6, D.floorY - 10, 4, 3, d.color); R(g, x + 18, D.floorY - 9, 5, 2, '#f4f1ea');
+    if (DTC.Clock.night > 0.5) R(g, x + 12, iy + 1, 6, 1, '#ffe9a0');                    // đèn tiệm
+  }
+
   // ---------- Trọ Xanh (V2 Bước 6, js/systems/rival.js): cổng sắt, bảng hiệu xanh, băng rôn khai trương ----------
   function troXanh(g, L, gy) {
     const RD = DTC.data.rival, r = DTC.state.rival, x0 = L.x + 4, w = L.w - 10, pr = DTC.Palette.ramp(RD.color);
     sign(g, x0 + 10, gy - 3, w - 20, 7, '#2f7a4c', '#1f4f40', '#ffd166', 'TRỌ XANH · PHÒNG MỚI');
     R(g, x0, gy + 5, w, D.floorY - gy - 5, pr[1]);
-    // Hai phòng tầng trệt nhìn qua cửa sổ, cổng ở giữa
-    for (const wx of [x0 + 6, x0 + w - 30]) {
+    // Hai phòng tầng trệt nhìn qua cửa sổ, cổng ở giữa. Chương 3: phòng trái thành tiệm của chú Hai (Rival.kiot)
+    const kiot = DTC.Rival.kiot;
+    if (kiot) kiotFront(g, x0 + 3, gy, kiot.data);
+    for (const wx of kiot ? [x0 + w - 30] : [x0 + 6, x0 + w - 30]) {
       R(g, wx, gy + 8, 24, 11, '#2f5a46'); R(g, wx + 1, gy + 9, 22, 9, DTC.Clock.night > 0.5 && !DTC.BigEvents.blackout ? '#ffd98a' : '#a9d6c0');
       for (let i = 1; i < 6; i++) R(g, wx + i * 4, gy + 9, 1, 9, '#2f5a46');
     }
