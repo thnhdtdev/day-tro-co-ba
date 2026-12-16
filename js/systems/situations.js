@@ -27,6 +27,7 @@
       case 'any': list = all; break;
       case 'worn': list = all.filter(t => { const r = DTC.House.get(t.room); return r.leak || r.durability < 50; }); break;
       case 'long': list = all.filter(t => t.id === 'bac-sau' || s.time.m - t.since >= 5); break;
+      case 'underpaid': list = all.filter(t => DTC.BigEvents.underpaid(t)); break;   // Chương 3: người trả thấp hơn hẳn giá metro
       default: return [null];
     }
     if (sit.minStay) list = list.filter(t => s.time.m - t.since >= sit.minStay);
@@ -61,7 +62,7 @@
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 

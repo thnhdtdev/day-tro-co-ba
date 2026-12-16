@@ -7,6 +7,7 @@
 //                              'tenant:tuan'   đúng người đó          'type:cap-doi'  một người kiểu đó
 //                              'trait:nuoi-meo' người có nét đó (kể cả chưa lộ)   'any' bất kỳ ai
 //                              'worn' người ở phòng dột / độ bền < 50   'long' người ở lâu (từ 5 tháng, hoặc bác Sáu)
+//                              'underpaid' người đang trả thấp hơn hẳn giá hợp lý (Chương 3, metro chạy)
 //                              'none' không ai cụ thể
 //   fixed: { m, at }         luôn xảy ra ở tháng m (0 = tháng 8), lúc ngày at (3.5 = giữa ngày 3)
 //   minM / maxM              chỉ xảy ra từ tháng thứ … tới tháng thứ …
@@ -21,6 +22,7 @@
 //   auto                     không có lựa chọn: xảy ra là áp dụng luôn (effects ở ngoài)
 //   weight                   tỉ lệ được bốc (mặc định 1)
 //   face: 'chuHai'           chân dung người ngoài dãy hiện trong hộp (data/looks.js → people), khi không có người thuê liên quan
+//                            (faceOver: true thì hiện chân dung này cả khi có người thuê liên quan)
 //   choices: [{ label, cost, effects, result, lazy }]
 //
 // Hệ quả (effects) — danh sách thao tác, thêm tình huống không cần viết code:
@@ -445,6 +447,23 @@ DTC.data.situations = [
     choices: [
       { label: 'Rủ cả hẻm dọn dẹp, nấu nồi chè', cost: 1000000, effects: [{ money: -1000000 }, { event: 'metroXong' }, { hood: 5 }, { happy: 3, to: 'all' }], result: 'Cả hẻm quét dọn, chiều ngồi ăn chè đậu xanh. Sáu tháng bụi bặm coi như qua.' },
       { label: 'Thôi, dọn dãy mình là được', lazy: true, effects: [{ event: 'metroXong' }], result: 'Hết bụi rồi. Người thuê thở phào.' },
+    ],
+  },
+  {
+    id: 'mt-moi-gioi', face: 'anhQuan', title: 'Môi giới hỏi mua dãy trọ', who: 'none', scheduled: true,
+    say: 'Anh Quân môi giới đất ghé, đưa danh thiếp: “Metro sắp chạy, đất hẻm này lên giá từng ngày. Dãy {metro:tang} của mình bên em trả {metro:gia}, giá metro luôn đó. Chủ trọ tính sao?”',
+    choices: [
+      { label: 'Không bán đâu anh', effects: [{ happy: 3, to: 'all' }], result: 'Anh Quân cười: “Vậy em để danh thiếp đây.” Người thuê nghe được, mừng ra mặt: “Chủ trọ không bỏ tụi mình!”' },
+      { label: 'Để em suy nghĩ', lazy: true, effects: [{ flag: 'moiGioi', value: true }], result: 'Anh Quân gật gù: “Năm sau em quay lại hỏi nữa nha. Giá còn lên nữa đó.”' },
+    ],
+  },
+  {
+    id: 'mt-tang-gia', face: 'coBa', faceOver: true, title: 'Tăng giá người cũ?', who: 'underpaid', scheduled: true,
+    say: 'Cô Ba gọi: “Metro chạy rồi con, giá phòng ngoài kia lên hết. Dãy mình còn {metro:thap} đang trả thấp hơn giá mới nhiều. Con tính sao với người đang ở?”',
+    choices: [
+      { label: 'Tăng 10% người đang trả thấp', effects: [{ metro: 'raise' }], result: 'Mỗi tháng thu thêm được kha khá. Người bị tăng giá hơi buồn, người đang có hợp đồng thì chờ hết hạn mới tăng.' },
+      { label: 'Giữ giá người cũ, người mới mới theo giá mới', effects: [{ happy: 3, to: 'all' }, { hood: 2 }, { flag: 'giuNghia', value: true }], result: 'Cô Ba cười: “Con làm chủ trọ có tâm ghê. Người ta nhớ ơn mình lâu lắm đó.”' },
+      { label: 'Để con tính từng người', lazy: true, effects: [], result: 'Cô Ba dặn: “Ừ, con bấm vào từng người mà chỉnh giá nha. Đừng tăng gắt quá.”' },
     ],
   },
   {

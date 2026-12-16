@@ -71,8 +71,22 @@
     // Ảnh hưởng mùa thi công cho người xem phòng / tiệm (viewing.js, shop.js hỏi)
     get viewerCut() { return this.metroWork ? MD().viewerCut : 0; },
     get trickleMul() { return this.metroWork ? MD().trickleMul : 1; },
-    typeMul(id) { return this.metroWork ? MD().typeMul[id] || 1 : 1; },
-    get shopMul() { return this.metroWork ? MD().shopMul : 1; },
+    typeMul(id) { return this.metroWork ? MD().typeMul[id] || 1 : this.metroRunning ? MD().runTypeMul[id] || 1 : 1; },
+    get shopMul() { return this.metroWork ? MD().shopMul : this.metroRunning ? MD().runShopMul : 1; },
+    // Metro chạy (Bước 2): giá mặt bằng ki-ốt, giá chỗ treo biển quảng cáo "gần ga"
+    get kioskMul() { return this.metroRunning ? MD().kioskMul : this.priceMul; },
+    get signMul() { return this.metroRunning ? MD().signMul : 1; },
+    // Người đang trả thấp hơn hẳn giá hợp lý mới (mt-tang-gia hỏi); người đang trong hợp đồng thì giá khoá, không tính
+    underpaid(t) { return t.leavingAt == null && !DTC.Contracts.active(t) && t.rent < DTC.House.fairPrice(t.room, true) * MD().underBelow; },
+    // Giá anh Quân môi giới hỏi mua dãy trọ: theo số tầng
+    get brokerPrice() { const M = MD().moiGioi; return M.base + (DTC.House.topFloor() - 1) * M.perFloor; },
+    // Chữ {metro:…} trong tình huống
+    text(f) {
+      if (f === 'gia') { const v = this.brokerPrice / 1e9; return (Math.round(v * 10) / 10).toString().replace('.', ',') + ' tỷ'; }
+      if (f === 'tang') return (DTC.House.topFloor() + 1) + ' tầng';
+      if (f === 'thap') return DTC.Tenants.list().filter(t => this.underpaid(t)).length + ' người';
+      return '';
+    },
     // Giờ trưa công nhân metro ghé tiệm
     get lunchTime() { const L = MD().lunch, h = DTC.Clock.hour; return this.metroWork && h >= L.from && h < L.to; },
 
@@ -106,6 +120,7 @@
       }
       this.fixed();
       this.metroMonthStart();
+      this.metroTestNews();
     },
     // Sự kiện hẹn theo chương (mỗi cái một lần)
     fixed() {
@@ -127,6 +142,11 @@
       if (!this.metroWork) return;
       if (k >= 7) { this.effect({ event: 'metroXong' }); return; }
       if (k >= 1 && k <= 5) this.planSits(k);
+    },
+    // Tháng 9–10: tàu chạy thử (tin trong bảng Khu phố)
+    metroTestNews() {
+      const ev = E(), k = this.metroMonth;
+      if (k >= 9 && k <= 11 && !this.metroRunning && this.metroDone && !ev.news.includes('metroThu')) ev.news.push('metroThu');
     },
     planSits(k, fast) {
       const s = DTC.state, ms = E().metro, M = MD();
@@ -166,15 +186,15 @@
       return true;
     },
 
-    // Thao tác tình huống: { event } · { flood } · { blackout, gen } · { rentAll } · { metro: 'purifier' | 'haGia' | 'locKhi' | 'poach' | 'worker' }
+    // Thao tác tình huống: { event } · { flood } · { blackout, gen } · { rentAll } · { metro: 'purifier' | 'haGia' | 'locKhi' | 'poach' | 'worker' | 'raise' }
     effect(e) {
       const ev = E();
       if (e.event) {
         if (D().priceMul[e.event]) ev.price = e.event;
         if (!ev.news.includes(e.event)) ev.news.push(e.event);
         if (e.event === 'metroXong') ev.news = ev.news.filter(k => k !== 'metroThiCong');
-        if (e.event === 'metroChay') ev.news = ev.news.filter(k => k !== 'metroTin' && k !== 'metroThiCong' && k !== 'metroXong');
-        if (e.event === 'metroThiCong' || e.event === 'metroXong') DTC.emit('metro:stage', { event: e.event });
+        if (e.event === 'metroChay') ev.news = ev.news.filter(k => k !== 'metroTin' && k !== 'metroThiCong' && k !== 'metroXong' && k !== 'metroThu');
+        if (e.event === 'metroThiCong' || e.event === 'metroXong' || e.event === 'metroChay') DTC.emit('metro:stage', { event: e.event });
         return true;
       }
       if (e.metro) {
@@ -190,6 +210,17 @@
           if (until >= m && n) DTC.state.sit.income.push({ until, amount: -M.haGia * n, label: 'Giảm giá mùa metro', who: null });
         } else if (e.metro === 'poach') ms.poachUntil = m + 1;
         else if (e.metro === 'worker') this.worker();
+        else if (e.metro === 'raise') {
+          // Tăng 10% người đang trả thấp
+          for (const t of DTC.Tenants.list()) {
+            if (!this.underpaid(t)) continue;
+            const before = t.rent;
+            t.rent = Math.round(t.rent * (1 + M.raise) / 10000) * 10000;
+            t.priceChangedM = m;
+            t.happy = U.clamp(t.happy - M.raiseGrief, 0, 100);
+            DTC.emit('tenant:price', { tenant: t, delta: t.rent - before });
+          }
+        }
         return true;
       }
       if (e.flood) { this.flood(); return true; }

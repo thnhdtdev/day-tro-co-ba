@@ -121,6 +121,11 @@ DTC.data.looks = {
       skin: '#d9a072', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['ca-vat'],
     },
+    // Anh Quân môi giới đất (Chương 3, mt-moi-gioi): sơ mi trắng, kính, điện thoại
+    anhQuan: {
+      skin: '#e2ad84', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['kinh-lao', 'dien-thoai'],
+    },
     chuHung: {
       skin: '#c48a5e', hair: 'ngan', hairColor: '#4a4248', top: 'dong-phuc', topColor: '#3f5a8a',
       bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [],

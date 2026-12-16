@@ -60,7 +60,8 @@
       hints: traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
       budgetHint: [lo, lo + 300000],
       intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.'
-        : DTC.BigEvents.metroWork && U.chance(DTC.data.events.metro.viewerLine) ? DTC.Lines.pick(['metro'], 'nguoiXem') : DTC.Lines.pick([type.id], 'gioiThieu'),
+        : DTC.BigEvents.metroWork && U.chance(DTC.data.events.metro.viewerLine) ? DTC.Lines.pick(['metro'], 'nguoiXem')
+        : DTC.BigEvents.metroRunning && U.chance(DTC.data.events.metro.runViewerLine) ? DTC.Lines.pick(['metro'], 'nguoiXemGa') : DTC.Lines.pick([type.id], 'gioiThieu'),
       look: DTC.Looks.random(type.id, U.random, gender),
       room, arrive, leave: arrive + U.rand(CV.stayDays[0], CV.stayDays[1]) + DTC.Hood.stayBonus,   // thân anh Sơn: ngồi quán đợi thêm
       arrived: false, bargained: false, counter: null,

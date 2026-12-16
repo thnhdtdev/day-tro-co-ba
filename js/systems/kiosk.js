@@ -52,7 +52,7 @@
     // Giá hợp lý mặt bằng: hẻm có tiếng (uy tín khu phố) thì đắt hơn, metro về cũng vậy
     fair() {
       const rep = DTC.Hood.on ? DTC.Hood.rep : 30;
-      return round(D().base * (0.85 + rep * 0.003) * DTC.BigEvents.priceMul, D().step);
+      return round(D().base * (0.85 + rep * 0.003) * DTC.BigEvents.kioskMul, D().step);   // metro chạy: ×1,5
     },
 
     // ----- Cải tạo / đổi lại -----

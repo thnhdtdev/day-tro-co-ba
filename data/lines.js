@@ -232,6 +232,8 @@ DTC.data.lines = {
   },
   // Chương 3: mùa metro thi công (viewing.js: người xem than đường đào)
   metro: {
+    nguoiXemGa: ['Ga metro có năm phút đi bộ, tiện ghê!', 'Em đi metro đi làm, ở đây là chuẩn bài.', 'Gần ga mà hẻm yên tĩnh, kiếm đâu ra.', 'Nghe nói từ ga đi bộ vô đây gần xịt.'],
+    nhinTau: ['Ga gần quá trời!', 'Tàu chạy êm ghê!', 'Mai đi làm bằng metro nè.', 'Ủa tàu tới rồi kìa!', 'Ngồi đây coi tàu chạy cũng vui.'],
     nguoiXem: ['Đường đào tùm lum, kiếm muốn xỉu.', 'Rào chắn đầu hẻm, em chạy vòng ba vòng mới tới.', 'Bụi quá trời, mà nghe nói metro xong là ngon lắm.', 'Gần công trường metro hả? Ồn hông chủ trọ?'],
   },
   baXoi: { rao: ['Xôi nóng đâyyy!', 'Xôi mặn xôi ngọt đây!', 'Xôi gấc xôi đậu nè!'] },

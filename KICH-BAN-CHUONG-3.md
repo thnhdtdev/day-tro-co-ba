@@ -216,12 +216,13 @@ Người chơi thấy metro lớn dần ngay trên cảnh dãy trọ, không ch�
 | 2–3 | Thêm trụ, cách đều nhau khắp ngang cảnh. Tối có đèn cam trên đỉnh trụ. |
 | 4–5 | Dầm cầu (thanh bê tông dài) nối các trụ. Công nhân nhỏ xíu đi trên dầm. |
 | 6–8 | Dỡ cần cẩu. Cầu cạn xong, có lan can, đường ray, cột điện kéo dây trên cao. Chưa có tàu. |
-| 9–10 | **Tàu chạy thử**: 1–2 chuyến mỗi ngày, ban ngày, chạy chậm, không có người, kính tối. |
+| 9–10 | **Tàu chạy thử**: 2 chuyến mỗi ngày (9 giờ 30, 15 giờ), ban ngày, chạy chậm, không có người, kính tối. |
 | 11 trở đi | **Tàu chạy thật**, ở lại mãi sang Chương 4. |
 
 **Tàu chạy thật:**
 - Tàu 3 toa, thân trắng có sọc màu (tự vẽ, không chép hình tàu thật), chạy ngang từ trái qua phải hoặc ngược lại, khoảng 3–4 giây qua hết cảnh.
-- Lịch: 5 giờ 30 tới 23 giờ trong game, giờ cao điểm (6–9 giờ, 16–19 giờ) mỗi 1 giờ một chuyến, giờ khác mỗi 2 giờ. Khuya không có tàu.
+- Lịch: 10 chuyến mỗi ngày từ 6 giờ tới 22 giờ 30, dày hơn giờ đi làm / tan làm (6, 7 rưỡi, 9, 11, 13 rưỡi, 16, 17 rưỡi, 19, 21, 22 rưỡi), chiều đi xen kẽ. Khuya không có tàu.
+  (Lúc làm Bước 2 đổi: 1 giờ trong game chỉ khoảng 1 giây thật, "mỗi giờ một chuyến" thì tàu chạy liên tục. Số chuyến nằm ở `data/events.js` metro.trains.)
 - Ban ngày thấy bóng người trong cửa sổ. Tối cửa sổ sáng vàng, đèn đầu tàu trắng, đèn đuôi đỏ.
 - Âm thanh: tiếng tàu lướt nhỏ, nhẹ hơn tiếng khoan (nút tắt chung như các âm khác).
 - Lúc tàu qua, người thuê đang đứng ban công / sân thượng đôi khi ngước nhìn (bong bóng nhỏ "Ga gần quá trời!"). Chỉ để vui, không cộng trừ gì.
@@ -530,7 +531,7 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 
 0. ✅ **Kịch bản** (file này).
 1. ✅ **Mở Chương 3 + metro thi công.** Dữ liệu chương, vào chương cho cả ván đã qua Chương 2, mục tiêu, 8 tình huống thi công + `mt-xong`, cảnh công trường (rào, cần cẩu, bụi, công nhân), tuyến metro trên cảnh giai đoạn trụ → dầm → xong, ảnh hưởng người xem / tiệm / Trọ Xanh, 2 nét riêng mới, công nhân thuê ngắn hạn.
-2. **Metro chạy.** Tàu chạy thử rồi chạy thật trên cảnh (lịch tàu, đèn tối, tiếng tàu, người thuê ngước nhìn), `mt-tang-gia`, `mt-moi-gioi`, người đi metro, tiệm / chỗ trống ăn theo, tổng kết chương.
+2. ✅ **Metro chạy.** Tàu chạy thử rồi chạy thật trên cảnh (lịch tàu, đèn tối, tiếng tàu, người thuê ngước nhìn), `mt-tang-gia`, `mt-moi-gioi`, người đi metro, tiệm / chỗ trống ăn theo, tổng kết chương.
 3. **Tầng 3 + sân thượng.** Xây, vay 120tr, tính chất tầng 3, dời dây phơi + bồn nước lên trên, nâng cấp Sân thượng, `t3-nhau`.
 4. **Căn hộ mini.** Gộp / tách, người xem riêng, giá, 4 tình huống căn hộ, hình.
 5. **Người làm cho dãy trọ.** 4 người, tính cách, 4 tình huống, vẽ đi làm trong cảnh.

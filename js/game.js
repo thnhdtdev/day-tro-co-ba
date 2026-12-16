@@ -792,6 +792,7 @@ DTC.data.months = [
 //                              'tenant:tuan'   đúng người đó          'type:cap-doi'  một người kiểu đó
 //                              'trait:nuoi-meo' người có nét đó (kể cả chưa lộ)   'any' bất kỳ ai
 //                              'worn' người ở phòng dột / độ bền < 50   'long' người ở lâu (từ 5 tháng, hoặc bác Sáu)
+//                              'underpaid' người đang trả thấp hơn hẳn giá hợp lý (Chương 3, metro chạy)
 //                              'none' không ai cụ thể
 //   fixed: { m, at }         luôn xảy ra ở tháng m (0 = tháng 8), lúc ngày at (3.5 = giữa ngày 3)
 //   minM / maxM              chỉ xảy ra từ tháng thứ … tới tháng thứ …
@@ -806,6 +807,7 @@ DTC.data.months = [
 //   auto                     không có lựa chọn: xảy ra là áp dụng luôn (effects ở ngoài)
 //   weight                   tỉ lệ được bốc (mặc định 1)
 //   face: 'chuHai'           chân dung người ngoài dãy hiện trong hộp (data/looks.js → people), khi không có người thuê liên quan
+//                            (faceOver: true thì hiện chân dung này cả khi có người thuê liên quan)
 //   choices: [{ label, cost, effects, result, lazy }]
 //
 // Hệ quả (effects) — danh sách thao tác, thêm tình huống không cần viết code:
@@ -1230,6 +1232,23 @@ DTC.data.situations = [
     choices: [
       { label: 'Rủ cả hẻm dọn dẹp, nấu nồi chè', cost: 1000000, effects: [{ money: -1000000 }, { event: 'metroXong' }, { hood: 5 }, { happy: 3, to: 'all' }], result: 'Cả hẻm quét dọn, chiều ngồi ăn chè đậu xanh. Sáu tháng bụi bặm coi như qua.' },
       { label: 'Thôi, dọn dãy mình là được', lazy: true, effects: [{ event: 'metroXong' }], result: 'Hết bụi rồi. Người thuê thở phào.' },
+    ],
+  },
+  {
+    id: 'mt-moi-gioi', face: 'anhQuan', title: 'Môi giới hỏi mua dãy trọ', who: 'none', scheduled: true,
+    say: 'Anh Quân môi giới đất ghé, đưa danh thiếp: “Metro sắp chạy, đất hẻm này lên giá từng ngày. Dãy {metro:tang} của mình bên em trả {metro:gia}, giá metro luôn đó. Chủ trọ tính sao?”',
+    choices: [
+      { label: 'Không bán đâu anh', effects: [{ happy: 3, to: 'all' }], result: 'Anh Quân cười: “Vậy em để danh thiếp đây.” Người thuê nghe được, mừng ra mặt: “Chủ trọ không bỏ tụi mình!”' },
+      { label: 'Để em suy nghĩ', lazy: true, effects: [{ flag: 'moiGioi', value: true }], result: 'Anh Quân gật gù: “Năm sau em quay lại hỏi nữa nha. Giá còn lên nữa đó.”' },
+    ],
+  },
+  {
+    id: 'mt-tang-gia', face: 'coBa', faceOver: true, title: 'Tăng giá người cũ?', who: 'underpaid', scheduled: true,
+    say: 'Cô Ba gọi: “Metro chạy rồi con, giá phòng ngoài kia lên hết. Dãy mình còn {metro:thap} đang trả thấp hơn giá mới nhiều. Con tính sao với người đang ở?”',
+    choices: [
+      { label: 'Tăng 10% người đang trả thấp', effects: [{ metro: 'raise' }], result: 'Mỗi tháng thu thêm được kha khá. Người bị tăng giá hơi buồn, người đang có hợp đồng thì chờ hết hạn mới tăng.' },
+      { label: 'Giữ giá người cũ, người mới mới theo giá mới', effects: [{ happy: 3, to: 'all' }, { hood: 2 }, { flag: 'giuNghia', value: true }], result: 'Cô Ba cười: “Con làm chủ trọ có tâm ghê. Người ta nhớ ơn mình lâu lắm đó.”' },
+      { label: 'Để con tính từng người', lazy: true, effects: [], result: 'Cô Ba dặn: “Ừ, con bấm vào từng người mà chỉnh giá nha. Đừng tăng gắt quá.”' },
     ],
   },
   {
@@ -2539,7 +2558,9 @@ DTC.data.events = {
     { id: 'metro-tin', chapter: 2, at: 10, day: 6, sit: 'ev-metro-tin' },          // cuối Chương 2: cô Tư kể tin metro
     { id: 'metro-thi-cong', chapter: 3, at: 0, day: 4, sit: 'ev-metro-thi-cong' }, // 6 tháng đầu Chương 3: bụi, ồn
     { id: 'metro-xong', chapter: 3, at: 6, day: 3, sit: 'mt-xong' },               // Chương 3: dỡ rào, hết bụi
+    { id: 'metro-moi-gioi', chapter: 3, at: 9, day: 10, sit: 'mt-moi-gioi' },      // Chương 3: môi giới hỏi mua dãy trọ (chưa bán được)
     { id: 'metro-chay', chapter: 3, at: 11, day: 5, sit: 'ev-metro-chay' },        // cuối Chương 3: metro chạy
+    { id: 'metro-tang-gia', chapter: 3, at: 11, day: 8, sit: 'mt-tang-gia' },      // Cô Ba hỏi tăng giá người cũ (chỉ khi có người trả thấp)
     { id: 'mo-duong', chapter: 4, at: 3, day: 8, sit: 'ev-mo-duong' },             // Chương 4: mở rộng đường
     { id: 'ngap', random: true, season: 'mua', chance: 0.25, from: 2, sit: 'ev-ngap' },          // ngập lịch sử
     { id: 'mat-dien', random: true, season: 'nong', chance: 0.3, from: 2, sit: 'ev-mat-dien' },  // mất điện cả tuần
@@ -2553,6 +2574,7 @@ DTC.data.events = {
     metroTin: 'Tin đồn metro: giá hợp lý các phòng +5%',
     metroThiCong: 'Metro đang thi công: bụi, ồn',
     metroXong: 'Metro xong phần đào, đường mới trải nhựa, chờ ngày chạy',
+    metroThu: 'Metro đang chạy thử, chưa chở khách',
     metroChay: 'Metro đã chạy: giá hợp lý +20%, người có tiền tới xem nhiều hơn',
     moDuong: 'Đường mở rộng',
   },
@@ -2578,6 +2600,20 @@ DTC.data.events = {
     worker: { months: 3, priceMul: 1.3, name: 'Lực', call: 'anh Lực', age: 31 },   // mt-cong-nhan: thuê ngắn hạn, trả trước
     haGia: 100000,           // mt-chu-hai-ha-gia: giảm mỗi phòng có người tới hết mùa thi công
     lockhi: 1000000,         // máy lọc không khí mỗi phòng có người
+    // ----- Metro chạy (Bước 2) -----
+    runTypeMul: { 'van-phong': 1.5, 'nuoc-ngoai': 1.5 },   // người đi metro tới xem phòng nhiều hơn
+    runViewerLine: 0.3,      // người xem khen gần ga
+    runShopMul: 1.2,         // tiệm tạp hoá: khách vãng lai đông hơn
+    kioskMul: 1.5,           // giá mặt bằng ki-ốt (thay cho priceMul 1,2 của phòng)
+    signMul: 1.5,            // giá thuê chỗ treo biển quảng cáo trên mái ("gần ga")
+    raise: 0.1, raiseGrief: 6, underBelow: 0.9,   // mt-tang-gia: tăng 10% người đang trả thấp hơn 90% giá hợp lý mới, người bị tăng −6
+    moiGioi: { base: 2500000000, perFloor: 600000000 },   // mt-moi-gioi: giá anh Quân hỏi mua (nhà 2 tầng = base, mỗi tầng thêm / bớt perFloor)
+    // Tàu trên cảnh (js/gfx/metro-scene.js). Một ngày trong game chỉ 20 giây nên giãn lịch cho vừa mắt (kịch bản: cao điểm mỗi giờ)
+    trains: {
+      test: { hours: [9.5, 15], speed: 60 },                             // chạy thử: chậm, không người, kính tối
+      run: { hours: [6, 7.5, 9, 11, 13.5, 16, 17.5, 19, 21, 22.5], speed: 125 },   // chạy thật: dày hơn giờ cao điểm
+      cars: 3, carW: 30, lookUp: 0.35,                                   // số toa, dài mỗi toa, tỉ lệ người ở ban công ngước nhìn
+    },
   },
 };
 ;// ===== data/kiosk.js
@@ -5065,6 +5101,8 @@ DTC.data.lines = {
   },
   // Chương 3: mùa metro thi công (viewing.js: người xem than đường đào)
   metro: {
+    nguoiXemGa: ['Ga metro có năm phút đi bộ, tiện ghê!', 'Em đi metro đi làm, ở đây là chuẩn bài.', 'Gần ga mà hẻm yên tĩnh, kiếm đâu ra.', 'Nghe nói từ ga đi bộ vô đây gần xịt.'],
+    nhinTau: ['Ga gần quá trời!', 'Tàu chạy êm ghê!', 'Mai đi làm bằng metro nè.', 'Ủa tàu tới rồi kìa!', 'Ngồi đây coi tàu chạy cũng vui.'],
     nguoiXem: ['Đường đào tùm lum, kiếm muốn xỉu.', 'Rào chắn đầu hẻm, em chạy vòng ba vòng mới tới.', 'Bụi quá trời, mà nghe nói metro xong là ngon lắm.', 'Gần công trường metro hả? Ồn hông chủ trọ?'],
   },
   baXoi: { rao: ['Xôi nóng đâyyy!', 'Xôi mặn xôi ngọt đây!', 'Xôi gấc xôi đậu nè!'] },
@@ -5112,6 +5150,8 @@ DTC.data.linesTrend = [
   { text: 'Ok fine, em quay xe, ở lại!',            who: 'chung', kind: 'giuChan', year: 2026 },
   { text: 'Đường vô hẻm như mê cung, em lạc ba lần.', who: 'metro', kind: 'nguoiXem', year: 2026 },
   { text: 'Bụi metro mà em vẫn ráng tới, tâm huyết ghê chưa.', who: 'metro', kind: 'nguoiXem', year: 2026 },
+  { text: 'Gần ga metro, đúng gu em luôn.',            who: 'metro', kind: 'nguoiXemGa', year: 2026 },
+  { text: 'Tàu chạy ngang, view này đỉnh nóc.',        who: 'metro', kind: 'nhinTau', year: 2026 },
   { text: 'Phòng này đúng vibe luôn.',             who: 'chung', kind: 'dongY', year: 2026 },
   { text: 'Một chữ thôi: khum.',                   who: 'chung', kind: 'boDi', year: 2026 },
   // Theo kiểu người
@@ -5280,6 +5320,11 @@ DTC.data.looks = {
     anhTai: {
       skin: '#d9a072', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['ca-vat'],
+    },
+    // Anh Quân môi giới đất (Chương 3, mt-moi-gioi): sơ mi trắng, kính, điện thoại
+    anhQuan: {
+      skin: '#e2ad84', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['kinh-lao', 'dien-thoai'],
     },
     chuHung: {
       skin: '#c48a5e', hair: 'ngan', hairColor: '#4a4248', top: 'dong-phuc', topColor: '#3f5a8a',
@@ -6942,7 +6987,8 @@ DTC.State = {
       hints: traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
       budgetHint: [lo, lo + 300000],
       intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.'
-        : DTC.BigEvents.metroWork && U.chance(DTC.data.events.metro.viewerLine) ? DTC.Lines.pick(['metro'], 'nguoiXem') : DTC.Lines.pick([type.id], 'gioiThieu'),
+        : DTC.BigEvents.metroWork && U.chance(DTC.data.events.metro.viewerLine) ? DTC.Lines.pick(['metro'], 'nguoiXem')
+        : DTC.BigEvents.metroRunning && U.chance(DTC.data.events.metro.runViewerLine) ? DTC.Lines.pick(['metro'], 'nguoiXemGa') : DTC.Lines.pick([type.id], 'gioiThieu'),
       look: DTC.Looks.random(type.id, U.random, gender),
       room, arrive, leave: arrive + U.rand(CV.stayDays[0], CV.stayDays[1]) + DTC.Hood.stayBonus,   // thân anh Sơn: ngồi quán đợi thêm
       arrived: false, bargained: false, counter: null,
@@ -8185,6 +8231,7 @@ DTC.State = {
       case 'any': list = all; break;
       case 'worn': list = all.filter(t => { const r = DTC.House.get(t.room); return r.leak || r.durability < 50; }); break;
       case 'long': list = all.filter(t => t.id === 'bac-sau' || s.time.m - t.since >= 5); break;
+      case 'underpaid': list = all.filter(t => DTC.BigEvents.underpaid(t)); break;   // Chương 3: người trả thấp hơn hẳn giá metro
       default: return [null];
     }
     if (sit.minStay) list = list.filter(t => s.time.m - t.since >= sit.minStay);
@@ -8219,7 +8266,7 @@ DTC.State = {
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -9925,8 +9972,22 @@ DTC.State = {
     // Ảnh hưởng mùa thi công cho người xem phòng / tiệm (viewing.js, shop.js hỏi)
     get viewerCut() { return this.metroWork ? MD().viewerCut : 0; },
     get trickleMul() { return this.metroWork ? MD().trickleMul : 1; },
-    typeMul(id) { return this.metroWork ? MD().typeMul[id] || 1 : 1; },
-    get shopMul() { return this.metroWork ? MD().shopMul : 1; },
+    typeMul(id) { return this.metroWork ? MD().typeMul[id] || 1 : this.metroRunning ? MD().runTypeMul[id] || 1 : 1; },
+    get shopMul() { return this.metroWork ? MD().shopMul : this.metroRunning ? MD().runShopMul : 1; },
+    // Metro chạy (Bước 2): giá mặt bằng ki-ốt, giá chỗ treo biển quảng cáo "gần ga"
+    get kioskMul() { return this.metroRunning ? MD().kioskMul : this.priceMul; },
+    get signMul() { return this.metroRunning ? MD().signMul : 1; },
+    // Người đang trả thấp hơn hẳn giá hợp lý mới (mt-tang-gia hỏi); người đang trong hợp đồng thì giá khoá, không tính
+    underpaid(t) { return t.leavingAt == null && !DTC.Contracts.active(t) && t.rent < DTC.House.fairPrice(t.room, true) * MD().underBelow; },
+    // Giá anh Quân môi giới hỏi mua dãy trọ: theo số tầng
+    get brokerPrice() { const M = MD().moiGioi; return M.base + (DTC.House.topFloor() - 1) * M.perFloor; },
+    // Chữ {metro:…} trong tình huống
+    text(f) {
+      if (f === 'gia') { const v = this.brokerPrice / 1e9; return (Math.round(v * 10) / 10).toString().replace('.', ',') + ' tỷ'; }
+      if (f === 'tang') return (DTC.House.topFloor() + 1) + ' tầng';
+      if (f === 'thap') return DTC.Tenants.list().filter(t => this.underpaid(t)).length + ' người';
+      return '';
+    },
     // Giờ trưa công nhân metro ghé tiệm
     get lunchTime() { const L = MD().lunch, h = DTC.Clock.hour; return this.metroWork && h >= L.from && h < L.to; },
 
@@ -9960,6 +10021,7 @@ DTC.State = {
       }
       this.fixed();
       this.metroMonthStart();
+      this.metroTestNews();
     },
     // Sự kiện hẹn theo chương (mỗi cái một lần)
     fixed() {
@@ -9981,6 +10043,11 @@ DTC.State = {
       if (!this.metroWork) return;
       if (k >= 7) { this.effect({ event: 'metroXong' }); return; }
       if (k >= 1 && k <= 5) this.planSits(k);
+    },
+    // Tháng 9–10: tàu chạy thử (tin trong bảng Khu phố)
+    metroTestNews() {
+      const ev = E(), k = this.metroMonth;
+      if (k >= 9 && k <= 11 && !this.metroRunning && this.metroDone && !ev.news.includes('metroThu')) ev.news.push('metroThu');
     },
     planSits(k, fast) {
       const s = DTC.state, ms = E().metro, M = MD();
@@ -10020,15 +10087,15 @@ DTC.State = {
       return true;
     },
 
-    // Thao tác tình huống: { event } · { flood } · { blackout, gen } · { rentAll } · { metro: 'purifier' | 'haGia' | 'locKhi' | 'poach' | 'worker' }
+    // Thao tác tình huống: { event } · { flood } · { blackout, gen } · { rentAll } · { metro: 'purifier' | 'haGia' | 'locKhi' | 'poach' | 'worker' | 'raise' }
     effect(e) {
       const ev = E();
       if (e.event) {
         if (D().priceMul[e.event]) ev.price = e.event;
         if (!ev.news.includes(e.event)) ev.news.push(e.event);
         if (e.event === 'metroXong') ev.news = ev.news.filter(k => k !== 'metroThiCong');
-        if (e.event === 'metroChay') ev.news = ev.news.filter(k => k !== 'metroTin' && k !== 'metroThiCong' && k !== 'metroXong');
-        if (e.event === 'metroThiCong' || e.event === 'metroXong') DTC.emit('metro:stage', { event: e.event });
+        if (e.event === 'metroChay') ev.news = ev.news.filter(k => k !== 'metroTin' && k !== 'metroThiCong' && k !== 'metroXong' && k !== 'metroThu');
+        if (e.event === 'metroThiCong' || e.event === 'metroXong' || e.event === 'metroChay') DTC.emit('metro:stage', { event: e.event });
         return true;
       }
       if (e.metro) {
@@ -10044,6 +10111,17 @@ DTC.State = {
           if (until >= m && n) DTC.state.sit.income.push({ until, amount: -M.haGia * n, label: 'Giảm giá mùa metro', who: null });
         } else if (e.metro === 'poach') ms.poachUntil = m + 1;
         else if (e.metro === 'worker') this.worker();
+        else if (e.metro === 'raise') {
+          // Tăng 10% người đang trả thấp
+          for (const t of DTC.Tenants.list()) {
+            if (!this.underpaid(t)) continue;
+            const before = t.rent;
+            t.rent = Math.round(t.rent * (1 + M.raise) / 10000) * 10000;
+            t.priceChangedM = m;
+            t.happy = U.clamp(t.happy - M.raiseGrief, 0, 100);
+            DTC.emit('tenant:price', { tenant: t, delta: t.rent - before });
+          }
+        }
         return true;
       }
       if (e.flood) { this.flood(); return true; }
@@ -10131,7 +10209,7 @@ DTC.State = {
     // Giá hợp lý mặt bằng: hẻm có tiếng (uy tín khu phố) thì đắt hơn, metro về cũng vậy
     fair() {
       const rep = DTC.Hood.on ? DTC.Hood.rep : 30;
-      return round(D().base * (0.85 + rep * 0.003) * DTC.BigEvents.priceMul, D().step);
+      return round(D().base * (0.85 + rep * 0.003) * DTC.BigEvents.kioskMul, D().step);   // metro chạy: ×1,5
     },
 
     // ----- Cải tạo / đổi lại -----
@@ -10490,7 +10568,7 @@ DTC.State = {
         if (!x.cur && m >= x.next) {
           if (!x.offer) {
             const k = U.pick(d.offers);
-            x.offer = { kind: k.id, price: k.price, look: this.makeLook(k) };
+            x.offer = { kind: k.id, price: Math.round(k.price * (d.id === 'bien' ? DTC.BigEvents.signMul : 1) / 10000) * 10000, look: this.makeLook(k) };   // metro chạy: biển gần ga đắt hơn
           }
           DTC.Situations.schedule('ct-' + d.id, null, null, U.int(4, 14) + U.rand(0.2, 0.6));
           DTC.emit('spot:offer', { id: d.id });
@@ -13520,7 +13598,7 @@ DTC.State = {
   const B = () => {
     if (DTC.Render.where === 'home') { const b = DTC.data.home.bounds; return DTC.HomeScene && DTC.HomePho && DTC.state && DTC.state.home ? DTC.HomeScene.bounds() : b; }   // nhà 3 tầng cao hơn, có ô tô rộng hơn
     if (DTC.Render.where === 'trong') return DTC.data.inside.bounds;
-    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36) }) : b;
+    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36, DTC.Metro ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
   };
   const house = () => DTC.data.house;
 
@@ -15368,7 +15446,8 @@ DTC.State = {
 // Tuyến metro trên cảnh dãy trọ (Chương 3, KICH-BAN-CHUONG-3.md mục "Tuyến metro trên cảnh"). Chỉ để nhìn, không bấm được.
 //   - Cầu cạn chạy ngang phía sau dãy nhà, cao hơn mái nhà 2 tầng; vẽ ở lớp nền (sau trời, trước nhà) nên nhà cao lên thì che bớt.
 //   - Theo BigEvents.metroStage(): 1 cần cẩu + vài trụ mới đổ · 2 đủ trụ, tối có đèn cam · 3 dầm cầu, công nhân trên dầm
-//     · 4 cầu xong (lan can, ray, cột điện kéo dây), dỡ cần cẩu · 5 chạy thử · 6 chạy thật (tàu: Bước 2).
+//     · 4 cầu xong (lan can, ray, cột điện kéo dây), dỡ cần cẩu · 5 chạy thử (chậm, không người, kính tối)
+//     · 6 chạy thật: tàu 3 toa theo lịch (data/events.js metro.trains), tối sáng đèn, tiếng tàu, người ở ban công ngước nhìn.
 //   - Mùa thi công (BigEvents.metroWork): rào tôn đầu hẻm có bảng, bụi bay ngang hẻm ban ngày, đèn công trường cam nhấp nháy
 //     ban đêm, công nhân mũ vàng đi ngang hẻm (ghé tiệm tạp hoá: shop-scene.js dùng workerLook), tiếng khoan lâu lâu một lần.
 // Lớp vẽ: 0.5 cầu cạn + cần cẩu (nền) · 21.2 công nhân ngoài hẻm · 33 rào đầu hẻm · 37 bụi · 45.7 đèn ban đêm
@@ -15426,9 +15505,12 @@ DTC.State = {
   function span(g, x0, x1, c, st) {
     R(g, x0, DECK, x1 - x0, GIRDER, c.mid); R(g, x0, DECK, x1 - x0, 1, c.hi); R(g, x0, DECK + GIRDER - 1, x1 - x0, 1, c.dk);
     R(g, x0, DECK + 2, x1 - x0, 1, c.lo);
-    if (st < 4) return;
-    R(g, x0, DECK - 3, x1 - x0, 3, c.lo); R(g, x0, DECK - 3, x1 - x0, 1, c.hi);     // lan can bê tông
-    for (let x = x0 + 4; x < x1; x += 9) R(g, x, DECK - 3, 1, 3, c.dk);
+    if (st >= 4) R(g, x0, DECK - 1, x1 - x0, 1, c.dk);                                // ray
+  }
+  function parapet(g, v, c) {                      // lan can bê tông (vẽ sau tàu: che chân tàu)
+    const x0 = Math.floor(v.left) - 2, w = v.W + 4;
+    R(g, x0, DECK - 3, w, 3, c.lo); R(g, x0, DECK - 3, w, 1, c.hi);
+    for (let x = Math.floor(v.left / 9) * 9; x < v.right; x += 9) R(g, x, DECK - 3, 1, 3, c.dk);
   }
   function catenary(g, v, c) {                     // cột điện kéo dây trên cầu (cầu xong)
     for (let x = Math.floor(v.left / 36) * 36 - 36; x < v.right + 36; x += 36) {
@@ -15464,7 +15546,8 @@ DTC.State = {
     if (st <= 3) crane(g, c);
     for (let i = 0; i < P.length - 1; i++) if (st >= 3 && spanUp(P[i], st)) span(g, P[i] + PW / 2, P[i + 1] + PW / 2, c, st);
     for (const x of P) { const k = pillarDone(x, st); if (k > 0) pillar(g, x, k, c, st); }
-    if (st >= 4) catenary(g, v, c);
+    if (st >= 5) for (const tr of trains) drawTrain(g, v, tr);
+    if (st >= 4) { parapet(g, v, c); catenary(g, v, c); }
     if (st === 3) {                                                                  // công nhân nhỏ xíu đi trên dầm
       const t = performance.now() / 1000;
       for (let i = 0; i < 5; i++) {
@@ -15520,6 +15603,85 @@ DTC.State = {
     }
   }
 
+  // ---------- Tàu (Bước 2): chạy thử tháng 9–10, chạy thật từ tháng 11 ----------
+  // Lịch theo giờ trong game (data/events.js metro.trains), tàu chạy theo giây thật (×2 thì nhanh gấp đôi). Chiều đi xen kẽ.
+  const trains = [];
+  let lastH = null, trainNo = 0;
+  const TD = () => DTC.data.events.metro.trains;
+  const trainLen = () => TD().cars * (TD().carW + 1);
+  function spawnTrain(test) {
+    const b = H.bounds, dir = trainNo++ % 2 ? -1 : 1, L = trainLen(), cfg = test ? TD().test : TD().run;
+    trains.push({ id: trainNo, dir, test, speed: cfg.speed, x: dir > 0 ? b.x0 - 60 : b.x1 + 60 + L, end: dir > 0 ? b.x1 + 60 + L : b.x0 - 60, seen: false, looked: false });
+  }
+  // Toạ độ x là mũi tàu; thân kéo dài về phía sau
+  function drawTrain(g, v, tr) {
+    const L = trainLen(), back = tr.dir > 0 ? tr.x - L : tr.x, CW = TD().carW;
+    if (back > v.right + 4 || back + L < v.left - 4) return;
+    const d = dark(), lit = d > 0.4, y = DECK - 11;
+    const body = tone([244, 246, 248]), roof = tone([206, 211, 218]), stripe = tone([31, 154, 168]), stripe2 = tone([232, 121, 43]), door = tone([180, 186, 194]);
+    const glass = tr.test ? tone([40, 48, 62]) : lit ? '#ffd98a' : tone([52, 70, 96]);
+    for (let i = 0; i < TD().cars; i++) {
+      const x = back + i * (CW + 1);
+      R(g, x, y, CW, 1, roof); R(g, x, y + 1, CW, 8, body);
+      R(g, x + 2, y + 2, CW - 4, 3, glass);                                         // dải cửa sổ
+      R(g, x + 10, y + 1, 1, 8, door); R(g, x + 20, y + 1, 1, 8, door);              // cửa lên xuống
+      R(g, x, y + 6, CW, 1, stripe); R(g, x, y + 7, CW, 1, stripe2);                 // sọc màu
+      if (!tr.test && !lit) for (let k = 0; k < 4; k++) {                           // bóng người trong toa (ban ngày)
+        const px = x + 3 + Math.floor(hash(tr.id * 13 + i * 7 + k) * (CW - 7));
+        R(g, px, y + 3, 1, 2, tone([30, 32, 44]));
+      }
+      if (i < TD().cars - 1) R(g, x + CW, y + 2, 1, 6, tone([90, 94, 104]));        // nối toa
+    }
+    // Mũi tàu: vát góc, kính lái tối; đèn đầu trắng, đèn đuôi đỏ
+    const nose = tr.dir > 0 ? back + L - 1 : back, tail = tr.dir > 0 ? back : back + L - 1, k = tr.dir > 0 ? -1 : 1;
+    R(g, nose, y, 1, 2, tone([143, 203, 230])); R(g, nose + k, y, 1, 1, tone([143, 203, 230]));
+    R(g, nose + k, y + 2, 1, 3, tone([30, 40, 56])); R(g, nose + 2 * k, y + 2, 1, 3, tone([30, 40, 56]));
+    R(g, nose, y + 5, 1, 1, lit ? '#ffffff' : '#fff4c8');
+    R(g, tail, y + 5, 1, 1, '#e5534b');
+  }
+  function trainLights(g, v) {                     // đèn pha + đèn đuôi ban đêm (lớp đèn, sáng hơn lớp tối)
+    if (dark() < 0.4) return;
+    const L = trainLen(), y = DECK - 6;
+    for (const tr of trains) {
+      const back = tr.dir > 0 ? tr.x - L : tr.x, nose = tr.dir > 0 ? back + L - 1 : back, tail = tr.dir > 0 ? back : back + L - 1;
+      if (back > v.right || back + L < v.left || hidden(nose, y)) continue;
+      g.fillStyle = 'rgba(255,250,220,0.35)'; g.fillRect(nose + (tr.dir > 0 ? 0 : -6), y - 1, 7, 3);
+      R(g, nose, y, 1, 1, '#ffffff');
+      if (!hidden(tail, y)) { g.fillStyle = 'rgba(255,80,60,0.35)'; g.fillRect(tail - 1, y - 1, 3, 3); R(g, tail, y, 1, 1, '#ff5a4a'); }
+      if (!tr.test) for (let i = 0; i < TD().cars; i++) {                         // cửa sổ sáng hắt ra
+        const x = back + i * (TD().carW + 1) + 2;
+        if (!hidden(x + 10, DECK - 8)) { g.fillStyle = 'rgba(255,217,138,0.22)'; g.fillRect(x - 1, DECK - 10, TD().carW - 2, 5); }
+      }
+    }
+  }
+  function updateTrains(dt) {
+    const st = stage(), h = hour();
+    if (st < 5) { trains.length = 0; lastH = h; return; }
+    const cfg = st === 5 ? TD().test : TD().run;
+    if (lastH != null && h < lastH) lastH = 0;                 // sang ngày mới (24 giờ quay về 6 giờ): chuyến 6 giờ vẫn chạy
+    if (lastH != null) for (const at of cfg.hours) if (at > lastH && at <= h) spawnTrain(st === 5);
+    lastH = h;
+    const v = DTC.Render.view, L = trainLen();
+    for (const tr of trains.slice()) {
+      tr.x += tr.dir * tr.speed * dt;
+      const back = tr.dir > 0 ? tr.x - L : tr.x, onScreen = back < v.right && back + L > v.left;
+      if (onScreen && !tr.seen) { tr.seen = true; if (DTC.Render.where === 'day') DTC.Sound.play('tau'); }
+      if (onScreen && !tr.looked && !tr.test && Math.abs(back + L / 2 - (v.left + v.right) / 2) < v.W / 4) { tr.looked = true; lookUp(); }
+      if ((tr.dir > 0 && tr.x > tr.end) || (tr.dir < 0 && tr.x < tr.end)) trains.splice(trains.indexOf(tr), 1);
+    }
+  }
+  // Người thuê đang đứng ban công / sân thượng đôi khi ngước nhìn tàu (chỉ để vui)
+  function lookUp() {
+    if (rnd() > TD().lookUp || !DTC.People) return;
+    const F = H.floors, top = DTC.House.roofTop();
+    const up = DTC.People.actors.filter(a => !a.out && !a.visitor && !a.sleeping && !a.bubble && DTC.Tenants.get(a.id)
+      && (a.y < top + 6 || F.some((f, i) => i > 0 && DTC.House.floorBuilt(i) && Math.abs(a.y - f.walk) < 2)));
+    if (!up.length) return;
+    const a = up[Math.floor(rnd() * up.length)];
+    a.dir = 'up';
+    DTC.People.say(a.id, DTC.Lines.pick(['metro'], 'nhinTau'));
+  }
+
   // ---------- Công nhân mũ vàng đi ngang hẻm ----------
   const walkers = [];
   let nextW = 4, drillIn = 20;
@@ -15550,6 +15712,7 @@ DTC.State = {
       drillIn = rr(35, 70);
       DTC.Sound.play('khoan');
     }
+    updateTrains(dt);
     // Bụi trôi ngang
     for (const p of dust) { p.x += p.s * dt; p.y += Math.sin(p.x * 0.05) * 0.05; if (p.x > DTC.Render.view.right + 10) { p.x = DTC.Render.view.left - rr(5, 40); p.y = rr(110, 196); } }
   }
@@ -15566,10 +15729,13 @@ DTC.State = {
       DTC.Render.layer('metro-cong-nhan', 21.2, drawWalkers);
       DTC.Render.layer('metro-rao', 33, fence);
       DTC.Render.layer('metro-bui', 37, dustDraw);
-      DTC.Render.layer('metro-den', 45.7, lights);
+      DTC.Render.layer('metro-den', 45.7, (g, v) => { lights(g, v); trainLights(g, v); });
     },
-    newGame() { walkers.length = 0; dust.length = 0; },
-    afterLoad() { walkers.length = 0; dust.length = 0; },
+    newGame() { walkers.length = 0; dust.length = 0; trains.length = 0; lastH = null; },
+    afterLoad() { walkers.length = 0; dust.length = 0; trains.length = 0; lastH = null; },
+    trains,
+    spawnTrain,
+    skyTop() { return stage() >= 3 ? DECK - 34 : Infinity; },   // render.js: khung nhìn kéo lên tới đây (tàu không bị thanh trên che)
     update,
   });
 })();
@@ -24393,6 +24559,7 @@ DTC.State = {
         case 'party': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => T(f, 0.16, 'square', 0.05, i * 0.11)); break;
         case 'lose': [392, 349, 311, 262].forEach((f, i) => T(f, 0.3, 'triangle', 0.08, i * 0.25)); break;
         case 'khoan': for (let i = 0; i < 9; i++) T(70 + (i % 2) * 18, 0.05, 'sawtooth', 0.025, i * 0.06); break;   // khoan công trường metro (xa, nhỏ)
+        case 'tau': for (let i = 0; i < 12; i++) T(55 + (i % 3) * 6, 0.09, 'triangle', 0.02, i * 0.11); T(660, 0.25, 'sine', 0.012, 0.05, 620); break;   // tàu metro chạy qua (xa, rì rầm)
         case 'meo': T(900, 0.12, 'triangle', 0.04, 0, 1300); T(1300, 0.18, 'triangle', 0.03, 0.12, 800); break;
       }
     },
@@ -25912,7 +26079,7 @@ DTC.State = {
     if (!auto && !fromChip && remember[x.id] != null) return replay(inst, x, remember[x.id]);
     DTC.Sound.play('event');
     const look = x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face && x.face.startsWith('ct:') ? DTC.Spots.look(x.face.slice(3)) : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
-    const face = look && (!who || x.face === 'kiosk' || x.face.startsWith('ct:')) ? DTC.Sprites.portrait(look, 'binh') : who ? DTC.Sprites.portrait(who.look, 'buon') : null;
+    const face = look && (!who || x.faceOver || x.face === 'kiosk' || x.face.startsWith('ct:')) ? DTC.Sprites.portrait(look, 'binh') : who ? DTC.Sprites.portrait(who.look, 'buon') : null;
     if (auto) {
       DTC.UI.modal({
         face, title: info.title, text: [info.say].concat(autoResult ? [autoResult] : []),
@@ -31209,7 +31376,8 @@ DTC.State = {
 //   ?doithu              Trọ Xanh mở ngay, chuỗi chuyện chú Hai hẹn hết trong vài ngày (khai trương, review giả, câu khách, bắt tay)
 //   ?sukien=ngap         sự kiện lớn xảy ra ngay: ngap · matdien · metrotin · thicong · metrochay · moduong
 //   ?metro               Chương 3, metro đang thi công (bỏ qua hộp khởi công). ?metro=khoicong: hộp khởi công hiện ngay
-//                        ?metro=tru / dam / xong / chaythu: tuyến metro trên cảnh tới giai đoạn đó · ?metro=mt: 8 tình huống thi công hẹn liền
+//                        ?metro=tru / dam / xong / chaythu / chay: tuyến metro trên cảnh tới giai đoạn đó · ?metro=mt: 8 tình huống thi công hẹn liền
+//                        ?metro=moigioi: anh Quân môi giới hỏi mua liền · ?metro=tanggia: metro chạy + Cô Ba hỏi tăng giá người trả thấp liền
 //                        (kết hợp &tang2: nhà 2 tầng như người chơi thật; ?chuong=3: vào Chương 3 từ đầu)
 //   ?kiot                vào Chương 2, P1 thành ki-ốt trống, người hỏi thuê tới ngay · ?kiot=banh-mi: có sẵn tiệm (giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail)
 //   ?kiot=banh-mi&ks=giam-gia   có tiệm và tình huống ki-ốt hiện ngay (giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don; nhiều cái: ks=lan-hem,phan-nan)
@@ -31366,7 +31534,7 @@ DTC.State = {
       }
       if (p.metro) {                                  // Chương 3: metro thi công / tuyến trên cảnh
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); DTC.Viewing.batch(); }
-        const ev = s.events, back = { thicong: 0, mt: 1, khoicong: 0, tru: 2, dam: 4, xong: 6, chaythu: 9 }[p.metro] || 0;
+        const ev = s.events, back = { thicong: 0, mt: 1, khoicong: 0, tru: 2, dam: 4, xong: 6, chaythu: 9, moigioi: 9, chay: 11, tanggia: 11 }[p.metro] || 0;
         s.chapter.startM = s.time.m - back;
         ev.done['metro-thi-cong'] = s.chapter.startM;
         if (p.metro === 'khoicong') DTC.Situations.schedule('ev-metro-thi-cong', null, null, s.time.day + s.time.t + 0.05);
@@ -31376,6 +31544,15 @@ DTC.State = {
           else { ev.done['metro-xong'] = s.time.m; DTC.BigEvents.effect({ event: 'metroXong' }); }
         }
         if (p.metro === 'mt') DTC.BigEvents.planSits(1, true);
+        if (back >= 11) { ev.done['metro-chay'] = s.time.m; DTC.BigEvents.effect({ event: 'metroChay' }); }
+        const now = s.time.day + s.time.t + 0.05;
+        if (p.metro === 'moigioi') { ev.done['metro-moi-gioi'] = s.time.m; DTC.Situations.schedule('mt-moi-gioi', null, null, now); }
+        if (p.metro === 'tanggia') {                   // người ở lâu trả giá cũ: hạ giá một người cho chắc có người trả thấp
+          ev.done['metro-tang-gia'] = s.time.m;
+          const t = DTC.Tenants.list().find(x => !DTC.Contracts.active(x) && x.leavingAt == null);
+          if (t && !DTC.BigEvents.underpaid(t)) t.rent = Math.round(DTC.House.fairPrice(t.room, true) * 0.75 / 10000) * 10000;
+          if (t) DTC.Situations.schedule('mt-tang-gia', t.id, null, now);
+        }
       }
       if (p.sukien) {
         if (s.chapter.n < 2) DTC.Chapters.jump(2);

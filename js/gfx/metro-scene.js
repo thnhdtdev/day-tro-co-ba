@@ -1,7 +1,8 @@
 // Tuyến metro trên cảnh dãy trọ (Chương 3, KICH-BAN-CHUONG-3.md mục "Tuyến metro trên cảnh"). Chỉ để nhìn, không bấm được.
 //   - Cầu cạn chạy ngang phía sau dãy nhà, cao hơn mái nhà 2 tầng; vẽ ở lớp nền (sau trời, trước nhà) nên nhà cao lên thì che bớt.
 //   - Theo BigEvents.metroStage(): 1 cần cẩu + vài trụ mới đổ · 2 đủ trụ, tối có đèn cam · 3 dầm cầu, công nhân trên dầm
-//     · 4 cầu xong (lan can, ray, cột điện kéo dây), dỡ cần cẩu · 5 chạy thử · 6 chạy thật (tàu: Bước 2).
+//     · 4 cầu xong (lan can, ray, cột điện kéo dây), dỡ cần cẩu · 5 chạy thử (chậm, không người, kính tối)
+//     · 6 chạy thật: tàu 3 toa theo lịch (data/events.js metro.trains), tối sáng đèn, tiếng tàu, người ở ban công ngước nhìn.
 //   - Mùa thi công (BigEvents.metroWork): rào tôn đầu hẻm có bảng, bụi bay ngang hẻm ban ngày, đèn công trường cam nhấp nháy
 //     ban đêm, công nhân mũ vàng đi ngang hẻm (ghé tiệm tạp hoá: shop-scene.js dùng workerLook), tiếng khoan lâu lâu một lần.
 // Lớp vẽ: 0.5 cầu cạn + cần cẩu (nền) · 21.2 công nhân ngoài hẻm · 33 rào đầu hẻm · 37 bụi · 45.7 đèn ban đêm
@@ -59,9 +60,12 @@
   function span(g, x0, x1, c, st) {
     R(g, x0, DECK, x1 - x0, GIRDER, c.mid); R(g, x0, DECK, x1 - x0, 1, c.hi); R(g, x0, DECK + GIRDER - 1, x1 - x0, 1, c.dk);
     R(g, x0, DECK + 2, x1 - x0, 1, c.lo);
-    if (st < 4) return;
-    R(g, x0, DECK - 3, x1 - x0, 3, c.lo); R(g, x0, DECK - 3, x1 - x0, 1, c.hi);     // lan can bê tông
-    for (let x = x0 + 4; x < x1; x += 9) R(g, x, DECK - 3, 1, 3, c.dk);
+    if (st >= 4) R(g, x0, DECK - 1, x1 - x0, 1, c.dk);                                // ray
+  }
+  function parapet(g, v, c) {                      // lan can bê tông (vẽ sau tàu: che chân tàu)
+    const x0 = Math.floor(v.left) - 2, w = v.W + 4;
+    R(g, x0, DECK - 3, w, 3, c.lo); R(g, x0, DECK - 3, w, 1, c.hi);
+    for (let x = Math.floor(v.left / 9) * 9; x < v.right; x += 9) R(g, x, DECK - 3, 1, 3, c.dk);
   }
   function catenary(g, v, c) {                     // cột điện kéo dây trên cầu (cầu xong)
     for (let x = Math.floor(v.left / 36) * 36 - 36; x < v.right + 36; x += 36) {
@@ -97,7 +101,8 @@
     if (st <= 3) crane(g, c);
     for (let i = 0; i < P.length - 1; i++) if (st >= 3 && spanUp(P[i], st)) span(g, P[i] + PW / 2, P[i + 1] + PW / 2, c, st);
     for (const x of P) { const k = pillarDone(x, st); if (k > 0) pillar(g, x, k, c, st); }
-    if (st >= 4) catenary(g, v, c);
+    if (st >= 5) for (const tr of trains) drawTrain(g, v, tr);
+    if (st >= 4) { parapet(g, v, c); catenary(g, v, c); }
     if (st === 3) {                                                                  // công nhân nhỏ xíu đi trên dầm
       const t = performance.now() / 1000;
       for (let i = 0; i < 5; i++) {
@@ -153,6 +158,85 @@
     }
   }
 
+  // ---------- Tàu (Bước 2): chạy thử tháng 9–10, chạy thật từ tháng 11 ----------
+  // Lịch theo giờ trong game (data/events.js metro.trains), tàu chạy theo giây thật (×2 thì nhanh gấp đôi). Chiều đi xen kẽ.
+  const trains = [];
+  let lastH = null, trainNo = 0;
+  const TD = () => DTC.data.events.metro.trains;
+  const trainLen = () => TD().cars * (TD().carW + 1);
+  function spawnTrain(test) {
+    const b = H.bounds, dir = trainNo++ % 2 ? -1 : 1, L = trainLen(), cfg = test ? TD().test : TD().run;
+    trains.push({ id: trainNo, dir, test, speed: cfg.speed, x: dir > 0 ? b.x0 - 60 : b.x1 + 60 + L, end: dir > 0 ? b.x1 + 60 + L : b.x0 - 60, seen: false, looked: false });
+  }
+  // Toạ độ x là mũi tàu; thân kéo dài về phía sau
+  function drawTrain(g, v, tr) {
+    const L = trainLen(), back = tr.dir > 0 ? tr.x - L : tr.x, CW = TD().carW;
+    if (back > v.right + 4 || back + L < v.left - 4) return;
+    const d = dark(), lit = d > 0.4, y = DECK - 11;
+    const body = tone([244, 246, 248]), roof = tone([206, 211, 218]), stripe = tone([31, 154, 168]), stripe2 = tone([232, 121, 43]), door = tone([180, 186, 194]);
+    const glass = tr.test ? tone([40, 48, 62]) : lit ? '#ffd98a' : tone([52, 70, 96]);
+    for (let i = 0; i < TD().cars; i++) {
+      const x = back + i * (CW + 1);
+      R(g, x, y, CW, 1, roof); R(g, x, y + 1, CW, 8, body);
+      R(g, x + 2, y + 2, CW - 4, 3, glass);                                         // dải cửa sổ
+      R(g, x + 10, y + 1, 1, 8, door); R(g, x + 20, y + 1, 1, 8, door);              // cửa lên xuống
+      R(g, x, y + 6, CW, 1, stripe); R(g, x, y + 7, CW, 1, stripe2);                 // sọc màu
+      if (!tr.test && !lit) for (let k = 0; k < 4; k++) {                           // bóng người trong toa (ban ngày)
+        const px = x + 3 + Math.floor(hash(tr.id * 13 + i * 7 + k) * (CW - 7));
+        R(g, px, y + 3, 1, 2, tone([30, 32, 44]));
+      }
+      if (i < TD().cars - 1) R(g, x + CW, y + 2, 1, 6, tone([90, 94, 104]));        // nối toa
+    }
+    // Mũi tàu: vát góc, kính lái tối; đèn đầu trắng, đèn đuôi đỏ
+    const nose = tr.dir > 0 ? back + L - 1 : back, tail = tr.dir > 0 ? back : back + L - 1, k = tr.dir > 0 ? -1 : 1;
+    R(g, nose, y, 1, 2, tone([143, 203, 230])); R(g, nose + k, y, 1, 1, tone([143, 203, 230]));
+    R(g, nose + k, y + 2, 1, 3, tone([30, 40, 56])); R(g, nose + 2 * k, y + 2, 1, 3, tone([30, 40, 56]));
+    R(g, nose, y + 5, 1, 1, lit ? '#ffffff' : '#fff4c8');
+    R(g, tail, y + 5, 1, 1, '#e5534b');
+  }
+  function trainLights(g, v) {                     // đèn pha + đèn đuôi ban đêm (lớp đèn, sáng hơn lớp tối)
+    if (dark() < 0.4) return;
+    const L = trainLen(), y = DECK - 6;
+    for (const tr of trains) {
+      const back = tr.dir > 0 ? tr.x - L : tr.x, nose = tr.dir > 0 ? back + L - 1 : back, tail = tr.dir > 0 ? back : back + L - 1;
+      if (back > v.right || back + L < v.left || hidden(nose, y)) continue;
+      g.fillStyle = 'rgba(255,250,220,0.35)'; g.fillRect(nose + (tr.dir > 0 ? 0 : -6), y - 1, 7, 3);
+      R(g, nose, y, 1, 1, '#ffffff');
+      if (!hidden(tail, y)) { g.fillStyle = 'rgba(255,80,60,0.35)'; g.fillRect(tail - 1, y - 1, 3, 3); R(g, tail, y, 1, 1, '#ff5a4a'); }
+      if (!tr.test) for (let i = 0; i < TD().cars; i++) {                         // cửa sổ sáng hắt ra
+        const x = back + i * (TD().carW + 1) + 2;
+        if (!hidden(x + 10, DECK - 8)) { g.fillStyle = 'rgba(255,217,138,0.22)'; g.fillRect(x - 1, DECK - 10, TD().carW - 2, 5); }
+      }
+    }
+  }
+  function updateTrains(dt) {
+    const st = stage(), h = hour();
+    if (st < 5) { trains.length = 0; lastH = h; return; }
+    const cfg = st === 5 ? TD().test : TD().run;
+    if (lastH != null && h < lastH) lastH = 0;                 // sang ngày mới (24 giờ quay về 6 giờ): chuyến 6 giờ vẫn chạy
+    if (lastH != null) for (const at of cfg.hours) if (at > lastH && at <= h) spawnTrain(st === 5);
+    lastH = h;
+    const v = DTC.Render.view, L = trainLen();
+    for (const tr of trains.slice()) {
+      tr.x += tr.dir * tr.speed * dt;
+      const back = tr.dir > 0 ? tr.x - L : tr.x, onScreen = back < v.right && back + L > v.left;
+      if (onScreen && !tr.seen) { tr.seen = true; if (DTC.Render.where === 'day') DTC.Sound.play('tau'); }
+      if (onScreen && !tr.looked && !tr.test && Math.abs(back + L / 2 - (v.left + v.right) / 2) < v.W / 4) { tr.looked = true; lookUp(); }
+      if ((tr.dir > 0 && tr.x > tr.end) || (tr.dir < 0 && tr.x < tr.end)) trains.splice(trains.indexOf(tr), 1);
+    }
+  }
+  // Người thuê đang đứng ban công / sân thượng đôi khi ngước nhìn tàu (chỉ để vui)
+  function lookUp() {
+    if (rnd() > TD().lookUp || !DTC.People) return;
+    const F = H.floors, top = DTC.House.roofTop();
+    const up = DTC.People.actors.filter(a => !a.out && !a.visitor && !a.sleeping && !a.bubble && DTC.Tenants.get(a.id)
+      && (a.y < top + 6 || F.some((f, i) => i > 0 && DTC.House.floorBuilt(i) && Math.abs(a.y - f.walk) < 2)));
+    if (!up.length) return;
+    const a = up[Math.floor(rnd() * up.length)];
+    a.dir = 'up';
+    DTC.People.say(a.id, DTC.Lines.pick(['metro'], 'nhinTau'));
+  }
+
   // ---------- Công nhân mũ vàng đi ngang hẻm ----------
   const walkers = [];
   let nextW = 4, drillIn = 20;
@@ -183,6 +267,7 @@
       drillIn = rr(35, 70);
       DTC.Sound.play('khoan');
     }
+    updateTrains(dt);
     // Bụi trôi ngang
     for (const p of dust) { p.x += p.s * dt; p.y += Math.sin(p.x * 0.05) * 0.05; if (p.x > DTC.Render.view.right + 10) { p.x = DTC.Render.view.left - rr(5, 40); p.y = rr(110, 196); } }
   }
@@ -199,10 +284,13 @@
       DTC.Render.layer('metro-cong-nhan', 21.2, drawWalkers);
       DTC.Render.layer('metro-rao', 33, fence);
       DTC.Render.layer('metro-bui', 37, dustDraw);
-      DTC.Render.layer('metro-den', 45.7, lights);
+      DTC.Render.layer('metro-den', 45.7, (g, v) => { lights(g, v); trainLights(g, v); });
     },
-    newGame() { walkers.length = 0; dust.length = 0; },
-    afterLoad() { walkers.length = 0; dust.length = 0; },
+    newGame() { walkers.length = 0; dust.length = 0; trains.length = 0; lastH = null; },
+    afterLoad() { walkers.length = 0; dust.length = 0; trains.length = 0; lastH = null; },
+    trains,
+    spawnTrain,
+    skyTop() { return stage() >= 3 ? DECK - 34 : Infinity; },   // render.js: khung nhìn kéo lên tới đây (tàu không bị thanh trên che)
     update,
   });
 })();

@@ -10,7 +10,9 @@ DTC.data.events = {
     { id: 'metro-tin', chapter: 2, at: 10, day: 6, sit: 'ev-metro-tin' },          // cuối Chương 2: cô Tư kể tin metro
     { id: 'metro-thi-cong', chapter: 3, at: 0, day: 4, sit: 'ev-metro-thi-cong' }, // 6 tháng đầu Chương 3: bụi, ồn
     { id: 'metro-xong', chapter: 3, at: 6, day: 3, sit: 'mt-xong' },               // Chương 3: dỡ rào, hết bụi
+    { id: 'metro-moi-gioi', chapter: 3, at: 9, day: 10, sit: 'mt-moi-gioi' },      // Chương 3: môi giới hỏi mua dãy trọ (chưa bán được)
     { id: 'metro-chay', chapter: 3, at: 11, day: 5, sit: 'ev-metro-chay' },        // cuối Chương 3: metro chạy
+    { id: 'metro-tang-gia', chapter: 3, at: 11, day: 8, sit: 'mt-tang-gia' },      // Cô Ba hỏi tăng giá người cũ (chỉ khi có người trả thấp)
     { id: 'mo-duong', chapter: 4, at: 3, day: 8, sit: 'ev-mo-duong' },             // Chương 4: mở rộng đường
     { id: 'ngap', random: true, season: 'mua', chance: 0.25, from: 2, sit: 'ev-ngap' },          // ngập lịch sử
     { id: 'mat-dien', random: true, season: 'nong', chance: 0.3, from: 2, sit: 'ev-mat-dien' },  // mất điện cả tuần
@@ -24,6 +26,7 @@ DTC.data.events = {
     metroTin: 'Tin đồn metro: giá hợp lý các phòng +5%',
     metroThiCong: 'Metro đang thi công: bụi, ồn',
     metroXong: 'Metro xong phần đào, đường mới trải nhựa, chờ ngày chạy',
+    metroThu: 'Metro đang chạy thử, chưa chở khách',
     metroChay: 'Metro đã chạy: giá hợp lý +20%, người có tiền tới xem nhiều hơn',
     moDuong: 'Đường mở rộng',
   },
@@ -49,5 +52,19 @@ DTC.data.events = {
     worker: { months: 3, priceMul: 1.3, name: 'Lực', call: 'anh Lực', age: 31 },   // mt-cong-nhan: thuê ngắn hạn, trả trước
     haGia: 100000,           // mt-chu-hai-ha-gia: giảm mỗi phòng có người tới hết mùa thi công
     lockhi: 1000000,         // máy lọc không khí mỗi phòng có người
+    // ----- Metro chạy (Bước 2) -----
+    runTypeMul: { 'van-phong': 1.5, 'nuoc-ngoai': 1.5 },   // người đi metro tới xem phòng nhiều hơn
+    runViewerLine: 0.3,      // người xem khen gần ga
+    runShopMul: 1.2,         // tiệm tạp hoá: khách vãng lai đông hơn
+    kioskMul: 1.5,           // giá mặt bằng ki-ốt (thay cho priceMul 1,2 của phòng)
+    signMul: 1.5,            // giá thuê chỗ treo biển quảng cáo trên mái ("gần ga")
+    raise: 0.1, raiseGrief: 6, underBelow: 0.9,   // mt-tang-gia: tăng 10% người đang trả thấp hơn 90% giá hợp lý mới, người bị tăng −6
+    moiGioi: { base: 2500000000, perFloor: 600000000 },   // mt-moi-gioi: giá anh Quân hỏi mua (nhà 2 tầng = base, mỗi tầng thêm / bớt perFloor)
+    // Tàu trên cảnh (js/gfx/metro-scene.js). Một ngày trong game chỉ 20 giây nên giãn lịch cho vừa mắt (kịch bản: cao điểm mỗi giờ)
+    trains: {
+      test: { hours: [9.5, 15], speed: 60 },                             // chạy thử: chậm, không người, kính tối
+      run: { hours: [6, 7.5, 9, 11, 13.5, 16, 17.5, 19, 21, 22.5], speed: 125 },   // chạy thật: dày hơn giờ cao điểm
+      cars: 3, carW: 30, lookUp: 0.35,                                   // số toa, dài mỗi toa, tỉ lệ người ở ban công ngước nhìn
+    },
   },
 };
