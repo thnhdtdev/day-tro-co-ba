@@ -21,7 +21,7 @@
 
   // Tình huống thi công còn hợp lúc này không (cần có ai / có gì để xảy ra)
   const fits = {
-    'mt-cong-nhan': () => DTC.Viewing.emptyRooms().length > 0,
+    'mt-cong-nhan': () => DTC.Viewing.emptyRooms('one').length > 0,
     'mt-cam-duong': () => DTC.Tenants.list().some(t => t.type === 'shipper' && t.leavingAt == null),
     'mt-nut-tuong': () => DTC.Tenants.list().some(t => DTC.House.floorOf(t.room) === 0 && t.leavingAt == null),
     'mt-chu-hai-ha-gia': () => DTC.Rival.open,
@@ -171,7 +171,7 @@
 
     // Công nhân metro thuê ngắn hạn (mt-cong-nhan): trả trước, hết hạn tự dọn đi
     worker() {
-      const s = DTC.state, W = MD().worker, room = U.pick(DTC.Viewing.emptyRooms());
+      const s = DTC.state, W = MD().worker, room = U.pick(DTC.Viewing.emptyRooms('one'));
       if (!room || DTC.Tenants.get('cn-metro')) return false;
       const m = s.time.m, rent = Math.round(DTC.House.fairPrice(room) * W.priceMul / 10000) * 10000;
       for (const v of DTC.state.viewing.list.filter(x => x.room === room)) DTC.Viewing.remove(v, 'hetPhong', true);

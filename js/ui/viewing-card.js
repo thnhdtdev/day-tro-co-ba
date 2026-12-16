@@ -30,6 +30,7 @@
     if (v.friendOf) info.appendChild(el('p', 'vc-sub vc-friend', 'Bạn của ' + v.friendOf.call));
     if (v.returning) info.appendChild(el('p', 'vc-sub vc-friend', 'Người cũ, từng ở ' + v.returning.room + ' · chịu giá cao hơn 10%'));
     if (v.special) info.appendChild(el('p', 'vc-sub vc-special', '★ Người đặc biệt · chỉ ghé một lần'));
+    if (v.apt) info.appendChild(el('p', 'vc-sub vc-friend', 'Tìm căn hộ: kén chọn, cần máy lạnh + nước nóng'));
     head.appendChild(info);
     if (list.length > 1) {
       const i = list.indexOf(v), nav = el('div', 'vc-nav');
@@ -51,12 +52,12 @@
     if (cur.busy) return;            // đang chờ người xem trả lời / rời đi
 
     // Chọn phòng
-    const rooms = DTC.Viewing.emptyRooms();
-    box.appendChild(el('div', 'vc-label', 'Phòng'));
+    const rooms = DTC.Viewing.roomsFor(v);           // người xem căn hộ chỉ xem căn hộ (Chương 3)
+    box.appendChild(el('div', 'vc-label', v.apt ? 'Căn hộ' : 'Phòng'));
     const rr = el('div', 'vc-rooms');
     for (const id of rooms) {
       const fair = DTC.House.fairPrice(id), broken = DTC.House.get(id).durability < DTC.CONFIG.durability.brokenBelow;
-      const b = btn('pill btn' + (id === cur.room ? ' on' : ''), id + ' · ' + U.moneyShort(fair) + (broken ? ' · dột' : ''), () => {
+      const b = btn('pill btn' + (id === cur.room ? ' on' : ''), DTC.Apts.short(id) + ' · ' + U.moneyShort(fair) + (broken ? ' · dột' : ''), () => {
         cur.room = id; cur.price = DTC.House.fairPrice(id); v.room = id; render();
       });
       b.title = 'Giá hợp lý ' + U.money(fair);
@@ -109,7 +110,7 @@
     }
 
     const act = el('div', 'vc-actions');
-    act.appendChild(btn('big-btn', v.counter && cur.price === v.counter ? 'Chốt ' + U.moneyShort(v.counter) : 'Cho thuê ' + cur.room, offer));
+    act.appendChild(btn('big-btn', v.counter && cur.price === v.counter ? 'Chốt ' + U.moneyShort(v.counter) : 'Cho thuê ' + DTC.Apts.short(cur.room), offer));
     act.appendChild(btn('big-btn warn', 'Từ chối', refuse));
     act.appendChild(btn('big-btn alt', 'Để sau', close));
     box.appendChild(act);
@@ -132,7 +133,7 @@
       cur.mood = 'vui';
       cur.busy = true;
       render();
-      DTC.UI.toast(cap(v.call) + ' thuê ' + cur.room + ' giá ' + U.moneyShort(cur.price) + (cur.deposit ? ', đã nhận cọc' : '')
+      DTC.UI.toast(cap(v.call) + ' thuê ' + DTC.House.label(cur.room) + ' giá ' + U.moneyShort(cur.price) + (cur.deposit ? ', đã nhận cọc' : '')
         + (cur.contract && DTC.Contracts.on ? ', hợp đồng ' + cur.contract + ' tháng' : '') + '. Nhớ đăng ký tạm trú (bấm vào người đó).', 4500);
       setTimeout(next, 1300);
     } else if (r.result === 'mac') {
@@ -170,7 +171,7 @@
   function open(id) {
     const v = DTC.Viewing.get(id);
     if (!v) return;
-    const room = DTC.Viewing.emptyRooms().includes(v.room) ? v.room : DTC.Viewing.emptyRooms()[0];
+    const fit = DTC.Viewing.roomsFor(v), room = fit.includes(v.room) ? v.room : fit[0];
     if (!room) { DTC.UI.toast('Hết phòng trống rồi'); return; }
     cur = { id, v, room, price: DTC.House.fairPrice(room), deposit: true, contract: 0, reply: null, busy: false, mood: 'binh' };
     if (v.counter) cur.price = v.counter;
@@ -185,7 +186,7 @@
     DTC.UI.toast('Phòng ' + was + ' không còn trống, chọn phòng khác nha.', 3500);
     const id = cur.id;
     close();
-    if (DTC.Viewing.emptyRooms().length) open(id);
+    if (DTC.Viewing.roomsFor(DTC.Viewing.get(id)).length) open(id);
   }
 
   function close() {
@@ -198,13 +199,13 @@
     init() {
       DTC.on('scene:tap', () => { if (cur && !cur.busy) close(); });   // bấm ra ngoài (vào cảnh): đóng
       DTC.on('viewer:tap', ({ id }) => { DTC.Sound.play('click'); open(id); });
-      DTC.on('viewer:arrive', ({ viewer }) => !viewer.special && DTC.UI.toast('Có người đến xem phòng ' + viewer.room + '!'));   // người đặc biệt: coba.js báo riêng
+      DTC.on('viewer:arrive', ({ viewer }) => !viewer.special && DTC.UI.toast(DTC.Apts.isApt(viewer.room) ? 'Có người đến xem ' + DTC.Apts.label(viewer.room) + '!' : 'Có người đến xem phòng ' + viewer.room + '!'));   // người đặc biệt: coba.js báo riêng
       DTC.on('viewer:leave', ({ viewer, reason, quiet }) => {
         if (!quiet && reason === 'tuChoi' && !(cur && cur.id === viewer.id)) DTC.UI.toast(cap(viewer.call) + ' đợi lâu quá, đi xem chỗ khác rồi');
         if (cur && cur.id === viewer.id && !cur.busy) close();
       });
     },
-    frame() { if (cur && !cur.busy && !$('viewer-card').hidden && !DTC.Viewing.emptyRooms().includes(cur.room)) moved(); },
+    frame() { if (cur && !cur.busy && !$('viewer-card').hidden && !DTC.Viewing.roomsFor(cur.v).includes(cur.room)) moved(); },
     openFirst() {
       const list = DTC.Viewing.present();
       if (!list.length) {

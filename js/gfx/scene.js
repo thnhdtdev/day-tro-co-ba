@@ -161,6 +161,7 @@
 
   // ---------- Một phòng ----------
   function room(g, r, i) {
+    if (r.apt) { apt(g, r, i); return; }                         // căn hộ mini (Chương 3): hai phòng gộp
     const st = DTC.House.get(r.id), t = st && st.tenant ? DTC.Tenants.get(st.tenant) : null;
     const pr = ramp(r.paint), x = r.x, top = r.top, fl = r.bottom;   // theo tầng của phòng
     R(g, x, top, r.w, fl - top, r.paint);
@@ -222,6 +223,100 @@
     }
   }
 
+  // ---------- Căn hộ mini (Chương 3, js/systems/apartments.js) ----------
+  // Rộng gấp đôi: nửa trái phòng khách (sofa, TV, kệ), nửa phải phòng ngủ (giường, nâng cấp), vách giữa có cửa thông.
+  // Đang gộp / tách: tường giữa đục dở, bao xi măng, thang, giấy "ĐANG THI CÔNG".
+  function aptWindow(g, wx, wy, t, pr) {
+    const glass = rgb(mixRGB([170, 214, 230], [40, 52, 90], dark()));
+    R(g, wx, wy, 20, 14, '#e9e4da'); R(g, wx + 1, wy + 1, 18, 12, glass);   // khung nhôm trắng, kính lùa (không song sắt)
+    R(g, wx + 10, wy + 1, 1, 12, '#c9c4ba');
+    R(g, wx - 1, wy + 14, 22, 1, pr[0]);
+    if (t) {
+      const cur = ramp(t.look ? t.look.topColor : '#e5534b');
+      R(g, wx + 1, wy + 1, 4, 12, cur[1]); R(g, wx + 4, wy + 1, 1, 12, cur[3]);
+      R(g, wx + 15, wy + 1, 4, 12, cur[1]); R(g, wx + 15, wy + 1, 1, 12, cur[3]);
+    }
+  }
+  function apt(g, r, i) {
+    const x = DTC.Apts.get(r.id), st = DTC.House.get(r.id), t = st && st.tenant ? DTC.Tenants.get(st.tenant) : null;
+    const X = r.x, H = r.half, BX = X + H, top = r.top, fl = r.bottom, pa = ramp(r.paint), pb = ramp(r.paintB);
+    const busy = !x || x.stage !== 'done', now = performance.now() / 1000;
+    R(g, X, top, H, fl - top, r.paint); R(g, BX, top, H, fl - top, r.paintB);
+    R(g, X, top, H, 2, pa[3]); R(g, BX, top, H, 2, pb[3]);
+    R(g, X, fl - 10, r.w, 1, pa[3]); R(g, X, fl - 9, H, 6, pa[1]); R(g, BX, fl - 9, H, 6, pb[1]);
+    if (st && st.durability < 50) for (let k = 0; k < 6; k++) {   // tường bong tróc
+      const px = X + 4 + Math.floor(hash(i * 13 + k) * (r.w - 10)), py = top + 4 + Math.floor(hash(i * 7 + k) * 30);
+      R(g, px, py, 3, 2, pa[3]);
+    }
+    R(g, X, fl - 3, r.w, 3, '#9c6b45'); R(g, X, fl - 3, r.w, 1, '#c08a5c');   // sàn gỗ
+    for (let k = X + 7; k < X + r.w; k += 9) R(g, k, fl - 2, 1, 2, '#7f5536');
+    aptWindow(g, X + 21, top + 7, busy ? null : t, pa); aptWindow(g, BX + 21, top + 7, busy ? null : t, pb);
+    const lit = !busy && t && P() && P().lampOn(r.id);
+    for (const cx of [X + 30, BX + 30]) { R(g, cx, top, 1, 3, '#5b4636'); R(g, cx - 1, top + 3, 3, 2, lit ? '#fff1b0' : '#d8d2c0'); }
+
+    if (busy) {                                                  // đang thi công: tường giữa đục dở
+      R(g, BX - 1, top, 3, 12, '#cdb592');
+      for (let k = 0; k < 5; k++) R(g, BX - 2 + (k % 3), top + 12 + k * 3, 2 + (k % 2), 2, '#bfa67f');
+      R(g, BX - 9, fl - 6, 18, 3, '#a99f8c'); R(g, BX - 6, fl - 8, 10, 2, '#bdb3a0');   // đống gạch vụn
+      R(g, X + 8, fl - 11, 9, 8, '#d8cfb8'); R(g, X + 8, fl - 11, 9, 1, '#efe7d2'); R(g, X + 10, fl - 8, 5, 1, '#9a8f78');   // bao xi măng
+      R(g, X + 18, fl - 8, 8, 5, '#9aa3ad'); R(g, X + 19, fl - 9, 6, 1, '#c9cfd6');      // xô hồ
+      for (let k = 0; k < 6; k++) R(g, BX + 34 + (k % 2) * 6, fl - 6 - k * 5, 1, 5, '#a8744f');   // thang chữ A
+      R(g, BX + 34, fl - 31, 7, 1, '#a8744f');
+      R(g, BX + 12, top + 24, 26, 9, '#f4f1ea'); R(g, BX + 12, top + 24, 26, 1, '#d9d2c2');
+      g.save(); g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8362b';
+      g.fillText(x && x.stage === 'split' ? 'ĐANG TÁCH' : 'ĐANG LÀM', BX + 25, top + 31);
+      g.restore();
+      if (Math.floor(now * 3) % 2) R(g, BX - 4 + Math.floor(hash(Math.floor(now * 3)) * 8), top + 14, 2, 2, '#e8dcc0');   // bụi bay
+      return;
+    }
+
+    // Vách giữa có cửa thông
+    R(g, BX - 1, top, 3, fl - top - 25, '#cdb592'); R(g, BX + 1, top, 1, fl - top - 25, '#b39a76');
+    R(g, BX - 3, fl - 25, 7, 1, '#8a5a3c'); R(g, BX - 3, fl - 24, 1, 21, '#8a5a3c'); R(g, BX + 3, fl - 24, 1, 21, '#8a5a3c');
+    // Phòng ngủ (nửa phải): nâng cấp theo cấp như một phòng thường
+    const half = { id: r.id, x: BX, w: H, top, bottom: fl, floor: r.floor };
+    if (st) DTC.Art.room(g, half, st, lit, now);
+    const L = (st && st.levels) || {};
+    if ((L['lam-mat'] || 0) >= 2) { R(g, X + 3, top + 3, 16, 6, '#ffffff'); R(g, X + 4, top + 7, 14, 1, '#b8c2c9'); R(g, X + 16, top + 4, 2, 1, lit ? '#6cc08b' : '#9aa3ad'); }   // máy lạnh phòng khách
+    // Phòng khách (nửa trái): sofa, kệ TV, thảm, cây
+    R(g, X + 5, fl - 12, 20, 4, '#5e7fa8'); R(g, X + 5, fl - 15, 20, 3, '#6f92bd'); R(g, X + 5, fl - 15, 20, 1, '#8fb0d6');   // sofa
+    R(g, X + 4, fl - 13, 2, 7, '#4d6b90'); R(g, X + 24, fl - 13, 2, 7, '#4d6b90'); R(g, X + 6, fl - 8, 1, 5, '#3a2a22'); R(g, X + 23, fl - 8, 1, 5, '#3a2a22');
+    R(g, X + 9, fl - 14, 4, 2, '#f2c14e');                                                                                 // gối tựa
+    R(g, X + 32, fl - 9, 20, 6, '#8a5a3c'); R(g, X + 32, fl - 9, 20, 1, '#a8744f'); R(g, X + 41, fl - 7, 2, 1, '#3a2a22');   // kệ TV
+    R(g, X + 34, fl - 22, 16, 11, '#22252b'); R(g, X + 35, fl - 21, 14, 9, lit ? (Math.floor(now / 2) % 2 ? '#6fb3d8' : '#8fd0a0') : '#30343c'); R(g, X + 41, fl - 11, 2, 2, '#22252b');   // TV
+    R(g, X + 10, fl - 3, 30, 1, '#c97a5a');                                                                                // thảm
+    R(g, X + 54, fl - 7, 4, 4, '#b0563c'); R(g, X + 53, fl - 13, 6, 6, '#5f9e58'); R(g, X + 54, fl - 15, 3, 2, '#77b86e');   // chậu cây
+    if (t) {
+      bed(g, BX + D.bed.x, fl, t, (L['noi-that'] || 0) >= 2);
+      R(g, BX + 46, top + 9, 6, 7, '#f4f1ea'); R(g, BX + 46, top + 9, 6, 2, '#d94c3d');   // lịch
+      if (t.type === 'gia-dinh' || (t.stage && t.stage.id === 'coEmBe')) {   // đồ chơi con nít, xe đẩy
+        R(g, X + 28, fl - 5, 3, 2, '#e5534b'); R(g, X + 31, fl - 5, 2, 2, '#ffd166'); R(g, X + 15, fl - 6, 3, 3, '#6cc08b');
+        R(g, BX + 34, fl - 11, 9, 5, '#e9a3b8'); R(g, BX + 33, fl - 13, 3, 3, '#d98aa0'); R(g, BX + 35, fl - 6, 1, 2, '#3a2a22'); R(g, BX + 41, fl - 6, 1, 2, '#3a2a22');
+      } else if (t.type === 'nuoc-ngoai') {                      // vali dán sticker, cờ nhỏ
+        R(g, BX + 36, fl - 15, 9, 12, '#3d6fa8'); R(g, BX + 36, fl - 15, 9, 1, '#5b8fc9'); R(g, BX + 39, fl - 17, 3, 2, '#22252b');
+        R(g, BX + 38, fl - 12, 2, 2, '#ffd166'); R(g, BX + 42, fl - 9, 2, 2, '#e5534b');
+      } else if (t.type === 'van-phong') {                       // bàn làm việc, laptop
+        R(g, BX + 33, fl - 13, 16, 2, '#a8744f'); R(g, BX + 34, fl - 11, 1, 8, '#7a4c30'); R(g, BX + 47, fl - 11, 1, 8, '#7a4c30');
+        R(g, BX + 37, fl - 18, 8, 5, '#9aa3ad'); R(g, BX + 38, fl - 17, 6, 3, lit ? '#7fc8f8' : '#4b5563');
+      } else {                                                   // cặp đôi: khung ảnh đôi, gấu bông
+        R(g, X + 6, top + 10, 10, 8, '#c9a24a'); R(g, X + 7, top + 11, 8, 6, '#f4d6dc'); R(g, X + 9, top + 13, 2, 2, '#e5534b'); R(g, X + 11, top + 13, 2, 2, '#e5534b');
+        R(g, BX + 36, fl - 9, 6, 6, '#c98a5a'); R(g, BX + 37, fl - 11, 4, 3, '#d9a070');
+      }
+    } else {
+      R(g, X + 16, top + 25, 30, 9, '#f4f1ea'); R(g, X + 16, top + 25, 30, 1, '#d9d2c2');   // giấy "Cho thuê căn hộ"
+      g.save(); g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8362b';
+      g.fillText('CĂN HỘ', X + 31, top + 32);
+      g.restore();
+    }
+    if (st && st.broken && st.broken.length && Math.floor(now * 2) % 2) { const ic = DTC.Icons.canvas('sua'); if (ic) g.drawImage(ic, X + r.w - 10, top + 3); }
+    if (st && st.leak) {
+      R(g, BX + 40, top, 13, 3, '#a99f82');
+      const k = (now / 0.7) % 1;
+      R(g, BX + 47, top + 5 + Math.floor(k * (fl - top - 14)), 1, 2, '#6fb3d8');
+      R(g, BX + 44, fl - 9, 7, 6, '#3d7fc4'); R(g, BX + 44, fl - 9, 7, 1, '#7fb8e8');
+    }
+  }
+
   function bed(g, bx, fl, t, fancy) {
     const sheet = ramp(t.look ? t.look.acc || '#5bb8f0' : '#5bb8f0');
     R(g, bx, fl - 7, D.bed.w, 4, '#8a5a3c'); R(g, bx, fl - 4, 2, 1, '#6b4430'); R(g, bx + D.bed.w - 2, fl - 4, 2, 1, '#6b4430');
@@ -267,9 +362,9 @@
     g.font = '6px ' + TEXT; g.textAlign = 'center';
     for (const r of DTC.House.builtLayouts()) {
       if (r.floor !== floor) continue;
-      const cx = r.x + r.w / 2;
-      R(g, cx - 6, y, 12, 5, '#2f4f6a');
-      g.fillStyle = '#ffffff'; g.fillText(r.id, cx, y + 5);
+      const cx = r.x + r.w / 2, txt = r.apt ? DTC.Apts.short(r.id) : r.id, w = r.apt ? 20 : 12;   // căn hộ: biển vàng 'P6–7'
+      R(g, cx - w / 2, y, w, 5, r.apt ? '#8a6a2a' : '#2f4f6a');
+      g.fillStyle = r.apt ? '#ffe9a8' : '#ffffff'; g.fillText(txt, cx, y + 5);
     }
   }
 
@@ -474,7 +569,7 @@
   DTC.Render.layer('nha', 10, (g, v) => {
     ground(g, v);
     lots(g, v);
-    DTC.House.builtLayouts().forEach(r => room(g, r, D.rooms.indexOf(r)));
+    DTC.House.builtLayouts().forEach(r => room(g, r, D.rooms.findIndex(x => x.id === r.id)));
     walls(g); walkways(g); roof(g);
     DTC.House.builtLayouts().forEach(r => DTC.Art.roofItems(g, r, DTC.House.get(r.id)));   // đồ trên mái
     gate(g); yard(g); mural(g); stairs(g); roofLadder(g); DTC.Art.shared(g, performance.now() / 1000); junk(g);

@@ -14,11 +14,12 @@
 
   const FL = D.floors;
   const roomOf = t => DTC.House.layout(t.room);
-  const bedX = room => room.x + D.bed.x + 9;
+  const bedL = room => room.x + (room.apt ? room.half : 0) + D.bed.x;   // căn hộ: giường ở nửa phải (phòng ngủ)
+  const bedX = room => bedL(room) + 9;
   // Tầng đang đứng (tầng có chỗ đặt chân gần y nhất) và có đang ở trong phòng không
   const floorAt = y => { let best = 0, bd = 1e9; FL.forEach((f, i) => { const d = Math.min(Math.abs(y - f.feet), Math.abs(y - f.walk)); if (d < bd) { bd = d; best = i; } }); return best; };
   const inRoomY = y => Math.abs(y - FL[floorAt(y)].feet) < 1;
-  const roomAt = (x, f) => D.rooms.find(r => r.floor === f && x >= r.x && x < r.x + r.w);
+  const roomAt = (x, f) => DTC.House.builtLayouts().find(r => r.floor === f && x >= r.x && x < r.x + r.w);   // căn hộ: bố cục gộp
   const tenantOf = a => a.visitor || DTC.Tenants.get(a.id);     // người xem phòng: hồ sơ người xem
   const night = h => h >= 21.2 || h < 6.3;          // giờ ngủ
   // Sân thượng (Chương 3, có tầng 3): leo thang sắt (D.roofLadder) từ ban công tầng trên cùng, đứng trên mép lan can mái
@@ -281,7 +282,7 @@
   function drawSleepers(g) {
     for (const a of actors) {
       if (!a.sleeping) continue;
-      const t = tenantOf(a), room = roomOf(t), bx = room.x + D.bed.x;
+      const t = tenantOf(a), room = roomOf(t), bx = bedL(room);
       const cv = DTC.Sprites.get(t.look, 'down', 0, 'ngu', OUTDOOR);
       const fl = room.bottom;
       g.drawImage(cv, 0, 0, cv.width, 17, bx - 3, fl - 28, cv.width, 17);
@@ -356,7 +357,7 @@
       if (!a.sleeping) continue;
       const room = roomOf(tenantOf(a)), k = (zz + a.x * 0.01) % 2;
       g.fillStyle = 'rgba(255, 255, 255, ' + (1 - k / 2) + ')';
-      g.fillText('z', room.x + D.bed.x + 12 + k * 2, room.bottom - 30 - k * 4);
+      g.fillText('z', bedL(room) + 12 + k * 2, room.bottom - 30 - k * 4);
     }
     for (const a of actors.slice().sort((p, q) => q.y - p.y)) {
       if (a.bubble && !a.out && !a.sleeping) bubble(g, a.bubble.text, a.x, a.y - 27, v, placed);
@@ -472,7 +473,7 @@
         if (a.out || a.leaving) continue;
         let hit;
         if (a.sleeping) {
-          const rm = roomOf(tenantOf(a)), bx = rm.x + D.bed.x;
+          const rm = roomOf(tenantOf(a)), bx = bedL(rm);
           hit = x >= bx && x < bx + D.bed.w && y >= rm.bottom - 26 && y < rm.bottom;
         } else hit = Math.abs(x - a.x) <= 7 && y >= a.y - 26 && y <= a.y + 1;
         if (hit) { DTC.emit(a.visitor ? 'viewer:tap' : 'person:tap', { id: a.id }); return true; }

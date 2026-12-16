@@ -308,7 +308,7 @@
       for (const k of Object.keys(h.warned)) if (Number(k.split(':')[0]) < m) delete h.warned[k];
       if (h.rep > D().fadeAbove) this.shift(-Math.max(1, Math.round((h.rep - D().fadeAbove) * D().fadeRate)), 'Lâu ngày hàng xóm cũng quên', true);
       for (const p of D().places) h.close[p.id] = Math.max(0, h.close[p.id] - D().closeFade);
-      if (this.perks && h.sonM !== m && DTC.Viewing.emptyRooms().length) {
+      if (this.perks && h.sonM !== m && DTC.Viewing.emptyRooms('one').length) {
         h.sonM = m;
         if (DTC.Viewing.addFriend({ id: 'anhSon', call: 'anh Sơn' })) DTC.emit('hood:refer', { from: placeOf('anhSon') });
       }

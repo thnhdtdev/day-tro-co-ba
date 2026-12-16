@@ -8,6 +8,7 @@
 //                              'trait:nuoi-meo' người có nét đó (kể cả chưa lộ)   'any' bất kỳ ai
 //                              'worn' người ở phòng dột / độ bền < 50   'long' người ở lâu (từ 5 tháng, hoặc bác Sáu)
 //                              'underpaid' người đang trả thấp hơn hẳn giá hợp lý (Chương 3, metro chạy)
+//                              'apt' / 'apt:gia-dinh' người ở căn hộ mini (kiểu đó) (Chương 3, js/systems/apartments.js)
 //                              'none' không ai cụ thể
 //   fixed: { m, at }         luôn xảy ra ở tháng m (0 = tháng 8), lúc ngày at (3.5 = giữa ngày 3)
 //   minM / maxM              chỉ xảy ra từ tháng thứ … tới tháng thứ …
@@ -53,6 +54,8 @@
 //   { rival: { rep, rel, mode } } · { loseViewers: n }   Trọ Xanh (V2 Bước 6, js/systems/rival.js)
 //   { event } · { flood } · { blackout: n, gen } · { rentAll: n }   sự kiện lớn (V2 Bước 6, js/systems/events.js)
 //   { hood: n }                          uy tín khu phố ± (V2 Bước 5, chỉ tính từ Chương 2) · { close: { coTu: n } } thân với hàng xóm
+//   { apt: 'move' | 'split' | 'cut' | 'visaRisk' }  căn hộ mini (Chương 3): người đó qua căn hộ trống · tách căn hộ đang hỏi
+//                                        · giảm 10% · giấy tờ qua loa (tháng sau 20% dọn đi). Chữ: {canHo:ten|gia|giaMoi|giam}
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
   {
@@ -484,6 +487,44 @@ DTC.data.situations = [
       { label: 'Lên nhắc dẹp sớm', effects: [{ happy: -3, to: 'nhau' }], result: '{ai} lầm bầm dọn bàn: “Mới vô nhịp mà…” Tầng 3 ngủ ngon.' },
       { label: 'Nhập hội luôn, mang mồi từ tiệm', cost: 300000, effects: [{ money: -300000 }, { happy: 6, to: 'nhau' }, { rel: 1, to: 'nhau' }, { happy: -1, to: 'floor:2' }],
         result: 'Chủ trọ xách khô mực với đậu phộng lên. Cả bàn nể chủ trọ chịu chơi, 11 giờ tự dọn sạch sẽ.' },
+    ],
+  },
+  // ----- Chương 3 Bước 4: căn hộ mini (js/systems/apartments.js) -----
+  {
+    id: 'ch-sinh-nhat', title: 'Sinh nhật con trong căn hộ', who: 'apt:gia-dinh', unlock: 'canHo', cooldown: 6,
+    say: '{ai} làm sinh nhật cho bé trong căn hộ. Phòng khách rộng, bày được cả bàn tiệc nhỏ, bong bóng dán đầy tường. Cả nhà mời hết dãy qua ăn bánh kem.',
+    choices: [
+      { label: 'Góp quà, qua chung vui', cost: 300000, effects: [{ money: -300000 }, { happy: 4, to: 'who' }, { happy: 2, to: 'others' }, { rel: 1, to: 'neighbors' }],
+        result: 'Chủ trọ xách bộ lego qua. Bé thổi nến, cả dãy hát chúc mừng sinh nhật rần rần. Mấy phòng bên cạnh lần đầu ngồi chung một bàn.' },
+      { label: 'Nhắn chúc mừng, bận không qua', lazy: true, effects: [{ happy: -2, to: 'who' }], result: '{ai} đọc tin nhắn, cười gượng. Bàn tiệc dư hai ghế trống.' },
+    ],
+  },
+  {
+    id: 'ch-giay-to', title: 'Giấy tờ gia hạn visa', who: 'apt:nuoc-ngoai', unlock: 'canHo', cooldown: 6,
+    say: '{ai} sắp gia hạn visa, cần hoá đơn tiền nhà với giấy xác nhận tạm trú, phải có tổ trưởng ký, đi dịch công chứng. Làm đủ thì mất cả buổi sáng với ít phí.',
+    choices: [
+      { label: 'Làm đủ, nhờ chú Bảy ký xác nhận', cost: 500000, effects: [{ money: -500000 }, { happy: 6, to: 'who' }],
+        result: 'Chú Bảy ký xác nhận, hoá đơn tiền nhà đủ dấu đỏ. {ai} cảm ơn rối rít, khen chủ nhà “very professional”, hứa giới thiệu bạn bè.' },
+      { label: 'Ký đại tờ giấy, phần còn lại tự lo', lazy: true, effects: [{ happy: -4, to: 'who' }, { apt: 'visaRisk' }],
+        result: '{ai} tự chạy lòng vòng, thiếu một con dấu. Nếu không kịp gia hạn, tháng sau có khi phải về nước.' },
+    ],
+  },
+  {
+    id: 'ch-chuyen', title: 'Xin qua căn hộ', who: 'any', scheduled: true, unlock: 'canHo',
+    say: '{ai} ở {phong} thấy chật quá, nhà sắp đông người. Thấy {canHo:ten} đang trống, {ai} hỏi qua thuê, giá {canHo:gia} mà xin bớt 10% vì là người quen.',
+    choices: [
+      { label: 'Cho qua, giá {canHo:giaMoi}', effects: [{ apt: 'move' }],
+        result: '{ai} dọn qua căn hộ, mặt mày hớn hở. {phong} trống lại, dán giấy cho thuê.' },
+      { label: 'Thôi, để căn hộ cho khách mới', lazy: true, effects: [{ happy: -3, to: 'who' }], result: '{ai} gật đầu, mà nhìn căn hộ trống hoài chắc tiếc lắm.' },
+    ],
+  },
+  {
+    id: 'ch-tach', face: 'coBa', title: 'Cô Ba hỏi chuyện căn hộ', who: 'none', scheduled: true, unlock: 'canHo',
+    say: 'Cô Ba gọi: “{canHo:ten} trống hai tháng rồi con. Người tìm căn hộ kén lắm. Hay tách lại hai phòng cho dễ cho thuê, hay giảm giá chút?”',
+    choices: [
+      { label: 'Tách lại hai phòng', cost: 10000000, effects: [{ apt: 'split' }], result: 'Thợ vô xây lại vách. Tháng sau có lại hai phòng đơn.' },
+      { label: 'Giảm 10% tới khi có người thuê', effects: [{ apt: 'cut' }], result: 'Giấy cho thuê ghi giá mới {canHo:giam}. Cô Ba: “Ừ, chịu bớt chút cho có khách.”' },
+      { label: 'Cứ để vậy, chờ khách', lazy: true, effects: [], result: 'Cô Ba: “Ừ, con tính sao thì tính. Để trống là mất tiền đó nghen.”' },
     ],
   },
   {

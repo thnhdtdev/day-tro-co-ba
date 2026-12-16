@@ -11,6 +11,9 @@
 //   ?tang2               có sẵn tầng 2 (4 phòng trống)
 //   ?tang3               Chương 3, có sẵn tầng 2 + tầng 3 (8 phòng trống) · ?tang3=xay đang thi công tầng 3 (giàn giáo)
 //                        ?tang3=giay đang xin giấy · ?tang3=mo đủ điều kiện xây (uy tín 50, có tầng 2), chưa xây
+//   ?canho               Chương 3, có tầng 2, căn hộ P6–7 trống (đủ máy lạnh + nước nóng) · ?canho=xay đang đục tường
+//                        ?canho=o có nhà gia đình ở · =sinhnhat / =giayto: có người ở + tình huống ch-sinh-nhat / ch-giay-to liền
+//                        =chuyen: căn hộ trống + người ở phòng đơn đã cưới, hẹn ch-chuyen · =tach: trống 2 tháng, Cô Ba hỏi ch-tach
 //   ?santhuong=3         có tầng 3 + Sân thượng cấp 1–3 (tối 19–21 giờ người thuê lên ngồi; =3 có tình huống nhậu t3-nhau liền)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
@@ -84,7 +87,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -103,6 +106,7 @@
       tang2: q.has('tang2'),
       tang3: q.has('tang3') ? q.get('tang3') || 'xong' : null,
       santhuong: q.has('santhuong') ? Number(q.get('santhuong') || 1) : null,
+      canho: q.has('canho') ? q.get('canho') || 'xong' : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -160,6 +164,8 @@
         DTC.Viewing.batch();
       }
       if (p.santhuong && !p.tang3) p.tang3 = 'xong';
+      if (p.canho && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); p.tang2 = true; }
+      if (p.canho) p.tang2 = true;
       if (p.tang3) {                                  // Chương 3: tầng 3 (có tầng 2 trước)
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
         p.tang2 = true;
@@ -168,6 +174,31 @@
       if (p.tang2 && !s.built.tang2) { DTC.House.addBuilt('tang2', { durability: 100, rent: 1700000 }); DTC.Viewing.batch(['P5', 'P6', 'P7', 'P8']); }
       if (p.tang3 === 'xong' && !s.built.tang3) { DTC.House.addBuilt('tang3', { durability: 100, rent: 1800000 }); DTC.Viewing.batch(['P9', 'P10', 'P11', 'P12']); }
       if (p.tang3 === 'xay' || p.tang3 === 'giay') s.construction = { key: 'tang3', stage: p.tang3 === 'xay' ? 'thiCong' : 'giayPhep', untilM: s.time.m + (p.tang3 === 'xay' ? 2 : 1), loan: false };
+      if (p.canho) {                                  // căn hộ mini P6–7
+        const at = () => DTC.state.time.day + DTC.state.time.t + 0.05;
+        for (const id of ['P6', 'P7']) { const r = DTC.House.get(id); if (r.tenant) DTC.Tenants.remove(r.tenant, 'debug'); }
+        s.money = Math.max(s.money, 60000000);
+        DTC.Apts.merge('P6', 'P7');
+        const x = DTC.Apts.get('P6'), r6 = DTC.House.get('P6');
+        r6.levels['lam-mat'] = 2; r6.levels['nuoc-nong'] = 1;
+        if (p.canho !== 'xay') { x.stage = 'done'; DTC.Viewing.batch(['P6']); }
+        const live = type => {                        // cho một người kiểu type ở căn hộ
+          s.viewing.list = s.viewing.list.filter(v => v.room !== 'P6');
+          DTC.Viewing.batch(['P6']);
+          const v = s.viewing.list.find(o => o.room === 'P6');
+          v.type = type; v.look = DTC.Looks.random(type, Math.random, v.gender);
+          if (type === 'gia-dinh') v.call = 'nhà ' + (v.gender === 'nam' ? 'anh ' : 'chị ') + v.name;
+          if (type === 'nuoc-ngoai') { v.name = 'Tom'; v.call = 'anh Tom'; }
+          return DTC.Viewing.accept(v, 'P6', DTC.House.fairPrice('P6'), true, 0);
+        };
+        if (p.canho === 'o' || p.canho === 'sinhnhat') { const t = live('gia-dinh'); if (p.canho === 'sinhnhat') setTimeout(() => DTC.Situations.schedule('ch-sinh-nhat', t.id, null, at()), 200); }
+        if (p.canho === 'giayto') { const t = live('nuoc-ngoai'); setTimeout(() => DTC.Situations.schedule('ch-giay-to', t.id, null, at()), 200); }
+        if (p.canho === 'chuyen') {
+          const t = DTC.Tenants.list().find(o => !DTC.Apts.get(o.room) && o.id !== 'bac-sau') ;
+          if (t) { t.married = true; t.stage = { id: 'thangChuc', from: s.time.m }; setTimeout(() => DTC.Situations.schedule('ch-chuyen', t.id, null, at()), 200); }
+        }
+        if (p.canho === 'tach') { x.idle = 2; s.apts.tach = 'P6'; setTimeout(() => DTC.Situations.schedule('ch-tach', null, null, at()), 200); }
+      }
       if (p.santhuong) {
         s.shared['san-thuong'] = { level: Math.min(3, p.santhuong), since: s.time.m };
         DTC.Reputation.recalc();
@@ -463,7 +494,7 @@
         setTimeout(() => DTC.HomePanel.go(p.trong ? 'trong' : 'home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
-      if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+      if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet || p.canho) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
 

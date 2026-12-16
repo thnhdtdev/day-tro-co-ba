@@ -113,7 +113,7 @@
     }
 
     const act2 = el('div', 'tcard-actions');
-    const empty = DTC.Viewing.emptyRooms();
+    const empty = DTC.Viewing.emptyRooms('one');   // căn hộ: chỉ qua tình huống ch-chuyen (giá khác hẳn)
     if (empty.length && !t.evicted) act2.appendChild(btn('pill btn' + (moveOpen ? ' on' : ''), 'Đổi phòng (' + U.moneyShort(DTC.CONFIG.neighbors.moveCost) + ')', () => { moveOpen = !moveOpen; lastKey = ''; }));
     if (openId === 'bac-sau') {
       const g = btn('pill btn', 'Hỏi chuyện hàng xóm', gossip);

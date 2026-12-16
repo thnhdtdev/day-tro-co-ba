@@ -85,6 +85,11 @@
       const line = DTC.Upkeep.sharedLine('san-thuong'), nx = line.levels[DTC.Upkeep.sharedLevel('san-thuong')];
       if (nx && money() >= nx.price + opts.buffer() && DTC.Upkeep.upShared('san-thuong')) BOT.log.push('T' + s.time.m + ' ' + nx.name);
     }
+    // Chương 3: gộp căn hộ mini (opts.canho: số căn muốn có) khi có hai phòng trống kề nhau và đủ tiền
+    if (opts.canho && DTC.Apts.on && DTC.Apts.list().length < opts.canho && money() >= DTC.data.apts.cost + opts.buffer()) {
+      const pair = s.rooms.map(r => r.id).flatMap(id => DTC.Apts.partners(id).map(o => [id, o])).find(([a, b]) => !DTC.Apts.whyNotMerge(a, b));
+      if (pair && DTC.Apts.merge(pair[0], pair[1])) BOT.log.push('T' + s.time.m + ' gộp căn hộ ' + pair.join('+'));
+    }
     // Nhận thưởng việc Cô Ba / nhiệm vụ
     try { for (const c of DTC.TaskCard.pending()) DTC.TaskCard.claim(c, null); } catch (e) { }
     if (opts.home) { try { opts.home(BOT); } catch (e) { BOT.err.push('home: ' + e.message); } }

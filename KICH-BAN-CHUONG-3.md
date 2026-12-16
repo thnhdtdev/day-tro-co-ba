@@ -302,6 +302,7 @@ Người chơi thấy metro lớn dần ngay trên cảnh dãy trọ, không ch�
 - **Rộng rãi:** +2 hài lòng/tháng.
 - **Đòi hỏi cao:** thiếu máy lạnh hay nước nóng thì −3/tháng mỗi món.
 - Trống một tháng là mất 4–7tr. Trống 2 tháng liền thì Cô Ba gợi ý tách lại.
+- **Lúc làm Bước 4 đổi:** chưa vẽ 2–4 người cho một hộ; căn hộ vẽ phòng khách (sofa, TV, cây) bên trái, phòng ngủ bên phải, vách giữa có cửa thông, đồ riêng theo kiểu người (đồ chơi + xe đẩy, vali, bàn laptop, khung ảnh đôi). Giá = giá một phòng (theo cấp nâng cấp chung của căn hộ) × 2 × 1,35. Đổi phòng ở thẻ người thuê chỉ qua phòng đơn; vào căn hộ thì qua `ch-chuyen`, chỉ người có tiền (4 kiểu người căn hộ hoặc vừa thăng chức) mới xin. Người bạn dẫn tới, người đặc biệt, người cũ quay lại, công nhân metro, người bí ẩn chỉ vào phòng đơn. Ki-ốt không làm được khi P1 đang là một nửa căn hộ. Lúc thi công gộp / tách: phòng sát bên và ngay trên / dưới −1.
 
 ### Tình huống căn hộ
 
@@ -535,7 +536,7 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 1. ✅ **Mở Chương 3 + metro thi công.** Dữ liệu chương, vào chương cho cả ván đã qua Chương 2, mục tiêu, 8 tình huống thi công + `mt-xong`, cảnh công trường (rào, cần cẩu, bụi, công nhân), tuyến metro trên cảnh giai đoạn trụ → dầm → xong, ảnh hưởng người xem / tiệm / Trọ Xanh, 2 nét riêng mới, công nhân thuê ngắn hạn.
 2. ✅ **Metro chạy.** Tàu chạy thử rồi chạy thật trên cảnh (lịch tàu, đèn tối, tiếng tàu, người thuê ngước nhìn), `mt-tang-gia`, `mt-moi-gioi`, người đi metro, tiệm / chỗ trống ăn theo, tổng kết chương.
 3. ✅ **Tầng 3 + sân thượng.** Xây, vay 120tr, tính chất tầng 3, dời dây phơi + bồn nước lên trên, nâng cấp Sân thượng, `t3-nhau`.
-4. **Căn hộ mini.** Gộp / tách, người xem riêng, giá, 4 tình huống căn hộ, hình.
+4. ✅ **Căn hộ mini.** Gộp / tách, người xem riêng, giá, 4 tình huống căn hộ, hình.
 5. **Người làm cho dãy trọ.** 4 người, tính cách, 4 tình huống, vẽ đi làm trong cảnh.
 6. **Nội thất theo bộ + Tìm khách.** 5 bộ có hình, 3 cách tìm khách, băng rôn Trọ Xanh.
 7. **Chú Hai.** `tx-kiot`, `tx-review-war`, `tx-ca-phe`, `tx-sang-lai`.

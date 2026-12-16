@@ -451,7 +451,7 @@ DTC.data.chapters = [
     // KICH-BAN-CHUONG-3.md. Bước 1: metro thi công (BigEvents, data/events.js metro). Các bước sau thêm unlock:
     //   tang3 (Bước 3) · canHo (Bước 4) · nguoiLamDay (Bước 5) · boNoiThat, timKhach (Bước 6)
     n: 3, name: 'Metro về hẻm', months: 12, debtPerMonth: 6000000,
-    unlocks: ['metro', 'tang3'],
+    unlocks: ['metro', 'tang3', 'canHo'],
     goals: [
       { id: 'tang3', text: 'Xây xong tầng 3' },
       { id: 'quaMetro', text: 'Giữ người qua mùa metro', max: 2 },
@@ -822,6 +822,7 @@ DTC.data.months = [
 //                              'trait:nuoi-meo' người có nét đó (kể cả chưa lộ)   'any' bất kỳ ai
 //                              'worn' người ở phòng dột / độ bền < 50   'long' người ở lâu (từ 5 tháng, hoặc bác Sáu)
 //                              'underpaid' người đang trả thấp hơn hẳn giá hợp lý (Chương 3, metro chạy)
+//                              'apt' / 'apt:gia-dinh' người ở căn hộ mini (kiểu đó) (Chương 3, js/systems/apartments.js)
 //                              'none' không ai cụ thể
 //   fixed: { m, at }         luôn xảy ra ở tháng m (0 = tháng 8), lúc ngày at (3.5 = giữa ngày 3)
 //   minM / maxM              chỉ xảy ra từ tháng thứ … tới tháng thứ …
@@ -867,6 +868,8 @@ DTC.data.months = [
 //   { rival: { rep, rel, mode } } · { loseViewers: n }   Trọ Xanh (V2 Bước 6, js/systems/rival.js)
 //   { event } · { flood } · { blackout: n, gen } · { rentAll: n }   sự kiện lớn (V2 Bước 6, js/systems/events.js)
 //   { hood: n }                          uy tín khu phố ± (V2 Bước 5, chỉ tính từ Chương 2) · { close: { coTu: n } } thân với hàng xóm
+//   { apt: 'move' | 'split' | 'cut' | 'visaRisk' }  căn hộ mini (Chương 3): người đó qua căn hộ trống · tách căn hộ đang hỏi
+//                                        · giảm 10% · giấy tờ qua loa (tháng sau 20% dọn đi). Chữ: {canHo:ten|gia|giaMoi|giam}
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
   {
@@ -1298,6 +1301,44 @@ DTC.data.situations = [
       { label: 'Lên nhắc dẹp sớm', effects: [{ happy: -3, to: 'nhau' }], result: '{ai} lầm bầm dọn bàn: “Mới vô nhịp mà…” Tầng 3 ngủ ngon.' },
       { label: 'Nhập hội luôn, mang mồi từ tiệm', cost: 300000, effects: [{ money: -300000 }, { happy: 6, to: 'nhau' }, { rel: 1, to: 'nhau' }, { happy: -1, to: 'floor:2' }],
         result: 'Chủ trọ xách khô mực với đậu phộng lên. Cả bàn nể chủ trọ chịu chơi, 11 giờ tự dọn sạch sẽ.' },
+    ],
+  },
+  // ----- Chương 3 Bước 4: căn hộ mini (js/systems/apartments.js) -----
+  {
+    id: 'ch-sinh-nhat', title: 'Sinh nhật con trong căn hộ', who: 'apt:gia-dinh', unlock: 'canHo', cooldown: 6,
+    say: '{ai} làm sinh nhật cho bé trong căn hộ. Phòng khách rộng, bày được cả bàn tiệc nhỏ, bong bóng dán đầy tường. Cả nhà mời hết dãy qua ăn bánh kem.',
+    choices: [
+      { label: 'Góp quà, qua chung vui', cost: 300000, effects: [{ money: -300000 }, { happy: 4, to: 'who' }, { happy: 2, to: 'others' }, { rel: 1, to: 'neighbors' }],
+        result: 'Chủ trọ xách bộ lego qua. Bé thổi nến, cả dãy hát chúc mừng sinh nhật rần rần. Mấy phòng bên cạnh lần đầu ngồi chung một bàn.' },
+      { label: 'Nhắn chúc mừng, bận không qua', lazy: true, effects: [{ happy: -2, to: 'who' }], result: '{ai} đọc tin nhắn, cười gượng. Bàn tiệc dư hai ghế trống.' },
+    ],
+  },
+  {
+    id: 'ch-giay-to', title: 'Giấy tờ gia hạn visa', who: 'apt:nuoc-ngoai', unlock: 'canHo', cooldown: 6,
+    say: '{ai} sắp gia hạn visa, cần hoá đơn tiền nhà với giấy xác nhận tạm trú, phải có tổ trưởng ký, đi dịch công chứng. Làm đủ thì mất cả buổi sáng với ít phí.',
+    choices: [
+      { label: 'Làm đủ, nhờ chú Bảy ký xác nhận', cost: 500000, effects: [{ money: -500000 }, { happy: 6, to: 'who' }],
+        result: 'Chú Bảy ký xác nhận, hoá đơn tiền nhà đủ dấu đỏ. {ai} cảm ơn rối rít, khen chủ nhà “very professional”, hứa giới thiệu bạn bè.' },
+      { label: 'Ký đại tờ giấy, phần còn lại tự lo', lazy: true, effects: [{ happy: -4, to: 'who' }, { apt: 'visaRisk' }],
+        result: '{ai} tự chạy lòng vòng, thiếu một con dấu. Nếu không kịp gia hạn, tháng sau có khi phải về nước.' },
+    ],
+  },
+  {
+    id: 'ch-chuyen', title: 'Xin qua căn hộ', who: 'any', scheduled: true, unlock: 'canHo',
+    say: '{ai} ở {phong} thấy chật quá, nhà sắp đông người. Thấy {canHo:ten} đang trống, {ai} hỏi qua thuê, giá {canHo:gia} mà xin bớt 10% vì là người quen.',
+    choices: [
+      { label: 'Cho qua, giá {canHo:giaMoi}', effects: [{ apt: 'move' }],
+        result: '{ai} dọn qua căn hộ, mặt mày hớn hở. {phong} trống lại, dán giấy cho thuê.' },
+      { label: 'Thôi, để căn hộ cho khách mới', lazy: true, effects: [{ happy: -3, to: 'who' }], result: '{ai} gật đầu, mà nhìn căn hộ trống hoài chắc tiếc lắm.' },
+    ],
+  },
+  {
+    id: 'ch-tach', face: 'coBa', title: 'Cô Ba hỏi chuyện căn hộ', who: 'none', scheduled: true, unlock: 'canHo',
+    say: 'Cô Ba gọi: “{canHo:ten} trống hai tháng rồi con. Người tìm căn hộ kén lắm. Hay tách lại hai phòng cho dễ cho thuê, hay giảm giá chút?”',
+    choices: [
+      { label: 'Tách lại hai phòng', cost: 10000000, effects: [{ apt: 'split' }], result: 'Thợ vô xây lại vách. Tháng sau có lại hai phòng đơn.' },
+      { label: 'Giảm 10% tới khi có người thuê', effects: [{ apt: 'cut' }], result: 'Giấy cho thuê ghi giá mới {canHo:giam}. Cô Ba: “Ừ, chịu bớt chút cho có khách.”' },
+      { label: 'Cứ để vậy, chờ khách', lazy: true, effects: [], result: 'Cô Ba: “Ừ, con tính sao thì tính. Để trống là mất tiền đó nghen.”' },
     ],
   },
   {
@@ -2731,6 +2772,37 @@ DTC.data.kiosk = {
     'tap-hoa': 'Cô muốn mở tiệm tạp hoá nhỏ, bán lặt vặt.',
     'toc-nail': 'Em làm tóc, làm móng. Mặt bằng này sáng sủa ghê.',
   },
+};
+;// ===== data/apts.js
+// Căn hộ mini (Chương 3, KICH-BAN-CHUONG-3.md mục "Căn hộ mini"). js/systems/apartments.js đọc các số này.
+//   Gộp hai phòng trống kề nhau cùng tầng thành một căn hộ: phòng bên trái giữ mã (P6), phòng bên phải (P7) rời state.rooms
+//   như P1 khi làm ki-ốt. Tên hiện: "Căn hộ P6–7".
+DTC.data.apts = {
+  unlock: 'canHo',             // tính năng chương (data/chapters.js Chương 3)
+  max: 2,                      // cả dãy tối đa mấy căn hộ (tính cả căn đang làm)
+  cost: 25000000,              // gộp: tiền + 1 tháng thi công (hai phòng đóng cửa, phòng sát bên −1 vì ồn)
+  splitCost: 10000000,         // tách lại: tiền + 1 tháng
+  months: 1,
+  noise: 1,                    // đang thi công: phòng sát bên (cùng tầng hoặc ngay trên / dưới) trừ chừng này mỗi tháng
+  priceMul: 1.35,              // giá hợp lý = (giá phòng A + giá phòng B) × 1,35
+  cut: 0.1,                    // Cô Ba gợi ý giảm giá (ch-tach): giá hợp lý −10% tới khi có người thuê
+  // Người xem căn hộ: chỉ mấy kiểu này, 1–2 người mỗi đợt, ngân sách cao
+  types: ['gia-dinh', 'nuoc-ngoai', 'van-phong', 'cap-doi'],
+  viewers: [1, 2],
+  budget: [4000000, 7000000],
+  // Ở căn hộ: rộng rãi, ít drama (hàng xóm tác động ×0,5), đòi hỏi cao (thiếu món nào −3/tháng)
+  roomy: 2,
+  neighborMul: 0.5,
+  needs: [
+    { line: 'lam-mat', lv: 2, why: 'căn hộ mà không máy lạnh' },
+    { line: 'nuoc-nong', lv: 1, why: 'căn hộ mà không nước nóng' },
+  ],
+  needGrief: 3,
+  // Người đang ở phòng đơn xin chuyển qua căn hộ trống (ch-chuyen): giá căn hộ trừ 10% vì người quen
+  moveCut: 0.1,
+  moveStages: ['thangChuc', 'coEmBe'],      // giai đoạn cuộc đời (js/systems/life.js) muốn ở rộng; cưới rồi / ở chung cũng tính
+  idleTach: 2,                 // trống 2 tháng liền: Cô Ba gợi ý tách lại hoặc giảm giá (ch-tach)
+  visaLeave: 0.2,              // ch-giay-to làm qua loa: 20% tháng sau dọn đi
 };
 ;// ===== data/spots.js
 // Cho thuê chỗ trống quanh dãy (có từ Chương 1). js/systems/spots.js đọc file này.
@@ -6718,10 +6790,13 @@ DTC.State = {
     },
 
     get(id) { return DTC.state.rooms.find(r => r.id === id); },
-    layout(id) { return D.rooms.find(r => r.id === id); },
+    // Căn hộ mini (Chương 3): phòng A của căn hộ trả bố cục gộp A + B (rộng gấp đôi, apt: true), js/systems/apartments.js
+    layout(id) { return (DTC.Apts && DTC.Apts.layout(id)) || D.rooms.find(r => r.id === id); },
     built(id) { return !!this.get(id); },
-    // Bố cục các phòng đã xây (để vẽ, bấm)
-    builtLayouts() { return D.rooms.filter(r => this.built(r.id)); },
+    // Bố cục các phòng đã xây (để vẽ, bấm). Phòng B đã gộp vào căn hộ không có trong state.rooms nên tự rơi ra
+    builtLayouts() { return D.rooms.filter(r => this.built(r.id)).map(r => this.layout(r.id)); },
+    // Tên hiện: 'P6' hoặc 'Căn hộ P6–7'
+    label(id) { return DTC.Apts ? DTC.Apts.label(id) : id; },
 
     // ----- Tầng -----
     floorOf(id) { return this.layout(id).floor; },
@@ -6747,7 +6822,7 @@ DTC.State = {
       const A = this.layout(a), B = this.layout(b), N = DTC.CONFIG.neighbors;
       if (!A || !B || a === b) return 0;
       if (A.floor === B.floor && (A.x + A.w === B.x || B.x + B.w === A.x)) return 1;
-      if (A.x === B.x && Math.abs(A.floor - B.floor) === 1) return N.verticalFactor;
+      if (A.x < B.x + B.w && B.x < A.x + A.w && Math.abs(A.floor - B.floor) === 1) return N.verticalFactor;   // căn hộ rộng: chồng lên hai phòng
       return N.farFactor;
     },
     // Phòng sát vách hoặc ngay trên / dưới
@@ -6774,7 +6849,8 @@ DTC.State = {
       const extra = DTC.Upkeep.rentAdd(id);
       const broken = room.durability < DTC.CONFIG.durability.brokenBelow ? R.brokenCut : 0;
       const mul = D.floors[lay.floor].priceMul || 1;
-      return Math.round((R.base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul * DTC.BigEvents.priceMul / 10000) * 10000;   // tin metro: giá lên
+      const apt = DTC.Apts ? DTC.Apts.priceMul(id) : 1;           // căn hộ: hai phòng × 1,35
+      return Math.round((R.base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul * apt * DTC.BigEvents.priceMul / 10000) * 10000;   // tin metro: giá lên
     },
   });
 })();
@@ -6996,8 +7072,8 @@ DTC.State = {
 
   const open = x => (x.chapter || 1) <= DTC.Chapters.n;     // kiểu người / nét riêng đã mở ở chương này
 
-  function pickType() {
-    const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open);
+  function pickType(apt) {
+    const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open).filter(t => !apt || DTC.Apts.viewerTypes().includes(t.id));   // căn hộ: chỉ vài kiểu người
     const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id));   // Chương 3: mùa metro
     let r = U.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < types.length; i++) { r -= w[i]; if (r <= 0) return types[i]; }
@@ -7012,7 +7088,7 @@ DTC.State = {
   }
 
   function makeViewer(room, arrive, friend) {
-    const s = DTC.state, N = DTC.data.names, type = pickType();
+    const s = DTC.state, N = DTC.data.names, apt = DTC.Apts.isApt(room), type = pickType(apt);
     const gender = U.chance(0.5) ? 'nam' : 'nu';
     const age = U.int(type.age[0], type.age[1]);
     let name, call;
@@ -7028,6 +7104,7 @@ DTC.State = {
       call = (age < 24 ? 'em ' : gender === 'nam' ? 'anh ' : 'chị ') + name;
     }
     let budget = round(U.int(type.budget[0], type.budget[1]) * DTC.BigEvents.budgetMul, 50000);   // metro chạy: người có tiền tới xem
+    if (apt) { const B = DTC.data.apts.budget; budget = round(U.int(B[0], B[1]) * DTC.BigEvents.budgetMul, 50000); }   // căn hộ: người có tiền
     if (friend) budget = round(budget * 1.1, 50000);        // bạn giới thiệu: tin chỗ này, chịu chi hơn chút
     // 1–2 nét riêng, không lấy hai nét kỵ nhau
     const traits = [], pool = DTC.data.traits.filter(open);
@@ -7047,6 +7124,7 @@ DTC.State = {
       room, arrive, leave: arrive + U.rand(CV.stayDays[0], CV.stayDays[1]) + DTC.Hood.stayBonus,   // thân anh Sơn: ngồi quán đợi thêm
       arrived: false, bargained: false, counter: null,
       friendOf: friend ? { id: friend.id, call: friend.call } : null,
+      apt: apt || undefined,
     };
   }
 
@@ -7065,10 +7143,14 @@ DTC.State = {
       DTC.on('day:start', () => this.trickle());
     },
 
-    // Phòng còn trống và ở được
-    emptyRooms() {
-      return DTC.state.rooms.filter(r => !r.tenant && r.durability >= DTC.CONFIG.durability.unrentableBelow).map(r => r.id);
+    // Phòng còn trống và ở được. kind: 'one' chỉ phòng đơn · 'apt' chỉ căn hộ (Chương 3) · bỏ trống: cả hai.
+    // Căn hộ đang đục tường gộp / tách thì không tính.
+    emptyRooms(kind) {
+      return DTC.state.rooms.filter(r => !r.tenant && r.durability >= DTC.CONFIG.durability.unrentableBelow && !DTC.Apts.closed(r.id)
+        && (!kind || (kind === 'apt') === DTC.Apts.isApt(r.id))).map(r => r.id);
     },
+    // Phòng trống hợp với người xem v: người xem căn hộ chỉ xem căn hộ, người xem phòng chỉ xem phòng đơn
+    roomsFor(v) { return this.emptyRooms(v && v.apt ? 'apt' : 'one'); },
 
     // Đầu tháng: mỗi phòng trống 1–3 người, đến rải rác trong mấy ngày đầu
     batch(only) {
@@ -7076,12 +7158,13 @@ DTC.State = {
       let added = 0;                                       // mỗi đợt tối đa maxWaiting người
       for (const room of this.emptyRooms().filter(id => !only || only.includes(id))) {
         let n = U.int(CV.perRoom[0], CV.perRoom[1]);
+        if (DTC.Apts.isApt(room)) { const A = DTC.data.apts.viewers; n = Math.max(1, U.int(A[0], A[1]) - DTC.BigEvents.viewerCut); }   // căn hộ: 1–2 người kén chọn
         if (s.rep >= CV.crowdAt) n = Math.min(CV.perRoom[1], n + 1);
         if (s.rep < 2.5) n = Math.max(1, n - 1);
         if (DTC.Specials.viral) n += 1;                    // V2: clip Vy – Vân đang nổi
         n = Math.max(1, n - DTC.Rival.viewerCut);          // V2 Bước 6: Trọ Xanh hơn sao thì giành bớt khách
         n = Math.max(1, n - DTC.BigEvents.viewerCut);      // Chương 3: đường đào tùm lum, ít người kiếm tới
-        if (U.chance(DTC.Home.viewMul - 1)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
+        if (U.chance(DTC.Home.viewMul - 1) && !DTC.Apts.isApt(room)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
         let at = start + U.rand(0.08, 0.4);
         for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
           s.viewing.list.push(makeViewer(room, at));
@@ -7092,7 +7175,7 @@ DTC.State = {
 
     // V2: người "hiếu khách", hoặc người đang rất vui (trên 80, từ Bước 3), thỉnh thoảng dẫn bạn tới xem phòng (đầu tháng)
     friends() {
-      const s = DTC.state, empty = this.emptyRooms();
+      const s = DTC.state, empty = this.emptyRooms('one');
       if (!empty.length) return;
       for (const t of DTC.Tenants.list()) {
         const happy = DTC.Life.on && t.happy > DTC.CONFIG.happy.referAbove ? 0.1 : 0;
@@ -7104,7 +7187,7 @@ DTC.State = {
 
     // Một người bạn của t tới xem phòng trống (trả null nếu không còn phòng trống / đông quá)
     addFriend(t) {
-      const s = DTC.state, empty = this.emptyRooms();
+      const s = DTC.state, empty = this.emptyRooms('one');
       if (!empty.length || s.viewing.list.length >= CV.maxWaiting) return null;
       const v = makeViewer(U.pick(empty), now() + U.rand(0.3, 2), t);
       s.viewing.list.push(v);
@@ -7113,7 +7196,7 @@ DTC.State = {
 
     // V2 Bước 4: người đặc biệt tới xem phòng (specials.js gọi). d: một mục trong data/specials.js
     addSpecial(d) {
-      const s = DTC.state, empty = this.emptyRooms();
+      const s = DTC.state, empty = this.emptyRooms('one');
       if (!empty.length) return null;
       const look = Object.assign(DTC.Looks.random(d.type, U.random, d.gender), JSON.parse(JSON.stringify(d.look || {})));
       const lo = Math.floor(d.budget / 100000) * 100000 - 200000;
@@ -7131,7 +7214,7 @@ DTC.State = {
 
     // V2: người cũ quay lại xem phòng (life.js gọi). b: dòng trong sổ người thuê
     addReturning(b) {
-      const s = DTC.state, type = DTC.data.tenantTypes.find(x => x.id === b.type), empty = this.emptyRooms();
+      const s = DTC.state, type = DTC.data.tenantTypes.find(x => x.id === b.type), empty = this.emptyRooms('one');
       if (!type || !empty.length) return null;
       const v = {
         id: 'v' + s.viewing.nextId++, name: b.name, call: b.call, gender: b.gender || 'nam', type: b.type,
@@ -7188,7 +7271,7 @@ DTC.State = {
     // Chủ trọ đưa giá. Trả về { result: 'dongY' | 'mac' | 'boDi', price, text }
     offer(v, roomId, price, deposit, contract) {
       // Phòng vừa có người (đổi phòng, tình huống) hoặc vừa thành ki-ốt: không cho thuê, thẻ xem phòng chọn phòng khác
-      if (!this.emptyRooms().includes(roomId)) return { result: 'doiPhong', text: 'Ủa, phòng ' + roomId + ' có người rồi hả anh chị?' };
+      if (!this.roomsFor(v).includes(roomId)) return { result: 'doiPhong', text: 'Ủa, phòng ' + roomId + ' có người rồi hả anh chị?' };
       const max = this.maxPrice(v, roomId, deposit, contract);
       if (price <= max || (v.counter && price <= v.counter)) {
         const tenant = this.accept(v, roomId, price, deposit, contract);
@@ -7225,9 +7308,9 @@ DTC.State = {
       if (v.friendOf && DTC.Tenants.get(v.friendOf.id)) DTC.Neighbors.addRel(t.id, v.friendOf.id, 3);   // bạn bè: thân sẵn
       DTC.emit('viewer:accepted', { viewer: v, tenant: t });
       // Người khác đang xem phòng này: chuyển sang phòng trống khác, hết phòng thì về
-      const left = this.emptyRooms();
       for (const o of L.slice()) {
         if (o.room !== roomId) continue;
+        const left = this.roomsFor(o);
         if (left.length) o.room = U.pick(left);
         else this.remove(o, 'hetPhong');
       }
@@ -7961,6 +8044,7 @@ DTC.State = {
     out.push(...DTC.Utility.parts(t));
     out.push(...DTC.Life.parts(t));
     out.push(...DTC.Kiosk.parts(t));
+    out.push(...DTC.Apts.parts(t));                            // Chương 3: căn hộ rộng rãi / thiếu máy lạnh, nước nóng · đục tường gộp phòng ồn
     out.push(...DTC.Spots.parts(t));
     out.push(...DTC.BigEvents.parts(t));                       // Chương 3: mùa metro thi công, nét riêng than bụi / ồn
     out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
@@ -7969,7 +8053,7 @@ DTC.State = {
     if (settle > 0) out.push({ v: -settle, why: 'quen dần' });
     if (room.leak) out.push({ v: -4, why: 'trần dột' });
     if (type.expect > 1) out.push({ v: -(type.expect - 1), why: 'đòi hỏi cao' });
-    const nb = DTC.Neighbors.partFor(t).total;
+    const nb = Math.round(DTC.Neighbors.partFor(t).total * DTC.Apts.neighborMul(t));   // căn hộ: ít đụng mặt hàng xóm
     if (nb) out.push({ v: nb, why: nb > 0 ? 'hàng xóm hợp' : 'hàng xóm kỵ' });
     for (const tr of DTC.Tenants.traitsOf(t, true)) {
       if (tr.monthly) out.push({ v: tr.monthly, why: tr.name.toLowerCase() });
@@ -8261,7 +8345,7 @@ DTC.State = {
 
     // ----- Người bí ẩn: thuê phòng trống, trả trước 6 tháng -----
     mysteryTenant() {
-      const s = DTC.state, room = DTC.Viewing.emptyRooms()[0];
+      const s = DTC.state, room = DTC.Viewing.emptyRooms('one')[0];
       if (!room) return;
       const rent = DTC.House.fairPrice(room), m = s.time.m;
       const look = DTC.Looks.random('streamer', U.random, 'nam');
@@ -8321,6 +8405,7 @@ DTC.State = {
       case 'worn': list = all.filter(t => { const r = DTC.House.get(t.room); return r.leak || r.durability < 50; }); break;
       case 'long': list = all.filter(t => t.id === 'bac-sau' || s.time.m - t.since >= 5); break;
       case 'underpaid': list = all.filter(t => DTC.BigEvents.underpaid(t)); break;   // Chương 3: người trả thấp hơn hẳn giá metro
+      case 'apt': list = all.filter(t => DTC.Apts.isApt(t.room) && (!arg || t.type === arg)); break;   // Chương 3: người ở căn hộ (apt:kiểu)
       default: return [null];
     }
     if (sit.minStay) list = list.filter(t => s.time.m - t.since >= sit.minStay);
@@ -8341,7 +8426,7 @@ DTC.State = {
     if (sit.minM != null && m < sit.minM) return false;
     if (sit.maxM != null && m > sit.maxM) return false;
     if (sit.season && !sit.season.includes(md.season)) return false;
-    if (sit.needEmpty && !DTC.Viewing.emptyRooms().length) return false;
+    if (sit.needEmpty && !DTC.Viewing.emptyRooms('one').length) return false;
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
     if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
@@ -8358,7 +8443,7 @@ DTC.State = {
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f)).replace(/\{canHo:(\w+)\}/g, (_, f) => DTC.Apts.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -8390,6 +8475,7 @@ DTC.State = {
       if (DTC.Rival.effect(e, who, ctx)) continue;             // Trọ Xanh (V2 Bước 6): { rival: { rep, rel, mode } } · { loseViewers }
       if (DTC.BigEvents.effect(e, who, ctx)) continue;         // sự kiện lớn (V2 Bước 6): { event } · { flood } · { blackout, gen } · { rentAll }
       if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;
+      if (DTC.Apts.sitEffect(e, who, ctx)) continue;              // căn hộ mini (Chương 3): { apt: 'move' | 'split' | 'cut' | 'visaRisk' }
       if (DTC.Spots.sitEffect(e, who, ctx)) continue;
       if (DTC.Hui.sitEffect(e, who, ctx)) continue;
       if (DTC.Pets.sitEffect(e, who, ctx)) continue;              // thú cưng nhà mình: { pet: 'adopt' | 'later' | 'trap' | 'wantCat' | 'contest' }
@@ -8785,7 +8871,7 @@ DTC.State = {
       for (const b of s.book) {
         if (b.returnAt == null || b.returned || m < b.returnAt) continue;
         if (m > b.returnAt + 3) { b.returned = 'thoi'; continue; }      // đợi hoài không có phòng: thôi
-        if (!DTC.Viewing.emptyRooms().length) continue;
+        if (!DTC.Viewing.emptyRooms('one').length) continue;
         DTC.Viewing.addReturning(b);
         b.returned = true;
       }
@@ -8851,7 +8937,7 @@ DTC.State = {
 
   // Phòng trống, ưu tiên sát vách phòng của t
   function emptyNear(t) {
-    const empty = DTC.Viewing.emptyRooms();
+    const empty = DTC.Viewing.emptyRooms('one');   // căn hộ (Chương 3) để cho khách thuê căn hộ
     return empty.find(id => t && DTC.Neighbors.adjacent(id, t.room)) || empty[0] || null;
   }
 
@@ -9003,7 +9089,7 @@ DTC.State = {
     // Vy – Vân: Vân dọn sang phòng trống
     'vyvan.tach': ({ t, ctx }) => {
       if (!t) return;
-      const room = DTC.Viewing.emptyRooms().find(id => !DTC.Neighbors.adjacent(id, t.room)) || emptyNear(t);
+      const room = DTC.Viewing.emptyRooms('one').find(id => !DTC.Neighbors.adjacent(id, t.room)) || emptyNear(t);
       if (!room) { ctx.result = 'Hết phòng trống rồi. Hai chị em đành ở chung, mặt nặng mày nhẹ.'; return; }
       const look = JSON.parse(JSON.stringify(t.look));
       look.hairColor = '#7e8cf2'; look.topColor = '#5fd0c0';
@@ -9834,7 +9920,7 @@ DTC.State = {
       for (const k of Object.keys(h.warned)) if (Number(k.split(':')[0]) < m) delete h.warned[k];
       if (h.rep > D().fadeAbove) this.shift(-Math.max(1, Math.round((h.rep - D().fadeAbove) * D().fadeRate)), 'Lâu ngày hàng xóm cũng quên', true);
       for (const p of D().places) h.close[p.id] = Math.max(0, h.close[p.id] - D().closeFade);
-      if (this.perks && h.sonM !== m && DTC.Viewing.emptyRooms().length) {
+      if (this.perks && h.sonM !== m && DTC.Viewing.emptyRooms('one').length) {
         h.sonM = m;
         if (DTC.Viewing.addFriend({ id: 'anhSon', call: 'anh Sơn' })) DTC.emit('hood:refer', { from: placeOf('anhSon') });
       }
@@ -9934,7 +10020,7 @@ DTC.State = {
       r.rep = U.clamp(r.rep + U.clamp(base - r.rep, -D().drift, D().drift) + U.rand(-D().noise, D().noise), 1.5, 4.8);
       r.rep = Math.round(r.rep * 100) / 100;
       r.full = U.clamp(Math.round((r.rep - 2.4) * 4) + U.int(-1, 1) + Math.min(2, r.poached), 1, D().rooms);
-      if (r.mode === 'hoa' && DTC.Viewing.emptyRooms().length && U.chance(D().hoaRefer)) {
+      if (r.mode === 'hoa' && DTC.Viewing.emptyRooms('one').length && U.chance(D().hoaRefer)) {
         if (DTC.Viewing.addFriend({ id: 'chuHai', call: 'chú Hai' })) DTC.emit('rival:refer', {});
       }
       this.scheduleChain();
@@ -10019,7 +10105,7 @@ DTC.State = {
 
   // Tình huống thi công còn hợp lúc này không (cần có ai / có gì để xảy ra)
   const fits = {
-    'mt-cong-nhan': () => DTC.Viewing.emptyRooms().length > 0,
+    'mt-cong-nhan': () => DTC.Viewing.emptyRooms('one').length > 0,
     'mt-cam-duong': () => DTC.Tenants.list().some(t => t.type === 'shipper' && t.leavingAt == null),
     'mt-nut-tuong': () => DTC.Tenants.list().some(t => DTC.House.floorOf(t.room) === 0 && t.leavingAt == null),
     'mt-chu-hai-ha-gia': () => DTC.Rival.open,
@@ -10169,7 +10255,7 @@ DTC.State = {
 
     // Công nhân metro thuê ngắn hạn (mt-cong-nhan): trả trước, hết hạn tự dọn đi
     worker() {
-      const s = DTC.state, W = MD().worker, room = U.pick(DTC.Viewing.emptyRooms());
+      const s = DTC.state, W = MD().worker, room = U.pick(DTC.Viewing.emptyRooms('one'));
       if (!room || DTC.Tenants.get('cn-metro')) return false;
       const m = s.time.m, rent = Math.round(DTC.House.fairPrice(room) * W.priceMul / 10000) * 10000;
       for (const v of DTC.state.viewing.list.filter(x => x.room === room)) DTC.Viewing.remove(v, 'hetPhong', true);
@@ -10310,11 +10396,12 @@ DTC.State = {
     },
 
     // ----- Cải tạo / đổi lại -----
-    // Lý do chưa cải tạo được (null = được): khoa · da · coNguoi · tien
+    // Lý do chưa cải tạo được (null = được): khoa · da · canHo · coNguoi · tien
     whyNotBuild() {
       const k = K(), r = DTC.House.get(D().room);
       if (!this.on) return 'khoa';
       if (k.stage !== 'none') return 'da';
+      if (DTC.Apts.get(D().room)) return 'canHo';                    // Chương 3: P1 đang là một nửa căn hộ
       if (!r || r.tenant) return 'coNguoi';
       if (DTC.state.money < D().cost) return 'tien';
       return null;
@@ -10326,9 +10413,9 @@ DTC.State = {
       k.saved = JSON.parse(JSON.stringify(s.rooms[i]));
       s.rooms.splice(i, 1);
       // Người đang xem P1: chuyển sang phòng trống khác, hết phòng thì về
-      const left = DTC.Viewing.emptyRooms();
       for (const v of s.viewing.list.slice()) {
         if (v.room !== id) continue;
+        const left = DTC.Viewing.roomsFor(v);
         if (left.length) v.room = U.pick(left); else DTC.Viewing.remove(v, 'hetPhong', !v.arrived);
       }
       Object.assign(k, { stage: 'build', untilM: s.time.m + D().buildMonths, apps: [], shop: null });
@@ -10599,6 +10686,253 @@ DTC.State = {
     get fillCount() { return this.active && K().stage === 'shop' ? 1 : 0; },
 
     log(text) { const k = K(); k.log.unshift({ m: DTC.state.time.m, text }); k.log.length = Math.min(k.log.length, 12); },
+  });
+})();
+;// ===== js/systems/apartments.js
+// Căn hộ mini (Chương 3 Bước 4). Số liệu: data/apts.js. Vẽ: js/gfx/scene.js (room, r.apt). Nút: js/ui/room-panel.js.
+//   - Gộp hai phòng trống kề nhau cùng tầng: phòng trái (A) giữ mã, phòng phải (B) rời state.rooms (cất trong apt.saved, như P1 làm ki-ốt).
+//     Thi công 1 tháng (hai phòng đóng, phòng sát bên ồn). Xong: một căn rộng gấp đôi, giá hợp lý = 2 phòng × 1,35.
+//   - Người xem căn hộ: chỉ gia đình / người nước ngoài / dân văn phòng / cặp đôi, 1–2 người, ngân sách 4–7 triệu (viewing.js).
+//   - Người ở căn hộ: rộng rãi +2, hàng xóm tác động ×0,5, thiếu máy lạnh / nước nóng thì −3 mỗi món.
+//   - Tách lại (khi trống): 10 triệu, 1 tháng, B quay lại với cấp nâng cấp của căn hộ.
+//   Tình huống: ch-sinh-nhat, ch-giay-to (bốc ngẫu nhiên, who 'apt:kiểu') · ch-chuyen (người ở phòng đơn xin qua căn hộ trống, hẹn)
+//   · ch-tach (căn hộ trống 2 tháng, Cô Ba gợi ý tách / giảm giá, hẹn).
+// state.apts = { list: { A: { a, b, stage: 'build' | 'done' | 'split', untilM, saved (trạng thái phòng B), idle, cut, askedM } },
+//                tach (căn hộ đang hỏi ch-tach), log: [{ m, text }] }
+// Sự kiện: apt:build { apt } · apt:ready { apt } · apt:split { apt } · apt:splitDone { a, b } · apt:visaLeave { tenant }
+(function () {
+  const U = DTC.util;
+  const D = () => DTC.data.apts;
+  const H = () => DTC.data.house;
+  const A = () => DTC.state.apts;
+  const cache = {};                          // bố cục gộp, giữ cùng một đối tượng (people.js so sánh bằng ===)
+
+  const lay = id => H().rooms.find(r => r.id === id);
+  const order = id => H().rooms.findIndex(r => r.id === id);
+
+  DTC.module('Apts', {
+    newGame(s) { s.apts = { list: {}, tach: null, log: [] }; },
+    afterLoad(s) { if (!s.apts) this.newGame(s); },
+
+    init() {
+      DTC.on('month:start', () => this.monthStart());
+      DTC.on('viewer:accepted', ({ tenant }) => { const x = this.get(tenant.room); if (x) { x.idle = 0; x.cut = false; } });
+    },
+
+    get on() { return !!(DTC.state && DTC.state.apts) && DTC.Chapters.has(D().unlock); },
+    list() { return DTC.state && DTC.state.apts ? Object.values(A().list) : []; },
+    get(id) { return DTC.state && DTC.state.apts ? A().list[id] || null : null; },
+    // Căn hộ có B là id (phòng phải đã gộp vào)
+    ofB(id) { return this.list().find(x => x.b === id) || null; },
+    isApt(id) { const x = this.get(id); return !!x && x.stage === 'done'; },
+    // Đang thi công gộp / tách: không cho thuê
+    closed(id) { const x = this.get(id); return !!x && x.stage !== 'done'; },
+    label(id) { const x = this.get(id); return x ? 'Căn hộ ' + x.a + '–' + x.b.slice(1) : id; },
+    short(id) { const x = this.get(id); return x ? x.a + '–' + x.b.slice(1) : id; },
+
+    // Bố cục gộp (A + B), có apt: true để cảnh vẽ khác. null nếu id không phải căn hộ
+    layout(id) {
+      const x = this.get(id);
+      if (!x) return null;
+      const k = x.a + '|' + x.b, c = cache[k];
+      if (c) return c;
+      const a = lay(x.a), b = lay(x.b);
+      return (cache[k] = Object.assign({}, a, { w: a.w + b.w, apt: true, b: x.b, half: a.w, paintB: b.paint }));
+    },
+
+    // ----- Gộp -----
+    // Phòng có thể gộp với id: phòng kề trái / phải cùng tầng, đều đã xây, đều trống, chưa là căn hộ, không phải ki-ốt
+    partners(id) {
+      const me = lay(id);
+      if (!me || !DTC.House.get(id) || this.get(id) || this.ofB(id)) return [];
+      return H().rooms.filter(r => r.id !== id && r.floor === me.floor && (r.x + r.w === me.x || me.x + me.w === r.x)
+        && DTC.House.get(r.id) && !this.get(r.id) && !this.ofB(r.id)).map(r => r.id);
+    },
+    // Lý do chưa gộp được (null = được): khoa · max · coNguoi · kiot · tien
+    whyNotMerge(x, y) {
+      if (!this.on) return 'khoa';
+      if (this.list().length >= D().max) return 'max';
+      if ([x, y].some(id => { const r = DTC.House.get(id); return !r || r.tenant; })) return 'coNguoi';
+      if ([x, y].includes(DTC.data.kiosk.room) && DTC.Kiosk.active) return 'kiot';
+      if (DTC.state.money < D().cost) return 'tien';
+      return null;
+    },
+    merge(x, y) {
+      if (!this.partners(x).includes(y) || this.whyNotMerge(x, y)) return false;
+      const s = DTC.state, [a, b] = order(x) < order(y) ? [x, y] : [y, x];
+      DTC.Economy.add(-D().cost, 'Gộp ' + a + ' + ' + b + ' thành căn hộ', 'nangcap');
+      const ra = DTC.House.get(a), i = s.rooms.findIndex(r => r.id === b), rb = s.rooms[i];
+      // Căn hộ giữ cấp nâng cấp cao hơn của hai phòng, độ bền trung bình
+      for (const k of new Set(Object.keys(ra.levels).concat(Object.keys(rb.levels)))) ra.levels[k] = Math.max(ra.levels[k] || 0, rb.levels[k] || 0);
+      ra.durability = Math.round((ra.durability + rb.durability) / 2);
+      ra.leak = ra.leak || rb.leak;
+      const saved = JSON.parse(JSON.stringify(rb));
+      s.rooms.splice(i, 1);
+      const apt = A().list[a] = { a, b, stage: 'build', untilM: s.time.m + D().months, saved, idle: 0, cut: false, askedM: -9 };
+      this.moveViewers([a, b]);
+      this.log('Gộp ' + a + ' + ' + b + ' thành căn hộ');
+      DTC.emit('apt:build', { apt });
+      return true;
+    },
+
+    // ----- Tách -----
+    whyNotSplit(id) {
+      const x = this.get(id);
+      if (!x) return 'khong';
+      if (x.stage !== 'done') return 'dang';
+      if (DTC.House.get(x.a).tenant) return 'coNguoi';
+      if (DTC.state.money < D().splitCost) return 'tien';
+      return null;
+    },
+    split(id) {
+      if (this.whyNotSplit(id)) return false;
+      const s = DTC.state, x = this.get(id);
+      DTC.Economy.add(-D().splitCost, 'Tách ' + this.label(id) + ' lại hai phòng', 'nangcap');
+      Object.assign(x, { stage: 'split', untilM: s.time.m + D().months, cut: false });
+      this.moveViewers([x.a]);
+      this.log('Tách ' + this.label(id) + ' lại thành ' + x.a + ', ' + x.b);
+      DTC.emit('apt:split', { apt: x });
+      return true;
+    },
+    // Tách xong: trả B về state.rooms (theo thứ tự trong data/house.js), mang cấp nâng cấp của căn hộ
+    finishSplit(x) {
+      const s = DTC.state, ra = DTC.House.get(x.a);
+      const room = Object.assign(x.saved || { id: x.b, broken: [] }, { tenant: null, levels: JSON.parse(JSON.stringify(ra.levels)), durability: ra.durability, leak: false });
+      const at = s.rooms.findIndex(r => order(r.id) > order(room.id));
+      s.rooms.splice(at < 0 ? s.rooms.length : at, 0, room);
+      delete A().list[x.a];
+      delete cache[x.a + '|' + x.b];
+      if (A().tach === x.a) A().tach = null;
+      this.log('Tách xong: ' + x.a + ', ' + x.b + ' lại là hai phòng');
+      DTC.Viewing.batch([x.a, x.b]);
+      DTC.emit('apt:splitDone', { a: x.a, b: x.b });
+    },
+
+    // Người đang xem mấy phòng này: qua phòng trống khác hợp với họ, hết thì về
+    moveViewers(ids) {
+      for (const v of DTC.state.viewing.list.slice()) {
+        if (!ids.includes(v.room)) continue;
+        const left = DTC.Viewing.roomsFor(v);
+        if (left.length) v.room = U.pick(left); else DTC.Viewing.remove(v, 'hetPhong', !v.arrived);
+      }
+    },
+
+    // ----- Giá -----
+    // Giá hợp lý căn hộ: (giá một phòng như A) × 2 × 1,35, Cô Ba gợi ý giảm thì −10%
+    priceMul(id) { const x = this.get(id); return x ? 2 * D().priceMul * (x.cut ? 1 - D().cut : 1) : 1; },
+
+    // ----- Người xem -----
+    viewerTypes() { return D().types.filter(id => { const t = DTC.data.tenantTypes.find(k => k.id === id); return t && (t.chapter || 1) <= DTC.Chapters.n; }); },
+
+    // ----- Đầu tháng -----
+    monthStart() {
+      const s = DTC.state, m = s.time.m;
+      if (!A()) return;
+      for (const x of this.list()) {
+        if (x.stage === 'build' && m >= x.untilM) {
+          x.stage = 'done';
+          this.log(this.label(x.a) + ' làm xong, dán giấy cho thuê căn hộ');
+          DTC.Viewing.batch([x.a]);
+          DTC.emit('apt:ready', { apt: x });
+        } else if (x.stage === 'split' && m >= x.untilM) { this.finishSplit(x); continue; }
+        if (x.stage !== 'done') continue;
+        const tenant = DTC.House.get(x.a).tenant;
+        x.idle = tenant ? 0 : x.idle + 1;
+        if (tenant) x.cut = false;
+        // Trống lâu: Cô Ba gợi ý tách lại hoặc giảm giá (mỗi căn hỏi cách nhau ít nhất 3 tháng)
+        if (!tenant && x.idle >= D().idleTach && m - x.askedM >= 3 && !DTC.Situations.waiting('ch-tach')) {
+          x.askedM = m; A().tach = x.a;
+          DTC.Situations.schedule('ch-tach', null, null, s.time.day + U.rand(2, 6));
+        }
+      }
+      this.movers();
+      this.visa();
+    },
+
+    // Người ở phòng đơn muốn ở rộng (thăng chức, có em bé, cưới / ở chung) xin qua căn hộ trống
+    // Chỉ người có tiền: kiểu người xem căn hộ (gia đình, văn phòng, nước ngoài, cặp đôi) hoặc vừa thăng chức
+    wantsRoom(t) {
+      const st = t.stage && t.stage.id;
+      const rich = D().types.includes(t.type) || st === 'thangChuc';
+      return rich && (D().moveStages.includes(st) || t.married || t.name.includes(' và ') || t.type === 'gia-dinh') && t.leavingAt == null && !this.get(t.room);
+    },
+    movers() {
+      const s = DTC.state, empty = this.list().filter(x => x.stage === 'done' && !DTC.House.get(x.a).tenant);
+      if (!empty.length || DTC.Situations.waiting('ch-chuyen')) return;
+      const list = DTC.Tenants.list().filter(t => this.wantsRoom(t) && t.aptAskM !== s.time.m - 1 && !(t.aptAskM > s.time.m - 4));
+      if (!list.length || !U.chance(0.6)) return;
+      const t = U.pick(list);
+      t.aptAskM = s.time.m;
+      DTC.Situations.schedule('ch-chuyen', t.id, null, s.time.day + U.rand(3, 10));
+    },
+    // ch-giay-to làm qua loa: tháng sau 20% dọn đi
+    visa() {
+      const m = DTC.state.time.m;
+      for (const t of DTC.Tenants.list()) {
+        if (t.visaRisk == null || t.visaRisk >= m) continue;
+        const go = t.leavingAt == null && U.chance(D().visaLeave);
+        delete t.visaRisk;
+        if (!go) continue;
+        t.leavingAt = m; t.sudden = true;
+        DTC.emit('apt:visaLeave', { tenant: t });
+      }
+    },
+
+    // ----- Hài lòng -----
+    parts(t) {
+      const x = this.get(t.room), out = [];
+      if (x && x.stage === 'done') {
+        out.push({ v: D().roomy, why: 'căn hộ rộng rãi' });
+        for (const n of D().needs) if (DTC.Upkeep.level(t.room, n.line) < n.lv) out.push({ v: -D().needGrief, why: n.why });
+      }
+      // Đang đục tường gộp / tách: phòng sát bên (cùng tầng hoặc ngay trên / dưới) ồn
+      const busy = this.list().filter(y => y.stage !== 'done');
+      if (busy.some(y => y.a !== t.room && DTC.House.closeness(t.room, y.a) >= DTC.CONFIG.neighbors.verticalFactor)) out.push({ v: -D().noise, why: 'đục tường làm căn hộ' });
+      return out;
+    },
+    // Hàng xóm tác động ít hơn khi ở căn hộ
+    neighborMul(t) { return this.isApt(t.room) ? D().neighborMul : 1; },
+
+    // ----- Tình huống: { apt: 'move' | 'split' | 'cut' | 'visaRisk' } -----
+    sitEffect(e, who, ctx) {
+      if (!e.apt) return false;
+      const s = DTC.state;
+      if (e.apt === 'move' && who) {
+        const x = this.list().find(y => y.stage === 'done' && !DTC.House.get(y.a).tenant);
+        if (!x) return true;
+        const from = who.room;
+        DTC.House.get(from).tenant = null;
+        DTC.House.get(x.a).tenant = who.id;
+        who.room = x.a;
+        who.rent = Math.round(DTC.House.fairPrice(x.a) * (1 - D().moveCut) / 50000) * 50000;
+        who.happy = U.clamp(who.happy + 6, 0, 100);
+        x.idle = 0; x.cut = false;
+        DTC.emit('tenant:move', { tenant: who, from, to: x.a });
+        DTC.Viewing.batch([from]);
+      } else if (e.apt === 'split') {
+        const id = A().tach, why = id ? this.whyNotSplit(id) : 'khong';
+        if (!why) this.split(id);
+        else if (ctx) ctx.result = why === 'tien' ? 'Chưa đủ ' + U.moneyShort(D().splitCost) + ' để tách. Thôi để căn hộ vậy, có tiền rồi tính (bấm vào căn hộ để tách).'
+          : why === 'coNguoi' ? 'Ủa, căn hộ vừa có người thuê rồi. Khỏi tách!' : 'Căn hộ đang thi công rồi.';
+      } else if (e.apt === 'cut') {
+        const x = this.get(A().tach);
+        if (x) x.cut = true;
+      } else if (e.apt === 'visaRisk' && who) who.visaRisk = s.time.m;
+      return true;
+    },
+    // Chữ cho tình huống: {canHo:ten} {canHo:gia} {canHo:giaMoi}
+    text(f) {
+      const x = this.get(A().tach) || this.list().find(y => y.stage === 'done' && !DTC.House.get(y.a).tenant) || this.list()[0];
+      if (!x) return '';
+      if (f === 'ten') return this.label(x.a);
+      const fair = DTC.House.fairPrice(x.a);
+      if (f === 'gia') return U.moneyShort(fair);
+      if (f === 'giaMoi') return U.moneyShort(Math.round(fair * (1 - D().moveCut) / 50000) * 50000);
+      if (f === 'giam') return U.moneyShort(Math.round(fair * (1 - D().cut) / 10000) * 10000);
+      return '';
+    },
+
+    log(text) { const L = A().log; L.push({ m: DTC.state.time.m, text }); if (L.length > 20) L.shift(); },
   });
 })();
 ;// ===== js/systems/spots.js
@@ -13219,11 +13553,12 @@ DTC.State = {
 
   const FL = D.floors;
   const roomOf = t => DTC.House.layout(t.room);
-  const bedX = room => room.x + D.bed.x + 9;
+  const bedL = room => room.x + (room.apt ? room.half : 0) + D.bed.x;   // căn hộ: giường ở nửa phải (phòng ngủ)
+  const bedX = room => bedL(room) + 9;
   // Tầng đang đứng (tầng có chỗ đặt chân gần y nhất) và có đang ở trong phòng không
   const floorAt = y => { let best = 0, bd = 1e9; FL.forEach((f, i) => { const d = Math.min(Math.abs(y - f.feet), Math.abs(y - f.walk)); if (d < bd) { bd = d; best = i; } }); return best; };
   const inRoomY = y => Math.abs(y - FL[floorAt(y)].feet) < 1;
-  const roomAt = (x, f) => D.rooms.find(r => r.floor === f && x >= r.x && x < r.x + r.w);
+  const roomAt = (x, f) => DTC.House.builtLayouts().find(r => r.floor === f && x >= r.x && x < r.x + r.w);   // căn hộ: bố cục gộp
   const tenantOf = a => a.visitor || DTC.Tenants.get(a.id);     // người xem phòng: hồ sơ người xem
   const night = h => h >= 21.2 || h < 6.3;          // giờ ngủ
   // Sân thượng (Chương 3, có tầng 3): leo thang sắt (D.roofLadder) từ ban công tầng trên cùng, đứng trên mép lan can mái
@@ -13486,7 +13821,7 @@ DTC.State = {
   function drawSleepers(g) {
     for (const a of actors) {
       if (!a.sleeping) continue;
-      const t = tenantOf(a), room = roomOf(t), bx = room.x + D.bed.x;
+      const t = tenantOf(a), room = roomOf(t), bx = bedL(room);
       const cv = DTC.Sprites.get(t.look, 'down', 0, 'ngu', OUTDOOR);
       const fl = room.bottom;
       g.drawImage(cv, 0, 0, cv.width, 17, bx - 3, fl - 28, cv.width, 17);
@@ -13561,7 +13896,7 @@ DTC.State = {
       if (!a.sleeping) continue;
       const room = roomOf(tenantOf(a)), k = (zz + a.x * 0.01) % 2;
       g.fillStyle = 'rgba(255, 255, 255, ' + (1 - k / 2) + ')';
-      g.fillText('z', room.x + D.bed.x + 12 + k * 2, room.bottom - 30 - k * 4);
+      g.fillText('z', bedL(room) + 12 + k * 2, room.bottom - 30 - k * 4);
     }
     for (const a of actors.slice().sort((p, q) => q.y - p.y)) {
       if (a.bubble && !a.out && !a.sleeping) bubble(g, a.bubble.text, a.x, a.y - 27, v, placed);
@@ -13677,7 +14012,7 @@ DTC.State = {
         if (a.out || a.leaving) continue;
         let hit;
         if (a.sleeping) {
-          const rm = roomOf(tenantOf(a)), bx = rm.x + D.bed.x;
+          const rm = roomOf(tenantOf(a)), bx = bedL(rm);
           hit = x >= bx && x < bx + D.bed.w && y >= rm.bottom - 26 && y < rm.bottom;
         } else hit = Math.abs(x - a.x) <= 7 && y >= a.y - 26 && y <= a.y + 1;
         if (hit) { DTC.emit(a.visitor ? 'viewer:tap' : 'person:tap', { id: a.id }); return true; }
@@ -14516,6 +14851,7 @@ DTC.State = {
 
   // ---------- Một phòng ----------
   function room(g, r, i) {
+    if (r.apt) { apt(g, r, i); return; }                         // căn hộ mini (Chương 3): hai phòng gộp
     const st = DTC.House.get(r.id), t = st && st.tenant ? DTC.Tenants.get(st.tenant) : null;
     const pr = ramp(r.paint), x = r.x, top = r.top, fl = r.bottom;   // theo tầng của phòng
     R(g, x, top, r.w, fl - top, r.paint);
@@ -14577,6 +14913,100 @@ DTC.State = {
     }
   }
 
+  // ---------- Căn hộ mini (Chương 3, js/systems/apartments.js) ----------
+  // Rộng gấp đôi: nửa trái phòng khách (sofa, TV, kệ), nửa phải phòng ngủ (giường, nâng cấp), vách giữa có cửa thông.
+  // Đang gộp / tách: tường giữa đục dở, bao xi măng, thang, giấy "ĐANG THI CÔNG".
+  function aptWindow(g, wx, wy, t, pr) {
+    const glass = rgb(mixRGB([170, 214, 230], [40, 52, 90], dark()));
+    R(g, wx, wy, 20, 14, '#e9e4da'); R(g, wx + 1, wy + 1, 18, 12, glass);   // khung nhôm trắng, kính lùa (không song sắt)
+    R(g, wx + 10, wy + 1, 1, 12, '#c9c4ba');
+    R(g, wx - 1, wy + 14, 22, 1, pr[0]);
+    if (t) {
+      const cur = ramp(t.look ? t.look.topColor : '#e5534b');
+      R(g, wx + 1, wy + 1, 4, 12, cur[1]); R(g, wx + 4, wy + 1, 1, 12, cur[3]);
+      R(g, wx + 15, wy + 1, 4, 12, cur[1]); R(g, wx + 15, wy + 1, 1, 12, cur[3]);
+    }
+  }
+  function apt(g, r, i) {
+    const x = DTC.Apts.get(r.id), st = DTC.House.get(r.id), t = st && st.tenant ? DTC.Tenants.get(st.tenant) : null;
+    const X = r.x, H = r.half, BX = X + H, top = r.top, fl = r.bottom, pa = ramp(r.paint), pb = ramp(r.paintB);
+    const busy = !x || x.stage !== 'done', now = performance.now() / 1000;
+    R(g, X, top, H, fl - top, r.paint); R(g, BX, top, H, fl - top, r.paintB);
+    R(g, X, top, H, 2, pa[3]); R(g, BX, top, H, 2, pb[3]);
+    R(g, X, fl - 10, r.w, 1, pa[3]); R(g, X, fl - 9, H, 6, pa[1]); R(g, BX, fl - 9, H, 6, pb[1]);
+    if (st && st.durability < 50) for (let k = 0; k < 6; k++) {   // tường bong tróc
+      const px = X + 4 + Math.floor(hash(i * 13 + k) * (r.w - 10)), py = top + 4 + Math.floor(hash(i * 7 + k) * 30);
+      R(g, px, py, 3, 2, pa[3]);
+    }
+    R(g, X, fl - 3, r.w, 3, '#9c6b45'); R(g, X, fl - 3, r.w, 1, '#c08a5c');   // sàn gỗ
+    for (let k = X + 7; k < X + r.w; k += 9) R(g, k, fl - 2, 1, 2, '#7f5536');
+    aptWindow(g, X + 21, top + 7, busy ? null : t, pa); aptWindow(g, BX + 21, top + 7, busy ? null : t, pb);
+    const lit = !busy && t && P() && P().lampOn(r.id);
+    for (const cx of [X + 30, BX + 30]) { R(g, cx, top, 1, 3, '#5b4636'); R(g, cx - 1, top + 3, 3, 2, lit ? '#fff1b0' : '#d8d2c0'); }
+
+    if (busy) {                                                  // đang thi công: tường giữa đục dở
+      R(g, BX - 1, top, 3, 12, '#cdb592');
+      for (let k = 0; k < 5; k++) R(g, BX - 2 + (k % 3), top + 12 + k * 3, 2 + (k % 2), 2, '#bfa67f');
+      R(g, BX - 9, fl - 6, 18, 3, '#a99f8c'); R(g, BX - 6, fl - 8, 10, 2, '#bdb3a0');   // đống gạch vụn
+      R(g, X + 8, fl - 11, 9, 8, '#d8cfb8'); R(g, X + 8, fl - 11, 9, 1, '#efe7d2'); R(g, X + 10, fl - 8, 5, 1, '#9a8f78');   // bao xi măng
+      R(g, X + 18, fl - 8, 8, 5, '#9aa3ad'); R(g, X + 19, fl - 9, 6, 1, '#c9cfd6');      // xô hồ
+      for (let k = 0; k < 6; k++) R(g, BX + 34 + (k % 2) * 6, fl - 6 - k * 5, 1, 5, '#a8744f');   // thang chữ A
+      R(g, BX + 34, fl - 31, 7, 1, '#a8744f');
+      R(g, BX + 12, top + 24, 26, 9, '#f4f1ea'); R(g, BX + 12, top + 24, 26, 1, '#d9d2c2');
+      g.save(); g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8362b';
+      g.fillText(x && x.stage === 'split' ? 'ĐANG TÁCH' : 'ĐANG LÀM', BX + 25, top + 31);
+      g.restore();
+      if (Math.floor(now * 3) % 2) R(g, BX - 4 + Math.floor(hash(Math.floor(now * 3)) * 8), top + 14, 2, 2, '#e8dcc0');   // bụi bay
+      return;
+    }
+
+    // Vách giữa có cửa thông
+    R(g, BX - 1, top, 3, fl - top - 25, '#cdb592'); R(g, BX + 1, top, 1, fl - top - 25, '#b39a76');
+    R(g, BX - 3, fl - 25, 7, 1, '#8a5a3c'); R(g, BX - 3, fl - 24, 1, 21, '#8a5a3c'); R(g, BX + 3, fl - 24, 1, 21, '#8a5a3c');
+    // Phòng ngủ (nửa phải): nâng cấp theo cấp như một phòng thường
+    const half = { id: r.id, x: BX, w: H, top, bottom: fl, floor: r.floor };
+    if (st) DTC.Art.room(g, half, st, lit, now);
+    const L = (st && st.levels) || {};
+    if ((L['lam-mat'] || 0) >= 2) { R(g, X + 3, top + 3, 16, 6, '#ffffff'); R(g, X + 4, top + 7, 14, 1, '#b8c2c9'); R(g, X + 16, top + 4, 2, 1, lit ? '#6cc08b' : '#9aa3ad'); }   // máy lạnh phòng khách
+    // Phòng khách (nửa trái): sofa, kệ TV, thảm, cây
+    R(g, X + 5, fl - 12, 20, 4, '#5e7fa8'); R(g, X + 5, fl - 15, 20, 3, '#6f92bd'); R(g, X + 5, fl - 15, 20, 1, '#8fb0d6');   // sofa
+    R(g, X + 4, fl - 13, 2, 7, '#4d6b90'); R(g, X + 24, fl - 13, 2, 7, '#4d6b90'); R(g, X + 6, fl - 8, 1, 5, '#3a2a22'); R(g, X + 23, fl - 8, 1, 5, '#3a2a22');
+    R(g, X + 9, fl - 14, 4, 2, '#f2c14e');                                                                                 // gối tựa
+    R(g, X + 32, fl - 9, 20, 6, '#8a5a3c'); R(g, X + 32, fl - 9, 20, 1, '#a8744f'); R(g, X + 41, fl - 7, 2, 1, '#3a2a22');   // kệ TV
+    R(g, X + 34, fl - 22, 16, 11, '#22252b'); R(g, X + 35, fl - 21, 14, 9, lit ? (Math.floor(now / 2) % 2 ? '#6fb3d8' : '#8fd0a0') : '#30343c'); R(g, X + 41, fl - 11, 2, 2, '#22252b');   // TV
+    R(g, X + 10, fl - 3, 30, 1, '#c97a5a');                                                                                // thảm
+    R(g, X + 54, fl - 7, 4, 4, '#b0563c'); R(g, X + 53, fl - 13, 6, 6, '#5f9e58'); R(g, X + 54, fl - 15, 3, 2, '#77b86e');   // chậu cây
+    if (t) {
+      bed(g, BX + D.bed.x, fl, t, (L['noi-that'] || 0) >= 2);
+      R(g, BX + 46, top + 9, 6, 7, '#f4f1ea'); R(g, BX + 46, top + 9, 6, 2, '#d94c3d');   // lịch
+      if (t.type === 'gia-dinh' || (t.stage && t.stage.id === 'coEmBe')) {   // đồ chơi con nít, xe đẩy
+        R(g, X + 28, fl - 5, 3, 2, '#e5534b'); R(g, X + 31, fl - 5, 2, 2, '#ffd166'); R(g, X + 15, fl - 6, 3, 3, '#6cc08b');
+        R(g, BX + 34, fl - 11, 9, 5, '#e9a3b8'); R(g, BX + 33, fl - 13, 3, 3, '#d98aa0'); R(g, BX + 35, fl - 6, 1, 2, '#3a2a22'); R(g, BX + 41, fl - 6, 1, 2, '#3a2a22');
+      } else if (t.type === 'nuoc-ngoai') {                      // vali dán sticker, cờ nhỏ
+        R(g, BX + 36, fl - 15, 9, 12, '#3d6fa8'); R(g, BX + 36, fl - 15, 9, 1, '#5b8fc9'); R(g, BX + 39, fl - 17, 3, 2, '#22252b');
+        R(g, BX + 38, fl - 12, 2, 2, '#ffd166'); R(g, BX + 42, fl - 9, 2, 2, '#e5534b');
+      } else if (t.type === 'van-phong') {                       // bàn làm việc, laptop
+        R(g, BX + 33, fl - 13, 16, 2, '#a8744f'); R(g, BX + 34, fl - 11, 1, 8, '#7a4c30'); R(g, BX + 47, fl - 11, 1, 8, '#7a4c30');
+        R(g, BX + 37, fl - 18, 8, 5, '#9aa3ad'); R(g, BX + 38, fl - 17, 6, 3, lit ? '#7fc8f8' : '#4b5563');
+      } else {                                                   // cặp đôi: khung ảnh đôi, gấu bông
+        R(g, X + 6, top + 10, 10, 8, '#c9a24a'); R(g, X + 7, top + 11, 8, 6, '#f4d6dc'); R(g, X + 9, top + 13, 2, 2, '#e5534b'); R(g, X + 11, top + 13, 2, 2, '#e5534b');
+        R(g, BX + 36, fl - 9, 6, 6, '#c98a5a'); R(g, BX + 37, fl - 11, 4, 3, '#d9a070');
+      }
+    } else {
+      R(g, X + 16, top + 25, 30, 9, '#f4f1ea'); R(g, X + 16, top + 25, 30, 1, '#d9d2c2');   // giấy "Cho thuê căn hộ"
+      g.save(); g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8362b';
+      g.fillText('CĂN HỘ', X + 31, top + 32);
+      g.restore();
+    }
+    if (st && st.broken && st.broken.length && Math.floor(now * 2) % 2) { const ic = DTC.Icons.canvas('sua'); if (ic) g.drawImage(ic, X + r.w - 10, top + 3); }
+    if (st && st.leak) {
+      R(g, BX + 40, top, 13, 3, '#a99f82');
+      const k = (now / 0.7) % 1;
+      R(g, BX + 47, top + 5 + Math.floor(k * (fl - top - 14)), 1, 2, '#6fb3d8');
+      R(g, BX + 44, fl - 9, 7, 6, '#3d7fc4'); R(g, BX + 44, fl - 9, 7, 1, '#7fb8e8');
+    }
+  }
+
   function bed(g, bx, fl, t, fancy) {
     const sheet = ramp(t.look ? t.look.acc || '#5bb8f0' : '#5bb8f0');
     R(g, bx, fl - 7, D.bed.w, 4, '#8a5a3c'); R(g, bx, fl - 4, 2, 1, '#6b4430'); R(g, bx + D.bed.w - 2, fl - 4, 2, 1, '#6b4430');
@@ -14622,9 +15052,9 @@ DTC.State = {
     g.font = '6px ' + TEXT; g.textAlign = 'center';
     for (const r of DTC.House.builtLayouts()) {
       if (r.floor !== floor) continue;
-      const cx = r.x + r.w / 2;
-      R(g, cx - 6, y, 12, 5, '#2f4f6a');
-      g.fillStyle = '#ffffff'; g.fillText(r.id, cx, y + 5);
+      const cx = r.x + r.w / 2, txt = r.apt ? DTC.Apts.short(r.id) : r.id, w = r.apt ? 20 : 12;   // căn hộ: biển vàng 'P6–7'
+      R(g, cx - w / 2, y, w, 5, r.apt ? '#8a6a2a' : '#2f4f6a');
+      g.fillStyle = r.apt ? '#ffe9a8' : '#ffffff'; g.fillText(txt, cx, y + 5);
     }
   }
 
@@ -14829,7 +15259,7 @@ DTC.State = {
   DTC.Render.layer('nha', 10, (g, v) => {
     ground(g, v);
     lots(g, v);
-    DTC.House.builtLayouts().forEach(r => room(g, r, D.rooms.indexOf(r)));
+    DTC.House.builtLayouts().forEach(r => room(g, r, D.rooms.findIndex(x => x.id === r.id)));
     walls(g); walkways(g); roof(g);
     DTC.House.builtLayouts().forEach(r => DTC.Art.roofItems(g, r, DTC.House.get(r.id)));   // đồ trên mái
     gate(g); yard(g); mural(g); stairs(g); roofLadder(g); DTC.Art.shared(g, performance.now() / 1000); junk(g);
@@ -25095,7 +25525,7 @@ DTC.State = {
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util, UP = DTC.data.upgrades, CD = DTC.CONFIG.durability;
-  let openId = null;
+  let openId = null, sure = null;   // sure: nút gộp / tách đang chờ bấm lần hai cho chắc
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -25119,7 +25549,7 @@ DTC.State = {
     box.appendChild(btn('tcard-x', '✕', close));
 
     const head = el('div', 'rp-head');
-    head.appendChild(el('h3', null, 'Phòng ' + r.id.slice(1)));
+    head.appendChild(el('h3', null, DTC.Apts.get(r.id) ? 'Căn hộ ' + DTC.Apts.short(r.id).slice(1) : 'Phòng ' + r.id.slice(1)));
     if (t) head.appendChild(btn('pill btn', cap(t.call) + ' ›', () => { close(); DTC.TenantCard.open(t.id); }));
     else head.appendChild(el('span', 'rp-note', 'Đang trống'));
     box.appendChild(head);
@@ -25136,6 +25566,7 @@ DTC.State = {
     const state = r.durability < CD.unrentableBelow ? 'Tồi tàn: không cho thuê được.' : r.durability < CD.brokenBelow ? 'Xuống cấp: hay hư vặt, giá hợp lý bị trừ ' + U.moneyShort(DTC.CONFIG.rent.brokenCut) + '.' : '';
     if (state) box.appendChild(el('p', 'tcard-leave', state));
     box.appendChild(el('p', 'rp-note', 'Giá hợp lý ' + U.money(DTC.House.fairPrice(r.id)) + (t ? ' · đang thuê ' + U.money(t.rent) : '')));
+    aptSection(box, r);
 
     // Sự cố
     box.appendChild(el('div', 'tcard-h', 'Sự cố'));
@@ -25174,6 +25605,44 @@ DTC.State = {
     }
   }
 
+  // Căn hộ mini (Chương 3, js/systems/apartments.js): gộp với phòng kề bên / tách lại. Bấm hai lần cho chắc.
+  function aptSection(box, r) {
+    const A = DTC.Apts, AD = DTC.data.apts, x = A.get(r.id);
+    if (!A.on || (!x && !A.partners(r.id).length)) return;
+    box.appendChild(el('div', 'tcard-h', 'Căn hộ mini'));
+    if (x && x.stage === 'build') { box.appendChild(el('p', 'rp-note', 'Đang đục tường gộp ' + x.a + ' + ' + x.b + '. Xong đầu tháng sau, phòng sát bên than ồn.')); return; }
+    if (x && x.stage === 'split') { box.appendChild(el('p', 'rp-note', 'Đang xây lại vách. Đầu tháng sau có lại ' + x.a + ' và ' + x.b + '.')); return; }
+    if (x) {
+      const miss = AD.needs.filter(n => DTC.Upkeep.level(r.id, n.line) < n.lv).map(n => UP.room.find(l => l.id === n.line).name.toLowerCase());
+      box.appendChild(el('p', 'rp-note', 'Người ở: rộng rãi +' + AD.roomy + ', hàng xóm tác động một nửa. '
+        + (miss.length ? 'Còn thiếu: ' + miss.join(', ') + ' (−' + AD.needGrief + ' mỗi món).' : 'Đủ máy lạnh, nước nóng.') + (x.cut ? ' Đang giảm 10%.' : '')));
+      const why = A.whyNotSplit(r.id), k = 'tach' + r.id;
+      const b = btn('big-btn small', sure === k ? 'Chắc chưa? Tách ' + U.moneyShort(AD.splitCost) : 'Tách lại hai phòng (' + U.moneyShort(AD.splitCost) + ')', () => {
+        if (sure !== k) { sure = k; render(); return; }
+        sure = null;
+        act(A.split(r.id), 'Bắt đầu tách ' + A.label(r.id) + ', xong đầu tháng sau');
+      });
+      b.disabled = !!why;
+      box.appendChild(row('Tách căn hộ', why === 'coNguoi' ? 'Đang có người ở: đợi trống mới tách được.' : '1 tháng thi công, phòng B lại cho thuê riêng.', b));
+      return;
+    }
+    for (const o of A.partners(r.id)) {
+      const why = A.whyNotMerge(r.id, o), k = 'gop' + o;
+      const pair = [r.id, o].sort((p, q) => DTC.data.house.rooms.findIndex(z => z.id === p) - DTC.data.house.rooms.findIndex(z => z.id === q));
+      const b = btn('big-btn small', sure === k ? 'Chắc chưa? ' + U.moneyShort(AD.cost) : 'Gộp ' + U.moneyShort(AD.cost), () => {
+        if (sure !== k) { sure = k; render(); return; }
+        sure = null;
+        const ok = A.merge(r.id, o);
+        if (ok) { openId = pair[0]; DTC.Scene.selected = pair[0]; }
+        act(ok, 'Bắt đầu gộp ' + pair.join(' + ') + ' thành căn hộ', true);
+      });
+      b.disabled = !!why;
+      const note = { max: 'Tối đa ' + AD.max + ' căn hộ.', coNguoi: 'Hai phòng phải cùng trống.', kiot: 'P1 đang là ki-ốt.', tien: 'Chưa đủ tiền.' }[why]
+        || 'Thành ' + pair[0] + '–' + pair[1].slice(1) + ': giá ~' + U.moneyShort(DTC.House.fairPrice(r.id) * 2 * AD.priceMul) + ', khách gia đình / văn phòng / nước ngoài / cặp đôi. 1 tháng thi công.';
+      box.appendChild(row('Gộp với ' + o, note, b));
+    }
+  }
+
   function act(ok, msg, upgrade) {
     if (!ok) return;
     DTC.Sound.play(upgrade ? 'buy' : 'coin');
@@ -25182,7 +25651,7 @@ DTC.State = {
   }
 
   function open(id) {
-    openId = id;
+    openId = id; sure = null;
     DTC.Scene.selected = id;
     $('room-panel').hidden = false;
     render();
@@ -25197,6 +25666,10 @@ DTC.State = {
     init() {
       DTC.on('room:tap', ({ id }) => { DTC.Sound.play('click'); open(id); });
       DTC.on('scene:tap', () => { if (openId) close(); });
+      // Căn hộ mini (Chương 3)
+      DTC.on('apt:ready', ({ apt }) => DTC.UI.toast(DTC.Apts.label(apt.a) + ' làm xong! Dán giấy cho thuê, chờ khách gia đình / văn phòng / nước ngoài.', 5000));
+      DTC.on('apt:splitDone', ({ a, b }) => DTC.UI.toast('Tách xong: ' + a + ' và ' + b + ' lại là hai phòng.', 4000));
+      DTC.on('apt:visaLeave', ({ tenant }) => DTC.UI.toast(cap(tenant.call) + ' không kịp gia hạn visa, cuối tháng này phải về nước.', 6000));
       // Hư vặt: người ở báo; người biết sửa đồ tự sửa
       DTC.on('room:break', ({ room, kind, tenant }) => {
         DTC.People.say(tenant.id, kind.say, 'than');
@@ -25213,7 +25686,7 @@ DTC.State = {
       if (!openId || $('room-panel').hidden) return;
       const r = DTC.House.get(openId);
       if (!r) { close(); return; }                 // phòng vừa thành ki-ốt (rời state.rooms): đóng bảng
-      const k = DTC.state.money + '|' + r.broken.join();
+      const x = DTC.Apts.get(openId), k = DTC.state.money + '|' + r.broken.join() + '|' + (x ? x.stage : '') + '|' + !!r.tenant;
       if (k !== this.k && !DTC.UI.pressing) { this.k = k; render(); }   // đang bấm dở thì chờ nhả tay
     },
   });
@@ -25772,7 +26245,7 @@ DTC.State = {
     }
 
     const act2 = el('div', 'tcard-actions');
-    const empty = DTC.Viewing.emptyRooms();
+    const empty = DTC.Viewing.emptyRooms('one');   // căn hộ: chỉ qua tình huống ch-chuyen (giá khác hẳn)
     if (empty.length && !t.evicted) act2.appendChild(btn('pill btn' + (moveOpen ? ' on' : ''), 'Đổi phòng (' + U.moneyShort(DTC.CONFIG.neighbors.moveCost) + ')', () => { moveOpen = !moveOpen; lastKey = ''; }));
     if (openId === 'bac-sau') {
       const g = btn('pill btn', 'Hỏi chuyện hàng xóm', gossip);
@@ -25949,6 +26422,7 @@ DTC.State = {
     if (v.friendOf) info.appendChild(el('p', 'vc-sub vc-friend', 'Bạn của ' + v.friendOf.call));
     if (v.returning) info.appendChild(el('p', 'vc-sub vc-friend', 'Người cũ, từng ở ' + v.returning.room + ' · chịu giá cao hơn 10%'));
     if (v.special) info.appendChild(el('p', 'vc-sub vc-special', '★ Người đặc biệt · chỉ ghé một lần'));
+    if (v.apt) info.appendChild(el('p', 'vc-sub vc-friend', 'Tìm căn hộ: kén chọn, cần máy lạnh + nước nóng'));
     head.appendChild(info);
     if (list.length > 1) {
       const i = list.indexOf(v), nav = el('div', 'vc-nav');
@@ -25970,12 +26444,12 @@ DTC.State = {
     if (cur.busy) return;            // đang chờ người xem trả lời / rời đi
 
     // Chọn phòng
-    const rooms = DTC.Viewing.emptyRooms();
-    box.appendChild(el('div', 'vc-label', 'Phòng'));
+    const rooms = DTC.Viewing.roomsFor(v);           // người xem căn hộ chỉ xem căn hộ (Chương 3)
+    box.appendChild(el('div', 'vc-label', v.apt ? 'Căn hộ' : 'Phòng'));
     const rr = el('div', 'vc-rooms');
     for (const id of rooms) {
       const fair = DTC.House.fairPrice(id), broken = DTC.House.get(id).durability < DTC.CONFIG.durability.brokenBelow;
-      const b = btn('pill btn' + (id === cur.room ? ' on' : ''), id + ' · ' + U.moneyShort(fair) + (broken ? ' · dột' : ''), () => {
+      const b = btn('pill btn' + (id === cur.room ? ' on' : ''), DTC.Apts.short(id) + ' · ' + U.moneyShort(fair) + (broken ? ' · dột' : ''), () => {
         cur.room = id; cur.price = DTC.House.fairPrice(id); v.room = id; render();
       });
       b.title = 'Giá hợp lý ' + U.money(fair);
@@ -26028,7 +26502,7 @@ DTC.State = {
     }
 
     const act = el('div', 'vc-actions');
-    act.appendChild(btn('big-btn', v.counter && cur.price === v.counter ? 'Chốt ' + U.moneyShort(v.counter) : 'Cho thuê ' + cur.room, offer));
+    act.appendChild(btn('big-btn', v.counter && cur.price === v.counter ? 'Chốt ' + U.moneyShort(v.counter) : 'Cho thuê ' + DTC.Apts.short(cur.room), offer));
     act.appendChild(btn('big-btn warn', 'Từ chối', refuse));
     act.appendChild(btn('big-btn alt', 'Để sau', close));
     box.appendChild(act);
@@ -26051,7 +26525,7 @@ DTC.State = {
       cur.mood = 'vui';
       cur.busy = true;
       render();
-      DTC.UI.toast(cap(v.call) + ' thuê ' + cur.room + ' giá ' + U.moneyShort(cur.price) + (cur.deposit ? ', đã nhận cọc' : '')
+      DTC.UI.toast(cap(v.call) + ' thuê ' + DTC.House.label(cur.room) + ' giá ' + U.moneyShort(cur.price) + (cur.deposit ? ', đã nhận cọc' : '')
         + (cur.contract && DTC.Contracts.on ? ', hợp đồng ' + cur.contract + ' tháng' : '') + '. Nhớ đăng ký tạm trú (bấm vào người đó).', 4500);
       setTimeout(next, 1300);
     } else if (r.result === 'mac') {
@@ -26089,7 +26563,7 @@ DTC.State = {
   function open(id) {
     const v = DTC.Viewing.get(id);
     if (!v) return;
-    const room = DTC.Viewing.emptyRooms().includes(v.room) ? v.room : DTC.Viewing.emptyRooms()[0];
+    const fit = DTC.Viewing.roomsFor(v), room = fit.includes(v.room) ? v.room : fit[0];
     if (!room) { DTC.UI.toast('Hết phòng trống rồi'); return; }
     cur = { id, v, room, price: DTC.House.fairPrice(room), deposit: true, contract: 0, reply: null, busy: false, mood: 'binh' };
     if (v.counter) cur.price = v.counter;
@@ -26104,7 +26578,7 @@ DTC.State = {
     DTC.UI.toast('Phòng ' + was + ' không còn trống, chọn phòng khác nha.', 3500);
     const id = cur.id;
     close();
-    if (DTC.Viewing.emptyRooms().length) open(id);
+    if (DTC.Viewing.roomsFor(DTC.Viewing.get(id)).length) open(id);
   }
 
   function close() {
@@ -26117,13 +26591,13 @@ DTC.State = {
     init() {
       DTC.on('scene:tap', () => { if (cur && !cur.busy) close(); });   // bấm ra ngoài (vào cảnh): đóng
       DTC.on('viewer:tap', ({ id }) => { DTC.Sound.play('click'); open(id); });
-      DTC.on('viewer:arrive', ({ viewer }) => !viewer.special && DTC.UI.toast('Có người đến xem phòng ' + viewer.room + '!'));   // người đặc biệt: coba.js báo riêng
+      DTC.on('viewer:arrive', ({ viewer }) => !viewer.special && DTC.UI.toast(DTC.Apts.isApt(viewer.room) ? 'Có người đến xem ' + DTC.Apts.label(viewer.room) + '!' : 'Có người đến xem phòng ' + viewer.room + '!'));   // người đặc biệt: coba.js báo riêng
       DTC.on('viewer:leave', ({ viewer, reason, quiet }) => {
         if (!quiet && reason === 'tuChoi' && !(cur && cur.id === viewer.id)) DTC.UI.toast(cap(viewer.call) + ' đợi lâu quá, đi xem chỗ khác rồi');
         if (cur && cur.id === viewer.id && !cur.busy) close();
       });
     },
-    frame() { if (cur && !cur.busy && !$('viewer-card').hidden && !DTC.Viewing.emptyRooms().includes(cur.room)) moved(); },
+    frame() { if (cur && !cur.busy && !$('viewer-card').hidden && !DTC.Viewing.roomsFor(cur.v).includes(cur.room)) moved(); },
     openFirst() {
       const list = DTC.Viewing.present();
       if (!list.length) {
@@ -27559,7 +28033,7 @@ DTC.State = {
     card.appendChild(list);
     const box = el('div', 'build-box');
     box.appendChild(el('div', 'rp-note', 'Cải tạo ' + U.moneyShort(d.cost) + ', thi công ' + d.buildMonths + ' tháng. Tiền mặt bằng khoảng ' + U.moneyShort(KS().fair()) + '/tháng (hẻm càng có tiếng càng cao), cọc ' + d.depositMonths + ' tháng. Đổi lại thành phòng: ' + U.moneyShort(d.revert) + '.'));
-    const msg = { khoa: 'Mở từ Chương 2.', coNguoi: d.room + ' đang có người ở: đợi phòng trống mới cải tạo được.', tien: 'Chưa đủ tiền.' }[why];
+    const msg = { khoa: 'Mở từ Chương 2.', coNguoi: d.room + ' đang có người ở: đợi phòng trống mới cải tạo được.', canHo: d.room + ' đang là căn hộ: tách lại mới cải tạo được.', tien: 'Chưa đủ tiền.' }[why];
     if (msg) box.appendChild(el('div', 'rp-note sv-warn', msg));
     const row = el('div', 'tcard-actions');
     const b = btn('big-btn small', 'Cải tạo ' + d.room + ' thành ki-ốt · ' + U.moneyShort(d.cost), () => {
@@ -31563,6 +32037,9 @@ DTC.State = {
 //   ?tang2               có sẵn tầng 2 (4 phòng trống)
 //   ?tang3               Chương 3, có sẵn tầng 2 + tầng 3 (8 phòng trống) · ?tang3=xay đang thi công tầng 3 (giàn giáo)
 //                        ?tang3=giay đang xin giấy · ?tang3=mo đủ điều kiện xây (uy tín 50, có tầng 2), chưa xây
+//   ?canho               Chương 3, có tầng 2, căn hộ P6–7 trống (đủ máy lạnh + nước nóng) · ?canho=xay đang đục tường
+//                        ?canho=o có nhà gia đình ở · =sinhnhat / =giayto: có người ở + tình huống ch-sinh-nhat / ch-giay-to liền
+//                        =chuyen: căn hộ trống + người ở phòng đơn đã cưới, hẹn ch-chuyen · =tach: trống 2 tháng, Cô Ba hỏi ch-tach
 //   ?santhuong=3         có tầng 3 + Sân thượng cấp 1–3 (tối 19–21 giờ người thuê lên ngồi; =3 có tình huống nhậu t3-nhau liền)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
@@ -31636,7 +32113,7 @@ DTC.State = {
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -31655,6 +32132,7 @@ DTC.State = {
       tang2: q.has('tang2'),
       tang3: q.has('tang3') ? q.get('tang3') || 'xong' : null,
       santhuong: q.has('santhuong') ? Number(q.get('santhuong') || 1) : null,
+      canho: q.has('canho') ? q.get('canho') || 'xong' : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -31712,6 +32190,8 @@ DTC.State = {
         DTC.Viewing.batch();
       }
       if (p.santhuong && !p.tang3) p.tang3 = 'xong';
+      if (p.canho && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); p.tang2 = true; }
+      if (p.canho) p.tang2 = true;
       if (p.tang3) {                                  // Chương 3: tầng 3 (có tầng 2 trước)
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
         p.tang2 = true;
@@ -31720,6 +32200,31 @@ DTC.State = {
       if (p.tang2 && !s.built.tang2) { DTC.House.addBuilt('tang2', { durability: 100, rent: 1700000 }); DTC.Viewing.batch(['P5', 'P6', 'P7', 'P8']); }
       if (p.tang3 === 'xong' && !s.built.tang3) { DTC.House.addBuilt('tang3', { durability: 100, rent: 1800000 }); DTC.Viewing.batch(['P9', 'P10', 'P11', 'P12']); }
       if (p.tang3 === 'xay' || p.tang3 === 'giay') s.construction = { key: 'tang3', stage: p.tang3 === 'xay' ? 'thiCong' : 'giayPhep', untilM: s.time.m + (p.tang3 === 'xay' ? 2 : 1), loan: false };
+      if (p.canho) {                                  // căn hộ mini P6–7
+        const at = () => DTC.state.time.day + DTC.state.time.t + 0.05;
+        for (const id of ['P6', 'P7']) { const r = DTC.House.get(id); if (r.tenant) DTC.Tenants.remove(r.tenant, 'debug'); }
+        s.money = Math.max(s.money, 60000000);
+        DTC.Apts.merge('P6', 'P7');
+        const x = DTC.Apts.get('P6'), r6 = DTC.House.get('P6');
+        r6.levels['lam-mat'] = 2; r6.levels['nuoc-nong'] = 1;
+        if (p.canho !== 'xay') { x.stage = 'done'; DTC.Viewing.batch(['P6']); }
+        const live = type => {                        // cho một người kiểu type ở căn hộ
+          s.viewing.list = s.viewing.list.filter(v => v.room !== 'P6');
+          DTC.Viewing.batch(['P6']);
+          const v = s.viewing.list.find(o => o.room === 'P6');
+          v.type = type; v.look = DTC.Looks.random(type, Math.random, v.gender);
+          if (type === 'gia-dinh') v.call = 'nhà ' + (v.gender === 'nam' ? 'anh ' : 'chị ') + v.name;
+          if (type === 'nuoc-ngoai') { v.name = 'Tom'; v.call = 'anh Tom'; }
+          return DTC.Viewing.accept(v, 'P6', DTC.House.fairPrice('P6'), true, 0);
+        };
+        if (p.canho === 'o' || p.canho === 'sinhnhat') { const t = live('gia-dinh'); if (p.canho === 'sinhnhat') setTimeout(() => DTC.Situations.schedule('ch-sinh-nhat', t.id, null, at()), 200); }
+        if (p.canho === 'giayto') { const t = live('nuoc-ngoai'); setTimeout(() => DTC.Situations.schedule('ch-giay-to', t.id, null, at()), 200); }
+        if (p.canho === 'chuyen') {
+          const t = DTC.Tenants.list().find(o => !DTC.Apts.get(o.room) && o.id !== 'bac-sau') ;
+          if (t) { t.married = true; t.stage = { id: 'thangChuc', from: s.time.m }; setTimeout(() => DTC.Situations.schedule('ch-chuyen', t.id, null, at()), 200); }
+        }
+        if (p.canho === 'tach') { x.idle = 2; s.apts.tach = 'P6'; setTimeout(() => DTC.Situations.schedule('ch-tach', null, null, at()), 200); }
+      }
       if (p.santhuong) {
         s.shared['san-thuong'] = { level: Math.min(3, p.santhuong), since: s.time.m };
         DTC.Reputation.recalc();
@@ -32015,7 +32520,7 @@ DTC.State = {
         setTimeout(() => DTC.HomePanel.go(p.trong ? 'trong' : 'home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
-      if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+      if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet || p.canho) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
 

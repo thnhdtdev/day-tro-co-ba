@@ -15,8 +15,8 @@
 
   const open = x => (x.chapter || 1) <= DTC.Chapters.n;     // kiểu người / nét riêng đã mở ở chương này
 
-  function pickType() {
-    const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open);
+  function pickType(apt) {
+    const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open).filter(t => !apt || DTC.Apts.viewerTypes().includes(t.id));   // căn hộ: chỉ vài kiểu người
     const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id));   // Chương 3: mùa metro
     let r = U.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < types.length; i++) { r -= w[i]; if (r <= 0) return types[i]; }
@@ -31,7 +31,7 @@
   }
 
   function makeViewer(room, arrive, friend) {
-    const s = DTC.state, N = DTC.data.names, type = pickType();
+    const s = DTC.state, N = DTC.data.names, apt = DTC.Apts.isApt(room), type = pickType(apt);
     const gender = U.chance(0.5) ? 'nam' : 'nu';
     const age = U.int(type.age[0], type.age[1]);
     let name, call;
@@ -47,6 +47,7 @@
       call = (age < 24 ? 'em ' : gender === 'nam' ? 'anh ' : 'chị ') + name;
     }
     let budget = round(U.int(type.budget[0], type.budget[1]) * DTC.BigEvents.budgetMul, 50000);   // metro chạy: người có tiền tới xem
+    if (apt) { const B = DTC.data.apts.budget; budget = round(U.int(B[0], B[1]) * DTC.BigEvents.budgetMul, 50000); }   // căn hộ: người có tiền
     if (friend) budget = round(budget * 1.1, 50000);        // bạn giới thiệu: tin chỗ này, chịu chi hơn chút
     // 1–2 nét riêng, không lấy hai nét kỵ nhau
     const traits = [], pool = DTC.data.traits.filter(open);
@@ -66,6 +67,7 @@
       room, arrive, leave: arrive + U.rand(CV.stayDays[0], CV.stayDays[1]) + DTC.Hood.stayBonus,   // thân anh Sơn: ngồi quán đợi thêm
       arrived: false, bargained: false, counter: null,
       friendOf: friend ? { id: friend.id, call: friend.call } : null,
+      apt: apt || undefined,
     };
   }
 
@@ -84,10 +86,14 @@
       DTC.on('day:start', () => this.trickle());
     },
 
-    // Phòng còn trống và ở được
-    emptyRooms() {
-      return DTC.state.rooms.filter(r => !r.tenant && r.durability >= DTC.CONFIG.durability.unrentableBelow).map(r => r.id);
+    // Phòng còn trống và ở được. kind: 'one' chỉ phòng đơn · 'apt' chỉ căn hộ (Chương 3) · bỏ trống: cả hai.
+    // Căn hộ đang đục tường gộp / tách thì không tính.
+    emptyRooms(kind) {
+      return DTC.state.rooms.filter(r => !r.tenant && r.durability >= DTC.CONFIG.durability.unrentableBelow && !DTC.Apts.closed(r.id)
+        && (!kind || (kind === 'apt') === DTC.Apts.isApt(r.id))).map(r => r.id);
     },
+    // Phòng trống hợp với người xem v: người xem căn hộ chỉ xem căn hộ, người xem phòng chỉ xem phòng đơn
+    roomsFor(v) { return this.emptyRooms(v && v.apt ? 'apt' : 'one'); },
 
     // Đầu tháng: mỗi phòng trống 1–3 người, đến rải rác trong mấy ngày đầu
     batch(only) {
@@ -95,12 +101,13 @@
       let added = 0;                                       // mỗi đợt tối đa maxWaiting người
       for (const room of this.emptyRooms().filter(id => !only || only.includes(id))) {
         let n = U.int(CV.perRoom[0], CV.perRoom[1]);
+        if (DTC.Apts.isApt(room)) { const A = DTC.data.apts.viewers; n = Math.max(1, U.int(A[0], A[1]) - DTC.BigEvents.viewerCut); }   // căn hộ: 1–2 người kén chọn
         if (s.rep >= CV.crowdAt) n = Math.min(CV.perRoom[1], n + 1);
         if (s.rep < 2.5) n = Math.max(1, n - 1);
         if (DTC.Specials.viral) n += 1;                    // V2: clip Vy – Vân đang nổi
         n = Math.max(1, n - DTC.Rival.viewerCut);          // V2 Bước 6: Trọ Xanh hơn sao thì giành bớt khách
         n = Math.max(1, n - DTC.BigEvents.viewerCut);      // Chương 3: đường đào tùm lum, ít người kiếm tới
-        if (U.chance(DTC.Home.viewMul - 1)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
+        if (U.chance(DTC.Home.viewMul - 1) && !DTC.Apts.isApt(room)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
         let at = start + U.rand(0.08, 0.4);
         for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
           s.viewing.list.push(makeViewer(room, at));
@@ -111,7 +118,7 @@
 
     // V2: người "hiếu khách", hoặc người đang rất vui (trên 80, từ Bước 3), thỉnh thoảng dẫn bạn tới xem phòng (đầu tháng)
     friends() {
-      const s = DTC.state, empty = this.emptyRooms();
+      const s = DTC.state, empty = this.emptyRooms('one');
       if (!empty.length) return;
       for (const t of DTC.Tenants.list()) {
         const happy = DTC.Life.on && t.happy > DTC.CONFIG.happy.referAbove ? 0.1 : 0;
@@ -123,7 +130,7 @@
 
     // Một người bạn của t tới xem phòng trống (trả null nếu không còn phòng trống / đông quá)
     addFriend(t) {
-      const s = DTC.state, empty = this.emptyRooms();
+      const s = DTC.state, empty = this.emptyRooms('one');
       if (!empty.length || s.viewing.list.length >= CV.maxWaiting) return null;
       const v = makeViewer(U.pick(empty), now() + U.rand(0.3, 2), t);
       s.viewing.list.push(v);
@@ -132,7 +139,7 @@
 
     // V2 Bước 4: người đặc biệt tới xem phòng (specials.js gọi). d: một mục trong data/specials.js
     addSpecial(d) {
-      const s = DTC.state, empty = this.emptyRooms();
+      const s = DTC.state, empty = this.emptyRooms('one');
       if (!empty.length) return null;
       const look = Object.assign(DTC.Looks.random(d.type, U.random, d.gender), JSON.parse(JSON.stringify(d.look || {})));
       const lo = Math.floor(d.budget / 100000) * 100000 - 200000;
@@ -150,7 +157,7 @@
 
     // V2: người cũ quay lại xem phòng (life.js gọi). b: dòng trong sổ người thuê
     addReturning(b) {
-      const s = DTC.state, type = DTC.data.tenantTypes.find(x => x.id === b.type), empty = this.emptyRooms();
+      const s = DTC.state, type = DTC.data.tenantTypes.find(x => x.id === b.type), empty = this.emptyRooms('one');
       if (!type || !empty.length) return null;
       const v = {
         id: 'v' + s.viewing.nextId++, name: b.name, call: b.call, gender: b.gender || 'nam', type: b.type,
@@ -207,7 +214,7 @@
     // Chủ trọ đưa giá. Trả về { result: 'dongY' | 'mac' | 'boDi', price, text }
     offer(v, roomId, price, deposit, contract) {
       // Phòng vừa có người (đổi phòng, tình huống) hoặc vừa thành ki-ốt: không cho thuê, thẻ xem phòng chọn phòng khác
-      if (!this.emptyRooms().includes(roomId)) return { result: 'doiPhong', text: 'Ủa, phòng ' + roomId + ' có người rồi hả anh chị?' };
+      if (!this.roomsFor(v).includes(roomId)) return { result: 'doiPhong', text: 'Ủa, phòng ' + roomId + ' có người rồi hả anh chị?' };
       const max = this.maxPrice(v, roomId, deposit, contract);
       if (price <= max || (v.counter && price <= v.counter)) {
         const tenant = this.accept(v, roomId, price, deposit, contract);
@@ -244,9 +251,9 @@
       if (v.friendOf && DTC.Tenants.get(v.friendOf.id)) DTC.Neighbors.addRel(t.id, v.friendOf.id, 3);   // bạn bè: thân sẵn
       DTC.emit('viewer:accepted', { viewer: v, tenant: t });
       // Người khác đang xem phòng này: chuyển sang phòng trống khác, hết phòng thì về
-      const left = this.emptyRooms();
       for (const o of L.slice()) {
         if (o.room !== roomId) continue;
+        const left = this.roomsFor(o);
         if (left.length) o.room = U.pick(left);
         else this.remove(o, 'hetPhong');
       }

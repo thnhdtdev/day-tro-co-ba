@@ -65,7 +65,7 @@
       r.rep = U.clamp(r.rep + U.clamp(base - r.rep, -D().drift, D().drift) + U.rand(-D().noise, D().noise), 1.5, 4.8);
       r.rep = Math.round(r.rep * 100) / 100;
       r.full = U.clamp(Math.round((r.rep - 2.4) * 4) + U.int(-1, 1) + Math.min(2, r.poached), 1, D().rooms);
-      if (r.mode === 'hoa' && DTC.Viewing.emptyRooms().length && U.chance(D().hoaRefer)) {
+      if (r.mode === 'hoa' && DTC.Viewing.emptyRooms('one').length && U.chance(D().hoaRefer)) {
         if (DTC.Viewing.addFriend({ id: 'chuHai', call: 'chú Hai' })) DTC.emit('rival:refer', {});
       }
       this.scheduleChain();

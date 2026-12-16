@@ -19,10 +19,13 @@
     },
 
     get(id) { return DTC.state.rooms.find(r => r.id === id); },
-    layout(id) { return D.rooms.find(r => r.id === id); },
+    // Căn hộ mini (Chương 3): phòng A của căn hộ trả bố cục gộp A + B (rộng gấp đôi, apt: true), js/systems/apartments.js
+    layout(id) { return (DTC.Apts && DTC.Apts.layout(id)) || D.rooms.find(r => r.id === id); },
     built(id) { return !!this.get(id); },
-    // Bố cục các phòng đã xây (để vẽ, bấm)
-    builtLayouts() { return D.rooms.filter(r => this.built(r.id)); },
+    // Bố cục các phòng đã xây (để vẽ, bấm). Phòng B đã gộp vào căn hộ không có trong state.rooms nên tự rơi ra
+    builtLayouts() { return D.rooms.filter(r => this.built(r.id)).map(r => this.layout(r.id)); },
+    // Tên hiện: 'P6' hoặc 'Căn hộ P6–7'
+    label(id) { return DTC.Apts ? DTC.Apts.label(id) : id; },
 
     // ----- Tầng -----
     floorOf(id) { return this.layout(id).floor; },
@@ -48,7 +51,7 @@
       const A = this.layout(a), B = this.layout(b), N = DTC.CONFIG.neighbors;
       if (!A || !B || a === b) return 0;
       if (A.floor === B.floor && (A.x + A.w === B.x || B.x + B.w === A.x)) return 1;
-      if (A.x === B.x && Math.abs(A.floor - B.floor) === 1) return N.verticalFactor;
+      if (A.x < B.x + B.w && B.x < A.x + A.w && Math.abs(A.floor - B.floor) === 1) return N.verticalFactor;   // căn hộ rộng: chồng lên hai phòng
       return N.farFactor;
     },
     // Phòng sát vách hoặc ngay trên / dưới
@@ -75,7 +78,8 @@
       const extra = DTC.Upkeep.rentAdd(id);
       const broken = room.durability < DTC.CONFIG.durability.brokenBelow ? R.brokenCut : 0;
       const mul = D.floors[lay.floor].priceMul || 1;
-      return Math.round((R.base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul * DTC.BigEvents.priceMul / 10000) * 10000;   // tin metro: giá lên
+      const apt = DTC.Apts ? DTC.Apts.priceMul(id) : 1;           // căn hộ: hai phòng × 1,35
+      return Math.round((R.base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul * apt * DTC.BigEvents.priceMul / 10000) * 10000;   // tin metro: giá lên
     },
   });
 })();
