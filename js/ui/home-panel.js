@@ -432,7 +432,7 @@
       DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom', 'home:tier', 'home:build', 'home:owned', 'home:lot']);
       DTC.on('home:lot', ({ done }) => { if (done) { DTC.Sound.play('levelup'); DTC.UI.toast(D().biet.lotDone, 6000); } });
       DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy', 'home:tier', 'home:paint', 'day:start']);
-      DTC.on('home:slotTap', ({ id }) => { if (DTC.HomeBuild.tap(id)) return; DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
+      DTC.on('home:slotTap', ({ id }) => { if (DTC.HomeBuild.pickSlot(id)) return; DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
       DTC.on('home:tap', () => closeItem());
       DTC.on('trong:tap', () => closeItem());
       DTC.on('home:roofTap', () => { DTC.Sound.play('click'); openShop(); });

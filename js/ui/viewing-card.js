@@ -204,7 +204,11 @@
     openFirst() {
       const list = DTC.Viewing.present();
       if (!list.length) {
-        DTC.UI.toast(DTC.Viewing.emptyRooms().length ? 'Chưa có ai đến xem phòng' : 'Dãy trọ đang kín phòng');
+        // Phòng trống mà tồi tàn (độ bền dưới mức cho thuê) thì không ai tới xem: nói rõ, đừng báo "kín phòng"
+        const ruined = DTC.state.rooms.filter(r => !r.tenant && r.durability < DTC.CONFIG.durability.unrentableBelow).map(r => r.id);
+        DTC.UI.toast(DTC.Viewing.emptyRooms().length ? 'Chưa có ai đến xem phòng'
+          : ruined.length ? 'Phòng ' + ruined.join(', ') + ' tồi tàn quá, không ai thuê. Bấm vào phòng để sửa nha.'
+          : 'Dãy trọ đang kín phòng', 4000);
         return;
       }
       open(list[0].id);

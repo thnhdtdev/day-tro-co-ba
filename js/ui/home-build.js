@@ -211,7 +211,7 @@
     close,
     toggle() { if (isOpen()) close(); else open(); },
     // Bấm món trong cảnh khi bảng đang mở: hiện các cấp của món đó ngay trong bảng
-    tap(id) { if (!isOpen()) return false; DTC.Sound.play('click'); choose(id); return true; },
+    pickSlot(id) { if (!isOpen()) return false; DTC.Sound.play('click'); choose(id); return true; },
     refresh() { if (isOpen()) render(); },
   });
 })();
