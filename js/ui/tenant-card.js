@@ -3,10 +3,11 @@
 // Nút: giảm / tăng giá 100k (mỗi tháng 1 lần), mời dọn đi (cuối tháng dọn).
 // Hàng xóm: điểm hợp với từng người (sát vách tính đủ), quan hệ riêng (tim / bình thường / giận).
 // Nút: đổi sang phòng trống (tốn tiền, có thể bị từ chối); riêng bác Sáu: hỏi chuyện hàng xóm.
+// Đang báo dọn đi: nút Giữ chân (giảm giá / tặng quà / xoá nợ, hứa ở lâu: Tenants.keep).
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
-  let openId = null, lastKey = '', confirmEvict = false, confirmAt = 0, moveOpen = false;
+  let openId = null, lastKey = '', confirmEvict = false, confirmAt = 0, moveOpen = false, keepOpen = false;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -61,7 +62,8 @@
     box.appendChild(hp);
     const parts = DTC.Happiness.preview(t);
     if (parts.length) box.appendChild(el('p', 'tcard-why', 'Cuối tháng: ' + parts.map(p => p.why + ' ' + (p.v > 0 ? '+' : '−') + Math.abs(p.v)).join(', ')));
-    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại.'));
+    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại'
+      + (DTC.Tenants.canKeep(t) ? ', hoặc bấm Giữ chân.' : '.')));
 
     // Hàng xóm
     const nb = DTC.Neighbors.partFor(t);
@@ -95,6 +97,7 @@
     const fine = DTC.Contracts.evictCost(t);
     if (!t.evicted) act.appendChild(btn('pill btn warn' + (confirmEvict ? ' on' : ''), confirmEvict ? (fine ? 'Chắc chưa? Đền ' + U.moneyShort(fine) : 'Chắc chưa?') : 'Mời dọn đi', evict));
     box.appendChild(act);
+    keepRow(box, t);
     // Ký hợp đồng với người đang ở (V2)
     if (DTC.Contracts.on && !bound && !t.evicted && t.leavingAt == null) {
       const ct = el('div', 'tcard-actions');
@@ -127,6 +130,42 @@
       box.appendChild(mv);
     }
     if (!can && !t.evicted) box.appendChild(el('p', 'tcard-why', 'Tháng này đã đổi giá rồi.'));
+  }
+
+  // Giữ chân người đang báo dọn đi: bấm Giữ chân → hiện các cách, mỗi cách ghi rõ được gì, mất gì
+  function keepRow(box, t) {
+    if (!DTC.Tenants.canKeep(t)) return;
+    const K = DTC.CONFIG.happy.keep;
+    const row = el('div', 'tcard-actions');
+    row.appendChild(btn('pill btn on', keepOpen ? 'Giữ chân ▴' : 'Giữ chân ▾', () => { keepOpen = !keepOpen; lastKey = ''; }));
+    box.appendChild(row);
+    if (!keepOpen) return;
+    const opts = el('div', 'tcard-keep');
+    const add = (how, label, note) => {
+      const ok = DTC.Tenants.keepCheck(t, how);
+      const b = btn('pill btn', label, () => keep(how));
+      b.disabled = !ok;
+      opts.appendChild(b);
+      opts.appendChild(el('p', 'tcard-why', note));
+    };
+    add('cut', 'Giảm ' + U.moneyShort(K.cut) + '/tháng, hứa ở ' + K.cutMonths + ' tháng',
+      'Ở lại ngay, hài lòng +' + K.cutJoy + '. Giá còn ' + U.moneyShort(t.rent - K.cut) + '/tháng.');
+    if (t.owedAmount > 0) add('debt', 'Xoá nợ ' + U.moneyShort(t.owedAmount) + ', hứa ở ' + K.debtMonths + ' tháng',
+      'Bỏ luôn tiền đang nợ, ở lại ngay, hài lòng +' + K.debtJoy + '.');
+    add('gift', 'Tặng quà ' + U.moneyShort(K.gift) + ', năn nỉ ở ' + K.giftMonths + ' tháng',
+      t.happy < K.giftNeed ? 'Cần hài lòng từ ' + K.giftNeed + ': đang buồn quá, quà không đủ giữ.'
+        : DTC.state.money < K.gift ? 'Không đủ tiền mua quà.' : 'Ở lại ngay, hài lòng +' + K.giftJoy + '. Giá giữ nguyên.');
+    opts.appendChild(el('p', 'tcard-why', 'Đã hứa ở thì không báo đi nữa, trừ khi hài lòng tụt dưới 15.'));
+    box.appendChild(opts);
+  }
+
+  function keep(how) {
+    const t = DTC.Tenants.get(openId);
+    if (!DTC.Tenants.keep(openId, how)) return;
+    DTC.Sound.play('buy');
+    DTC.People.say(openId, DTC.Lines.pick([t.id, t.type], 'giuChan') || DTC.Lines.pick([t.id, t.type], 'oLai'), 'vui');
+    DTC.UI.toast(cap(t.call) + ' ở lại rồi!', 3000);
+    keepOpen = false; lastKey = '';
   }
 
   function price(delta) {
@@ -178,6 +217,7 @@
     openId = null;
     confirmEvict = false;
     moveOpen = false;
+    keepOpen = false;
     $('tenant-card').hidden = true;
   }
 
@@ -196,6 +236,7 @@
       lastKey = '';
       confirmEvict = false;
       moveOpen = false;
+      keepOpen = false;
       DTC.Scene.selected = null;
       $('tenant-card').hidden = false;
       this.frame();
@@ -206,7 +247,7 @@
       const t = DTC.Tenants.get(openId);
       if (!t) return close();
       const key = [DTC.People.mood(openId), t.happy, t.rent, t.owedAmount, t.leavingAt, (t.revealed || []).length,
-        DTC.People.lastLine(openId), DTC.People.isOut(openId), DTC.People.sleeping(openId), confirmEvict, moveOpen, t.room,
+        DTC.People.lastLine(openId), DTC.People.isOut(openId), DTC.People.sleeping(openId), confirmEvict, moveOpen, keepOpen, Math.floor(DTC.state.money / 100000), t.room,
         DTC.Tenants.list().length, DTC.state.gossipM, DTC.state.time.m, t.registered, t.contractUntil, t.type, t.call, t.stage && t.stage.id, t.special && t.special.done, DTC.state.utility && DTC.state.utility.rate].join('|');
       if (key === lastKey || DTC.UI.pressing) return;   // đang bấm dở: chờ nhả tay rồi mới vẽ lại
       lastKey = key;

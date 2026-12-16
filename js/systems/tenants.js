@@ -84,6 +84,33 @@
       DTC.emit('tenant:evict', { tenant: t });
     },
 
+    // Giữ chân người đang báo dọn đi (thẻ người thuê, nút Giữ chân). how: 'cut' giảm giá · 'gift' tặng quà · 'debt' xoá nợ.
+    // Ở lại ngay, hứa ở lâu (loyalUntil). Người đi vì chuyện riêng (về nước, chuyển việc: sudden) hay bị mời đi thì không giữ được.
+    canKeep(t) { return !!t && t.leavingAt != null && !t.evicted && !t.sudden; },
+    keepCheck(t, how) {
+      const K = DTC.CONFIG.happy.keep;
+      if (!this.canKeep(t)) return false;
+      if (how === 'cut') return t.rent - K.cut >= 500000;
+      if (how === 'gift') return t.happy >= K.giftNeed && DTC.state.money >= K.gift;
+      if (how === 'debt') return t.owedAmount > 0;
+      return false;
+    },
+    keep(id, how) {
+      const t = this.get(id), K = DTC.CONFIG.happy.keep, m = DTC.state.time.m;
+      if (!this.keepCheck(t, how)) return false;
+      let months, joy;
+      if (how === 'cut') { t.rent -= K.cut; t.priceChangedM = m; months = K.cutMonths; joy = K.cutJoy; }
+      else if (how === 'gift') { DTC.Economy.add(-K.gift, 'Quà giữ chân ' + t.call, 'khac'); months = K.giftMonths; joy = K.giftJoy; }
+      else { t.owedAmount = 0; t.owedMonths = 0; months = K.debtMonths; joy = K.debtJoy; }
+      t.happy = U.clamp(Math.max(t.happy + joy, K.floor), 0, 100);
+      t.loyalUntil = Math.max(t.loyalUntil != null ? t.loyalUntil : -1, m + months);
+      t.leavingAt = null;
+      t.breaking = false;
+      t.leaveReason = null;
+      DTC.emit('tenant:keep', { tenant: t, how, months });
+      return true;
+    },
+
     // Đăng ký tạm trú (bấm 1 nút mỗi lần có người mới; phường hay kiểm tra)
     register(id) { const t = this.get(id); if (t && !t.registered) { t.registered = true; DTC.emit('tenant:register', { tenant: t }); } },
 
