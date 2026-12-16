@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.4.2', versionNote: 'Chương 1–2 · Nhà mình',
+  version: '0.4.3', versionNote: 'Chương 1–2 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -25049,7 +25049,11 @@ DTC.State = {
     openFirst() {
       const list = DTC.Viewing.present();
       if (!list.length) {
-        DTC.UI.toast(DTC.Viewing.emptyRooms().length ? 'Chưa có ai đến xem phòng' : 'Dãy trọ đang kín phòng');
+        // Phòng trống mà tồi tàn (độ bền dưới mức cho thuê) thì không ai tới xem: nói rõ, đừng báo "kín phòng"
+        const ruined = DTC.state.rooms.filter(r => !r.tenant && r.durability < DTC.CONFIG.durability.unrentableBelow).map(r => r.id);
+        DTC.UI.toast(DTC.Viewing.emptyRooms().length ? 'Chưa có ai đến xem phòng'
+          : ruined.length ? 'Phòng ' + ruined.join(', ') + ' tồi tàn quá, không ai thuê. Bấm vào phòng để sửa nha.'
+          : 'Dãy trọ đang kín phòng', 4000);
         return;
       }
       open(list[0].id);
@@ -27434,7 +27438,7 @@ DTC.State = {
       DTC.UI.live('home-shop', renderShop, ['day:start', 'money:change', 'home:buy', 'home:xom', 'home:tier', 'home:build', 'home:owned', 'home:lot']);
       DTC.on('home:lot', ({ done }) => { if (done) { DTC.Sound.play('levelup'); DTC.UI.toast(D().biet.lotDone, 6000); } });
       DTC.UI.live('home-item', () => { if (itemId) renderItem(); }, ['money:change', 'home:buy', 'home:tier', 'home:paint', 'day:start']);
-      DTC.on('home:slotTap', ({ id }) => { if (DTC.HomeBuild.tap(id)) return; DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
+      DTC.on('home:slotTap', ({ id }) => { if (DTC.HomeBuild.pickSlot(id)) return; DTC.Sound.play('click'); if (itemId === id) closeItem(); else openItem(id); });
       DTC.on('home:tap', () => closeItem());
       DTC.on('trong:tap', () => closeItem());
       DTC.on('home:roofTap', () => { DTC.Sound.play('click'); openShop(); });
@@ -27744,7 +27748,7 @@ DTC.State = {
     close,
     toggle() { if (isOpen()) close(); else open(); },
     // Bấm món trong cảnh khi bảng đang mở: hiện các cấp của món đó ngay trong bảng
-    tap(id) { if (!isOpen()) return false; DTC.Sound.play('click'); choose(id); return true; },
+    pickSlot(id) { if (!isOpen()) return false; DTC.Sound.play('click'); choose(id); return true; },
     refresh() { if (isOpen()) render(); },
   });
 })();
@@ -30966,11 +30970,12 @@ DTC.State = {
     if (drag && !drag.moved) {
       const w = R.toWorld(canvas, e.clientX, e.clientY);
       // Mô-đun nạp sau (vẽ đè lên trên) được hỏi trước; ai có hàm tap() trả về true là đã nhận
-      // Mỗi mô-đun thuộc một nơi (m.place, mặc định 'day' = dãy trọ): chỉ hỏi mô-đun của nơi đang xem
+      // Mỗi mô-đun thuộc một nơi (m.place là chữ, mặc định 'day' = dãy trọ): chỉ hỏi mô-đun của nơi đang xem.
+      // m.place không phải chữ (Hood.place là hàm tìm nhà hàng xóm) thì coi như 'day'.
       let taken = false;
       for (let i = DTC.modules.length - 1; i >= 0 && !taken; i--) {
         const m = DTC.modules[i];
-        if (typeof m.tap === 'function' && (m.place || 'day') === R.where) taken = m.tap(w.x, w.y);
+        if (typeof m.tap === 'function' && (typeof m.place === 'string' ? m.place : 'day') === R.where) taken = m.tap(w.x, w.y);
       }
       if (!taken) DTC.emit(R.where === 'day' ? 'scene:tap' : R.where + ':tap', { x: w.x, y: w.y });
     }
