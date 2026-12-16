@@ -3,7 +3,7 @@
 //             · kiểu sự kiện { on, match } (đạt khi sự kiện khớp, không xét lại được: ván cũ chưa có thì thôi).
 //   3 giây đầu sau khi vào ván (vừa tải bản lưu / ván mới / tham số thử) thì ghi lặng lẽ, không hiện khung (vẫn có chữ "Mới" trong bảng).
 //   Không thưởng tiền.
-// state.ach = { got: { id: tháng đạt }, fresh: [id chưa xem] }
+// state.ach = { got: { id: tháng đạt }, fresh: [id chưa xem], n: { cuoi (số đám cưới), sach (số tháng liền không ai nợ tiền phòng) } }
 (function () {
   const D = () => DTC.data.achieve;
   const H = () => DTC.state.home;
@@ -17,7 +17,52 @@
   const maxed = () => HD().slots.filter(x => x.lv.length > 1 && Hm().level(x.id) >= x.lv.length - 1).length;
   const helpers = () => Object.keys(H().helpers || {}).length;
 
+  // ----- Dãy trọ -----
+  const S = () => DTC.state;
+  const N = k => (S().ach.n && S().ach.n[k]) || 0;                          // bộ đếm riêng (state.ach.n): đám cưới, tháng liền không ai nợ
+  const ten = () => DTC.Tenants.list();
+  const everyone = () => ten().concat(S().book || []);                       // người đang ở + người đã dọn đi (sổ)
+  const FIRST = ['tuan', 'bac-sau'];                                             // hai người ở sẵn lúc nhận dãy
+  const stay = t => t.to != null ? t.to - t.from : S().time.m - (t.since || 0);
+  const full = n => { const built = DTC.House.builtLayouts().length; return built >= n && S().rooms.filter(r => r.tenant).length + DTC.Kiosk.fillCount >= built; };
+  const lifeEv = id => ({ on: 'life:change', match: e => e.change && e.change.id === id });
+  const DAY = {
+    'd-mo-hang': { ok: () => everyone().some(t => !FIRST.includes(t.id)), on: 'viewer:accepted' },
+    'd-kin-phong': { ok: () => full(4) },
+    'd-tra-no': { ok: () => S().chapter && S().chapter.n >= 2 },
+    'd-tang-2': { ok: () => !!(S().built && S().built.tang2) },
+    'd-kin-8': { ok: () => full(8) },
+    'd-chuong-2': { ok: () => !!(S().chapter && S().chapter.done[2] && S().chapter.done[2].ok) },
+    'd-sao-45': { ok: () => S().rep >= 4.5 },
+    'd-sao-5': { ok: () => S().rep >= 4.95 },
+    'd-sach-no': { val: () => N('sach') },
+    'd-tram-trieu': { val: () => Math.floor(S().money) },
+    'd-20-nguoi': { val: () => everyone().filter(t => !FIRST.includes(t.id)).length },
+    'd-du-kieu': { val: () => new Set(everyone().map(t => t.type)).size },
+    'd-o-1-nam': { val: () => everyone().reduce((a, t) => Math.max(a, stay(t)), 0) },
+    'd-o-3-nam': { val: () => everyone().reduce((a, t) => Math.max(a, stay(t)), 0) },
+    'd-vui-het': { ok: () => ten().length >= 4 && ten().every(t => t.happy >= 80) },
+    'd-nguoi-cu': { ok: () => ten().some(t => t.returning), on: 'viewer:accepted', match: e => !!(e.viewer && e.viewer.returning) },
+    'd-ban-dan-ban': { ok: () => ten().some(t => t.friendOf), on: 'viewer:accepted', match: e => !!(e.viewer && e.viewer.friendOf) },
+    'd-tuan-tra': { on: 'story:tuanPaid' },
+    'd-dac-biet': { val: () => Object.keys((S().specials && S().specials.seen) || {}).length },
+    'd-yeu': { ok: () => ten().some(t => t.coupleM != null), ...lifeEv('yeu-nhau') },
+    'd-cuoi': { ok: () => N('cuoi') > 0 || ten().some(t => t.married) },
+    'd-cuoi-3': { val: () => Math.max(N('cuoi'), ten().filter(t => t.married).length) },
+    'd-em-be': lifeEv('co-con'),
+    'd-ra-truong': lifeEv('ra-truong'),
+    'd-hem-70': { val: () => Math.floor(DTC.Hood.rep) },
+    'd-hem-90': { val: () => Math.floor(DTC.Hood.rep) },
+    'd-tro-xanh': { ok: () => !!(S().rival && S().rival.open && S().rival.mode === 'hoa') },
+    'd-tiem': { ok: () => DTC.Shop.opened },
+    'd-tiem-5': { ok: () => DTC.Shop.opened && S().shop.lvl >= 5 },
+    'd-khach-1000': { val: () => (S().shop && S().shop.total && S().shop.total.n) || 0 },
+    'd-kiot': { ok: () => !!(S().kiosk && S().kiosk.shop) },
+    'd-cho-trong': { ok: () => Object.values(S().spots || {}).some(x => x && x.cur), on: 'spot:rent' },
+    'd-hui': { on: 'hui:take' },
+  };
   const RULE = {
+    ...DAY,
     've-nha': { ok: () => H().met },
     'sang-ten': { ok: () => H().owned },
     'het-dot': tier(1),
@@ -54,7 +99,8 @@
     'nguoi-4': { val: helpers },
   };
   // Có chuyện thì xét lại các điều kiện
-  const CHECK = ['day:start', 'home:buy', 'home:tier', 'home:rank', 'home:xom', 'home:owned', 'home:paint', 'place:change', 'home:met', 'pet:new', 'pet:bond',
+  const CHECK = ['day:start', 'month:start', 'tenant:in', 'tenant:out', 'rep:change', 'hood:change', 'rival:mode', 'shop:open', 'shop:upgrade',
+    'kiosk:rent', 'build:done', 'chapter:start', 'chapter:end', 'life:change', 'life:merge', 'spot:rent', 'home:buy', 'home:tier', 'home:rank', 'home:xom', 'home:owned', 'home:paint', 'place:change', 'home:met', 'pet:new', 'pet:bond',
     'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title'];
 
   const QUIET = 3000;
@@ -64,18 +110,23 @@
   const need = x => { const r = RULE[x.id]; return r && r.need ? r.need() : x.need || 0; };
   function okOf(x) {
     const r = RULE[x.id];
-    if (!r || r.on) return false;
+    if (!r || (!r.ok && !r.val)) return false;              // chỉ có sự kiện (on): đạt lúc sự kiện tới
     try { return r.ok ? !!r.ok() : r.val() >= need(x); } catch (e) { return false; }
   }
 
   DTC.module('Achieve', {
-    newGame(s) { s.ach = { got: {}, fresh: [] }; hush(); },
+    newGame(s) { s.ach = { got: {}, fresh: [], n: {} }; hush(); },
     afterLoad(s) {
       if (!s.ach) s.ach = { got: {}, fresh: [] };
       if (!s.ach.fresh) s.ach.fresh = [];
+      if (!s.ach.n) s.ach.n = {};
       hush();
     },
     init() {
+      // Bộ đếm (đăng ký trước CHECK để xét lại thấy số mới): đám cưới; số tháng liền không ai nợ tiền phòng (xét đầu tháng, sau khi thu tiền)
+      const bump = (k, v) => { if (this.ready) { const n = DTC.state.ach.n || (DTC.state.ach.n = {}); n[k] = v == null ? (n[k] || 0) + 1 : v; } };
+      DTC.on('life:change', e => { if (e.change && e.change.id === 'cuoi') bump('cuoi'); });
+      DTC.on('month:start', () => { const L = ten(); if (this.ready) bump('sach', L.length && L.every(t => !t.owedMonths) ? N('sach') + 1 : 0); });
       for (const ev of CHECK) DTC.on(ev, () => this.check());
       // Vừa vào ván: ghi lặng lẽ những gì đã đạt sẵn (ván cũ, tham số thử). Xét lại sau 1,5 giây (tham số thử đã dựng xong).
       for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { hush(); this.check(); setTimeout(() => this.check(), 1500); });
