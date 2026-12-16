@@ -340,9 +340,13 @@ DTC.data.house = {
   floors: [
     { ceilY: 114, floorY: 160, feet: 158, walk: 170, priceMul: 1 },
     { ceilY: 51, floorY: 97, feet: 95, walk: 107, priceMul: 1.1, requires: 'tang2', walkX: [34, 344] },
+    // Tầng 3 (Chương 3): rẻ hơn tầng 2 vì leo xa, nóng. Ban công dài qua khỏi cầu thang (chiếu nghỉ đoạn thang thứ hai)
+    { ceilY: -12, floorY: 34, feet: 32, walk: 44, priceMul: 1.05, requires: 'tang3', walkX: [34, 368] },
   ],
   // Cầu thang sắt ngoài đầu sân phơi: chân thang ở tầng dưới (x0), đầu thang ở tầng trên (x1)
-  stairs: [{ from: 0, to: 1, x0: 358, x1: 336 }],
+  stairs: [{ from: 0, to: 1, x0: 358, x1: 336 }, { from: 1, to: 2, x0: 340, x1: 362 }],
+  // Thang sắt dựng sát vách phải phòng trong cùng, từ ban công tầng trên cùng leo lên sân thượng (có tầng 3 mới có)
+  roofLadder: { x: 278, from: 2 },
 
   // Chiều dọc của tầng trệt (từ trên xuống)
   roofY: 98,                  // mép trên mái tôn
@@ -370,12 +374,30 @@ DTC.data.house = {
     { id: 'P6', x: 94,  w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2', paint: '#f3e6c8' },
     { id: 'P7', x: 154, w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2', paint: '#d8ecde' },
     { id: 'P8', x: 214, w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2: trong cùng, yên tĩnh', paint: '#f0dccf' },
+    // Tầng 3 (xây ở Chương 3): view đẹp mà nóng, người già ngại leo
+    { id: 'P9',  x: 34,  w: 60, floor: 2, requires: 'tang3', note: 'Tầng 3: view đẹp, hè nóng', paint: '#dcecf2' },
+    { id: 'P10', x: 94,  w: 60, floor: 2, requires: 'tang3', note: 'Tầng 3: nhìn thấy cầu metro', paint: '#f2e3d3' },
+    { id: 'P11', x: 154, w: 60, floor: 2, requires: 'tang3', note: 'Tầng 3', paint: '#e6efd6' },
+    { id: 'P12', x: 214, w: 60, floor: 2, requires: 'tang3', note: 'Tầng 3: sát thang lên sân thượng', paint: '#efe0ea' },
   ],
   bed: { x: 4, w: 22 },
 
   // Xây thêm (js/systems/construction.js): giá, tháng xin giấy, tháng thi công, phòng mới bắt đầu với độ bền này
   builds: {
-    tang2: { name: 'Tầng 2 (4 phòng)', price: 100000000, permitMonths: 1, buildMonths: 2, durability: 100, rent: 1700000 },
+    tang2: { name: 'Tầng 2 (4 phòng)', price: 100000000, permitMonths: 1, buildMonths: 2, durability: 100, rent: 1700000,
+      unlock: 'xayTang', floor: 1, note: 'Tầng 2 giá cao hơn 10%, không ngập. Lúc thi công cả dãy than ồn.' },
+    // Chương 3: cần tầng 2, uy tín khu phố từ 50 (chú Bảy khó hơn). Đang thi công thì tầng ngay dưới (tầng 2) than thêm
+    tang3: { name: 'Tầng 3 (4 phòng)', price: 120000000, permitMonths: 1, buildMonths: 2, durability: 100, rent: 1800000,
+      unlock: 'tang3', needs: 'tang2', hood: 50, floor: 2, underGrief: 2,
+      note: 'Tầng 3 view đẹp mà hè nóng, người già ngại leo; giá ×1,05. Có sân thượng mới. Lúc thi công cả dãy than ồn, tầng 2 than thêm.' },
+  },
+  // Tính chất tầng 3 (js/systems/construction.js parts, Viewing.maxPrice). Tháng là tháng ngoài đời.
+  top3: {
+    floor: 2,
+    view: { types: ['cap-doi', 'nghe-si', 'streamer'], v: 1 },     // view đẹp
+    hot: { months: [4, 5, 6, 7], v: -2, acBelow: 2 },              // hè nóng, phòng chưa có máy lạnh (lam-mat < 2)
+    climb: { types: ['huu-tri'], v: -2 },                          // leo 3 tầng (tầng 2 chỉ −1)
+    viewerMul: { 'huu-tri': 0.8 },                                 // người xem hưu trí chịu giá thấp hơn
   },
 
   // Tình trạng lúc bắt đầu (KICH-BAN-V1.md, mục "Phòng và nâng cấp")
@@ -429,7 +451,7 @@ DTC.data.chapters = [
     // KICH-BAN-CHUONG-3.md. Bước 1: metro thi công (BigEvents, data/events.js metro). Các bước sau thêm unlock:
     //   tang3 (Bước 3) · canHo (Bước 4) · nguoiLamDay (Bước 5) · boNoiThat, timKhach (Bước 6)
     n: 3, name: 'Metro về hẻm', months: 12, debtPerMonth: 6000000,
-    unlocks: ['metro'],
+    unlocks: ['metro', 'tang3'],
     goals: [
       { id: 'tang3', text: 'Xây xong tầng 3' },
       { id: 'quaMetro', text: 'Giữ người qua mùa metro', max: 2 },
@@ -741,6 +763,13 @@ DTC.data.upgrades = {
       { name: 'Cây + đèn hành lang', price: 1500000, joy: 2, repBonus: 0.2, effect: 'Danh tiếng +0,2 sao; tối có đèn dây' },
       { name: 'Vườn treo + ghế đá', price: 3000000, joy: 3, repBonus: 0.4, effect: 'Danh tiếng +0,4 sao; chỗ ngồi chơi' },
     ] },
+    // Chương 3: có tầng 3 mới có (requires). Ghế + đèn: chiều tối (từ 15 giờ) người thuê lên ngồi hóng gió. Vườn rau: rau lên kệ tiệm mỗi sáng.
+    //   Mái che + bàn dài: mở tình huống nhậu sân thượng (t3-nhau). Hiệu ứng tháng: js/systems/upkeep.js parts (roofJoy, roofLove)
+    { id: 'san-thuong', name: 'Sân thượng', requires: 'tang3', levels: [
+      { name: 'Ghế nhựa + dây đèn', price: 1500000, joy: 2, roofJoy: 1, effect: 'Chiều tối người thuê lên ngồi hóng gió; cả dãy +1 mỗi tháng' },
+      { name: 'Vườn rau sân thượng', price: 3000000, joy: 2, repBonus: 0.2, roofJoy: 1, roofLove: { 'huu-tri': 2 }, rau: 1, effect: 'Danh tiếng +0,2 sao; hưu trí mê (+2/tháng); mỗi sáng 1 bó rau lên kệ tiệm' },
+      { name: 'Mái che + bàn dài', price: 4000000, joy: 3, repBonus: 0.5, roofJoy: 1, roofLove: { 'huu-tri': 2 }, rau: 1, effect: 'Danh tiếng +0,5 sao; có chỗ tụ tập (nhậu, sinh nhật trên sân thượng)' },
+    ] },
     { id: 'mai-che', name: 'Mái che', levels: [
       { name: 'Mái che bạt', price: 2500000, joy: 1, guard: 'xe-uot', effect: 'Hết xe ướt mưa' },
       { name: 'Nhà xe có khoá', price: 4000000, joy: 2, guard: 'xe-chan', effect: 'Xe gọn gàng, hết chắn lối' },
@@ -803,6 +832,8 @@ DTC.data.months = [
 //   needEmpty                cần có phòng trống · notRoomFlag: phòng người đó chưa có cờ này (vd 'cachAm')
 //   skipIfGuard              bỏ qua nếu dãy đã có nâng cấp chặn ('xe-uot'…) · guard + guarded: có thì tự giải quyết đẹp
 //   unlock: 'khuPho'         chỉ khi chương đã mở tính năng đó · hoodBelow: n  chỉ khi uy tín khu phố dưới n
+//   roof: n                  cần tầng 3 + Sân thượng từ cấp n (Chương 3) · notType: ['huu-tri'] người liên quan không phải kiểu đó
+//   minPeople: n             dãy có từ n người thuê
 //   deadline                 số ngày để chọn; quá hạn tự chọn lựa chọn có lazy: true
 //   auto                     không có lựa chọn: xảy ra là áp dụng luôn (effects ở ngoài)
 //   weight                   tỉ lệ được bốc (mặc định 1)
@@ -812,7 +843,8 @@ DTC.data.months = [
 //
 // Hệ quả (effects) — danh sách thao tác, thêm tình huống không cần viết code:
 //   { money: n }                         cộng/trừ tiền
-//   { happy: n, to }                     to: 'who' | 'all' | 'others' | 'neighbors' | 'type:x' | 'trait:x'
+//   { happy: n, to }                     to: 'who' | 'all' | 'others' | 'neighbors' | 'type:x' | 'trait:x' | 'floor:2' (tầng 3)
+//                                        | 'nhau' (người đó + tối đa 2 người thân nhất; { rel, to: 'nhau' } cho thân thêm)
 //   { rel: n, to: 'pairs' | 'neighbors' } quan hệ (mọi cặp / người đó với hàng xóm)
 //   { rep: n }                           đổi danh tiếng (một lần)
 //   { flag: 'ten', value }               cờ cốt truyện (state.flags)
@@ -1255,6 +1287,18 @@ DTC.data.situations = [
     id: 'ev-metro-chay', title: 'Metro chạy rồi!', who: 'none', scheduled: true, auto: true,
     say: 'Tuyến metro khánh thành, ga cách hẻm năm phút đi bộ. Cả hẻm ra coi đoàn tàu chạy thử.',
     effects: [{ event: 'metroChay' }, { happy: 4, to: 'all' }, { result: 'Giá hợp lý +20% luôn. Người đi làm xa, người có tiền kéo tới hỏi phòng đông hơn.' }],
+  },
+  // ----- Chương 3 · Tầng 3 + sân thượng (KICH-BAN-CHUONG-3.md mục "Sân thượng") -----
+  // 'nhau' = {ai} + tối đa 2 người thân với {ai} nhất (situations.js targets) · 'floor:2' = người ở tầng 3
+  {
+    id: 't3-nhau', title: 'Nhậu trên sân thượng', who: 'any', roof: 3, notType: ['huu-tri', 'gia-dinh'], cooldown: 3, minPeople: 3,
+    say: '{ai} rủ mấy người trong dãy lên sân thượng nhậu, mở loa hát karaoke. 10 giờ đêm rồi mà còn rôm rả, mấy phòng tầng 3 nhắn than không ngủ được.',
+    choices: [
+      { label: 'Cho nhậu tới 11 giờ rồi dẹp', lazy: true, effects: [{ happy: 4, to: 'nhau' }, { happy: -2, to: 'floor:2' }], result: 'Cả bàn vui như Tết. Mấy phòng tầng 3 trằn trọc, sáng ra mắt thâm quầng.' },
+      { label: 'Lên nhắc dẹp sớm', effects: [{ happy: -3, to: 'nhau' }], result: '{ai} lầm bầm dọn bàn: “Mới vô nhịp mà…” Tầng 3 ngủ ngon.' },
+      { label: 'Nhập hội luôn, mang mồi từ tiệm', cost: 300000, effects: [{ money: -300000 }, { happy: 6, to: 'nhau' }, { rel: 1, to: 'nhau' }, { happy: -1, to: 'floor:2' }],
+        result: 'Chủ trọ xách khô mực với đậu phộng lên. Cả bàn nể chủ trọ chịu chơi, 11 giờ tự dọn sạch sẽ.' },
+    ],
   },
   {
     id: 'ev-mo-duong', face: 'chuBay', title: 'Phường mở rộng đường', who: 'none', scheduled: true,
@@ -4890,6 +4934,8 @@ DTC.data.achieve = {
 //   Cô Ba:     chao, meo (mẹo), chuyenCu (kể chuyện cũ), nhanXetTot / nhanXetVua / nhanXetXau (cuối tháng)
 DTC.data.lines = {
   chung: {
+    // Chương 3: tối ngồi sân thượng tầng 3 (js/systems/people.js sanThuong)
+    sanThuong: ['Gió trên này mát ghê.', 'Ngồi đây coi đèn thành phố đã mắt.', 'Lên đây hóng gió là hết mệt.', 'Ước gì có ly trà đá.', 'Nhìn xuống hẻm thấy nhỏ xíu.', 'Ngồi đây nói chuyện xíu đi.'],
     chao: ['Chào chủ trọ!', 'Ăn cơm chưa đó?', 'Hôm nay nóng ghê ha.', 'Đi đâu đó?', 'Chủ trọ khoẻ hông?', 'Nay rảnh hả chủ trọ?'],
     motMinh: ['Trời nay đẹp ghê.', 'Mai nhớ đóng tiền điện.', 'Đói bụng quá trời.', 'Chiều nay ăn gì ta?', 'Hết nước mắm rồi.', 'Phơi đồ cái đã.'],
     vui: ['Ở đây vui ghê.', 'Hàng xóm dễ thương quá.', 'Phòng ổn áp à nha.', 'Nay trời mát, sướng ghê.'],
@@ -4973,6 +5019,7 @@ DTC.data.lines = {
     reviewXau: ['Mạng rớt hoài, mất cả chục đơn.', 'Không có chỗ để hàng gì hết.'],
   },
   'huu-tri': {
+    tang3: ['Lên tầng 3 hả? Thôi con ơi, gối tui hổng chịu nổi.', 'Ba tầng lầu, bác leo tới nơi là hết hơi.', 'Tầng 3 cao quá, bớt cho bác chút nha.'],
     gioiThieu: ['Bác về hưu, ở một mình.', 'Bác cần chỗ yên tĩnh thôi con.', 'Con cái ở xa, bác ở thuê.', 'Bác ở đâu là ở lâu lắm.', 'Bác thích trồng cây, có sân hông?'],
     vui: ['Dãy này có hậu ghê.', 'Nay trời mát, dễ chịu.', 'Mấy đứa nhỏ ngoan quá.'],
     than: ['Trẻ giờ ồn quá trời.', 'Lưng bác nhức quá.', 'Hàng ai chất đầy lối đi vậy?'],
@@ -5152,6 +5199,8 @@ DTC.data.linesTrend = [
   { text: 'Bụi metro mà em vẫn ráng tới, tâm huyết ghê chưa.', who: 'metro', kind: 'nguoiXem', year: 2026 },
   { text: 'Gần ga metro, đúng gu em luôn.',            who: 'metro', kind: 'nguoiXemGa', year: 2026 },
   { text: 'Tàu chạy ngang, view này đỉnh nóc.',        who: 'metro', kind: 'nhinTau', year: 2026 },
+  { text: 'Sân thượng chill phết, healing dữ chưa.',    who: 'chung', kind: 'sanThuong', year: 2026 },
+  { text: 'Lên đây hóng gió, chữa lành tâm hồn.',       who: 'chung', kind: 'sanThuong', year: 2026 },
   { text: 'Phòng này đúng vibe luôn.',             who: 'chung', kind: 'dongY', year: 2026 },
   { text: 'Một chữ thôi: khum.',                   who: 'chung', kind: 'boDi', year: 2026 },
   // Theo kiểu người
@@ -6680,6 +6729,11 @@ DTC.State = {
     topFloor() { let f = 0; while (this.floorBuilt(f + 1)) f++; return f; },
     // Mép trên mái của tầng cao nhất (để khung nhìn và đồ trên mái biết chỗ)
     roofTop() { return D.floors[this.topFloor()].ceilY - 16; },
+    // Mép trên thấy được của dãy: như roofTop, đang thi công tầng mới thì tính tới đỉnh giàn giáo (khung nhìn kéo lên thấy bảng)
+    viewTop() {
+      const c = DTC.state && DTC.state.construction, b = c && c.stage === 'thiCong' && D.builds[c.key];
+      return b ? Math.min(this.roofTop(), D.floors[b.floor].ceilY - 20) : this.roofTop();
+    },
     // Xây xong một hạng mục: thêm các phòng của nó vào state
     addBuilt(key, extra) {
       const s = DTC.state;
@@ -7127,7 +7181,8 @@ DTC.State = {
     // Mức giá cao nhất người này chịu cho phòng đó. contract: số tháng hợp đồng (0 = không)
     maxPrice(v, roomId, deposit, contract) {
       const fair = DTC.House.fairPrice(roomId);
-      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
+      const fl = DTC.Construction.viewerMul(v, roomId);         // hưu trí xem tầng 3: chịu giá ×0,8
+      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * fl * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
     },
 
     // Chủ trọ đưa giá. Trả về { result: 'dongY' | 'mac' | 'boDi', price, text }
@@ -7139,8 +7194,9 @@ DTC.State = {
         const tenant = this.accept(v, roomId, price, deposit, contract);
         return { result: 'dongY', price, tenant, text: DTC.Lines.pick([v.type], 'dongY') };
       }
+      const high = DTC.Construction.viewerMul(v, roomId) < 1;   // tầng 3 mà người già: chê leo cao
       if (v.bargained || price > max * CR.walkAwayOver) {
-        const text = DTC.Lines.pick([v.type], 'boDi');
+        const text = (high && DTC.Lines.pick([v.type], 'tang3')) || DTC.Lines.pick([v.type], 'boDi');
         this.remove(v, 'boDi', false, text);
         return { result: 'boDi', text };
       }
@@ -7149,7 +7205,8 @@ DTC.State = {
       const counter = Math.min(max, Math.max(Math.floor(want / 10000) * 10000, round((price + want) / 2, 50000)));
       v.bargained = true;
       v.counter = counter;
-      return { result: 'mac', price: counter, text: fill(DTC.Lines.pick([v.type], 'mac'), counter) };
+      const t3 = high && DTC.Lines.pick([v.type], 'tang3');
+      return { result: 'mac', price: counter, text: t3 ? t3 + ' ' + U.moneyShort(counter) + ' thì tui ráng.' : fill(DTC.Lines.pick([v.type], 'mac'), counter) };
     },
 
     accept(v, roomId, price, deposit, contract) {
@@ -7620,6 +7677,8 @@ DTC.State = {
 
     // ----- Cấp hiện tại -----
     level(roomId, lineId) { return DTC.House.get(roomId).levels[lineId] || 0; },
+    // Dòng nâng cấp chung đang mở (dòng có requires, như Sân thượng cần tầng 3, chỉ có khi đã xây)
+    sharedLines() { return UP.shared.filter(l => !l.requires || !!DTC.state.built[l.requires]); },
     sharedLevel(lineId) { const x = DTC.state.shared[lineId]; return x ? x.level : 0; },
     // Thông tin cấp đang có / cấp kế tiếp (null nếu chưa có / đã tối đa)
     current(line, lv) { return lv > 0 ? line.levels[lv - 1] : null; },
@@ -7634,6 +7693,8 @@ DTC.State = {
     // ----- Mỗi ngày: hư vặt, người biết sửa đồ tự sửa -----
     daily() {
       const s = DTC.state;
+      const roof = s.built.tang3 && this.sharedInfo('san-thuong');            // vườn rau sân thượng: rau lên kệ tiệm mỗi sáng
+      if (roof && roof.rau && DTC.Shop.opened) DTC.Shop.add('raunha', roof.rau);
       for (const r of s.rooms) {
         const t = r.tenant && DTC.Tenants.get(r.tenant);
         if (!t) continue;
@@ -7744,6 +7805,14 @@ DTC.State = {
       for (const l of UP.shared) if (loves(t, l.id)) love += this.sharedLevel(l.id);
       if (love) out.push({ v: Math.min(love, 6), why: 'tiện nghi ưng ý' });
       if (loves(t, 'wifi') && !this.sharedLevel('wifi')) out.push({ v: -2, why: 'thiếu wifi' });
+      // Sân thượng (Chương 3, có tầng 3): cả dãy lên hóng gió, hưu trí mê vườn rau, Min-jun mê sân thượng
+      const roof = DTC.state.built.tang3 && this.sharedInfo('san-thuong');
+      if (roof) {
+        if (roof.roofJoy) out.push({ v: roof.roofJoy, why: 'sân thượng hóng gió' });
+        const lv = roof.roofLove && roof.roofLove[t.type];
+        if (lv) out.push({ v: lv, why: 'vườn rau sân thượng' });
+        if (t.special && t.special.id === 'minjun') out.push({ v: 2, why: 'mê sân thượng' });
+      }
       return out;
     },
 
@@ -7775,8 +7844,9 @@ DTC.State = {
   });
 })();
 ;// ===== js/systems/construction.js
-// Xây thêm (V2): tầng 2, sau này tầng 3, căn hộ mini. Số liệu ở data/house.js → builds.
-//   Bắt đầu: vay ngân hàng (cộng vào nợ, trả 5tr/tháng như khoản nợ V1) hoặc tự bỏ tiền.
+// Xây thêm (V2): tầng 2 (Chương 2), tầng 3 (Chương 3). Số liệu ở data/house.js → builds, tính chất tầng 3 ở top3.
+//   Bắt đầu: vay ngân hàng (cộng vào nợ, mỗi tháng trả Chapters.debtPerMonth: 5tr Chương 2, 6tr Chương 3) hoặc tự bỏ tiền.
+//   Mỗi hạng mục: unlock (tính năng chương mở), needs (phải xây xong cái trước), hood (uy tín khu phố để chú Bảy ký, mặc định 40).
 //   1 tháng xin giấy phép → 2 tháng thi công (giàn giáo, ồn: cả dãy buồn) → xong: các phòng mới có trong state.
 //   Mở khi: vào Chương 2 (js/systems/chapters.js) — hoặc chơi thử với ?xaytang.
 // state.construction = null | { key, stage: 'giayPhep' | 'thiCong', untilM, loan }
@@ -7791,18 +7861,25 @@ DTC.State = {
       DTC.on('month:start', () => this.monthStart());
     },
 
-    // Hạng mục kế tiếp có thể xây (hiện tại chỉ tầng 2)
+    // Hạng mục kế tiếp chưa xây (theo thứ tự trong builds): tầng 2 rồi tầng 3
     next() {
       const s = DTC.state;
       for (const key of Object.keys(B())) if (!s.built[key]) return key;
       return null;
     },
-    unlocked() { return DTC.Chapters.has('xayTang'); },
+    // Chương đã mở hạng mục này chưa (không truyền key: hạng mục kế tiếp)
+    unlocked(key) {
+      const b = B()[key || this.next()];
+      return !!b && DTC.Chapters.has(b.unlock || 'xayTang') && (!b.needs || !!DTC.state.built[b.needs]);
+    },
+    // Uy tín khu phố cần để chú Bảy ký giấy hạng mục này
+    permitLevel(key) { const b = B()[key || this.next()]; return (b && b.hood) || DTC.data.hood.levels.permit; },
+    canPermit(key) { return !DTC.Hood.on || DTC.Hood.rep >= this.permitLevel(key); },
     get busy() { return !!DTC.state.construction; },
 
     start(key, loan) {
       const s = DTC.state, b = B()[key];
-      if (!b || s.built[key] || s.construction || !this.unlocked() || !DTC.Hood.canPermit) return false;   // V2 Bước 5: chú Bảy ký giấy (uy tín khu phố từ 40)
+      if (!b || s.built[key] || s.construction || !this.unlocked(key) || !this.canPermit(key)) return false;   // chú Bảy ký giấy (uy tín khu phố từ 40, tầng 3 từ 50)
       if (loan) {
         s.debt += b.price;
         DTC.emit('debt:change', { paid: 0, debt: s.debt });
@@ -7830,16 +7907,28 @@ DTC.State = {
       }
     },
 
-    // Đang thi công: ồn, bụi. Tầng trên: người già ngại leo, shipper xa cổng. [{ v, why }]
+    // Đang thi công: ồn, bụi (tầng 3: tầng ngay dưới than thêm). Tầng trên: người già ngại leo, shipper xa cổng.
+    // Tầng 3: view đẹp (cặp đôi, nghệ sĩ, streamer), hè nóng nếu chưa có máy lạnh, hưu trí leo 3 tầng. [{ v, why }]
     parts(t) {
-      const out = [], c = DTC.state.construction, f = DTC.House.floorOf(t.room);
+      const out = [], c = DTC.state.construction, f = DTC.House.floorOf(t.room), T = DTC.data.house.top3;
       if (c && c.stage === 'thiCong') {
-        const sensitive = t.type === 'huu-tri' || t.type === 'cap-doi';
+        const sensitive = t.type === 'huu-tri' || t.type === 'cap-doi', b = B()[c.key];
         out.push({ v: sensitive ? -6 : -3, why: 'thi công ồn' });
+        if (b.underGrief && f === b.floor - 1) out.push({ v: -b.underGrief, why: 'ngay dưới công trường' });
       }
-      if (f > 0 && t.type === 'huu-tri') out.push({ v: -1, why: 'leo cầu thang' });
+      if (f === T.floor) {
+        if (T.view.types.includes(t.type)) out.push({ v: T.view.v, why: 'view tầng 3 đẹp' });
+        const ac = (DTC.House.get(t.room).levels['lam-mat'] || 0);
+        if (T.hot.months.includes(DTC.Clock.month) && ac < T.hot.acBelow) out.push({ v: T.hot.v, why: 'tầng 3 nóng như lò' });
+        if (T.climb.types.includes(t.type)) out.push({ v: T.climb.v, why: 'leo 3 tầng mỏi gối' });
+      } else if (f > 0 && t.type === 'huu-tri') out.push({ v: -1, why: 'leo cầu thang' });
       if (f > 0 && t.type === 'shipper') out.push({ v: -1, why: 'xa chỗ để xe' });
       return out;
+    },
+    // Người xem chịu giá theo tầng (hưu trí xem tầng 3: ×0,8)
+    viewerMul(v, roomId) {
+      const T = DTC.data.house.top3;
+      return DTC.House.floorOf(roomId) === T.floor ? T.viewerMul[v.type] || 1 : 1;
     },
   });
 })();
@@ -8238,6 +8327,7 @@ DTC.State = {
     if (sit.groundOnly) list = list.filter(t => DTC.House.floorOf(t.room) === 0);
     if (sit.notRoomFlag) list = list.filter(t => !(DTC.House.get(t.room).flags || {})[sit.notRoomFlag]);
     if (sit.oncePer === 'who') list = list.filter(t => !S().doneWho[sit.id + '|' + t.id]);
+    if (sit.notType) list = list.filter(t => !sit.notType.includes(t.type));
     if (sit.unmarried) list = list.filter(t => !t.married);
     if (sit.couple) list = list.filter(t => t.name.includes(' và '));
     return list;
@@ -8255,6 +8345,8 @@ DTC.State = {
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
     if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
+    if (sit.roof && !(s.built.tang3 && DTC.Upkeep.sharedLevel('san-thuong') >= sit.roof)) return false;   // Chương 3: cấp Sân thượng
+    if (sit.minPeople && DTC.Tenants.list().length < sit.minPeople) return false;
     return candidates(sit).length > 0;
   }
 
@@ -8281,6 +8373,11 @@ DTC.State = {
     const [k, v] = to.split(':');
     if (k === 'type') return all.filter(t => t.type === v);
     if (k === 'trait') return all.filter(t => t.traits.includes(v) && (!who || t.id !== who.id));
+    if (k === 'floor') return all.filter(t => DTC.House.floorOf(t.room) === +v);
+    if (to === 'nhau' && who) {                                 // nhóm nhậu: người rủ + tối đa 2 người thân nhất (quan hệ từ 0, không rủ người già, nhà có con nhỏ)
+      const pals = all.filter(t => t.id !== who.id && !['huu-tri', 'gia-dinh'].includes(t.type) && DTC.Neighbors.rel(who.id, t.id) >= 0).sort((a, b) => DTC.Neighbors.rel(who.id, b.id) - DTC.Neighbors.rel(who.id, a.id) || (a.id < b.id ? -1 : 1));
+      return [who].concat(pals.slice(0, 2));
+    }
     return [];
   }
 
@@ -13129,6 +13226,11 @@ DTC.State = {
   const roomAt = (x, f) => D.rooms.find(r => r.floor === f && x >= r.x && x < r.x + r.w);
   const tenantOf = a => a.visitor || DTC.Tenants.get(a.id);     // người xem phòng: hồ sơ người xem
   const night = h => h >= 21.2 || h < 6.3;          // giờ ngủ
+  // Sân thượng (Chương 3, có tầng 3): leo thang sắt (D.roofLadder) từ ban công tầng trên cùng, đứng trên mép lan can mái
+  const LAD = D.roofLadder;
+  const roofFeet = () => DTC.House.roofTop() - 6;
+  const roofOpen = () => !!(DTC.state.built.tang3 && DTC.Upkeep.sharedLevel('san-thuong'));
+  const ROOF_SEATS = [164, 176, 188, 200, 212];       // chỗ ngồi quanh bàn / ghế nhựa (js/gfx/upgrade-art.js vẽ cùng chỗ)
 
   function pickWeighted(w) {
     const keys = Object.keys(ACTS).filter(k => (w[k] || 0) > 0);
@@ -13140,10 +13242,12 @@ DTC.State = {
   // ----- Đi tới một chỗ: ra hành lang, đổi tầng bằng cầu thang nếu cần, rồi vào phòng -----
   // zone: 'room' | 'corridor'; floor: tầng của chỗ cần tới (mặc định tầng trệt)
   function walk(a, zone, x, then, floor = 0) {
-    const pts = [], cf = floorAt(a.y), inRoom = inRoomY(a.y);
+    const pts = [];
+    if (a.roof) { a.roof = false; pts.push({ x: LAD.x, y: a.y }, { x: LAD.x, y: FL[LAD.from].walk }); }   // đang trên sân thượng: leo thang xuống trước
+    const cf = pts.length ? LAD.from : floorAt(a.y), inRoom = !pts.length && inRoomY(a.y);
     const same = inRoom && zone === 'room' && cf === floor && roomAt(a.x, cf) === roomAt(x, floor);
     if (inRoom && !same) pts.push({ x: a.x, y: FL[cf].walk });
-    for (let f = cf; f !== floor && !same;) {                 // leo / xuống từng tầng qua cầu thang
+    for (let f = cf; f !== floor && !same;) {                 // (cf: tầng đang đứng; từ sân thượng là tầng có thang)                 // leo / xuống từng tầng qua cầu thang
       const up = floor > f, st = D.stairs.find(s => (up ? s.from === f : s.to === f));
       if (!st) break;
       pts.push({ x: up ? st.x0 : st.x1, y: FL[f].walk });
@@ -13243,6 +13347,16 @@ DTC.State = {
         };
       });
     },
+    // Có ghế sân thượng: leo lên ngồi hóng gió, ngắm tàu (chiều tối hay lên), tới giờ ngủ thì leo xuống
+    sanThuong(a, t) {
+      walk(a, 'corridor', LAD.x, () => {
+        const busy = actors.filter(b => b.roof).map(b => b.x), free = ROOF_SEATS.filter(x => !busy.some(b => Math.abs(b - x) < 6));
+        const sx = free.length ? free[Math.floor(rnd() * free.length)] : ROOF_SEATS[0] + rr(0, 48);
+        a.path = [{ x: LAD.x, y: roofFeet() }, { x: sx, y: roofFeet() }];
+        a.roof = true;
+        a.then = () => { a.dir = 'down'; a.wait = rr(5, 9); if (rnd() < 0.55) say(a, 'sanThuong'); };
+      }, LAD.from);
+    },
     tham(a, t) {
       const others = actors.filter(b => b !== a && !b.visitor && !b.leaving && !b.out && !b.sleeping);
       if (!others.length) return ACTS.ngoiCua(a, t, roomOf(t));
@@ -13334,6 +13448,9 @@ DTC.State = {
     }
     const w = Object.assign({}, DTC.Tenants.typeOf(t).routine || { oPhong: 1 });
     if (h > 20.3) w.raNgoai = 0;                       // tối rồi không ra ngoài nữa
+    // Sân thượng: chiều tối (từ 15 giờ) hay lên, ban ngày thỉnh thoảng. Ngày trong game chỉ 20 giây nên mở sớm cho kịp leo lên
+    w.sanThuong = !roofOpen() || h >= 20.6 ? 0 : h >= 15 ? 8 : 0.8;
+    if (a.roof && w.sanThuong) { a.wait = rr(3, 6); if (rnd() < 0.25) say(a, 'sanThuong'); return; }
     ACTS[pickWeighted(w)](a, t, room);
   }
 
@@ -13598,7 +13715,7 @@ DTC.State = {
   const B = () => {
     if (DTC.Render.where === 'home') { const b = DTC.data.home.bounds; return DTC.HomeScene && DTC.HomePho && DTC.state && DTC.state.home ? DTC.HomeScene.bounds() : b; }   // nhà 3 tầng cao hơn, có ô tô rộng hơn
     if (DTC.Render.where === 'trong') return DTC.data.inside.bounds;
-    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36, DTC.Metro ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
+    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.viewTop() - 36, DTC.Metro ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
   };
   const house = () => DTC.data.house;
 
@@ -13640,7 +13757,7 @@ DTC.State = {
       const pw = Math.floor(window.innerWidth * dpr), ph = Math.floor(window.innerHeight * dpr);
       // Vừa khít: cao đủ thấy từ mái / sân thượng (cả bồn nước, dây phơi) xuống tới hẻm, chừa chỗ thanh trên.
       // Nhà một tầng: đúng 200 điểm như V1; có thêm tầng thì tự lùi xa ra.
-      const need = this.where === 'day' && DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.roofTop() - 30) + 16) : C.H;
+      const need = this.where === 'day' && DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.viewTop() - 30) + 16) : C.H;
       let fit = Math.max(1, Math.floor(ph / need));
       if (pw / fit < C.minW) fit = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
       this.fit = fit;
@@ -14043,6 +14160,13 @@ DTC.State = {
       g => { for (let k = 0; k < 4; k++) { R(g, k * 4, 3, 4, 4, k % 2 ? '#f4f1ea' : '#3f9b5f'); R(g, k * 4 + 1, 7, 2, 1, k % 2 ? '#d9d2c2' : '#2f7a4c'); } R(g, 0, 2, 16, 1, '#5b4636'); for (let k = 0; k < 3; k++) R(g, 3 + k * 5, 10 + (k % 2) * 2, 1, 2, BLUE); },
       g => { R(g, 0, 2, 16, 3, '#5fa8c8'); R(g, 0, 2, 16, 1, '#9fd6ea'); R(g, 1, 5, 1, 11, '#6b6f78'); R(g, 14, 5, 1, 11, '#6b6f78'); R(g, 4, 14, 2, 2, '#2b2b33'); R(g, 9, 14, 2, 2, '#2b2b33'); R(g, 5, 11, 5, 2, '#3f9b5f'); box(g, 10, 7, 4, 4, '#e0a43a'); },
     ],
+    'san-thuong': [
+      g => { R(g, 0, 2, 16, 1, '#3a3a44'); const c = [RED, YEL, '#6cf08b', BLUE]; for (let k = 0; k < 4; k++) R(g, 1 + k * 4, 3 + (k % 2), 2, 2, c[k]);
+        box(g, 1, 10, 6, 3, RED); R(g, 2, 13, 1, 3, '#a8362f'); R(g, 5, 13, 1, 3, '#a8362f'); box(g, 9, 10, 6, 3, '#3d8fd0'); R(g, 10, 13, 1, 3, '#2a6aa0'); R(g, 13, 13, 1, 3, '#2a6aa0'); },
+      g => { for (const x of [0, 8]) { box(g, x, 10, 8, 6, WHITE); R(g, x + 1, 6, 6, 4, GREEN); R(g, x + 2, 4, 1, 2, '#77b86e'); R(g, x + 5, 5, 1, 2, '#8fd08a'); } R(g, 3, 2, 10, 1, '#3a3a44'); },
+      g => { R(g, 0, 1, 16, 3, '#5fa8c8'); R(g, 0, 1, 16, 1, '#9fd6ea'); R(g, 1, 4, 1, 12, '#6b6f78'); R(g, 14, 4, 1, 12, '#6b6f78');
+        box(g, 3, 10, 10, 3, WOOD); R(g, 4, 13, 1, 3, '#7a5236'); R(g, 11, 13, 1, 3, '#7a5236'); R(g, 5, 8, 2, 2, YEL); R(g, 9, 8, 2, 2, '#e8833a'); },
+    ],
     // Sửa chữa, trần dột
     'sua-co-ban': [g => { R(g, 2, 9, 9, 3, '#8a5a3c'); R(g, 9, 3, 2, 11, '#8a5a3c'); box(g, 6, 1, 8, 4, '#9aa3ad'); R(g, 1, 13, 7, 2, '#9aa3ad'); R(g, 1, 12, 2, 1, '#9aa3ad'); R(g, 6, 12, 2, 1, '#9aa3ad'); }],
     tran: [g => { R(g, 0, 0, 16, 3, '#a99f82'); R(g, 3, 3, 8, 2, '#b8ae92'); for (const [x, y] of [[5, 7], [9, 9], [6, 12]]) { R(g, x, y, 2, 2, '#6fb3d8'); R(g, x, y - 1, 1, 1, '#9fd0f0'); } }],
@@ -14152,6 +14276,7 @@ DTC.State = {
         box(g, Y.x + 20, fc - 5, 14, 3, '#9a9aa6'); R(g, Y.x + 21, fc - 2, 2, 2, '#7a7a86'); R(g, Y.x + 31, fc - 2, 2, 2, '#7a7a86');
       }
     }
+    roof3(g, now);                                  // sân thượng tầng 3
     // Mái che: cấp 1 bạt sọc · cấp 2 mái tôn nhựa xanh có cột + giá khoá xe ở cổng
     if (lv('mai-che') === 1) {
       for (let x = X0 - 6, k = 0; x < X1 + 6; x += 4, k++) { R(g, x, top, 4, 3, k % 2 ? '#f4f1ea' : '#3f9b5f'); R(g, x + 1, top + 3, 2, 1, k % 2 ? '#d9d2c2' : '#2f7a4c'); }
@@ -14160,6 +14285,55 @@ DTC.State = {
       R(g, X0 - 6, top, X1 - X0 + 12, 3, '#5fa8c8'); R(g, X0 - 6, top, X1 - X0 + 12, 1, '#9fd6ea');
       g.fillStyle = 'rgba(95, 168, 200, 0.12)'; g.fillRect(X0 - 6, top + 3, X1 - X0 + 12, H.groundY - top - 3);
       R(g, G.x + 9, fc - 7, 14, 1, '#9aa3ad'); for (let k = 0; k < 4; k++) R(g, G.x + 10 + k * 4, fc - 7, 1, 7, '#9aa3ad');
+    }
+  }
+
+  // ================= Sân thượng (Chương 3, mái tầng 3) =================
+  // Dây đèn ban đêm: vẽ ở lớp đèn (trên lớp tối) cho sáng thật (scene.js gọi)
+  function roofLights(g, now) {
+    const lv = DTC.Upkeep.sharedLevel('san-thuong'), d = DTC.Clock.night;
+    if (!lv || d < 0.4 || !DTC.state.built.tang3 || DTC.House.topFloor() !== 2) return;
+    const S = DTC.House.roofTop() - 6, ly = lv >= 3 ? S - 21 : S - 18, cols = ['#ff8a80', '#ffe08a', '#a8ffb8', '#9fd8ff'];
+    g.fillStyle = 'rgba(255,214,140,' + (0.12 * d).toFixed(3) + ')'; g.fillRect(156, ly - 2, 70, S - ly + 2);   // hắt sáng xuống chỗ ngồi
+    for (let x = 158, k = 0; x < 225; x += 4, k++) {
+      if (k % 2 || !(Math.floor(now * 1.5 + k) % 5)) continue;
+      const u = (x - 157) / 68, y = ly + Math.round(3 * Math.sin(u * Math.PI)) + 1;
+      g.fillStyle = 'rgba(255,230,160,0.35)'; g.fillRect(x - 1, y - 1, 3, 4);
+      R(g, x, y, 1, 2, cols[(k / 2) % 4]);
+    }
+  }
+  // Chỗ ngồi người thuê đứng: js/systems/people.js ROOF_SEATS (164–212). Mặt mái: mép trên lan can (roofTop − 6)
+  function roof3(g, now) {
+    const lv = DTC.Upkeep.sharedLevel('san-thuong');
+    if (!lv || !DTC.state.built.tang3 || DTC.House.topFloor() !== 2) return;
+    const S = DTC.House.roofTop() - 6, night = DTC.Clock.night > 0.4;
+    // Cấp 2: thùng xốp trồng rau dưới dây phơi
+    if (lv >= 2) for (const x of [58, 80, 102, 124]) {
+      box(g, x, S - 5, 14, 5, WHITE); R(g, x + 1, S - 8, 12, 3, GREEN);
+      for (let k = 0; k < 4; k++) R(g, x + 2 + k * 3, S - 10 + (k % 2), 1, 2, k % 2 ? '#77b86e' : '#8fd08a');
+    }
+    // Cấp 3: mái che tôn nhựa + bàn dài
+    if (lv >= 3) {
+      R(g, 157, S - 22, 1, 22, '#6b6f78'); R(g, 225, S - 22, 1, 22, '#6b6f78');
+      R(g, 154, S - 25, 75, 3, '#5fa8c8'); R(g, 154, S - 25, 75, 1, '#9fd6ea');
+      box(g, 168, S - 7, 46, 3, WOOD); R(g, 170, S - 4, 1, 4, '#7a5236'); R(g, 211, S - 4, 1, 4, '#7a5236');
+      R(g, 176, S - 9, 2, 2, YEL); R(g, 190, S - 9, 3, 2, '#e8833a'); R(g, 203, S - 10, 1, 3, '#6cc08b');   // đĩa mồi, chai nước
+    }
+    // Cấp 1: ghế nhựa + dây đèn (tối sáng nhấp nháy nhẹ)
+    const ly = lv >= 3 ? S - 21 : S - 18;
+    if (lv < 3) { R(g, 157, ly - 2, 1, S - ly + 2, '#6b6f78'); R(g, 225, ly - 2, 1, S - ly + 2, '#6b6f78'); }
+    const cols = [RED, YEL, '#6cf08b', BLUE];
+    for (let x = 158, k = 0; x < 225; x += 4, k++) {
+      const u = (x - 157) / 68, y = ly + Math.round(3 * Math.sin(u * Math.PI));
+      R(g, x, y, 1, 1, '#3a3a44');
+      if (k % 2 === 0) {
+        const c = cols[(k / 2) % 4], on = !night || Math.floor(now * 1.5 + k) % 5;
+        R(g, x, y + 1, 1, 2, on ? c : ramp(c)[3]);
+        if (night && on) { g.fillStyle = 'rgba(255,230,160,0.25)'; g.fillRect(x - 1, y, 3, 4); }
+      }
+    }
+    for (const [x, c] of [[161, RED], [173, '#3d8fd0'], [197, RED], [209, '#3d8fd0'], [219, RED]]) {   // ghế đẩu nhựa
+      box(g, x, S - 4, 5, 2, c); R(g, x + 1, S - 2, 1, 2, ramp(c)[3]); R(g, x + 3, S - 2, 1, 2, ramp(c)[3]);
     }
   }
 
@@ -14175,7 +14349,7 @@ DTC.State = {
       cache.set(key, c);
       return c;
     },
-    room, roofItems, shared,
+    room, roofItems, shared, roofLights,
   };
 })();
 ;// ===== js/gfx/scene.js
@@ -14530,6 +14704,15 @@ DTC.State = {
     }
   }
 
+  // Thang sắt sát vách phải phòng trong cùng: từ ban công tầng có thang leo lên sân thượng (chỉ khi có tầng 3)
+  function roofLadder(g) {
+    const L = D.roofLadder;
+    if (!L || !DTC.House.floorBuilt(L.from) || DTC.House.topFloor() !== L.from) return;
+    const y0 = DTC.House.roofTop() - 6, y1 = D.floors[L.from].walk;
+    R(g, L.x - 3, y0 - 6, 1, y1 - y0 + 6, '#4b4f5a'); R(g, L.x + 3, y0 - 6, 1, y1 - y0 + 6, '#4b4f5a');   // hai thanh dọc (nhô lên khỏi mái để vịn)
+    for (let y = y0 - 4; y < y1; y += 4) R(g, L.x - 2, y, 5, 1, '#9aa3ad');                               // bậc
+  }
+
   // Dây phơi giữa hai cột (x1..x2), dây ở y = ly, chân cột ở y = foot
   function clothesline(g, p1, p2, ly, foot) {
     R(g, p1, ly, 2, foot - ly, '#6b5a4a'); R(g, p2, ly, 2, foot - ly, '#6b5a4a');
@@ -14547,13 +14730,15 @@ DTC.State = {
   function scaffold(g) {
     const c = DTC.state.construction;
     if (!c || c.stage !== 'thiCong') return;
-    const F = D.floors[1], x0 = X0 - 4, x1 = X1 + 4, y0 = F.ceilY - 20, y1 = D.floors[0].ceilY - 7;
+    const fl = D.builds[c.key].floor || 1, F = D.floors[fl], x0 = X0 - 4, x1 = X1 + 4, y0 = F.ceilY - 20, y1 = D.floors[fl - 1].ceilY - 7;
     g.fillStyle = 'rgba(80, 150, 90, 0.35)'; g.fillRect(x0, y0, x1 - x0, y1 - y0);   // lưới xanh
     for (let x = x0; x <= x1; x += 16) R(g, x, y0 - 4, 1, y1 - y0 + 4, '#8a7a5a');
     for (let y = y0; y <= y1; y += 12) R(g, x0, y, x1 - x0, 1, '#8a7a5a');
     R(g, x0 + 90, y0 + 14, 70, 13, '#e5c04a'); R(g, x0 + 91, y0 + 15, 68, 11, '#ffd166');
+    g.save();
     g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#3a2a22';
-    g.fillText('ĐANG THI CÔNG', x0 + 125, y0 + 22.5);
+    g.fillText(fl > 1 ? 'ĐANG XÂY TẦNG ' + (fl + 1) : 'ĐANG THI CÔNG', x0 + 125, y0 + 22.5);
+    g.restore();
     const t = performance.now() / 1000;
     g.fillStyle = 'rgba(200, 190, 170, 0.6)';
     for (let k = 0; k < 8; k++) g.fillRect(Math.round(x0 + hash(k) * (x1 - x0)), Math.round(y1 - ((t * 6 + k * 9) % 30)), 2, 2);   // bụi
@@ -14647,10 +14832,11 @@ DTC.State = {
     DTC.House.builtLayouts().forEach(r => room(g, r, D.rooms.indexOf(r)));
     walls(g); walkways(g); roof(g);
     DTC.House.builtLayouts().forEach(r => DTC.Art.roofItems(g, r, DTC.House.get(r.id)));   // đồ trên mái
-    gate(g); yard(g); mural(g); stairs(g); DTC.Art.shared(g, performance.now() / 1000); junk(g);
+    gate(g); yard(g); mural(g); stairs(g); roofLadder(g); DTC.Art.shared(g, performance.now() / 1000); junk(g);
   });
   DTC.Render.layer('lan-can', 22, railings);                 // lan can ban công che bớt chân người tầng trên
   DTC.Render.layer('gian-giao', 23, scaffold);
+  DTC.Render.layer('den-san-thuong', 45.6, g => DTC.Art.roofLights(g, performance.now() / 1000));   // dây đèn sân thượng tầng 3 sáng ban đêm
 
   DTC.Render.layer('chon', 15, g => {
     const r = DTC.Scene.selected && DTC.House.layout(DTC.Scene.selected);
@@ -25064,7 +25250,7 @@ DTC.State = {
     }
     card.appendChild(rooms);
     card.appendChild(el('div', 'tcard-h', 'Chung cả dãy'));
-    for (const line of UP.shared) {
+    for (const line of DTC.Upkeep.sharedLines()) {             // dòng có requires (Sân thượng cần tầng 3) chỉ hiện khi đã xây
       const lv = DTC.Upkeep.sharedLevel(line.id);
       const stop = line.levels[0].monthly && lv ? () => { DTC.Upkeep.stopShared(line.id); DTC.Sound.play('click'); render(); } : null;
       card.appendChild(DTC.UpgradeRow.make(line, lv, () => {
@@ -25194,18 +25380,19 @@ DTC.State = {
     if (c) {
       const left = c.untilM - s.time.m;
       box.appendChild(el('div', 'rp-note', c.stage === 'giayPhep' ? 'Đang xin giấy phép xây dựng · còn ' + left + ' tháng' : 'Đang thi công: cả dãy ồn, bụi · còn ' + left + ' tháng'));
-    } else if (!C.unlocked()) {
-      box.appendChild(el('div', 'rp-note', 'Mở khi trả xong nợ năm đầu (Chương 2).'));
-    } else if (!DTC.Hood.canPermit) {                         // V2 Bước 5: chú Bảy chưa chịu ký giấy
-      box.appendChild(el('div', 'rp-note', 'Chú Bảy tổ trưởng chưa chịu ký giấy xây tầng: cần uy tín khu phố từ ' + DTC.data.hood.levels.permit
-        + ' (đang ' + DTC.Hood.rep + '). Góp quỹ, giúp hàng xóm, đăng ký tạm trú đủ để lên uy tín.'));
+    } else if (!C.unlocked(key)) {
+      box.appendChild(el('div', 'rp-note', key === 'tang2' ? 'Mở khi trả xong nợ năm đầu (Chương 2).' : 'Mở ở Chương 3, khi đã có tầng 2.'));
+    } else if (!C.canPermit(key)) {                           // chú Bảy chưa chịu ký giấy (tầng 3 khó hơn)
+      box.appendChild(el('div', 'rp-note', 'Chú Bảy tổ trưởng chưa chịu ký giấy xây ' + (key === 'tang3' ? 'tầng 3 ("Ba tầng rồi đó nha, phải coi kỹ")' : 'tầng')
+        + ': cần uy tín khu phố từ ' + C.permitLevel(key) + ' (đang ' + DTC.Hood.rep + '). Góp quỹ, giúp hàng xóm, đăng ký tạm trú đủ để lên uy tín.'));
       const row = el('div', 'tcard-actions');
       row.appendChild(btn('big-btn small', 'Ghé chú Bảy', () => { close(); DTC.HoodPanel.open('chuBay'); }));
       box.appendChild(row);
     } else {
-      box.appendChild(el('div', 'rp-note', U.money(b.price) + ' · ' + b.permitMonths + ' tháng xin giấy + ' + b.buildMonths + ' tháng thi công. Tầng 2 giá cao hơn 10%, không ngập. Lúc thi công cả dãy than ồn.'));
+      box.appendChild(el('div', 'rp-note', U.money(b.price) + ' · ' + b.permitMonths + ' tháng xin giấy + ' + b.buildMonths + ' tháng thi công. ' + b.note));
+      if (DTC.BigEvents.metroWork) box.appendChild(el('div', 'rp-note sv-warn', 'Metro đang đào: xây lúc này người thuê khổ gấp đôi.'));
       const row = el('div', 'tcard-actions');
-      row.appendChild(btn('big-btn small', 'Vay ' + U.moneyShort(b.price) + ' (trả 5tr/tháng)', () => loan(key, b)));
+      row.appendChild(btn('big-btn small', 'Vay ' + U.moneyShort(b.price) + ' (trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + '/tháng)', () => loan(key, b)));
       const own = btn('big-btn small alt', 'Tự bỏ ' + U.moneyShort(b.price), () => { if (C.start(key, false)) { DTC.Sound.play('buy'); render(); } });
       own.disabled = s.money < b.price;
       row.appendChild(own);
@@ -25221,7 +25408,7 @@ DTC.State = {
       face: DTC.Sprites.portrait(DTC.Looks.fixed('chiHang'), 'vui'),
       title: 'Chị Hằng, nhân viên tín dụng',
       text: ['Chào chủ trọ! Ngân hàng cho vay ' + U.money(b.price) + ' để xây ' + b.name.toLowerCase() + '.',
-        'Mỗi tháng trả 5 triệu như khoản nợ cũ. Âm tiền hai tháng liền là ngân hàng siết nhà nha.'],
+        'Mỗi tháng trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + ' như khoản nợ cũ. Âm tiền hai tháng liền là ngân hàng siết nhà nha.'],
       buttons: [
         { label: 'Ký vay, xây luôn', onClick: () => { if (DTC.Construction.start(key, true)) DTC.Sound.play('buy'); } },
         { label: 'Để suy nghĩ thêm', kind: 'alt' },
@@ -26661,8 +26848,8 @@ DTC.State = {
     };
     const floors = DTC.House.topFloor() + 1;
     tile('Nhà', floors + ' tầng', s.rooms.length + ' phòng' + (s.construction ? ' · đang xây thêm' : ''));
-    const has = UP.shared.map(line => DTC.Upkeep.sharedInfo(line.id)).filter(Boolean);   // nâng cấp chung: gộp một ô
-    tile('Nâng cấp chung', has.length + '/' + UP.shared.length + ' món', has.length ? has.map(c => c.name + (c.monthly ? ' (' + U.moneyShort(c.price) + '/tháng)' : '')).join(' · ') : 'Chưa có. Làm ở Nâng cấp → Cả dãy', has.length ? 'good' : '');
+    const has = DTC.Upkeep.sharedLines().map(line => DTC.Upkeep.sharedInfo(line.id)).filter(Boolean);   // nâng cấp chung: gộp một ô
+    tile('Nâng cấp chung', has.length + '/' + DTC.Upkeep.sharedLines().length + ' món', has.length ? has.map(c => c.name + (c.monthly ? ' (' + U.moneyShort(c.price) + '/tháng)' : '')).join(' · ') : 'Chưa có. Làm ở Nâng cấp → Cả dãy', has.length ? 'good' : '');
     if (DTC.Shop.opened) {
       const st = DTC.Shop.staff;
       tile('Tiệm tạp hoá', 'Cấp ' + s.shop.lvl + '/' + DTC.data.shop.tiers.length, DTC.Shop.tier.name + (st ? ' · ' + DTC.data.shop.staff.call + ' trông tiệm' : ''), 'good');
@@ -27196,10 +27383,11 @@ DTC.State = {
       acts.appendChild(b);
     }
     card.appendChild(acts);
-    if (id === 'chuBay' && !DTC.state.built.tang2 && DTC.Construction.unlocked()) {
-      const okP = DTC.Hood.canPermit;
-      card.appendChild(el('div', 'hd-perk' + (okP ? ' on' : ''), okP ? '✓ Chú Bảy chịu ký giấy xây tầng. Vô Nâng cấp → Xây dựng.'
-        : '🔒 Giấy xây tầng: chú Bảy chỉ ký khi uy tín khu phố từ ' + HD().levels.permit + ' (đang ' + DTC.Hood.rep + ').'));
+    const C = DTC.Construction, bk = C.next();
+    if (id === 'chuBay' && bk && !DTC.state.construction && C.unlocked(bk)) {
+      const okP = C.canPermit(bk), t3 = bk === 'tang3';
+      card.appendChild(el('div', 'hd-perk' + (okP ? ' on' : ''), okP ? '✓ Chú Bảy chịu ký giấy xây ' + (t3 ? 'tầng 3' : 'tầng') + '. Vô Nâng cấp → Xây dựng.'
+        : '🔒 Giấy xây ' + (t3 ? 'tầng 3' : 'tầng') + ': chú Bảy chỉ ký khi uy tín khu phố từ ' + C.permitLevel(bk) + ' (đang ' + DTC.Hood.rep + ')' + (t3 ? '. "Ba tầng rồi đó nha, phải coi kỹ."' : '.')));
     }
   }
 
@@ -31315,14 +31503,19 @@ DTC.State = {
 
       // Xây dựng
       DTC.on('build:start', ({ key, loan }) => DTC.UI.toast('Đã nộp hồ sơ xin phép xây ' + DTC.data.house.builds[key].name.toLowerCase() + (loan ? '. Khoản vay cộng vào nợ.' : '.'), 4500));
-      DTC.on('build:stage', () => setTimeout(() => this.call('Bắt đầu thi công!', ['Giấy phép có rồi con. Thợ dựng giàn giáo sáng nay.',
+      DTC.on('build:stage', () => DTC.Render.resize());           // giàn giáo cao hơn mái: tính lại mức vừa khít
+      DTC.on('build:stage', ({ key }) => setTimeout(() => this.call('Bắt đầu thi công!', [key === 'tang3' ? 'Chú Bảy ký giấy rồi con. Thợ dựng giàn giáo trên mái tầng 2 sáng nay, tầng 2 ồn nhất đó.' : 'Giấy phép có rồi con. Thợ dựng giàn giáo sáng nay.',
         'Hai tháng này cả dãy sẽ ồn với bụi, người già với cặp đôi than nhiều nhất. Ráng chiều tụi nó chút nha.'], 'Dạ'), 300));
       DTC.on('build:done', ({ key }) => {
         DTC.Render.resize();                     // nhà cao lên: tính lại mức vừa khít
         DTC.Viewing.batch(DTC.data.house.rooms.filter(r => r.requires === key).map(r => r.id));
         DTC.Sound.play('party');
-        setTimeout(() => this.call('Tầng 2 xong rồi!', ['Đẹp quá con ơi! Bốn phòng mới tinh, có ban công với sân thượng phơi đồ.',
-          'Người ta tới xem phòng liền nè. Tầng trên giá cao hơn chút mà không lo ngập.'], 'Mở cửa đón khách!'), 400);
+        setTimeout(() => (key === 'tang3'
+          ? this.call('Tầng 3 xong rồi!', ['Ba tầng lầu rồi con ơi! Bốn phòng mới, đứng trên đó thấy cả cầu metro.',
+            'Dây phơi với bồn nước dời lên sân thượng mới. Con sắm ghế, trồng rau trên đó thì cả dãy mê lắm (Nâng cấp → Chung cả dãy → Sân thượng).',
+            'Tầng 3 hè nóng, người già ngại leo, con tính giá cho khéo nha.'], 'Mở cửa đón khách!')
+          : this.call('Tầng 2 xong rồi!', ['Đẹp quá con ơi! Bốn phòng mới tinh, có ban công với sân thượng phơi đồ.',
+            'Người ta tới xem phòng liền nè. Tầng trên giá cao hơn chút mà không lo ngập.'], 'Mở cửa đón khách!')), 400);
       });
 
       // Người đặc biệt (V2 Bước 4)
@@ -31368,6 +31561,9 @@ DTC.State = {
 //   ?nhanh               thêm tốc độ ×10
 //   ?xaytang             mở xây tầng ngay (không cần trả xong nợ)
 //   ?tang2               có sẵn tầng 2 (4 phòng trống)
+//   ?tang3               Chương 3, có sẵn tầng 2 + tầng 3 (8 phòng trống) · ?tang3=xay đang thi công tầng 3 (giàn giáo)
+//                        ?tang3=giay đang xin giấy · ?tang3=mo đủ điều kiện xây (uy tín 50, có tầng 2), chưa xây
+//   ?santhuong=3         có tầng 3 + Sân thượng cấp 1–3 (tối 19–21 giờ người thuê lên ngồi; =3 có tình huống nhậu t3-nhau liền)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
 //   ?dacbiet=khoa        người đặc biệt tới xem phòng ngay (nhiều người: ?dacbiet=khoa,mai,dat), chuỗi chuyện mỗi bước cách 1 tháng
@@ -31440,7 +31636,7 @@ DTC.State = {
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -31457,6 +31653,8 @@ DTC.State = {
       nhanh: q.has('nhanh'),
       xaytang: q.has('xaytang'),
       tang2: q.has('tang2'),
+      tang3: q.has('tang3') ? q.get('tang3') || 'xong' : null,
+      santhuong: q.has('santhuong') ? Number(q.get('santhuong') || 1) : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -31513,7 +31711,25 @@ DTC.State = {
         s.viewing.list = s.viewing.list.filter(v => v.arrived);         // người xem mới theo kiểu người của chương
         DTC.Viewing.batch();
       }
+      if (p.santhuong && !p.tang3) p.tang3 = 'xong';
+      if (p.tang3) {                                  // Chương 3: tầng 3 (có tầng 2 trước)
+        if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
+        p.tang2 = true;
+        if (s.hood && s.hood.rep < 50) s.hood.rep = 50;
+      }
       if (p.tang2 && !s.built.tang2) { DTC.House.addBuilt('tang2', { durability: 100, rent: 1700000 }); DTC.Viewing.batch(['P5', 'P6', 'P7', 'P8']); }
+      if (p.tang3 === 'xong' && !s.built.tang3) { DTC.House.addBuilt('tang3', { durability: 100, rent: 1800000 }); DTC.Viewing.batch(['P9', 'P10', 'P11', 'P12']); }
+      if (p.tang3 === 'xay' || p.tang3 === 'giay') s.construction = { key: 'tang3', stage: p.tang3 === 'xay' ? 'thiCong' : 'giayPhep', untilM: s.time.m + (p.tang3 === 'xay' ? 2 : 1), loan: false };
+      if (p.santhuong) {
+        s.shared['san-thuong'] = { level: Math.min(3, p.santhuong), since: s.time.m };
+        DTC.Reputation.recalc();
+        if (p.santhuong >= 3) {                       // đủ người cho tình huống nhậu: hẹn liền
+          setTimeout(() => {
+            const host = DTC.Tenants.list().find(t => !['huu-tri', 'gia-dinh'].includes(t.type));
+            if (host) DTC.Situations.schedule('t3-nhau', host.id, null, DTC.state.time.day + DTC.state.time.t + 0.05);
+          }, 200);
+        }
+      }
       if (p.dacbiet) {
         DTC.Specials.fast = true;
         if (s.chapter.n < 2) DTC.Chapters.jump(2);
@@ -31799,7 +32015,7 @@ DTC.State = {
         setTimeout(() => DTC.HomePanel.go(p.trong ? 'trong' : 'home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
-      if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+      if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
 

@@ -200,7 +200,8 @@
     // Mức giá cao nhất người này chịu cho phòng đó. contract: số tháng hợp đồng (0 = không)
     maxPrice(v, roomId, deposit, contract) {
       const fair = DTC.House.fairPrice(roomId);
-      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
+      const fl = DTC.Construction.viewerMul(v, roomId);         // hưu trí xem tầng 3: chịu giá ×0,8
+      return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * fl * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
     },
 
     // Chủ trọ đưa giá. Trả về { result: 'dongY' | 'mac' | 'boDi', price, text }
@@ -212,8 +213,9 @@
         const tenant = this.accept(v, roomId, price, deposit, contract);
         return { result: 'dongY', price, tenant, text: DTC.Lines.pick([v.type], 'dongY') };
       }
+      const high = DTC.Construction.viewerMul(v, roomId) < 1;   // tầng 3 mà người già: chê leo cao
       if (v.bargained || price > max * CR.walkAwayOver) {
-        const text = DTC.Lines.pick([v.type], 'boDi');
+        const text = (high && DTC.Lines.pick([v.type], 'tang3')) || DTC.Lines.pick([v.type], 'boDi');
         this.remove(v, 'boDi', false, text);
         return { result: 'boDi', text };
       }
@@ -222,7 +224,8 @@
       const counter = Math.min(max, Math.max(Math.floor(want / 10000) * 10000, round((price + want) / 2, 50000)));
       v.bargained = true;
       v.counter = counter;
-      return { result: 'mac', price: counter, text: fill(DTC.Lines.pick([v.type], 'mac'), counter) };
+      const t3 = high && DTC.Lines.pick([v.type], 'tang3');
+      return { result: 'mac', price: counter, text: t3 ? t3 + ' ' + U.moneyShort(counter) + ' thì tui ráng.' : fill(DTC.Lines.pick([v.type], 'mac'), counter) };
     },
 
     accept(v, roomId, price, deposit, contract) {

@@ -266,7 +266,7 @@ Người chơi thấy metro lớn dần ngay trên cảnh dãy trọ, không ch�
 
 | Cấp | Giá | Hiệu ứng |
 | --- | --- | --- |
-| Ghế nhựa + dây đèn | 1,5tr | Tối 19–22 giờ người thuê lên ngồi hóng gió (vẽ); cả dãy +1/tháng |
+| Ghế nhựa + dây đèn | 1,5tr | Chiều tối người thuê lên ngồi hóng gió (vẽ); cả dãy +1/tháng |
 | Vườn rau sân thượng | 3tr | Danh tiếng +0,2; hưu trí +2/tháng; rau biếu người thuê như vườn nhà mình |
 | Mái che + bàn dài | 4tr | Mở tình huống "nhậu sân thượng" và "tiệc sinh nhật"; danh tiếng +0,3 |
 
@@ -274,6 +274,8 @@ Người chơi thấy metro lớn dần ngay trên cảnh dãy trọ, không ch�
   - Cho nhậu tới 11 giờ: mấy người nhậu +4, phòng tầng 3 −2.
   - Dẹp sớm: mấy người nhậu −3.
   - Nhập hội luôn (mang mồi từ tiệm, 300k): mấy người nhậu +6, thân thêm.
+
+- **Lúc làm Bước 3 đổi:** người thuê lên sân thượng từ 15 giờ (ban ngày thỉnh thoảng), không chỉ 19–22 giờ. Một ngày trong game chỉ 20 giây, người tầng trệt leo tới mái mất ~4 giây (gần 4 giờ trong game), chờ 19 giờ thì chưa tới nơi đã tới giờ ngủ. Lên mái bằng thang sắt sát vách phải P12. Mái che cấp 3 tính danh tiếng gộp +0,5 (cấp 2 +0,2, thêm +0,3). Vườn rau: mỗi sáng 1 bó rau lên kệ tiệm (nếu tiệm mở). Nhóm nhậu: người rủ + 2 người thân nhất, không rủ hưu trí / gia đình có con nhỏ. "Tiệc sinh nhật" trên sân thượng để Bước 4 (`ch-sinh-nhat`).
 
 ## Căn hộ mini
 
@@ -532,7 +534,7 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 0. ✅ **Kịch bản** (file này).
 1. ✅ **Mở Chương 3 + metro thi công.** Dữ liệu chương, vào chương cho cả ván đã qua Chương 2, mục tiêu, 8 tình huống thi công + `mt-xong`, cảnh công trường (rào, cần cẩu, bụi, công nhân), tuyến metro trên cảnh giai đoạn trụ → dầm → xong, ảnh hưởng người xem / tiệm / Trọ Xanh, 2 nét riêng mới, công nhân thuê ngắn hạn.
 2. ✅ **Metro chạy.** Tàu chạy thử rồi chạy thật trên cảnh (lịch tàu, đèn tối, tiếng tàu, người thuê ngước nhìn), `mt-tang-gia`, `mt-moi-gioi`, người đi metro, tiệm / chỗ trống ăn theo, tổng kết chương.
-3. **Tầng 3 + sân thượng.** Xây, vay 120tr, tính chất tầng 3, dời dây phơi + bồn nước lên trên, nâng cấp Sân thượng, `t3-nhau`.
+3. ✅ **Tầng 3 + sân thượng.** Xây, vay 120tr, tính chất tầng 3, dời dây phơi + bồn nước lên trên, nâng cấp Sân thượng, `t3-nhau`.
 4. **Căn hộ mini.** Gộp / tách, người xem riêng, giá, 4 tình huống căn hộ, hình.
 5. **Người làm cho dãy trọ.** 4 người, tính cách, 4 tình huống, vẽ đi làm trong cảnh.
 6. **Nội thất theo bộ + Tìm khách.** 5 bộ có hình, 3 cách tìm khách, băng rôn Trọ Xanh.

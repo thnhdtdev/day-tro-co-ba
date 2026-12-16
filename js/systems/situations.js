@@ -34,6 +34,7 @@
     if (sit.groundOnly) list = list.filter(t => DTC.House.floorOf(t.room) === 0);
     if (sit.notRoomFlag) list = list.filter(t => !(DTC.House.get(t.room).flags || {})[sit.notRoomFlag]);
     if (sit.oncePer === 'who') list = list.filter(t => !S().doneWho[sit.id + '|' + t.id]);
+    if (sit.notType) list = list.filter(t => !sit.notType.includes(t.type));
     if (sit.unmarried) list = list.filter(t => !t.married);
     if (sit.couple) list = list.filter(t => t.name.includes(' và '));
     return list;
@@ -51,6 +52,8 @@
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
     if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
+    if (sit.roof && !(s.built.tang3 && DTC.Upkeep.sharedLevel('san-thuong') >= sit.roof)) return false;   // Chương 3: cấp Sân thượng
+    if (sit.minPeople && DTC.Tenants.list().length < sit.minPeople) return false;
     return candidates(sit).length > 0;
   }
 
@@ -77,6 +80,11 @@
     const [k, v] = to.split(':');
     if (k === 'type') return all.filter(t => t.type === v);
     if (k === 'trait') return all.filter(t => t.traits.includes(v) && (!who || t.id !== who.id));
+    if (k === 'floor') return all.filter(t => DTC.House.floorOf(t.room) === +v);
+    if (to === 'nhau' && who) {                                 // nhóm nhậu: người rủ + tối đa 2 người thân nhất (quan hệ từ 0, không rủ người già, nhà có con nhỏ)
+      const pals = all.filter(t => t.id !== who.id && !['huu-tri', 'gia-dinh'].includes(t.type) && DTC.Neighbors.rel(who.id, t.id) >= 0).sort((a, b) => DTC.Neighbors.rel(who.id, b.id) - DTC.Neighbors.rel(who.id, a.id) || (a.id < b.id ? -1 : 1));
+      return [who].concat(pals.slice(0, 2));
+    }
     return [];
   }
 

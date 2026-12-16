@@ -9,6 +9,9 @@
 //   ?nhanh               thêm tốc độ ×10
 //   ?xaytang             mở xây tầng ngay (không cần trả xong nợ)
 //   ?tang2               có sẵn tầng 2 (4 phòng trống)
+//   ?tang3               Chương 3, có sẵn tầng 2 + tầng 3 (8 phòng trống) · ?tang3=xay đang thi công tầng 3 (giàn giáo)
+//                        ?tang3=giay đang xin giấy · ?tang3=mo đủ điều kiện xây (uy tín 50, có tầng 2), chưa xây
+//   ?santhuong=3         có tầng 3 + Sân thượng cấp 1–3 (tối 19–21 giờ người thuê lên ngồi; =3 có tình huống nhậu t3-nhau liền)
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
 //   ?dacbiet=khoa        người đặc biệt tới xem phòng ngay (nhiều người: ?dacbiet=khoa,mai,dat), chuỗi chuyện mỗi bước cách 1 tháng
@@ -81,7 +84,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -98,6 +101,8 @@
       nhanh: q.has('nhanh'),
       xaytang: q.has('xaytang'),
       tang2: q.has('tang2'),
+      tang3: q.has('tang3') ? q.get('tang3') || 'xong' : null,
+      santhuong: q.has('santhuong') ? Number(q.get('santhuong') || 1) : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -154,7 +159,25 @@
         s.viewing.list = s.viewing.list.filter(v => v.arrived);         // người xem mới theo kiểu người của chương
         DTC.Viewing.batch();
       }
+      if (p.santhuong && !p.tang3) p.tang3 = 'xong';
+      if (p.tang3) {                                  // Chương 3: tầng 3 (có tầng 2 trước)
+        if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
+        p.tang2 = true;
+        if (s.hood && s.hood.rep < 50) s.hood.rep = 50;
+      }
       if (p.tang2 && !s.built.tang2) { DTC.House.addBuilt('tang2', { durability: 100, rent: 1700000 }); DTC.Viewing.batch(['P5', 'P6', 'P7', 'P8']); }
+      if (p.tang3 === 'xong' && !s.built.tang3) { DTC.House.addBuilt('tang3', { durability: 100, rent: 1800000 }); DTC.Viewing.batch(['P9', 'P10', 'P11', 'P12']); }
+      if (p.tang3 === 'xay' || p.tang3 === 'giay') s.construction = { key: 'tang3', stage: p.tang3 === 'xay' ? 'thiCong' : 'giayPhep', untilM: s.time.m + (p.tang3 === 'xay' ? 2 : 1), loan: false };
+      if (p.santhuong) {
+        s.shared['san-thuong'] = { level: Math.min(3, p.santhuong), since: s.time.m };
+        DTC.Reputation.recalc();
+        if (p.santhuong >= 3) {                       // đủ người cho tình huống nhậu: hẹn liền
+          setTimeout(() => {
+            const host = DTC.Tenants.list().find(t => !['huu-tri', 'gia-dinh'].includes(t.type));
+            if (host) DTC.Situations.schedule('t3-nhau', host.id, null, DTC.state.time.day + DTC.state.time.t + 0.05);
+          }, 200);
+        }
+      }
       if (p.dacbiet) {
         DTC.Specials.fast = true;
         if (s.chapter.n < 2) DTC.Chapters.jump(2);
@@ -440,7 +463,7 @@
         setTimeout(() => DTC.HomePanel.go(p.trong ? 'trong' : 'home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
-      if (p.gio !== null || p.ngay !== null || p.tang2 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
+      if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
 

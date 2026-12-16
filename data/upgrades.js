@@ -55,6 +55,13 @@ DTC.data.upgrades = {
       { name: 'Cây + đèn hành lang', price: 1500000, joy: 2, repBonus: 0.2, effect: 'Danh tiếng +0,2 sao; tối có đèn dây' },
       { name: 'Vườn treo + ghế đá', price: 3000000, joy: 3, repBonus: 0.4, effect: 'Danh tiếng +0,4 sao; chỗ ngồi chơi' },
     ] },
+    // Chương 3: có tầng 3 mới có (requires). Ghế + đèn: chiều tối (từ 15 giờ) người thuê lên ngồi hóng gió. Vườn rau: rau lên kệ tiệm mỗi sáng.
+    //   Mái che + bàn dài: mở tình huống nhậu sân thượng (t3-nhau). Hiệu ứng tháng: js/systems/upkeep.js parts (roofJoy, roofLove)
+    { id: 'san-thuong', name: 'Sân thượng', requires: 'tang3', levels: [
+      { name: 'Ghế nhựa + dây đèn', price: 1500000, joy: 2, roofJoy: 1, effect: 'Chiều tối người thuê lên ngồi hóng gió; cả dãy +1 mỗi tháng' },
+      { name: 'Vườn rau sân thượng', price: 3000000, joy: 2, repBonus: 0.2, roofJoy: 1, roofLove: { 'huu-tri': 2 }, rau: 1, effect: 'Danh tiếng +0,2 sao; hưu trí mê (+2/tháng); mỗi sáng 1 bó rau lên kệ tiệm' },
+      { name: 'Mái che + bàn dài', price: 4000000, joy: 3, repBonus: 0.5, roofJoy: 1, roofLove: { 'huu-tri': 2 }, rau: 1, effect: 'Danh tiếng +0,5 sao; có chỗ tụ tập (nhậu, sinh nhật trên sân thượng)' },
+    ] },
     { id: 'mai-che', name: 'Mái che', levels: [
       { name: 'Mái che bạt', price: 2500000, joy: 1, guard: 'xe-uot', effect: 'Hết xe ướt mưa' },
       { name: 'Nhà xe có khoá', price: 4000000, joy: 2, guard: 'xe-chan', effect: 'Xe gọn gàng, hết chắn lối' },

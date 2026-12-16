@@ -27,6 +27,8 @@
 
     // ----- Cấp hiện tại -----
     level(roomId, lineId) { return DTC.House.get(roomId).levels[lineId] || 0; },
+    // Dòng nâng cấp chung đang mở (dòng có requires, như Sân thượng cần tầng 3, chỉ có khi đã xây)
+    sharedLines() { return UP.shared.filter(l => !l.requires || !!DTC.state.built[l.requires]); },
     sharedLevel(lineId) { const x = DTC.state.shared[lineId]; return x ? x.level : 0; },
     // Thông tin cấp đang có / cấp kế tiếp (null nếu chưa có / đã tối đa)
     current(line, lv) { return lv > 0 ? line.levels[lv - 1] : null; },
@@ -41,6 +43,8 @@
     // ----- Mỗi ngày: hư vặt, người biết sửa đồ tự sửa -----
     daily() {
       const s = DTC.state;
+      const roof = s.built.tang3 && this.sharedInfo('san-thuong');            // vườn rau sân thượng: rau lên kệ tiệm mỗi sáng
+      if (roof && roof.rau && DTC.Shop.opened) DTC.Shop.add('raunha', roof.rau);
       for (const r of s.rooms) {
         const t = r.tenant && DTC.Tenants.get(r.tenant);
         if (!t) continue;
@@ -151,6 +155,14 @@
       for (const l of UP.shared) if (loves(t, l.id)) love += this.sharedLevel(l.id);
       if (love) out.push({ v: Math.min(love, 6), why: 'tiện nghi ưng ý' });
       if (loves(t, 'wifi') && !this.sharedLevel('wifi')) out.push({ v: -2, why: 'thiếu wifi' });
+      // Sân thượng (Chương 3, có tầng 3): cả dãy lên hóng gió, hưu trí mê vườn rau, Min-jun mê sân thượng
+      const roof = DTC.state.built.tang3 && this.sharedInfo('san-thuong');
+      if (roof) {
+        if (roof.roofJoy) out.push({ v: roof.roofJoy, why: 'sân thượng hóng gió' });
+        const lv = roof.roofLove && roof.roofLove[t.type];
+        if (lv) out.push({ v: lv, why: 'vườn rau sân thượng' });
+        if (t.special && t.special.id === 'minjun') out.push({ v: 2, why: 'mê sân thượng' });
+      }
       return out;
     },
 

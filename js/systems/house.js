@@ -30,6 +30,11 @@
     topFloor() { let f = 0; while (this.floorBuilt(f + 1)) f++; return f; },
     // Mép trên mái của tầng cao nhất (để khung nhìn và đồ trên mái biết chỗ)
     roofTop() { return D.floors[this.topFloor()].ceilY - 16; },
+    // Mép trên thấy được của dãy: như roofTop, đang thi công tầng mới thì tính tới đỉnh giàn giáo (khung nhìn kéo lên thấy bảng)
+    viewTop() {
+      const c = DTC.state && DTC.state.construction, b = c && c.stage === 'thiCong' && D.builds[c.key];
+      return b ? Math.min(this.roofTop(), D.floors[b.floor].ceilY - 20) : this.roofTop();
+    },
     // Xây xong một hạng mục: thêm các phòng của nó vào state
     addBuilt(key, extra) {
       const s = DTC.state;

@@ -21,6 +21,8 @@
 //   Cô Ba:     chao, meo (mẹo), chuyenCu (kể chuyện cũ), nhanXetTot / nhanXetVua / nhanXetXau (cuối tháng)
 DTC.data.lines = {
   chung: {
+    // Chương 3: tối ngồi sân thượng tầng 3 (js/systems/people.js sanThuong)
+    sanThuong: ['Gió trên này mát ghê.', 'Ngồi đây coi đèn thành phố đã mắt.', 'Lên đây hóng gió là hết mệt.', 'Ước gì có ly trà đá.', 'Nhìn xuống hẻm thấy nhỏ xíu.', 'Ngồi đây nói chuyện xíu đi.'],
     chao: ['Chào chủ trọ!', 'Ăn cơm chưa đó?', 'Hôm nay nóng ghê ha.', 'Đi đâu đó?', 'Chủ trọ khoẻ hông?', 'Nay rảnh hả chủ trọ?'],
     motMinh: ['Trời nay đẹp ghê.', 'Mai nhớ đóng tiền điện.', 'Đói bụng quá trời.', 'Chiều nay ăn gì ta?', 'Hết nước mắm rồi.', 'Phơi đồ cái đã.'],
     vui: ['Ở đây vui ghê.', 'Hàng xóm dễ thương quá.', 'Phòng ổn áp à nha.', 'Nay trời mát, sướng ghê.'],
@@ -104,6 +106,7 @@ DTC.data.lines = {
     reviewXau: ['Mạng rớt hoài, mất cả chục đơn.', 'Không có chỗ để hàng gì hết.'],
   },
   'huu-tri': {
+    tang3: ['Lên tầng 3 hả? Thôi con ơi, gối tui hổng chịu nổi.', 'Ba tầng lầu, bác leo tới nơi là hết hơi.', 'Tầng 3 cao quá, bớt cho bác chút nha.'],
     gioiThieu: ['Bác về hưu, ở một mình.', 'Bác cần chỗ yên tĩnh thôi con.', 'Con cái ở xa, bác ở thuê.', 'Bác ở đâu là ở lâu lắm.', 'Bác thích trồng cây, có sân hông?'],
     vui: ['Dãy này có hậu ghê.', 'Nay trời mát, dễ chịu.', 'Mấy đứa nhỏ ngoan quá.'],
     than: ['Trẻ giờ ồn quá trời.', 'Lưng bác nhức quá.', 'Hàng ai chất đầy lối đi vậy?'],

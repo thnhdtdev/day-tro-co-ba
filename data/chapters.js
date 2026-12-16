@@ -40,7 +40,7 @@ DTC.data.chapters = [
     // KICH-BAN-CHUONG-3.md. Bước 1: metro thi công (BigEvents, data/events.js metro). Các bước sau thêm unlock:
     //   tang3 (Bước 3) · canHo (Bước 4) · nguoiLamDay (Bước 5) · boNoiThat, timKhach (Bước 6)
     n: 3, name: 'Metro về hẻm', months: 12, debtPerMonth: 6000000,
-    unlocks: ['metro'],
+    unlocks: ['metro', 'tang3'],
     goals: [
       { id: 'tang3', text: 'Xây xong tầng 3' },
       { id: 'quaMetro', text: 'Giữ người qua mùa metro', max: 2 },

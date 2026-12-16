@@ -75,6 +75,16 @@
       if (s.hood && s.hood.rep < DTC.data.hood.levels.permit) s.hood.rep = DTC.data.hood.levels.permit;
       if (DTC.Construction.start('tang2', false)) BOT.log.push('T' + s.time.m + ' xây tầng 2');
     }
+    // Chương 3: xây tầng 3 (opts.tang3: 'vay' vay chị Hằng, 'tien' tự bỏ khi đủ), có rồi thì sắm Sân thượng từng cấp
+    if (opts.tang3 && s.built.tang2 && !s.built.tang3 && !s.construction && DTC.Construction.unlocked('tang3')) {
+      if (s.hood && s.hood.rep < DTC.Construction.permitLevel('tang3')) s.hood.rep = DTC.Construction.permitLevel('tang3');
+      const loan = opts.tang3 === 'vay';
+      if ((loan || money() >= 1.2e8 + 5e6) && DTC.Construction.start('tang3', loan)) BOT.log.push('T' + s.time.m + ' xây tầng 3' + (loan ? ' (vay)' : ''));
+    }
+    if (opts.tang3 && s.built.tang3) {
+      const line = DTC.Upkeep.sharedLine('san-thuong'), nx = line.levels[DTC.Upkeep.sharedLevel('san-thuong')];
+      if (nx && money() >= nx.price + opts.buffer() && DTC.Upkeep.upShared('san-thuong')) BOT.log.push('T' + s.time.m + ' ' + nx.name);
+    }
     // Nhận thưởng việc Cô Ba / nhiệm vụ
     try { for (const c of DTC.TaskCard.pending()) DTC.TaskCard.claim(c, null); } catch (e) { }
     if (opts.home) { try { opts.home(BOT); } catch (e) { BOT.err.push('home: ' + e.message); } }

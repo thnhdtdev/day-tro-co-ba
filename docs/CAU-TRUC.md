@@ -64,8 +64,8 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   utility.js          điện nước theo đồng hồ: số điện theo kiểu người + đồ trong phòng, thu giá nhà nước / giá cao
   rent.js             cuối tháng: gõ cửa thu tiền, khất / né mặt / trừ cọc, trả ngân hàng, thua khi âm 2 tháng
   neighbors.js        hàng xóm: điểm hợp nhau, quan hệ riêng từng cặp, đổi phòng, bác Sáu kể chuyện
-  construction.js     xây thêm (tầng 2): vay / tự bỏ tiền, xin giấy, thi công, phòng mới
-  upkeep.js           độ bền hao, hư vặt, người biết sửa tự sửa, sửa chữa, nâng cấp theo bậc (phòng + chung), wifi/máy giặt hằng tháng
+  construction.js     xây thêm (tầng 2, tầng 3): vay / tự bỏ tiền, xin giấy, thi công, phòng mới; unlocked(key) / permitLevel / canPermit (tầng 3 cần uy tín 50); parts: thi công, tầng ngay dưới công trường, tính chất tầng 3 (data/house.js top3); viewerMul (hưu trí xem tầng 3 ×0,8)
+  upkeep.js           độ bền hao, hư vặt, người biết sửa tự sửa, sửa chữa, nâng cấp theo bậc (phòng + chung), wifi/máy giặt hằng tháng; sharedLines() (dòng có requires như Sân thượng chỉ hiện khi đã xây), Sân thượng: roofJoy / roofLove / rau lên kệ tiệm
   happiness.js        hài lòng hằng tháng, nét riêng lộ ra, báo dọn đi, dọn đi, tự chấm sao
   reviews.js          nhóm review: bài đăng, bình luận (mỗi bài là một đánh giá gấp 3)
   story.js            cốt truyện + mùa: anh Tuấn, người bí ẩn, chia tay, tạm trú, Tết, sinh viên dọn đi, mùa nóng
@@ -91,7 +91,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   quests.js           nhiệm vụ Cô Ba theo giai đoạn, thưởng 500k
   endings.js          3 kết thúc, chế độ chơi tiếp
   weather.js          mưa theo mùa
-  people.js           người đi lại, ngủ, ra vào cổng, nói bong bóng (không lưu)
+  people.js           người đi lại, ngủ, ra vào cổng, nói bong bóng (không lưu); Chương 3: lên sân thượng tầng 3 bằng thang data/house.js roofLadder (a.roof, ACTS.sanThuong, ROOF_SEATS)
 
 js/gfx/               HÌNH
   palette.js          5 tông cho mỗi màu (lóe, sáng ấm, giữa, tối lạnh, viền)
@@ -336,7 +336,8 @@ Tắt game giữa chừng mở lại thì tiếp tục đúng bước (đã lưu
 - Vẽ cái gì phủ cả màn hình thì dùng `view.left / top / W / H` (đừng giả định khung nhìn bắt đầu ở y = 0).
 - Tầng: `data/house.js → floors` (trần, sàn, `feet` trong phòng, `walk` ngoài hành lang, `priceMul`, `requires`). Mỗi phòng có `floor`; `House.layout(id)` có sẵn `top`, `bottom`, `feet`, `walk`. Vẽ trong phòng dùng các số này, không dùng `D.ceilY / D.floorY` của tầng trệt.
 - Phòng chưa xây (`requires`) không có trong `state.rooms`; `House.builtLayouts()` để vẽ / bấm; `House.addBuilt(key)` khi xây xong. Tầng cao nhất: `House.topFloor()`, mép mái: `House.roofTop()`.
-- Người đi: `walk(a, zone, x, then, floor)` trong `people.js` tự ra hành lang, đi cầu thang (`data/house.js → stairs`) khi khác tầng, rồi vào phòng.
+- Người đi: `walk(a, zone, x, then, floor)` trong `people.js` tự ra hành lang, đi cầu thang (`data/house.js → stairs`, mỗi đoạn một tầng) khi khác tầng, rồi vào phòng. Đang trên sân thượng (`a.roof`) thì leo thang `roofLadder` xuống trước.
+- Khung nhìn kéo tới `House.viewTop()` (mái tầng cao nhất, đang thi công thì đỉnh giàn giáo).
 - Ai ở gần ai: `House.closeness(a, b)` → 1 sát vách · 0,7 ngay trên/dưới · 0,5 còn lại. `Neighbors.where(a, b)` cho chữ 'sát vách' / 'tầng trên' / 'tầng dưới'.
 - Khung nhìn: mức vừa khít tự lùi xa khi nhà cao lên (thấy trọn từ sân thượng xuống hẻm).
 

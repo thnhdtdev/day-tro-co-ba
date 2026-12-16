@@ -349,6 +349,15 @@
     }
   }
 
+  // Thang sắt sát vách phải phòng trong cùng: từ ban công tầng có thang leo lên sân thượng (chỉ khi có tầng 3)
+  function roofLadder(g) {
+    const L = D.roofLadder;
+    if (!L || !DTC.House.floorBuilt(L.from) || DTC.House.topFloor() !== L.from) return;
+    const y0 = DTC.House.roofTop() - 6, y1 = D.floors[L.from].walk;
+    R(g, L.x - 3, y0 - 6, 1, y1 - y0 + 6, '#4b4f5a'); R(g, L.x + 3, y0 - 6, 1, y1 - y0 + 6, '#4b4f5a');   // hai thanh dọc (nhô lên khỏi mái để vịn)
+    for (let y = y0 - 4; y < y1; y += 4) R(g, L.x - 2, y, 5, 1, '#9aa3ad');                               // bậc
+  }
+
   // Dây phơi giữa hai cột (x1..x2), dây ở y = ly, chân cột ở y = foot
   function clothesline(g, p1, p2, ly, foot) {
     R(g, p1, ly, 2, foot - ly, '#6b5a4a'); R(g, p2, ly, 2, foot - ly, '#6b5a4a');
@@ -366,13 +375,15 @@
   function scaffold(g) {
     const c = DTC.state.construction;
     if (!c || c.stage !== 'thiCong') return;
-    const F = D.floors[1], x0 = X0 - 4, x1 = X1 + 4, y0 = F.ceilY - 20, y1 = D.floors[0].ceilY - 7;
+    const fl = D.builds[c.key].floor || 1, F = D.floors[fl], x0 = X0 - 4, x1 = X1 + 4, y0 = F.ceilY - 20, y1 = D.floors[fl - 1].ceilY - 7;
     g.fillStyle = 'rgba(80, 150, 90, 0.35)'; g.fillRect(x0, y0, x1 - x0, y1 - y0);   // lưới xanh
     for (let x = x0; x <= x1; x += 16) R(g, x, y0 - 4, 1, y1 - y0 + 4, '#8a7a5a');
     for (let y = y0; y <= y1; y += 12) R(g, x0, y, x1 - x0, 1, '#8a7a5a');
     R(g, x0 + 90, y0 + 14, 70, 13, '#e5c04a'); R(g, x0 + 91, y0 + 15, 68, 11, '#ffd166');
+    g.save();
     g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#3a2a22';
-    g.fillText('ĐANG THI CÔNG', x0 + 125, y0 + 22.5);
+    g.fillText(fl > 1 ? 'ĐANG XÂY TẦNG ' + (fl + 1) : 'ĐANG THI CÔNG', x0 + 125, y0 + 22.5);
+    g.restore();
     const t = performance.now() / 1000;
     g.fillStyle = 'rgba(200, 190, 170, 0.6)';
     for (let k = 0; k < 8; k++) g.fillRect(Math.round(x0 + hash(k) * (x1 - x0)), Math.round(y1 - ((t * 6 + k * 9) % 30)), 2, 2);   // bụi
@@ -466,10 +477,11 @@
     DTC.House.builtLayouts().forEach(r => room(g, r, D.rooms.indexOf(r)));
     walls(g); walkways(g); roof(g);
     DTC.House.builtLayouts().forEach(r => DTC.Art.roofItems(g, r, DTC.House.get(r.id)));   // đồ trên mái
-    gate(g); yard(g); mural(g); stairs(g); DTC.Art.shared(g, performance.now() / 1000); junk(g);
+    gate(g); yard(g); mural(g); stairs(g); roofLadder(g); DTC.Art.shared(g, performance.now() / 1000); junk(g);
   });
   DTC.Render.layer('lan-can', 22, railings);                 // lan can ban công che bớt chân người tầng trên
   DTC.Render.layer('gian-giao', 23, scaffold);
+  DTC.Render.layer('den-san-thuong', 45.6, g => DTC.Art.roofLights(g, performance.now() / 1000));   // dây đèn sân thượng tầng 3 sáng ban đêm
 
   DTC.Render.layer('chon', 15, g => {
     const r = DTC.Scene.selected && DTC.House.layout(DTC.Scene.selected);

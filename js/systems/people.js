@@ -21,6 +21,11 @@
   const roomAt = (x, f) => D.rooms.find(r => r.floor === f && x >= r.x && x < r.x + r.w);
   const tenantOf = a => a.visitor || DTC.Tenants.get(a.id);     // người xem phòng: hồ sơ người xem
   const night = h => h >= 21.2 || h < 6.3;          // giờ ngủ
+  // Sân thượng (Chương 3, có tầng 3): leo thang sắt (D.roofLadder) từ ban công tầng trên cùng, đứng trên mép lan can mái
+  const LAD = D.roofLadder;
+  const roofFeet = () => DTC.House.roofTop() - 6;
+  const roofOpen = () => !!(DTC.state.built.tang3 && DTC.Upkeep.sharedLevel('san-thuong'));
+  const ROOF_SEATS = [164, 176, 188, 200, 212];       // chỗ ngồi quanh bàn / ghế nhựa (js/gfx/upgrade-art.js vẽ cùng chỗ)
 
   function pickWeighted(w) {
     const keys = Object.keys(ACTS).filter(k => (w[k] || 0) > 0);
@@ -32,10 +37,12 @@
   // ----- Đi tới một chỗ: ra hành lang, đổi tầng bằng cầu thang nếu cần, rồi vào phòng -----
   // zone: 'room' | 'corridor'; floor: tầng của chỗ cần tới (mặc định tầng trệt)
   function walk(a, zone, x, then, floor = 0) {
-    const pts = [], cf = floorAt(a.y), inRoom = inRoomY(a.y);
+    const pts = [];
+    if (a.roof) { a.roof = false; pts.push({ x: LAD.x, y: a.y }, { x: LAD.x, y: FL[LAD.from].walk }); }   // đang trên sân thượng: leo thang xuống trước
+    const cf = pts.length ? LAD.from : floorAt(a.y), inRoom = !pts.length && inRoomY(a.y);
     const same = inRoom && zone === 'room' && cf === floor && roomAt(a.x, cf) === roomAt(x, floor);
     if (inRoom && !same) pts.push({ x: a.x, y: FL[cf].walk });
-    for (let f = cf; f !== floor && !same;) {                 // leo / xuống từng tầng qua cầu thang
+    for (let f = cf; f !== floor && !same;) {                 // (cf: tầng đang đứng; từ sân thượng là tầng có thang)                 // leo / xuống từng tầng qua cầu thang
       const up = floor > f, st = D.stairs.find(s => (up ? s.from === f : s.to === f));
       if (!st) break;
       pts.push({ x: up ? st.x0 : st.x1, y: FL[f].walk });
@@ -135,6 +142,16 @@
         };
       });
     },
+    // Có ghế sân thượng: leo lên ngồi hóng gió, ngắm tàu (chiều tối hay lên), tới giờ ngủ thì leo xuống
+    sanThuong(a, t) {
+      walk(a, 'corridor', LAD.x, () => {
+        const busy = actors.filter(b => b.roof).map(b => b.x), free = ROOF_SEATS.filter(x => !busy.some(b => Math.abs(b - x) < 6));
+        const sx = free.length ? free[Math.floor(rnd() * free.length)] : ROOF_SEATS[0] + rr(0, 48);
+        a.path = [{ x: LAD.x, y: roofFeet() }, { x: sx, y: roofFeet() }];
+        a.roof = true;
+        a.then = () => { a.dir = 'down'; a.wait = rr(5, 9); if (rnd() < 0.55) say(a, 'sanThuong'); };
+      }, LAD.from);
+    },
     tham(a, t) {
       const others = actors.filter(b => b !== a && !b.visitor && !b.leaving && !b.out && !b.sleeping);
       if (!others.length) return ACTS.ngoiCua(a, t, roomOf(t));
@@ -226,6 +243,9 @@
     }
     const w = Object.assign({}, DTC.Tenants.typeOf(t).routine || { oPhong: 1 });
     if (h > 20.3) w.raNgoai = 0;                       // tối rồi không ra ngoài nữa
+    // Sân thượng: chiều tối (từ 15 giờ) hay lên, ban ngày thỉnh thoảng. Ngày trong game chỉ 20 giây nên mở sớm cho kịp leo lên
+    w.sanThuong = !roofOpen() || h >= 20.6 ? 0 : h >= 15 ? 8 : 0.8;
+    if (a.roof && w.sanThuong) { a.wait = rr(3, 6); if (rnd() < 0.25) say(a, 'sanThuong'); return; }
     ACTS[pickWeighted(w)](a, t, room);
   }
 

@@ -18,6 +18,8 @@
 //   needEmpty                cần có phòng trống · notRoomFlag: phòng người đó chưa có cờ này (vd 'cachAm')
 //   skipIfGuard              bỏ qua nếu dãy đã có nâng cấp chặn ('xe-uot'…) · guard + guarded: có thì tự giải quyết đẹp
 //   unlock: 'khuPho'         chỉ khi chương đã mở tính năng đó · hoodBelow: n  chỉ khi uy tín khu phố dưới n
+//   roof: n                  cần tầng 3 + Sân thượng từ cấp n (Chương 3) · notType: ['huu-tri'] người liên quan không phải kiểu đó
+//   minPeople: n             dãy có từ n người thuê
 //   deadline                 số ngày để chọn; quá hạn tự chọn lựa chọn có lazy: true
 //   auto                     không có lựa chọn: xảy ra là áp dụng luôn (effects ở ngoài)
 //   weight                   tỉ lệ được bốc (mặc định 1)
@@ -27,7 +29,8 @@
 //
 // Hệ quả (effects) — danh sách thao tác, thêm tình huống không cần viết code:
 //   { money: n }                         cộng/trừ tiền
-//   { happy: n, to }                     to: 'who' | 'all' | 'others' | 'neighbors' | 'type:x' | 'trait:x'
+//   { happy: n, to }                     to: 'who' | 'all' | 'others' | 'neighbors' | 'type:x' | 'trait:x' | 'floor:2' (tầng 3)
+//                                        | 'nhau' (người đó + tối đa 2 người thân nhất; { rel, to: 'nhau' } cho thân thêm)
 //   { rel: n, to: 'pairs' | 'neighbors' } quan hệ (mọi cặp / người đó với hàng xóm)
 //   { rep: n }                           đổi danh tiếng (một lần)
 //   { flag: 'ten', value }               cờ cốt truyện (state.flags)
@@ -470,6 +473,18 @@ DTC.data.situations = [
     id: 'ev-metro-chay', title: 'Metro chạy rồi!', who: 'none', scheduled: true, auto: true,
     say: 'Tuyến metro khánh thành, ga cách hẻm năm phút đi bộ. Cả hẻm ra coi đoàn tàu chạy thử.',
     effects: [{ event: 'metroChay' }, { happy: 4, to: 'all' }, { result: 'Giá hợp lý +20% luôn. Người đi làm xa, người có tiền kéo tới hỏi phòng đông hơn.' }],
+  },
+  // ----- Chương 3 · Tầng 3 + sân thượng (KICH-BAN-CHUONG-3.md mục "Sân thượng") -----
+  // 'nhau' = {ai} + tối đa 2 người thân với {ai} nhất (situations.js targets) · 'floor:2' = người ở tầng 3
+  {
+    id: 't3-nhau', title: 'Nhậu trên sân thượng', who: 'any', roof: 3, notType: ['huu-tri', 'gia-dinh'], cooldown: 3, minPeople: 3,
+    say: '{ai} rủ mấy người trong dãy lên sân thượng nhậu, mở loa hát karaoke. 10 giờ đêm rồi mà còn rôm rả, mấy phòng tầng 3 nhắn than không ngủ được.',
+    choices: [
+      { label: 'Cho nhậu tới 11 giờ rồi dẹp', lazy: true, effects: [{ happy: 4, to: 'nhau' }, { happy: -2, to: 'floor:2' }], result: 'Cả bàn vui như Tết. Mấy phòng tầng 3 trằn trọc, sáng ra mắt thâm quầng.' },
+      { label: 'Lên nhắc dẹp sớm', effects: [{ happy: -3, to: 'nhau' }], result: '{ai} lầm bầm dọn bàn: “Mới vô nhịp mà…” Tầng 3 ngủ ngon.' },
+      { label: 'Nhập hội luôn, mang mồi từ tiệm', cost: 300000, effects: [{ money: -300000 }, { happy: 6, to: 'nhau' }, { rel: 1, to: 'nhau' }, { happy: -1, to: 'floor:2' }],
+        result: 'Chủ trọ xách khô mực với đậu phộng lên. Cả bàn nể chủ trọ chịu chơi, 11 giờ tự dọn sạch sẽ.' },
+    ],
   },
   {
     id: 'ev-mo-duong', face: 'chuBay', title: 'Phường mở rộng đường', who: 'none', scheduled: true,

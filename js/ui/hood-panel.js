@@ -273,10 +273,11 @@
       acts.appendChild(b);
     }
     card.appendChild(acts);
-    if (id === 'chuBay' && !DTC.state.built.tang2 && DTC.Construction.unlocked()) {
-      const okP = DTC.Hood.canPermit;
-      card.appendChild(el('div', 'hd-perk' + (okP ? ' on' : ''), okP ? '✓ Chú Bảy chịu ký giấy xây tầng. Vô Nâng cấp → Xây dựng.'
-        : '🔒 Giấy xây tầng: chú Bảy chỉ ký khi uy tín khu phố từ ' + HD().levels.permit + ' (đang ' + DTC.Hood.rep + ').'));
+    const C = DTC.Construction, bk = C.next();
+    if (id === 'chuBay' && bk && !DTC.state.construction && C.unlocked(bk)) {
+      const okP = C.canPermit(bk), t3 = bk === 'tang3';
+      card.appendChild(el('div', 'hd-perk' + (okP ? ' on' : ''), okP ? '✓ Chú Bảy chịu ký giấy xây ' + (t3 ? 'tầng 3' : 'tầng') + '. Vô Nâng cấp → Xây dựng.'
+        : '🔒 Giấy xây ' + (t3 ? 'tầng 3' : 'tầng') + ': chú Bảy chỉ ký khi uy tín khu phố từ ' + C.permitLevel(bk) + ' (đang ' + DTC.Hood.rep + ')' + (t3 ? '. "Ba tầng rồi đó nha, phải coi kỹ."' : '.')));
     }
   }
 
