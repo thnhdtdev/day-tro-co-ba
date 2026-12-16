@@ -343,6 +343,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 .tcard-actions { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.5px); align-items: center; margin-top: calc(var(--u) * 2px); }
 .tcard-actions .lbl { font-weight: 900; color: #8a6d55; font-size: calc(var(--u) * 4px); }
 .tcard-actions .pill { height: calc(var(--u) * 8px); font-size: calc(var(--u) * 4px); }
+.tcard-keep { margin-top: calc(var(--u) * 1.5px); padding: calc(var(--u) * 2px); border: calc(var(--u) * 0.5px) dashed #d9b98a; border-radius: calc(var(--u) * 2px); background: #fff8ea; }
+.tcard-keep .pill { display: block; width: 100%; height: auto; min-height: calc(var(--u) * 8px); padding: calc(var(--u) * 1px) calc(var(--u) * 2px); white-space: normal; line-height: 1.2; font-size: calc(var(--u) * 4px); text-align: left; }
+.tcard-keep .pill + .tcard-why { margin: calc(var(--u) * 0.5px) 0 calc(var(--u) * 1.5px); }
 button.pill.warn { --b-line: #a8362f; --b-face: #fbd3cf; --b-lip: #f0a9a2; }
 button.pill.warn.on { --b-face: #f28b84; --b-lip: #d9655d; }
 .me-h { margin-top: calc(var(--u) * 3px); font-weight: 900; color: #8a6d55; font-size: calc(var(--u) * 4px); }

@@ -14,7 +14,7 @@
 //     gioiThieu  tự giới thiệu (5 câu mỗi kiểu)   xemPhong  đứng đợi    dongY  đồng ý thuê
 //     mac  mặc cả     boDi  chê mắc bỏ đi     tuChoi  bị từ chối     hetPhong  hết phòng   phongDot  thấy trần dột
 //   Thu tiền:  traTien  trả đủ   xinKhat  xin khất   khongCo  hết tiền thật   traNo  trả luôn nợ cũ
-//   Ở / đi:    baoDonDi  báo dọn đi   oLai  đổi ý ở lại   donDiVui / donDiBuon  chào khi đi
+//   Ở / đi:    baoDonDi  báo dọn đi   oLai  đổi ý ở lại   giuChan  được giữ chân (nút Giữ chân)   donDiVui / donDiBuon  chào khi đi
 //              giamGia / tangGia  được giảm / bị tăng giá   doiPhongOk / doiPhongKhong  được mời đổi phòng
 //              hopDongOk / hopDongKhong  được mời ký hợp đồng (V2)
 //   Review:    reviewTot / reviewTB / reviewXau  câu đăng lên nhóm review
@@ -43,6 +43,7 @@ DTC.data.lines = {
     traNo: ['Trả luôn tiền tháng trước nha.', 'Gửi đủ cả nợ cũ nè.'],
     baoDonDi: ['Cuối tháng sau em dọn đi nha.', 'Em kiếm được chỗ khác rồi.'],
     oLai: ['Thôi em ở lại thêm nha.', 'Nghĩ lại thấy ở đây cũng được.'],
+    giuChan: ['Chủ trọ nói vậy thì em ở lại!', 'Thôi được, nể chủ trọ đó nha.', 'Có lòng vậy ai nỡ đi.'],
     donDiVui: ['Ở đây vui lắm, cảm ơn chủ trọ!', 'Có dịp em ghé chơi nha.', 'Nhớ dãy trọ lắm đó.'],
     donDiBuon: ['Thôi em đi, không ở nổi.', 'Chào, khỏi gặp lại.', 'Đi cho rảnh nợ.'],
     giamGia: ['Thiệt hả? Cảm ơn chủ trọ nhiều!', 'Chủ trọ có tâm ghê!'],
