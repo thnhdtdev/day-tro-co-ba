@@ -269,6 +269,7 @@ Không phải sửa `main.js`.
 | `tenant:out` | `{ tenant, reason, refund }` | tenants (dọn đi) |
 | `tenant:price` | `{ tenant, delta }` | tenants (đổi giá thuê) |
 | `tenant:evict` | `{ tenant }` | tenants (mời dọn đi) |
+| `tenant:keep` | `{ tenant, how, months }` | tenants (giữ chân người đang báo dọn đi: how 'cut' / 'gift' / 'debt') |
 | `tenant:move` | `{ tenant, from, to }` | neighbors (đổi phòng) |
 | `rel:change` | `{ a, b, from, to }` | neighbors (quan hệ một cặp đổi) |
 | `trait:reveal` | `{ tenant, trait, by }` | neighbors (bác Sáu kể làm lộ nét riêng) |

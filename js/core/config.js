@@ -2,7 +2,7 @@
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.4.4', versionNote: 'Chương 1–2 · Nhà mình',
+  version: '0.4.6', versionNote: 'Chương 1–2 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -116,6 +116,14 @@ DTC.CONFIG = {
     monthClamp: [-12, 8],   // mỗi tháng hài lòng đổi tối đa bao nhiêu
     priceChange: 100000,    // nút giảm / tăng giá trên thẻ người thuê
     discountJoy: 6, raiseGrief: 8,
+    // Nút Giữ chân trên thẻ người đang báo dọn đi (người chơi Threads 16/12/2026: hài lòng mỗi tháng lên tối đa +8 nên
+    // đã tụt sâu thì không kịp lên stayAbove). Giữ xong: ở lại ngay, hứa ở lâu (loyalUntil: không báo đi trừ khi dưới 15).
+    keep: {
+      cut: 200000, cutMonths: 6, cutJoy: 10,                  // giảm giá mỗi tháng, hứa ở 6 tháng
+      gift: 1000000, giftMonths: 3, giftJoy: 8, giftNeed: 20, // tặng quà, năn nỉ: chỉ được khi hài lòng từ 20
+      debtMonths: 6, debtJoy: 15,                             // đang nợ tiền phòng: xoá nợ, hứa ở 6 tháng
+      floor: 20,                                              // giữ xong hài lòng ít nhất bấy nhiêu (khỏi tụt dưới 15 mất lời hứa)
+    },
     revealChance: 0.5,      // mỗi tháng mỗi nét riêng chưa lộ có 50% lộ ra
     settleAbove: 60,        // trên mức này: mỗi tháng "quen dần" tụt (hài lòng − 60) × settleRate
     settleRate: 0.2,        // → người rất vui đứng quanh 80–90 thay vì mãi 100

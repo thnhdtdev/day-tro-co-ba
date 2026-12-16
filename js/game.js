@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.4.4', versionNote: 'Chương 1–2 · Nhà mình',
+  version: '0.4.6', versionNote: 'Chương 1–2 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -211,6 +211,14 @@ DTC.CONFIG = {
     monthClamp: [-12, 8],   // mỗi tháng hài lòng đổi tối đa bao nhiêu
     priceChange: 100000,    // nút giảm / tăng giá trên thẻ người thuê
     discountJoy: 6, raiseGrief: 8,
+    // Nút Giữ chân trên thẻ người đang báo dọn đi (người chơi Threads 16/12/2026: hài lòng mỗi tháng lên tối đa +8 nên
+    // đã tụt sâu thì không kịp lên stayAbove). Giữ xong: ở lại ngay, hứa ở lâu (loyalUntil: không báo đi trừ khi dưới 15).
+    keep: {
+      cut: 200000, cutMonths: 6, cutJoy: 10,                  // giảm giá mỗi tháng, hứa ở 6 tháng
+      gift: 1000000, giftMonths: 3, giftJoy: 8, giftNeed: 20, // tặng quà, năn nỉ: chỉ được khi hài lòng từ 20
+      debtMonths: 6, debtJoy: 15,                             // đang nợ tiền phòng: xoá nợ, hứa ở 6 tháng
+      floor: 20,                                              // giữ xong hài lòng ít nhất bấy nhiêu (khỏi tụt dưới 15 mất lời hứa)
+    },
     revealChance: 0.5,      // mỗi tháng mỗi nét riêng chưa lộ có 50% lộ ra
     settleAbove: 60,        // trên mức này: mỗi tháng "quen dần" tụt (hài lòng − 60) × settleRate
     settleRate: 0.2,        // → người rất vui đứng quanh 80–90 thay vì mãi 100
@@ -4553,12 +4561,18 @@ DTC.data.situations.push(
   },
 );
 ;// ===== data/achieve.js
-// Thành tựu (KICH-BAN-NHA.md Bước 8C; KICH-BAN-V2.md mục 6 sẽ thêm nhóm dãy trọ sau).
+// Thành tựu: nhóm Dãy trọ (KICH-BAN-V2.md mục 6, thêm 16/12/2026) và Nhà mình (KICH-BAN-NHA.md Bước 8C).
 //   groups  nhóm lớn (tab trong bảng Thành tựu), mỗi nhóm nhiều mục (secs)
 //   list    { id, group, sec, name, text, need (số cần đạt: hiện thanh tiến độ), secret (chưa đạt thì hiện ???) }
 //   Khi nào đạt: js/systems/achieve.js (RULE, cùng id). Không có thưởng tiền: chỉ huy hiệu + đếm trong Quản lý → Thành tựu.
 DTC.data.achieve = {
   groups: [
+    { id: 'day', name: 'Dãy trọ', secs: [
+      { id: 'chu', name: 'Chủ trọ' },
+      { id: 'thue', name: 'Người thuê' },
+      { id: 'doi', name: 'Cuộc đời trong dãy' },
+      { id: 'pho', name: 'Hẻm 47, làm ăn' },
+    ] },
     { id: 'nha', name: 'Nhà mình', secs: [
       { id: 'nha', name: 'Nhà cửa' },
       { id: 'hang', name: 'Hạng nhà' },
@@ -4571,6 +4585,49 @@ DTC.data.achieve = {
   ],
 
   list: [
+    // ===== Dãy trọ (thêm 16/12/2026; KICH-BAN-V2.md mục 6). money: true → thanh tiến độ ghi tiền gọn (32,6tr/100tr)
+    // Chủ trọ
+    { id: 'd-mo-hang', group: 'day', sec: 'chu', name: 'Mở hàng', text: 'Cho thuê căn phòng đầu tiên.' },
+    { id: 'd-kin-phong', group: 'day', sec: 'chu', name: 'Kín phòng', text: 'Phòng nào cũng có người ở.' },
+    { id: 'd-tra-no', group: 'day', sec: 'chu', name: 'Hết nợ Cô Ba', text: 'Trả xong 60 triệu, sang Chương 2.' },
+    { id: 'd-tang-2', group: 'day', sec: 'chu', name: 'Lên tầng', text: 'Xây xong tầng 2.' },
+    { id: 'd-kin-8', group: 'day', sec: 'chu', name: 'Tám phòng sáng đèn', text: 'Dãy trọ 2 tầng kín hết phòng (ki-ốt có tiệm cũng tính).' },
+    { id: 'd-chuong-2', group: 'day', sec: 'chu', name: 'Chương 2 trọn vẹn', text: 'Đạt hết mục tiêu Chương 2.' },
+    { id: 'd-sao-45', group: 'day', sec: 'chu', name: 'Trọ xịn có tiếng', text: 'Danh tiếng lên 4,5 sao.' },
+    { id: 'd-sao-5', group: 'day', sec: 'chu', name: 'Năm sao không phải dạng vừa đâu', text: 'Danh tiếng lên 5 sao.', secret: true },
+    { id: 'd-sach-no', group: 'day', sec: 'chu', name: 'Không ai khất', text: '12 tháng liền không ai nợ tiền phòng.', need: 12 },
+    { id: 'd-tram-trieu', group: 'day', sec: 'chu', name: 'Trăm triệu trong tay', text: 'Có 100 triệu tiền mặt.', need: 100000000, money: true },
+
+    // Người thuê
+    { id: 'd-20-nguoi', group: 'day', sec: 'thue', name: 'Đón khách', text: '20 người dọn vào ở.', need: 20 },
+    { id: 'd-du-kieu', group: 'day', sec: 'thue', name: 'Đủ mặt anh tài', text: 'Từng cho đủ 11 kiểu người thuê.', need: 11 },
+    { id: 'd-o-1-nam', group: 'day', sec: 'thue', name: 'Ở lâu thành quen', text: 'Một người ở đủ 1 năm.', need: 12 },
+    { id: 'd-o-3-nam', group: 'day', sec: 'thue', name: 'Người nhà luôn rồi', text: 'Một người ở đủ 3 năm.', need: 36 },
+    { id: 'd-vui-het', group: 'day', sec: 'thue', name: 'Cả dãy cười tươi', text: 'Từ 4 người thuê trở lên, ai cũng hài lòng từ 80.' },
+    { id: 'd-nguoi-cu', group: 'day', sec: 'thue', name: 'Nhớ chỗ cũ', text: 'Người từng ở quay lại thuê.' },
+    { id: 'd-ban-dan-ban', group: 'day', sec: 'thue', name: 'Bạn dẫn bạn', text: 'Cho bạn của người thuê vào ở.' },
+    { id: 'd-tuan-tra', group: 'day', sec: 'thue', name: 'Có tình có nghĩa', text: 'Anh Tuấn trả đủ tiền phòng còn nợ.' },
+    { id: 'd-dac-biet', group: 'day', sec: 'thue', name: 'Khách đặc biệt', text: '3 người đặc biệt ghé dãy trọ.', need: 3 },
+
+    // Cuộc đời trong dãy (Chương 2)
+    { id: 'd-yeu', group: 'day', sec: 'doi', name: 'Tơ hồng', text: 'Hai người thuê thương nhau.' },
+    { id: 'd-cuoi', group: 'day', sec: 'doi', name: 'Đám cưới trong dãy', text: 'Có đám cưới trong dãy trọ.' },
+    { id: 'd-cuoi-3', group: 'day', sec: 'doi', name: 'Ông tơ bà nguyệt', text: '3 đám cưới trong dãy trọ.', need: 3 },
+    { id: 'd-em-be', group: 'day', sec: 'doi', name: 'Oe oe!', text: 'Em bé chào đời trong dãy trọ.' },
+    { id: 'd-ra-truong', group: 'day', sec: 'doi', name: 'Tân cử nhân', text: 'Sinh viên ở trọ ra trường, đi làm.' },
+
+    // Hẻm 47, làm ăn
+    { id: 'd-hem-70', group: 'day', sec: 'pho', name: 'Được lòng hẻm 47', text: 'Uy tín khu phố đạt 70.', need: 70 },
+    { id: 'd-hem-90', group: 'day', sec: 'pho', name: 'Người của hẻm 47', text: 'Uy tín khu phố đạt 90.', need: 90 },
+    { id: 'd-tro-xanh', group: 'day', sec: 'pho', name: 'Bắt tay Trọ Xanh', text: 'Làm hoà với chú Hai, thành bạn làm ăn.' },
+    { id: 'd-tiem', group: 'day', sec: 'pho', name: 'Mở tiệm', text: 'Mở tiệm tạp hoá.' },
+    { id: 'd-tiem-5', group: 'day', sec: 'pho', name: 'Tạp hoá to nhất hẻm', text: 'Tiệm tạp hoá lên cấp 5.' },
+    { id: 'd-khach-1000', group: 'day', sec: 'pho', name: 'Một ngàn khách', text: 'Tiệm tạp hoá bán cho 1.000 khách.', need: 1000 },
+    { id: 'd-kiot', group: 'day', sec: 'pho', name: 'Có mặt bằng', text: 'Cho thuê ki-ốt mặt bằng.' },
+    { id: 'd-cho-trong', group: 'day', sec: 'pho', name: 'Tấc đất tấc vàng', text: 'Cho thuê chỗ trống trong dãy.' },
+    { id: 'd-hui', group: 'day', sec: 'pho', name: 'Hốt hụi', text: 'Hốt một dây hụi với cô Tư.' },
+
+    // ===== Nhà mình
     // Nhà cửa
     { id: 've-nha', group: 'nha', sec: 'nha', name: 'Về nhà Cô Ba', text: 'Lần đầu về Nhà mình ở xóm Hoa Sứ.' },
     { id: 'sang-ten', group: 'nha', sec: 'nha', name: 'Sổ hồng chính chủ', text: 'Cô Ba sang tên căn nhà cho mình.' },
@@ -4625,7 +4682,7 @@ DTC.data.achieve = {
   ],
 
   pop: 'Thành tựu mới',
-  empty: 'Chưa có thành tựu nào. Về Nhà mình (nút ở thanh dưới) để bắt đầu.',
+  empty: 'Chưa có thành tựu nào. Cho thuê phòng đầu tiên là có liền!',
 };
 ;// ===== data/lines.js
 // Thoại gốc (không trend). Dưới 12 chữ mỗi câu, giọng miền Nam, gọi người chơi là "chủ trọ".
@@ -4644,7 +4701,7 @@ DTC.data.achieve = {
 //     gioiThieu  tự giới thiệu (5 câu mỗi kiểu)   xemPhong  đứng đợi    dongY  đồng ý thuê
 //     mac  mặc cả     boDi  chê mắc bỏ đi     tuChoi  bị từ chối     hetPhong  hết phòng   phongDot  thấy trần dột
 //   Thu tiền:  traTien  trả đủ   xinKhat  xin khất   khongCo  hết tiền thật   traNo  trả luôn nợ cũ
-//   Ở / đi:    baoDonDi  báo dọn đi   oLai  đổi ý ở lại   donDiVui / donDiBuon  chào khi đi
+//   Ở / đi:    baoDonDi  báo dọn đi   oLai  đổi ý ở lại   giuChan  được giữ chân (nút Giữ chân)   donDiVui / donDiBuon  chào khi đi
 //              giamGia / tangGia  được giảm / bị tăng giá   doiPhongOk / doiPhongKhong  được mời đổi phòng
 //              hopDongOk / hopDongKhong  được mời ký hợp đồng (V2)
 //   Review:    reviewTot / reviewTB / reviewXau  câu đăng lên nhóm review
@@ -4673,6 +4730,7 @@ DTC.data.lines = {
     traNo: ['Trả luôn tiền tháng trước nha.', 'Gửi đủ cả nợ cũ nè.'],
     baoDonDi: ['Cuối tháng sau em dọn đi nha.', 'Em kiếm được chỗ khác rồi.'],
     oLai: ['Thôi em ở lại thêm nha.', 'Nghĩ lại thấy ở đây cũng được.'],
+    giuChan: ['Chủ trọ nói vậy thì em ở lại!', 'Thôi được, nể chủ trọ đó nha.', 'Có lòng vậy ai nỡ đi.'],
     donDiVui: ['Ở đây vui lắm, cảm ơn chủ trọ!', 'Có dịp em ghé chơi nha.', 'Nhớ dãy trọ lắm đó.'],
     donDiBuon: ['Thôi em đi, không ở nổi.', 'Chào, khỏi gặp lại.', 'Đi cho rảnh nợ.'],
     giamGia: ['Thiệt hả? Cảm ơn chủ trọ nhiều!', 'Chủ trọ có tâm ghê!'],
@@ -4900,6 +4958,8 @@ DTC.data.linesTrend = [
   { text: 'Cuối tháng ví mỏng như lá lúa.',        who: 'chung', kind: 'than', year: 2026 },
   { text: 'Hàng xóm này mình mê nha.',             who: 'chung', kind: 'thanThiet', year: 2026 },
   { text: 'Thôi kệ, tới đâu hay tới đó.',          who: 'chung', kind: 'motMinh', year: 2026 },
+  { text: 'Chủ trọ dỗ khéo vậy ai mà cãi lại.',    who: 'chung', kind: 'giuChan', year: 2026 },
+  { text: 'Ok fine, em quay xe, ở lại!',            who: 'chung', kind: 'giuChan', year: 2026 },
   { text: 'Phòng này đúng vibe luôn.',             who: 'chung', kind: 'dongY', year: 2026 },
   { text: 'Một chữ thôi: khum.',                   who: 'chung', kind: 'boDi', year: 2026 },
   // Theo kiểu người
@@ -6582,6 +6642,33 @@ DTC.State = {
       t.leavingAt = DTC.state.time.m;
       t.evicted = true;
       DTC.emit('tenant:evict', { tenant: t });
+    },
+
+    // Giữ chân người đang báo dọn đi (thẻ người thuê, nút Giữ chân). how: 'cut' giảm giá · 'gift' tặng quà · 'debt' xoá nợ.
+    // Ở lại ngay, hứa ở lâu (loyalUntil). Người đi vì chuyện riêng (về nước, chuyển việc: sudden) hay bị mời đi thì không giữ được.
+    canKeep(t) { return !!t && t.leavingAt != null && !t.evicted && !t.sudden; },
+    keepCheck(t, how) {
+      const K = DTC.CONFIG.happy.keep;
+      if (!this.canKeep(t)) return false;
+      if (how === 'cut') return t.rent - K.cut >= 500000;
+      if (how === 'gift') return t.happy >= K.giftNeed && DTC.state.money >= K.gift;
+      if (how === 'debt') return t.owedAmount > 0;
+      return false;
+    },
+    keep(id, how) {
+      const t = this.get(id), K = DTC.CONFIG.happy.keep, m = DTC.state.time.m;
+      if (!this.keepCheck(t, how)) return false;
+      let months, joy;
+      if (how === 'cut') { t.rent -= K.cut; t.priceChangedM = m; months = K.cutMonths; joy = K.cutJoy; }
+      else if (how === 'gift') { DTC.Economy.add(-K.gift, 'Quà giữ chân ' + t.call, 'khac'); months = K.giftMonths; joy = K.giftJoy; }
+      else { t.owedAmount = 0; t.owedMonths = 0; months = K.debtMonths; joy = K.debtJoy; }
+      t.happy = U.clamp(Math.max(t.happy + joy, K.floor), 0, 100);
+      t.loyalUntil = Math.max(t.loyalUntil != null ? t.loyalUntil : -1, m + months);
+      t.leavingAt = null;
+      t.breaking = false;
+      t.leaveReason = null;
+      DTC.emit('tenant:keep', { tenant: t, how, months });
+      return true;
     },
 
     // Đăng ký tạm trú (bấm 1 nút mỗi lần có người mới; phường hay kiểm tra)
@@ -12265,7 +12352,7 @@ DTC.State = {
 //             · kiểu sự kiện { on, match } (đạt khi sự kiện khớp, không xét lại được: ván cũ chưa có thì thôi).
 //   3 giây đầu sau khi vào ván (vừa tải bản lưu / ván mới / tham số thử) thì ghi lặng lẽ, không hiện khung (vẫn có chữ "Mới" trong bảng).
 //   Không thưởng tiền.
-// state.ach = { got: { id: tháng đạt }, fresh: [id chưa xem] }
+// state.ach = { got: { id: tháng đạt }, fresh: [id chưa xem], n: { cuoi (số đám cưới), sach (số tháng liền không ai nợ tiền phòng) } }
 (function () {
   const D = () => DTC.data.achieve;
   const H = () => DTC.state.home;
@@ -12279,7 +12366,52 @@ DTC.State = {
   const maxed = () => HD().slots.filter(x => x.lv.length > 1 && Hm().level(x.id) >= x.lv.length - 1).length;
   const helpers = () => Object.keys(H().helpers || {}).length;
 
+  // ----- Dãy trọ -----
+  const S = () => DTC.state;
+  const N = k => (S().ach.n && S().ach.n[k]) || 0;                          // bộ đếm riêng (state.ach.n): đám cưới, tháng liền không ai nợ
+  const ten = () => DTC.Tenants.list();
+  const everyone = () => ten().concat(S().book || []);                       // người đang ở + người đã dọn đi (sổ)
+  const FIRST = ['tuan', 'bac-sau'];                                             // hai người ở sẵn lúc nhận dãy
+  const stay = t => t.to != null ? t.to - t.from : S().time.m - (t.since || 0);
+  const full = n => { const built = DTC.House.builtLayouts().length; return built >= n && S().rooms.filter(r => r.tenant).length + DTC.Kiosk.fillCount >= built; };
+  const lifeEv = id => ({ on: 'life:change', match: e => e.change && e.change.id === id });
+  const DAY = {
+    'd-mo-hang': { ok: () => everyone().some(t => !FIRST.includes(t.id)), on: 'viewer:accepted' },
+    'd-kin-phong': { ok: () => full(4) },
+    'd-tra-no': { ok: () => S().chapter && S().chapter.n >= 2 },
+    'd-tang-2': { ok: () => !!(S().built && S().built.tang2) },
+    'd-kin-8': { ok: () => full(8) },
+    'd-chuong-2': { ok: () => !!(S().chapter && S().chapter.done[2] && S().chapter.done[2].ok) },
+    'd-sao-45': { ok: () => S().rep >= 4.5 },
+    'd-sao-5': { ok: () => S().rep >= 4.95 },
+    'd-sach-no': { val: () => N('sach') },
+    'd-tram-trieu': { val: () => Math.floor(S().money) },
+    'd-20-nguoi': { val: () => everyone().filter(t => !FIRST.includes(t.id)).length },
+    'd-du-kieu': { val: () => new Set(everyone().map(t => t.type)).size },
+    'd-o-1-nam': { val: () => everyone().reduce((a, t) => Math.max(a, stay(t)), 0) },
+    'd-o-3-nam': { val: () => everyone().reduce((a, t) => Math.max(a, stay(t)), 0) },
+    'd-vui-het': { ok: () => ten().length >= 4 && ten().every(t => t.happy >= 80) },
+    'd-nguoi-cu': { ok: () => ten().some(t => t.returning), on: 'viewer:accepted', match: e => !!(e.viewer && e.viewer.returning) },
+    'd-ban-dan-ban': { ok: () => ten().some(t => t.friendOf), on: 'viewer:accepted', match: e => !!(e.viewer && e.viewer.friendOf) },
+    'd-tuan-tra': { on: 'story:tuanPaid' },
+    'd-dac-biet': { val: () => Object.keys((S().specials && S().specials.seen) || {}).length },
+    'd-yeu': { ok: () => ten().some(t => t.coupleM != null), ...lifeEv('yeu-nhau') },
+    'd-cuoi': { ok: () => N('cuoi') > 0 || ten().some(t => t.married) },
+    'd-cuoi-3': { val: () => Math.max(N('cuoi'), ten().filter(t => t.married).length) },
+    'd-em-be': lifeEv('co-con'),
+    'd-ra-truong': lifeEv('ra-truong'),
+    'd-hem-70': { val: () => Math.floor(DTC.Hood.rep) },
+    'd-hem-90': { val: () => Math.floor(DTC.Hood.rep) },
+    'd-tro-xanh': { ok: () => !!(S().rival && S().rival.open && S().rival.mode === 'hoa') },
+    'd-tiem': { ok: () => DTC.Shop.opened },
+    'd-tiem-5': { ok: () => DTC.Shop.opened && S().shop.lvl >= 5 },
+    'd-khach-1000': { val: () => (S().shop && S().shop.total && S().shop.total.n) || 0 },
+    'd-kiot': { ok: () => !!(S().kiosk && S().kiosk.shop) },
+    'd-cho-trong': { ok: () => Object.values(S().spots || {}).some(x => x && x.cur), on: 'spot:rent' },
+    'd-hui': { on: 'hui:take' },
+  };
   const RULE = {
+    ...DAY,
     've-nha': { ok: () => H().met },
     'sang-ten': { ok: () => H().owned },
     'het-dot': tier(1),
@@ -12316,7 +12448,8 @@ DTC.State = {
     'nguoi-4': { val: helpers },
   };
   // Có chuyện thì xét lại các điều kiện
-  const CHECK = ['day:start', 'home:buy', 'home:tier', 'home:rank', 'home:xom', 'home:owned', 'home:paint', 'place:change', 'home:met', 'pet:new', 'pet:bond',
+  const CHECK = ['day:start', 'month:start', 'tenant:in', 'tenant:out', 'rep:change', 'hood:change', 'rival:mode', 'shop:open', 'shop:upgrade',
+    'kiosk:rent', 'build:done', 'chapter:start', 'chapter:end', 'life:change', 'life:merge', 'spot:rent', 'home:buy', 'home:tier', 'home:rank', 'home:xom', 'home:owned', 'home:paint', 'place:change', 'home:met', 'pet:new', 'pet:bond',
     'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title'];
 
   const QUIET = 3000;
@@ -12326,18 +12459,23 @@ DTC.State = {
   const need = x => { const r = RULE[x.id]; return r && r.need ? r.need() : x.need || 0; };
   function okOf(x) {
     const r = RULE[x.id];
-    if (!r || r.on) return false;
+    if (!r || (!r.ok && !r.val)) return false;              // chỉ có sự kiện (on): đạt lúc sự kiện tới
     try { return r.ok ? !!r.ok() : r.val() >= need(x); } catch (e) { return false; }
   }
 
   DTC.module('Achieve', {
-    newGame(s) { s.ach = { got: {}, fresh: [] }; hush(); },
+    newGame(s) { s.ach = { got: {}, fresh: [], n: {} }; hush(); },
     afterLoad(s) {
       if (!s.ach) s.ach = { got: {}, fresh: [] };
       if (!s.ach.fresh) s.ach.fresh = [];
+      if (!s.ach.n) s.ach.n = {};
       hush();
     },
     init() {
+      // Bộ đếm (đăng ký trước CHECK để xét lại thấy số mới): đám cưới; số tháng liền không ai nợ tiền phòng (xét đầu tháng, sau khi thu tiền)
+      const bump = (k, v) => { if (this.ready) { const n = DTC.state.ach.n || (DTC.state.ach.n = {}); n[k] = v == null ? (n[k] || 0) + 1 : v; } };
+      DTC.on('life:change', e => { if (e.change && e.change.id === 'cuoi') bump('cuoi'); });
+      DTC.on('month:start', () => { const L = ten(); if (this.ready) bump('sach', L.length && L.every(t => !t.owedMonths) ? N('sach') + 1 : 0); });
       for (const ev of CHECK) DTC.on(ev, () => this.check());
       // Vừa vào ván: ghi lặng lẽ những gì đã đạt sẵn (ván cũ, tham số thử). Xét lại sau 1,5 giây (tham số thử đã dựng xong).
       for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { hush(); this.check(); setTimeout(() => this.check(), 1500); });
@@ -24631,10 +24769,11 @@ DTC.State = {
 // Nút: giảm / tăng giá 100k (mỗi tháng 1 lần), mời dọn đi (cuối tháng dọn).
 // Hàng xóm: điểm hợp với từng người (sát vách tính đủ), quan hệ riêng (tim / bình thường / giận).
 // Nút: đổi sang phòng trống (tốn tiền, có thể bị từ chối); riêng bác Sáu: hỏi chuyện hàng xóm.
+// Đang báo dọn đi: nút Giữ chân (giảm giá / tặng quà / xoá nợ, hứa ở lâu: Tenants.keep).
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
-  let openId = null, lastKey = '', confirmEvict = false, confirmAt = 0, moveOpen = false;
+  let openId = null, lastKey = '', confirmEvict = false, confirmAt = 0, moveOpen = false, keepOpen = false;
 
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
@@ -24689,7 +24828,8 @@ DTC.State = {
     box.appendChild(hp);
     const parts = DTC.Happiness.preview(t);
     if (parts.length) box.appendChild(el('p', 'tcard-why', 'Cuối tháng: ' + parts.map(p => p.why + ' ' + (p.v > 0 ? '+' : '−') + Math.abs(p.v)).join(', ')));
-    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại.'));
+    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại'
+      + (DTC.Tenants.canKeep(t) ? ', hoặc bấm Giữ chân.' : '.')));
 
     // Hàng xóm
     const nb = DTC.Neighbors.partFor(t);
@@ -24723,6 +24863,7 @@ DTC.State = {
     const fine = DTC.Contracts.evictCost(t);
     if (!t.evicted) act.appendChild(btn('pill btn warn' + (confirmEvict ? ' on' : ''), confirmEvict ? (fine ? 'Chắc chưa? Đền ' + U.moneyShort(fine) : 'Chắc chưa?') : 'Mời dọn đi', evict));
     box.appendChild(act);
+    keepRow(box, t);
     // Ký hợp đồng với người đang ở (V2)
     if (DTC.Contracts.on && !bound && !t.evicted && t.leavingAt == null) {
       const ct = el('div', 'tcard-actions');
@@ -24755,6 +24896,42 @@ DTC.State = {
       box.appendChild(mv);
     }
     if (!can && !t.evicted) box.appendChild(el('p', 'tcard-why', 'Tháng này đã đổi giá rồi.'));
+  }
+
+  // Giữ chân người đang báo dọn đi: bấm Giữ chân → hiện các cách, mỗi cách ghi rõ được gì, mất gì
+  function keepRow(box, t) {
+    if (!DTC.Tenants.canKeep(t)) return;
+    const K = DTC.CONFIG.happy.keep;
+    const row = el('div', 'tcard-actions');
+    row.appendChild(btn('pill btn on', keepOpen ? 'Giữ chân ▴' : 'Giữ chân ▾', () => { keepOpen = !keepOpen; lastKey = ''; }));
+    box.appendChild(row);
+    if (!keepOpen) return;
+    const opts = el('div', 'tcard-keep');
+    const add = (how, label, note) => {
+      const ok = DTC.Tenants.keepCheck(t, how);
+      const b = btn('pill btn', label, () => keep(how));
+      b.disabled = !ok;
+      opts.appendChild(b);
+      opts.appendChild(el('p', 'tcard-why', note));
+    };
+    add('cut', 'Giảm ' + U.moneyShort(K.cut) + '/tháng, hứa ở ' + K.cutMonths + ' tháng',
+      'Ở lại ngay, hài lòng +' + K.cutJoy + '. Giá còn ' + U.moneyShort(t.rent - K.cut) + '/tháng.');
+    if (t.owedAmount > 0) add('debt', 'Xoá nợ ' + U.moneyShort(t.owedAmount) + ', hứa ở ' + K.debtMonths + ' tháng',
+      'Bỏ luôn tiền đang nợ, ở lại ngay, hài lòng +' + K.debtJoy + '.');
+    add('gift', 'Tặng quà ' + U.moneyShort(K.gift) + ', năn nỉ ở ' + K.giftMonths + ' tháng',
+      t.happy < K.giftNeed ? 'Cần hài lòng từ ' + K.giftNeed + ': đang buồn quá, quà không đủ giữ.'
+        : DTC.state.money < K.gift ? 'Không đủ tiền mua quà.' : 'Ở lại ngay, hài lòng +' + K.giftJoy + '. Giá giữ nguyên.');
+    opts.appendChild(el('p', 'tcard-why', 'Đã hứa ở thì không báo đi nữa, trừ khi hài lòng tụt dưới 15.'));
+    box.appendChild(opts);
+  }
+
+  function keep(how) {
+    const t = DTC.Tenants.get(openId);
+    if (!DTC.Tenants.keep(openId, how)) return;
+    DTC.Sound.play('buy');
+    DTC.People.say(openId, DTC.Lines.pick([t.id, t.type], 'giuChan') || DTC.Lines.pick([t.id, t.type], 'oLai'), 'vui');
+    DTC.UI.toast(cap(t.call) + ' ở lại rồi!', 3000);
+    keepOpen = false; lastKey = '';
   }
 
   function price(delta) {
@@ -24806,6 +24983,7 @@ DTC.State = {
     openId = null;
     confirmEvict = false;
     moveOpen = false;
+    keepOpen = false;
     $('tenant-card').hidden = true;
   }
 
@@ -24824,6 +25002,7 @@ DTC.State = {
       lastKey = '';
       confirmEvict = false;
       moveOpen = false;
+      keepOpen = false;
       DTC.Scene.selected = null;
       $('tenant-card').hidden = false;
       this.frame();
@@ -24834,7 +25013,7 @@ DTC.State = {
       const t = DTC.Tenants.get(openId);
       if (!t) return close();
       const key = [DTC.People.mood(openId), t.happy, t.rent, t.owedAmount, t.leavingAt, (t.revealed || []).length,
-        DTC.People.lastLine(openId), DTC.People.isOut(openId), DTC.People.sleeping(openId), confirmEvict, moveOpen, t.room,
+        DTC.People.lastLine(openId), DTC.People.isOut(openId), DTC.People.sleeping(openId), confirmEvict, moveOpen, keepOpen, Math.floor(DTC.state.money / 100000), t.room,
         DTC.Tenants.list().length, DTC.state.gossipM, DTC.state.time.m, t.registered, t.contractUntil, t.type, t.call, t.stage && t.stage.id, t.special && t.special.done, DTC.state.utility && DTC.state.utility.rate].join('|');
       if (key === lastKey || DTC.UI.pressing) return;   // đang bấm dở: chờ nhả tay rồi mới vẽ lại
       lastKey = key;
@@ -28506,7 +28685,8 @@ DTC.State = {
       f.style.width = Math.round(v.val / v.need * 100) + '%';
       b.appendChild(f);
       p.appendChild(b);
-      p.appendChild(el('span', null, v.val + '/' + v.need));
+      const num = n => v.x.money ? DTC.util.moneyShort(n) : n;                 // money: true (data/achieve.js) → 32,6tr/100tr
+      p.appendChild(el('span', null, num(v.val) + '/' + num(v.need)));
       mid.appendChild(p);
     }
     r.appendChild(mid);
