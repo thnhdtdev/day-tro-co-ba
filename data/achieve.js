@@ -1,9 +1,15 @@
-// Thành tựu (KICH-BAN-NHA.md Bước 8C; KICH-BAN-V2.md mục 6 sẽ thêm nhóm dãy trọ sau).
+// Thành tựu: nhóm Dãy trọ (KICH-BAN-V2.md mục 6, thêm 16/12/2026) và Nhà mình (KICH-BAN-NHA.md Bước 8C).
 //   groups  nhóm lớn (tab trong bảng Thành tựu), mỗi nhóm nhiều mục (secs)
 //   list    { id, group, sec, name, text, need (số cần đạt: hiện thanh tiến độ), secret (chưa đạt thì hiện ???) }
 //   Khi nào đạt: js/systems/achieve.js (RULE, cùng id). Không có thưởng tiền: chỉ huy hiệu + đếm trong Quản lý → Thành tựu.
 DTC.data.achieve = {
   groups: [
+    { id: 'day', name: 'Dãy trọ', secs: [
+      { id: 'chu', name: 'Chủ trọ' },
+      { id: 'thue', name: 'Người thuê' },
+      { id: 'doi', name: 'Cuộc đời trong dãy' },
+      { id: 'pho', name: 'Hẻm 47, làm ăn' },
+    ] },
     { id: 'nha', name: 'Nhà mình', secs: [
       { id: 'nha', name: 'Nhà cửa' },
       { id: 'hang', name: 'Hạng nhà' },
@@ -16,6 +22,49 @@ DTC.data.achieve = {
   ],
 
   list: [
+    // ===== Dãy trọ (thêm 16/12/2026; KICH-BAN-V2.md mục 6). money: true → thanh tiến độ ghi tiền gọn (32,6tr/100tr)
+    // Chủ trọ
+    { id: 'd-mo-hang', group: 'day', sec: 'chu', name: 'Mở hàng', text: 'Cho thuê căn phòng đầu tiên.' },
+    { id: 'd-kin-phong', group: 'day', sec: 'chu', name: 'Kín phòng', text: 'Phòng nào cũng có người ở.' },
+    { id: 'd-tra-no', group: 'day', sec: 'chu', name: 'Hết nợ Cô Ba', text: 'Trả xong 60 triệu, sang Chương 2.' },
+    { id: 'd-tang-2', group: 'day', sec: 'chu', name: 'Lên tầng', text: 'Xây xong tầng 2.' },
+    { id: 'd-kin-8', group: 'day', sec: 'chu', name: 'Tám phòng sáng đèn', text: 'Dãy trọ 2 tầng kín hết phòng (ki-ốt có tiệm cũng tính).' },
+    { id: 'd-chuong-2', group: 'day', sec: 'chu', name: 'Chương 2 trọn vẹn', text: 'Đạt hết mục tiêu Chương 2.' },
+    { id: 'd-sao-45', group: 'day', sec: 'chu', name: 'Trọ xịn có tiếng', text: 'Danh tiếng lên 4,5 sao.' },
+    { id: 'd-sao-5', group: 'day', sec: 'chu', name: 'Năm sao không phải dạng vừa đâu', text: 'Danh tiếng lên 5 sao.', secret: true },
+    { id: 'd-sach-no', group: 'day', sec: 'chu', name: 'Không ai khất', text: '12 tháng liền không ai nợ tiền phòng.', need: 12 },
+    { id: 'd-tram-trieu', group: 'day', sec: 'chu', name: 'Trăm triệu trong tay', text: 'Có 100 triệu tiền mặt.', need: 100000000, money: true },
+
+    // Người thuê
+    { id: 'd-20-nguoi', group: 'day', sec: 'thue', name: 'Đón khách', text: '20 người dọn vào ở.', need: 20 },
+    { id: 'd-du-kieu', group: 'day', sec: 'thue', name: 'Đủ mặt anh tài', text: 'Từng cho đủ 11 kiểu người thuê.', need: 11 },
+    { id: 'd-o-1-nam', group: 'day', sec: 'thue', name: 'Ở lâu thành quen', text: 'Một người ở đủ 1 năm.', need: 12 },
+    { id: 'd-o-3-nam', group: 'day', sec: 'thue', name: 'Người nhà luôn rồi', text: 'Một người ở đủ 3 năm.', need: 36 },
+    { id: 'd-vui-het', group: 'day', sec: 'thue', name: 'Cả dãy cười tươi', text: 'Từ 4 người thuê trở lên, ai cũng hài lòng từ 80.' },
+    { id: 'd-nguoi-cu', group: 'day', sec: 'thue', name: 'Nhớ chỗ cũ', text: 'Người từng ở quay lại thuê.' },
+    { id: 'd-ban-dan-ban', group: 'day', sec: 'thue', name: 'Bạn dẫn bạn', text: 'Cho bạn của người thuê vào ở.' },
+    { id: 'd-tuan-tra', group: 'day', sec: 'thue', name: 'Có tình có nghĩa', text: 'Anh Tuấn trả đủ tiền phòng còn nợ.' },
+    { id: 'd-dac-biet', group: 'day', sec: 'thue', name: 'Khách đặc biệt', text: '3 người đặc biệt ghé dãy trọ.', need: 3 },
+
+    // Cuộc đời trong dãy (Chương 2)
+    { id: 'd-yeu', group: 'day', sec: 'doi', name: 'Tơ hồng', text: 'Hai người thuê thương nhau.' },
+    { id: 'd-cuoi', group: 'day', sec: 'doi', name: 'Đám cưới trong dãy', text: 'Có đám cưới trong dãy trọ.' },
+    { id: 'd-cuoi-3', group: 'day', sec: 'doi', name: 'Ông tơ bà nguyệt', text: '3 đám cưới trong dãy trọ.', need: 3 },
+    { id: 'd-em-be', group: 'day', sec: 'doi', name: 'Oe oe!', text: 'Em bé chào đời trong dãy trọ.' },
+    { id: 'd-ra-truong', group: 'day', sec: 'doi', name: 'Tân cử nhân', text: 'Sinh viên ở trọ ra trường, đi làm.' },
+
+    // Hẻm 47, làm ăn
+    { id: 'd-hem-70', group: 'day', sec: 'pho', name: 'Được lòng hẻm 47', text: 'Uy tín khu phố đạt 70.', need: 70 },
+    { id: 'd-hem-90', group: 'day', sec: 'pho', name: 'Người của hẻm 47', text: 'Uy tín khu phố đạt 90.', need: 90 },
+    { id: 'd-tro-xanh', group: 'day', sec: 'pho', name: 'Bắt tay Trọ Xanh', text: 'Làm hoà với chú Hai, thành bạn làm ăn.' },
+    { id: 'd-tiem', group: 'day', sec: 'pho', name: 'Mở tiệm', text: 'Mở tiệm tạp hoá.' },
+    { id: 'd-tiem-5', group: 'day', sec: 'pho', name: 'Tạp hoá to nhất hẻm', text: 'Tiệm tạp hoá lên cấp 5.' },
+    { id: 'd-khach-1000', group: 'day', sec: 'pho', name: 'Một ngàn khách', text: 'Tiệm tạp hoá bán cho 1.000 khách.', need: 1000 },
+    { id: 'd-kiot', group: 'day', sec: 'pho', name: 'Có mặt bằng', text: 'Cho thuê ki-ốt mặt bằng.' },
+    { id: 'd-cho-trong', group: 'day', sec: 'pho', name: 'Tấc đất tấc vàng', text: 'Cho thuê chỗ trống trong dãy.' },
+    { id: 'd-hui', group: 'day', sec: 'pho', name: 'Hốt hụi', text: 'Hốt một dây hụi với cô Tư.' },
+
+    // ===== Nhà mình
     // Nhà cửa
     { id: 've-nha', group: 'nha', sec: 'nha', name: 'Về nhà Cô Ba', text: 'Lần đầu về Nhà mình ở xóm Hoa Sứ.' },
     { id: 'sang-ten', group: 'nha', sec: 'nha', name: 'Sổ hồng chính chủ', text: 'Cô Ba sang tên căn nhà cho mình.' },
@@ -70,5 +119,5 @@ DTC.data.achieve = {
   ],
 
   pop: 'Thành tựu mới',
-  empty: 'Chưa có thành tựu nào. Về Nhà mình (nút ở thanh dưới) để bắt đầu.',
+  empty: 'Chưa có thành tựu nào. Cho thuê phòng đầu tiên là có liền!',
 };

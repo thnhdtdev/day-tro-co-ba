@@ -138,7 +138,8 @@
       f.style.width = Math.round(v.val / v.need * 100) + '%';
       b.appendChild(f);
       p.appendChild(b);
-      p.appendChild(el('span', null, v.val + '/' + v.need));
+      const num = n => v.x.money ? DTC.util.moneyShort(n) : n;                 // money: true (data/achieve.js) → 32,6tr/100tr
+      p.appendChild(el('span', null, num(v.val) + '/' + num(v.need)));
       mid.appendChild(p);
     }
     r.appendChild(mid);
