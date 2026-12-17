@@ -2074,7 +2074,8 @@ DTC.data.tips = {
     { id: 'hang-xom', title: 'Hàng xóm', icon: 'book', lines: [
       'Ở sát vách ảnh hưởng nhau nhiều nhất, tầng trên tầng dưới ít hơn, xa thì một nửa.',
       'Hợp tính thì thân dần (trái tim), kỵ thì ghét dần (mặt giận). Hàng xóm xấu làm buồn nhiều hơn hàng xóm tốt làm vui.',
-      'Đổi phòng: bấm người → Đổi phòng (hỗ trợ dọn đồ 300k). Người ta có thể không chịu.',
+      'Đổi phòng: cần có phòng trống (kín phòng thì nút mờ đi). Bấm người → Đổi phòng (hỗ trợ dọn đồ 300k) → chọn phòng, mỗi phòng ghi hàng xóm ở đó làm vui hay buồn.',
+      'Phòng mới kém hơn phòng đang ở (dột, xuống cấp, ít đồ) thì người ta không chịu đổi. Muốn hai người đổi chỗ cho nhau: chuyển một người sang phòng trống trước, rồi chuyển người kia vào phòng vừa trống.',
       'Bác Sáu là tai mắt của dãy: mỗi tháng hỏi chuyện được 1 lần, bác kể nét riêng của người khác.',
     ] },
     { id: 'tinh-huong', title: 'Tình huống', icon: 'chat', lines: [
@@ -24879,6 +24880,13 @@ DTC.State = {
     const act2 = el('div', 'tcard-actions');
     const empty = DTC.Viewing.emptyRooms();
     if (empty.length && !t.evicted) act2.appendChild(btn('pill btn' + (moveOpen ? ' on' : ''), 'Đổi phòng (' + U.moneyShort(DTC.CONFIG.neighbors.moveCost) + ')', () => { moveOpen = !moveOpen; lastKey = ''; }));
+    else if (!t.evicted) {                         // kín phòng: vẫn hiện nút mờ để người chơi biết vì sao chưa đổi được
+      const ruined = DTC.state.rooms.filter(r => !r.tenant && r.durability < DTC.CONFIG.durability.unrentableBelow).map(r => r.id);
+      const b = btn('pill btn', ruined.length ? 'Đổi phòng: sửa ' + ruined.join(', ') + ' trước' : 'Đổi phòng: chưa có phòng trống', () => {});
+      b.disabled = true;
+      b.title = ruined.length ? 'Phòng trống tồi tàn quá, sửa lại mới cho người chuyển vào được' : 'Cần một phòng trống để chuyển qua. Muốn hai người đổi chỗ: chuyển một người sang phòng trống trước';
+      act2.appendChild(b);
+    }
     if (openId === 'bac-sau') {
       const g = btn('pill btn', 'Hỏi chuyện hàng xóm', gossip);
       g.disabled = !DTC.Neighbors.canGossip();

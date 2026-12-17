@@ -113,6 +113,13 @@
     const act2 = el('div', 'tcard-actions');
     const empty = DTC.Viewing.emptyRooms();
     if (empty.length && !t.evicted) act2.appendChild(btn('pill btn' + (moveOpen ? ' on' : ''), 'Đổi phòng (' + U.moneyShort(DTC.CONFIG.neighbors.moveCost) + ')', () => { moveOpen = !moveOpen; lastKey = ''; }));
+    else if (!t.evicted) {                         // kín phòng: vẫn hiện nút mờ để người chơi biết vì sao chưa đổi được
+      const ruined = DTC.state.rooms.filter(r => !r.tenant && r.durability < DTC.CONFIG.durability.unrentableBelow).map(r => r.id);
+      const b = btn('pill btn', ruined.length ? 'Đổi phòng: sửa ' + ruined.join(', ') + ' trước' : 'Đổi phòng: chưa có phòng trống', () => {});
+      b.disabled = true;
+      b.title = ruined.length ? 'Phòng trống tồi tàn quá, sửa lại mới cho người chuyển vào được' : 'Cần một phòng trống để chuyển qua. Muốn hai người đổi chỗ: chuyển một người sang phòng trống trước';
+      act2.appendChild(b);
+    }
     if (openId === 'bac-sau') {
       const g = btn('pill btn', 'Hỏi chuyện hàng xóm', gossip);
       g.disabled = !DTC.Neighbors.canGossip();
