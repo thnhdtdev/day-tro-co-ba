@@ -15,8 +15,9 @@ DTC.CONFIG = {
   },
   cloud: { sdk: '10.12.2', uploadEverySec: 120 },
   // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: chỉ phần mã QR cắt từ ảnh VietQR gốc (assets/vietqr.png)
-  //   donors: bảng "Mạnh thường quân hẻm 47" (người ủng hộ nhắn tên qua Góp ý, chủ game tự thêm vào đây). Không tặng gì trong game.
-  //     Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Người mới thêm lên đầu. Xem thử bảng có tên mẫu: ?ungho=mau
+  //   donors: bảng "Mạnh thường quân hẻm 47". Không tặng gì trong game. Danh sách THẬT ở data/donors.json (sửa thẳng trên GitHub,
+  //     game tự tải, không cần phát hành bản mới; README mục Thêm người ủng hộ). Đây chỉ là bản dự phòng khi không tải được file đó
+  //     (mở file://, mất mạng lần đầu). Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Xem thử bảng có tên mẫu: ?ungho=mau
   support: { qr: 'assets/ung-ho-qr-timo.png', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
     donors: ['Đại', 'Hậu'] },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
