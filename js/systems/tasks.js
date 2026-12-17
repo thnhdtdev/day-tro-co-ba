@@ -51,6 +51,7 @@
     apts: () => DTC.Apts.list().filter(x => x.stage === 'done').length,
     aptRent: () => rooms().filter(r => r.tenant && DTC.Apts.isApt(r.id)).length,
     metroRun: () => (DTC.BigEvents.metroRunning ? 1 : 0),
+    shopStaff: () => (DTC.Shop.staff ? 1 : 0),                                  // Tìm người làm (Bước 4)
   };
   const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
 
@@ -73,6 +74,8 @@
     furnish: () => DTC.Furnish.on && rooms().some(r => !r.set),
     staff: () => DTC.Staff.on && DTC.data.staff.roles.some(x => !DTC.Staff.hired(x.id)),
     metroWork: () => DTC.BigEvents.metroWork,
+    shopHire: () => !!DTC.Shop.canHire,                                         // Tìm người làm (Bước 4): tiệm cấp 2, tìm người trông được
+    hireOpen: () => !!DTC.Hire && DTC.Hire.ready && DTC.Hire.openRoles.some(id => !DTC.Hire.worker(id)),   // còn việc chưa có người làm
   };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
@@ -115,6 +118,7 @@
     'xe:car': () => ['xeBuy'],                                                   // mua ô tô
     'ads:post': () => ['adPost'],                                                // Chương 3 (Bước 8A)
     'furnish:change': e => (e.set ? ['setBuy'] : []),
+    'hire:take': () => ['hire'],                                                 // Tìm người làm (Bước 4)
   };
 
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;     // ngày thứ mấy kể từ đầu game

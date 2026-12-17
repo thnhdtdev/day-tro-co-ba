@@ -36,6 +36,8 @@
     'tiem-hu': { poll: () => !me() && S().shop.open && DTC.data.shop.items.some(x => x.life && DTC.Shop.expiring(x.id) > 0) },
     'tiem-cap': { poll: () => !me() && S().shop.open && S().shop.lvl === 1 && !DTC.Shop.upgradeBlock() },
     'tiem-nguoi': { poll: () => !me() && DTC.Shop.canHire && !S().shop.staff && S().shop.lvl >= 2 },
+    'xin-viec': { on: 'hire:arrive' },                                       // Tìm người làm (KICH-BAN-TUYEN-NGUOI.md Bước 4)
+    'len-bac': { on: 'situation:show', match: e => e.sit.id === 'tn-len-bac', over: true },
     'tiem-mua': { poll: () => !me() && S().shop.open && Object.keys(DTC.data.shop.seasons).some(id => DTC.Shop.seasonPre(id)
       || (DTC.Shop.seasonOn(id) && !DTC.Shop.seasonOn(id, (DTC.Clock.month + 10) % 12 + 1) && S().time.day <= 10 && DTC.Shop.seasonItems(id).every(x => DTC.Shop.stock(x.id) <= 0 && !DTC.Shop.pending(x.id)))), go: () => DTC.ShopPanel.goTo() },
     'tiem-het': { poll: () => !me() && S().shop.open && !S().shop.order && DTC.Shop.empties.length >= 2 },

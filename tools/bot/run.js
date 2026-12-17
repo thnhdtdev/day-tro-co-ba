@@ -6,6 +6,8 @@
 //         (các kiểu ch3… đều vay chị Hằng xây tầng 2 đầu Chương 2 như người chơi thường làm, từ khi tiệm 0.4.8 lời ít hơn)
 //         Chương 3 (Bước 8D, chạy ~40 tháng cho hết Chương 3): ch3luoi (không đụng tính năng mới, không nâng cấp phòng) ·
 //         ch3 (vay xây tầng 3, 1 căn hộ, chú Bốn + chị Út, tìm khách, bộ nội thất hợp gu) · ch3dautu (tự bỏ tiền tầng 3, 2 căn hộ, đủ 4 người làm)
+//         Tìm người làm (Bước 4): tiemgioi / tiemre / tiemcu (Chương 1–2, người chơi không đứng quầy, người trông tiệm giỏi nhất / rẻ nhất / bé Ngân) ·
+//         ch3re (như ch3tuyen mà nhận người lương thấp nhất) · ch3tuyen (như ch3dautu mà tìm người qua đăng nhóm, nhận người bậc cao nhất, cho lên bậc) · ch3trungtam (qua trung tâm)
 //   In tiền mỗi quý, tháng lên từng hạng nhà / cấp nhà, số tháng âm tiền. Bot chơi trong trang: tools/bot/bot-core.js, chi tiêu nhà: pol-home.js.
 const { chromium } = require('playwright-core');
 (async () => {
@@ -19,6 +21,12 @@ const { chromium } = require('playwright-core');
     vay2: { roomUp: false, opts: { tang2: 'vay' } },
     ch3: { roomUp: false, opts: { tang2: 'vay', tang3: 'vay', canho: 1, staff: ['tho', 'don'], ads: true, sets: true } },
     ch3dautu: { roomUp: false, opts: { tang2: 'vay', tang3: 'tien', canho: 2, staff: ['quanly', 'tho', 'don', 'baove'], ads: true, sets: true } },
+    ch3tuyen: { roomUp: false, opts: { tang2: 'vay', tang3: 'tien', canho: 2, staff: ['quanly', 'tho', 'don', 'baove'], ads: true, sets: true, hire: 'nhom', tnUp: true } },
+    ch3re: { roomUp: false, opts: { tang2: 'vay', tang3: 'tien', canho: 2, staff: ['quanly', 'tho', 'don', 'baove'], ads: true, sets: true, hire: 'nhom', pick: 'cheap', tnUp: true } },
+    tiemgioi: { roomUp: false, opts: { tang2: 'vay', staff: true, hire: 'nhom', lazyShop: true } },
+    tiemre: { roomUp: false, opts: { tang2: 'vay', staff: true, hire: 'nhom', pick: 'cheap', lazyShop: true } },
+    tiemcu: { roomUp: false, opts: { tang2: 'vay', staff: true, lazyShop: true } },
+    ch3trungtam: { roomUp: false, opts: { tang2: 'vay', tang3: 'tien', canho: 2, staff: ['quanly', 'tho', 'don', 'baove'], ads: true, sets: true, hire: 'trungtam', tnUp: true } },
   }[kind];
   if (!KIND) { console.log('Kiểu không có: ' + kind); process.exit(1); }
   const b = await chromium.launch({ executablePath: process.env.EXE || undefined });

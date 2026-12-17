@@ -8,9 +8,12 @@
   const log = [];
   const S = () => DTC.state;
 
-  function answerModal() {
+  const TN = ['tn-len-bac', 'tn-hoc-nghe', 'tn-bi-gianh', 'tn-gioi-thieu'];
+  function answerModal(opts) {
     const bar = document.getElementById('modal-buttons');
-    const b = bar.querySelector('.auto-pick') || bar.children[0];
+    const open = (S().sit && S().sit.open) || [];
+    // opts.tnUp: chuyện người làm (Tìm người làm Bước 3) thì chọn cách đầu: cho lên bậc, cho đi học, tăng lương giữ, nhận cháu chú Bảy
+    const b = (opts && opts.tnUp && open.length && TN.includes(open[open.length - 1].id) && bar.children[0]) || bar.querySelector('.auto-pick') || bar.children[0];
     if (b) { b.click(); return true; }
     return false;
   }
@@ -56,7 +59,7 @@
     if (sh.open) {
       if (!sh.order && money() > 2e6) DTC.Shop.order(DTC.Shop.fillUp());
       if (opts.shopUp && DTC.Shop.next && !DTC.Shop.upgradeBlock() && money() > DTC.Shop.next.cost + opts.buffer()) DTC.Shop.upgrade();
-      if (opts.staff && DTC.Shop.canHire && !sh.staff) DTC.Shop.hire();
+      if (opts.staff && !opts.hire && DTC.Shop.canHire && !sh.staff) DTC.Shop.hire();
     }
     // Nâng cấp phòng (rẻ nhất) khi dư nhiều
     if (opts.roomUp) {
@@ -91,7 +94,19 @@
       if (pair && DTC.Apts.merge(pair[0], pair[1])) BOT.log.push('T' + s.time.m + ' gộp căn hộ ' + pair.join('+'));
     }
     // Chương 3: thuê người làm dãy trọ (opts.staff: danh sách vị trí, vd ['quanly', 'tho', 'don', 'baove'], thuê người quen bậc Lành nghề) khi dư tiền
-    if (opts.staff && DTC.Staff.on) for (const id of opts.staff) {
+    // Tìm người làm (KICH-BAN-TUYEN-NGUOI.md Bước 4): opts.hire = kênh ('quen' | 'giay' | 'nhom' | 'trungtam'). Việc trống thì tìm qua kênh đó,
+    // có người tới thì nhận người bậc cao nhất, không trả giá. Trông tiệm: tìm liền khi tiệm cấp 2; dãy trọ: khi dư tiền như dưới.
+    if (opts.staff && opts.hire && DTC.Hire && DTC.Hire.ready) {
+      const H = DTC.Hire, want = (DTC.Shop.canHire ? ['tiem'] : []).concat(DTC.Staff.on && Array.isArray(opts.staff) ? opts.staff : []);
+      for (const role of want) {
+        if (H.worker(role)) continue;
+        if (role !== 'tiem' && money() < 15e6 + opts.buffer()) continue;
+        const cs = H.cands(role).sort((a, b) => (opts.pick === 'cheap' ? a.wage - b.wage : b.tier - a.tier));   // opts.pick 'cheap': nhận người lương thấp nhất
+        if (cs.length) { const c = cs[0]; if (H.take(c.pid).ok) BOT.log.push('T' + s.time.m + ' nhận ' + c.call + ' ' + H.tier(c.tier).name + ' ' + (c.wage / 1e6).toFixed(1) + 'tr'); for (const o of cs.slice(1)) H.dismiss(o.pid); continue; }
+        if (!H.hunt(role)) { const ch = opts.hire === 'trungtam' && DTC.Chapters.n < 2 ? 'nhom' : opts.hire; if (H.huntCheck(role, ch).ok) H.startHunt(role, ch); }
+      }
+    }
+    if (opts.staff && !opts.hire && DTC.Staff.on) for (const id of opts.staff) {
       if (!DTC.Staff.hired(id) && money() >= 15e6 + opts.buffer() && DTC.Staff.hire(id).ok) BOT.log.push('T' + s.time.m + ' thuê ' + DTC.Staff.callOf(id));
     }
     // Chương 3 Bước 6: tìm khách (opts.ads): treo bảng "Còn phòng"; có phòng trống mà không ai đợi xem thì đăng nhóm review
@@ -127,7 +142,7 @@
       const t0 = performance.now(), m0 = S().time.m;
       let lastDay = -1, lastHour = -1, guard = 0;
       while (S().time.m - m0 < opts.months && !S().lost && guard++ < 5e6) {
-        if (DTC.UI.modalOpen) { answerModal(); await sleep(0); continue; }
+        if (DTC.UI.modalOpen) { answerModal(opts); await sleep(0); continue; }
         if (S().monthEnd) { monthEnd(); await sleep(0); continue; }
         if (DTC.Tips && DTC.Tips.showing) { document.querySelector('#tip .big-btn.small:not(.alt)')?.click(); }
         const holds = [...DTC.Game.holds].filter(h => h !== 'modal' && h !== 'month');
@@ -135,7 +150,8 @@
         // chạy 1 giờ game
         for (let i = 0; i < 50 && DTC.Game.running && !S().monthEnd; i++) DTC.call('update', STEP);
         const day = S().time.m * 100 + S().time.day, hour = Math.floor(DTC.Clock.hour);
-        if (hour !== lastHour) { lastHour = hour; if (S().shop.open && DTC.ShopScene.waiting) DTC.ShopScene.checkoutAll(); }
+        // opts.lazyShop: có người trông tiệm thì để người đó tính tiền (người chơi không đứng quầy)
+        if (hour !== lastHour) { lastHour = hour; if (S().shop.open && DTC.ShopScene.waiting && !(opts.lazyShop && S().shop.staff)) DTC.ShopScene.checkoutAll(); }
         if (day !== lastDay) { lastDay = day; dayPolicy(opts); }
         if (guard % 40 === 0) await sleep(0);
       }

@@ -60,6 +60,10 @@
     'd-kiot': { ok: () => !!(S().kiosk && S().kiosk.shop) },
     'd-cho-trong': { ok: () => Object.values(S().spots || {}).some(x => x && x.cur), on: 'spot:rent' },
     'd-hui': { on: 'hui:take' },
+    // Tìm người làm (KICH-BAN-TUYEN-NGUOI.md Bước 4)
+    'd-cao-thu': { ok: () => !!DTC.Hire && DTC.Hire.ready && DTC.Hire.workers().some(id => (DTC.Hire.worker(id).tier || 0) >= DTC.data.hire.tiers.length - 1) },
+    'd-thay-tro': { on: 'hire:up', match: e => !!e.person && e.person.tier >= 2 },
+    'd-chau-bay': { on: 'hire:take', match: e => !!(e.cand && e.cand.refer) },
     // Metro về hẻm (Chương 3, Bước 8C)
     'd-qua-bui': { ok: () => S().chapter.n === 3 && DTC.BigEvents.metroDone && !S().chapter.metroLost },
     'd-tang-3': { ok: () => !!(S().built && S().built.tang3) },
@@ -113,7 +117,8 @@
   const CHECK = ['day:start', 'month:start', 'tenant:in', 'tenant:out', 'rep:change', 'hood:change', 'rival:mode', 'shop:open', 'shop:upgrade',
     'kiosk:rent', 'build:done', 'chapter:start', 'chapter:end', 'life:change', 'life:merge', 'spot:rent', 'home:buy', 'home:tier', 'home:rank', 'home:xom', 'home:owned', 'home:paint', 'place:change', 'home:met', 'pet:new', 'pet:bond',
     'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title',
-    'staff:change', 'furnish:change', 'apt:ready', 'shared:upgrade', 'metro:stage'];                   // Chương 3
+    'staff:change', 'furnish:change', 'apt:ready', 'shared:upgrade', 'metro:stage',
+    'hire:take', 'hire:up', 'shop:hire'];                                                              // Tìm người làm                   // Chương 3
 
   const QUIET = 3000;
   let quietUntil = 0;          // vào ván chưa được 3 giây: ghi lặng lẽ

@@ -154,6 +154,16 @@ Bé Ngân, anh Phát, chú Bốn, chị Út, anh Khánh không mất. Họ thàn
    - Bảng Người làm ghi "lên X sau khoảng N tháng" / "tay nghề cao nhất rồi".
    - Thử nhanh: `?tuyen=lenbac`, `=hoc`, `=gianh`, `=chau`, `=buon`.
 4. **Hoàn thiện.** Chỉ dẫn, Sổ tay, thành tựu ("Cao thủ về đội", "Thầy dạy trò": có người lên Giỏi), việc Cô Ba giao, bot thử tiền.
+   **Xong (17/12/2026).**
+   - Chỉ dẫn (data/tips.js + js/ui/tips.js): `xin-viec` (lần đầu có người tới xin việc, hire:arrive) và `len-bac` (lúc hiện tn-len-bac). tiem-nguoi, nguoi-lam-day giờ mở mục Sổ tay mới.
+   - Sổ tay: mục mới **Tìm người làm** (`nguoi-lam`, không khoá, sau Kiếm thêm): kênh, cổng, bậc, cảm giác, trả giá, nét riêng, thay người, lên bậc, học nghề, người quen, cháu chú Bảy, chú Hai rủ. Mục Tiệm tạp hoá và Người làm dãy trọ bớt dòng trùng, chỉ qua mục mới.
+   - Thành tựu (nhóm Dãy trọ, mục Hẻm 47 làm ăn, tổng 84): `d-cao-thu` Cao thủ về đội (có người ★★★★), `d-thay-tro` Thầy dạy trò (lên bậc tới Giỏi, sự kiện hire:up), `d-chau-bay` Người nhà chú Bảy (nhận cháu, hire:take có refer).
+   - Việc Cô Ba giao (data/tasks.js + js/systems/tasks.js): chain `nguoi-tiem` sau tiem-cap-2 (chỉ số shopStaff, need shopHire); pool `p-tuyen` nhận 1 người vào việc còn trống (việc hire, need hireOpen).
+   - Bot (tools/bot): opts.hire = kênh (tìm người qua kênh, nhận người tới), opts.pick 'cheap', opts.tnUp (chuyện người làm chọn cách đầu: cho lên bậc…), opts.lazyShop (có người trông thì không bấm Tính hết). Kiểu mới: tiemgioi / tiemre / tiemcu (23 tháng), ch3tuyen / ch3re / ch3trungtam (40 tháng). Seed 11:
+     - Tiệm Chương 1–2 (người trông tự bán): lời như cũ, Chương 1 ~3,3tr, Chương 2 ~6,2–6,7tr/tháng (bé Ngân tới trước nên hay nhận bé Ngân).
+     - Chương 3, lương người làm dãy mỗi tháng: người quen Lành nghề không cho lên bậc (ch3dautu) ~9,5tr, xây tầng 3 tháng thứ 5 của chương · nhận người rẻ nhất, luôn cho lên bậc (ch3re) ~12,4tr, tầng 3 tháng 12 · nhận người giỏi nhất qua đăng nhóm (ch3tuyen) ~14,6tr, qua trung tâm ~15,2tr: Chương 3 hụt ~1,5tr/tháng, không để dành đủ tự xây tầng 3. Không ván nào âm tiền, không lỗi.
+     - Một ván ch3tuyen nhận người trông tiệm Cao thủ 5tr ngay tháng 2: tiệm Chương 1 chỉ lời ~1,4tr/tháng (người chơi bấm Tính hết thì người giỏi không làm ra thêm bao nhiêu).
+   - Thử: scratchpad pw/tn4.js (chỉ dẫn, việc Cô Ba, thành tựu, Sổ tay), tn4b.js (chỉ dẫn xin-viec).
 
 ## Cần người dùng chốt
 

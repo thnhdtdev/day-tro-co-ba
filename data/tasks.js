@@ -195,6 +195,8 @@ DTC.data.tasks = {
   //   apts (căn hộ đã gộp xong) · aptRent (căn hộ có người) · metroRun (metro đã chạy); việc adPost đăng nhóm review · setBuy kê bộ nội thất ·
   //   metroSit giải quyết chuyện 'mt-…'; điều kiện cuối tháng rep4 từ 4 sao; need adPost đăng bài được · furnish còn phòng chưa có bộ ·
   //   staff còn người làm chưa thuê · metroWork đang thi công metro.
+  //   Tìm người làm (KICH-BAN-TUYEN-NGUOI.md Bước 4): chỉ số shopStaff (có người trông tiệm); việc hire nhận một người làm (mọi vị trí);
+  //   need shopHire tiệm tìm người trông được · hireOpen còn việc chưa có người.
   //   Giữa chừng hết điều kiện need mà chưa làm được chút nào (ví dụ người khác sửa mất đồ hư) thì đổi việc khác.
   side: {
     reward: 300000,          // việc trong chain
@@ -213,6 +215,7 @@ DTC.data.tasks = {
       { id: 'ben-60', now: 'allDur', n: 1, text: 'Mọi phòng có độ bền từ 60' },
       { id: 'nhap-hang', count: 'shopOrder', n: 1, text: 'Nhập hàng cho tiệm 1 lần', need: 'shop' },
       { id: 'tiem-cap-2', now: 'shopLvl', n: 2, text: 'Nâng tiệm tạp hoá lên cấp {n}', need: 'shop' },
+      { id: 'nguoi-tiem', now: 'shopStaff', n: 1, text: 'Nhận người trông tiệm (bấm tiệm → Người trông tiệm → tìm người)', need: 'shopHire' },
       { id: 'tien-15', now: 'money', n: 15000000, text: 'Có {n} trong túi' },
       { id: 'nang-cap-3', count: 'upgrade', n: 3, text: 'Nâng cấp {n} lần' },
       { id: 'sao-4', now: 'rep', n: 4, text: 'Đạt {n} sao' },
@@ -248,6 +251,8 @@ DTC.data.tasks = {
       { id: 'p-noi-that', count: 'setBuy', n: 1, text: 'Kê 1 bộ nội thất (bấm vào phòng)', need: 'furnish' },
       { id: 'p-nguoi-lam', now: 'staff', add: 1, cap: 4, text: 'Có {n} người làm cho dãy trọ', need: 'staff' },
       { id: 'p-metro', count: 'metroSit', n: 1, text: 'Giải quyết 1 chuyện thi công metro', need: 'metroWork' },
+      // Tìm người làm (KICH-BAN-TUYEN-NGUOI.md Bước 4)
+      { id: 'p-tuyen', count: 'hire', n: 1, text: 'Nhận 1 người làm vào việc còn trống (Nâng cấp → Người làm)', need: 'hireOpen' },
     ],
   },
 };

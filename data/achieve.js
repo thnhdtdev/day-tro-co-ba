@@ -64,6 +64,9 @@ DTC.data.achieve = {
     { id: 'd-kiot', group: 'day', sec: 'pho', name: 'Có mặt bằng', text: 'Cho thuê ki-ốt mặt bằng.' },
     { id: 'd-cho-trong', group: 'day', sec: 'pho', name: 'Tấc đất tấc vàng', text: 'Cho thuê chỗ trống trong dãy.' },
     { id: 'd-hui', group: 'day', sec: 'pho', name: 'Hốt hụi', text: 'Hốt một dây hụi với cô Tư.' },
+    { id: 'd-cao-thu', group: 'day', sec: 'pho', name: 'Cao thủ về đội', text: 'Có một người làm bậc Cao thủ (★★★★).' },
+    { id: 'd-thay-tro', group: 'day', sec: 'pho', name: 'Thầy dạy trò', text: 'Một người làm lên tay nghề tới bậc Giỏi.' },
+    { id: 'd-chau-bay', group: 'day', sec: 'pho', name: 'Người nhà chú Bảy', text: 'Nhận cháu chú Bảy giới thiệu vào làm.' },
 
     // Metro về hẻm (Chương 3, Bước 8C)
     { id: 'd-qua-bui', group: 'day', sec: 'ga', name: 'Qua mùa bụi', text: 'Metro thi công xong mà không ai bỏ đi vì bụi ồn hay qua Trọ Xanh.' },
