@@ -11,6 +11,7 @@ assets/fonts, icons   phông chữ (chép từ Tiệm Trà Sữa), icon app
 
 data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   house.js            bố cục dãy trọ, tình trạng phòng lúc đầu
+  props.js            Chương 4 nhiều dãy: hẻm 47 là dãy gốc; dãy khác (name, short, roomPrefix chữ đầu mã phòng, rep, built, travel giờ đi, house: phần đè lên bố cục hẻm 47)
   chapters.js         4 chương V2: mở tính năng gì, mục tiêu, thưởng, Cô Ba gọi
   story.js            Cô Ba, anh Tuấn, bác Sáu
   tenant-types.js     11 kiểu người thuê (5 kiểu V2 có chapter: 2)
@@ -59,7 +60,10 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   economy.js          tiền, nợ, sổ thu chi; cat có nhóm nhỏ 'nha.xe' → dòng sổ { cat: 'nha', sub: 'xe' } (Bước 8A), subBreakdown, history[].nha
   chapters.js         chương V2: has('tính năng'), mục tiêu, hết chương, bản lưu đầu chương
   reputation.js       danh tiếng, đánh giá
-  house.js            phòng, độ bền, giá hợp lý, sát vách
+  house.js            phòng, độ bền, giá hợp lý, sát vách; House.use(id) đổi bố cục sang dãy khác (thay NỘI DUNG DTC.data.house, giữ nguyên object vì nhiều file giữ tham chiếu lúc nạp; toạ độ khung cổng / sân phơi / x phòng giữ như hẻm 47)
+  props.js            Chương 4 nhiều dãy (mô-đun Props): ĐỔI CHỖ, state.rooms, tenants… luôn là dãy đang đứng, dãy kia cất ở state.props.list[id] (Props.KEYS: 16 phần riêng);
+                      Props.go(id) đổi ngay, travel(id) mất giờ theo xe (chạy giờ game rồi đổi), of(id) phần riêng của một dãy, atHome (đứng hẻm 47), tag() tiền tố mã người xem;
+                      chạy ngầm Bước 1: cuối tháng thu 60% tiền phòng dãy vắng chủ (prop:rent). Báo prop:change / prop:travel / prop:add
   contracts.js        hợp đồng 6/12 tháng: giá thấp hơn, ráng ở, bỏ ngang mất cọc, đuổi thì đền
   tenants.js          người thuê
   lines.js            chọn câu thoại (trộn thoại gốc + hot trend)
@@ -105,7 +109,7 @@ js/gfx/               HÌNH
   sprites.js          nhân vật 16×26 ghép lớp, 4 hướng, tâm trạng, chân dung 48×48
   looks.js            sinh ngoại hình ngẫu nhiên theo nghề
   upgrade-art.js      hình minh hoạ nâng cấp: icon 16×16 từng cấp + vẽ từng cấp lên cảnh
-  render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ; ba nơi: Render.where 'day' (dãy trọ) | 'home' (nhà mình nhìn ngang) | 'trong' (trong nhà nhìn từ trên), layer(name, z, draw, place), Render.go(place) nhớ khung nhìn từng nơi, báo place:change. Mô-đun có place: 'home' thì chỉ nhận bấm khi đang ở nhà (main.js); bấm trống ở nhà báo home:tap
+  render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ; ba nơi: Render.where 'day' (dãy trọ) | 'home' (nhà mình nhìn ngang) | 'trong' (trong nhà nhìn từ trên), layer(name, z, draw, place) (place 'hem': chỉ vẽ khi đứng dãy hẻm 47, Chương 4; mô-đun có `hem: true` chỉ nhận bấm ở hẻm 47), Render.go(place) nhớ khung nhìn từng nơi, báo place:change. Mô-đun có place: 'home' thì chỉ nhận bấm khi đang ở nhà (main.js); bấm trống ở nhà báo home:tap
   scene.js            trời, phố, dây điện, hẻm, 4 phòng có nội thất, mái tôn, cổng, sân phơi
   icons.js            icon pixel cho HTML
   spots-scene.js      biển quảng cáo, cột ăng-ten trên mái, xe bánh mì ngoài hẻm (giờ bán / trùm bạt), đèn ban đêm; bấm: mở bảng Nâng cấp
@@ -155,6 +159,7 @@ js/ui/                GIAO DIỆN HTML
   helper-panel.js     Người làm (HelperPanel): nút #btn-helpers (hiện từ nhà phố), bảng #helpers (chân dung, lương, giờ làm, tác dụng, Thuê / Cho nghỉ bấm 2 lần); bấm người làm trong cảnh (helper:tap) → câu nói; helper:back → báo đi làm lại
   home-story-ui.js    chuyện nhà mình (HomeStoryUI): toast người thuê nhắc nhà mình; cắt cảnh Siêu VIP (#story-cut, #stage.cutscene, lớp vẽ 'story-cut' cảnh home, Game.hold 'vip'), hộp danh hiệu
   shop-panel.js       bảng Tiệm tạp hoá (bấm tiệm, hoặc Nâng cấp → Kiếm thêm): mở tiệm, sổ hôm nay / tháng, mùa đang có / tháng sau, cấp tiệm, người trông tiệm, giá bán, nhập hàng (hàng mùa ghi bán tới khi nào, đặt trước, ế); nút "N khách chờ" + Tính hết ở góc trái dưới
+  map.js              Bản đồ (Chương 4 Bước 1, bản danh sách): nút Bản đồ khi có từ hai dãy (Props.many), đi tới dãy khác (Props.travel), về nhà; prop:change thì đóng bảng, dựng lại người, tính lại khung nhìn
   hood-panel.js       bảng Khu phố (nút Khu phố, ô uy tín trên thanh trên, bấm nhà trong hẻm): uy tín, hàng xóm, ghé từng nhà
   manage.js           bảng Quản lý dãy trọ (bấm avatar góc trái thanh trên): thẻ chủ trọ, đổi tên, bảng hiệu, ô chỉ số (ô Nhà mình), Thu chi (nhóm nhỏ Nhà mình NHA_SUB), Tài sản (mục Nhà mình bấm mở bảng)
   reviews-ui.js       màn hình nhóm review; Chương 3: phần Tìm khách trên đầu (open(true) khi bấm Xem phòng mà chưa ai tới), bài tìm khách của chủ trọ (p.ad) không sao

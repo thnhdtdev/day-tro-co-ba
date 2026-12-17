@@ -35,6 +35,8 @@
 //                        ?metro=tru / dam / xong / chaythu / chay: tuyến metro trên cảnh tới giai đoạn đó · ?metro=mt: 8 tình huống thi công hẹn liền
 //                        ?metro=moigioi: anh Quân môi giới hỏi mua liền · ?metro=tanggia: metro chạy + Cô Ba hỏi tăng giá người trả thấp liền
 //                        (kết hợp &tang2: nhà 2 tầng như người chơi thật; ?chuong=3: vào Chương 3 từ đầu)
+//   ?day2=dh             Chương 4 Bước 1: có dãy thứ hai (data/props.js), đứng ở đó · &o=hem47 đứng hẻm 47 · &nguoi2=3 dãy hai có sẵn 3 người thuê
+//   ?bando               có dãy thứ hai + mở Bản đồ (js/ui/map.js)
 //   ?kiot                vào Chương 2, P1 thành ki-ốt trống, người hỏi thuê tới ngay · ?kiot=banh-mi: có sẵn tiệm (giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail)
 //   ?kiot=banh-mi&ks=giam-gia   có tiệm và tình huống ki-ốt hiện ngay (giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don; nhiều cái: ks=lan-hem,phan-nan)
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
@@ -100,7 +102,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -154,6 +156,10 @@
       sieuvip: q.has('sieuvip') ? q.get('sieuvip') || '' : null,
       thanhtuu: q.has('thanhtuu') ? q.get('thanhtuu') || '' : null,
       chuyen: q.has('chuyen') ? (q.get('chuyen') || 'trom').split(',').filter(Boolean) : null,
+      day2: q.has('day2') ? q.get('day2') || 'dh' : null,
+      o: q.get('o'),
+      nguoi2: num('nguoi2'),
+      bando: q.has('bando'),
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -601,6 +607,20 @@
         setTimeout(() => DTC.HomePanel.go(p.trong ? 'trong' : 'home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
+      if (p.day2 || p.bando) {                        // Chương 4 Bước 1: có dãy thứ hai (data/props.js), đứng ở dãy đó (&o=hem47: đứng hẻm 47)
+        const id = p.day2 || 'dh';
+        DTC.Props.add(id);
+        DTC.Props.go(id);
+        if (p.nguoi2) {                               // dãy hai có sẵn vài người thuê (thử chạy ngầm, đi qua lại)
+          const rooms = s.rooms.filter(r => !r.tenant).slice(0, p.nguoi2).map(r => r.id);
+          DTC.Viewing.batch(rooms);
+          for (const v of s.viewing.list.slice()) if (v.room && rooms.includes(v.room) && !DTC.House.get(v.room).tenant) DTC.Viewing.accept(v, v.room, DTC.House.fairPrice(v.room), true);
+          s.viewing.list = [];
+        }
+        if (p.o && p.o !== id) DTC.Props.go(p.o);
+        DTC.People.rebuild();
+        if (p.bando) setTimeout(() => DTC.Map.open(), 600);
+      }
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet || p.canho) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };

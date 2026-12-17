@@ -465,9 +465,9 @@
       return { sum, n };
     },
     init() {
-      DTC.Render.layer('tiem-khach', 20, drawPeople);
-      DTC.Render.layer('tiem-den', 45, glow);
-      DTC.Render.layer('tiem-tren', 50, drawTop);
+      DTC.Render.layer('tiem-khach', 20, drawPeople, 'hem');
+      DTC.Render.layer('tiem-den', 45, glow, 'hem');
+      DTC.Render.layer('tiem-tren', 50, drawTop, 'hem');
       DTC.on('shop:tap', tap);
       DTC.on('shop:deliver', () => {
         shipper = { look: DTC.Looks.random('shipper', rnd), x: H.outX, y: Y + 6, to: lot().x + 16, wait: 1.2, box: true, back: false, dir: 'right', frame: 0, walkT: 0 };

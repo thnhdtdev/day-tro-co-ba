@@ -57,7 +57,7 @@
     }
     const lo = Math.floor(budget / 100000) * 100000 - U.int(0, 2) * 100000;
     return {
-      id: 'v' + s.viewing.nextId++, name, call, gender, type: type.id, age, budget, traits,
+      id: 'v' + (DTC.Props ? DTC.Props.tag() : '') + s.viewing.nextId++, name, call, gender, type: type.id, age, budget, traits,
       hints: traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
       budgetHint: [lo, lo + 300000],
       intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.'
@@ -145,7 +145,7 @@
       const look = Object.assign(DTC.Looks.random(d.type, U.random, d.gender), JSON.parse(JSON.stringify(d.look || {})));
       const lo = Math.floor(d.budget / 100000) * 100000 - 200000;
       const v = {
-        id: 'v' + s.viewing.nextId++, name: d.name, call: d.call, gender: d.gender, type: d.type, age: d.age, budget: d.budget,
+        id: 'v' + (DTC.Props ? DTC.Props.tag() : '') + s.viewing.nextId++, name: d.name, call: d.call, gender: d.gender, type: d.type, age: d.age, budget: d.budget,
         traits: d.traits.slice(), budgetHint: [lo, lo + 300000],
         hints: d.traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
         intro: d.intro, look, room: U.pick(empty), arrive: now() + U.rand(0.2, 1), arrived: false, bargained: false, counter: null,
@@ -161,7 +161,7 @@
       const s = DTC.state, type = DTC.data.tenantTypes.find(x => x.id === b.type), empty = this.emptyRooms('one');
       if (!type || !empty.length) return null;
       const v = {
-        id: 'v' + s.viewing.nextId++, name: b.name, call: b.call, gender: b.gender || 'nam', type: b.type,
+        id: 'v' + (DTC.Props ? DTC.Props.tag() : '') + s.viewing.nextId++, name: b.name, call: b.call, gender: b.gender || 'nam', type: b.type,
         age: (b.age || type.age[0]) + Math.max(1, Math.round((s.time.m - b.to) / 12)),
         budget: Math.round(type.budget[1] * 1.1 / 50000) * 50000, traits: (b.traits || []).slice(), hints: [],
         budgetHint: [type.budget[0], Math.round(type.budget[1] * 1.1 / 100000) * 100000],

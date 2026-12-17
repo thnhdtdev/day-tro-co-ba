@@ -401,12 +401,12 @@
     walkers,
 
     init() {
-      DTC.Render.layer('hang-xom', 19, drawKeepers);
-      DTC.Render.layer('ngoai-hem', 21, drawWalkers);
-      DTC.Render.layer('den-tiem', 45, glow);
-      DTC.Render.layer('mat-nuoc', 11, floodGround);
-      DTC.Render.layer('nuoc-ngap', 35, floodWade);
-      DTC.Render.layer('hang-xom-noi', 50, drawTop);
+      DTC.Render.layer('hang-xom', 19, drawKeepers, 'hem');
+      DTC.Render.layer('ngoai-hem', 21, drawWalkers, 'hem');
+      DTC.Render.layer('den-tiem', 45, glow, 'hem');
+      DTC.Render.layer('mat-nuoc', 11, floodGround, 'hem');
+      DTC.Render.layer('nuoc-ngap', 35, floodWade, 'hem');
+      DTC.Render.layer('hang-xom-noi', 50, drawTop, 'hem');
     },
     newGame() { walkers.length = 0; dayKey = -1; },
     afterLoad() { walkers.length = 0; dayKey = -1; },

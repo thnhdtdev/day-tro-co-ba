@@ -451,7 +451,7 @@ Hẻm 47 là nhà Cô Ba giao, chuyện người thuê, hàng xóm, Nhà mình �
 Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo làm bước tiếp.
 
 0. **Kịch bản** (file này).
-1. **Nền hai dãy.** `Props` đổi chỗ, `House.use`, bản lưu v25, dãy thử 8 phòng trống ở một cảnh tạm, nút Bản đồ đơn giản (chưa vẽ đẹp), đi qua lại, chạy ngầm tối thiểu (thời gian, tiền phòng cuối tháng). Thử 50 lần đi qua lại không lẫn.
+1. **(Xong 17/12/2026)** **Nền hai dãy.** `Props` đổi chỗ, `House.use`, bản lưu v25, dãy thử 8 phòng trống ở một cảnh tạm, nút Bản đồ đơn giản (chưa vẽ đẹp), đi qua lại, chạy ngầm tối thiểu (thời gian, tiền phòng cuối tháng). Thử 50 lần đi qua lại không lẫn.
 2. **Mở Chương 4 + chọn dãy.** Dữ liệu chương, mục tiêu, Cô Ba gọi, `c4-vay`, Bản đồ vẽ đẹp, đi xem bốn nơi, thẻ thông tin, sang lại, sang tên 3 ngày, bàn giao 4 bản. Vẽ ba khu (nhà + nền), Trọ Xanh bước vào.
 3. **Chạy ngầm đầy đủ + Quản lý gọi.** Bảng chạy ngầm, người làm theo dãy, bé Ngân / anh Phát lên quản lý, tổng kết tháng hai dãy, thanh trên, tiệm khi vắng.
 4. **Chuyện theo khu.** Mùa từng khu, 15 tình huống khu, ba hàng xóm chính.

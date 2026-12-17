@@ -1277,3 +1277,19 @@ button.sd-card:hover { border-color: #b98a4f; }
 .iv-trait { color: #6a4fb0; }
 .iv-old { margin-top: calc(var(--u) * 1.5px); color: #a8362f; }
 .iv-later { display: block; margin: calc(var(--u) * 1.5px) auto 0; }
+
+/* ---------- Bản đồ: đi giữa các dãy trọ (Chương 4, js/ui/map.js). Bước 1: bảng danh sách, chưa vẽ pixel ---------- */
+#map { z-index: 24; }
+.map-card { width: min(94vw, 520px); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.map-list { display: flex; flex-direction: column; gap: 8px; }
+.map-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid #d9c3a3; border-radius: 10px; background: #fffaf0; }
+.map-row.here { border-color: #d9a441; background: #fff1cf; }
+.map-words { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.map-words b { font-size: 16px; color: #3a2a22; }
+.map-words span { font-size: 13px; color: #8a6d55; }
+.map-row .big-btn { flex: none; }
+.map-here { flex: none; font-size: 13px; font-weight: 800; color: #b07a1f; }
+.map-going { margin: 8px 0; font-size: 16px; font-weight: 800; color: #3a2a22; }
+.map-note { margin: 0; font-size: 13px; color: #b0503a; }
+.map-foot { display: flex; justify-content: flex-end; }
+.hud-prop { margin-left: 4px; font-size: 0.75em; opacity: 0.8; }

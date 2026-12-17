@@ -36,7 +36,7 @@
       }
       const hw = DTC.Hire.waiting, hd = $('shared-dot');            // chấm đỏ Nâng cấp: số người đang chờ gặp xin việc
       if (hd.textContent !== String(hw)) { hd.textContent = hw; hd.hidden = !hw; }
-      const key = [Math.round(s.money), s.debt, T.m, T.day, DTC.Clock.clockText, s.rep.toFixed(1), DTC.Game.paused, DTC.Game.speed].join('|');
+      const key = [Math.round(s.money), s.debt, T.m, T.day, DTC.Clock.clockText, s.rep.toFixed(1), DTC.Game.paused, DTC.Game.speed, DTC.Props.many && DTC.Props.cur].join('|');
       if (key === last) return;
       last = key;
       $('hud-month').textContent = 'Tháng ' + DTC.Clock.month;
@@ -47,6 +47,8 @@
       $('hud-debt').textContent = U.moneyShort(s.debt);
       $('hud-debt-fill').style.width = (100 * (s.debtPeak > 0 ? 1 - s.debt / s.debtPeak : 1)) + '%';
       $('hud-rep').textContent = s.rep.toFixed(1).replace('.', ',');
+      const hp = $('hud-prop'), many = DTC.Props.many;               // Chương 4: sao là của dãy đang đứng, ghi tên dãy nhỏ bên cạnh
+      hp.hidden = !many; if (many) hp.textContent = DTC.Props.short();
       $('btn-pause').textContent = DTC.Game.paused ? '▶' : 'II';
       $('btn-pause').classList.toggle('on', DTC.Game.paused);
       $('btn-speed').textContent = '×' + DTC.Game.speed;

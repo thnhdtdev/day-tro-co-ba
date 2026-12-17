@@ -82,10 +82,11 @@
   }
 
   DTC.module('SpotsScene', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     init() {
-      DTC.Render.layer('cho-thue-mai', 10.4, g => { if (DTC.state && DTC.state.spots) { tower(g); board(g); } });
-      DTC.Render.layer('xe-banh-mi', 21.3, g => { if (DTC.state && DTC.state.spots) cart(g); });
-      DTC.Render.layer('cho-thue-den', 45.6, glow);
+      DTC.Render.layer('cho-thue-mai', 10.4, g => { if (DTC.state && DTC.state.spots) { tower(g); board(g); } }, 'hem');
+      DTC.Render.layer('xe-banh-mi', 21.3, g => { if (DTC.state && DTC.state.spots) cart(g); }, 'hem');
+      DTC.Render.layer('cho-thue-den', 45.6, glow, 'hem');
     },
     // Bấm biển / cột / xe đang cho thuê: mở bảng Nâng cấp (Kiếm thêm)
     tap(x, y) {

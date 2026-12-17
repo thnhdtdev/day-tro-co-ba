@@ -362,7 +362,7 @@
     frame() {
       const s = DTC.state;
       if (!s) return;
-      const on = DTC.Hood.on, h = s.hood;
+      const on = DTC.Hood.on && (!DTC.Props || DTC.Props.atHome), h = s.hood;   // Chương 4: ở dãy khác không có khu phố hẻm 47
       const offers = on ? DTC.Hood.places().filter(p => DTC.Hood.offer(p.id)).length : 0;
       const key = [on, h && h.rep, offers].join('|');
       if (key !== lastHud) {

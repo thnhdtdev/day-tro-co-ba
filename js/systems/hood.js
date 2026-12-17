@@ -58,6 +58,7 @@
   };
 
   DTC.module('Hood', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     newGame(s) {
       s.hood = {
         started: false, met: false, rep: D().start, close: {}, offer: {}, job: {}, next: {}, used: {}, log: [], warned: {}, sonM: -1, lastJob: null,

@@ -52,7 +52,7 @@
         <div class="pill time"><span id="hud-month">Tháng 8</span><span id="hud-day">Ngày 1</span><span id="hud-clock">06:00</span></div>
         <div class="pill money"><span class="px-icon coin" aria-hidden="true"></span><span id="hud-money">0đ</span></div>
         <div class="pill debt" title="Nợ ngân hàng còn lại"><span class="px-icon house" aria-hidden="true"></span><span class="bar"><span id="hud-debt-fill"></span></span><span id="hud-debt">60tr</span></div>
-        <div class="pill stat" title="Danh tiếng"><span class="px-icon star" aria-hidden="true"></span><span id="hud-rep">3,0</span></div>
+        <div class="pill stat" title="Danh tiếng"><span class="px-icon star" aria-hidden="true"></span><span id="hud-rep">3,0</span><span id="hud-prop" class="hud-prop" hidden></span></div>
         <button id="hud-hood-pill" class="pill btn stat" type="button" title="Uy tín khu phố" hidden><span class="px-icon hood" aria-hidden="true"></span><span id="hud-hood">30</span></button>
         <div class="pill stat home-only" title="Hạng nhà · điểm Sang"><span class="px-icon house" aria-hidden="true"></span><span id="hud-sang">Tạm bợ · 0</span></div>
         <div class="hud-spacer"></div>
@@ -82,6 +82,7 @@
         <button id="btn-book" class="nav-btn" type="button"><span class="px-icon book" aria-hidden="true"></span><span class="nav-label">Sổ người thuê</span></button>
         <button id="btn-reviews" class="nav-btn" type="button"><span class="px-icon chat" aria-hidden="true"></span><span class="nav-label">Nhóm review</span></button>
         <button id="btn-hood" class="nav-btn" type="button" hidden><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Khu phố</span><span id="hood-dot" class="dot" hidden>0</span></button>
+        <button id="btn-map" class="nav-btn" type="button" hidden><span class="px-icon xe" aria-hidden="true"></span><span class="nav-label">Bản đồ</span></button>
         <button id="btn-home" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Nhà mình</span></button>
       </nav>
       <!-- Thanh dưới khi đang ở Nhà mình (js/ui/home-panel.js) -->
@@ -193,6 +194,11 @@
         <div id="support-card" class="modal-card sp-card"></div>
       </section>
 
+      <!-- Bản đồ: đi giữa các dãy trọ (Chương 4, js/ui/map.js) -->
+      <section id="map" class="modal" hidden>
+        <div id="map-card" class="modal-card map-card"></div>
+      </section>
+
       <!-- Góp ý / báo lỗi (js/ui/feedback.js) -->
       <section id="feedback" class="modal" hidden>
         <div id="feedback-card" class="modal-card fb-card"></div>
@@ -243,6 +249,7 @@
 
       // 2. Nội dung game (chỉ dữ liệu)
       'data/house.js',
+      'data/props.js',
       'data/chapters.js',
       'data/story.js',
       'data/tenant-types.js',
@@ -294,6 +301,7 @@
       'js/systems/chapters.js',
       'js/systems/reputation.js',
       'js/systems/house.js',
+      'js/systems/props.js',
       'js/systems/contracts.js',
       'js/systems/tenants.js',
       'js/systems/lines.js',
@@ -381,6 +389,7 @@
       'js/ui/task-card.js',
       'js/ui/manage.js',
       'js/ui/hood-panel.js',
+      'js/ui/map.js',
       'js/ui/kiosk-panel.js',
       'js/ui/shop-panel.js',
       'js/ui/hire-panel.js',

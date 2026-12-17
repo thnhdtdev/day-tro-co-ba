@@ -63,9 +63,10 @@
   }
 
   DTC.module('DonorBoard', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     init() {
-      DTC.Render.layer('bang-mtq', 20.5, draw);
-      DTC.Render.layer('bang-mtq-den', 45.7, glow);
+      DTC.Render.layer('bang-mtq', 20.5, draw, 'hem');
+      DTC.Render.layer('bang-mtq-den', 45.7, glow, 'hem');
     },
     get box() { return { x: B.x, y: top() - 4, w: B.w, h: B.base - top() + 4 }; },
     tap(x, y) {

@@ -5,18 +5,54 @@
   const D = DTC.data.house;
 
   // Vị trí theo tầng: gắn top (trần), bottom (sàn), feet (chỗ đặt chân trong phòng), walk (hành lang) vào bố cục phòng
-  for (const r of D.rooms) {
-    const f = D.floors[r.floor || 0];
-    Object.assign(r, { floor: r.floor || 0, top: f.ceilY, bottom: f.floorY, feet: f.feet, walk: f.walk });
+  const place = () => {
+    for (const r of D.rooms) {
+      const f = D.floors[r.floor || 0];
+      Object.assign(r, { floor: r.floor || 0, top: f.ceilY, bottom: f.floorY, feet: f.feet, walk: f.walk });
+    }
+  };
+  place();
+
+  // Nhiều dãy (Chương 4, js/systems/props.js): DTC.data.house là bố cục của dãy đang đứng.
+  // Đổi dãy thì thay NỘI DUNG của chính object đó (giữ nguyên object, mảng, object con cấp một) vì nhiều file
+  // đã giữ sẵn tham chiếu lúc nạp (const D = DTC.data.house, FL = D.floors, F = D.feet…).
+  // Dãy khác = bố cục hẻm 47 + phần đè trong data/props.js (house). Toạ độ khung (cổng, sân phơi, x phòng) giữ như hẻm 47.
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const BASE = clone(D);
+  let using = 'hem47';
+  function geometry(id) {
+    const P = DTC.data.props && DTC.data.props.list[id];
+    return Object.assign(clone(BASE), P && P.house ? clone(P.house) : {});
   }
 
   const roomState = (r, extra) => Object.assign({ id: r.id, levels: {}, broken: [], tenant: null }, D.start[r.id] || {}, extra);
 
   DTC.module('House', {
     newGame(s) {
+      this.use('hem47');
       s.built = {};
       s.rooms = D.rooms.filter(r => !r.requires).map(r => roomState(r));
     },
+
+    // Dãy đang dùng bố cục (Props.go gọi trước khi đổi phần riêng của dãy)
+    get using() { return using; },
+    use(id) {
+      if (id === using) return;
+      const G = geometry(id);
+      for (const k of Object.keys(D)) if (!(k in G)) delete D[k];
+      for (const [k, v] of Object.entries(G)) {
+        const cur = D[k];
+        if (Array.isArray(cur) && Array.isArray(v)) { cur.length = 0; cur.push(...v); }
+        else if (cur && v && typeof cur === 'object' && typeof v === 'object' && !Array.isArray(cur) && !Array.isArray(v)) {
+          for (const kk of Object.keys(cur)) delete cur[kk];
+          Object.assign(cur, v);
+        } else D[k] = v;
+      }
+      place();
+      using = id;
+    },
+    // Phòng lúc mới có (dãy mới sang lại, js/systems/props.js): theo bố cục đang dùng
+    freshRooms(built) { return D.rooms.filter(r => !r.requires || (built && built[r.requires])).map(r => roomState(r)); },
 
     get(id) { return DTC.state.rooms.find(r => r.id === id); },
     // Căn hộ mini (Chương 3): phòng A của căn hộ trả bố cục gộp A + B (rộng gấp đôi, apt: true), js/systems/apartments.js
