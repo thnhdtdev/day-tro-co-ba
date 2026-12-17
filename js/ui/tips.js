@@ -46,6 +46,15 @@
     'xay-tang': { poll: () => has('xayTang') && DTC.Hood.rep >= DTC.data.hood.levels.permit && !S().built.tang2 },
     'ki-ot': { poll: () => has('kiot') && S().time.m > S().chapter.startM && DTC.Kiosk.stage === 'none' },
     'doi-thu': { on: 'rival:open' },
+    // Chương 3 (Bước 8B)
+    'chuong-3': { poll: () => DTC.Chapters.n >= 3 && S().chapter.intro },
+    'metro': { poll: () => !me() && DTC.Chapters.n >= 3 && DTC.BigEvents.metroWork },
+    'metro-chay': { poll: () => !me() && DTC.Chapters.n >= 3 && DTC.BigEvents.metroRunning },
+    'tang3': { poll: () => !me() && has('tang3') && S().built.tang2 && !S().built.tang3 && !S().construction && DTC.Construction.canPermit('tang3') },
+    'can-ho': { poll: () => !me() && DTC.Apts.on && !DTC.Apts.list().length && DTC.Viewing.emptyRooms().some(id => DTC.Apts.partners(id).length) },
+    'nguoi-lam-day': { poll: () => !me() && DTC.Staff.on && !DTC.Staff.ids().length && S().time.m > S().chapter.startM },
+    'bo-noi-that': { on: 'room:tap', match: () => DTC.Furnish.on && !DTC.UI.modalOpen, over: true },
+    'tim-khach': { poll: () => !me() && DTC.Ads.on && !S().ads.sign && DTC.Viewing.emptyRooms().length > 0 && !S().viewing.list.length },
     // Nhà mình (Bước 8B): chỉ nhắn khi đang ở nhà (trừ xe mới, sang tên)
     'nha-minh': { poll: () => !me() && atHome() && S().home.met },
     'nha-trong': { poll: () => !me() && DTC.Render.where === 'trong' },

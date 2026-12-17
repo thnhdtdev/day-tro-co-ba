@@ -11,7 +11,8 @@
 
   const homeMet = () => !!(DTC.state && DTC.state.home && DTC.state.home.met);
   const locked = x => (x.lock && !DTC.Chapters.has(x.lock)) || (x.lockRival && !(DTC.Rival && DTC.Rival.open)) || (x.lockHome && !homeMet());
-  const lockText = x => (x.lockRival ? 'Mở khi Trọ Xanh khai trương (giữa Chương 2).' : x.lockHome ? 'Mở khi về Nhà mình lần đầu (nút Nhà mình ở thanh dưới).' : 'Mở ở Chương 2.');
+  const lockCh = x => { const c = DTC.data.chapters.find(c => (c.unlocks || []).includes(x.lock)); return c ? c.n : 2; };   // chương mở tính năng
+  const lockText = x => (x.lockRival ? 'Mở khi Trọ Xanh khai trương (giữa Chương 2).' : x.lockHome ? 'Mở khi về Nhà mình lần đầu (nút Nhà mình ở thanh dưới).' : 'Mở ở Chương ' + lockCh(x) + '.');
 
   function render() {
     const card = $('handbook-card'), list = DTC.data.tips.book;
@@ -61,6 +62,8 @@
       else if (DTC.Render && (DTC.Render.where === 'home' || DTC.Render.where === 'trong') && !/^nha-/.test(cur || '')) cur = 'nha-minh';
       render();
       $('handbook').hidden = false;
+      const on = document.querySelector('#handbook .hb-tab.on');                 // lúc render chưa hiện nên chưa cuộn được: cuộn lại tới mục đang mở
+      if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     },
     close,
   });

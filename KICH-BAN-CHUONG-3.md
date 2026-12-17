@@ -546,6 +546,7 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 8. **Hoàn thiện Chương 3.** Thành tựu, việc Cô Ba giao, chỉ dẫn, Sổ tay, Tài sản / Thu chi, bot cân tiền, phát hành.
    Chia 4 phần như Nhà mình: **8A** Tài sản / Thu chi + việc Cô Ba giao · **8B** chỉ dẫn + Sổ tay · **8C** thành tựu · **8D** bot cân tiền + phát hành.
    - ✅ **8A:** 7 nhóm nhiệm vụ Chương 3 (data/tasks.js groups[3]: Qua mùa bụi · Có người phụ một tay · Lên tầng 3 · Lấp tầng mới · Căn hộ mini · Đủ đội · Dãy trọ gần ga), việc trong tháng + việc giao thêm Chương 3 (đăng nhóm, kê bộ nội thất, thuê người làm, chuyện metro); Tổng kết tháng tách dòng Người làm dãy trọ, Tìm khách, Nhà mình (trước gộp vào Thu chi khác); tab Tài sản thêm ô Căn hộ mini, Người làm dãy trọ, Bộ nội thất, Tìm khách, từng phòng ghi căn hộ + bộ nội thất.
+   - ✅ **8B:** chỉ dẫn `chuong-3`, `metro`, `metro-chay`, `tang3`, `can-ho`, `nguoi-lam-day`, `bo-noi-that` (lần đầu bấm phòng), `tim-khach` (data/tips.js + WHEN trong js/ui/tips.js); Sổ tay 6 mục mới khoá theo tính năng (Metro, Tầng 3 & sân thượng, Căn hộ mini, Người làm dãy trọ, Bộ nội thất, Tìm khách), mục khoá ghi đúng chương mở; thêm dòng Chương 3 vào Mục tiêu, Việc Cô Ba giao, Kiếm thêm, Trọ Xanh; mở Sổ tay từ chỉ dẫn thì danh sách cuộn tới đúng mục.
 
 ## Cần người dùng chốt
 
