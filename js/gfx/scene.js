@@ -168,13 +168,15 @@
     R(g, x, top, r.w, 2, pr[3]);                                 // bóng trần
     R(g, x, fl - 10, r.w, 1, pr[3]);                             // nẹp chân tường
     R(g, x, fl - 9, r.w, 6, pr[1]);
+    const fs = st && st.set && DTC.FurnishArt ? st.set : null;   // Chương 3: bộ nội thất có tường, ốp chân tường, sàn riêng (js/gfx/furnish-art.js)
+    if (fs) DTC.FurnishArt.back(g, r, fs);
     if (st && st.durability < (st.levels && st.levels['noi-that'] ? 40 : 50)) {   // tường bong tróc (đã sơn mới thì bền hơn)
       for (let k = 0; k < 4; k++) {
         const px = x + 4 + Math.floor(hash(i * 13 + k) * (r.w - 10)), py = top + 4 + Math.floor(hash(i * 7 + k) * 30);
         R(g, px, py, 3, 2, pr[3]); R(g, px + 1, py + 2, 2, 1, pr[3]);
       }
     }
-    R(g, x, fl - 3, r.w, 3, '#b58f6a'); R(g, x, fl - 3, r.w, 1, '#c9a47e');   // sàn
+    if (!(fs && DTC.FurnishArt.floor(g, r, fs))) { R(g, x, fl - 3, r.w, 3, '#b58f6a'); R(g, x, fl - 3, r.w, 1, '#c9a47e'); }   // sàn
 
     // Cửa sổ song sắt
     const wx = x + 21, wy = top + 7;
@@ -247,12 +249,15 @@
     R(g, X, top, H, fl - top, r.paint); R(g, BX, top, H, fl - top, r.paintB);
     R(g, X, top, H, 2, pa[3]); R(g, BX, top, H, 2, pb[3]);
     R(g, X, fl - 10, r.w, 1, pa[3]); R(g, X, fl - 9, H, 6, pa[1]); R(g, BX, fl - 9, H, 6, pb[1]);
+    const fs = !busy && st && st.set && DTC.FurnishArt ? st.set : null, fh = { x: BX, w: H, top, bottom: fl };   // bộ nội thất: tường, sàn phòng ngủ (nửa phải)
+    if (fs) DTC.FurnishArt.back(g, fh, fs);
     if (st && st.durability < 50) for (let k = 0; k < 6; k++) {   // tường bong tróc
       const px = X + 4 + Math.floor(hash(i * 13 + k) * (r.w - 10)), py = top + 4 + Math.floor(hash(i * 7 + k) * 30);
       R(g, px, py, 3, 2, pa[3]);
     }
     R(g, X, fl - 3, r.w, 3, '#9c6b45'); R(g, X, fl - 3, r.w, 1, '#c08a5c');   // sàn gỗ
     for (let k = X + 7; k < X + r.w; k += 9) R(g, k, fl - 2, 1, 2, '#7f5536');
+    if (fs) DTC.FurnishArt.floor(g, fh, fs);
     aptWindow(g, X + 21, top + 7, busy ? null : t, pa); aptWindow(g, BX + 21, top + 7, busy ? null : t, pb);
     const lit = !busy && t && P() && P().lampOn(r.id);
     for (const cx of [X + 30, BX + 30]) { R(g, cx, top, 1, 3, '#5b4636'); R(g, cx - 1, top + 3, 3, 2, lit ? '#fff1b0' : '#d8d2c0'); }

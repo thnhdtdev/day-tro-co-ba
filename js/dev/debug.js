@@ -16,8 +16,8 @@
 //                        =chuyen: căn hộ trống + người ở phòng đơn đã cưới, hẹn ch-chuyen · =tach: trống 2 tháng, Cô Ba hỏi ch-tach
 //   ?nguoilamday         Chương 3, thuê đủ 4 người làm dãy trọ (người quen: anh Phát, chú Bốn, chị Út, anh Khánh) · =quanly,tho (hoặc tên cũ phat,bon): chỉ mấy vị trí đó
 //                        =tangluong / =ngugat / =phatre / =tet: có đủ người + tình huống nl-… hiện liền · =bieng: ai cũng làm biếng
-//   ?bonoithat          Chương 3, có tầng 2: P1–P5 mỗi phòng một bộ nội thất, P6–P8 trống có bộ pastel / gaming / vintage
-//                        =toi-gian / vintage / pastel / gaming / gia-dinh: mọi phòng cùng bộ đó · =streamer: P4 bộ gaming có streamer ở, P3 hưu trí sát vách
+//   ?bonoithat          Chương 3, có tầng 2: P1–P8 mỗi phòng một bộ nội thất (P5–P8 trống), thêm &tang3 thì P9 bộ Đông Dương
+//                        =toi-gian / vintage / pastel / gaming / gia-dinh / tien-loi / livestream / cay-xanh / dong-duong: mọi phòng cùng bộ đó · =streamer: P4 bộ gaming có streamer ở, P3 hưu trí sát vách
 //   ?timkhach           Chương 3, có tầng 2 (P5–P8 trống), đủ tiền tìm khách · =bang đã treo bảng "CÒN PHÒNG" · =ga bảng + metro chạy
 //                        =giam P5, P6 đang giảm giá tháng đầu · =tram danh tiếng 2,5 (đăng bài dễ bị chê) · =troxanh băng rôn Trọ Xanh (tháng 8)
 //   ?chuhai             Chương 3 Bước 7, Trọ Xanh đã mở: =kiot tiệm ki-ốt bánh mì + tx-kiot liền · =hoa đã bắt tay, chú Hai mở tiệm khác (chỉ khách)
@@ -243,7 +243,7 @@
       }
       if (p.bonoithat) {                              // bộ nội thất (Chương 3 Bước 6)
         const v = p.bonoithat, F = DTC.Furnish, one = DTC.data.furnish.sets.find(x => x.id === v);
-        const plan = one ? {} : { P1: 'toi-gian', P2: 'vintage', P3: 'pastel', P4: 'gaming', P5: 'gia-dinh', P6: 'pastel', P7: 'gaming', P8: 'vintage' };
+        const plan = one ? {} : { P1: 'toi-gian', P2: 'vintage', P3: 'pastel', P4: 'gaming', P5: 'gia-dinh', P6: 'tien-loi', P7: 'livestream', P8: 'cay-xanh', P9: 'dong-duong' };
         if (one) for (const r of s.rooms) plan[r.id] = v;
         if (v === 'streamer') {                       // P4 streamer ở phòng gaming, P3 bác hưu trí sát vách
           for (const [id, type] of [['P4', 'streamer'], ['P3', 'huu-tri']]) {
@@ -259,7 +259,7 @@
           }
           s.shared.wifi = { level: 3, since: s.time.m };
         }
-        s.money = Math.max(s.money, 40000000);
+        s.money = Math.max(s.money, 80000000);
         for (const [id, set] of Object.entries(plan)) if (DTC.House.get(id)) F.buy(id, set);
       }
       if (p.timkhach) {                               // tìm khách (Chương 3 Bước 6)

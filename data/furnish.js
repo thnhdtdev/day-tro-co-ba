@@ -2,23 +2,32 @@
 // Logic: js/systems/furnish.js (Furnish: bộ nội thất) · js/systems/ads.js (Ads: tìm khách). Vẽ bộ: js/gfx/furnish-art.js.
 //
 // Bộ nội thất: mỗi phòng (hay căn hộ) một bộ, chọn trong bảng phòng. Lớp thêm, không thay dòng nâng cấp "Nội thất" cũ.
-//   sets   id, name, price, likes (kiểu người được hút), note (hình), wood (màu khung giường)
+//   sets   id, name, price, likes (kiểu người được hút), note (hình). Màu giường, tường, sàn: js/gfx/furnish-art.js
 //   aptMul căn hộ: giá bộ × chừng này · sellBack đổi bộ: bộ cũ bán ve chai chừng này giá đã trả · worth Tài sản tính chừng này giá đã trả
 //   viewerMul người xem thuộc nhóm được hút chịu giá × · happy người ở thuộc nhóm được hút +/tháng
 //   gamingWifi Gaming + wifi cấp này (mesh cả dãy): streamer thêm +1 · gamingOld hưu trí ở sát vách phòng Gaming có người: −1
 DTC.data.furnish = {
   unlock: 'boNoiThat',
+  // Giá tăng ~1tr mỗi bộ + thêm 4 bộ mới (17/12/2026, ý người dùng). Ván cũ: bộ đã kê giữ nguyên, tiền đã trả không đổi.
   sets: [
-    { id: 'toi-gian', name: 'Tối giản', price: 2000000, likes: ['van-phong', 'nuoc-ngoai'], wood: '#d9b382',
-      note: 'Giường gỗ sáng, kệ trắng, chậu cây nhỏ' },
-    { id: 'vintage', name: 'Vintage gỗ', price: 3000000, likes: ['nghe-si', 'cap-doi', 'huu-tri'], wood: '#7a4c30',
-      note: 'Gỗ nâu, radio cũ, đèn vàng, tranh khung gỗ' },
-    { id: 'pastel', name: 'Dễ thương pastel', price: 2500000, likes: ['sinh-vien', 'cap-doi'], wood: '#f2b8c6',
-      note: 'Hồng mint, gấu bông, đèn dây' },
-    { id: 'gaming', name: 'Gaming', price: 4000000, likes: ['streamer'], wood: '#2b2b38',
-      note: 'Ghế gaming, 2 màn hình, đèn LED tím xanh (tối sáng ra cửa sổ)' },
-    { id: 'gia-dinh', name: 'Gia đình', price: 3500000, likes: ['gia-dinh'], wood: '#a8744f',
-      note: 'Giường lớn + cũi em bé, thảm chơi, bàn ăn nhỏ' },
+    { id: 'toi-gian', name: 'Tối giản', price: 3000000, likes: ['van-phong', 'nuoc-ngoai'],
+      note: 'Tường ván trắng, kệ treo, tủ thấp, đèn bàn, cây trầu bà' },
+    { id: 'vintage', name: 'Vintage gỗ', price: 4000000, likes: ['nghe-si', 'cap-doi', 'huu-tri'],
+      note: 'Giấy dán tường hoa văn, sàn xương cá, radio cũ, đĩa than, đèn cây tua rua' },
+    { id: 'pastel', name: 'Dễ thương pastel', price: 3500000, likes: ['sinh-vien', 'cap-doi'],
+      note: 'Tường hồng sọc, gấu bông to, ảnh polaroid, đèn dây, thảm lông' },
+    { id: 'gaming', name: 'Gaming', price: 5000000, likes: ['streamer'],
+      note: 'Tường tiêu âm, 2 màn hình, phím RGB, ghế gaming, đèn neon (tối sáng ra cửa sổ)' },
+    { id: 'gia-dinh', name: 'Gia đình', price: 4500000, likes: ['gia-dinh'],
+      note: 'Cũi em bé, chuông treo, thảm xốp, thùng đồ chơi, thước đo chiều cao' },
+    { id: 'tien-loi', name: 'Gọn tiện', price: 2500000, likes: ['shipper', 'cong-nhan'],
+      note: 'Ốp gạch men, tủ sắt, móc treo mũ bảo hiểm, quạt đứng, nồi cơm điện' },
+    { id: 'livestream', name: 'Góc livestream', price: 4500000, likes: ['ban-online', 'streamer'],
+      note: 'Màn phông, đèn vòng, đèn chữ LIVE, bàn bày hàng, thùng đơn hàng' },
+    { id: 'cay-xanh', name: 'Xanh mát', price: 3500000, likes: ['sinh-vien', 'nghe-si', 'huu-tri'],
+      note: 'Tường lá, chậu treo macrame, ghế mây, cây cau, kệ sen đá' },
+    { id: 'dong-duong', name: 'Đông Dương', price: 5500000, likes: ['nuoc-ngoai', 'van-phong', 'cap-doi'],
+      note: 'Ốp gỗ xanh rêu, gạch bông, đèn lồng lụa, ghế bành, bình phong sơn mài' },
   ],
   aptMul: 1.5,
   sellBack: 0.1,

@@ -306,7 +306,7 @@ DTC.data.tips = {
       'Mỗi người một tính, nhận làm rồi mới biết: chăm làm được nhiều hơn, làm biếng thì có bữa nghỉ ngang. Cao thủ có khi xin tăng lương; Tết có khi đòi thưởng.',
     ] },
     { id: 'bo-noi-that', title: 'Bộ nội thất', icon: 'star', lock: 'boNoiThat', lines: [
-      'Bấm vào phòng → Bộ nội thất: 5 bộ (Tối giản, Vintage gỗ, Dễ thương pastel, Gaming, Gia đình), 2–4 triệu, căn hộ ×1,5.',
+      'Bấm vào phòng → Bộ nội thất: 9 bộ (Tối giản, Vintage gỗ, Dễ thương pastel, Gaming, Gia đình, Gọn tiện, Góc livestream, Xanh mát, Đông Dương), 2,5–5,5 triệu, căn hộ ×1,5. Mỗi bộ có tường, sàn, đồ đạc riêng.',
       'Mỗi bộ hợp gu vài kiểu người: người xem mê thì chịu giá cao hơn 10%, người ở thì vui hơn mỗi tháng.',
       'Đổi bộ thì bộ cũ bán ve chai, chỉ lấy lại 10%. Phòng thành ki-ốt hay gộp căn hộ (phòng bên phải) thì mất bộ.',
       'Phòng Gaming sáng đèn LED ban đêm: người hưu trí sát vách than.',

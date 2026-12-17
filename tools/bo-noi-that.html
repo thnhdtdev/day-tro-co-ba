@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Xem bộ nội thất — Dãy Trọ Cô Ba</title>
+  <link rel="stylesheet" href="../assets/fonts/fonts.css">
+  <style>
+    body { margin: 0; padding: 12px; background: #2b1d16; color: #fff3dd; font: 700 13px "Nunito", sans-serif; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    p.note { margin: 0 0 8px; color: #d9b48c; font-weight: 600; }
+    #out { display: flex; flex-wrap: wrap; gap: 12px; }
+    .cell { display: flex; flex-direction: column; gap: 4px; padding: 8px; background: #3a2a22; border-radius: 8px; font-size: 12px; color: #d9b48c; }
+    .cell b { color: #ffd166; font-size: 14px; }
+    .pair { display: flex; gap: 6px; }
+    canvas { image-rendering: pixelated; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>Xem bộ nội thất (phòng trống có bộ)</h1>
+  <p class="note">Hình ở js/gfx/furnish-art.js, số liệu data/furnish.js. Trái: ban ngày · phải: ban đêm đèn bật. Thêm <b>?z=4</b> để đổi cỡ. Trang này chỉ để kiểm tra hình.</p>
+  <div id="out"></div>
+  <script>window.DTC = { data: {}, module() {} };</script>
+  <script src="../js/gfx/palette.js"></script>
+  <script src="../data/furnish.js"></script>
+  <script src="../js/gfx/furnish-art.js"></script>
+  <script>
+    const q = new URLSearchParams(location.search), Z = +(q.get('z') || 5), out = document.getElementById('out');
+    const big = c => { const b = document.createElement('canvas'); b.width = c.width * Z; b.height = c.height * Z; const g = b.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, b.width, b.height); return b; };
+    const k = n => (n / 1e6).toLocaleString('vi-VN') + 'tr';
+    document.fonts.ready.then(() => {
+      for (const x of DTC.data.furnish.sets) {
+        const cell = document.createElement('div'); cell.className = 'cell';
+        const h = document.createElement('div'); h.innerHTML = '<b>' + x.name + '</b> · ' + k(x.price) + ' · hút: ' + x.likes.join(', ');
+        const pair = document.createElement('div'); pair.className = 'pair';
+        pair.appendChild(big(DTC.FurnishArt.preview(x.id))); pair.appendChild(big(DTC.FurnishArt.preview(x.id, true)));
+        const n = document.createElement('div'); n.textContent = x.note;
+        cell.append(h, pair, n); out.appendChild(cell);
+      }
+    });
+  </script>
+</body>
+</html>
