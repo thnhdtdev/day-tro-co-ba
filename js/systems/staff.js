@@ -137,7 +137,7 @@
       }
       // Xin tăng lương: làm đủ 6 tháng, 40% mỗi lần (cách nhau ít nhất 6 tháng)
       if (!Sit.waiting('nl-tang-luong')) {
-        // Chỉ người hết lên bậc được (Cao thủ): còn lên bậc thì xin lương theo bậc mới (js/systems/hire.js tn-len-bac)
+        // Chỉ người hết lên bậc được (Cao thủ): còn lên bậc thì xin tăng lương lúc lên bậc (js/systems/hire.js tn-len-bac)
         const R = D().raise, top = DTC.data.hire.tiers.length - 1, ask = this.ids().find(id => { const x = S().list[id]; return !x.nam && x.tier >= top && m - x.since >= R.after && m - x.askM >= R.after; });
         if (ask) { S().list[ask].askM = m; if (U.chance(R.chance)) { S().ask = ask; Sit.schedule('nl-tang-luong', null, null, U.int(from, 24) + 0.4); } }
       }

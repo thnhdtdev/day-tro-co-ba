@@ -276,10 +276,12 @@
         if (good && U.chance(P.chance)) { this.worker(good).poached = true; this.ask('tn-bi-gianh', { role: good }, at()); }
       }
     },
-    // Lương xin khi lên bậc: theo bậc mới, ít nhất raise × lương đang trả
+    // Lương xin khi lên bậc (người dùng chọn 17/12/2026: người mình tự dạy lên thì xin nhẹ hơn thuê người giỏi sẵn):
+    //   lương đang trả + share × (lương thường bậc mới − lương thường bậc cũ), ít nhất raise × lương đang trả
     upWage(role) {
-      const x = this.worker(role), T = this.tier(x.tier + 1);
-      return Math.max(r50k(this.baseWage(role) * T.wage), r50k(x.wage * D().grow.raise));
+      const x = this.worker(role), G = D().grow, base = this.baseWage(role);
+      const gap = base * (this.tier(x.tier + 1).wage - this.tier(x.tier).wage);
+      return Math.max(r50k(x.wage + gap * G.share), r50k(x.wage * G.raise));
     },
     // Ai đang được nói tới trong tình huống tn-…
     get subject() {

@@ -10,8 +10,8 @@
 //   vibes     cảm giác lúc phỏng vấn theo tính cách thật; mo (khả năng mo) thì hiện câu khó đoán
 //   intro     câu tự giới thiệu theo vị trí ({toi} = cách xưng)
 // Bước 3 (tác dụng theo bậc + lên tay nghề):
-//   grow      làm đủ months[tính cách] tháng (tính từ lúc nhận / lần lên bậc trước) thì lên một bậc, xin lương theo bậc mới (tn-len-bac);
-//             lương mới ít nhất raise × lương đang trả. Từ chối: quit khả năng cuối tháng nghỉ (sourQuit nếu đang buồn)
+//   grow      làm đủ months[tính cách] tháng (tính từ lúc nhận / lần lên bậc trước) thì lên một bậc, xin tăng lương (tn-len-bac):
+//             lương đang trả + share × chênh lương thường hai bậc (tự dạy lên rẻ hơn thuê người giỏi sẵn), ít nhất raise × lương đang trả. Từ chối: quit khả năng cuối tháng nghỉ (sourQuit nếu đang buồn)
 //   sour      người bị trả giá mà vẫn làm (hơi buồn): mỗi tháng monthly khả năng cuối tháng nghỉ, hết buồn sau months tháng hoặc khi lên lương
 //   study     tn-hoc-nghe: Tập sự làm đủ after tháng, chance mỗi tháng xin tiền học cost, cho thì lên bậc sớm cut tháng (mỗi người một lần)
 //   poach     tn-bi-gianh: Trọ Xanh đang cạnh tranh, người bậc từ minTier làm từ minMonths tháng, chance mỗi tháng (mỗi người một lần);
@@ -91,7 +91,7 @@ DTC.data.hire = {
   },
   leave: '{Ten} đợi không ai gặp, về rồi.',
 
-  grow: { months: { cham: 4, thuong: 6, bieng: 9 }, raise: 1.1, quit: 0.3, sourQuit: 0.5 },
+  grow: { months: { cham: 4, thuong: 6, bieng: 9 }, raise: 1.1, share: 0.5, quit: 0.3, sourQuit: 0.5 },
   sour: { monthly: 0.05, months: 6 },
   study: { after: 2, chance: 0.5, cost: 1000000, cut: 2 },
   poach: { minTier: 2, minMonths: 2, chance: 0.15, offer: 1.3, raise: 0.2, talkMonths: 6, talkStay: 0.8, talkStayNew: 0.3 },
@@ -105,7 +105,7 @@ DTC.data.hire = {
 DTC.data.situations.push(
   {
     id: 'tn-len-bac', face: 'tn', title: 'Người làm lên tay nghề', who: 'none', scheduled: true, deadline: 3,
-    say: '{tn:Ten} {tn:lam} được {tn:thang} tháng, tay nghề lên hẳn: giờ là {tn:sao} {tn:bac}. {tn:Ten} xin lương theo bậc mới: {tn:moi} một tháng (đang {tn:cu}).',
+    say: '{tn:Ten} {tn:lam} được {tn:thang} tháng, tay nghề lên hẳn: giờ là {tn:sao} {tn:bac}. {tn:Ten} xin tăng lương lên {tn:moi} một tháng (đang {tn:cu}).',
     choices: [
       { label: 'Đồng ý, lên {tn:moi}', effects: [{ tn: 'up' }], result: '{tn:Ten} mừng ra mặt: “Cảm ơn anh chủ, {tn:toi} làm hết sức luôn!”' },
       { label: 'Giữ lương cũ', lazy: true, effects: [{ tn: 'noUp' }], result: '' },

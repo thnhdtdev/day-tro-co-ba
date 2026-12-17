@@ -164,6 +164,8 @@ Bé Ngân, anh Phát, chú Bốn, chị Út, anh Khánh không mất. Họ thàn
      - Chương 3, lương người làm dãy mỗi tháng: người quen Lành nghề không cho lên bậc (ch3dautu) ~9,5tr, xây tầng 3 tháng thứ 5 của chương · nhận người rẻ nhất, luôn cho lên bậc (ch3re) ~12,4tr, tầng 3 tháng 12 · nhận người giỏi nhất qua đăng nhóm (ch3tuyen) ~14,6tr, qua trung tâm ~15,2tr: Chương 3 hụt ~1,5tr/tháng, không để dành đủ tự xây tầng 3. Không ván nào âm tiền, không lỗi.
      - Một ván ch3tuyen nhận người trông tiệm Cao thủ 5tr ngay tháng 2: tiệm Chương 1 chỉ lời ~1,4tr/tháng (người chơi bấm Tính hết thì người giỏi không làm ra thêm bao nhiêu).
    - Thử: scratchpad pw/tn4.js (chỉ dẫn, việc Cô Ba, thành tựu, Sổ tay), tn4b.js (chỉ dẫn xin-viec).
+   - **Chỉnh sau bot (người dùng chọn cách 2, 17/12/2026): người mình tự dạy lên bậc thì xin lương nhẹ hơn.** Lên bậc xin: lương đang trả + nửa phần chênh lương thường hai bậc (data/hire.js grow.share 0,5), ít nhất ×1,1. Ví dụ trông tiệm Lành nghề 2,5tr lên Giỏi xin ~3tr (thuê người Giỏi sẵn 3,5tr); quản lý 4tr → 4,8tr (thuê sẵn 5,6tr). Số bậc, lương thuê sẵn giữ nguyên.
+     - Bot sau khi chỉnh, lương người làm dãy Chương 3 mỗi tháng: ch3re (nhận rẻ, dạy lên) 12,4tr → ~10,1tr, xây được tầng 3 (tháng 10 của chương), đạt đủ 4 mục tiêu · ch3tuyen (nhận giỏi nhất) ~13,5tr, vẫn không đủ tự xây tầng 3 · ch3trungtam ~15,8tr. Thuê người giỏi sẵn vẫn là cách đắt, đúng ý.
 
 ## Cần người dùng chốt
 
