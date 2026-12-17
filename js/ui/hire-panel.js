@@ -94,33 +94,15 @@
     const Hr = H(), row = el('div', 'up-row hr-cand'), mid = el('div', 'rp-mid');
     row.appendChild(pic(c.look));
     mid.appendChild(el('div', 'rp-name', cap(c.call) + ', ' + c.age + ' tuổi · ' + Hr.stars(c.tier) + ' ' + Hr.tier(c.tier).name + ' · đòi ' + k(c.wage) + '/tháng'));
-    mid.appendChild(el('div', 'rp-note', '“' + c.intro + '”'));
     if (c.known) mid.appendChild(el('div', 'rp-note hr-known', '★ Người quen: ' + c.note));
     else mid.appendChild(el('div', 'rp-note', 'Cảm giác: ' + c.vibe.toLowerCase() + '.'));
     const tr = Hr.trait(c.trait);
     if (tr) mid.appendChild(el('div', 'rp-note hr-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
     const left = c.leaveAt - DTC.state.time.day - DTC.state.time.t;
-    mid.appendChild(el('div', 'rp-note sv-warn', left < 1 ? 'Sắp về, gặp lẹ.' : 'Đợi thêm khoảng ' + Math.ceil(left) + ' ngày.'));
+    mid.appendChild(el('div', 'rp-note sv-warn', (c.role === 'tiem' ? 'Đứng chờ trước tiệm. ' : 'Đứng chờ ở cổng. ') + (left < 1 ? 'Sắp về, gặp lẹ.' : 'Đợi thêm khoảng ' + Math.ceil(left) + ' ngày.')));
     row.appendChild(mid);
-    const acts = el('div', 'hr-acts');
-    acts.appendChild(btn('big-btn small', filled ? 'Thay người cũ' : 'Nhận', () => take(c, () => Hr.take(c.pid))));
-    acts.appendChild(btn('big-btn small alt', 'Trả giá −' + Math.round(DTC.data.hire.haggle.pct * 100) + '%', () => take(c, () => Hr.haggle(c.pid))));
-    acts.appendChild(btn('big-btn small alt', 'Cho về', () => { DTC.Sound.play('click'); Hr.dismiss(c.pid); render(); }));
-    row.appendChild(acts);
+    row.appendChild(btn('big-btn small' + (filled ? ' alt' : ''), 'Gặp', () => { DTC.Sound.play('click'); more[r.id] = false; close(); DTC.ShopPanel.close(); DTC.HireCard.open(c.pid, r.id); }));
     return row;
-  }
-
-  function take(c, fn) {
-    const res = fn();
-    if (!res || !res.ok) { if (res && res.why) DTC.UI.toast(res.why, 2500); return; }
-    if (res.result === 'leave') { DTC.Sound.play('click'); DTC.UI.toast(cap(c.call) + ' lắc đầu: “Lương vậy thấp quá.” Rồi đi về.', 4000); render(); return; }
-    DTC.Sound.play('party');
-    const Hr = H(), p = res.person, md = Hr.mood(p.mood).name.toLowerCase();
-    const quote = p.nam ? DTC.data.staff.nam.intro : Hr.say(p, DTC.data.hire.hire[c.role]);
-    const pre = res.result === 'yes' ? cap(c.call) + ' chịu lương ' + k(res.wage) + '. ' : res.result === 'sour' ? cap(c.call) + ' gật đầu chịu ' + k(res.wage) + ', mà mặt hơi buồn. ' : '';
-    DTC.UI.toast(pre + cap(c.call) + ': ' + quote + ' (làm rồi mới biết: ' + md + ')', 6000);
-    more[c.role] = false;
-    render();
   }
 
   function channels(r) {
@@ -151,7 +133,7 @@
     init() {
       $('hire').addEventListener('click', e => { if (e.target.id === 'hire') close(); });   // bấm ra ngoài: đóng
       DTC.UI.live('hire', render, ['day:start', 'money:change', 'hire:change', 'staff:change', 'shop:hire', 'shop:fire', 'chapter:start', 'shop:upgrade']);
-      DTC.on('hire:arrive', ({ cand: c }) => DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + '. Gặp ở Nâng cấp → Người làm.', 5000));
+      DTC.on('hire:arrive', ({ cand: c }) => DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng ' + (c.role === 'tiem' ? 'trước tiệm' : 'ở cổng') + '. Bấm vào để gặp.', 5000));
       DTC.on('hire:leave', ({ cand: c, haggle }) => { if (!haggle) DTC.UI.toast(H().say(c, DTC.data.hire.leave), 3500); });
     },
     open(roleId) { focus = roleId || null; render(); $('hire').hidden = false; },

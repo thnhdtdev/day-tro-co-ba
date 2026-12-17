@@ -130,6 +130,17 @@ Bé Ngân, anh Phát, chú Bốn, chị Út, anh Khánh không mất. Họ thàn
    - Bot ch3dautu 40 tháng không lỗi, tiền như trước (thuê người quen Lành nghề).
    - Chưa làm (để bước sau): người đứng ở cổng, thẻ phỏng vấn riêng (Bước 2); tác dụng nét riêng, lên bậc, `sour` dễ nghỉ, 3 tình huống mới (Bước 3).
 2. **Người xin việc trên cảnh + thẻ phỏng vấn.** Đứng ở cổng / trước tiệm có cặp nhỏ, thẻ phỏng vấn. Người quen ★ tới trước.
+   **Xong (17/12/2026).**
+   - Cảnh: js/gfx/hire-scene.js (HireScene, lớp 'xin-viec' 20.7).
+     - Người xin việc đi bộ từ đầu hẻm vào. Xin làm dãy trọ thì đứng ở cổng; xin trông tiệm thì đứng mép hẻm trước tiệm, khỏi lẫn hàng khách.
+     - Trên đầu có cái cặp nâu; người quen có thêm ngôi sao vàng.
+     - Tối (20g30–6g30) thì về, sáng quay lại. Cho về hoặc đợi lâu thì đi ra đầu hẻm; nhận làm thì biến mất.
+     - Bấm vào người: mở thẻ phỏng vấn.
+   - Thẻ: js/ui/hire-card.js (HireCard, #interview, cùng kiểu thẻ xem phòng).
+     - Hiện: chân dung, xin làm gì, tuổi, bậc ★, người quen, câu tự giới thiệu, cảm giác, nét riêng, làm được bao nhiêu, lương đòi so với lương thường, người đang làm việc đó.
+     - Nút: Nhận / Thay người cũ · Trả giá −10% · Cho về · Để sau. Có ‹ › để chuyển qua người khác.
+     - Trả lời xong hiện câu đáp rồi sang người kế. Mở từ bảng Người làm (nút Gặp) thì xong quay lại bảng.
+   - Bảng Người làm giờ chỉ có nút Gặp cho mỗi người xin việc (thay 3 nút cũ). Báo tin người tới thì nói người đó đang đứng ở đâu.
 3. **Tác dụng theo bậc + lên tay nghề.** Nhân hiệu quả 5 vị trí, nét riêng, lên bậc, xin tăng lương, 3 tình huống mới.
 4. **Hoàn thiện.** Chỉ dẫn, Sổ tay, thành tựu ("Cao thủ về đội", "Thầy dạy trò": có người lên Giỏi), việc Cô Ba giao, bot thử tiền.
 
