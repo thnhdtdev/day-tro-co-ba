@@ -152,6 +152,20 @@
     '.KK......',
   ];
 
+  // Bản đồ gấp ba tấm (nút Bản đồ, Chương 4): tấm giữa thụt xuống, ghim đỏ, con đường vàng, sông xanh, công viên xanh lá
+  const MAP = [
+    'KKKK.....KKKK',
+    'KPGKKKKKKKBPK',
+    'KGGKSRRRSKBPK',
+    'KPGKSRWRSKPBK',
+    'KPPKSRRRSKPBK',
+    'KPPKSSRSSKPPK',
+    'KYYKYYYYYKYYK',
+    'KPPKSSSSSKPPK',
+    'KKKKSSSSSKKKK',
+    '....KKKKK....',
+  ];
+
   const MOTO = [
     '.......KK.',
     '..KKKK..K.',
@@ -188,6 +202,7 @@
     buon: [FACE_SAD, { K: '#8a3e10', Y: '#f2a05a', E: '#5a2a10', M: '#5a2a10' }],
     tim: [HEART, { K: '#7a1f2a', R: '#e5534b', L: '#ffb3ad' }],
     xe: [MOTO, { K: INK, R: '#3a7ad0', L: '#8fc3f0', W: '#9aa3ad' }],
+    map: [MAP, { K: INK, P: '#f3e2c0', S: '#d9c39a', G: '#7dbb6b', B: '#7fc8f8', R: '#e5534b', W: '#ffffff', Y: '#e8b04a' }],
     gian: [ANGER, { R: '#e5392b' }],
     vali: [BAG, { K: '#3a2a22', B: '#c8643a', L: '#f0a070' }],
     coin: [COIN, { K: '#7a5200', Y: '#f2b705', L: '#ffe27a', D: '#c98f00' }],

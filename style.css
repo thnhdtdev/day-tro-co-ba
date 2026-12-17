@@ -61,6 +61,7 @@ button { font: inherit; cursor: pointer; background: none; color: inherit; borde
 .px-icon.hood   { width: calc(var(--u) * 7.15px); height: calc(var(--u) * 5.85px); background-image: var(--px-hood); }
 .px-icon.tim    { width: calc(var(--u) * 4.55px); height: calc(var(--u) * 4.55px); background-image: var(--px-tim); }
 .px-icon.xe     { width: calc(var(--u) * 6.5px); height: calc(var(--u) * 5.2px); background-image: var(--px-xe); }
+.px-icon.map    { width: calc(var(--u) * 7.8px); height: calc(var(--u) * 6px); background-image: var(--px-map); }
 .px-icon.lam    { width: calc(var(--u) * 5.2px); height: calc(var(--u) * 6.5px); background-image: var(--px-lam); }
 
 /* ---------- Ô chỉ số và nút ---------- */
@@ -1278,10 +1279,16 @@ button.sd-card:hover { border-color: #b98a4f; }
 .iv-old { margin-top: calc(var(--u) * 1.5px); color: #a8362f; }
 .iv-later { display: block; margin: calc(var(--u) * 1.5px) auto 0; }
 
-/* ---------- Bản đồ: đi giữa các dãy trọ (Chương 4, js/ui/map.js). Bước 1: bảng danh sách, chưa vẽ pixel ---------- */
+/* ---------- Bản đồ: đi giữa các dãy trọ (Chương 4, js/ui/map.js): bản đồ pixel + tên từng nơi đè lên + ô thông tin ---------- */
 #map { z-index: 24; }
-.map-card { width: min(94vw, 520px); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-.map-list { display: flex; flex-direction: column; gap: 8px; }
+.map-card { width: min(94vw, 560px); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.map-board { position: relative; width: 100%; aspect-ratio: 200 / 120; border: 3px solid #3a2a22; border-radius: 8px; overflow: hidden; background: #d9cfbd; }
+.map-board canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.map-pin { position: absolute; transform: translateX(-50%); padding: 1px 6px; border: 2px solid #3a2a22; border-radius: 6px;
+  background: #fffaf0; color: #3a2a22; font-size: 12px; font-weight: 800; line-height: 1.25; white-space: nowrap; box-shadow: 0 2px 0 rgba(58,42,34,0.35); }
+.map-pin.sel { background: #ffd166; }
+.map-pin.here::before { content: '📍'; margin-right: 2px; }
+.map-pin:disabled { opacity: 1; cursor: default; }
 .map-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid #d9c3a3; border-radius: 10px; background: #fffaf0; }
 .map-row.here { border-color: #d9a441; background: #fff1cf; }
 .map-words { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1289,7 +1296,7 @@ button.sd-card:hover { border-color: #b98a4f; }
 .map-words span { font-size: 13px; color: #8a6d55; }
 .map-row .big-btn { flex: none; }
 .map-here { flex: none; font-size: 13px; font-weight: 800; color: #b07a1f; }
-.map-going { margin: 8px 0; font-size: 16px; font-weight: 800; color: #3a2a22; }
 .map-note { margin: 0; font-size: 13px; color: #b0503a; }
+.map-hint { margin: 0; font-size: 12px; color: #8a6d55; }
 .map-foot { display: flex; justify-content: flex-end; }
 .hud-prop { margin-left: 4px; font-size: 0.75em; opacity: 0.8; }
