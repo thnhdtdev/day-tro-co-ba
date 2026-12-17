@@ -2122,6 +2122,62 @@ DTC.data.tasks = {
         ],
       },
     ],
+    // Chương 3 (Bước 8A): mùa metro thi công (tháng 0–5) → tầng 3 → căn hộ → đủ đội người làm → metro chạy (tháng 11)
+    3: [
+      {
+        id: 'mua-bui', title: 'Qua mùa bụi', reward: { money: 3000000 },
+        goals: [
+          { now: 'sign', n: 1, text: 'Treo bảng "CÒN PHÒNG" ở cổng (Nhóm review → Tìm khách)' },
+          { count: 'metroSit', n: 3, text: 'Giải quyết {n} chuyện thi công metro' },
+          { streak: 'nobodyLeft', n: 3, text: 'Không ai dọn đi {n} tháng liền' },
+        ],
+      },
+      {
+        id: 'phu-tay', title: 'Có người phụ một tay', reward: { money: 3000000 },
+        goals: [
+          { now: 'staff', n: 1, text: 'Thuê 1 người làm cho dãy trọ (Nâng cấp → Người làm)' },
+          { now: 'sets', n: 3, text: 'Kê bộ nội thất cho {n} phòng (bấm vào phòng)' },
+        ],
+      },
+      {
+        id: 'tang-3', title: 'Lên tầng 3', reward: { money: 4000000, rep: 0.1 },
+        goals: [
+          { now: 'hood', n: 50, text: 'Uy tín khu phố từ {n} (chú Bảy ký giấy tầng 3)' },
+          { now: 'tang3', n: 1, text: 'Xây xong tầng 3 (Nâng cấp → Xây dựng)' },
+        ],
+      },
+      {
+        id: 'lap-tang-3', title: 'Lấp tầng mới', reward: { money: 4000000 },
+        goals: [
+          { now: 'tenants', n: 8, text: 'Có {n} phòng có người' },
+          { count: 'adPost', n: 2, text: 'Đăng nhóm review tìm khách {n} lần' },
+          { now: 'registered', n: 8, text: '{n} người đã đăng ký tạm trú' },
+        ],
+      },
+      {
+        id: 'can-ho', title: 'Căn hộ mini', reward: { money: 4000000 },
+        goals: [
+          { now: 'apts', n: 1, text: 'Gộp hai phòng trống thành căn hộ (bấm vào phòng trống)' },
+          { now: 'aptRent', n: 1, text: 'Có người thuê căn hộ' },
+        ],
+      },
+      {
+        id: 'du-doi', title: 'Đủ đội', reward: { money: 5000000 },
+        goals: [
+          { now: 'staff', n: 3, text: 'Có {n} người làm cho dãy trọ' },
+          { now: 'happyAvg', n: 70, text: 'Hài lòng trung bình từ {n}' },
+          { streak: 'noOwe', n: 2, text: 'Không ai nợ tiền nhà {n} tháng liền' },
+        ],
+      },
+      {
+        id: 'gan-ga', title: 'Dãy trọ gần ga', reward: { money: 6000000, rep: 0.2 },
+        goals: [
+          { now: 'metroRun', n: 1, text: 'Metro chạy (cuối chương)' },
+          { now: 'sets', n: 6, text: 'Kê bộ nội thất cho {n} phòng' },
+          { streak: 'rep4', n: 2, text: 'Giữ từ 4 sao {n} tháng liền' },
+        ],
+      },
+    ],
   },
 
   monthlyReward: 600000,
@@ -2136,6 +2192,9 @@ DTC.data.tasks = {
     { id: 'khong-di', end: 'nobodyLeft', text: 'Không ai dọn đi tháng này' },
     { id: 'giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm {n} việc' },
     { id: 'gop-quy', count: 'hoodFund', n: 1, text: 'Góp quỹ khu phố (nhà chú Bảy)' },
+    // Chương 3 (Bước 8A)
+    { id: 'dang-bai', count: 'adPost', n: 1, text: 'Đăng nhóm review tìm khách {n} lần', need: 'adPost' },
+    { id: 'noi-that', count: 'setBuy', n: 1, text: 'Kê {n} bộ nội thất', need: 'furnish' },
   ],
 
   // Việc Cô Ba giao thêm: lúc nào cũng có đúng một việc đang làm, xong là có việc mới ngay (không chờ sang tháng).
@@ -2149,6 +2208,10 @@ DTC.data.tasks = {
   //   Nhà mình (Bước 8A): chỉ số sang (điểm Sang) · xom (Thân xóm) · pets (số thú cưng); việc homeBuy sắm / nâng đồ trong nhà ·
   //   petPet vuốt thú cưng · petNew nuôi thêm thú · xeBuy mua xe / phụ kiện xe; need home đã về nhà · homeSet không đang ở tạm
   //   nhà bà Chín · pet có thú vuốt được · petRoom còn chỗ nuôi thêm.
+  //   Chương 3 (Bước 8A): chỉ số sign (đã treo bảng Còn phòng) · staff (số người làm dãy trọ) · sets (phòng có bộ nội thất) · tang3 ·
+  //   apts (căn hộ đã gộp xong) · aptRent (căn hộ có người) · metroRun (metro đã chạy); việc adPost đăng nhóm review · setBuy kê bộ nội thất ·
+  //   metroSit giải quyết chuyện 'mt-…'; điều kiện cuối tháng rep4 từ 4 sao; need adPost đăng bài được · furnish còn phòng chưa có bộ ·
+  //   staff còn người làm chưa thuê · metroWork đang thi công metro.
   //   Giữa chừng hết điều kiện need mà chưa làm được chút nào (ví dụ người khác sửa mất đồ hư) thì đổi việc khác.
   side: {
     reward: 300000,          // việc trong chain
@@ -2197,6 +2260,11 @@ DTC.data.tasks = {
       { id: 'p-nha-vuot', count: 'petPet', n: 3, text: 'Vuốt thú cưng {n} lần (mỗi con mỗi ngày 1 lần)', need: 'pet' },
       { id: 'p-nha-thu', count: 'petNew', n: 1, text: 'Nuôi thêm 1 thú cưng', need: 'petRoom' },
       { id: 'p-nha-xe', count: 'xeBuy', n: 1, text: 'Sắm xe hoặc đồ cho xe 1 lần', need: 'home' },
+      // Chương 3 (Bước 8A)
+      { id: 'p-dang-bai', count: 'adPost', n: 1, text: 'Đăng nhóm review tìm khách 1 lần', need: 'adPost' },
+      { id: 'p-noi-that', count: 'setBuy', n: 1, text: 'Kê 1 bộ nội thất (bấm vào phòng)', need: 'furnish' },
+      { id: 'p-nguoi-lam', now: 'staff', add: 1, cap: 4, text: 'Có {n} người làm cho dãy trọ', need: 'staff' },
+      { id: 'p-metro', count: 'metroSit', n: 1, text: 'Giải quyết 1 chuyện thi công metro', need: 'metroWork' },
     ],
   },
 };
@@ -7811,7 +7879,7 @@ DTC.State = {
 
     // Thu chi tháng này theo nhóm (từ sổ thu chi)
     totals() {
-      const t = { phong: 0, diennuoc: 0, matbang: 0, chothue: 0, tiem: 0, hui: 0, coc: 0, sua: 0, nangcap: 0, tinhhuong: 0, no: 0, khac: 0 };
+      const t = { phong: 0, diennuoc: 0, matbang: 0, chothue: 0, tiem: 0, hui: 0, coc: 0, sua: 0, nangcap: 0, nguoiLam: 0, quangCao: 0, tinhhuong: 0, nha: 0, no: 0, khac: 0 };
       for (const e of DTC.state.ledger) t[e.cat in t ? e.cat : 'khac'] += e.amount;
       return t;
     },
@@ -9595,6 +9663,13 @@ DTC.State = {
     sang: () => (DTC.state.home ? DTC.Home.sang : 0),                           // Nhà mình (Bước 8A)
     xom: () => (DTC.state.home ? DTC.Home.xom : 0),
     pets: () => DTC.Pets.list.length,
+    sign: () => (DTC.Ads.ready && DTC.state.ads.sign ? 1 : 0),                  // Chương 3 (Bước 8A)
+    staff: () => DTC.Staff.ids().length,
+    sets: () => DTC.Furnish.count,
+    tang3: () => (DTC.state.built.tang3 ? 1 : 0),
+    apts: () => DTC.Apts.list().filter(x => x.stage === 'done').length,
+    aptRent: () => rooms().filter(r => r.tenant && DTC.Apts.isApt(r.id)).length,
+    metroRun: () => (DTC.BigEvents.metroRunning ? 1 : 0),
   };
   const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
 
@@ -9613,6 +9688,10 @@ DTC.State = {
     homeSet: () => !!(DTC.state.home && DTC.state.home.met) && !DTC.Home.rebuilding,   // không đang ở tạm nhà bà Chín
     pet: () => DTC.Pets.list.some(p => DTC.Pets.kind(p).kind !== 'ca'),        // có thú vuốt được
     petRoom: () => !!(DTC.state.home && DTC.state.home.met) && ['meo', 'cho', 'chim'].some(k => DTC.Pets.freeFor(k)),
+    adPost: () => DTC.Ads.on && !DTC.Ads.whyNotPost(),                         // Chương 3 (Bước 8A)
+    furnish: () => DTC.Furnish.on && rooms().some(r => !r.set),
+    staff: () => DTC.Staff.on && DTC.data.staff.list.some(x => !DTC.Staff.hired(x.id)),
+    metroWork: () => DTC.BigEvents.metroWork,
   };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
@@ -9624,6 +9703,7 @@ DTC.State = {
     rep35: () => DTC.state.rep >= 3.5,
     fullHouse: () => rooms().every(r => r.tenant),
     happy70: () => NOW.happyAvg() >= 70,
+    rep4: () => DTC.state.rep >= 4,
   };
 
   // ----- Sự kiện → việc được đếm -----
@@ -9639,7 +9719,7 @@ DTC.State = {
       const type = DTC.data.tenantTypes.find(x => x.id === e.viewer.type);
       return ['rent'].concat(type && type.chapter >= 2 ? ['rentNew'] : [], e.viewer.special ? ['rentSpecial'] : []);
     },
-    'situation:result': e => (e.choice != null ? ['situation'] : []),
+    'situation:result': e => (e.choice != null ? ['situation'].concat(/^(mt-|ev-metro-thi)/.test(e.sit.id) ? ['metroSit'] : []) : []),
     'life:merge': () => ['couple'],
     'life:change': e => (e.change && e.change.id === 'cuoi' ? ['couple'] : []),
     'review:post': e => (e.post.stars >= 4 ? ['goodReview'] : []),
@@ -9652,6 +9732,8 @@ DTC.State = {
     'pet:new': () => ['petNew'],
     'xe:change': e => (e.kind !== 'car' ? ['xeBuy'] : []),                     // mua xe máy, xe chở hàng, phụ kiện
     'xe:car': () => ['xeBuy'],                                                   // mua ô tô
+    'ads:post': () => ['adPost'],                                                // Chương 3 (Bước 8A)
+    'furnish:change': e => (e.set ? ['setBuy'] : []),
   };
 
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;     // ngày thứ mấy kể từ đầu game
@@ -9674,6 +9756,7 @@ DTC.State = {
 
     // Bản lưu cũ đang ở Chương 2 (chưa có việc tháng này): bốc luôn
     afterLoad(s) {
+      if (this.on && this.group && s.tasks.side.cur && s.tasks.side.cur.ready) this.claimSide();   // chương vừa có nhóm nhiệm vụ: việc giao thêm chờ nhận thì Cô Ba gửi luôn
       if (this.on && s.tasks.ch !== DTC.Chapters.n) this.startChapter();
       else if (this.on && (!s.tasks.month || s.tasks.month.m !== s.time.m)) this.newMonth();
     },
@@ -14231,7 +14314,8 @@ DTC.State = {
       const T = DTC.Tenants.list();
       if (s.money >= 0) put(have, 'tien', 'Tiền mặt', s.money, 'Tiền trong túi');
       else put(owe, 'am', 'Âm tiền', -s.money, 'Phải bù trước khi hết tháng');
-      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý');
+      const apts = DTC.Apts.list().filter(x => x.stage === 'done').length;
+      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng' + (apts ? ' (có ' + apts + ' căn hộ)' : '') + ' · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý');
       put(have, 'kiot', 'Ki-ốt mặt bằng', this.kioskValue(), 'Ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền mặt bằng hợp lý');
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
@@ -27215,7 +27299,10 @@ DTC.State = {
     if (tot.coc) row('Tiền cọc', signed(tot.coc));
     if (tot.sua) row('Sửa chữa', signed(tot.sua), 'bad');
     if (tot.nangcap) row('Nâng cấp, wifi', signed(tot.nangcap), 'bad');
+    if (tot.nguoiLam) row('Người làm dãy trọ (lương)', signed(tot.nguoiLam), tot.nguoiLam < 0 ? 'bad' : '');
+    if (tot.quangCao) row('Tìm khách (bảng, đăng nhóm)', signed(tot.quangCao), tot.quangCao < 0 ? 'bad' : '');
     if (tot.tinhhuong) row('Tình huống', signed(tot.tinhhuong), tot.tinhhuong < 0 ? 'bad' : '');
+    if (tot.nha) row('Nhà mình', signed(tot.nha), tot.nha < 0 ? 'bad' : '');
     if (tot.khac) row('Thu chi khác', signed(tot.khac));
     row('Trả ngân hàng', signed(tot.no), 'bad');
     row('Tiền trong túi', U.money(s.money), 'sum' + (s.money < 0 ? ' bad' : ''));
@@ -28529,13 +28616,15 @@ DTC.State = {
       const t = r.tenant && DTC.Tenants.get(r.tenant), fair = DTC.House.fairPrice(r.id);
       const row = btn('ts-room', null, () => { DTC.Sound.play('click'); close(); DTC.emit('room:tap', { id: r.id }); });
       const id = el('div', 'ts-room-id');
-      id.appendChild(el('b', null, r.id));
+      id.appendChild(el('b', null, DTC.Apts.isApt(r.id) ? DTC.Apts.short(r.id) : r.id));
       id.appendChild(el('span', null, 'Tầng ' + (DTC.House.floorOf(r.id) + 1)));
       row.appendChild(id);
       const mid = el('div', 'ts-room-mid');
       mid.appendChild(el('div', 'ts-room-who', t ? cap(t.call) + ' · ' + U.moneyShort(t.rent) + '/tháng' : 'Phòng trống · giá hợp lý ' + U.moneyShort(fair)));
       const ups = UP.room.map(line => { const c = DTC.Upkeep.current(line, DTC.Upkeep.level(r.id, line.id)); return c ? c.name : null; }).filter(Boolean);
-      mid.appendChild(el('div', 'mg-tsub', ups.length ? ups.join(' · ') : 'Chưa nâng cấp gì'));
+      const set = DTC.Furnish.of(r.id);
+      if (set) ups.push('bộ ' + set.name.toLowerCase());
+      mid.appendChild(el('div', 'mg-tsub', (DTC.Apts.isApt(r.id) ? 'Căn hộ mini · ' : '') + (ups.length ? ups.join(' · ') : 'Chưa nâng cấp gì')));
       const dur = el('div', 'ts-dur' + (r.durability < brokenBelow ? ' bad' : r.durability >= 70 ? ' good' : ''));
       const fill = el('i'); fill.style.width = Math.max(0, Math.min(100, r.durability)) + '%';
       dur.appendChild(fill);
@@ -28564,6 +28653,25 @@ DTC.State = {
     tile('Nhà', floors + ' tầng', s.rooms.length + ' phòng' + (s.construction ? ' · đang xây thêm' : ''));
     const has = DTC.Upkeep.sharedLines().map(line => DTC.Upkeep.sharedInfo(line.id)).filter(Boolean);   // nâng cấp chung: gộp một ô
     tile('Nâng cấp chung', has.length + '/' + DTC.Upkeep.sharedLines().length + ' món', has.length ? has.map(c => c.name + (c.monthly ? ' (' + U.moneyShort(c.price) + '/tháng)' : '')).join(' · ') : 'Chưa có. Làm ở Nâng cấp → Cả dãy', has.length ? 'good' : '');
+    // Chương 3 (Bước 8A): căn hộ, người làm dãy trọ, bộ nội thất, tìm khách
+    if (DTC.Apts.on) {
+      const L = DTC.Apts.list(), done = L.filter(x => x.stage === 'done'), work = L.filter(x => x.stage !== 'done');
+      const sub = done.map(x => DTC.Apts.label(x.a) + (DTC.House.get(x.a) && DTC.House.get(x.a).tenant ? ' (có người)' : ' (trống)'))
+        .concat(work.map(x => DTC.Apts.label(x.a) + (x.stage === 'split' ? ' đang tách' : ' đang làm'))).join(' · ');
+      tile('Căn hộ mini', done.length + '/' + DTC.data.apts.max + ' căn', sub || 'Chưa có. Bấm hai phòng trống kề nhau cùng tầng để gộp', done.length ? 'good' : '');
+    }
+    if (DTC.Staff.on) {
+      const ids = DTC.Staff.ids();
+      tile('Người làm dãy trọ', ids.length + '/' + DTC.data.staff.list.length + ' người', ids.length ? ids.map(id => DTC.Staff.callOf(id)).join(', ') + ' · lương ' + U.moneyShort(DTC.Staff.monthly) + '/tháng' : 'Chưa thuê. Làm ở Nâng cấp → Người làm', ids.length ? 'good' : '');
+    }
+    if (DTC.Furnish.on) {
+      const n = DTC.Furnish.count;
+      tile('Bộ nội thất', n + '/' + s.rooms.length + ' phòng', n ? 'Đáng ~' + U.moneyShort(DTC.Furnish.value) + ' (tính 50% tiền đã mua)' : 'Chưa có. Bấm vào phòng → Bộ nội thất', n ? 'good' : '');
+    }
+    if (DTC.Ads.on) {
+      const promo = Object.keys(s.ads.promo);
+      tile('Tìm khách', s.ads.sign ? (DTC.Ads.signUp ? 'Bảng đang treo' : 'Bảng đã gỡ') : 'Chưa treo bảng', (s.ads.posts ? 'Đã đăng nhóm ' + s.ads.posts + ' lần' : 'Chưa đăng nhóm') + (promo.length ? ' · giảm giá tháng đầu: ' + promo.map(id => DTC.Apts.short(id)).join(', ') : ''), s.ads.sign ? 'good' : '');
+    }
     if (DTC.Shop.opened) {
       const st = DTC.Shop.staff;
       tile('Tiệm tạp hoá', 'Cấp ' + s.shop.lvl + '/' + DTC.data.shop.tiers.length, DTC.Shop.tier.name + (st ? ' · ' + DTC.data.shop.staff.call + ' trông tiệm' : ''), 'good');

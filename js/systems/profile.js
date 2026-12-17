@@ -45,7 +45,8 @@
       const T = DTC.Tenants.list();
       if (s.money >= 0) put(have, 'tien', 'Tiền mặt', s.money, 'Tiền trong túi');
       else put(owe, 'am', 'Âm tiền', -s.money, 'Phải bù trước khi hết tháng');
-      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý');
+      const apts = DTC.Apts.list().filter(x => x.stage === 'done').length;
+      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng' + (apts ? ' (có ' + apts + ' căn hộ)' : '') + ' · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý');
       put(have, 'kiot', 'Ki-ốt mặt bằng', this.kioskValue(), 'Ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền mặt bằng hợp lý');
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);

@@ -105,6 +105,62 @@ DTC.data.tasks = {
         ],
       },
     ],
+    // Chương 3 (Bước 8A): mùa metro thi công (tháng 0–5) → tầng 3 → căn hộ → đủ đội người làm → metro chạy (tháng 11)
+    3: [
+      {
+        id: 'mua-bui', title: 'Qua mùa bụi', reward: { money: 3000000 },
+        goals: [
+          { now: 'sign', n: 1, text: 'Treo bảng "CÒN PHÒNG" ở cổng (Nhóm review → Tìm khách)' },
+          { count: 'metroSit', n: 3, text: 'Giải quyết {n} chuyện thi công metro' },
+          { streak: 'nobodyLeft', n: 3, text: 'Không ai dọn đi {n} tháng liền' },
+        ],
+      },
+      {
+        id: 'phu-tay', title: 'Có người phụ một tay', reward: { money: 3000000 },
+        goals: [
+          { now: 'staff', n: 1, text: 'Thuê 1 người làm cho dãy trọ (Nâng cấp → Người làm)' },
+          { now: 'sets', n: 3, text: 'Kê bộ nội thất cho {n} phòng (bấm vào phòng)' },
+        ],
+      },
+      {
+        id: 'tang-3', title: 'Lên tầng 3', reward: { money: 4000000, rep: 0.1 },
+        goals: [
+          { now: 'hood', n: 50, text: 'Uy tín khu phố từ {n} (chú Bảy ký giấy tầng 3)' },
+          { now: 'tang3', n: 1, text: 'Xây xong tầng 3 (Nâng cấp → Xây dựng)' },
+        ],
+      },
+      {
+        id: 'lap-tang-3', title: 'Lấp tầng mới', reward: { money: 4000000 },
+        goals: [
+          { now: 'tenants', n: 8, text: 'Có {n} phòng có người' },
+          { count: 'adPost', n: 2, text: 'Đăng nhóm review tìm khách {n} lần' },
+          { now: 'registered', n: 8, text: '{n} người đã đăng ký tạm trú' },
+        ],
+      },
+      {
+        id: 'can-ho', title: 'Căn hộ mini', reward: { money: 4000000 },
+        goals: [
+          { now: 'apts', n: 1, text: 'Gộp hai phòng trống thành căn hộ (bấm vào phòng trống)' },
+          { now: 'aptRent', n: 1, text: 'Có người thuê căn hộ' },
+        ],
+      },
+      {
+        id: 'du-doi', title: 'Đủ đội', reward: { money: 5000000 },
+        goals: [
+          { now: 'staff', n: 3, text: 'Có {n} người làm cho dãy trọ' },
+          { now: 'happyAvg', n: 70, text: 'Hài lòng trung bình từ {n}' },
+          { streak: 'noOwe', n: 2, text: 'Không ai nợ tiền nhà {n} tháng liền' },
+        ],
+      },
+      {
+        id: 'gan-ga', title: 'Dãy trọ gần ga', reward: { money: 6000000, rep: 0.2 },
+        goals: [
+          { now: 'metroRun', n: 1, text: 'Metro chạy (cuối chương)' },
+          { now: 'sets', n: 6, text: 'Kê bộ nội thất cho {n} phòng' },
+          { streak: 'rep4', n: 2, text: 'Giữ từ 4 sao {n} tháng liền' },
+        ],
+      },
+    ],
   },
 
   monthlyReward: 600000,
@@ -119,6 +175,9 @@ DTC.data.tasks = {
     { id: 'khong-di', end: 'nobodyLeft', text: 'Không ai dọn đi tháng này' },
     { id: 'giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm {n} việc' },
     { id: 'gop-quy', count: 'hoodFund', n: 1, text: 'Góp quỹ khu phố (nhà chú Bảy)' },
+    // Chương 3 (Bước 8A)
+    { id: 'dang-bai', count: 'adPost', n: 1, text: 'Đăng nhóm review tìm khách {n} lần', need: 'adPost' },
+    { id: 'noi-that', count: 'setBuy', n: 1, text: 'Kê {n} bộ nội thất', need: 'furnish' },
   ],
 
   // Việc Cô Ba giao thêm: lúc nào cũng có đúng một việc đang làm, xong là có việc mới ngay (không chờ sang tháng).
@@ -132,6 +191,10 @@ DTC.data.tasks = {
   //   Nhà mình (Bước 8A): chỉ số sang (điểm Sang) · xom (Thân xóm) · pets (số thú cưng); việc homeBuy sắm / nâng đồ trong nhà ·
   //   petPet vuốt thú cưng · petNew nuôi thêm thú · xeBuy mua xe / phụ kiện xe; need home đã về nhà · homeSet không đang ở tạm
   //   nhà bà Chín · pet có thú vuốt được · petRoom còn chỗ nuôi thêm.
+  //   Chương 3 (Bước 8A): chỉ số sign (đã treo bảng Còn phòng) · staff (số người làm dãy trọ) · sets (phòng có bộ nội thất) · tang3 ·
+  //   apts (căn hộ đã gộp xong) · aptRent (căn hộ có người) · metroRun (metro đã chạy); việc adPost đăng nhóm review · setBuy kê bộ nội thất ·
+  //   metroSit giải quyết chuyện 'mt-…'; điều kiện cuối tháng rep4 từ 4 sao; need adPost đăng bài được · furnish còn phòng chưa có bộ ·
+  //   staff còn người làm chưa thuê · metroWork đang thi công metro.
   //   Giữa chừng hết điều kiện need mà chưa làm được chút nào (ví dụ người khác sửa mất đồ hư) thì đổi việc khác.
   side: {
     reward: 300000,          // việc trong chain
@@ -180,6 +243,11 @@ DTC.data.tasks = {
       { id: 'p-nha-vuot', count: 'petPet', n: 3, text: 'Vuốt thú cưng {n} lần (mỗi con mỗi ngày 1 lần)', need: 'pet' },
       { id: 'p-nha-thu', count: 'petNew', n: 1, text: 'Nuôi thêm 1 thú cưng', need: 'petRoom' },
       { id: 'p-nha-xe', count: 'xeBuy', n: 1, text: 'Sắm xe hoặc đồ cho xe 1 lần', need: 'home' },
+      // Chương 3 (Bước 8A)
+      { id: 'p-dang-bai', count: 'adPost', n: 1, text: 'Đăng nhóm review tìm khách 1 lần', need: 'adPost' },
+      { id: 'p-noi-that', count: 'setBuy', n: 1, text: 'Kê 1 bộ nội thất (bấm vào phòng)', need: 'furnish' },
+      { id: 'p-nguoi-lam', now: 'staff', add: 1, cap: 4, text: 'Có {n} người làm cho dãy trọ', need: 'staff' },
+      { id: 'p-metro', count: 'metroSit', n: 1, text: 'Giải quyết 1 chuyện thi công metro', need: 'metroWork' },
     ],
   },
 };

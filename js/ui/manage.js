@@ -269,13 +269,15 @@
       const t = r.tenant && DTC.Tenants.get(r.tenant), fair = DTC.House.fairPrice(r.id);
       const row = btn('ts-room', null, () => { DTC.Sound.play('click'); close(); DTC.emit('room:tap', { id: r.id }); });
       const id = el('div', 'ts-room-id');
-      id.appendChild(el('b', null, r.id));
+      id.appendChild(el('b', null, DTC.Apts.isApt(r.id) ? DTC.Apts.short(r.id) : r.id));
       id.appendChild(el('span', null, 'Tầng ' + (DTC.House.floorOf(r.id) + 1)));
       row.appendChild(id);
       const mid = el('div', 'ts-room-mid');
       mid.appendChild(el('div', 'ts-room-who', t ? cap(t.call) + ' · ' + U.moneyShort(t.rent) + '/tháng' : 'Phòng trống · giá hợp lý ' + U.moneyShort(fair)));
       const ups = UP.room.map(line => { const c = DTC.Upkeep.current(line, DTC.Upkeep.level(r.id, line.id)); return c ? c.name : null; }).filter(Boolean);
-      mid.appendChild(el('div', 'mg-tsub', ups.length ? ups.join(' · ') : 'Chưa nâng cấp gì'));
+      const set = DTC.Furnish.of(r.id);
+      if (set) ups.push('bộ ' + set.name.toLowerCase());
+      mid.appendChild(el('div', 'mg-tsub', (DTC.Apts.isApt(r.id) ? 'Căn hộ mini · ' : '') + (ups.length ? ups.join(' · ') : 'Chưa nâng cấp gì')));
       const dur = el('div', 'ts-dur' + (r.durability < brokenBelow ? ' bad' : r.durability >= 70 ? ' good' : ''));
       const fill = el('i'); fill.style.width = Math.max(0, Math.min(100, r.durability)) + '%';
       dur.appendChild(fill);
@@ -304,6 +306,25 @@
     tile('Nhà', floors + ' tầng', s.rooms.length + ' phòng' + (s.construction ? ' · đang xây thêm' : ''));
     const has = DTC.Upkeep.sharedLines().map(line => DTC.Upkeep.sharedInfo(line.id)).filter(Boolean);   // nâng cấp chung: gộp một ô
     tile('Nâng cấp chung', has.length + '/' + DTC.Upkeep.sharedLines().length + ' món', has.length ? has.map(c => c.name + (c.monthly ? ' (' + U.moneyShort(c.price) + '/tháng)' : '')).join(' · ') : 'Chưa có. Làm ở Nâng cấp → Cả dãy', has.length ? 'good' : '');
+    // Chương 3 (Bước 8A): căn hộ, người làm dãy trọ, bộ nội thất, tìm khách
+    if (DTC.Apts.on) {
+      const L = DTC.Apts.list(), done = L.filter(x => x.stage === 'done'), work = L.filter(x => x.stage !== 'done');
+      const sub = done.map(x => DTC.Apts.label(x.a) + (DTC.House.get(x.a) && DTC.House.get(x.a).tenant ? ' (có người)' : ' (trống)'))
+        .concat(work.map(x => DTC.Apts.label(x.a) + (x.stage === 'split' ? ' đang tách' : ' đang làm'))).join(' · ');
+      tile('Căn hộ mini', done.length + '/' + DTC.data.apts.max + ' căn', sub || 'Chưa có. Bấm hai phòng trống kề nhau cùng tầng để gộp', done.length ? 'good' : '');
+    }
+    if (DTC.Staff.on) {
+      const ids = DTC.Staff.ids();
+      tile('Người làm dãy trọ', ids.length + '/' + DTC.data.staff.list.length + ' người', ids.length ? ids.map(id => DTC.Staff.callOf(id)).join(', ') + ' · lương ' + U.moneyShort(DTC.Staff.monthly) + '/tháng' : 'Chưa thuê. Làm ở Nâng cấp → Người làm', ids.length ? 'good' : '');
+    }
+    if (DTC.Furnish.on) {
+      const n = DTC.Furnish.count;
+      tile('Bộ nội thất', n + '/' + s.rooms.length + ' phòng', n ? 'Đáng ~' + U.moneyShort(DTC.Furnish.value) + ' (tính 50% tiền đã mua)' : 'Chưa có. Bấm vào phòng → Bộ nội thất', n ? 'good' : '');
+    }
+    if (DTC.Ads.on) {
+      const promo = Object.keys(s.ads.promo);
+      tile('Tìm khách', s.ads.sign ? (DTC.Ads.signUp ? 'Bảng đang treo' : 'Bảng đã gỡ') : 'Chưa treo bảng', (s.ads.posts ? 'Đã đăng nhóm ' + s.ads.posts + ' lần' : 'Chưa đăng nhóm') + (promo.length ? ' · giảm giá tháng đầu: ' + promo.map(id => DTC.Apts.short(id)).join(', ') : ''), s.ads.sign ? 'good' : '');
+    }
     if (DTC.Shop.opened) {
       const st = DTC.Shop.staff;
       tile('Tiệm tạp hoá', 'Cấp ' + s.shop.lvl + '/' + DTC.data.shop.tiers.length, DTC.Shop.tier.name + (st ? ' · ' + DTC.data.shop.staff.call + ' trông tiệm' : ''), 'good');

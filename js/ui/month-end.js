@@ -91,7 +91,10 @@
     if (tot.coc) row('Tiền cọc', signed(tot.coc));
     if (tot.sua) row('Sửa chữa', signed(tot.sua), 'bad');
     if (tot.nangcap) row('Nâng cấp, wifi', signed(tot.nangcap), 'bad');
+    if (tot.nguoiLam) row('Người làm dãy trọ (lương)', signed(tot.nguoiLam), tot.nguoiLam < 0 ? 'bad' : '');
+    if (tot.quangCao) row('Tìm khách (bảng, đăng nhóm)', signed(tot.quangCao), tot.quangCao < 0 ? 'bad' : '');
     if (tot.tinhhuong) row('Tình huống', signed(tot.tinhhuong), tot.tinhhuong < 0 ? 'bad' : '');
+    if (tot.nha) row('Nhà mình', signed(tot.nha), tot.nha < 0 ? 'bad' : '');
     if (tot.khac) row('Thu chi khác', signed(tot.khac));
     row('Trả ngân hàng', signed(tot.no), 'bad');
     row('Tiền trong túi', U.money(s.money), 'sum' + (s.money < 0 ? ' bad' : ''));

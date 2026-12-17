@@ -544,6 +544,8 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 6. ✅ **Nội thất theo bộ + Tìm khách.** 5 bộ có hình, 3 cách tìm khách, băng rôn Trọ Xanh.
 7. ✅ **Chú Hai.** `tx-kiot`, `tx-review-war`, `tx-ca-phe`, `tx-sang-lai`.
 8. **Hoàn thiện Chương 3.** Thành tựu, việc Cô Ba giao, chỉ dẫn, Sổ tay, Tài sản / Thu chi, bot cân tiền, phát hành.
+   Chia 4 phần như Nhà mình: **8A** Tài sản / Thu chi + việc Cô Ba giao · **8B** chỉ dẫn + Sổ tay · **8C** thành tựu · **8D** bot cân tiền + phát hành.
+   - ✅ **8A:** 7 nhóm nhiệm vụ Chương 3 (data/tasks.js groups[3]: Qua mùa bụi · Có người phụ một tay · Lên tầng 3 · Lấp tầng mới · Căn hộ mini · Đủ đội · Dãy trọ gần ga), việc trong tháng + việc giao thêm Chương 3 (đăng nhóm, kê bộ nội thất, thuê người làm, chuyện metro); Tổng kết tháng tách dòng Người làm dãy trọ, Tìm khách, Nhà mình (trước gộp vào Thu chi khác); tab Tài sản thêm ô Căn hộ mini, Người làm dãy trọ, Bộ nội thất, Tìm khách, từng phòng ghi căn hộ + bộ nội thất.
 
 ## Cần người dùng chốt
 
