@@ -70,10 +70,10 @@
         DTC.Upkeep.upRoom(best.r.id, best.l.id);
       }
     }
-    // Chương 2: xây tầng 2 tự bỏ tiền khi đủ (uy tín khu phố: coi như người chơi làm việc hàng xóm nhờ cho đủ 40)
-    if (opts.tang2 && DTC.Construction.unlocked() && !s.built.tang2 && !s.construction && money() >= 1e8 + 5e6) {
+    // Chương 2: xây tầng 2 tự bỏ tiền khi đủ (opts.tang2 'vay': vay chị Hằng ngay khi mở) (uy tín khu phố: coi như người chơi làm việc hàng xóm nhờ cho đủ 40)
+    if (opts.tang2 && DTC.Construction.unlocked() && !s.built.tang2 && !s.construction && (opts.tang2 === 'vay' || money() >= 1e8 + 5e6)) {
       if (s.hood && s.hood.rep < DTC.data.hood.levels.permit) s.hood.rep = DTC.data.hood.levels.permit;
-      if (DTC.Construction.start('tang2', false)) BOT.log.push('T' + s.time.m + ' xây tầng 2');
+      if (DTC.Construction.start('tang2', opts.tang2 === 'vay')) BOT.log.push('T' + s.time.m + ' xây tầng 2' + (opts.tang2 === 'vay' ? ' (vay)' : ''));
     }
     // Chương 3: xây tầng 3 (opts.tang3: 'vay' vay chị Hằng, 'tien' tự bỏ khi đủ), có rồi thì sắm Sân thượng từng cấp
     if (opts.tang3 && s.built.tang2 && !s.built.tang3 && !s.construction && DTC.Construction.unlocked('tang3')) {
@@ -119,7 +119,7 @@
         net: last ? last.income + last.spend : null, inc: last ? last.income : null, exp: last ? last.spend : null,
         shop: s.shop.lvl, sang: DTC.Home.sang, rank: DTC.Home.rankIndex, tier: H.tier, nha: last && last.nha ? last.nha : null,
         homeSpent: H.spent, monthly: DTC.Home.monthly,
-        k3: s.time.m - s.chapter.startM, metroLost: s.chapter.metroLost || 0, rep: s.rep, staff: DTC.Staff.ids().length, sets: DTC.Furnish.count,   // Chương 3
+        by: last ? last.by : null, k3: s.time.m - s.chapter.startM, metroLost: s.chapter.metroLost || 0, rep: s.rep, staff: DTC.Staff.ids().length, sets: DTC.Furnish.count,   // Chương 3
       });
     },
     async run(opts) {
