@@ -2599,7 +2599,7 @@ DTC.data.hui = {
 //   fans      người thuê vui / buồn cuối tháng vì tiệm (Happiness.parts)
 // Bước C (nâng cấp, mở món, thuê người trông):
 //   items.tier  món mở từ cấp mấy (không ghi = có sẵn) · cold: món để tủ mát (từ cấp có cold thì khách hay mua hơn)
-//   tiers     cấp tiệm 1–5: cost tiền nâng (nhóm sổ nangcap), need đã bán cho bao nhiêu khách (state.shop.total.n),
+//   tiers     cấp tiệm 1–5 (cân lại 17/12/2026: tiệm lời hơn tiền phòng nên cấp 3–5 ít khách hơn, cấp 4–5 nâng đắt hơn): cost tiền nâng (nhóm sổ nangcap), need đã bán cho bao nhiêu khách (state.shop.total.n),
 //             cap nhân kệ chứa, cust nhân số khách, cold nhân độ hay mua món lạnh, queue / patience đứng chờ, auto: người trông tự nhập hàng được
 //   staff     người trông tiệm: thuê được từ cấp from, lương wage mỗi tháng (tính theo ngày làm, trả cuối tháng),
 //             speed giây tính tiền một khách, theft nhân tỉ lệ trộm, restockAt món dưới mức này (phần kệ) thì tự đặt hàng lúc restockHour, chừa lại keep trong túi
@@ -2664,11 +2664,11 @@ DTC.data.shop = {
       text: 'Kệ gỗ cũ, sáu món cơ bản.' },
     { name: 'Đóng kệ mới', cost: 2500000, need: 60, cap: 1.5, cust: 1.4,
       text: 'Kệ sắt cao tới trần: chứa nhiều hàng hơn, bày thêm cà phê gói, dầu gội gói. Thuê được người trông tiệm.' },
-    { name: 'Tủ mát', cost: 5000000, need: 180, cap: 1.5, cust: 1.8, cold: 1.6,
+    { name: 'Tủ mát', cost: 5000000, need: 180, cap: 1.5, cust: 1.7, cold: 1.6,
       text: 'Tủ mát đứng: nước lạnh bán chạy hơn hẳn, bán thêm sữa hộp, bia lon.' },
-    { name: 'Máy tính tiền', cost: 8000000, need: 350, cap: 2, cust: 2.3, cold: 1.6, queue: 5, patience: 1.3, auto: true,
+    { name: 'Máy tính tiền', cost: 20000000, need: 350, cap: 2, cust: 1.95, cold: 1.6, queue: 5, patience: 1.3, auto: true,
       text: 'Máy tính tiền, quầy rộng: khách chịu chờ lâu hơn, thêm chỗ đứng chờ, bán thêm gạo, bột giặt. Người trông tiệm tự nhập hàng được.' },
-    { name: 'Bảng hiệu đèn', cost: 12000000, need: 600, cap: 2.5, cust: 3.3, cold: 1.6, queue: 5, patience: 1.3, auto: true,
+    { name: 'Bảng hiệu đèn', cost: 40000000, need: 600, cap: 2.5, cust: 2.2, cold: 1.6, queue: 5, patience: 1.3, auto: true,
       text: 'Bảng hiệu đèn sáng cả hẻm: người ngoài đường thấy, ghé đông hơn nhiều.' },
   ],
   staff: {
