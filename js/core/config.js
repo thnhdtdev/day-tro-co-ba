@@ -14,7 +14,7 @@ DTC.CONFIG = {
     appId: '1:526415160445:web:cd0f76bc1f8d82eb67fd14',
   },
   cloud: { sdk: '10.12.2', uploadEverySec: 120 },
-  // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: ảnh VietQR đã cắt gọn (bản gốc assets/vietqr.png)
+  // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: chỉ phần mã QR cắt từ ảnh VietQR gốc (assets/vietqr.png)
   //   donors: bảng "Mạnh thường quân hẻm 47" (người ủng hộ nhắn tên qua Góp ý, chủ game tự thêm vào đây). Không tặng gì trong game.
   //     Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Người mới thêm lên đầu. Xem thử bảng có tên mẫu: ?ungho=mau
   support: { qr: 'assets/ung-ho-qr-timo.png', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',

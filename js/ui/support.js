@@ -1,4 +1,4 @@
-// Ủng hộ chủ trọ: bảng có lời cảm ơn của Cô Ba, mã VietQR, số tài khoản (nút chép), nội dung chuyển khoản gợi ý.
+// Ủng hộ chủ trọ: bảng có lời cảm ơn của Cô Ba, mã VietQR (chỉ mã, không ghi số tài khoản riêng), dòng nói tiền dùng vào đâu, bảng Mạnh thường quân.
 //   Mở từ màn hình đầu (nút "☕ Ủng hộ chủ trọ" dưới cùng) và Cài đặt. Không đổi quà trong game.
 //   Hết chương (Chương 1: trả xong nợ · Chương 2 trở đi: chapter:end): sau cuộc gọi của Cô Ba, Cô Ba nhắn nhỏ một lần mời ủng hộ,
 //   có nút Để sau. Mỗi chương chỉ hỏi một lần trên mỗi máy (localStorage ASKED), chơi thử bằng tham số thì không hỏi (thêm ?ungho để thử).
@@ -19,21 +19,6 @@
     { name: 'Trang Đà Lạt', note: 'Gửi lời thăm Cô Ba' },
     { name: 'Một người chơi giấu tên' },
   ];
-
-  function copy(text, done) {
-    const ok = () => { DTC.Sound.play('coin'); done(); };
-    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok, () => fallback(text) && ok()); return; }
-    if (fallback(text)) ok();
-  }
-  function fallback(text) {                                   // file:// hoặc trình duyệt cũ
-    const t = document.createElement('textarea');
-    t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
-    document.body.appendChild(t); t.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    t.remove();
-    return ok;
-  }
 
   // Bảng cảm ơn "Mạnh thường quân hẻm 47": bảng gỗ, mỗi người một tờ giấy ghim. Chỉ ghi tên (và lời nhắn nếu có), không tặng gì trong game.
   function wall(C) {
@@ -89,28 +74,12 @@
       return;
     }
 
+    // Chỉ mã QR (trong ảnh đã có tên chủ tài khoản, ngân hàng) và một dòng nói tiền dùng vào đâu
     const mid = el('div', 'sp-mid');
     const qr = el('img', 'sp-qr');
-    qr.src = C.qr; qr.alt = 'Mã VietQR chuyển khoản ' + C.bank + ' ' + C.account;
+    qr.src = C.qr; qr.alt = 'Mã VietQR ủng hộ chủ trọ';
     mid.appendChild(qr);
-    const info = el('div', 'sp-info');
-    info.appendChild(el('p', 'sp-how', 'Mở app ngân hàng hoặc ví (Momo, ZaloPay…) → Quét mã QR. Hoặc chuyển khoản theo số tài khoản:'));
-    const line = (label, value, canCopy) => {
-      const r = el('div', 'sp-row');
-      r.appendChild(el('span', 'sp-lbl', label));
-      r.appendChild(el('b', 'sp-val', value));
-      if (canCopy) {
-        const b = btn('pill btn sp-copy', 'Chép', () => copy(value, () => { b.textContent = 'Đã chép ✓'; setTimeout(() => { b.textContent = 'Chép'; }, 1800); }));
-        r.appendChild(b);
-      }
-      info.appendChild(r);
-    };
-    line('Ngân hàng', C.bank);
-    line('Chủ tài khoản', C.name);
-    line('Số tài khoản', C.account, true);
-    line('Nội dung', C.note, true);
-    info.appendChild(el('p', 'sp-note', 'Tiền ủng hộ dùng để làm chương mới và sửa lỗi cho game chạy mượt hơn. Bao nhiêu cũng quý. Tiền đi thẳng qua ngân hàng, game không giữ thông tin thanh toán nào.'));
-    mid.appendChild(info);
+    mid.appendChild(el('p', 'sp-note', 'Tiền ủng hộ dùng để làm chương mới và sửa lỗi cho game chạy mượt hơn. Bao nhiêu cũng quý. Tiền đi thẳng qua ngân hàng, game không giữ thông tin thanh toán nào.'));
     card.appendChild(mid);
 
     card.appendChild(wall(C));
