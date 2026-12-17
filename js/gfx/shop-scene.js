@@ -169,7 +169,7 @@
     if (!look && DTC.BigEvents.lunchTime && rnd() < DTC.data.events.metro.lunch.share) { look = DTC.Metro.workerLook(rnd); lunch = workerBasket(); }
     if (!look) look = DTC.Looks.random(pick(['sinh-vien', 'van-phong', 'shipper', 'huu-tri', 'cong-nhan', 'ban-online']), rnd);
     const t = tenant && DTC.Tenants.get(tenant);
-    const ask = t && DTC.Shop.wantsCredit(t) ? 'so' : sinceBot >= SD().haggle.gap && rnd() < DTC.Shop.level.haggle ? 'bot' : null;   // xin ghi sổ / mặc cả
+    const ask = t && DTC.Shop.wantsCredit(t) ? 'so' : sinceBot >= SD().haggle.gap && rnd() < DTC.Shop.level.haggle * DTC.Hire.haggleMul ? 'bot' : null;   // người trông khéo miệng: ít mặc cả   // xin ghi sổ / mặc cả
     sinceBot = ask === 'bot' ? 0 : sinceBot + 1;
     customers.push({ look, tenant, ask, x: H.outX, y: Y + Math.round(rr(-1, 1)), to: null, state: 'in', wait: 0, max: DTC.Shop.patience * rr(0.85, 1.15) * (ask ? 1.4 : 1),
       basket: lunch && lunch.length ? lunch : basket(), dir: 'right', frame: 0, walkT: 0, bubble: null, speed: SPEED });

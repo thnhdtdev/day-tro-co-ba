@@ -76,6 +76,11 @@
     if (w.skipDay === DTC.state.time.day) bits.push('hôm nay nghỉ ngang');
     if (w.quitAt != null) bits.push('cuối tháng nghỉ');
     if (w.sour) bits.push('hơi buồn vì bị bớt lương');
+    const top = DTC.data.hire.tiers.length - 1, G = DTC.data.hire.grow;
+    if (!w.nam && w.tier < top) {
+      const left = (G.months[w.mood] || G.months.thuong) - (m - (w.lvM != null ? w.lvM : w.since != null ? w.since : m));
+      bits.push(left <= 0 ? 'sắp lên ' + Hr.tier(w.tier + 1).name : 'lên ' + Hr.tier(w.tier + 1).name + ' sau khoảng ' + left + ' tháng');
+    } else if (!w.nam) bits.push('tay nghề cao nhất rồi');
     mid.appendChild(el('div', 'rp-note', bits.join(' · ') + '.'));
     if (tr) mid.appendChild(el('div', 'rp-note hr-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
     row.appendChild(mid);
@@ -135,6 +140,7 @@
       DTC.UI.live('hire', render, ['day:start', 'money:change', 'hire:change', 'staff:change', 'shop:hire', 'shop:fire', 'chapter:start', 'shop:upgrade']);
       DTC.on('hire:arrive', ({ cand: c }) => DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng ' + (c.role === 'tiem' ? 'trước tiệm' : 'ở cổng') + '. Bấm vào để gặp.', 5000));
       DTC.on('hire:leave', ({ cand: c, haggle }) => { if (!haggle) DTC.UI.toast(H().say(c, DTC.data.hire.leave), 3500); });
+      DTC.on('hire:sulk', () => DTC.UI.toast('Chú Bảy hơi buồn vì mình không nhận cháu chú. (Thân chú Bảy −' + DTC.data.hire.refer.sulk + ')', 4500));
     },
     open(roleId) { focus = roleId || null; render(); $('hire').hidden = false; },
     close,

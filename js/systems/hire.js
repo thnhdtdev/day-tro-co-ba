@@ -4,8 +4,12 @@
 //   Người quen ★ (bé Ngân, anh Phát, chú Bốn, chị Út, anh Khánh) tới trước lần đầu tìm người cho vị trí của họ; sau đó thỉnh thoảng quay lại.
 //   Thợ sửa: ông Năm đang ở trọ và đã dạy sửa đồ thì tới xin làm trước.
 // Người (person): { pid, role, name, call, self (xưng), gender, age, look, tier (0–3), mood, trait, wage, known, nam, intro, vibe, sour }
-// state.hire = { seq, hunts: { vị trí: { ch, at: [lúc tới] } }, cands: [người + { arrive, leaveAt, ch }], met: { người quen: true } }
-// Sự kiện: hire:change · hire:arrive { cand } · hire:leave { cand } · hire:take { cand, role, sour }
+//   Bước 3: làm đủ tháng thì lên bậc, xin lương mới (tn-len-bac) · Tập sự xin tiền học (tn-hoc-nghe) · chú Hai rủ người giỏi (tn-bi-gianh)
+//   · nhờ người quen thì chú Bảy dắt cháu tới (tn-gioi-thieu) · người bị trả giá (sour) dễ nghỉ · nét riêng có tác dụng (fx…).
+//   Người đang làm có thêm: lvM (tháng nhận / lên bậc lần trước), hoc, poached, sourUntil, quitAt (người trông tiệm cũng vậy).
+// state.hire = { seq, hunts: { vị trí: { ch, at: [lúc tới] } }, cands: [người + { arrive, leaveAt, ch, refer }], met: { người quen: true },
+//                sub: { role, pid, kind } (người tình huống tn-… đang nói tới), refer: { vị trí: true } }
+// Sự kiện: hire:change · hire:arrive { cand } · hire:leave { cand } · hire:take { cand, role, sour } · hire:up { role, person }
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.hire;
@@ -22,9 +26,11 @@
   }
 
   DTC.module('Hire', {
-    newGame(s) { s.hire = { seq: 1, hunts: {}, cands: [], met: {} }; },
+    newGame(s) { s.hire = { seq: 1, hunts: {}, cands: [], met: {}, sub: null, refer: {} }; },
     afterLoad(s) {
       if (!s.hire) this.newGame(s);
+      if (!s.hire.refer) s.hire.refer = {};
+      if (s.hire.sub === undefined) s.hire.sub = null;
       // Ván cũ: người đang làm là người quen thì coi như đã gặp
       const met = s.hire.met;
       if (s.shop && s.shop.staff) met.ngan = true;
@@ -37,6 +43,7 @@
         S().cands = S().cands.filter(c => !c.nam);
         if (S().cands.length !== n) DTC.emit('hire:change', {});
       });
+      DTC.on('month:start', () => this.month());
     },
     get ready() { return !!(DTC.state && DTC.state.hire); },
 
@@ -150,7 +157,7 @@
       const gone = st.cands.filter(c => c.leaveAt <= n);
       if (gone.length) {
         st.cands = st.cands.filter(c => c.leaveAt > n);
-        for (const c of gone) DTC.emit('hire:leave', { cand: c });
+        for (const c of gone) { this.lost(c); DTC.emit('hire:leave', { cand: c }); }
         DTC.emit('hire:change', {});
       }
     },
@@ -164,8 +171,16 @@
       else if (st.met[r.known] && !busy(r.known) && U.chance(0.2)) p = this.knownPerson(role);   // người quen thỉnh thoảng quay lại
       else p = this.make(role, this.rollTier(ch));
       if (p.known) st.met[p.known] = true;
-      const n = now(), c = Object.assign(p, { arrive: n, leaveAt: n + D().wait, ch });
+      // Nhờ người quen mà khu phố quý mình: chú Bảy dắt cháu tới (mỗi vị trí một lần), có tình huống riêng
+      const RF = D().refer, refer = !p.known && ch === 'quen' && DTC.Hood.on && DTC.Hood.rep >= RF.hood && !st.refer[role] && !this.sitBusy && U.chance(RF.chance);
+      if (refer) {
+        p = this.make(role, U.chance(0.5) ? 1 : 2);
+        p.intro = this.say(p, 'Chú Bảy là chú ruột {toi}. Chú dặn làm đàng hoàng, {toi} hứa không làm chú mất mặt.');
+        st.refer[role] = true;
+      }
+      const n = now(), c = Object.assign(p, { arrive: n, leaveAt: n + D().wait, ch, refer: refer ? 'chuBay' : null });
       st.cands.push(c);
+      if (refer) this.ask('tn-gioi-thieu', { role, pid: c.pid }, n + 0.02);
       DTC.emit('hire:arrive', { cand: c });
       DTC.emit('hire:change', { role });
       return c;
@@ -183,13 +198,17 @@
       const c = this.cand(pid), ok = this.takeCheck(c);
       if (!ok.ok) return ok;
       const p = Object.assign({}, c, { wage: wage || c.wage, sour: !!sour });
-      for (const k of ['arrive', 'leaveAt', 'ch', 'vibe', 'introKey']) delete p[k];
+      for (const k of ['arrive', 'leaveAt', 'ch', 'vibe', 'introKey', 'refer']) delete p[k];
+      const m = DTC.state.time.m;
+      Object.assign(p, { lvM: m, hoc: false, poached: false, quitAt: null, sourUntil: sour ? m + D().sour.months : null });
       if (this.worker(c.role)) {
         if (c.role === 'tiem') DTC.Shop.fire(); else DTC.Staff.fire(c.role);
       }
       const res = c.role === 'tiem' ? { ok: DTC.Shop.hire(p) } : DTC.Staff.hire(c.role, p);
       if (!res.ok) return res;
       this.drop(pid);
+      // Quen hẻm: nhận người hẻm quý thì khu phố khen
+      if (p.trait === 'quen-hem' && DTC.Hood.on) DTC.Hood.shift(D().fx.hood, 'nhận ' + p.call + ' (quen hẻm) làm ' + this.roleName(c.role).toLowerCase());
       DTC.emit('hire:take', { cand: c, role: c.role, sour: !!sour });
       return { ok: true, person: p };
     },
@@ -201,10 +220,150 @@
       if (U.chance(H.yes)) return Object.assign(this.take(pid, wage, false), { result: 'yes', wage });
       if (U.chance(H.stay)) return Object.assign(this.take(pid, wage, true), { result: 'sour', wage });
       this.drop(pid);
+      this.lost(c);
       DTC.emit('hire:leave', { cand: c, haggle: true });
       return { ok: true, result: 'leave' };
     },
-    dismiss(pid) { const c = this.cand(pid); if (c) this.drop(pid); return !!c; },
+    dismiss(pid) { const c = this.cand(pid); if (c) { this.drop(pid); this.lost(c); } return !!c; },
+    // Cháu chú Bảy không được nhận (cho về / trả giá bỏ về / đợi lâu về): chú hơi phật lòng
+    lost(c) {
+      if (c.refer !== 'chuBay' || !DTC.Hood.on) return;
+      DTC.Hood.addClose('chuBay', -D().refer.sulk);
+      DTC.emit('hire:sulk', { cand: c });
+    },
+
+    // ----- Nét riêng có tác dụng (người đó đang làm hôm nay) -----
+    traitOn(role, id) {
+      if (role === 'tiem') { const st = DTC.Shop.staff; return !!st && st.trait === id; }
+      return DTC.Staff.has(role) && DTC.Staff.get(role).trait === id;
+    },
+    // Quản lý nói tiếng Anh: người xem nước ngoài chịu giá cao hơn chút (Viewing.maxPrice)
+    viewerMul(v) { return v && v.type === 'nuoc-ngoai' && this.traitOn('quanly', 'tieng-anh') ? D().fx.foreign : 1; },
+    // Người trông tiệm khéo miệng: khách ít mặc cả (shop-scene)
+    get haggleMul() { return this.traitOn('tiem', 'kheo-mieng') ? D().fx.haggle : 1; },
+    // Thợ biết sửa điện: đèn, quạt hư sửa không tốn tiền (Staff.bonTick)
+    freeFix(kindId) { return this.traitOn('tho', 'sua-dien') && D().fx.electric.includes(kindId); },
+
+    // ----- Mỗi tháng: lên bậc, xin học, bị giành, buồn thì dễ nghỉ -----
+    get sitBusy() { const Sit = DTC.Situations; return ['tn-len-bac', 'tn-hoc-nghe', 'tn-bi-gianh', 'tn-gioi-thieu'].some(id => Sit.waiting(id)); },
+    ask(id, sub, at) { S().sub = sub; DTC.Situations.schedule(id, null, null, at); },
+    workers() { return D().roles.map(r => r.id).filter(id => this.open(id) && this.worker(id)); },
+    month() {
+      if (!this.ready) return;
+      const s = DTC.state, m = s.time.m, from = Math.max(3, s.time.day + 1), G = D().grow;
+      for (const id of this.workers()) {
+        const x = this.worker(id);
+        if (x.lvM == null) x.lvM = x.since != null ? x.since : m;
+        if (x.sourUntil != null && m >= x.sourUntil) { x.sour = false; x.sourUntil = null; }
+        if (x.sour && x.quitAt == null && U.chance(D().sour.monthly)) x.quitAt = m;   // buồn vì bị bớt lương: có tháng nghỉ ngang
+      }
+      if (this.sitBusy) return;
+      const at = () => U.int(from, 24) + 0.45;
+      // Lên tay nghề (ông Năm không tính, Cao thủ thì thôi)
+      for (const id of this.workers()) {
+        const x = this.worker(id);
+        if (x.nam || x.tier >= D().tiers.length - 1 || x.quitAt != null) continue;
+        if (m - x.lvM >= (G.months[x.mood] || G.months.thuong)) { this.ask('tn-len-bac', { role: id }, at()); return; }
+      }
+      // Tập sự xin tiền đi học
+      const ST = D().study;
+      const learner = this.workers().find(id => { const x = this.worker(id); return x.tier === 0 && !x.hoc && x.quitAt == null && m - (x.since != null ? x.since : m) >= ST.after; });
+      if (learner && U.chance(ST.chance)) { this.ask('tn-hoc-nghe', { role: learner }, at()); return; }
+      // Trọ Xanh đang cạnh tranh: chú Hai rủ người giỏi qua làm
+      const P = D().poach;
+      if (DTC.Rival.open && DTC.Rival.mode === 'canh') {
+        const good = this.workers().find(id => { const x = this.worker(id); return !x.nam && !x.poached && x.tier >= P.minTier && x.quitAt == null && m - (x.since != null ? x.since : m) >= P.minMonths; });
+        if (good && U.chance(P.chance)) { this.worker(good).poached = true; this.ask('tn-bi-gianh', { role: good }, at()); }
+      }
+    },
+    // Lương xin khi lên bậc: theo bậc mới, ít nhất raise × lương đang trả
+    upWage(role) {
+      const x = this.worker(role), T = this.tier(x.tier + 1);
+      return Math.max(r50k(this.baseWage(role) * T.wage), r50k(x.wage * D().grow.raise));
+    },
+    // Ai đang được nói tới trong tình huống tn-…
+    get subject() {
+      const sub = this.ready && S().sub;
+      if (!sub) return null;
+      return sub.pid ? this.cand(sub.pid) : this.worker(sub.role);
+    },
+    get subjectLook() { const p = this.subject; return p ? (p.nam ? DTC.Staff.lookOf('tho') : p.look) : DTC.Looks.fixed('chuBay'); },
+    // Người đang làm nghỉ ngay (bị giành): trả lương ngày đã làm
+    quitNow(role, why) {
+      if (role === 'tiem') { const st = DTC.Shop.staff, call = st && st.call; if (DTC.Shop.fire()) DTC.emit('staff:quit', { id: role, call, why }); }
+      else DTC.Staff.fire(role, why);
+    },
+    roleCat(role) { return role === 'tiem' ? 'tiem' : 'nguoiLam'; },
+
+    // { tn: 'up' | 'noUp' | 'hoc' | 'noHoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | 'xemDa' }
+    sitEffect(e, who, ctx) {
+      if (!e.tn) return false;
+      const st = S(), sub = st.sub, m = DTC.state.time.m;
+      if (!sub) return true;
+      const x = sub.pid ? this.cand(sub.pid) : this.worker(sub.role);
+      if (!x) return true;
+      const G = D().grow, P = D().poach;
+      switch (e.tn) {
+        case 'up': {
+          x.wage = this.upWage(sub.role); x.tier = Math.min(D().tiers.length - 1, x.tier + 1); x.lvM = m;
+          x.sour = false; x.sourUntil = null;
+          DTC.emit('hire:up', { role: sub.role, person: x });
+          break;
+        }
+        case 'noUp': {
+          x.lvM = m;
+          if (U.chance(x.sour ? G.sourQuit : G.quit)) { x.quitAt = m; ctx.result = cap(x.call) + ' im lặng một hồi: “Vậy cuối tháng ' + x.self + ' xin nghỉ.”'; }
+          else ctx.result = cap(x.call) + ' gật đầu: “Dạ, vậy cũng được.” Mà mặt hơi buồn.';
+          break;
+        }
+        case 'hoc': {
+          DTC.Economy.add(-D().study.cost, 'Tiền học nghề cho ' + x.call, this.roleCat(sub.role));
+          x.hoc = true; x.lvM -= D().study.cut;
+          break;
+        }
+        case 'noHoc': x.hoc = true; break;
+        case 'giu': x.wage = r50k(x.wage * (1 + P.raise)); x.sour = false; x.sourUntil = null; break;
+        case 'noiChuyen': {
+          const stay = U.chance(m - (x.since != null ? x.since : m) >= P.talkMonths ? P.talkStay : P.talkStayNew);
+          if (stay) ctx.result = cap(x.call) + ' cười: “Anh chủ đối với ' + x.self + ' tốt vậy, ' + x.self + ' đâu có đi.”';
+          else { ctx.result = cap(x.call) + ' cúi đầu: “' + cap(x.self) + ' xin lỗi anh chủ, nhà cần tiền quá.” Rồi dọn đồ qua Trọ Xanh.'; this.quitNow(sub.role, 'gianh'); }
+          break;
+        }
+        case 'thaDi': this.quitNow(sub.role, 'gianh'); break;
+        case 'nhanChau': {
+          const r = this.take(sub.pid);
+          if (r.ok && DTC.Hood.on) DTC.Hood.addClose('chuBay', D().refer.close);
+          break;
+        }
+        case 'xemDa': break;
+      }
+      st.sub = null;
+      DTC.emit('hire:change', { role: sub.role });
+      return true;
+    },
+    // Chữ cho tình huống: {tn:ten|Ten|toi|viec|lam|bac|sao|moi|cu|thang|gia|giu|hoc}
+    text(f) {
+      const st = S(), sub = st.sub, x = this.subject;
+      if (!sub || !x) return '';
+      const m = DTC.state.time.m, P = D().poach, up = sub.pid ? x.tier : Math.min(D().tiers.length - 1, x.tier + 1);
+      const upFor = !sub.pid && f !== 'cu' ? this.tier(x.tier + 1) : this.tier(x.tier);
+      switch (f) {
+        case 'ten': return x.call;
+        case 'Ten': return cap(x.call);
+        case 'toi': return x.self;
+        case 'viec': return this.roleName(sub.role).toLowerCase();
+        case 'lam': return sub.role === 'tiem' ? 'trông tiệm' : 'làm ' + this.roleName(sub.role).toLowerCase();
+        case 'bac': return (sub.pid ? this.tier(x.tier) : upFor).name;
+        case 'sao': return this.stars(up);
+        case 'moi': return U.moneyShort(sub.pid ? x.wage : x.tier < D().tiers.length - 1 ? this.upWage(sub.role) : x.wage);
+        case 'cu': return U.moneyShort(x.wage);
+        case 'thang': return String(Math.max(1, m - (x.since != null ? x.since : m)));
+        case 'gia': return U.moneyShort(r50k(x.wage * P.offer));
+        case 'giu': return U.moneyShort(r50k(x.wage * (1 + P.raise)));
+        case 'hoc': return U.moneyShort(D().study.cost);
+      }
+      return '';
+    },
 
     // Thử nhanh: người xin việc tới liền (không qua kênh)
     debugArrive(role, ch) { return this.arrive(role, ch || 'nhom'); },

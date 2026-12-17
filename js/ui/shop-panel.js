@@ -342,9 +342,9 @@
         DTC.UI.toast('Tiệm tạp hoá lên cấp ' + lvl + ': ' + tier.name.toLowerCase() + '!' + (news.length ? ' Bán thêm ' + news.join(', ') + ': nhớ nhập hàng.' : ''), 4500);
       });
       DTC.on('shop:hire', ({ call }) => DTC.UI.toast(cap(call) + ' bắt đầu trông tiệm: khách tới là tự tính tiền.', 3500));
-      DTC.on('shop:fire', ({ paid, call }) => DTC.UI.toast('Cho ' + call + ' nghỉ' + (paid ? ', trả lương ' + k(paid) : '') + '.', 3500));
+      DTC.on('shop:fire', ({ paid, call, quit }) => { if (!quit) DTC.UI.toast('Cho ' + call + ' nghỉ' + (paid ? ', trả lương ' + k(paid) : '') + '.', 3500); });
       DTC.on('shop:wage', ({ amount, days, call }) => DTC.UI.toast('Trả lương ' + call + ' ' + days + ' ngày: ' + k(amount) + '.', 3000));
-      DTC.on('shop:autoOrder', ({ items, cost }) => DTC.UI.toast(cap(DTC.Shop.staffCall) + ' đặt hàng ' + k(cost) + ': ' + Object.entries(items).map(([id, n]) => DTC.Shop.item(id).name.toLowerCase() + ' ×' + n).join(', ') + '. Sáng mai giao.', 3500));
+      DTC.on('shop:autoOrder', ({ items, cost, now }) => DTC.UI.toast(cap(DTC.Shop.staffCall) + (now ? ' chạy xe đi lấy hàng ' : ' đặt hàng ') + k(cost) + ': ' + Object.entries(items).map(([id, n]) => DTC.Shop.item(id).name.toLowerCase() + ' ×' + n).join(', ') + (now ? '. Lên kệ liền.' : '. Sáng mai giao.'), 3500));
       DTC.on('shop:autoFail', ({ items }) => DTC.UI.toast(cap(DTC.Shop.staffCall) + ': hết tiền, chưa nhập đủ ' + items.map(x => x.name.toLowerCase()).join(', ') + '.', 4000));
       DTC.on('shop:season', ({ s, kind }) => {
         if (!DTC.Shop.opened) return;

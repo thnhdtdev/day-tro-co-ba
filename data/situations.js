@@ -58,6 +58,7 @@
 //                                        · giảm 10% · giấy tờ qua loa (tháng sau 20% dọn đi). Chữ: {canHo:ten|gia|giaMoi|giam}
 //   { staff: 'raise' | 'noRaise' | 'napWarn' | 'napCut' | 'phatPlus' | 'tetHalf' | 'tetSmall' | 'tetNone' }  người làm dãy trọ
 //                                        (Chương 3, data/staff.js). Chữ: {nl:ten|thang|moi|khach|phong|gia|ds|tet|bv|Bv|ql|Ql}
+//   { tn: 'up' | 'noUp' | 'hoc' | 'noHoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | 'xemDa' }  tìm người / lên tay nghề (data/hire.js). Chữ: {tn:…}
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
   {

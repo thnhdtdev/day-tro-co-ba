@@ -142,6 +142,17 @@ Bé Ngân, anh Phát, chú Bốn, chị Út, anh Khánh không mất. Họ thàn
      - Trả lời xong hiện câu đáp rồi sang người kế. Mở từ bảng Người làm (nút Gặp) thì xong quay lại bảng.
    - Bảng Người làm giờ chỉ có nút Gặp cho mỗi người xin việc (thay 3 nút cũ). Báo tin người tới thì nói người đó đang đứng ở đâu.
 3. **Tác dụng theo bậc + lên tay nghề.** Nhân hiệu quả 5 vị trí, nét riêng, lên bậc, xin tăng lương, 3 tình huống mới.
+   **Xong (17/12/2026).** Số ở data/hire.js (grow, sour, study, poach, refer, fx, shop), logic ở js/systems/hire.js (month, sitEffect, text).
+   - Lên bậc: làm đủ tháng thì xin lên (chăm 4 · thường 6 · biếng 9 tháng; ông Năm và Cao thủ không lên). Tình huống `tn-len-bac`: cho lên thì lương theo bậc mới (ít nhất ×1,1 lương đang trả); không cho thì 30% cuối tháng nghỉ (đang buồn 50%).
+   - Tập sự làm 2 tháng: 50% xin đi học (`tn-hoc-nghe`), cho 1tr thì lên bậc sớm 2 tháng.
+   - Chú Hai rủ người (`tn-bi-gianh`): người Giỏi trở lên làm từ 2 tháng, Trọ Xanh còn mở, chế độ cạnh tranh, mỗi tháng 15%, chú Hai trả ×1,3. Giữ = tăng 20%; nói chuyện = ở lại 80% nếu làm từ 6 tháng (mới thì 30%); để đi = nghỉ liền.
+   - Chú Bảy giới thiệu cháu (`tn-gioi-thieu`): tìm bằng nhờ người quen, uy tín từ 50, 50%, mỗi vị trí một lần; cháu bậc Tập sự / Lành nghề. Nhận liền: thân chú Bảy +5; cho về: −3.
+   - Người bị trả giá mà vẫn nhận (`sour`): 6 tháng đầu mỗi tháng 5% xin nghỉ, không cho lên bậc thì dễ nghỉ hơn, Tết không thưởng cũng dễ nghỉ hơn.
+   - Nét riêng có tác dụng: tiếng Anh (người xem nước ngoài chịu giá +5%), sửa điện (bóng đèn, quạt hư tự sửa không tốn tiền), quen hẻm (nhận làm thì uy tín +3), khéo miệng (khách tiệm ít mặc cả nửa), xe máy (người trông tiệm cấp 4 nhập hàng giao liền), sạch quá (người khó tính +1 hài lòng), thính ngủ (bảo vệ biếng cũng không ngủ gật).
+   - Người trông tiệm từ bậc Giỏi: khách chờ lâu hơn ×1,2.
+   - `nl-tang-luong` (Bước 5 Chương 3) giờ chỉ hỏi khi người đó đã là Cao thủ (còn lại xin lên bậc thay).
+   - Bảng Người làm ghi "lên X sau khoảng N tháng" / "tay nghề cao nhất rồi".
+   - Thử nhanh: `?tuyen=lenbac`, `=hoc`, `=gianh`, `=chau`, `=buon`.
 4. **Hoàn thiện.** Chỉ dẫn, Sổ tay, thành tựu ("Cao thủ về đội", "Thầy dạy trò": có người lên Giỏi), việc Cô Ba giao, bot thử tiền.
 
 ## Cần người dùng chốt

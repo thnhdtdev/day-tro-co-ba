@@ -137,11 +137,12 @@
       }
       // Xin tăng lương: làm đủ 6 tháng, 40% mỗi lần (cách nhau ít nhất 6 tháng)
       if (!Sit.waiting('nl-tang-luong')) {
-        const R = D().raise, ask = this.ids().find(id => { const x = S().list[id]; return !x.nam && m - x.since >= R.after && m - x.askM >= R.after; });
+        // Chỉ người hết lên bậc được (Cao thủ): còn lên bậc thì xin lương theo bậc mới (js/systems/hire.js tn-len-bac)
+        const R = D().raise, top = DTC.data.hire.tiers.length - 1, ask = this.ids().find(id => { const x = S().list[id]; return !x.nam && x.tier >= top && m - x.since >= R.after && m - x.askM >= R.after; });
         if (ask) { S().list[ask].askM = m; if (U.chance(R.chance)) { S().ask = ask; Sit.schedule('nl-tang-luong', null, null, U.int(from, 24) + 0.4); } }
       }
       // Bảo vệ làm biếng: bắt gặp ngủ gật
-      if (this.hired('baove') && this.mood('baove') === 'bieng' && U.chance(D().nap.chance) && !Sit.waiting('nl-ngu-gat')) Sit.schedule('nl-ngu-gat', null, null, U.int(from, 24) + 0.05);
+      if (this.napper && U.chance(D().nap.chance) && !Sit.waiting('nl-ngu-gat')) Sit.schedule('nl-ngu-gat', null, null, U.int(from, 24) + 0.05);
       // Tết: thưởng người làm
       if (DTC.Clock.month === 1 && this.ids().length && S().tetM !== m && !Sit.waiting('nl-thuong-tet')) { S().tetM = m; Sit.schedule('nl-thuong-tet', null, null, U.int(from, 8) + 0.4); }
     },
@@ -213,11 +214,11 @@
       const r = DTC.state.rooms.find(x => x.broken.length);
       if (!r) return;
       const kind = DTC.data.upgrades.breakdowns.find(b => b.id === r.broken[0]);
-      const cost = r10k(DTC.Upkeep.breakCost(kind) * this.breakMul);
+      const cost = DTC.Hire.freeFix(kind.id) ? 0 : r10k(DTC.Upkeep.breakCost(kind) * this.breakMul);   // biết sửa điện: đèn, quạt khỏi tốn tiền
       if (DTC.state.money < cost) return;
       st.bonAt = n;
       st.bonJob = { room: r.id, until: n + 0.1 };
-      DTC.Economy.add(-cost, this.callOf('tho') + ' sửa ' + kind.name.toLowerCase() + ' ' + r.id, 'sua');
+      if (cost) DTC.Economy.add(-cost, this.callOf('tho') + ' sửa ' + kind.name.toLowerCase() + ' ' + r.id, 'sua');
       r.broken.shift();
       const t = r.tenant && DTC.Tenants.get(r.tenant);
       if (t) t.happy = U.clamp(t.happy + 1, 0, 100);
@@ -229,12 +230,19 @@
     get wearMul() { return this.has('don') ? 1 - D().don.wear * this.mul('don') : 1; },
     get repBonus() { return this.has('don') ? Math.round(D().don.rep * this.mul('don') * 100) / 100 : 0; },
     parts(t) {
-      if (!this.has('don') || !t.traits.includes('sach-se')) return [];
-      return [{ v: Math.round(D().don.clean * this.mul('don')), why: this.callOf('don') + ' dọn sạch' }];
+      if (!this.has('don')) return [];
+      const out = [];
+      if (t.traits.includes('sach-se')) out.push({ v: Math.round(D().don.clean * this.mul('don')), why: this.callOf('don') + ' dọn sạch' });
+      if (t.traits.includes('kho-tinh') && this.trait('don') === 'sach-qua') out.push({ v: DTC.data.hire.fx.picky, why: this.callOf('don') + ' dọn kỹ, khó tính cũng ưng' });
+      return out;
     },
 
     // ----- Bảo vệ đêm (làm biếng thì chặn được với khả năng = hiệu quả) -----
-    guards(kind) { return this.has('baove') && D().baove.guards.includes(kind) && (this.mood('baove') !== 'bieng' || U.chance(Math.min(1, this.mul('baove')))); },
+    // Nét riêng của người đang làm (data/hire.js traits)
+    trait(id) { const x = this.has(id) && this.get(id); return x ? x.trait || null : null; },
+    // Bảo vệ làm biếng (mà không thính ngủ) thì hay ngủ gật
+    get napper() { return this.hired('baove') && this.mood('baove') === 'bieng' && this.get('baove').trait !== 'thinh-ngu'; },
+    guards(kind) { return this.has('baove') && D().baove.guards.includes(kind) && (!this.napper || U.chance(Math.min(1, this.mul('baove')))); },
     get nightGate() { return this.has('baove'); },
     get nightWatch() { return this.here('baove'); },
 
@@ -245,7 +253,7 @@
       const each = fn => { for (const id of this.ids()) fn(st.list[id], id); };
       switch (e.staff) {
         case 'raise': { const x = this.get(st.ask); if (x) { x.wage = Math.round(x.wage * (1 + D().raise.pct) / 50000) * 50000; if (x.mood === 'thuong') x.mood = 'cham'; } st.ask = null; break; }
-        case 'noRaise': { const x = this.get(st.ask); if (x && U.chance(D().raise.quit)) x.quitAt = m; st.ask = null; break; }
+        case 'noRaise': { const x = this.get(st.ask); if (x && U.chance(x.sour ? DTC.data.hire.grow.sourQuit : D().raise.quit)) x.quitAt = m; st.ask = null; break; }
         case 'napWarn': { const x = this.get('baove'); if (x) x.goodUntil = m + D().nap.months - 1; break; }
         case 'napCut': {
           const x = this.get('baove');
@@ -258,7 +266,7 @@
         case 'phatPlus': st.phatPlus = true; break;
         case 'tetHalf': each((x, id) => { DTC.Economy.add(-r10k(x.wage * D().tet.half), 'Thưởng Tết ' + this.callOf(id), 'nguoiLam'); if (x.mood === 'bieng') x.mood = 'thuong'; }); break;
         case 'tetSmall': each((x, id) => DTC.Economy.add(-D().tet.small, 'Thưởng Tết ' + this.callOf(id), 'nguoiLam')); break;
-        case 'tetNone': each(x => { if (U.chance(D().tet.quit)) x.quitAt = m; }); break;
+        case 'tetNone': each(x => { if (U.chance(D().tet.quit * (x.sour ? 1.75 : 1))) x.quitAt = m; }); break;
       }
       DTC.emit('staff:change', { id: null });
       return true;

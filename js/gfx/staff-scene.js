@@ -25,7 +25,7 @@
       out.push({ id: 'don', x: x0 + tri * (x1 - x0), y: FL[up ? 1 : 0].walk, dir: ph < 0.5 ? 'right' : 'left', frame: [1, 0, 2, 0][Math.floor(t * 4) % 4], prop: 'choi' });
     }
     if (ST().here('baove')) {
-      const nap = ST().mood('baove') === 'bieng' && h >= 1 && h < 4;
+      const nap = ST().napper && h >= 1 && h < 4;
       out.push({ id: 'baove', x: 46, y: FL[0].walk, dir: nap ? 'down' : 'right', frame: 0, prop: 'ghe', nap });
     }
     return out;

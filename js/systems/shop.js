@@ -158,7 +158,7 @@
     },
     capOf(id) { const x = this.item(id); return x.season || x.home ? x.cap : Math.round(x.cap * this.tier.cap / x.pack) * x.pack; },   // hàng mùa, hàng nhà trồng: chỗ bày cố định
     get queue() { return this.tier.queue || D().queue; },
-    get patience() { return D().patience * (this.tier.patience || 1); },
+    get patience() { const st = this.staff, H = DTC.data.hire.shop; return D().patience * (this.tier.patience || 1) * (st && st.tier >= H.patienceFrom ? H.patience : 1); },   // người trông bậc Giỏi trở lên nói chuyện có duyên: khách chịu chờ
     // Độ hay mua của món (tủ mát: món lạnh bán chạy)
     pop(x) {
       let p = x.pop * (x.cold && this.tier.cold ? this.tier.cold : 1);
@@ -232,6 +232,13 @@
       const a = this.wageFor(sh.staff.days);
       if (a) this.payOut(a, sh.staff.days);
       sh.staff.days = 0;
+      // Người trông báo nghỉ (không chịu lương, buồn vì bị bớt lương…): cuối tháng nghỉ
+      if (sh.staff.quitAt != null && sh.staff.quitAt <= m) {
+        const call = sh.staff.call;
+        sh.staff = null;
+        DTC.emit('shop:fire', { paid: 0, call, quit: true });
+        DTC.emit('staff:quit', { id: 'tiem', call, why: 'nghi' });
+      }
     },
     // Người trông tự nhập hàng: món nào dưới restockAt kệ (tính cả hàng đang chờ giao) thì đặt cho đầy.
     // Không đủ tiền (chừa lại staff.keep) thì nhập món bán chạy trước, tới đâu hay tới đó.
@@ -251,7 +258,12 @@
       }
       const cost = this.cost(want, true);
       if (short.length) DTC.emit('shop:autoFail', { items: short, cost });
-      if (cost && this.order(want, true)) { DTC.emit('shop:autoOrder', { items: want, cost }); return true; }
+      if (cost && this.order(want, true)) {
+        const now = this.staff && this.staff.trait === 'xe-may';            // người trông có xe máy: chạy đi lấy về liền trong đêm
+        if (now) this.deliver();
+        DTC.emit('shop:autoOrder', { items: want, cost, now });
+        return true;
+      }
       return false;
     },
     // Ki-ốt P1 đang mở tạp hoá: giành khách

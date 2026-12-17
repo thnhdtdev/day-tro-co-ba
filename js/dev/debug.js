@@ -42,6 +42,8 @@
 //   ?hui                 cô Tư rủ chơi hụi ngay · ?hui=1000000: đã vô dây góp 1tr · ?hui=be: đã vô dây chênh vênh, tin đồn tới ngay
 //   ?tuyen               tìm người làm: tiệm cấp 2, người xin trông tiệm tới liền (bé Ngân + 3 người bậc khác nhau) · =3: vào Chương 3, mỗi vị trí
 //                        dãy trọ thêm người quen + một người Cao thủ · =tim: tiệm cấp 2, chưa ai tới (thử kênh tìm người)
+//                        tình huống (Chương 3, người trông tiệm): =lenbac (lên tay nghề) · =hoc (Tập sự xin tiền học) · =gianh (chú Hai rủ, Trọ Xanh
+//                        cạnh tranh) · =chau (nhờ người quen, chú Bảy dắt cháu tới) · =buon (người trông bị bớt lương đang buồn)
 //   ?tiem                tiệm tạp hoá đã mở, đầy kệ · ?tiem=het: đã mở, hết sạch hàng · ?tiem=dong: khách tới liên tục (thử Tính hết)
 //                        ?tiem=hoi: nhiều khách xin ghi sổ / mặc cả · ?tiem=hu: trứng mai hư
 //                        ?tiem=cap3: tiệm cấp 3 (cap1–cap5) · ?tiem=nguoi: cấp 4, bé Ngân trông tiệm, tự nhập hàng
@@ -400,7 +402,16 @@
         if (p.tiem === 'hoi') { const D = DTC.data.shop; D.customers.base = 10; D.tenantChance = 0.9; D.credit.chance = 1; D.prices.thuong.haggle = 0.5; }
         if (p.tuyen) {                                // tìm người làm (KICH-BAN-TUYEN-NGUOI.md): người xin việc tới liền
           if (s.shop.lvl < 2) s.shop.lvl = 2;
-          if (p.tuyen !== 'tim') setTimeout(() => {
+          const H = DTC.Hire, m = s.time.m, at = () => s.time.day + s.time.t + 0.05, one = ['lenbac', 'hoc', 'gianh', 'chau', 'buon'].includes(p.tuyen);
+          if (one) setTimeout(() => {
+            const put = t => { const c = H.debugAdd('tiem', t); H.take(c.pid, null, p.tuyen === 'buon'); return DTC.Shop.staff; };
+            if (p.tuyen === 'lenbac') { const x = put(1); x.since = x.lvM = m - 6; H.ask('tn-len-bac', { role: 'tiem' }, at()); }
+            if (p.tuyen === 'hoc') { const x = put(0); x.since = x.lvM = m - 2; H.ask('tn-hoc-nghe', { role: 'tiem' }, at()); }
+            if (p.tuyen === 'gianh') { const x = put(2); x.since = m - 7; Object.assign(s.rival, { open: true, openM: m - 6, mode: 'canh' }); x.poached = true; H.ask('tn-bi-gianh', { role: 'tiem' }, at()); }
+            if (p.tuyen === 'chau') { s.hood.rep = Math.max(s.hood.rep, 60); DTC.data.hire.refer.chance = 1; s.hire.met.ngan = true; H.startHunt('tiem', 'quen'); s.hire.hunts.tiem.at = [at()]; }
+            if (p.tuyen === 'buon') { const x = put(1); x.sourUntil = m + 6; }
+          }, 300);
+          if (p.tuyen !== 'tim' && !one) setTimeout(() => {
             for (const id of DTC.Hire.openRoles) {
               DTC.Hire.debugArrive(id);
               for (const t of id === 'tiem' ? [0, 2, 3] : [3]) DTC.Hire.debugAdd(id, t);
