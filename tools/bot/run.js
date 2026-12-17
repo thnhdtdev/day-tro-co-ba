@@ -2,6 +2,8 @@
 //   EXE=<đường dẫn chrome-headless-shell> node tools/bot/run.js [seed] [số tháng] [kiểu]
 //   kiểu: day (chỉ lo dãy trọ, không đụng nhà) · nha30 (dành 30% tiền dư cho nhà, không để dành xây) · menha (Chương 1 30%, Chương 2 50%,
 //         sau đó 90%, để dành xây cấp nhà) · nangphong (lo dãy trọ, dư bao nhiêu nâng cấp phòng bấy nhiêu)
+//         Chương 3 (Bước 8D, chạy ~40 tháng cho hết Chương 3): ch3luoi (không đụng tính năng mới, không nâng cấp phòng) ·
+//         ch3 (vay xây tầng 3, 1 căn hộ, chú Bốn + chị Út, tìm khách, bộ nội thất hợp gu) · ch3dautu (tự bỏ tiền tầng 3, 2 căn hộ, đủ 4 người làm)
 //   In tiền mỗi quý, tháng lên từng hạng nhà / cấp nhà, số tháng âm tiền. Bot chơi trong trang: tools/bot/bot-core.js, chi tiêu nhà: pol-home.js.
 const { chromium } = require('playwright-core');
 (async () => {
@@ -11,6 +13,9 @@ const { chromium } = require('playwright-core');
     nangphong: { roomUp: true },
     nha30: { roomUp: false, home: true, FRAC: [0.3, 0.3, 0.3], SAVE: 0 },
     menha: { roomUp: false, home: true, FRAC: [0.3, 0.5, 0.9], SAVE: 1 },
+    ch3luoi: { roomUp: false, opts: {} },
+    ch3: { roomUp: false, opts: { tang3: 'vay', canho: 1, staff: ['bon', 'ut'], ads: true, sets: true } },
+    ch3dautu: { roomUp: false, opts: { tang3: 'tien', canho: 2, staff: ['phat', 'bon', 'ut', 'khanh'], ads: true, sets: true } },
   }[kind];
   if (!KIND) { console.log('Kiểu không có: ' + kind); process.exit(1); }
   const b = await chromium.launch({ executablePath: process.env.EXE || undefined });
@@ -24,13 +29,20 @@ const { chromium } = require('playwright-core');
     await p.evaluate(k => { window.FRAC = k.FRAC; window.SAVE = k.SAVE; }, KIND);
     await p.addScriptTag({ path: __dirname + '/pol-home.js' });
   }
-  const r = await p.evaluate(([m, k]) => BOT.run(Object.assign({ months: +m }, window.POLICY || {}, { roomUp: k.roomUp })), [months, KIND]);
+  const r = await p.evaluate(([m, k]) => BOT.run(Object.assign({ months: +m }, window.POLICY || {}, { roomUp: k.roomUp }, k.opts || {})), [months, KIND]);
   const tr = n => (n / 1e6).toFixed(0) + 'tr';
   console.log('Ván seed ' + seed + ', ' + months + ' tháng, kiểu ' + kind + ' (' + (r.ms / 1000).toFixed(1) + ' giây)' + (r.lost ? ' · THUA: ' + r.lost : ''));
   for (const x of r.months) if (x.m % 3 === 0) console.log('  T' + x.m + ' · Chương ' + x.ch + ' · tiền ' + tr(x.money) + (x.debt ? ' · nợ ' + tr(x.debt) : '') + ' · người thuê ' + x.tenants + ' · tiệm cấp ' + x.shop + ' · Sang ' + x.sang + ' · hạng ' + x.rank + ' · nhà cấp ' + x.tier);
   const first = {};
   for (const x of r.months) { for (let i = 1; i <= x.rank; i++) if (first['hạng ' + i] == null) first['hạng ' + i] = x.m; if (first['nhà ' + x.tier] == null) first['nhà ' + x.tier] = x.m; }
   console.log('Lên lần đầu (tháng): ' + JSON.stringify(first));
+  // Chương 3: từng tháng (dư = thu + chi của tháng), mục tiêu chương
+  const c3 = r.months.filter(x => x.ch === 3);
+  if (c3.length) {
+    console.log('Chương 3 (T là tháng trong chương):');
+    for (const x of c3) console.log('  T' + x.k3 + ' · tiền ' + tr(x.money) + (x.debt ? ' · nợ ' + tr(x.debt) : '') + ' · dư ' + tr(x.net) + ' · người thuê ' + x.tenants + ' · bỏ đi mùa metro ' + x.metroLost + ' · sao ' + x.rep.toFixed(1) + (x.staff ? ' · người làm ' + x.staff : '') + (x.sets ? ' · bộ ' + x.sets : ''));
+    console.log('Mục tiêu Chương 3: ' + JSON.stringify(r.ch3done || r.ch3goals));
+  }
   console.log('Tháng âm tiền: ' + r.months.filter(x => x.money < 0).length + ' · việc lớn: ' + (r.log.join('; ') || 'không'));
   if (errs.length || r.err.length) console.log('LỖI:', errs.concat(r.err).slice(0, 5));
   await b.close();

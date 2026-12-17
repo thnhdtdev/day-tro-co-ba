@@ -119,6 +119,7 @@
         net: last ? last.income + last.spend : null, inc: last ? last.income : null, exp: last ? last.spend : null,
         shop: s.shop.lvl, sang: DTC.Home.sang, rank: DTC.Home.rankIndex, tier: H.tier, nha: last && last.nha ? last.nha : null,
         homeSpent: H.spent, monthly: DTC.Home.monthly,
+        k3: s.time.m - s.chapter.startM, metroLost: s.chapter.metroLost || 0, rep: s.rep, staff: DTC.Staff.ids().length, sets: DTC.Furnish.count,   // Chương 3
       });
     },
     async run(opts) {
@@ -138,7 +139,9 @@
         if (day !== lastDay) { lastDay = day; dayPolicy(opts); }
         if (guard % 40 === 0) await sleep(0);
       }
-      return { ms: Math.round(performance.now() - t0), lost: S().lost || null, months: BOT.months, err: BOT.err, log: BOT.log.slice(-20) };
+      const c3 = S().chapter.done[3];
+      return { ms: Math.round(performance.now() - t0), lost: S().lost || null, months: BOT.months, err: BOT.err, log: BOT.log.slice(-20),
+        ch3done: c3 || null, ch3goals: DTC.Chapters.n === 3 ? DTC.Chapters.goals() : null };
     },
   };
 })();
