@@ -1,6 +1,6 @@
 # Dãy Trọ Cô Ba — Kịch bản Chương 4: Dãy thứ hai
 
-Cập nhật: 17/12/2026 · Nối tiếp [KICH-BAN-V2.md](KICH-BAN-V2.md) (mục "Dãy trọ thứ hai", "Kết thúc lớn", Bước 8) và [KICH-BAN-CHUONG-3.md](KICH-BAN-CHUONG-3.md).
+Cập nhật: 17/12/2026 (hẻm 47 không bán được; kết thúc lớn đổi thành cột mốc, có Chương 5) · Nối tiếp [KICH-BAN-V2.md](KICH-BAN-V2.md) (mục "Dãy trọ thứ hai", "Kết thúc lớn" (ở đây đổi thành Cột mốc năm thứ 4), Bước 8) và [KICH-BAN-CHUONG-3.md](KICH-BAN-CHUONG-3.md).
 
 Mọi giá là **giá trong game**, nắn theo tiền phòng hẻm 47 lúc metro chạy (khoảng 2–2,5tr). Con số chỉnh lại bằng bot ở bước cuối. Tên, chuyện, tình huống và luật là phần chốt kỹ để khỏi sửa nhiều lần.
 
@@ -16,7 +16,7 @@ Mọi giá là **giá trong game**, nắn theo tiền phòng hẻm 47 lúc metro
 8. [Trọ Xanh trong Chương 4](#trọ-xanh-trong-chương-4)
 9. [Hẻm 47 trong Chương 4](#hẻm-47-trong-chương-4)
 10. [Người đặc biệt mới](#người-đặc-biệt-mới)
-11. [Kết thúc lớn](#kết-thúc-lớn)
+11. [Cột mốc năm thứ 4](#cột-mốc-năm-thứ-4)
 12. [Danh sách tình huống](#danh-sách-tình-huống)
 13. [Nối với các phần đã có](#nối-với-các-phần-đã-có)
 14. [Tiền và cân bằng](#tiền-và-cân-bằng)
@@ -24,7 +24,7 @@ Mọi giá là **giá trong game**, nắn theo tiền phòng hẻm 47 lúc metro
 16. [Kỹ thuật](#kỹ-thuật)
 17. [Các bước làm](#các-bước-làm)
 18. [Cần người dùng chốt](#cần-người-dùng-chốt)
-19. [Ngoài phạm vi](#ngoài-phạm-vi)
+19. [Ngoài phạm vi (để Chương 5 trở đi)](#ngoài-phạm-vi-để-chương-5-trở-đi)
 
 ## Tổng quan
 
@@ -34,12 +34,12 @@ Chương này là **mở rộng ra ngoài hẻm**:
 
 - **Tháng 0–2:** đi xem, chọn và sang lại dãy thứ hai (ba khu mới, hoặc Trọ Xanh nếu chú Hai còn chờ). Bàn giao, sửa dãy cũ xuống cấp, tìm quản lý.
 - **Tháng 3–9:** chạy hai dãy cùng lúc. Mình đứng dãy nào thì chơi đầy đủ dãy đó, dãy kia **quản lý lo** (chạy ngầm), có chuyện thì quản lý gọi điện.
-- **Tháng 10–11:** dồn sức cho **kết thúc lớn**. Cuối chương Cô Ba về, tuỳ cách mình làm mà ra một trong các kết thúc.
+- **Tháng 10–11:** dồn sức cho **cột mốc năm thứ 4**. Cuối chương Cô Ba về, tuỳ cách mình làm mà ra một trong ba cột mốc. **Game không kết thúc**: tháng sau vào Chương 5 (người dùng chốt 17/12/2026).
 
 **Câu hỏi lớn người chơi tự trả lời:**
 - Chọn khu nào: rẻ mà đông (Làng Đại Học), ở lâu mà hay khất (Khu Công Nghiệp), đắt mà khó chiều (Phố Trung Tâm), hay quen thuộc ngay trong hẻm (Trọ Xanh)?
 - Mình ngồi dãy nào nhiều hơn? Dãy nào giao cho quản lý?
-- Môi giới trả giá tỷ bạc cho dãy hẻm 47: bán hay giữ?
+- Môi giới trả giá tỷ bạc cho dãy hẻm 47: có xiêu lòng không? (Hẻm 47 là nhà Cô Ba giao, **không bán được**: chỉ là lời dụ, xem mục [Anh Quân hỏi mua](#anh-quân-hỏi-mua-c4-moi-gioi-tháng-6).)
 
 **Cái mới mở ra:**
 
@@ -50,7 +50,8 @@ Chương này là **mở rộng ra ngoài hẻm**:
 | Chạy ngầm | Dãy mình không đứng vẫn chạy: quản lý cho thuê, thu tiền, gọi điện khi có chuyện |
 | Chuyện theo khu | Mỗi khu có mùa riêng, hàng xóm riêng, 4–5 tình huống riêng, một người đặc biệt |
 | Trọ Xanh | Mua lại từ chú Hai, hoặc chủ mới mở chuỗi trọ kiểu mới |
-| Kết thúc lớn | Ông trùm phòng trọ, Chủ trọ có tâm, Bán dãy trọ, Siết nhà |
+| Cột mốc năm thứ 4 | Ông trùm phòng trọ, Chủ trọ có tâm, Năm thứ tư. Không phải kết thúc: tháng sau vào Chương 5 |
+| Anh Quân hỏi mua | Môi giới trả giá tỷ bạc cho hẻm 47: lời dụ, bấm Bán thì Cô Ba với người thuê can, giữ lại thì được khen |
 
 **Giữ tinh thần game:**
 - Ít bấm mà có quyết định. Hai dãy không có nghĩa là bấm gấp đôi: dãy kia tự chạy, chỉ gọi mình khi cần quyết.
@@ -87,15 +88,14 @@ Chương này là **mở rộng ra ngoài hẻm**:
 | `rep4` | Hẻm 47 vẫn từ 4 sao | Danh tiếng hẻm 47 cuối chương ≥ 4 |
 | `loi40` | Một tháng lời 40 triệu | Có một tháng mà **dư** (thu trừ chi cả hai dãy, đã trừ lương, trả nợ) từ 40tr |
 
-Bán dãy hẻm 47 (kết thúc Bán dãy trọ) thì ván dừng ở kết thúc, không chấm mục tiêu.
 
 ### Cô Ba gọi hết chương (outro)
 
-Thay bằng **cắt cảnh kết thúc lớn** (xem [Kết thúc lớn](#kết-thúc-lớn)). Thưởng 20tr cộng trước cắt cảnh.
+Thay bằng **cắt cảnh cột mốc** (xem [Cột mốc năm thứ 4](#cột-mốc-năm-thứ-4)). Thưởng 20tr cộng trước cắt cảnh. Cuối cảnh Cô Ba gợi chuyện năm sau (móc sang Chương 5).
 
 ### Mở tính năng (unlocks)
 
-`banDo` (bản đồ) · `day2` (sang lại dãy) · `chayNgam` (dãy không đứng) · `khu` (chuyện theo khu) · `ketThuc` (kết thúc lớn). Mỗi bước làm xong thì thêm unlock của bước đó, để làm dở vẫn chơi được.
+`banDo` (bản đồ) · `day2` (sang lại dãy) · `chayNgam` (dãy không đứng) · `khu` (chuyện theo khu) · `cotMoc` (cột mốc năm thứ 4). Mỗi bước làm xong thì thêm unlock của bước đó, để làm dở vẫn chơi được.
 
 ## Lịch 12 tháng
 
@@ -109,12 +109,12 @@ Tháng tính từ 0 (tháng 8). "Hẹn" là tình huống có ngày cố định
 | 3 (T11) | Ngày 8 **mở rộng đường** ở hẻm 47 (`ev-mo-duong`, đã có) | |
 | 4 (T12) | **Trọ Xanh chủ mới khai trương** (nếu mình không mua) | Noel |
 | 5 (T1) | Tết: Khu Công Nghiệp về quê đồng loạt (`kcn-ve-que`) | |
-| 6 (T2) | **Môi giới trả giá thật** cho dãy hẻm 47 (`c4-moi-gioi`) → có thể bán | |
+| 6 (T2) | **Môi giới trả giá thật** cho dãy hẻm 47 (`c4-moi-gioi`): lời dụ, không bán được | |
 | 7 (T3) | Phố Trung Tâm kiểm tra phòng cháy (`tt-pccc`) | |
 | 8 (T4) | Chuyện khu | Nóng |
 | 9 (T5) | Cô Ba gọi nhắc: "Hai tháng nữa cô về đó nghen" (`c4-coba-nhac`) | |
 | 10 (T6) | Làng Đại Học mùa thi, đầu hè vắng | |
-| 11 (T7) | **Cô Ba về** · tổng kết chương · **kết thúc lớn** | |
+| 11 (T7) | **Cô Ba về** · tổng kết chương · **cột mốc năm thứ 4** | |
 
 ## Chọn dãy thứ hai
 
@@ -240,7 +240,7 @@ Mỗi nơi là **một cảnh riêng** (như Nhà mình ở xóm Hoa Sứ), vẽ
 
 - Dãy kia có chuyện cần quyết (tình huống có đánh dấu `remote`): hộp hiện với chân dung quản lý, tiêu đề "📞 Anh Phát gọi từ Làng Đại Học", **lựa chọn y như tình huống thường**. Không cần chạy qua.
 - Tối đa **2 cuộc gọi mỗi tháng** mỗi dãy, còn lại quản lý tự chọn phương án tốt (anh Phát đã có `Staff.bestChoice`).
-- Chuyện lớn (bàn giao, người đặc biệt, kết thúc) **không gọi**: chờ mình tới, dãy đó có dấu "!" trên Bản đồ, quá 7 ngày thì quản lý tự chọn.
+- Chuyện lớn (bàn giao, người đặc biệt, cột mốc) **không gọi**: chờ mình tới, dãy đó có dấu "!" trên Bản đồ, quá 7 ngày thì quản lý tự chọn.
 
 ### Người làm theo dãy
 
@@ -295,30 +295,40 @@ Mỗi khu một người, tới xem phòng ở tháng 2–4 sau khi có dãy (Tr
 | **Chị Lụa** tổ trưởng | Khu Công Nghiệp · công nhân | (1) Hỏi thuê 3 phòng một lúc cho cả tổ, giảm 10% ở đủ 12 tháng: đồng ý / không. (2) Nhà máy cắt giảm, chị xin khất cho cả tổ một tháng: cho / không. (3) Nếu đã giúp: chị nghỉ xưởng, mở **quán cơm công nhân** ngay cổng dãy (như ki-ốt nhỏ, mỗi tháng 1,5tr mặt bằng, cả dãy +1). |
 | **Anh Leo** giáo viên tiếng Anh | Phố Trung Tâm · nước ngoài | Viết blog "Phòng Đẹp Sài Gòn". (1) Ở thử, chấm điểm từng thứ: thiếu gì than nấy. (2) Mời bạn bè nước ngoài qua chơi tối thứ Bảy, ồn: cho / nhắc nhở. (3) Viết bài về dãy: điểm cao (sao +0,5, nước ngoài ×2 trong 3 tháng) hay điểm thấp (sao −0,3), tuỳ hài lòng của anh lúc đó. |
 
-## Kết thúc lớn
+## Cột mốc năm thứ 4
 
-Xét ở **tổng kết tháng 11 Chương 4** (tháng 7, Cô Ba về), trừ Bán dãy trọ (lúc chọn bán) và Siết nhà (lúc phá sản).
+**Không phải kết thúc game** (người dùng chốt 17/12/2026: đổi "kết thúc lớn" thành cột mốc, làm tiếp Chương 5). Bốn năm với Cô Ba khép lại một vòng, rồi game đi tiếp.
 
-| Kết thúc | Điều kiện | Chuyện gì xảy ra |
+Xét ở **tổng kết tháng 11 Chương 4** (tháng 7, Cô Ba về). Mỗi ván ra đúng một cột mốc (cái đầu tiên đạt theo thứ tự trong bảng).
+
+| Cột mốc | Điều kiện | Chuyện gì xảy ra |
 | --- | --- | --- |
 | **Ông trùm phòng trọ hẻm 47** | Có hai dãy, **hết nợ ngân hàng**, cả hai dãy từ 4 sao | Cả hẻm làm tiệc, Cô Ba trao **giấy tờ dãy trọ** cho mình (đứng tên chủ). Danh hiệu "Ông trùm hẻm 47" ở hồ sơ |
 | **Chủ trọ có tâm** | Hẻm 47 từ 4,5 sao **và** có người ở từ 3 năm (36 tháng) | Người thuê cũ (sổ người đã dọn đi) về họp mặt, chụp ảnh chung, Cô Ba khóc. Cô Ba vẫn trao giấy tờ |
-| **Bán dãy trọ** | Chọn bán khi môi giới trả giá (tháng 6) | Có tiền tỷ; người thuê dọn đi, tiệc chia tay buồn mà vui. Ván kết thúc ở đây |
 | **Năm thứ tư** (bình thường) | Không đạt cái nào ở trên | Cô Ba về chơi, khen, hẹn năm sau. Vẫn trao giấy tờ nếu đạt từ 3/4 mục tiêu chương |
-| **Ngân hàng siết nhà** | Phá sản (âm tiền 2 tháng liền khi còn nợ) | Như cũ, chơi lại từ bản đầu chương |
+
+- **Ngân hàng siết nhà** không phải cột mốc mà là **thua** như các chương trước: phá sản (âm tiền 2 tháng liền khi còn nợ) thì chơi lại từ bản đầu chương.
 
 - Đạt cả Ông trùm lẫn Có tâm: cắt cảnh **Ông trùm**, cuối cảnh thêm khung "người thuê cũ về chung vui"; cả hai thành tựu đều nhận.
-- **Cắt cảnh** (như cắt cảnh Siêu VIP đã có): Cô Ba đi xe khách từ Đà Lạt xuống, vào hẻm, mọi người chào; cảnh riêng theo kết thúc; khung **tổng kết 4 năm** (số người từng ở, đám cưới, em bé, tiền đã thu, sao cao nhất, người ở lâu nhất, tầng đã xây, dãy thứ hai).
-- **Sau kết thúc** (trừ Bán dãy và Siết nhà): **chơi tiếp không giới hạn**, năm 5 trở đi không có chương, vẫn có lễ trong năm, chuyện ngẫu nhiên, Nhà mình.
-- Kết thúc đã đạt ghi vào **Thành tựu** (mục mới "Kết thúc", 4 cái).
+- **Cắt cảnh** (như cắt cảnh Siêu VIP đã có): Cô Ba đi xe khách từ Đà Lạt xuống, vào hẻm, mọi người chào; cảnh riêng theo cột mốc; khung **tổng kết 4 năm** (số người từng ở, đám cưới, em bé, tiền đã thu, sao cao nhất, người ở lâu nhất, tầng đã xây, dãy thứ hai).
+- **Sau cột mốc: tháng sau vào Chương 5**, như mọi lần sang chương (chapters.js monthStart). Kịch bản Chương 5 viết riêng (`KICH-BAN-CHUONG-5.md`, chưa có). Khi bản game chưa có Chương 5 thì Chương 5 để `soon` như Chương 4 bây giờ: chơi tiếp tự do, Cô Ba báo "Chương 5 sẽ có ở bản sau", cập nhật xong thì đầu tháng kế tiếp vào Chương 5. Lời Cô Ba mời ủng hộ hết chương tự nói "đang ráng làm Chương 5" (support.js lấy chương `soon` đầu tiên).
+- Ý cho Chương 5 trở đi: xem [Ngoài phạm vi](#ngoài-phạm-vi-để-chương-5-trở-đi).
+- Cột mốc đã đạt ghi vào **Thành tựu** (mục mới "Cột mốc", 3 cái: Ông trùm, Có tâm, Năm thứ tư) + 2 cái của anh Quân: **Giữ nhà cho Cô Ba** (từ chối ngay), **Suýt bán** (bấm Bán rồi được can).
 
-### Bán dãy trọ (`c4-moi-gioi`, tháng 6)
+### Anh Quân hỏi mua (`c4-moi-gioi`, tháng 6)
 
-- Anh Quân (môi giới, có từ Chương 3) quay lại với giá thật: `BigEvents.brokerPrice` (đã có: 2,5 tỷ cho nhà 2 tầng, mỗi tầng thêm 600tr).
+Hẻm 47 là nhà Cô Ba giao, chuyện người thuê, hàng xóm, Nhà mình đều nằm ở đây, nên **không bán được** (người dùng chốt 17/12/2026, ý 1). Anh Quân chỉ là **lời dụ** cho có drama: người chơi được thấy dãy trọ mình đáng bao nhiêu, rồi tự chọn giữ.
+
+- Anh Quân (môi giới, có từ Chương 3) quay lại với giá thật: `BigEvents.brokerPrice` (đã có: 2,5 tỷ cho nhà 2 tầng, mỗi tầng thêm 600tr). Từ lúc này tab **Tài sản** ghi thêm một dòng "Anh Quân trả: … tỷ" cạnh giá dãy hẻm 47 (chỉ để xem, không cộng vào tổng).
 - Lựa chọn:
-  - **Bán:** hỏi lại một lần ("Bán rồi là hết đó nghen con"). Đồng ý → cắt cảnh Bán dãy trọ. **Ván lưu bản trước khi bán** (`-truoc-ban`): xem xong được chọn **Quay lại trước khi bán** (chơi tiếp như chưa bán) hoặc **Ván mới**.
-  - **Không bán, giữ cho Cô Ba:** cô Tư kể cả hẻm khen, uy tín khu phố +5. Mở thoại người thuê "Nghe nói chủ không bán, mừng ghê".
-  - **Để con suy nghĩ:** tháng 9 anh Quân hỏi lại lần cuối, giá −10%.
+  - **Không bán, giữ cho Cô Ba:** cô Tư kể cả hẻm khen, uy tín khu phố +5, cả dãy +3 hài lòng. Mở thoại người thuê "Nghe nói chủ không bán, mừng ghê". Thành tựu **Giữ nhà cho Cô Ba**.
+  - **Bán:** chưa bán liền, hẹn ký giấy hôm sau. Tối đó chuỗi **`c4-ban-hut`** (không bỏ qua được):
+    1. Cô Ba gọi video: "Con tính bán thiệt hả? Cô không cấm, mà cô buồn lắm nghen…"
+    2. Người ở lâu nhất dãy gõ cửa (thoại theo người: bác Sáu, anh Tuấn, hay người thuê lâu nhất) năn nỉ: "Chủ bán rồi tụi em biết đi đâu…". Nếu đang có người đặc biệt ở thì họ nói thêm một câu.
+    3. Chỉ một lựa chọn: **"Thôi, con giữ"**. Anh Quân nhắn "Tiếc ghê, có gì gọi anh".
+    - Kết quả: uy tín khu phố +2, người ở lâu nhất +10 hài lòng, Cô Ba +2 (`cobaScore`), thoại người thuê "Hú hồn, tưởng chủ bán thiệt". Thành tựu **Suýt bán**. Không mất tiền, không mất ván.
+  - **Để con suy nghĩ:** tháng 9 anh Quân hỏi lại lần cuối, **giá +10%** (dụ mạnh hơn), lần này chỉ còn Bán / Giữ (hai nhánh như trên). Không trả lời trước hạn thì coi như Giữ, không có thưởng.
+- Bán dãy thứ hai (dãy mua ở Chương 4) vẫn để ngoài phạm vi; có thể mở ở chương sau.
 
 ## Danh sách tình huống
 
@@ -326,8 +336,9 @@ Xét ở **tổng kết tháng 11 Chương 4** (tháng 7, Cô Ba về), trừ B�
 | --- | --- | --- |
 | `c4-vay` | T0 ngày 3 | Chọn dãy |
 | `c4-ban-giao` | 1 ngày sau khi sang tên (4 bản theo khu) | Chọn dãy |
-| `c4-moi-gioi` | T6 (hỏi lại T9 nếu "suy nghĩ") | Kết thúc |
-| `c4-coba-nhac` | T9 | Kết thúc |
+| `c4-moi-gioi` | T6 (hỏi lại T9 nếu "suy nghĩ") | Anh Quân hỏi mua |
+| `c4-ban-hut` | Tối hôm bấm Bán (chuỗi: Cô Ba gọi → người ở lâu nhất năn nỉ) | Anh Quân hỏi mua |
+| `c4-coba-nhac` | T9 | Cột mốc |
 | `dh-nhap-hoc`, `dh-o-ghep`, `dh-thi`, `dh-he`, `dh-ktx` | Làng Đại Học, theo mùa / ngẫu nhiên | Khu |
 | `kcn-khat`, `kcn-tang-ca`, `kcn-ve-que`, `kcn-cat-giam`, `kcn-xe-dua-don` | Khu Công Nghiệp | Khu |
 | `tt-pccc`, `tt-gui-xe`, `tt-cong-ty`, `tt-ngan-ngay`, `tt-review` | Phố Trung Tâm | Khu |
@@ -371,8 +382,8 @@ Xét ở **tổng kết tháng 11 Chương 4** (tháng 7, Cô Ba về), trừ B�
 | **Tìm khách** | Mỗi dãy treo bảng, đăng nhóm, giảm giá riêng. |
 | **Tiệm tạp hoá** | Vắng chủ: có người trông thì bán 80%, không thì đóng. |
 | **Việc Cô Ba giao** | Nhóm nhiệm vụ Chương 4: "Đi xem 3 nơi", "Sang lại dãy thứ hai", "Có quản lý dãy thứ hai", "Kín phòng dãy thứ hai", "Dãy thứ hai 4 sao", "Tháng lời 40 triệu", "Trả bớt nợ ngân hàng"; việc giao thêm có việc Chương 4 (sửa phòng dãy hai, kê bộ nội thất dãy hai, nghe quản lý gọi…). |
-| **Thành tựu** | Mục mới **Hai dãy** (khoảng 8 cái: Chủ hai dãy, Sinh viên cả dãy, Công nhân tình nghĩa, Phố sang, Trọ Xanh của mình, Quản lý tin cậy, Đi đi về về (đi 30 chuyến), Chương 4 trọn vẹn) + mục **Kết thúc** (4 cái). |
-| **Chỉ dẫn + Sổ tay** | Chỉ dẫn: `chuong-4`, `ban-do`, `di-xem`, `day-hai`, `chay-ngam`, `quan-ly-goi`, `moi-gioi`. Sổ tay mục mới: Dãy thứ hai, Bản đồ & đi lại, Dãy vắng chủ, Kết thúc lớn. |
+| **Thành tựu** | Mục mới **Hai dãy** (khoảng 8 cái: Chủ hai dãy, Sinh viên cả dãy, Công nhân tình nghĩa, Phố sang, Trọ Xanh của mình, Quản lý tin cậy, Đi đi về về (đi 30 chuyến), Chương 4 trọn vẹn) + mục **Cột mốc** (3 cột mốc + Giữ nhà cho Cô Ba + Suýt bán). |
+| **Chỉ dẫn + Sổ tay** | Chỉ dẫn: `chuong-4`, `ban-do`, `di-xem`, `day-hai`, `chay-ngam`, `quan-ly-goi`, `moi-gioi`. Sổ tay mục mới: Dãy thứ hai, Bản đồ & đi lại, Dãy vắng chủ, Cột mốc năm thứ 4. |
 | **Quản lý** | Tổng quan có công tắc **Cả hai dãy / Hẻm 47 / Dãy hai**. Tài sản: thêm dãy thứ hai (theo giá sang lại, cộng nâng cấp). Thu chi: tách nguồn theo dãy. Sổ người thuê: lọc theo dãy. |
 | **Album người thuê** | Ghi ở dãy nào. |
 
@@ -415,7 +426,7 @@ Xét ở **tổng kết tháng 11 Chương 4** (tháng 7, Cô Ba về), trừ B�
 - **Thẻ đi xem dãy bán lại** (tháng 0–2): như mô tả ở [Đi xem](#đi-xem).
 - **Hộp Quản lý gọi:** chân dung quản lý, khung điện thoại, tên dãy.
 - **Tổng kết tháng:** khối "Quản lý thu" của dãy kia.
-- **Cắt cảnh kết thúc + khung tổng kết 4 năm.**
+- **Cắt cảnh cột mốc + khung tổng kết 4 năm.**
 
 ## Kỹ thuật
 
@@ -428,7 +439,7 @@ Xét ở **tổng kết tháng 11 Chương 4** (tháng 7, Cô Ba về), trừ B�
 | Nhà theo khu | `data/house.js` → `data/houses.js` (mới: `hem47` là bản hiện tại, thêm `dh`, `kcn`, `tt`; Trọ Xanh `tx` 6 phòng) · `js/systems/house.js` `House.use(id)` | Hình học phòng, tầng, cầu thang theo dãy. Trọ Xanh dùng hình Trọ Xanh trong `hood-scene.js` khi nhìn từ hẻm 47, bước vào thì cảnh riêng 6 phòng. |
 | Khu | `data/branches.js` (mới: giá, giá hợp lý, tỉ lệ kiểu người, mùa, hàng xóm chính, tình huống) · `js/gfx/branch-scene.js` (nền từng khu) | Cảnh hẻm 47 (hood, metro, shop, kiosk, spots) chỉ vẽ khi đang đứng hẻm 47. Place giữ `'day'`, nền đổi theo `Props.cur`. |
 | Bản đồ | `js/ui/map.js` (mới, `#map`), `js/gfx/map-art.js` | Đi lại: `Props.travel(to)` khoá thao tác, nhảy giờ theo xe (`Garage`), chạy cảnh xe ngắn. |
-| Kết thúc | `data/endings.js` (mới) · `js/systems/endings.js` (đã có cho V1, thêm kết thúc lớn) · `js/ui/ending-scene.js` | Cắt cảnh dựa trên cắt cảnh Siêu VIP (`home-story-ui.js`). Bản lưu `-truoc-ban`. |
+| Cột mốc | `data/endings.js` (mới) · `js/systems/endings.js` (đã có cho V1, thêm cột mốc năm thứ 4) · `js/ui/ending-scene.js` | Cắt cảnh dựa trên cắt cảnh Siêu VIP (`home-story-ui.js`). Xong cảnh thì Chương 5 (`soon` khi chưa có). |
 | Người làm | `js/systems/staff.js`, `js/systems/hire.js` | `state.staff` đã nằm trong phần riêng mỗi dãy nên tự tách. `Hire` thêm `prop` cho người xin việc. |
 | Lưu game | `js/core/save.js` | Bản lưu v25, hàm nâng: `state.props = { cur: 'hem47', list: {}, travel: null }`, ván cũ thành dãy `hem47`. |
 | Thử nhanh | `js/dev/debug.js` | `?chuong=4`, `?bando`, `?day2=dh` / `kcn` / `tt` / `tx` (đã sang lại, đứng ở dãy đó), `?day2=dh&o=hem47` (có dãy hai, đứng hẻm 47), `?quanlygoi`, `?moigioi4`, `?ketthuc=trum` / `tam` / `ban` / `thuong` |
@@ -445,26 +456,29 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 3. **Chạy ngầm đầy đủ + Quản lý gọi.** Bảng chạy ngầm, người làm theo dãy, bé Ngân / anh Phát lên quản lý, tổng kết tháng hai dãy, thanh trên, tiệm khi vắng.
 4. **Chuyện theo khu.** Mùa từng khu, 15 tình huống khu, ba hàng xóm chính.
 5. **Người đặc biệt + Trọ Xanh.** Bảo, chị Lụa, anh Leo; tiễn chú Hai; Ổ Mây và chị Diễm; cổng hẹp sau mở rộng đường.
-6. **Kết thúc lớn.** Môi giới tháng 6, bán dãy, bốn kết thúc, cắt cảnh, tổng kết 4 năm, chơi tiếp sau kết thúc.
+6. **Cột mốc năm thứ 4.** Anh Quân hỏi mua tháng 6 + chuỗi `c4-ban-hut`, ba cột mốc, cắt cảnh, tổng kết 4 năm, Chương 5 `soon` (chơi tiếp tự do tới khi có Chương 5).
 7. **Hoàn thiện Chương 4.** Chia như Chương 3: **7A** Tài sản / Thu chi / Quản lý theo dãy + việc Cô Ba giao · **7B** chỉ dẫn + Sổ tay · **7C** thành tựu · **7D** bot cân tiền + phát hành.
 
 ## Cần người dùng chốt
 
-Mặc định là cách ghi trong file này. Người dùng muốn khác thì sửa ở đây trước khi làm bước đó.
+**Đã duyệt hết (17/12/2026).** Điều 5 đổi theo ý người dùng (hẻm 47 không bán được), các điều còn lại giữ như dưới.
 
 1. **Dãy không đứng chạy ngầm:** không vẽ, tính gọn; chuyện cuộc đời và người đặc biệt **dừng** khi mình vắng, về thì chạy tiếp.
 2. **Bốn lựa chọn và giá:** Làng Đại Học 200tr (8 phòng), Khu Công Nghiệp Bến Lúa 180tr (8 phòng), Phố Trung Tâm 320tr (6 phòng), Trọ Xanh 180tr / 160tr (6 phòng). Vay tối đa 150tr.
 3. **Chỉ một dãy thứ hai mỗi ván**, mua rồi không đổi được.
 4. **4 mục tiêu chương:** có dãy hai và kín phòng, dãy hai từ 4 sao, hẻm 47 từ 4 sao, một tháng lời 40tr. Thưởng 20tr.
-5. **Bán dãy trọ là kết thúc hẳn ván** (có nút Quay lại trước khi bán), không chơi tiếp với tiền tỷ.
+5. ~~Bán dãy trọ là kết thúc hẳn ván~~ → **Đã chốt (17/12/2026, ý 1):** hẻm 47 không bán được. Anh Quân chỉ là lời dụ; bấm Bán thì Cô Ba gọi can, người ở lâu nhất năn nỉ, mình đổi ý (`c4-ban-hut`).
 6. **Đi lại mất giờ trong game** (1,5–3 giờ tuỳ xe), Trọ Xanh thì không mất.
 7. **Không mua Trọ Xanh thì có đối thủ mới** Ổ Mây Co-living, chị Diễm.
 8. **Khu mới không có uy tín khu phố**, chỉ có một hàng xóm chính.
 9. **Cô Ba trao giấy tờ dãy trọ** ở Ông trùm, Có tâm, và Năm thứ tư nếu đạt từ 3/4 mục tiêu.
 10. **Tên mới:** cô Liên, chú Tâm, anh Vinh (chủ cũ); cô Hoa, chú Lâm, chị Trâm (hàng xóm); Bảo, chị Lụa, anh Leo (người đặc biệt); chị Diễm (Ổ Mây).
 
-## Ngoài phạm vi
+## Ngoài phạm vi (để Chương 5 trở đi)
 
+Không làm ở Chương 4, để dành viết kịch bản Chương 5, 6…:
+
+- **Chung cư mini** (ý người dùng 17/12/2026): toà nhà to hơn, xịn hơn dãy trọ, cho dân văn phòng / người khá giả. Đề xuất làm **Chương 5**; Chương 4 chỉ gài trước (xem đề xuất trong trả lời 17/12/2026, chờ người dùng chốt).
 - Dãy thứ ba trở lên, bán lại dãy thứ hai, xây dãy mới từ đất trống.
 - Xây thêm tầng ở dãy thứ hai.
 - Uy tín khu phố và khu phố đầy đủ ở khu mới.

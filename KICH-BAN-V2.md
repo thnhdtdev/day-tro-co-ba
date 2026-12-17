@@ -6,7 +6,7 @@ Cập nhật: 3/12/2026 · Nối tiếp [KICH-BAN-V1.md](KICH-BAN-V1.md)
 
 V1 là một năm trả nợ cho dãy trọ 4 phòng, chơi khoảng 1,5–2 giờ. Trả xong nợ thì hết mục tiêu. V2 biến game thành chuyện **nhiều năm**: dãy trọ lớn dần, người thuê sống cả cuộc đời ở đây, và cả hẻm 47 thành sân chơi.
 
-- **Thời lượng:** 4 chương (4 năm trong game), khoảng 6–9 giờ ở ×1, sau đó chơi tiếp không giới hạn.
+- **Thời lượng:** 4 chương (4 năm trong game), khoảng 6–9 giờ ở ×1, sau đó chơi tiếp không giới hạn. *(Đổi 17/12/2026: cuối Chương 4 là **cột mốc năm thứ 4**, không phải kết thúc; game làm tiếp Chương 5 trở đi. Hẻm 47 không bán được. Xem KICH-BAN-CHUONG-4.md.)*
 - **Ba trụ cột:**
   1. **Mở rộng dãy trọ:** xây tầng 2, tầng 3, căn hộ mini, ki-ốt mặt bằng cho thuê, rồi dãy trọ thứ hai ở khu khác.
   2. **Người thuê có cuộc đời:** ra trường, đi làm, yêu nhau, cưới, có con, mất việc; người đặc biệt có chuỗi chuyện riêng.
