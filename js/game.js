@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.4.8', versionNote: 'Chương 1–2 · Nhà mình',
+  version: '0.4.9', versionNote: 'Chương 1–2 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -109,8 +109,11 @@ DTC.CONFIG = {
     appId: '1:526415160445:web:cd0f76bc1f8d82eb67fd14',
   },
   cloud: { sdk: '10.12.2', uploadEverySec: 120 },
-  // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: ảnh VietQR đã cắt gọn (bản gốc assets/vietqr.png)
-  support: { qr: 'assets/ung-ho-qr.png', bank: 'Techcombank', name: 'VO THANH DAT', account: '9472727979', note: 'Ung ho Day Tro Co Ba' },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
+  // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: chỉ phần mã QR cắt từ ảnh VietQR gốc (assets/vietqr.png)
+  //   donors: bảng "Mạnh thường quân hẻm 47" (người ủng hộ nhắn tên qua Góp ý, chủ game tự thêm vào đây). Không tặng gì trong game.
+  //     Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Người mới thêm lên đầu. Xem thử bảng có tên mẫu: ?ungho=mau
+  support: { qr: 'assets/ung-ho-qr-timo.png', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
+    donors: ['Đại', 'Hậu'] },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW
@@ -15043,6 +15046,87 @@ DTC.State = {
     },
   });
 })();
+;// ===== js/gfx/donor-board.js
+// Bảng gỗ "Mạnh thường quân hẻm 47" đứng ngoài hẻm, giữa sân phơi và nhà chú Bảy (js/ui/support.js).
+//   Bảng chữ A bằng gỗ: bảng tên xanh "CẢM ƠN", vài tờ giấy ghim (theo số người trên bảng, CONFIG.support.donors),
+//   ly cà phê bốc khói, thỉnh thoảng một trái tim bay lên cho người chơi để ý. Tối có đèn vàng nhỏ.
+//   Bấm vào: mở bảng Mạnh thường quân (Support.openWall). Ai cũng bấm được, không tốn gì, không dừng game.
+// Lớp vẽ: 20.5 (sau người thuê đi ngoài hành lang, trước người đi ngoài hẻm) · 45.7 đèn ban đêm
+(function () {
+  const H = DTC.data.house;
+  const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  const TEXT = '"VT323", monospace';
+  const B = { x: 338, w: 28, h: 16, base: H.groundY + 2 };   // mặt bảng 28×16, chân chạm vỉa hè
+  const top = () => B.base - 8 - B.h;
+  const PAPER = ['#fff7d6', '#e3f4ff', '#ffe3ec', '#e6f7dc'];
+  const count = () => { const C = DTC.CONFIG.support, n = C && C.donors ? C.donors.filter(Boolean).length : 0; return n || (/[?&]ungho=mau\b/.test(location.search) ? 6 : 0); };   // ?ungho=mau: như bảng có tên mẫu
+
+  function draw(g) {
+    if (!DTC.state) return;
+    const x = B.x, y = top(), w = B.w, t = performance.now() / 1000;
+    // Chân chữ A: hai chân trước, một chân sau
+    R(g, x + 3, y + B.h, 2, B.base - y - B.h, '#5a3622'); R(g, x + w - 5, y + B.h, 2, B.base - y - B.h, '#5a3622');
+    R(g, x + w / 2 + 2, y + B.h, 1, B.base - y - B.h - 1, '#3a2216');
+    R(g, x + 4, y + B.h + 4, w - 8, 1, '#5a3622');                                         // thanh giằng
+    // Mặt bảng gỗ
+    R(g, x, y, w, B.h, '#5a3622');
+    R(g, x + 1, y + 1, w - 2, B.h - 2, '#8a5a3b');
+    for (let k = y + 5; k < y + B.h - 1; k += 4) R(g, x + 1, k, w - 2, 1, '#7a4e33');      // vân ván
+    R(g, x + 1, y + 1, w - 2, 1, '#a8714a');
+    // Bảng tên xanh
+    R(g, x + 3, y - 2, w - 6, 7, '#1f4f40'); R(g, x + 4, y - 1, w - 8, 5, '#2f6e5a');
+    g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffd166';
+    g.fillText('CẢM ƠN', x + w / 2, y + 3.5);
+    // Giấy ghim: tối đa 3 tờ theo số người, chưa ai thì một tờ trống có dấu "+"
+    const n = Math.min(3, count()), papers = Math.max(1, n);
+    for (let i = 0; i < papers; i++) {
+      const px = x + 2 + i * 6, py = y + 7 + (i % 2);
+      R(g, px, py, 5, 6, '#3a2216'); R(g, px, py, 5, 5, PAPER[i % 4]);
+      R(g, px + 2, py - 1, 1, 1, '#d64545');                                              // ghim đỏ
+      if (n) { R(g, px + 1, py + 2, 3, 1, '#8a6d55'); R(g, px + 1, py + 3, 2, 1, '#b8a48c'); }
+      else { R(g, px + 2, py + 1, 1, 3, '#d9a441'); R(g, px + 1, py + 2, 3, 1, '#d9a441'); }
+    }
+    // Ly cà phê + khói
+    const cx = x + w - 8, cy = y + 8;
+    R(g, cx, cy, 5, 5, '#f4f1ea'); R(g, cx, cy, 5, 1, '#6b3f22'); R(g, cx + 5, cy + 1, 1, 3, '#f4f1ea'); R(g, cx + 1, cy + 4, 3, 1, '#d8d2c4');
+    const s = Math.floor(t * 2) % 2;
+    R(g, cx + 1 + s, cy - 2, 1, 1, 'rgba(255,255,255,0.7)'); R(g, cx + 3 - s, cy - 4, 1, 1, 'rgba(255,255,255,0.5)');
+    // Trái tim bay lên mỗi ~5 giây
+    const k = (t % 5) / 1.6;
+    if (k < 1) {
+      const hx = x + w - 5 + Math.round(Math.sin(k * 6) * 1), hy = y - 4 - Math.round(k * 10);
+      g.globalAlpha = 1 - k;
+      R(g, hx, hy, 1, 1, '#e5534b'); R(g, hx + 2, hy, 1, 1, '#e5534b'); R(g, hx, hy + 1, 3, 1, '#e5534b'); R(g, hx + 1, hy + 2, 1, 1, '#e5534b');
+      g.globalAlpha = 1;
+    }
+  }
+
+  function glow(g) {
+    const d = DTC.Clock.night;
+    if (d <= 0.15 || !DTC.state || DTC.BigEvents.lightsOut) return;
+    const x = B.x, y = top();
+    R(g, x + B.w / 2, y - 4, 1, 2, '#3a2216'); R(g, x + B.w / 2 - 1, y - 6, 3, 2, '#ffe9a0');   // bóng đèn trên bảng tên
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgba(120, 90, 40, ' + 0.3 * d + ')'; g.fillRect(x - 1, y - 3, B.w + 2, B.h + 4);
+    g.restore();
+  }
+
+  DTC.module('DonorBoard', {
+    init() {
+      DTC.Render.layer('bang-mtq', 20.5, draw);
+      DTC.Render.layer('bang-mtq-den', 45.7, glow);
+    },
+    get box() { return { x: B.x, y: top() - 4, w: B.w, h: B.base - top() + 4 }; },
+    tap(x, y) {
+      if (!DTC.state || !DTC.Support) return false;
+      const b = this.box;
+      if (x < b.x - 2 || x > b.x + b.w + 2 || y < b.y - 2 || y > b.y + b.h + 1) return false;
+      DTC.Sound.play('click');
+      DTC.Support.openWall();
+      return true;
+    },
+  });
+})();
 ;// ===== js/gfx/shop-art.js
 // Hình pixel hàng tạp hoá (data/shop.js items): lưới ký tự, mỗi ký tự 1 pixel, '.' trong suốt.
 //   big  : hình trong bảng nhập hàng (js/ui/shop-panel.js), gắn vào biến CSS --px-hang-<món>
@@ -28837,6 +28921,7 @@ DTC.State = {
     row('Sổ tay chủ trọ', 'Mở', () => { close(); DTC.Handbook.open(); });
     row('Góp ý / báo lỗi', '✉', () => { close(); DTC.Feedback.open(); });
     row('Ủng hộ chủ trọ', '☕', () => { close(); DTC.Support.open(); });
+    row('Mạnh thường quân hẻm 47', '💛', () => { close(); DTC.Support.openWall(); });
     row('Đoạn mở đầu', 'Xem lại', () => { close(); DTC.Game.hold('intro'); DTC.Intro.play(() => DTC.Game.release('intro')); });
     const t = DTC.Save.lastSaved ? new Date(Date.now() - (performance.now() - DTC.Save.lastSaved)) : null;
     card.appendChild(el('p', 'rp-note', !DTC.Save.enabled ? 'Đang chơi thử: không lưu.' : t ? 'Tự lưu lúc ' + t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + '. Đóng trình duyệt mở lại vẫn chơi tiếp được.' : 'Game tự lưu mỗi vài giây.'));
@@ -29099,6 +29184,10 @@ DTC.State = {
     const links = el('div', 'ts-links');
     const a = el('a', null, 'Chính sách bảo mật'); a.href = 'privacy.html'; a.target = '_blank'; a.rel = 'noopener';
     links.appendChild(a);
+    links.appendChild(document.createTextNode(' · '));
+    const wall = el('a', null, '💛 Mạnh thường quân'); wall.href = '#'; wall.setAttribute('role', 'button');
+    wall.addEventListener('click', e => { e.preventDefault(); DTC.Sound.play('click'); DTC.Support.openWall(); });
+    links.appendChild(wall);
     foot.appendChild(links);
     const sup = el('button', 'ts-support', '☕ Ủng hộ chủ trọ');
     sup.type = 'button';
@@ -30088,74 +30177,130 @@ DTC.State = {
   });
 })();
 ;// ===== js/ui/support.js
-// Ủng hộ chủ trọ: bảng có lời cảm ơn của Cô Ba, mã VietQR, số tài khoản (nút chép), nội dung chuyển khoản gợi ý.
-//   Mở từ màn hình đầu (nút "☕ Ủng hộ chủ trọ" dưới cùng) và Cài đặt. Không bật lên giữa lúc chơi, không đổi quà trong game.
+// Ủng hộ chủ trọ: bảng có lời cảm ơn của Cô Ba, mã VietQR (chỉ mã, không ghi số tài khoản riêng), dòng nói tiền dùng vào đâu, bảng Mạnh thường quân.
+//   Mở từ màn hình đầu (nút "☕ Ủng hộ chủ trọ" dưới cùng) và Cài đặt. Không đổi quà trong game.
+//   Hết chương (Chương 1: trả xong nợ · Chương 2 trở đi: chapter:end): sau cuộc gọi của Cô Ba, Cô Ba nhắn nhỏ một lần mời ủng hộ,
+//   có nút Để sau. Mỗi chương chỉ hỏi một lần trên mỗi máy (localStorage ASKED), chơi thử bằng tham số thì không hỏi (thêm ?ungho để thử).
+//   Cảm ơn: bảng "Mạnh thường quân hẻm 47" (CONFIG.support.donors), người ủng hộ nhắn tên qua Góp ý. Ai cũng mở xem được:
+//   Support.openWall() từ màn hình đầu (dòng chữ "💛 Mạnh thường quân" dưới cùng) và Cài đặt; bảng Ủng hộ cũng có ở cuối.
 //   Thông tin tài khoản: CONFIG.support.
 (function () {
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const ASKED = 'day-tro-co-ba-ungho';
+  // Tên mẫu để xem bảng trông ra sao (chỉ hiện với ?ungho=mau khi CONFIG.support.donors còn trống, không bao giờ hiện cho người chơi)
+  const DEMO = [
+    { name: 'Minh Thư', note: 'Mong Chương 3 lắm luôn!' },
+    { name: 'Khoa Nguyễn', note: 'Anh Tuấn nợ hoài mà thương ghê' },
+    { name: 'bé Mèo Mập' },
+    { name: 'Hoàng Long', note: 'Chủ trọ ngoài đời ghé ủng hộ' },
+    { name: 'Trang Đà Lạt', note: 'Gửi lời thăm Cô Ba' },
+    { name: 'Một người chơi giấu tên' },
+  ];
 
-  function copy(text, done) {
-    const ok = () => { DTC.Sound.play('coin'); done(); };
-    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok, () => fallback(text) && ok()); return; }
-    if (fallback(text)) ok();
-  }
-  function fallback(text) {                                   // file:// hoặc trình duyệt cũ
-    const t = document.createElement('textarea');
-    t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
-    document.body.appendChild(t); t.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    t.remove();
-    return ok;
+  // Bảng cảm ơn "Mạnh thường quân hẻm 47": bảng gỗ, mỗi người một tờ giấy ghim. Chỉ ghi tên (và lời nhắn nếu có), không tặng gì trong game.
+  function wall(C) {
+    const demo = !(C.donors || []).length && /[?&]ungho=mau\b/.test(location.search);
+    const names = demo ? DEMO : (C.donors || []).filter(Boolean).map(d => typeof d === 'string' ? { name: d } : d);
+    const box = el('div', 'sp-wall');
+    const plate = el('div', 'sp-plate');
+    plate.appendChild(el('span', null, 'MẠNH THƯỜNG QUÂN HẺM 47'));
+    box.appendChild(plate);
+    box.appendChild(el('p', 'sp-wall-sub', names.length
+      ? names.length + ' ly cà phê đã tới tay chủ trọ. Cô Ba cảm ơn từng người!' + (demo ? ' (tên mẫu, chỉ hiện khi thử)' : '')
+      : 'Bảng còn trống, chờ người đầu tiên nè!'));
+    if (names.length) {
+      const list = el('div', 'sp-notes');
+      names.forEach((d, i) => {
+        const n = el('div', 'sp-paper c' + (i % 4));
+        n.appendChild(el('b', null, '☕ ' + d.name));
+        if (d.note) n.appendChild(el('span', null, d.note));
+        list.appendChild(n);
+      });
+      box.appendChild(list);
+    }
+    const tell = el('p', 'sp-note sp-wall-tell', 'Ủng hộ xong, nhắn tên (biệt danh cũng được) để được ghim lên bảng. ');
+    if (DTC.Feedback) tell.appendChild(btn('pill btn sp-copy sp-tell', 'Nhắn tên', () => { DTC.Sound.play('click'); close(); DTC.Feedback.open('ungho'); }));
+    box.appendChild(tell);
+    return box;
   }
 
-  function render() {
-    const C = DTC.CONFIG.support, card = $('support-card');
+  // mode: 'full' (mặc định: lời Cô Ba, QR, tài khoản, bảng Mạnh thường quân) · 'wall' (chỉ bảng Mạnh thường quân, có nút sang Ủng hộ)
+  function render(mode) {
+    const C = DTC.CONFIG.support, card = $('support-card'), wallOnly = mode === 'wall';
     card.innerHTML = '';
+    card.scrollTop = 0;
     const head = el('div', 'sp-head');
     const face = el('div', 'sp-face');
     try { face.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'vui'), 0.5)); } catch (e) { /* chưa có hình: bỏ qua */ }
     head.appendChild(face);
     const words = el('div');
-    words.appendChild(el('h2', null, 'Ủng hộ chủ trọ ☕'));
-    words.appendChild(el('p', 'sp-text', 'Game miễn phí, chơi đủ hết không cần trả gì. Nếu con thấy vui, mời chủ trọ ly cà phê để có thêm sức làm chương mới nha. Cô cảm ơn nhiều!'));
+    words.appendChild(el('h2', null, wallOnly ? 'Mạnh thường quân hẻm 47 💛' : 'Ủng hộ chủ trọ ☕'));
+    const any = (C.donors || []).length || /[?&]ungho=mau\b/.test(location.search);
+    words.appendChild(el('p', 'sp-text', wallOnly
+      ? (any ? 'Mấy người này đã mời chủ trọ ly cà phê để game có thêm chương mới. Cô Ba ghim tên lên bảng cảm ơn nè!'
+        : 'Ai mời chủ trọ ly cà phê để game có thêm chương mới thì Cô Ba ghim tên lên bảng này cảm ơn nha!')
+      : 'Game miễn phí, chơi đủ hết không cần trả gì. Nếu con thấy vui, mời chủ trọ ly cà phê để có thêm sức làm chương mới nha. Cô cảm ơn nhiều!'));
     head.appendChild(words);
     card.appendChild(head);
+    if (wallOnly) {
+      card.appendChild(wall(C));
+      const row = el('div', 'sp-btns');
+      row.appendChild(btn('big-btn', '☕ Mời cà phê', () => { DTC.Sound.play('click'); render('full'); }));
+      row.appendChild(btn('big-btn alt', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
+      card.appendChild(row);
+      return;
+    }
 
+    // Chỉ mã QR (trong ảnh đã có tên chủ tài khoản, ngân hàng) và một dòng nói tiền dùng vào đâu
     const mid = el('div', 'sp-mid');
     const qr = el('img', 'sp-qr');
-    qr.src = C.qr; qr.alt = 'Mã VietQR chuyển khoản ' + C.bank + ' ' + C.account;
+    qr.src = C.qr; qr.alt = 'Mã VietQR ủng hộ chủ trọ';
     mid.appendChild(qr);
-    const info = el('div', 'sp-info');
-    info.appendChild(el('p', 'sp-how', 'Mở app ngân hàng hoặc ví (Momo, ZaloPay…) → Quét mã QR. Hoặc chuyển khoản theo số tài khoản:'));
-    const line = (label, value, canCopy) => {
-      const r = el('div', 'sp-row');
-      r.appendChild(el('span', 'sp-lbl', label));
-      r.appendChild(el('b', 'sp-val', value));
-      if (canCopy) {
-        const b = btn('pill btn sp-copy', 'Chép', () => copy(value, () => { b.textContent = 'Đã chép ✓'; setTimeout(() => { b.textContent = 'Chép'; }, 1800); }));
-        r.appendChild(b);
-      }
-      info.appendChild(r);
-    };
-    line('Ngân hàng', C.bank);
-    line('Chủ tài khoản', C.name);
-    line('Số tài khoản', C.account, true);
-    line('Nội dung', C.note, true);
-    info.appendChild(el('p', 'sp-note', 'Ủng hộ bao nhiêu cũng quý. Tiền đi thẳng qua ngân hàng, game không giữ thông tin thanh toán nào.'));
-    mid.appendChild(info);
+    mid.appendChild(el('p', 'sp-note', 'Tiền ủng hộ dùng để làm chương mới và sửa lỗi cho game chạy mượt hơn. Bao nhiêu cũng quý. Tiền đi thẳng qua ngân hàng, game không giữ thông tin thanh toán nào.'));
     card.appendChild(mid);
+
+    card.appendChild(wall(C));
     card.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
   }
 
   function close() { $('support').hidden = true; }
 
+  // ----- Cô Ba nhắn nhỏ khi hết chương -----
+  const asked = () => { try { return JSON.parse(localStorage.getItem(ASKED)) || {}; } catch (e) { return {}; } };
+  function ask(n) {
+    const dev = DTC.Dev && DTC.Dev.testing, force = /[?&]ungho\b/.test(location.search);
+    if ((dev && !force) || (!force && asked()[n])) return;
+    try { const a = asked(); a[n] = Date.now(); localStorage.setItem(ASKED, JSON.stringify(a)); } catch (e) { /* bỏ qua */ }
+    const soon = DTC.data.chapters.find(c => c.soon), next = soon ? 'Chương ' + soon.n : 'chương mới';
+    DTC.UI.modal({
+      face: DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'vui'),
+      title: 'Cô Ba nhắn nhỏ ☕',
+      text: [
+        n === 1 ? 'Con giỏi quá trời! Trả xong nợ cho cô rồi đó.' : 'Con giỏi quá trời! Qua được Chương ' + n + ' rồi đó.',
+        'À mà người làm ra cái dãy trọ này cũng đang ráng làm ' + next + '. Tiền ủng hộ để làm ' + next + ' với sửa lỗi cho game chạy mượt hơn.',
+        'Thương thì ghé mời chủ trọ ly cà phê nha con. Không có cũng không sao, game vẫn miễn phí đủ hết!',
+      ],
+      buttons: [
+        { label: '☕ Mời cà phê', onClick: () => DTC.Support.open() },
+        { label: 'Để sau', kind: 'alt' },
+      ],
+    });
+  }
+
   DTC.module('Support', {
-    init() { $('support').addEventListener('click', e => { if (e.target.id === 'support') close(); }); },
-    open() { render(); $('support').hidden = false; },
+    init() {
+      $('support').addEventListener('click', e => { if (e.target.id === 'support') close(); });
+      // Sau cuộc gọi hết chương của Cô Ba (coba.js hẹn 400 ms; hộp xếp hàng nên hiện sau khi đóng cuộc gọi)
+      DTC.on('game:ending', () => setTimeout(() => ask(1), 500));
+      DTC.on('chapter:end', ({ chapter }) => setTimeout(() => ask(chapter.n), 500));
+    },
+    open() { render('full'); $('support').hidden = false; },
+    // Chỉ bảng Mạnh thường quân (màn hình đầu, Cài đặt)
+    openWall() { render('wall'); $('support').hidden = false; },
     close,
+    ask,
   });
 })();
 ;// ===== js/ui/feedback.js
@@ -30173,6 +30318,8 @@ DTC.State = {
     { id: 'loi', label: '🐞 Báo lỗi', hint: 'Lỗi gì, lúc đang làm gì? Ví dụ: bấm Nhập hàng thì bảng đứng im, tiền không trừ.' },
     { id: 'y', label: '💡 Góp ý', hint: 'Chỗ nào khó hiểu, chán, dễ quá hay khó quá? Muốn có thêm gì?' },
     { id: 'khac', label: '💬 Khác', hint: 'Muốn nhắn gì cho chủ game cũng được.' },
+    // Đã ủng hộ: người chơi nhắn tên để ghim lên bảng Mạnh thường quân (js/ui/support.js). Chủ game lọc kind = 'ungho' trong Firestore.
+    { id: 'ungho', label: '☕ Đã ủng hộ', hint: 'Tên (biệt danh cũng được) muốn ghim lên bảng Mạnh thường quân, thêm lời nhắn ngắn nếu muốn. Ghi giờ chuyển khoản (ví dụ: 8 giờ tối 17/12) để chủ game dò cho nhanh.' },
   ];
   const MAX = 1000, WAIT = 60000, LAST = 'day-tro-co-ba-feedback-at', SAVE_MAX = 850000;   // SAVE_MAX: byte (Firestore tối đa 1 MiB một tài liệu)
   let kind = 'y', text = '', contact = '', withSave = false, sending = false, sent = false, err = '';
@@ -30245,10 +30392,13 @@ DTC.State = {
     try { face.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), sent ? 'vui' : 'binh'), 0.4)); } catch (e) { /* chưa có hình */ }
     head.appendChild(face);
     const words = el('div');
-    words.appendChild(el('h2', null, sent ? 'Cô nhận được rồi!' : 'Góp ý / báo lỗi'));
+    const ungho = kind === 'ungho';
+    words.appendChild(el('h2', null, sent ? 'Cô nhận được rồi!' : ungho ? 'Nhắn tên lên bảng ☕' : 'Góp ý / báo lỗi'));
     words.appendChild(el('p', 'fb-text', sent
-      ? 'Cảm ơn con nha! Chủ game đọc hết từng tin, có lỗi là sửa liền ở bản sau.'
-      : 'Con thấy chỗ nào lỗi, khó hiểu hay muốn thêm gì thì nhắn cô. Game còn mới, góp ý của con giúp game hay hơn nhiều lắm!'));
+      ? (ungho ? 'Cảm ơn con đã mời chủ trọ ly cà phê! Chủ game dò xong là ghim tên con lên bảng Mạnh thường quân ở bản sau nha.'
+        : 'Cảm ơn con nha! Chủ game đọc hết từng tin, có lỗi là sửa liền ở bản sau.')
+      : ungho ? 'Cảm ơn con đã mời chủ trọ ly cà phê! Ghi tên muốn ghim lên bảng Mạnh thường quân nha. Chỉ ghi đúng tên con chọn, không ghi số tiền.'
+        : 'Con thấy chỗ nào lỗi, khó hiểu hay muốn thêm gì thì nhắn cô. Game còn mới, góp ý của con giúp game hay hơn nhiều lắm!'));
     head.appendChild(words);
     card.appendChild(head);
 
@@ -30287,7 +30437,7 @@ DTC.State = {
     who.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') send(); });
     card.appendChild(who);
 
-    if (hasGame()) {                                              // chưa có ván nào (màn hình đầu, máy mới): khỏi hỏi
+    if (hasGame() && kind !== 'ungho') {                          // chưa có ván nào (màn hình đầu, máy mới): khỏi hỏi · nhắn tên ủng hộ: khỏi gửi ván
       const opt = el('label', 'fb-opt');
       const cb = el('input'); cb.type = 'checkbox'; cb.checked = withSave;
       cb.addEventListener('change', () => { withSave = cb.checked; });
@@ -30310,9 +30460,10 @@ DTC.State = {
 
   DTC.module('Feedback', {
     init() { $('feedback').addEventListener('click', e => { if (e.target.id === 'feedback') close(); }); },
-    // kind: 'loi' | 'y' | 'khac' (mặc định góp ý). Báo lỗi thì tick sẵn gửi kèm ván.
-    open(k) {
+    // kind: 'loi' | 'y' | 'khac' | 'ungho' (mặc định góp ý). Báo lỗi thì tick sẵn gửi kèm ván. pre: chữ điền sẵn (bảng Ủng hộ: nhắn tên)
+    open(k, pre) {
       kind = KINDS.some(x => x.id === k) ? k : 'y';
+      if (pre && !text.trim()) text = pre;
       withSave = kind === 'loi'; sent = false; err = '';
       render();
       $('feedback').hidden = false;
