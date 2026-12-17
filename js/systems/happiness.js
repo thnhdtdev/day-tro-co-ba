@@ -107,7 +107,8 @@
           t.breaking = bound;
           t.sudden = true;
           rep.notices.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'baoDonDi'), broke: bound, sudden: true });
-        } else if (t.leavingAt != null && !t.evicted && !t.sudden && t.leavingAt > m && t.happy >= H.stayAbove) {
+        } else if (DTC.Tenants.canStay(t) && t.leavingAt >= m && t.happy >= H.stayAbove) {
+          // Báo đi vì buồn (kể cả tháng cuối, ngay trước khi dọn ở bước 5): vui lại từ stayAbove thì ở lại
           t.leavingAt = null;
           t.breaking = false;
           if (t.leaveReason === 'troXanh') t.leaveReason = null;

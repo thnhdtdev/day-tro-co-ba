@@ -109,7 +109,10 @@
       if (e.rep) DTC.Reputation.shift(e.rep);
       if (e.flag) s.flags[e.flag] = e.value != null ? e.value : true;
       if (e.evict && who) DTC.Tenants.evict(who.id);
-      if (e.leaveAt != null && who && !(who.loyalUntil > e.leaveAt)) who.leavingAt = Math.max(m, e.leaveAt);
+      if ((e.leaveAt != null || e.leaveIn != null) && who && !who.evicted) {
+        const at = e.leaveIn != null ? m + e.leaveIn : Math.max(m, e.leaveAt);
+        if (!(who.loyalUntil >= at) && (who.leavingAt == null || who.leavingAt > at)) who.leavingAt = at;
+      }
       if (e.rent && who) who.rent = Math.max(500000, who.rent + e.rent);
       if (e.dur && who) { const r = DTC.House.get(who.room); r.durability = U.clamp(r.durability + e.dur, 0, 100); }
       if (e.durAll) for (const r of s.rooms) r.durability = U.clamp(r.durability + e.durAll, 0, 100);
