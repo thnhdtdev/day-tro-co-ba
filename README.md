@@ -25,7 +25,7 @@ Kịch bản V1: [KICH-BAN-V1.md](KICH-BAN-V1.md) (bản gốc để sửa: http
 - **Người đặc biệt (Chương 2)**: mỗi chương có 2–3 người đặc biệt ghé xem phòng, chỉ ghé một lần. Cho thuê thì mở chuỗi chuyện riêng 3–4 tình huống qua nhiều tháng: anh Khoa họa sĩ trả tiền phòng bằng tranh, chị Mai mẹ đơn thân, anh Đạt khởi nghiệp (gọi vốn thành công hay bỏ trốn). Chương 3, 4 thêm cô Hạnh, ông Năm, Min-jun, chị em Vy – Vân, chị Linh "bà mối".
 - **Đăng nhập Google** (không bắt buộc): màn hình đầu có "Sổ chủ trọ": tick đồng ý điều khoản → **Đăng nhập bằng Google** → ván tự lưu lên mạng, đổi máy / điện thoại vẫn chơi tiếp (hai bên khác nhau thì hỏi chơi ván nào). Hoặc "Chơi không đăng nhập" (lưu trong máy như cũ). Cài đặt → Tài khoản: lưu ngay, đăng xuất, xoá ván trên mạng.
 - **Chỉ dẫn đúng lúc**: sau hướng dẫn tháng đầu, lần đầu gặp chuyện gì Cô Ba nhắn một khung nhỏ (tình huống đầu tiên, cuối tháng thu tiền, người buồn, người báo dọn đi, đồ hư, hàng xóm kỵ, review, thuê chỗ trống, hụi, sắp hết tiền; Chương 2: hợp đồng, điện nước, khu phố, xây tầng, ki-ốt, Trọ Xanh). Mỗi chuyện một lần, cách nhau ít nhất 20 giây. Nút Xem sổ tay, Tắt chỉ dẫn (bật lại trong Cài đặt). Thử nhanh: `?chidan`.
-- **Ủng hộ chủ trọ**: nút ☕ ở màn hình đầu và Cài đặt → bảng chỉ có mã VietQR và một dòng nói tiền dùng vào đâu. Tự nguyện, không đổi quà trong game. Đổi tài khoản: `CONFIG.support` trong `js/core/config.js` + ảnh `assets/ung-ho-qr-timo.png`. Hết chương (trả xong nợ Chương 1, hết Chương 2…) Cô Ba nhắn nhỏ mời ủng hộ một lần, có nút Để sau; bảng "Mạnh thường quân hẻm 47" chỉ ghi tên (`CONFIG.support.donors`).
+- **Ủng hộ chủ trọ**: nút ☕ ở màn hình đầu và Cài đặt → bảng chỉ có mã VietQR và một dòng nói tiền dùng vào đâu. Tự nguyện, không đổi quà trong game. Đổi tài khoản: `CONFIG.support` trong `js/core/config.js` + ảnh `assets/ung-ho-qr-timo.png`. Hết chương (trả xong nợ Chương 1, hết Chương 2…) Cô Ba nhắn nhỏ mời ủng hộ một lần, có nút Để sau; bảng "Mạnh thường quân hẻm 47" chỉ ghi tên (danh sách ở `data/donors.json`, xem mục Thêm người ủng hộ).
 - **Sổ tay chủ trọ**: nút **?** trên thanh trên (hoặc Cài đặt → Sổ tay chủ trọ). 17 mục ngắn; mục Chương 2 khoá tới khi mở. Có nút xem lại hướng dẫn tháng đầu.
 - **Hướng dẫn tháng đầu**: sau intro, Cô Ba dẫn 11 bước: tiền và nợ, bấm người xem phòng, cho thuê, bấm người thuê xem hài lòng, sửa trần dột P3, nút Nâng cấp và phần Kiếm thêm, nút tốc độ. Màn hình tối lại, chỉ chừa sáng chỗ cần bấm, có mũi tên; bấm đúng mới sang bước. Có nút Bỏ qua; xem lại ở Cài đặt → Hướng dẫn chơi. Thử nhanh: `?huongdan`.
 - **Đoạn mở đầu**: bấm Bắt đầu / Ván mới thì xem chủ trọ nghỉ việc văn phòng, dọn đồ, chạy xe qua Sài Gòn (Landmark 81) về hẻm 47 nhận dãy trọ (~37 giây, chạm để tua, có nút Bỏ qua; xem lại trong Cài đặt).
@@ -51,6 +51,26 @@ Game là file tĩnh (HTML, JS, CSS, phông chữ), không cần máy chủ riên
 3. Đợi 1–2 phút, game có ở `https://<tên-tài-khoản>.github.io/day-tro-co-ba/`.
 
 Mỗi lần `git push` lên `main` là trang tự cập nhật. Trước khi đưa bản mới lên: kiểm tra, đổi số phiên bản (`python3 tools/version.py 0.2.1`), rồi gộp `v2` vào `main`. Làm theo danh sách trong [docs/DEPLOY.md](docs/DEPLOY.md). Trên điện thoại: mở link rồi "Thêm vào màn hình chính" để chơi như app.
+
+### Thêm người ủng hộ (không cần phát hành bản mới)
+
+Danh sách tên trên bảng "Mạnh thường quân hẻm 47" (và số tờ giấy trên tấm bảng gỗ trong hẻm) nằm ở `data/donors.json`. Game tự tải file này mỗi lần vào chơi.
+
+1. Mở repo trên GitHub → nhánh `main` → `data/donors.json` → bấm cây bút ✏️ (Edit).
+2. Thêm người mới lên đầu danh sách. Mỗi người một dòng `{ "name": "Tên" }`, có lời nhắn thì `{ "name": "Tên", "note": "lời nhắn ngắn" }`:
+   ```json
+   [
+     { "name": "Lan", "note": "Cố lên chủ trọ!" },
+     { "name": "Đại" },
+     { "name": "Hậu" }
+   ]
+   ```
+   Giữa hai người có dấu phẩy, **người cuối cùng không có dấu phẩy**. Chữ phải nằm trong ngoặc kép `"…"`.
+3. Bấm **Commit changes** (commit thẳng vào `main`). Đợi 1–2 phút là người chơi thấy (ai đang chơi thì mở lại bảng là thấy).
+
+Gõ sai (thiếu dấu phẩy, dư dấu phẩy) thì game bỏ qua file, vẫn hiện danh sách cũ, không lỗi gì; sửa lại là được. Tên dài quá 40 chữ, lời nhắn quá 90 chữ thì bị cắt.
+
+Lưu ý: sửa `data/donors.json` trên `main` xong thì các nhánh đang làm (`v2`, `chuong-3`…) gộp `main` vào để khỏi lệch. `CONFIG.support.donors` trong `js/core/config.js` chỉ là bản dự phòng khi không tải được file (mở bằng file://).
 
 ## Tiến độ V1
 
