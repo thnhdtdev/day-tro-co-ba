@@ -75,6 +75,8 @@ DTC.data.tips = {
       text: 'Dãy lớn rồi, con tìm người phụ đi: quản lý, thợ sửa, dọn vệ sinh, bảo vệ đêm. Vào Nâng cấp → Người làm, nhờ người quen hay dán giấy là có người tới xin. Lương tính theo ngày, trả cuối tháng.' },
     'bo-noi-that': { ch: 3, book: 'bo-noi-that',
       text: 'Giờ kê được bộ nội thất cho phòng: mục Bộ nội thất ngay đây. Mỗi bộ hợp gu vài kiểu người: người xem mê thì chịu giá cao hơn, người ở thì vui hơn.' },
+    'tang3-truoc': { ch: 3, book: 'tang3',
+      text: 'Khoan sắm bộ cho hết các phòng đã con! Tầng 3 tốn 120 triệu, xin giấy với xây mất 3 tháng, mà hết chương phải xong. Để dành tiền xây tầng 3 trước (hoặc vay), xong rồi sắm bộ cho cả mấy phòng mới luôn.' },
     'tim-khach': { ch: 3, book: 'tim-khach',
       text: 'Phòng trống mà ít người xem thì đi tìm khách: bấm Nhóm review → Tìm khách. Treo bảng CÒN PHÒNG ở cổng, đăng nhóm review, hay giảm giá tháng đầu cho từng phòng.' },
     // ----- Nhà mình (Bước 8B) -----
@@ -287,6 +289,7 @@ DTC.data.tips = {
     { id: 'tang3', title: 'Tầng 3 & sân thượng', icon: 'hammer', lock: 'tang3', lines: [
       'Cần có tầng 2 và uy tín khu phố từ 50 (chú Bảy ký giấy). Nâng cấp → Xây dựng: 120 triệu, vay ngân hàng hoặc tự bỏ tiền.',
       '1 tháng xin giấy, 2 tháng thi công: cả dãy than ồn, tầng 2 than thêm. Xong có 4 phòng P9–P12.',
+      'Mục tiêu Chương 3 cần xây xong tầng 3. Mất 3 tháng nên xây sớm: để dành tiền xây trước rồi hẵng sắm bộ nội thất.',
       'Tầng 3 giá ×1,05. Cặp đôi, nghệ sĩ, streamer thích view; hè (tháng 4–7) phòng chưa máy lạnh thì nóng; người hưu trí ngại leo.',
       'Sân thượng là nâng cấp chung (Nâng cấp → Cả dãy), 3 cấp: ghế + dây đèn, vườn rau, mái che + bàn. Chiều tối người thuê leo lên ngồi chơi, có khi rủ nhau nhậu.',
     ] },
@@ -310,6 +313,7 @@ DTC.data.tips = {
       'Mỗi bộ hợp gu vài kiểu người: người xem mê thì chịu giá cao hơn 10%, người ở thì vui hơn mỗi tháng.',
       'Đổi bộ thì bộ cũ bán ve chai, chỉ lấy lại 10%. Phòng thành ki-ốt hay gộp căn hộ (phòng bên phải) thì mất bộ.',
       'Phòng Gaming sáng đèn LED ban đêm: người hưu trí sát vách than.',
+      'Chưa xây tầng 3 thì đừng sắm bộ cho hết các phòng một lúc: để dành 120 triệu xây tầng 3 trước cho kịp mục tiêu chương.',
     ] },
     { id: 'tim-khach', title: 'Tìm khách', icon: 'chat', lock: 'timKhach', lines: [
       'Nhóm review → phần Tìm khách. Bấm Xem phòng lúc chưa ai tới cũng mở thẳng ở đây.',
