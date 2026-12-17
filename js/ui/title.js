@@ -46,6 +46,10 @@
     const links = el('div', 'ts-links');
     const a = el('a', null, 'Chính sách bảo mật'); a.href = 'privacy.html'; a.target = '_blank'; a.rel = 'noopener';
     links.appendChild(a);
+    links.appendChild(document.createTextNode(' · '));
+    const wall = el('a', null, '💛 Mạnh thường quân'); wall.href = '#'; wall.setAttribute('role', 'button');
+    wall.addEventListener('click', e => { e.preventDefault(); DTC.Sound.play('click'); DTC.Support.openWall(); });
+    links.appendChild(wall);
     foot.appendChild(links);
     const sup = el('button', 'ts-support', '☕ Ủng hộ chủ trọ');
     sup.type = 'button';

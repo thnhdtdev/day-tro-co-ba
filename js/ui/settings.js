@@ -44,6 +44,7 @@
     row('Sổ tay chủ trọ', 'Mở', () => { close(); DTC.Handbook.open(); });
     row('Góp ý / báo lỗi', '✉', () => { close(); DTC.Feedback.open(); });
     row('Ủng hộ chủ trọ', '☕', () => { close(); DTC.Support.open(); });
+    row('Mạnh thường quân hẻm 47', '💛', () => { close(); DTC.Support.openWall(); });
     row('Đoạn mở đầu', 'Xem lại', () => { close(); DTC.Game.hold('intro'); DTC.Intro.play(() => DTC.Game.release('intro')); });
     const t = DTC.Save.lastSaved ? new Date(Date.now() - (performance.now() - DTC.Save.lastSaved)) : null;
     card.appendChild(el('p', 'rp-note', !DTC.Save.enabled ? 'Đang chơi thử: không lưu.' : t ? 'Tự lưu lúc ' + t.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + '. Đóng trình duyệt mở lại vẫn chơi tiếp được.' : 'Game tự lưu mỗi vài giây.'));
