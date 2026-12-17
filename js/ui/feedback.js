@@ -12,6 +12,8 @@
     { id: 'loi', label: '🐞 Báo lỗi', hint: 'Lỗi gì, lúc đang làm gì? Ví dụ: bấm Nhập hàng thì bảng đứng im, tiền không trừ.' },
     { id: 'y', label: '💡 Góp ý', hint: 'Chỗ nào khó hiểu, chán, dễ quá hay khó quá? Muốn có thêm gì?' },
     { id: 'khac', label: '💬 Khác', hint: 'Muốn nhắn gì cho chủ game cũng được.' },
+    // Đã ủng hộ: người chơi nhắn tên để ghim lên bảng Mạnh thường quân (js/ui/support.js). Chủ game lọc kind = 'ungho' trong Firestore.
+    { id: 'ungho', label: '☕ Đã ủng hộ', hint: 'Tên (biệt danh cũng được) muốn ghim lên bảng Mạnh thường quân, thêm lời nhắn ngắn nếu muốn. Ghi giờ chuyển khoản (ví dụ: 8 giờ tối 17/12) để chủ game dò cho nhanh.' },
   ];
   const MAX = 1000, WAIT = 60000, LAST = 'day-tro-co-ba-feedback-at', SAVE_MAX = 850000;   // SAVE_MAX: byte (Firestore tối đa 1 MiB một tài liệu)
   let kind = 'y', text = '', contact = '', withSave = false, sending = false, sent = false, err = '';
@@ -84,10 +86,13 @@
     try { face.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), sent ? 'vui' : 'binh'), 0.4)); } catch (e) { /* chưa có hình */ }
     head.appendChild(face);
     const words = el('div');
-    words.appendChild(el('h2', null, sent ? 'Cô nhận được rồi!' : 'Góp ý / báo lỗi'));
+    const ungho = kind === 'ungho';
+    words.appendChild(el('h2', null, sent ? 'Cô nhận được rồi!' : ungho ? 'Nhắn tên lên bảng ☕' : 'Góp ý / báo lỗi'));
     words.appendChild(el('p', 'fb-text', sent
-      ? 'Cảm ơn con nha! Chủ game đọc hết từng tin, có lỗi là sửa liền ở bản sau.'
-      : 'Con thấy chỗ nào lỗi, khó hiểu hay muốn thêm gì thì nhắn cô. Game còn mới, góp ý của con giúp game hay hơn nhiều lắm!'));
+      ? (ungho ? 'Cảm ơn con đã mời chủ trọ ly cà phê! Chủ game dò xong là ghim tên con lên bảng Mạnh thường quân ở bản sau nha.'
+        : 'Cảm ơn con nha! Chủ game đọc hết từng tin, có lỗi là sửa liền ở bản sau.')
+      : ungho ? 'Cảm ơn con đã mời chủ trọ ly cà phê! Ghi tên muốn ghim lên bảng Mạnh thường quân nha. Chỉ ghi đúng tên con chọn, không ghi số tiền.'
+        : 'Con thấy chỗ nào lỗi, khó hiểu hay muốn thêm gì thì nhắn cô. Game còn mới, góp ý của con giúp game hay hơn nhiều lắm!'));
     head.appendChild(words);
     card.appendChild(head);
 
@@ -126,7 +131,7 @@
     who.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') send(); });
     card.appendChild(who);
 
-    if (hasGame()) {                                              // chưa có ván nào (màn hình đầu, máy mới): khỏi hỏi
+    if (hasGame() && kind !== 'ungho') {                          // chưa có ván nào (màn hình đầu, máy mới): khỏi hỏi · nhắn tên ủng hộ: khỏi gửi ván
       const opt = el('label', 'fb-opt');
       const cb = el('input'); cb.type = 'checkbox'; cb.checked = withSave;
       cb.addEventListener('change', () => { withSave = cb.checked; });
@@ -149,7 +154,7 @@
 
   DTC.module('Feedback', {
     init() { $('feedback').addEventListener('click', e => { if (e.target.id === 'feedback') close(); }); },
-    // kind: 'loi' | 'y' | 'khac' (mặc định góp ý). Báo lỗi thì tick sẵn gửi kèm ván. pre: chữ điền sẵn (bảng Ủng hộ: nhắn tên)
+    // kind: 'loi' | 'y' | 'khac' | 'ungho' (mặc định góp ý). Báo lỗi thì tick sẵn gửi kèm ván. pre: chữ điền sẵn (bảng Ủng hộ: nhắn tên)
     open(k, pre) {
       kind = KINDS.some(x => x.id === k) ? k : 'y';
       if (pre && !text.trim()) text = pre;

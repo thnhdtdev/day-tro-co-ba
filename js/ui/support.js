@@ -42,7 +42,7 @@
       box.appendChild(list);
     }
     const tell = el('p', 'sp-note sp-wall-tell', 'Ủng hộ xong, nhắn tên (biệt danh cũng được) để được ghim lên bảng. ');
-    if (DTC.Feedback) tell.appendChild(btn('pill btn sp-copy sp-tell', 'Nhắn tên', () => { DTC.Sound.play('click'); close(); DTC.Feedback.open('khac', 'Mình đã ủng hộ, ghi tên mình lên bảng Mạnh thường quân: '); }));
+    if (DTC.Feedback) tell.appendChild(btn('pill btn sp-copy sp-tell', 'Nhắn tên', () => { DTC.Sound.play('click'); close(); DTC.Feedback.open('ungho'); }));
     box.appendChild(tell);
     return box;
   }
