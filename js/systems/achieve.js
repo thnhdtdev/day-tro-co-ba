@@ -60,6 +60,17 @@
     'd-kiot': { ok: () => !!(S().kiosk && S().kiosk.shop) },
     'd-cho-trong': { ok: () => Object.values(S().spots || {}).some(x => x && x.cur), on: 'spot:rent' },
     'd-hui': { on: 'hui:take' },
+    // Metro về hẻm (Chương 3, Bước 8C)
+    'd-qua-bui': { ok: () => S().chapter.n === 3 && DTC.BigEvents.metroDone && !S().chapter.metroLost },
+    'd-tang-3': { ok: () => !!(S().built && S().built.tang3) },
+    'd-kin-12': { ok: () => !!(S().built && S().built.tang3) && full(1) },
+    'd-san-thuong': { ok: () => !!(S().built && S().built.tang3) && DTC.Upkeep.sharedLevel('san-thuong') >= DTC.data.upgrades.shared.find(x => x.id === 'san-thuong').levels.length },
+    'd-can-ho': { ok: () => S().rooms.some(r => r.tenant && DTC.Apts.isApt(r.id)) },
+    'd-du-doi': { val: () => DTC.Staff.ids().length },
+    'd-du-bo': { val: () => new Set(S().rooms.map(r => r.set).filter(Boolean)).size },
+    'd-gan-ga': { ok: () => DTC.Chapters.n >= 3 && DTC.BigEvents.metroRunning },
+    'd-giu-nghia': { ok: () => !!(S().flags && S().flags.giuNghia) },
+    'd-chuong-3': { ok: () => !!(S().chapter && S().chapter.done[3] && S().chapter.done[3].ok) },
   };
   const RULE = {
     ...DAY,
@@ -101,7 +112,8 @@
   // Có chuyện thì xét lại các điều kiện
   const CHECK = ['day:start', 'month:start', 'tenant:in', 'tenant:out', 'rep:change', 'hood:change', 'rival:mode', 'shop:open', 'shop:upgrade',
     'kiosk:rent', 'build:done', 'chapter:start', 'chapter:end', 'life:change', 'life:merge', 'spot:rent', 'home:buy', 'home:tier', 'home:rank', 'home:xom', 'home:owned', 'home:paint', 'place:change', 'home:met', 'pet:new', 'pet:bond',
-    'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title'];
+    'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title',
+    'staff:change', 'furnish:change', 'apt:ready', 'shared:upgrade', 'metro:stage'];                   // Chương 3
 
   const QUIET = 3000;
   let quietUntil = 0;          // vào ván chưa được 3 giây: ghi lặng lẽ

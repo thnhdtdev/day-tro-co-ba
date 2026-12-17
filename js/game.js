@@ -5233,6 +5233,7 @@ DTC.data.achieve = {
       { id: 'thue', name: 'Người thuê' },
       { id: 'doi', name: 'Cuộc đời trong dãy' },
       { id: 'pho', name: 'Hẻm 47, làm ăn' },
+      { id: 'ga', name: 'Metro về hẻm' },
     ] },
     { id: 'nha', name: 'Nhà mình', secs: [
       { id: 'nha', name: 'Nhà cửa' },
@@ -5246,7 +5247,7 @@ DTC.data.achieve = {
   ],
 
   list: [
-    // ===== Dãy trọ (thêm 16/12/2026; KICH-BAN-V2.md mục 6). money: true → thanh tiến độ ghi tiền gọn (32,6tr/100tr)
+    // ===== Dãy trọ (thêm 16/12/2026; KICH-BAN-V2.md mục 6; mục Metro về hẻm: KICH-BAN-CHUONG-3.md Bước 8C). money: true → thanh tiến độ ghi tiền gọn (32,6tr/100tr)
     // Chủ trọ
     { id: 'd-mo-hang', group: 'day', sec: 'chu', name: 'Mở hàng', text: 'Cho thuê căn phòng đầu tiên.' },
     { id: 'd-kin-phong', group: 'day', sec: 'chu', name: 'Kín phòng', text: 'Phòng nào cũng có người ở.' },
@@ -5287,6 +5288,18 @@ DTC.data.achieve = {
     { id: 'd-kiot', group: 'day', sec: 'pho', name: 'Có mặt bằng', text: 'Cho thuê ki-ốt mặt bằng.' },
     { id: 'd-cho-trong', group: 'day', sec: 'pho', name: 'Tấc đất tấc vàng', text: 'Cho thuê chỗ trống trong dãy.' },
     { id: 'd-hui', group: 'day', sec: 'pho', name: 'Hốt hụi', text: 'Hốt một dây hụi với cô Tư.' },
+
+    // Metro về hẻm (Chương 3, Bước 8C)
+    { id: 'd-qua-bui', group: 'day', sec: 'ga', name: 'Qua mùa bụi', text: 'Metro thi công xong mà không ai bỏ đi vì bụi ồn hay qua Trọ Xanh.' },
+    { id: 'd-tang-3', group: 'day', sec: 'ga', name: 'Ba tầng lầu', text: 'Xây xong tầng 3.' },
+    { id: 'd-kin-12', group: 'day', sec: 'ga', name: 'Cả dãy sáng đèn', text: 'Dãy trọ 3 tầng kín hết phòng (căn hộ, ki-ốt có tiệm cũng tính).' },
+    { id: 'd-san-thuong', group: 'day', sec: 'ga', name: 'Chill trên sân thượng', text: 'Nâng sân thượng lên cấp cao nhất: mái che, bàn ghế, vườn rau.' },
+    { id: 'd-can-ho', group: 'day', sec: 'ga', name: 'Căn hộ đầu tiên', text: 'Có người dọn vào căn hộ mini.' },
+    { id: 'd-du-doi', group: 'day', sec: 'ga', name: 'Đủ đội', text: 'Thuê đủ 4 người làm cho dãy trọ.', need: 4 },
+    { id: 'd-du-bo', group: 'day', sec: 'ga', name: 'Phòng nào gu nấy', text: 'Cùng lúc có đủ 5 bộ nội thất khác nhau trong dãy.', need: 5 },
+    { id: 'd-gan-ga', group: 'day', sec: 'ga', name: 'Gần ga 5 phút', text: 'Metro chạy thật.' },
+    { id: 'd-giu-nghia', group: 'day', sec: 'ga', name: 'Giữ nghĩa', text: 'Metro chạy mà vẫn giữ giá cho người cũ.' },
+    { id: 'd-chuong-3', group: 'day', sec: 'ga', name: 'Chương 3 trọn vẹn', text: 'Đạt hết mục tiêu Chương 3.' },
 
     // ===== Nhà mình
     // Nhà cửa
@@ -14223,6 +14236,17 @@ DTC.State = {
     'd-kiot': { ok: () => !!(S().kiosk && S().kiosk.shop) },
     'd-cho-trong': { ok: () => Object.values(S().spots || {}).some(x => x && x.cur), on: 'spot:rent' },
     'd-hui': { on: 'hui:take' },
+    // Metro về hẻm (Chương 3, Bước 8C)
+    'd-qua-bui': { ok: () => S().chapter.n === 3 && DTC.BigEvents.metroDone && !S().chapter.metroLost },
+    'd-tang-3': { ok: () => !!(S().built && S().built.tang3) },
+    'd-kin-12': { ok: () => !!(S().built && S().built.tang3) && full(1) },
+    'd-san-thuong': { ok: () => !!(S().built && S().built.tang3) && DTC.Upkeep.sharedLevel('san-thuong') >= DTC.data.upgrades.shared.find(x => x.id === 'san-thuong').levels.length },
+    'd-can-ho': { ok: () => S().rooms.some(r => r.tenant && DTC.Apts.isApt(r.id)) },
+    'd-du-doi': { val: () => DTC.Staff.ids().length },
+    'd-du-bo': { val: () => new Set(S().rooms.map(r => r.set).filter(Boolean)).size },
+    'd-gan-ga': { ok: () => DTC.Chapters.n >= 3 && DTC.BigEvents.metroRunning },
+    'd-giu-nghia': { ok: () => !!(S().flags && S().flags.giuNghia) },
+    'd-chuong-3': { ok: () => !!(S().chapter && S().chapter.done[3] && S().chapter.done[3].ok) },
   };
   const RULE = {
     ...DAY,
@@ -14264,7 +14288,8 @@ DTC.State = {
   // Có chuyện thì xét lại các điều kiện
   const CHECK = ['day:start', 'month:start', 'tenant:in', 'tenant:out', 'rep:change', 'hood:change', 'rival:mode', 'shop:open', 'shop:upgrade',
     'kiosk:rent', 'build:done', 'chapter:start', 'chapter:end', 'life:change', 'life:merge', 'spot:rent', 'home:buy', 'home:tier', 'home:rank', 'home:xom', 'home:owned', 'home:paint', 'place:change', 'home:met', 'pet:new', 'pet:bond',
-    'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title'];
+    'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title',
+    'staff:change', 'furnish:change', 'apt:ready', 'shared:upgrade', 'metro:stage'];                   // Chương 3
 
   const QUIET = 3000;
   let quietUntil = 0;          // vào ván chưa được 3 giây: ghi lặng lẽ
