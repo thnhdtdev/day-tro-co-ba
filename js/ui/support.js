@@ -2,13 +2,23 @@
 //   Mở từ màn hình đầu (nút "☕ Ủng hộ chủ trọ" dưới cùng) và Cài đặt. Không đổi quà trong game.
 //   Hết chương (Chương 1: trả xong nợ · Chương 2 trở đi: chapter:end): sau cuộc gọi của Cô Ba, Cô Ba nhắn nhỏ một lần mời ủng hộ,
 //   có nút Để sau. Mỗi chương chỉ hỏi một lần trên mỗi máy (localStorage ASKED), chơi thử bằng tham số thì không hỏi (thêm ?ungho để thử).
-//   Cảm ơn: bảng "Mạnh thường quân hẻm 47" (CONFIG.support.donors), người ủng hộ nhắn tên qua Góp ý.
+//   Cảm ơn: bảng "Mạnh thường quân hẻm 47" (CONFIG.support.donors), người ủng hộ nhắn tên qua Góp ý. Ai cũng mở xem được:
+//   Support.openWall() từ màn hình đầu (dòng chữ "💛 Mạnh thường quân" dưới cùng) và Cài đặt; bảng Ủng hộ cũng có ở cuối.
 //   Thông tin tài khoản: CONFIG.support.
 (function () {
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const ASKED = 'day-tro-co-ba-ungho';
+  // Tên mẫu để xem bảng trông ra sao (chỉ hiện với ?ungho=mau khi CONFIG.support.donors còn trống, không bao giờ hiện cho người chơi)
+  const DEMO = [
+    { name: 'Minh Thư', note: 'Mong Chương 3 lắm luôn!' },
+    { name: 'Khoa Nguyễn', note: 'Anh Tuấn nợ hoài mà thương ghê' },
+    { name: 'bé Mèo Mập' },
+    { name: 'Hoàng Long', note: 'Chủ trọ ngoài đời ghé ủng hộ' },
+    { name: 'Trang Đà Lạt', note: 'Gửi lời thăm Cô Ba' },
+    { name: 'Một người chơi giấu tên' },
+  ];
 
   function copy(text, done) {
     const ok = () => { DTC.Sound.play('coin'); done(); };
@@ -25,18 +35,59 @@
     return ok;
   }
 
-  function render() {
-    const C = DTC.CONFIG.support, card = $('support-card');
+  // Bảng cảm ơn "Mạnh thường quân hẻm 47": bảng gỗ, mỗi người một tờ giấy ghim. Chỉ ghi tên (và lời nhắn nếu có), không tặng gì trong game.
+  function wall(C) {
+    const demo = !(C.donors || []).length && /[?&]ungho=mau\b/.test(location.search);
+    const names = demo ? DEMO : (C.donors || []).filter(Boolean).map(d => typeof d === 'string' ? { name: d } : d);
+    const box = el('div', 'sp-wall');
+    const plate = el('div', 'sp-plate');
+    plate.appendChild(el('span', null, 'MẠNH THƯỜNG QUÂN HẺM 47'));
+    box.appendChild(plate);
+    box.appendChild(el('p', 'sp-wall-sub', names.length
+      ? names.length + ' ly cà phê đã tới tay chủ trọ. Cô Ba cảm ơn từng người!' + (demo ? ' (tên mẫu, chỉ hiện khi thử)' : '')
+      : 'Bảng còn trống, chờ người đầu tiên nè!'));
+    if (names.length) {
+      const list = el('div', 'sp-notes');
+      names.forEach((d, i) => {
+        const n = el('div', 'sp-paper c' + (i % 4));
+        n.appendChild(el('b', null, '☕ ' + d.name));
+        if (d.note) n.appendChild(el('span', null, d.note));
+        list.appendChild(n);
+      });
+      box.appendChild(list);
+    }
+    const tell = el('p', 'sp-note sp-wall-tell', 'Ủng hộ xong, nhắn tên (biệt danh cũng được) để được ghim lên bảng. ');
+    if (DTC.Feedback) tell.appendChild(btn('pill btn sp-copy sp-tell', 'Nhắn tên', () => { DTC.Sound.play('click'); close(); DTC.Feedback.open('khac', 'Mình đã ủng hộ, ghi tên mình lên bảng Mạnh thường quân: '); }));
+    box.appendChild(tell);
+    return box;
+  }
+
+  // mode: 'full' (mặc định: lời Cô Ba, QR, tài khoản, bảng Mạnh thường quân) · 'wall' (chỉ bảng Mạnh thường quân, có nút sang Ủng hộ)
+  function render(mode) {
+    const C = DTC.CONFIG.support, card = $('support-card'), wallOnly = mode === 'wall';
     card.innerHTML = '';
+    card.scrollTop = 0;
     const head = el('div', 'sp-head');
     const face = el('div', 'sp-face');
     try { face.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'vui'), 0.5)); } catch (e) { /* chưa có hình: bỏ qua */ }
     head.appendChild(face);
     const words = el('div');
-    words.appendChild(el('h2', null, 'Ủng hộ chủ trọ ☕'));
-    words.appendChild(el('p', 'sp-text', 'Game miễn phí, chơi đủ hết không cần trả gì. Nếu con thấy vui, mời chủ trọ ly cà phê để có thêm sức làm chương mới nha. Cô cảm ơn nhiều!'));
+    words.appendChild(el('h2', null, wallOnly ? 'Mạnh thường quân hẻm 47 💛' : 'Ủng hộ chủ trọ ☕'));
+    const any = (C.donors || []).length || /[?&]ungho=mau\b/.test(location.search);
+    words.appendChild(el('p', 'sp-text', wallOnly
+      ? (any ? 'Mấy người này đã mời chủ trọ ly cà phê để game có thêm chương mới. Cô Ba ghim tên lên bảng cảm ơn nè!'
+        : 'Ai mời chủ trọ ly cà phê để game có thêm chương mới thì Cô Ba ghim tên lên bảng này cảm ơn nha!')
+      : 'Game miễn phí, chơi đủ hết không cần trả gì. Nếu con thấy vui, mời chủ trọ ly cà phê để có thêm sức làm chương mới nha. Cô cảm ơn nhiều!'));
     head.appendChild(words);
     card.appendChild(head);
+    if (wallOnly) {
+      card.appendChild(wall(C));
+      const row = el('div', 'sp-btns');
+      row.appendChild(btn('big-btn', '☕ Mời cà phê', () => { DTC.Sound.play('click'); render('full'); }));
+      row.appendChild(btn('big-btn alt', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
+      card.appendChild(row);
+      return;
+    }
 
     const mid = el('div', 'sp-mid');
     const qr = el('img', 'sp-qr');
@@ -62,19 +113,7 @@
     mid.appendChild(info);
     card.appendChild(mid);
 
-    // Bảng cảm ơn: chỉ ghi tên, không tặng gì trong game
-    const wall = el('div', 'sp-wall');
-    wall.appendChild(el('h3', null, 'Mạnh thường quân hẻm 47 💛'));
-    const names = (C.donors || []).filter(Boolean);
-    if (names.length) {
-      const list = el('div', 'sp-names');
-      for (const n of names) list.appendChild(el('span', 'sp-name', n));
-      wall.appendChild(list);
-    } else wall.appendChild(el('p', 'sp-note', 'Bảng còn trống, chờ người đầu tiên nè!'));
-    const tell = el('p', 'sp-note', 'Ủng hộ xong, nhắn tên (biệt danh cũng được) cho chủ game để được ghi lên bảng này. ');
-    if (DTC.Feedback) tell.appendChild(btn('pill btn sp-copy sp-tell', 'Nhắn tên', () => { DTC.Sound.play('click'); close(); DTC.Feedback.open('khac', 'Mình đã ủng hộ, ghi tên mình lên bảng Mạnh thường quân: '); }));
-    wall.appendChild(tell);
-    card.appendChild(wall);
+    card.appendChild(wall(C));
     card.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
   }
 
@@ -109,7 +148,9 @@
       DTC.on('game:ending', () => setTimeout(() => ask(1), 500));
       DTC.on('chapter:end', ({ chapter }) => setTimeout(() => ask(chapter.n), 500));
     },
-    open() { render(); $('support').hidden = false; },
+    open() { render('full'); $('support').hidden = false; },
+    // Chỉ bảng Mạnh thường quân (màn hình đầu, Cài đặt)
+    openWall() { render('wall'); $('support').hidden = false; },
     close,
     ask,
   });

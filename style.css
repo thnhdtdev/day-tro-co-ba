@@ -934,11 +934,24 @@ b.down { color: var(--bad); }
 .sp-val { font-size: 15px; color: #3a2a22; word-break: break-all; }
 .sp-copy { margin-left: auto; height: auto; padding: 3px 10px; font-size: 13px; }
 .sp-note { margin: 4px 0 0; font-size: 12.5px; color: #8a6d55; line-height: 1.4; }
-.sp-wall { padding: 10px 12px; border-radius: 10px; background: #fff6df; border: 2px dashed #d9a441; }
-.sp-wall h3 { margin: 0 0 6px; font-size: 15px; color: #3a2a22; }
-.sp-names { display: flex; flex-wrap: wrap; gap: 6px; }
-.sp-name { padding: 3px 10px; border-radius: 999px; background: #ffd166; color: #3a2a22; font-weight: 800; font-size: 13.5px; }
+.sp-wall { position: relative; padding: 0 12px 10px; border-radius: 10px; background: #8a5a3b;
+  background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.07) 0 2px, transparent 2px 14px); border: 3px solid #5a3622; box-shadow: inset 0 0 0 2px #a8714a, 0 3px 0 #3a2216; }
+.sp-plate { margin: -3px auto 6px; width: fit-content; max-width: 100%; padding: 5px 14px 3px; background: #2f6e5a; border: 3px solid #1f4f40; border-top: 0; border-radius: 0 0 8px 8px; text-align: center; }
+.sp-plate span { font-family: "VT323", monospace; font-size: 22px; line-height: 1; letter-spacing: 0.06em; color: #ffd166; text-shadow: 0 2px 0 #1f4f40; }
+.sp-wall-sub { margin: 0 0 8px; text-align: center; font-size: 13px; font-weight: 800; color: #ffe9b8; }
+.sp-notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 8px; padding: 4px 2px 2px; }
+.sp-paper { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 10px 8px 7px; background: #fff7d6; color: #3a2a22; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+.sp-paper::before { content: ''; position: absolute; top: -4px; left: 50%; width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: #d64545; box-shadow: inset -2px -2px 0 #8f2a2a; }
+.sp-paper b { font-size: 14px; font-weight: 900; overflow-wrap: anywhere; }
+.sp-paper span { font-size: 12px; line-height: 1.3; color: #6b5545; font-weight: 600; }
+.sp-paper.c0 { transform: rotate(-2deg); }
+.sp-paper.c1 { transform: rotate(1.5deg); background: #e3f4ff; }
+.sp-paper.c2 { transform: rotate(-1deg); background: #ffe3ec; }
+.sp-paper.c3 { transform: rotate(2deg); background: #e6f7dc; }
+.sp-wall-tell { margin: 10px 0 0; color: #ffe9b8; }
 .sp-tell { margin-left: 6px; vertical-align: middle; }
+.sp-btns { display: flex; gap: 8px; }
+.sp-btns .big-btn { flex: 1; }
 @media (max-width: 560px) {
   .sp-mid { flex-direction: column; align-items: center; }
   .sp-qr { width: min(64vw, 230px); }
