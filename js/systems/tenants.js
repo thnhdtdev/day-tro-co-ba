@@ -87,6 +87,8 @@
     // Giữ chân người đang báo dọn đi (thẻ người thuê, nút Giữ chân). how: 'cut' giảm giá · 'gift' tặng quà · 'debt' xoá nợ.
     // Ở lại ngay, hứa ở lâu (loyalUntil). Người đi vì chuyện riêng (về nước, chuyển việc: sudden) hay bị mời đi thì không giữ được.
     canKeep(t) { return !!t && t.leavingAt != null && !t.evicted && !t.sudden; },
+    // Đang báo đi mà vui lại (hài lòng từ stayAbove lúc cuối tháng) thì đổi ý ở lại. Sinh viên thi xong về quê thì không (giữ chân được).
+    canStay(t) { return this.canKeep(t) && t.leaveReason !== 'thiXong'; },
     keepCheck(t, how) {
       const K = DTC.CONFIG.happy.keep;
       if (!this.canKeep(t)) return false;

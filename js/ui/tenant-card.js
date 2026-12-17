@@ -62,8 +62,13 @@
     box.appendChild(hp);
     const parts = DTC.Happiness.preview(t);
     if (parts.length) box.appendChild(el('p', 'tcard-why', 'Cuối tháng: ' + parts.map(p => p.why + ' ' + (p.v > 0 ? '+' : '−') + Math.abs(p.v)).join(', ')));
-    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại'
-      + (DTC.Tenants.canKeep(t) ? ', hoặc bấm Giữ chân.' : '.')));
+    if (t.leavingAt != null) {
+      const when = 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. ', keep = DTC.Tenants.canKeep(t);
+      box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.'
+        : !DTC.Tenants.canStay(t) ? when + (t.leaveReason === 'thiXong' ? 'Thi xong về quê' : 'Đi vì chuyện riêng') + (keep ? ', bấm Giữ chân thì ở lại.' : ', không giữ được.')
+        : t.happy >= H.stayAbove ? when + 'Cuối tháng hài lòng còn từ ' + H.stayAbove + ' thì đổi ý ở lại' + (keep ? ', hoặc bấm Giữ chân.' : '.')
+        : when + 'Hài lòng lên ' + H.stayAbove + ' thì ở lại' + (keep ? ', hoặc bấm Giữ chân.' : '.')));
+    }
 
     // Hàng xóm
     const nb = DTC.Neighbors.partFor(t);

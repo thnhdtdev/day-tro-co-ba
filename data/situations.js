@@ -29,7 +29,8 @@
 //   { rel: n, to: 'pairs' | 'neighbors' } quan hệ (mọi cặp / người đó với hàng xóm)
 //   { rep: n }                           đổi danh tiếng (một lần)
 //   { flag: 'ten', value }               cờ cốt truyện (state.flags)
-//   { evict: true } / { leaveAt: m }     người đó dọn đi cuối tháng này / cuối tháng m
+//   { evict: true } / { leaveIn: n }     người đó dọn đi cuối tháng này / báo đi cuối tháng m + n (vui lại từ stayAbove thì ở lại)
+//   { leaveAt: m }                       dọn đi cuối tháng m (số tháng tuyệt đối, tháng đã qua thì cuối tháng này)
 //   { rent: n }                          giá thuê người đó ±
 //   { dur: n } / { durAll: n }           độ bền phòng người đó / mọi phòng
 //   { fixLeak: true }                    sửa trần dột phòng người đó
@@ -178,7 +179,7 @@ DTC.data.situations = [
     say: '{ai}: “Vật giá leo thang quá, chủ trọ bớt 100k tiền phòng được hông?”',
     choices: [
       { label: 'Giảm 100k', effects: [{ rent: -100000 }, { happy: 8, to: 'who' }, { loyal: 6 }], result: '{ai} hứa ở thêm ít nhất 6 tháng.' },
-      { label: 'Giữ giá', effects: [{ happy: -6, to: 'who' }, { chance: 0.5, yes: [{ leaveAt: 11 }] }], result: '{ai} không nói gì, nhưng nhìn buồn buồn.' },
+      { label: 'Giữ giá', effects: [{ happy: -6, to: 'who' }, { chance: 0.5, yes: [{ leaveIn: 1 }] }], result: '{ai} không nói gì, nhưng nhìn buồn buồn.' },
     ],
   },
   // ----- Thêm: rủi ro của shipper trong bảng người thuê (nâng cấp mái che chặn được) -----

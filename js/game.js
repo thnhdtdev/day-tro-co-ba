@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.4.9', versionNote: 'Chương 1–2 · Nhà mình',
+  version: '0.4.10', versionNote: 'Chương 1–2 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -790,7 +790,8 @@ DTC.data.months = [
 //   { rel: n, to: 'pairs' | 'neighbors' } quan hệ (mọi cặp / người đó với hàng xóm)
 //   { rep: n }                           đổi danh tiếng (một lần)
 //   { flag: 'ten', value }               cờ cốt truyện (state.flags)
-//   { evict: true } / { leaveAt: m }     người đó dọn đi cuối tháng này / cuối tháng m
+//   { evict: true } / { leaveIn: n }     người đó dọn đi cuối tháng này / báo đi cuối tháng m + n (vui lại từ stayAbove thì ở lại)
+//   { leaveAt: m }                       dọn đi cuối tháng m (số tháng tuyệt đối, tháng đã qua thì cuối tháng này)
 //   { rent: n }                          giá thuê người đó ±
 //   { dur: n } / { durAll: n }           độ bền phòng người đó / mọi phòng
 //   { fixLeak: true }                    sửa trần dột phòng người đó
@@ -939,7 +940,7 @@ DTC.data.situations = [
     say: '{ai}: “Vật giá leo thang quá, chủ trọ bớt 100k tiền phòng được hông?”',
     choices: [
       { label: 'Giảm 100k', effects: [{ rent: -100000 }, { happy: 8, to: 'who' }, { loyal: 6 }], result: '{ai} hứa ở thêm ít nhất 6 tháng.' },
-      { label: 'Giữ giá', effects: [{ happy: -6, to: 'who' }, { chance: 0.5, yes: [{ leaveAt: 11 }] }], result: '{ai} không nói gì, nhưng nhìn buồn buồn.' },
+      { label: 'Giữ giá', effects: [{ happy: -6, to: 'who' }, { chance: 0.5, yes: [{ leaveIn: 1 }] }], result: '{ai} không nói gì, nhưng nhìn buồn buồn.' },
     ],
   },
   // ----- Thêm: rủi ro của shipper trong bảng người thuê (nâng cấp mái che chặn được) -----
@@ -6651,6 +6652,8 @@ DTC.State = {
     // Giữ chân người đang báo dọn đi (thẻ người thuê, nút Giữ chân). how: 'cut' giảm giá · 'gift' tặng quà · 'debt' xoá nợ.
     // Ở lại ngay, hứa ở lâu (loyalUntil). Người đi vì chuyện riêng (về nước, chuyển việc: sudden) hay bị mời đi thì không giữ được.
     canKeep(t) { return !!t && t.leavingAt != null && !t.evicted && !t.sudden; },
+    // Đang báo đi mà vui lại (hài lòng từ stayAbove lúc cuối tháng) thì đổi ý ở lại. Sinh viên thi xong về quê thì không (giữ chân được).
+    canStay(t) { return this.canKeep(t) && t.leaveReason !== 'thiXong'; },
     keepCheck(t, how) {
       const K = DTC.CONFIG.happy.keep;
       if (!this.canKeep(t)) return false;
@@ -7735,7 +7738,8 @@ DTC.State = {
           t.breaking = bound;
           t.sudden = true;
           rep.notices.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'baoDonDi'), broke: bound, sudden: true });
-        } else if (t.leavingAt != null && !t.evicted && !t.sudden && t.leavingAt > m && t.happy >= H.stayAbove) {
+        } else if (DTC.Tenants.canStay(t) && t.leavingAt >= m && t.happy >= H.stayAbove) {
+          // Báo đi vì buồn (kể cả tháng cuối, ngay trước khi dọn ở bước 5): vui lại từ stayAbove thì ở lại
           t.leavingAt = null;
           t.breaking = false;
           if (t.leaveReason === 'troXanh') t.leaveReason = null;
@@ -7910,7 +7914,7 @@ DTC.State = {
       if (month === 6) {
         for (const t of DTC.Tenants.list()) {
           if (t.type !== 'sinh-vien' || t.leavingAt != null || t.loyalUntil >= m || !U.chance(0.5)) continue;
-          t.leavingAt = m;
+          t.leavingAt = m; t.leaveReason = 'thiXong';
           news.push(t.call + ' thi xong, cuối tháng này dọn về quê.');
         }
       }
@@ -8094,7 +8098,10 @@ DTC.State = {
       if (e.rep) DTC.Reputation.shift(e.rep);
       if (e.flag) s.flags[e.flag] = e.value != null ? e.value : true;
       if (e.evict && who) DTC.Tenants.evict(who.id);
-      if (e.leaveAt != null && who && !(who.loyalUntil > e.leaveAt)) who.leavingAt = Math.max(m, e.leaveAt);
+      if ((e.leaveAt != null || e.leaveIn != null) && who && !who.evicted) {
+        const at = e.leaveIn != null ? m + e.leaveIn : Math.max(m, e.leaveAt);
+        if (!(who.loyalUntil >= at) && (who.leavingAt == null || who.leavingAt > at)) who.leavingAt = at;
+      }
       if (e.rent && who) who.rent = Math.max(500000, who.rent + e.rent);
       if (e.dur && who) { const r = DTC.House.get(who.room); r.durability = U.clamp(r.durability + e.dur, 0, 100); }
       if (e.durAll) for (const r of s.rooms) r.durability = U.clamp(r.durability + e.durAll, 0, 100);
@@ -24913,8 +24920,13 @@ DTC.State = {
     box.appendChild(hp);
     const parts = DTC.Happiness.preview(t);
     if (parts.length) box.appendChild(el('p', 'tcard-why', 'Cuối tháng: ' + parts.map(p => p.why + ' ' + (p.v > 0 ? '+' : '−') + Math.abs(p.v)).join(', ')));
-    if (t.leavingAt != null) box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.' : 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. Hài lòng lên ' + H.stayAbove + ' thì ở lại'
-      + (DTC.Tenants.canKeep(t) ? ', hoặc bấm Giữ chân.' : '.')));
+    if (t.leavingAt != null) {
+      const when = 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. ', keep = DTC.Tenants.canKeep(t);
+      box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.'
+        : !DTC.Tenants.canStay(t) ? when + (t.leaveReason === 'thiXong' ? 'Thi xong về quê' : 'Đi vì chuyện riêng') + (keep ? ', bấm Giữ chân thì ở lại.' : ', không giữ được.')
+        : t.happy >= H.stayAbove ? when + 'Cuối tháng hài lòng còn từ ' + H.stayAbove + ' thì đổi ý ở lại' + (keep ? ', hoặc bấm Giữ chân.' : '.')
+        : when + 'Hài lòng lên ' + H.stayAbove + ' thì ở lại' + (keep ? ', hoặc bấm Giữ chân.' : '.')));
+    }
 
     // Hàng xóm
     const nb = DTC.Neighbors.partFor(t);
@@ -25348,7 +25360,7 @@ DTC.State = {
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const REASON = { khongHaiLong: 'không hài lòng', biMoiDi: 'bị mời đi', veQue: 'về quê không quay lại', tronNo: 'trốn nợ', oChung: 'dọn sang ở chung với người yêu',
-    vanPhongMoi: 'dọn sang văn phòng lớn', chuyenDi: 'chuyển đi gần chỗ làm', troXanh: 'nhảy sang Trọ Xanh' };
+    vanPhongMoi: 'dọn sang văn phòng lớn', chuyenDi: 'chuyển đi gần chỗ làm', troXanh: 'nhảy sang Trọ Xanh', thiXong: 'thi xong về quê' };
   const stars = n => n.toFixed(1).replace('.', ',') + '★';
   let tab = 'now';
 

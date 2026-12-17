@@ -102,7 +102,7 @@
       if (month === 6) {
         for (const t of DTC.Tenants.list()) {
           if (t.type !== 'sinh-vien' || t.leavingAt != null || t.loyalUntil >= m || !U.chance(0.5)) continue;
-          t.leavingAt = m;
+          t.leavingAt = m; t.leaveReason = 'thiXong';
           news.push(t.call + ' thi xong, cuối tháng này dọn về quê.');
         }
       }
