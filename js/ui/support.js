@@ -2,7 +2,10 @@
 //   Mở từ màn hình đầu (nút "☕ Ủng hộ chủ trọ" dưới cùng) và Cài đặt. Không đổi quà trong game.
 //   Hết chương (Chương 1: trả xong nợ · Chương 2 trở đi: chapter:end): sau cuộc gọi của Cô Ba, Cô Ba nhắn nhỏ một lần mời ủng hộ,
 //   có nút Để sau. Mỗi chương chỉ hỏi một lần trên mỗi máy (localStorage ASKED), chơi thử bằng tham số thì không hỏi (thêm ?ungho để thử).
-//   Cảm ơn: bảng "Mạnh thường quân hẻm 47" (CONFIG.support.donors), người ủng hộ nhắn tên qua Góp ý. Ai cũng mở xem được:
+//   Cảm ơn: bảng "Mạnh thường quân hẻm 47", người ủng hộ nhắn tên qua Góp ý. Ai cũng mở xem được:
+//   Danh sách tên ở data/donors.json (chủ game sửa thẳng trên GitHub, không cần phát hành bản mới; xem README mục Thêm người ủng hộ).
+//   Vào game thì tải file đó (thêm ?t= cho khỏi lấy bản cũ), nhớ bản gần nhất trong máy (localStorage CACHE);
+//   mở bảng lại thì tải lại (cách nhau ít nhất 1 phút). Không tải được (mở file://, mất mạng) thì dùng bản nhớ hoặc CONFIG.support.donors.
 //   Support.openWall() từ màn hình đầu (dòng chữ "💛 Mạnh thường quân" dưới cùng) và Cài đặt; bảng Ủng hộ cũng có ở cuối.
 //   Thông tin tài khoản: CONFIG.support.
 (function () {
@@ -10,6 +13,36 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const ASKED = 'day-tro-co-ba-ungho';
+  const URL_ = 'data/donors.json', CACHE = 'day-tro-co-ba-donors', REFETCH = 60000;
+  let fetchedAt = 0, cur = 'full';     // cur: bảng đang mở kiểu nào (tải xong danh sách thì vẽ lại đúng kiểu đó)
+
+  // Một người: 'Tên' hoặc { name, note }. Bỏ dòng hỏng, cắt chữ dài (sửa tay trên GitHub dễ gõ nhầm)
+  function clean(list) {
+    if (!Array.isArray(list)) return null;
+    return list.map(d => (typeof d === 'string' ? { name: d } : d)).filter(d => d && typeof d.name === 'string' && d.name.trim())
+      .map(d => (typeof d.note === 'string' && d.note.trim() ? { name: d.name.trim().slice(0, 40), note: d.note.trim().slice(0, 90) } : { name: d.name.trim().slice(0, 40) }));
+  }
+  function useList(list, from) {
+    const C = DTC.CONFIG.support, x = clean(list);
+    if (!x) return false;
+    const changed = JSON.stringify(x) !== JSON.stringify(clean(C.donors) || []);
+    C.donors = x;
+    if (from === 'net') try { localStorage.setItem(CACHE, JSON.stringify(x)); } catch (e) { /* bỏ qua */ }
+    if (changed) {
+      DTC.emit('donors:change', { n: x.length });
+      if (!$('support').hidden) render(cur);
+    }
+    return true;
+  }
+  function loadDonors(force) {
+    if (!force && Date.now() - fetchedAt < REFETCH) return;
+    fetchedAt = Date.now();
+    if (!window.fetch || location.protocol === 'file:') return;
+    fetch(URL_ + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(list => { if (list) useList(list, 'net'); })
+      .catch(() => { /* mất mạng / file hỏng: giữ danh sách đang có */ });
+  }
   // Tên mẫu để xem bảng trông ra sao (chỉ hiện với ?ungho=mau khi CONFIG.support.donors còn trống, không bao giờ hiện cho người chơi)
   const DEMO = [
     { name: 'Minh Thư', note: 'Mong Chương 3 lắm luôn!' },
@@ -49,6 +82,7 @@
 
   // mode: 'full' (mặc định: lời Cô Ba, QR, tài khoản, bảng Mạnh thường quân) · 'wall' (chỉ bảng Mạnh thường quân, có nút sang Ủng hộ)
   function render(mode) {
+    cur = mode;
     const C = DTC.CONFIG.support, card = $('support-card'), wallOnly = mode === 'wall';
     card.innerHTML = '';
     card.scrollTop = 0;
@@ -116,10 +150,15 @@
       // Sau cuộc gọi hết chương của Cô Ba (coba.js hẹn 400 ms; hộp xếp hàng nên hiện sau khi đóng cuộc gọi)
       DTC.on('game:ending', () => setTimeout(() => ask(1), 500));
       DTC.on('chapter:end', ({ chapter }) => setTimeout(() => ask(chapter.n), 500));
+      // Danh sách Mạnh thường quân: bản nhớ trong máy trước (có liền), rồi tải bản mới nhất trên web
+      try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c) useList(c, 'cache'); } catch (e) { /* bỏ qua */ }
+      loadDonors(true);
     },
-    open() { render('full'); $('support').hidden = false; },
-    // Chỉ bảng Mạnh thường quân (màn hình đầu, Cài đặt)
-    openWall() { render('wall'); $('support').hidden = false; },
+    open() { render('full'); $('support').hidden = false; loadDonors(); },
+    // Chỉ bảng Mạnh thường quân (màn hình đầu, Cài đặt, tấm bảng gỗ trong hẻm)
+    openWall() { render('wall'); $('support').hidden = false; loadDonors(); },
+    get donors() { return clean(DTC.CONFIG.support.donors) || []; },
+    reloadDonors: () => loadDonors(true),
     close,
     ask,
   });

@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.4.10', versionNote: 'Chương 1–2 · Nhà mình',
+  version: '0.4.11', versionNote: 'Chương 1–2 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -110,8 +110,9 @@ DTC.CONFIG = {
   },
   cloud: { sdk: '10.12.2', uploadEverySec: 120 },
   // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: chỉ phần mã QR cắt từ ảnh VietQR gốc (assets/vietqr.png)
-  //   donors: bảng "Mạnh thường quân hẻm 47" (người ủng hộ nhắn tên qua Góp ý, chủ game tự thêm vào đây). Không tặng gì trong game.
-  //     Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Người mới thêm lên đầu. Xem thử bảng có tên mẫu: ?ungho=mau
+  //   donors: bảng "Mạnh thường quân hẻm 47". Không tặng gì trong game. Danh sách THẬT ở data/donors.json (sửa thẳng trên GitHub,
+  //     game tự tải, không cần phát hành bản mới; README mục Thêm người ủng hộ). Đây chỉ là bản dự phòng khi không tải được file đó
+  //     (mở file://, mất mạng lần đầu). Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Xem thử bảng có tên mẫu: ?ungho=mau
   support: { qr: 'assets/ung-ho-qr-timo.png', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
     donors: ['Đại', 'Hậu'] },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
@@ -411,6 +412,35 @@ DTC.data.house = {
     P4: { durability: 70, tenant: 'bac-sau', rent: 1200000 },
   },
 };
+;// ===== data/props.js
+// Nhiều dãy trọ (Chương 4, KICH-BAN-CHUONG-4.md): hẻm 47 là dãy gốc (data/house.js), các dãy khác ghi ở đây.
+//   Mỗi dãy: name (tên đầy đủ), short (tên ngắn ở thanh trên, bản đồ), roomPrefix (chữ đầu mã phòng: 'D1'…, khỏi trùng P1 của hẻm 47
+//   vì ki-ốt, căn hộ, sổ… nhớ mã phòng), rep (sao lúc sang lại), built (hạng mục coi như đã xây: tầng 2 có sẵn),
+//   house: phần đè lên bố cục hẻm 47 (rooms, start…; cái gì không ghi thì giống hẻm 47), travel: giờ đi từ hẻm 47.
+//   Bước 1 chỉ có dãy thử 'dh' (8 phòng trống, cảnh tạm giống dãy hẻm 47 không có hàng xóm). Bước 2 thêm kcn, tt, tx + giá, chủ cũ, nền riêng.
+(function () {
+  const ids = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'D8'];
+  const X = [34, 94, 154, 214];
+  const PAINT = ['#f3e3c3', '#dcead2', '#e9d9ef', '#d8e6f0', '#f1dccc', '#e4efd9', '#efe2cf', '#dde3f3'];
+
+  DTC.data.props = {
+    home: 'hem47',
+    list: {
+      hem47: { name: 'Hẻm 47', short: 'Hẻm 47' },
+      dh: {
+        name: 'Làng Đại Học', short: 'Làng ĐH', roomPrefix: 'D', rep: 3, built: { tang2: true },
+        travel: { hours: 3 },
+        house: {
+          rooms: ids.map((id, i) => ({
+            id, x: X[i % 4], w: 60, floor: i < 4 ? 0 : 1, paint: PAINT[i],
+            requires: i < 4 ? undefined : 'tang2', note: i < 4 ? 'Tầng trệt' : 'Tầng 2',
+          })),
+          start: Object.fromEntries(ids.map(id => [id, { durability: 75, tenant: null, rent: 1500000 }])),
+        },
+      },
+    },
+  };
+})();
 ;// ===== data/chapters.js
 // 4 chương của V2 (KICH-BAN-V2.md, mục "Cấu trúc 4 chương"). js/systems/chapters.js đọc file này.
 //   months        chương dài bao nhiêu tháng (Chương 1 = V1: kết thúc khi trả xong nợ)
@@ -6739,7 +6769,7 @@ DTC.State = {
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 24,
+    VERSION: 25,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
     lastJson: '',
@@ -6914,6 +6944,11 @@ DTC.State = {
       // Nhà mình (home.js): ván cũ ở nhà cũ của Cô Ba, đồ cấp 0
       23: s => {
         s.home = DTC.Home.blank();
+        return s;
+      },
+      // Chương 4: nhiều dãy trọ (js/systems/props.js). Ván cũ thành dãy 'hem47', đang đứng ở đó
+      24: s => {
+        s.props = { cur: 'hem47', list: {}, owned: ['hem47'], travel: null };
         return s;
       },
     },
@@ -7356,18 +7391,54 @@ DTC.State = {
   const D = DTC.data.house;
 
   // Vị trí theo tầng: gắn top (trần), bottom (sàn), feet (chỗ đặt chân trong phòng), walk (hành lang) vào bố cục phòng
-  for (const r of D.rooms) {
-    const f = D.floors[r.floor || 0];
-    Object.assign(r, { floor: r.floor || 0, top: f.ceilY, bottom: f.floorY, feet: f.feet, walk: f.walk });
+  const place = () => {
+    for (const r of D.rooms) {
+      const f = D.floors[r.floor || 0];
+      Object.assign(r, { floor: r.floor || 0, top: f.ceilY, bottom: f.floorY, feet: f.feet, walk: f.walk });
+    }
+  };
+  place();
+
+  // Nhiều dãy (Chương 4, js/systems/props.js): DTC.data.house là bố cục của dãy đang đứng.
+  // Đổi dãy thì thay NỘI DUNG của chính object đó (giữ nguyên object, mảng, object con cấp một) vì nhiều file
+  // đã giữ sẵn tham chiếu lúc nạp (const D = DTC.data.house, FL = D.floors, F = D.feet…).
+  // Dãy khác = bố cục hẻm 47 + phần đè trong data/props.js (house). Toạ độ khung (cổng, sân phơi, x phòng) giữ như hẻm 47.
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const BASE = clone(D);
+  let using = 'hem47';
+  function geometry(id) {
+    const P = DTC.data.props && DTC.data.props.list[id];
+    return Object.assign(clone(BASE), P && P.house ? clone(P.house) : {});
   }
 
   const roomState = (r, extra) => Object.assign({ id: r.id, levels: {}, broken: [], tenant: null }, D.start[r.id] || {}, extra);
 
   DTC.module('House', {
     newGame(s) {
+      this.use('hem47');
       s.built = {};
       s.rooms = D.rooms.filter(r => !r.requires).map(r => roomState(r));
     },
+
+    // Dãy đang dùng bố cục (Props.go gọi trước khi đổi phần riêng của dãy)
+    get using() { return using; },
+    use(id) {
+      if (id === using) return;
+      const G = geometry(id);
+      for (const k of Object.keys(D)) if (!(k in G)) delete D[k];
+      for (const [k, v] of Object.entries(G)) {
+        const cur = D[k];
+        if (Array.isArray(cur) && Array.isArray(v)) { cur.length = 0; cur.push(...v); }
+        else if (cur && v && typeof cur === 'object' && typeof v === 'object' && !Array.isArray(cur) && !Array.isArray(v)) {
+          for (const kk of Object.keys(cur)) delete cur[kk];
+          Object.assign(cur, v);
+        } else D[k] = v;
+      }
+      place();
+      using = id;
+    },
+    // Phòng lúc mới có (dãy mới sang lại, js/systems/props.js): theo bố cục đang dùng
+    freshRooms(built) { return D.rooms.filter(r => !r.requires || (built && built[r.requires])).map(r => roomState(r)); },
 
     get(id) { return DTC.state.rooms.find(r => r.id === id); },
     // Căn hộ mini (Chương 3): phòng A của căn hộ trả bố cục gộp A + B (rộng gấp đôi, apt: true), js/systems/apartments.js
@@ -7431,6 +7502,134 @@ DTC.State = {
       const mul = D.floors[lay.floor].priceMul || 1;
       const apt = DTC.Apts ? DTC.Apts.priceMul(id) : 1;           // căn hộ: hai phòng × 1,35
       return Math.round((R.base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul * apt * DTC.BigEvents.priceMul / 10000) * 10000;   // tin metro: giá lên
+    },
+  });
+})();
+;// ===== js/systems/props.js
+// Nhiều dãy trọ (Chương 4, KICH-BAN-CHUONG-4.md mục Kỹ thuật): cách làm ĐỔI CHỖ (swap).
+//   Mọi hệ thống vẫn đọc state.rooms, state.tenants… như cũ = dãy đang đứng. Dãy không đứng cất phần riêng trong
+//   state.props.list[id]. Đi qua dãy khác: cất phần của dãy đang đứng vào list, lấy phần dãy kia ra đặt lên state,
+//   House.use(id) đổi bố cục (data/house.js + data/props.js), báo 'prop:change' để vẽ lại người, đóng bảng.
+//   Phần chung (tiền, nợ, giờ, chương, tiệm, ki-ốt, hụi, khu phố, đối thủ, sự kiện, Nhà mình, thành tựu, việc Cô Ba) giữ trên state.
+// state.props = { cur: 'hem47', list: { [id]: { rooms, tenants, … } }, owned: ['hem47', …], travel: null }
+// Bước 1: dãy thử, Bản đồ đơn giản (js/ui/map.js), đi lại mất giờ, chạy ngầm tối thiểu (tiền phòng cuối tháng, chưa có quản lý: thu 60%).
+// Sự kiện: prop:change { from, to } · prop:travel { to, hours } · prop:add { id }
+(function () {
+  const U = DTC.util;
+  const P = () => DTC.data.props;
+  const S = () => DTC.state.props;
+  // Phần riêng mỗi dãy (đủ hết, sót một cái là hai dãy lẫn nhau)
+  const KEYS = ['rooms', 'tenants', 'viewing', 'rels', 'shared', 'built', 'construction', 'rep', 'reviews', 'posts',
+    'apts', 'staff', 'ads', 'utility', 'book', 'gossipM'];
+  const AWAY = { collect: 0.6 };     // chưa có quản lý: cuối tháng thu được 60%, còn lại thành nợ (Bước 3: quản lý thu 70–90%)
+  const clone = o => JSON.parse(JSON.stringify(o));
+
+  DTC.module('Props', {
+    KEYS,
+    newGame(s) { s.props = { cur: P().home, list: {}, owned: [P().home], travel: null }; },
+    afterLoad(s) {
+      if (!s.props) this.newGame(s);
+      DTC.House.use(s.props.cur);                     // bố cục đúng dãy đang đứng trước khi mô-đun khác dựng lại
+      s.props.travel = null;
+    },
+
+    get ready() { return !!(DTC.state && DTC.state.props); },
+    get cur() { return this.ready ? S().cur : P().home; },
+    get atHome() { return this.cur === P().home; },     // đang đứng hẻm 47 (cảnh hàng xóm, tiệm, ki-ốt, metro chỉ vẽ ở đây)
+    get owned() { return this.ready ? S().owned.slice() : [P().home]; },
+    get many() { return this.ready && S().owned.length > 1; },
+    has(id) { return this.ready && S().owned.includes(id); },
+    info(id = this.cur) { return P().list[id]; },
+    title(id = this.cur) { const x = this.info(id); return x ? x.name : id; },
+    short(id = this.cur) { const x = this.info(id); return x ? x.short : id; },
+    // Tiền tố mã người xem / người thuê ở dãy này (hẻm 47 không có: mã cũ giữ nguyên) để hai dãy không trùng mã
+    tag(id = this.cur) { return id === P().home ? '' : id + '-'; },
+    // Phần riêng của một dãy (đang đứng thì là chính state)
+    of(id) { const s = DTC.state; return id === S().cur ? s : S().list[id]; },
+    get traveling() { return this.ready && !!S().travel; },
+
+    // Có thêm một dãy (sang lại): dựng phần riêng mới theo bố cục dãy đó
+    add(id) {
+      const s = DTC.state, x = this.info(id);
+      if (!x || this.has(id)) return false;
+      const keep = DTC.House.using;
+      DTC.House.use(id);
+      const built = Object.assign({}, x.built || {});
+      const part = { rooms: DTC.House.freshRooms(built), tenants: {}, viewing: { list: [], nextId: 1 }, rels: {}, shared: {}, built,
+        construction: null, rep: x.rep != null ? x.rep : DTC.CONFIG.rep.start, reviews: [], posts: [], book: [], gossipM: -1 };
+      for (let i = 0; i < DTC.CONFIG.rep.seedReviews; i++) part.reviews.push({ stars: part.rep, by: 'cu', m: -1, weight: 1 });
+      // Phần do mô-đun tự dựng (hình dạng đúng như ván mới)
+      const tmp = {};
+      DTC.Apts.newGame(tmp); DTC.Staff.newGame(tmp); DTC.Ads.newGame(tmp); DTC.Utility.newGame(tmp);
+      Object.assign(part, clone(tmp));
+      DTC.House.use(keep);
+      S().list[id] = part;
+      S().owned.push(id);
+      DTC.emit('prop:add', { id });
+      return true;
+    },
+
+    // Đổi chỗ ngay (không mất giờ). Đi có mất giờ: travel()
+    go(id) {
+      const s = DTC.state, st = S();
+      if (!this.has(id) || id === st.cur) return false;
+      const from = st.cur, part = st.list[id];
+      const away = {};
+      for (const k of KEYS) away[k] = s[k];
+      for (const k of KEYS) s[k] = part[k];
+      delete st.list[id];
+      st.list[from] = away;
+      st.cur = id;
+      DTC.House.use(id);
+      DTC.emit('prop:change', { from, to: id });
+      return true;
+    },
+
+    // Giờ đi từ dãy đang đứng tới dãy kia (hẻm 47 ↔ khu mới), theo xe (data/garage.js; KICH-BAN-CHUONG-4.md bảng Đi lại)
+    hours(to) {
+      const x = this.info(to === P().home ? this.cur : to), base = x && x.travel ? x.travel.hours : 3;
+      if (base <= 0) return 0;
+      const G = DTC.Garage;
+      if (G && G.hasCar) return DTC.Helpers && DTC.Helpers.has('tai-xe') ? Math.min(base, 1.5) : Math.min(base, 2) + (this.rush() ? 1 : 0);
+      if (G && G.ready && DTC.state.home.xe.moto > 0) return Math.min(base, 2);
+      return base;
+    },
+    rush() { const h = DTC.Clock.hour; return (h >= 7 && h < 9) || (h >= 17 && h < 19); },
+    // Đi qua dãy khác: giờ game chạy tới (cả hai dãy vẫn chạy), rồi đổi chỗ, về cảnh dãy trọ
+    canTravel(to) { return this.has(to) && to !== this.cur && !this.traveling && DTC.Game.running && !DTC.state.time.waiting && !DTC.state.monthEnd; },
+    travel(to, done) {
+      if (!this.canTravel(to)) return false;
+      const hours = this.hours(to), C = DTC.CONFIG.time;
+      S().travel = { to, hours };
+      DTC.emit('prop:travel', { to, hours });
+      // Chạy giờ game: dừng sớm nếu tới cuối tháng hay có hộp cần quyết (vẫn tới nơi)
+      const steps = Math.round(hours * C.secPerDay / (C.dayTo - C.dayFrom) * 60);
+      for (let i = 0; i < steps && DTC.Game.running && !DTC.state.time.waiting; i++) DTC.call('update', 1 / 60);
+      S().travel = null;
+      this.go(to);
+      if (DTC.Render.where !== 'day') DTC.Render.go('day');
+      if (done) done();
+      return true;
+    },
+
+    // ----- Chạy ngầm tối thiểu (Bước 1): cuối tháng thu tiền phòng dãy vắng chủ -----
+    init() {
+      DTC.on('month:end', () => this.awayRent());
+    },
+    awayRent() {
+      if (!this.many) return;
+      for (const id of S().owned) {
+        if (id === S().cur) continue;
+        const part = S().list[id];
+        let got = 0, owed = 0;
+        for (const t of Object.values(part.tenants)) {
+          const due = t.rent, paid = Math.round(due * AWAY.collect / 10000) * 10000;
+          got += paid;
+          if (due > paid) { t.owedAmount = (t.owedAmount || 0) + (due - paid); t.owedMonths = (t.owedMonths || 0) + 1; owed += due - paid; }
+        }
+        if (got) DTC.Economy.add(got, 'Tiền phòng ' + this.title(id) + ' (không ai quản lý, thu được ' + Math.round(AWAY.collect * 100) + '%)', 'phong');
+        DTC.emit('prop:rent', { id, got, owed });
+      }
     },
   });
 })();
@@ -7696,7 +7895,7 @@ DTC.State = {
     }
     const lo = Math.floor(budget / 100000) * 100000 - U.int(0, 2) * 100000;
     return {
-      id: 'v' + s.viewing.nextId++, name, call, gender, type: type.id, age, budget, traits,
+      id: 'v' + (DTC.Props ? DTC.Props.tag() : '') + s.viewing.nextId++, name, call, gender, type: type.id, age, budget, traits,
       hints: traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
       budgetHint: [lo, lo + 300000],
       intro: friend ? 'Em là bạn của ' + friend.call + ' nè, nghe nói ở đây vui lắm.'
@@ -7784,7 +7983,7 @@ DTC.State = {
       const look = Object.assign(DTC.Looks.random(d.type, U.random, d.gender), JSON.parse(JSON.stringify(d.look || {})));
       const lo = Math.floor(d.budget / 100000) * 100000 - 200000;
       const v = {
-        id: 'v' + s.viewing.nextId++, name: d.name, call: d.call, gender: d.gender, type: d.type, age: d.age, budget: d.budget,
+        id: 'v' + (DTC.Props ? DTC.Props.tag() : '') + s.viewing.nextId++, name: d.name, call: d.call, gender: d.gender, type: d.type, age: d.age, budget: d.budget,
         traits: d.traits.slice(), budgetHint: [lo, lo + 300000],
         hints: d.traits.map(id => DTC.data.traits.find(x => x.id === id)).filter(x => !x.hidden && x.hints.length).map(x => U.pick(x.hints)),
         intro: d.intro, look, room: U.pick(empty), arrive: now() + U.rand(0.2, 1), arrived: false, bargained: false, counter: null,
@@ -7800,7 +7999,7 @@ DTC.State = {
       const s = DTC.state, type = DTC.data.tenantTypes.find(x => x.id === b.type), empty = this.emptyRooms('one');
       if (!type || !empty.length) return null;
       const v = {
-        id: 'v' + s.viewing.nextId++, name: b.name, call: b.call, gender: b.gender || 'nam', type: b.type,
+        id: 'v' + (DTC.Props ? DTC.Props.tag() : '') + s.viewing.nextId++, name: b.name, call: b.call, gender: b.gender || 'nam', type: b.type,
         age: (b.age || type.age[0]) + Math.max(1, Math.round((s.time.m - b.to) / 12)),
         budget: Math.round(type.budget[1] * 1.1 / 50000) * 50000, traits: (b.traits || []).slice(), hints: [],
         budgetHint: [type.budget[0], Math.round(type.budget[1] * 1.1 / 100000) * 100000],
@@ -10311,6 +10510,7 @@ DTC.State = {
   };
 
   DTC.module('Hood', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     newGame(s) {
       s.hood = {
         started: false, met: false, rep: D().start, close: {}, offer: {}, job: {}, next: {}, used: {}, log: [], warned: {}, sonM: -1, lastJob: null,
@@ -15690,7 +15890,8 @@ DTC.State = {
 //     Màn hình cao hơn cảnh (điện thoại dọc, thu nhỏ): nâng cảnh lên khỏi thanh nút dưới (lift), phần dưới vẽ nối mặt hẻm.
 //   - Toạ độ trong cảnh không đổi theo khung nhìn: mọi thứ vẽ theo toạ độ cảnh, Render lo dịch và phóng.
 // Cảnh vẽ theo lớp, lớp z nhỏ vẽ trước. Mô-đun nào cần vẽ thì tự đăng ký: DTC.Render.layer('ten', z, (ctx, view) => ...)
-// Ba nơi (place): 'day' = dãy trọ hẻm 47 (mặc định) · 'home' = nhà mình ở xóm Hoa Sứ, nhìn ngang (js/gfx/home-scene.js)
+// Ba nơi (place): 'day' = dãy trọ đang đứng (mặc định; Chương 4 có nhiều dãy, js/systems/props.js) · 'hem' = chỉ vẽ khi đứng dãy hẻm 47
+//   (hàng xóm, tiệm, ki-ốt, metro, chỗ cho thuê, bảng cảm ơn) · 'home' = nhà mình ở xóm Hoa Sứ, nhìn ngang (js/gfx/home-scene.js)
 //   · 'trong' = trong nhà mình, nhìn từ trên xuống (js/gfx/inside-scene.js).
 //   Lớp đăng ký kèm place, chỉ vẽ khi đang xem nơi đó. Mỗi nơi nhớ khung nhìn (tâm, nấc phóng) riêng. Đổi nơi: Render.go('home'), đang ở đâu: Render.where.
 (function () {
@@ -15839,7 +16040,8 @@ DTC.State = {
       const v = this.view;
       ctx.setTransform(v.s, 0, 0, v.s, -v.left * v.s, -v.top * v.s);
       ctx.imageSmoothingEnabled = false;
-      for (const l of this.layers) if (l.place === this.where) l.draw(ctx, v);
+      const hem = this.where === 'day' && (!DTC.Props || DTC.Props.atHome);
+      for (const l of this.layers) if (l.place === this.where || (l.place === 'hem' && hem)) l.draw(ctx, v);
     },
   };
 })();
@@ -17398,12 +17600,12 @@ DTC.State = {
     walkers,
 
     init() {
-      DTC.Render.layer('hang-xom', 19, drawKeepers);
-      DTC.Render.layer('ngoai-hem', 21, drawWalkers);
-      DTC.Render.layer('den-tiem', 45, glow);
-      DTC.Render.layer('mat-nuoc', 11, floodGround);
-      DTC.Render.layer('nuoc-ngap', 35, floodWade);
-      DTC.Render.layer('hang-xom-noi', 50, drawTop);
+      DTC.Render.layer('hang-xom', 19, drawKeepers, 'hem');
+      DTC.Render.layer('ngoai-hem', 21, drawWalkers, 'hem');
+      DTC.Render.layer('den-tiem', 45, glow, 'hem');
+      DTC.Render.layer('mat-nuoc', 11, floodGround, 'hem');
+      DTC.Render.layer('nuoc-ngap', 35, floodWade, 'hem');
+      DTC.Render.layer('hang-xom-noi', 50, drawTop, 'hem');
     },
     newGame() { walkers.length = 0; dayKey = -1; },
     afterLoad() { walkers.length = 0; dayKey = -1; },
@@ -17616,11 +17818,12 @@ DTC.State = {
   }
 
   DTC.module('KioskScene', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     init() {
-      DTC.Render.layer('ki-ot', 10.3, drawKiosk);
-      DTC.Render.layer('ki-ot-nguoi', 20.4, drawPeople);
-      DTC.Render.layer('ki-ot-den', 45.5, glow);
-      DTC.Render.layer('ki-ot-noi', 50, drawTop);
+      DTC.Render.layer('ki-ot', 10.3, drawKiosk, 'hem');
+      DTC.Render.layer('ki-ot-nguoi', 20.4, drawPeople, 'hem');
+      DTC.Render.layer('ki-ot-den', 45.5, glow, 'hem');
+      DTC.Render.layer('ki-ot-noi', 50, drawTop, 'hem');
       DTC.on('kiosk:leave', () => { buyers.length = 0; });
     },
     newGame() { buyers.length = 0; },
@@ -18369,10 +18572,11 @@ DTC.State = {
   }
 
   DTC.module('SpotsScene', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     init() {
-      DTC.Render.layer('cho-thue-mai', 10.4, g => { if (DTC.state && DTC.state.spots) { tower(g); board(g); } });
-      DTC.Render.layer('xe-banh-mi', 21.3, g => { if (DTC.state && DTC.state.spots) cart(g); });
-      DTC.Render.layer('cho-thue-den', 45.6, glow);
+      DTC.Render.layer('cho-thue-mai', 10.4, g => { if (DTC.state && DTC.state.spots) { tower(g); board(g); } }, 'hem');
+      DTC.Render.layer('xe-banh-mi', 21.3, g => { if (DTC.state && DTC.state.spots) cart(g); }, 'hem');
+      DTC.Render.layer('cho-thue-den', 45.6, glow, 'hem');
     },
     // Bấm biển / cột / xe đang cho thuê: mở bảng Nâng cấp (Kiếm thêm)
     tap(x, y) {
@@ -18671,11 +18875,11 @@ DTC.State = {
     workerLook,
     walkers,
     init() {
-      DTC.Render.layer('metro-cau', 0.5, bridge);
-      DTC.Render.layer('metro-cong-nhan', 21.2, drawWalkers);
-      DTC.Render.layer('metro-rao', 33, fence);
-      DTC.Render.layer('metro-bui', 37, dustDraw);
-      DTC.Render.layer('metro-den', 45.7, (g, v) => { lights(g, v); trainLights(g, v); });
+      DTC.Render.layer('metro-cau', 0.5, bridge, 'hem');
+      DTC.Render.layer('metro-cong-nhan', 21.2, drawWalkers, 'hem');
+      DTC.Render.layer('metro-rao', 33, fence, 'hem');
+      DTC.Render.layer('metro-bui', 37, dustDraw, 'hem');
+      DTC.Render.layer('metro-den', 45.7, (g, v) => { lights(g, v); trainLights(g, v); }, 'hem');
     },
     newGame() { walkers.length = 0; dust.length = 0; trains.length = 0; lastH = null; },
     afterLoad() { walkers.length = 0; dust.length = 0; trains.length = 0; lastH = null; },
@@ -18751,9 +18955,10 @@ DTC.State = {
   }
 
   DTC.module('DonorBoard', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     init() {
-      DTC.Render.layer('bang-mtq', 20.5, draw);
-      DTC.Render.layer('bang-mtq-den', 45.7, glow);
+      DTC.Render.layer('bang-mtq', 20.5, draw, 'hem');
+      DTC.Render.layer('bang-mtq-den', 45.7, glow, 'hem');
     },
     get box() { return { x: B.x, y: top() - 4, w: B.w, h: B.base - top() + 4 }; },
     tap(x, y) {
@@ -19663,9 +19868,9 @@ DTC.State = {
       return { sum, n };
     },
     init() {
-      DTC.Render.layer('tiem-khach', 20, drawPeople);
-      DTC.Render.layer('tiem-den', 45, glow);
-      DTC.Render.layer('tiem-tren', 50, drawTop);
+      DTC.Render.layer('tiem-khach', 20, drawPeople, 'hem');
+      DTC.Render.layer('tiem-den', 45, glow, 'hem');
+      DTC.Render.layer('tiem-tren', 50, drawTop, 'hem');
       DTC.on('shop:tap', tap);
       DTC.on('shop:deliver', () => {
         shipper = { look: DTC.Looks.random('shipper', rnd), x: H.outX, y: Y + 6, to: lot().x + 16, wait: 1.2, box: true, back: false, dir: 'right', frame: 0, walkT: 0 };
@@ -27655,7 +27860,7 @@ DTC.State = {
   let current = null;
   let shownAt = 0;                 // lúc hộp đang hiện được mở (chặn bấm đúp)
   let timer = null;          // hẹn giờ tự chọn (người treo máy)
-  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'hire', 'handbook', 'support', 'home-item', 'home-shop', 'pets', 'pet-card', 'xe', 'interview'];
+  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'hire', 'handbook', 'support', 'home-item', 'home-shop', 'pets', 'pet-card', 'xe', 'interview', 'map'];
   const lives = [];
   let pressing = false;
   document.addEventListener('pointerdown', () => { pressing = true; }, true);
@@ -27870,7 +28075,7 @@ DTC.State = {
       }
       const hw = DTC.Hire.waiting, hd = $('shared-dot');            // chấm đỏ Nâng cấp: số người đang chờ gặp xin việc
       if (hd.textContent !== String(hw)) { hd.textContent = hw; hd.hidden = !hw; }
-      const key = [Math.round(s.money), s.debt, T.m, T.day, DTC.Clock.clockText, s.rep.toFixed(1), DTC.Game.paused, DTC.Game.speed].join('|');
+      const key = [Math.round(s.money), s.debt, T.m, T.day, DTC.Clock.clockText, s.rep.toFixed(1), DTC.Game.paused, DTC.Game.speed, DTC.Props.many && DTC.Props.cur].join('|');
       if (key === last) return;
       last = key;
       $('hud-month').textContent = 'Tháng ' + DTC.Clock.month;
@@ -27881,6 +28086,8 @@ DTC.State = {
       $('hud-debt').textContent = U.moneyShort(s.debt);
       $('hud-debt-fill').style.width = (100 * (s.debtPeak > 0 ? 1 - s.debt / s.debtPeak : 1)) + '%';
       $('hud-rep').textContent = s.rep.toFixed(1).replace('.', ',');
+      const hp = $('hud-prop'), many = DTC.Props.many;               // Chương 4: sao là của dãy đang đứng, ghi tên dãy nhỏ bên cạnh
+      hp.hidden = !many; if (many) hp.textContent = DTC.Props.short();
       $('btn-pause').textContent = DTC.Game.paused ? '▶' : 'II';
       $('btn-pause').classList.toggle('on', DTC.Game.paused);
       $('btn-speed').textContent = '×' + DTC.Game.speed;
@@ -30468,7 +30675,7 @@ DTC.State = {
     frame() {
       const s = DTC.state;
       if (!s) return;
-      const on = DTC.Hood.on, h = s.hood;
+      const on = DTC.Hood.on && (!DTC.Props || DTC.Props.atHome), h = s.hood;   // Chương 4: ở dãy khác không có khu phố hẻm 47
       const offers = on ? DTC.Hood.places().filter(p => DTC.Hood.offer(p.id)).length : 0;
       const key = [on, h && h.rep, offers].join('|');
       if (key !== lastHud) {
@@ -30485,6 +30692,101 @@ DTC.State = {
     },
     open,
     get isOpen() { return !$('hood').hidden; },
+  });
+})();
+;// ===== js/ui/map.js
+// Bản đồ (Chương 4, KICH-BAN-CHUONG-4.md mục Bản đồ và đi lại). Bước 1: bản đơn giản, chưa vẽ pixel.
+//   Nút Bản đồ ở thanh dưới chỉ hiện khi có từ hai dãy trở lên (Props.many). Bảng liệt kê từng dãy + Nhà mình:
+//   đang ở đâu, số phòng có người, sao, nút Đi tới (mất mấy giờ, js/systems/props.js travel). Bảng không dừng game.
+(function () {
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
+  const hoursText = h => (h === 0 ? 'đi bộ là tới' : 'mất ' + String(h).replace('.', ',') + ' giờ');
+  let going = null;            // { to, until } đang chạy xe (chữ "Đang chạy qua…" một chút rồi mới tới)
+
+  function stats(id) {
+    const s = DTC.Props.of(id);
+    const rooms = s.rooms.length, full = s.rooms.filter(r => r.tenant).length;
+    return full + '/' + rooms + ' phòng có người · ' + s.rep.toFixed(1).replace('.', ',') + '★';
+  }
+
+  function render() {
+    const card = $('map-card');
+    card.innerHTML = '';
+    card.appendChild(el('h2', null, 'Bản đồ 🗺️'));
+    if (going) {
+      card.appendChild(el('p', 'map-going', '🛵 Đang chạy qua ' + DTC.Props.title(going.to) + '…'));
+      return;
+    }
+    const P = DTC.Props, here = DTC.Render.where === 'day' ? P.cur : null;
+    const list = el('div', 'map-list');
+    for (const id of P.owned) {
+      const row = el('div', 'map-row' + (id === here ? ' here' : ''));
+      const words = el('div', 'map-words');
+      words.appendChild(el('b', null, P.title(id)));
+      words.appendChild(el('span', null, stats(id)));
+      row.appendChild(words);
+      if (id === here) row.appendChild(el('span', 'map-here', 'Đang ở đây'));
+      else if (id === P.cur) row.appendChild(btn('big-btn', 'Về dãy', () => { DTC.Sound.play('click'); close(); $('btn-back').click(); }));
+      else {
+        const go = btn('big-btn', 'Đi tới (' + hoursText(P.hours(id)) + ')', () => travel(id));
+        go.disabled = !P.canTravel(id);
+        row.appendChild(go);
+      }
+      list.appendChild(row);
+    }
+    // Nhà mình (xóm Hoa Sứ): đi như cũ
+    const home = el('div', 'map-row' + (DTC.Render.where !== 'day' ? ' here' : ''));
+    const hw = el('div', 'map-words');
+    hw.appendChild(el('b', null, 'Nhà mình'));
+    hw.appendChild(el('span', null, 'Xóm Hoa Sứ'));
+    home.appendChild(hw);
+    if (DTC.Render.where !== 'day') home.appendChild(el('span', 'map-here', 'Đang ở đây'));
+    else home.appendChild(btn('big-btn alt', 'Về nhà', () => { DTC.Sound.play('click'); close(); $('btn-home').click(); }));
+    list.appendChild(home);
+    card.appendChild(list);
+    if (!DTC.Game.running || DTC.state.time.waiting) card.appendChild(el('p', 'map-note', 'Xong việc đang chờ (hộp thoại, thu tiền cuối tháng) rồi mới đi được.'));
+    const foot = el('div', 'map-foot');
+    foot.appendChild(btn('big-btn alt', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
+    card.appendChild(foot);
+  }
+
+  function travel(to) {
+    if (!DTC.Props.canTravel(to) || going) return;
+    DTC.Sound.play('click');
+    going = { to };
+    render();
+    setTimeout(() => {
+      const ok = DTC.Props.travel(to);
+      going = null;
+      close();
+      if (ok) DTC.UI.toast('Tới ' + DTC.Props.title(to) + ' rồi.', 2500);
+    }, 900);
+  }
+
+  function open() { render(); $('map').hidden = false; }
+  function close() { $('map').hidden = true; }
+
+  DTC.module('Map', {
+    init() {
+      $('btn-map').addEventListener('click', () => { DTC.Sound.play('click'); open(); });
+      $('map').addEventListener('click', e => { if (e.target.id === 'map' && !going) close(); });
+      DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start']);
+      // Đổi dãy: đóng bảng đang mở (bảng phòng, thẻ người thuê… là của dãy cũ), dựng lại người, tính lại khung nhìn
+      DTC.on('prop:change', () => {
+        DTC.UI.closePanels();
+        DTC.People.rebuild();
+        DTC.Render.cam = null;
+        DTC.Render.resize();
+      });
+    },
+    frame() {
+      const b = $('btn-map'), on = DTC.Props.many;
+      if (b.hidden === on) b.hidden = !on;
+    },
+    open, close,
+    get isOpen() { return !$('map').hidden; },
   });
 })();
 ;// ===== js/ui/kiosk-panel.js
@@ -34341,7 +34643,10 @@ DTC.State = {
 //   Mở từ màn hình đầu (nút "☕ Ủng hộ chủ trọ" dưới cùng) và Cài đặt. Không đổi quà trong game.
 //   Hết chương (Chương 1: trả xong nợ · Chương 2 trở đi: chapter:end): sau cuộc gọi của Cô Ba, Cô Ba nhắn nhỏ một lần mời ủng hộ,
 //   có nút Để sau. Mỗi chương chỉ hỏi một lần trên mỗi máy (localStorage ASKED), chơi thử bằng tham số thì không hỏi (thêm ?ungho để thử).
-//   Cảm ơn: bảng "Mạnh thường quân hẻm 47" (CONFIG.support.donors), người ủng hộ nhắn tên qua Góp ý. Ai cũng mở xem được:
+//   Cảm ơn: bảng "Mạnh thường quân hẻm 47", người ủng hộ nhắn tên qua Góp ý. Ai cũng mở xem được:
+//   Danh sách tên ở data/donors.json (chủ game sửa thẳng trên GitHub, không cần phát hành bản mới; xem README mục Thêm người ủng hộ).
+//   Vào game thì tải file đó (thêm ?t= cho khỏi lấy bản cũ), nhớ bản gần nhất trong máy (localStorage CACHE);
+//   mở bảng lại thì tải lại (cách nhau ít nhất 1 phút). Không tải được (mở file://, mất mạng) thì dùng bản nhớ hoặc CONFIG.support.donors.
 //   Support.openWall() từ màn hình đầu (dòng chữ "💛 Mạnh thường quân" dưới cùng) và Cài đặt; bảng Ủng hộ cũng có ở cuối.
 //   Thông tin tài khoản: CONFIG.support.
 (function () {
@@ -34349,6 +34654,36 @@ DTC.State = {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const ASKED = 'day-tro-co-ba-ungho';
+  const URL_ = 'data/donors.json', CACHE = 'day-tro-co-ba-donors', REFETCH = 60000;
+  let fetchedAt = 0, cur = 'full';     // cur: bảng đang mở kiểu nào (tải xong danh sách thì vẽ lại đúng kiểu đó)
+
+  // Một người: 'Tên' hoặc { name, note }. Bỏ dòng hỏng, cắt chữ dài (sửa tay trên GitHub dễ gõ nhầm)
+  function clean(list) {
+    if (!Array.isArray(list)) return null;
+    return list.map(d => (typeof d === 'string' ? { name: d } : d)).filter(d => d && typeof d.name === 'string' && d.name.trim())
+      .map(d => (typeof d.note === 'string' && d.note.trim() ? { name: d.name.trim().slice(0, 40), note: d.note.trim().slice(0, 90) } : { name: d.name.trim().slice(0, 40) }));
+  }
+  function useList(list, from) {
+    const C = DTC.CONFIG.support, x = clean(list);
+    if (!x) return false;
+    const changed = JSON.stringify(x) !== JSON.stringify(clean(C.donors) || []);
+    C.donors = x;
+    if (from === 'net') try { localStorage.setItem(CACHE, JSON.stringify(x)); } catch (e) { /* bỏ qua */ }
+    if (changed) {
+      DTC.emit('donors:change', { n: x.length });
+      if (!$('support').hidden) render(cur);
+    }
+    return true;
+  }
+  function loadDonors(force) {
+    if (!force && Date.now() - fetchedAt < REFETCH) return;
+    fetchedAt = Date.now();
+    if (!window.fetch || location.protocol === 'file:') return;
+    fetch(URL_ + '?t=' + Date.now(), { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(list => { if (list) useList(list, 'net'); })
+      .catch(() => { /* mất mạng / file hỏng: giữ danh sách đang có */ });
+  }
   // Tên mẫu để xem bảng trông ra sao (chỉ hiện với ?ungho=mau khi CONFIG.support.donors còn trống, không bao giờ hiện cho người chơi)
   const DEMO = [
     { name: 'Minh Thư', note: 'Mong Chương 3 lắm luôn!' },
@@ -34388,6 +34723,7 @@ DTC.State = {
 
   // mode: 'full' (mặc định: lời Cô Ba, QR, tài khoản, bảng Mạnh thường quân) · 'wall' (chỉ bảng Mạnh thường quân, có nút sang Ủng hộ)
   function render(mode) {
+    cur = mode;
     const C = DTC.CONFIG.support, card = $('support-card'), wallOnly = mode === 'wall';
     card.innerHTML = '';
     card.scrollTop = 0;
@@ -34455,10 +34791,15 @@ DTC.State = {
       // Sau cuộc gọi hết chương của Cô Ba (coba.js hẹn 400 ms; hộp xếp hàng nên hiện sau khi đóng cuộc gọi)
       DTC.on('game:ending', () => setTimeout(() => ask(1), 500));
       DTC.on('chapter:end', ({ chapter }) => setTimeout(() => ask(chapter.n), 500));
+      // Danh sách Mạnh thường quân: bản nhớ trong máy trước (có liền), rồi tải bản mới nhất trên web
+      try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c) useList(c, 'cache'); } catch (e) { /* bỏ qua */ }
+      loadDonors(true);
     },
-    open() { render('full'); $('support').hidden = false; },
-    // Chỉ bảng Mạnh thường quân (màn hình đầu, Cài đặt)
-    openWall() { render('wall'); $('support').hidden = false; },
+    open() { render('full'); $('support').hidden = false; loadDonors(); },
+    // Chỉ bảng Mạnh thường quân (màn hình đầu, Cài đặt, tấm bảng gỗ trong hẻm)
+    openWall() { render('wall'); $('support').hidden = false; loadDonors(); },
+    get donors() { return clean(DTC.CONFIG.support.donors) || []; },
+    reloadDonors: () => loadDonors(true),
     close,
     ask,
   });
@@ -35010,6 +35351,8 @@ DTC.State = {
 //                        ?metro=tru / dam / xong / chaythu / chay: tuyến metro trên cảnh tới giai đoạn đó · ?metro=mt: 8 tình huống thi công hẹn liền
 //                        ?metro=moigioi: anh Quân môi giới hỏi mua liền · ?metro=tanggia: metro chạy + Cô Ba hỏi tăng giá người trả thấp liền
 //                        (kết hợp &tang2: nhà 2 tầng như người chơi thật; ?chuong=3: vào Chương 3 từ đầu)
+//   ?day2=dh             Chương 4 Bước 1: có dãy thứ hai (data/props.js), đứng ở đó · &o=hem47 đứng hẻm 47 · &nguoi2=3 dãy hai có sẵn 3 người thuê
+//   ?bando               có dãy thứ hai + mở Bản đồ (js/ui/map.js)
 //   ?kiot                vào Chương 2, P1 thành ki-ốt trống, người hỏi thuê tới ngay · ?kiot=banh-mi: có sẵn tiệm (giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail)
 //   ?kiot=banh-mi&ks=giam-gia   có tiệm và tình huống ki-ốt hiện ngay (giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don; nhiều cái: ks=lan-hem,phan-nan)
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
@@ -35075,7 +35418,7 @@ DTC.State = {
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -35129,6 +35472,10 @@ DTC.State = {
       sieuvip: q.has('sieuvip') ? q.get('sieuvip') || '' : null,
       thanhtuu: q.has('thanhtuu') ? q.get('thanhtuu') || '' : null,
       chuyen: q.has('chuyen') ? (q.get('chuyen') || 'trom').split(',').filter(Boolean) : null,
+      day2: q.has('day2') ? q.get('day2') || 'dh' : null,
+      o: q.get('o'),
+      nguoi2: num('nguoi2'),
+      bando: q.has('bando'),
     },
     get testing() { return [...q.keys()].length > 0; },
 
@@ -35576,6 +35923,20 @@ DTC.State = {
         setTimeout(() => DTC.HomePanel.go(p.trong ? 'trong' : 'home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
+      if (p.day2 || p.bando) {                        // Chương 4 Bước 1: có dãy thứ hai (data/props.js), đứng ở dãy đó (&o=hem47: đứng hẻm 47)
+        const id = p.day2 || 'dh';
+        DTC.Props.add(id);
+        DTC.Props.go(id);
+        if (p.nguoi2) {                               // dãy hai có sẵn vài người thuê (thử chạy ngầm, đi qua lại)
+          const rooms = s.rooms.filter(r => !r.tenant).slice(0, p.nguoi2).map(r => r.id);
+          DTC.Viewing.batch(rooms);
+          for (const v of s.viewing.list.slice()) if (v.room && rooms.includes(v.room) && !DTC.House.get(v.room).tenant) DTC.Viewing.accept(v, v.room, DTC.House.fairPrice(v.room), true);
+          s.viewing.list = [];
+        }
+        if (p.o && p.o !== id) DTC.Props.go(p.o);
+        DTC.People.rebuild();
+        if (p.bando) setTimeout(() => DTC.Map.open(), 600);
+      }
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet || p.canho) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },
   };
@@ -35671,6 +36032,7 @@ DTC.State = {
       let taken = false;
       for (let i = DTC.modules.length - 1; i >= 0 && !taken; i--) {
         const m = DTC.modules[i];
+        if (m.hem && !(DTC.Props && DTC.Props.atHome)) continue;     // đồ của hẻm 47 (hàng xóm, ki-ốt, chỗ cho thuê, bảng cảm ơn): ở dãy khác thì không có
         if (typeof m.tap === 'function' && (typeof m.place === 'string' ? m.place : 'day') === R.where) taken = m.tap(w.x, w.y);
       }
       if (!taken) DTC.emit(R.where === 'day' ? 'scene:tap' : R.where + ':tap', { x: w.x, y: w.y });
