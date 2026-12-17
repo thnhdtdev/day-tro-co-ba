@@ -293,7 +293,7 @@
     },
     flushPending() { for (const p of S().pending.slice()) this.autoLazy(p); },
     autoLazy(p) {
-      const x = byId(p.id), pick = DTC.Staff.bestChoice(x, p), i = pick != null ? pick : Math.max(0, x.choices.findIndex(c => c.lazy));   // anh Phát chọn giùm chuyện nhỏ
+      const x = byId(p.id), pick = DTC.Staff.bestChoice(x, p), i = pick != null ? pick : Math.max(0, x.choices.findIndex(c => c.lazy));   // quản lý chọn giùm chuyện nhỏ
       const text = this.choose(p, i);
       DTC.emit('situation:expired', { inst: p, sit: x, text });
     },

@@ -196,66 +196,30 @@
     });
   }
 
-  // ----- Người làm cho dãy trọ (Chương 3 Bước 5, js/systems/staff.js) -----
-  let fireSure = null;
-  const hh = h => Math.floor(h) + 'g' + (h % 1 ? String(Math.round((h % 1) * 60)).padStart(2, '0') : '');
-  function hours(list) {   // [[21, 24], [0, 6]] → 21g–6g
-    const L = list.map(x => x.slice()), i = L.findIndex(x => x[1] === 24), j = L.findIndex(x => x[0] === 0);
-    if (i >= 0 && j >= 0 && i !== j) { L[i][1] = L[j][1]; L.splice(j, 1); }
-    return L.map(([a, b]) => hh(a) + '–' + hh(b)).join(', ');
-  }
+  // ----- Người làm (trông tiệm + dãy trọ Chương 3): tóm tắt, bấm mở bảng Người làm (js/ui/hire-panel.js) -----
   function staff(card) {
-    const ST = DTC.Staff, SD = DTC.data.staff;
-    if (!ST.on) return;
+    const H = DTC.Hire, roles = H.openRoles;
+    if (!roles.length) return;
     card.appendChild(el('div', 'tcard-h', 'Người làm'));
-    card.appendChild(el('p', 'rp-note', 'Lương trả cuối tháng theo ngày làm' + (ST.monthly ? ', đang trả ' + U.moneyShort(ST.monthly) + '/tháng' : '') + '. Tính cách biết khi thuê: chăm chỉ làm tốt hơn, làm biếng có bữa nghỉ ngang.'));
-    for (const x of SD.list) {
-      const st = ST.get(x.id), r = el('div', 'up-row'), pic = el('div', 'up-pic hm-pic');
-      pic.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(st ? ST.lookOf(x.id) : DTC.Looks.fixed(x.look), 'vui'), 0.9));
-      r.appendChild(pic);
-      const mid = el('div', 'rp-mid'), nam = st && st.nam;
-      mid.appendChild(el('div', 'rp-name', (nam ? 'Ông Năm (làm thay chú Bốn)' : x.name) + ' · ' + x.role + ' · ' + U.moneyShort(st ? st.wage : x.wage) + '/tháng'));
-      mid.appendChild(el('div', 'rp-note', (nam ? 'Ông Năm thương chủ trọ, nhận lương 800k.' : x.note + ' ' + x.age + ' tuổi.') + ' Giờ làm ' + hours(x.hours) + '.'));
-      mid.appendChild(el('div', 'rp-note next', x.fx.join(' · ')));
-      if (st) {
-        const md = ST.moodData(x.id), bits = [md.name, 'làm ' + st.days + ' ngày tháng này (' + U.moneyShort(ST.wageFor(x.id, st.days)) + ')'];
-        if (st.skipDay === DTC.state.time.day) bits.push('hôm nay nghỉ ngang');
-        if (st.quitAt != null) bits.push('cuối tháng nghỉ');
-        mid.appendChild(el('div', 'rp-note', bits.join(' · ') + '.'));
-      }
-      r.appendChild(mid);
-      if (st) {
-        const sure = fireSure === x.id;
-        r.appendChild(btn('big-btn small alt', sure ? 'Bấm lần nữa để cho nghỉ' : 'Cho nghỉ', () => {
-          if (!sure) { fireSure = x.id; DTC.Sound.play('click'); render(); return; }
-          fireSure = null;
-          const was = st.nam;
-          if (ST.fire(x.id)) { DTC.Sound.play('click'); DTC.UI.toast(was ? 'Ông Năm: “Ừ, có gì hư cứ kêu tui.”' : SD.fire[x.id], 4500); render(); }
-        }));
-      } else {
-        const b = btn('big-btn small', 'Thuê', () => {
-          const res = ST.hire(x.id);
-          if (!res.ok) return;
-          DTC.Sound.play('party');
-          const md = ST.moodData(x.id);
-          DTC.UI.toast((res.nam ? 'Ông Năm: ' + SD.hire.nam : x.name + ': ' + SD.hire[x.id]) + ' (' + md.name.toLowerCase() + ')', 5500);
-          render();
-        });
-        r.appendChild(b);
-      }
-      card.appendChild(r);
-    }
+    const have = roles.filter(id => H.worker(id)), wait = H.waiting, pay = have.reduce((a, id) => a + H.worker(id).wage, 0);
+    const r = el('div', 'up-row'), mid = el('div', 'rp-mid');
+    mid.appendChild(el('div', 'rp-name', have.length + '/' + roles.length + ' việc có người' + (pay ? ' · lương ' + U.moneyShort(pay) + '/tháng' : '')));
+    mid.appendChild(el('div', 'rp-note', have.length ? have.map(id => H.worker(id).call + ' (' + H.roleName(id).toLowerCase() + ')').join(', ') + '.' : 'Chưa thuê ai. Nhờ người quen, dán giấy, đăng nhóm để tìm người.'));
+    if (wait) mid.appendChild(el('div', 'rp-note sv-warn', wait + ' người đang chờ gặp xin việc.'));
+    r.appendChild(mid);
+    r.appendChild(btn('big-btn small', wait ? 'Gặp (' + wait + ')' : 'Mở', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open(); }));
+    card.appendChild(r);
   }
 
-  function close() { $('shared').hidden = true; fireSure = null; }
+  function close() { $('shared').hidden = true; }
 
   DTC.module('SharedPanel', {
     init() {
       $('shared').addEventListener('click', e => { if (e.target.id === 'shared') close(); });   // bấm ra ngoài: đóng
-      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change', 'staff:change']);
+      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change', 'staff:change', 'hire:change', 'shop:hire', 'shop:fire']);
       // Người làm dãy trọ (Chương 3): báo việc họ tự làm
       const capf = s => s.charAt(0).toUpperCase() + s.slice(1);
-      DTC.on('staff:rent', ({ tenant, price, room }) => DTC.UI.toast('Anh Phát cho ' + tenant.call + ' thuê ' + DTC.House.label(room) + ' giá ' + U.moneyShort(price) + ', đã nhận cọc.', 5000));
+      DTC.on('staff:rent', ({ tenant, price, room }) => DTC.UI.toast(capf(DTC.Staff.callOf('quanly')) + ' cho ' + tenant.call + ' thuê ' + DTC.House.label(room) + ' giá ' + U.moneyShort(price) + ', đã nhận cọc.', 5000));
       DTC.on('staff:fix', ({ room, kind, cost, who }) => DTC.UI.toast(capf(who) + ' sửa ' + kind.name.toLowerCase() + ' ở ' + room + ' (' + U.moneyShort(cost) + ')', 3500));
       DTC.on('staff:skip', ({ id }) => DTC.UI.toast(capf(DTC.Staff.callOf(id)) + ' nay nghỉ ngang không báo.', 3500));
       DTC.on('staff:quit', ({ call, why }) => DTC.UI.toast(why === 'namDi' ? 'Ông Năm dọn đi, không còn ai sửa đồ giùm.' : capf(call) + ' nghỉ làm rồi.', 5000));   // bảng không dừng game: có chuyện thì vẽ lại

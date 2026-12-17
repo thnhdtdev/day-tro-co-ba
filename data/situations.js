@@ -57,7 +57,7 @@
 //   { apt: 'move' | 'split' | 'cut' | 'visaRisk' }  căn hộ mini (Chương 3): người đó qua căn hộ trống · tách căn hộ đang hỏi
 //                                        · giảm 10% · giấy tờ qua loa (tháng sau 20% dọn đi). Chữ: {canHo:ten|gia|giaMoi|giam}
 //   { staff: 'raise' | 'noRaise' | 'napWarn' | 'napCut' | 'phatPlus' | 'tetHalf' | 'tetSmall' | 'tetNone' }  người làm dãy trọ
-//                                        (Chương 3, data/staff.js). Chữ: {nl:ten|thang|moi|khach|phong|gia|ds|tet}
+//                                        (Chương 3, data/staff.js). Chữ: {nl:ten|thang|moi|khach|phong|gia|ds|tet|bv|Bv|ql|Ql}
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
   {

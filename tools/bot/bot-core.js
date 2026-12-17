@@ -90,7 +90,7 @@
       const pair = s.rooms.map(r => r.id).flatMap(id => DTC.Apts.partners(id).map(o => [id, o])).find(([a, b]) => !DTC.Apts.whyNotMerge(a, b));
       if (pair && DTC.Apts.merge(pair[0], pair[1])) BOT.log.push('T' + s.time.m + ' gộp căn hộ ' + pair.join('+'));
     }
-    // Chương 3: thuê người làm dãy trọ (opts.staff: danh sách id, vd ['phat', 'bon', 'ut', 'khanh']) khi dư tiền
+    // Chương 3: thuê người làm dãy trọ (opts.staff: danh sách vị trí, vd ['quanly', 'tho', 'don', 'baove'], thuê người quen bậc Lành nghề) khi dư tiền
     if (opts.staff && DTC.Staff.on) for (const id of opts.staff) {
       if (!DTC.Staff.hired(id) && money() >= 15e6 + opts.buffer() && DTC.Staff.hire(id).ok) BOT.log.push('T' + s.time.m + ' thuê ' + DTC.Staff.callOf(id));
     }

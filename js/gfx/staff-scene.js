@@ -1,6 +1,6 @@
-// Vẽ người làm dãy trọ (Chương 3 Bước 5, js/systems/staff.js) theo giờ làm:
-//   anh Phát đứng bàn nhựa ở sân phơi (sổ sách) · chú Bốn đứng trước phòng đang sửa (thùng đồ nghề), rảnh thì ngồi sân
-//   · chị Út cầm chổi quét hành lang (có tầng 2 thì nửa sau quét ban công) · anh Khánh ngồi ghế nhựa cạnh cổng, rọi đèn pin.
+// Vẽ người làm dãy trọ (Chương 3 Bước 5, js/systems/staff.js) theo giờ làm (id = vị trí):
+//   quản lý đứng bàn nhựa ở sân phơi (sổ sách) · thợ sửa đứng trước phòng đang sửa (thùng đồ nghề), rảnh thì ngồi sân
+//   · dọn vệ sinh cầm chổi quét hành lang (có tầng 2 thì nửa sau quét ban công) · bảo vệ ngồi ghế nhựa cạnh cổng, rọi đèn pin.
 // Bấm vào người làm: họ nói một câu (data/staff.js talk).
 (function () {
   const D = DTC.data.house, FL = D.floors;
@@ -13,20 +13,20 @@
   function spots() {
     const out = [], h = DTC.Clock.hour, t = performance.now() / 1000;
     if (!ST() || !ST().on) return out;
-    if (ST().here('phat')) out.push({ id: 'phat', x: 284, y: FL[0].walk, dir: 'down', frame: 0, prop: 'ban' });
-    if (ST().here('bon')) {
+    if (ST().here('quanly')) out.push({ id: 'quanly', x: 284, y: FL[0].walk, dir: 'down', frame: 0, prop: 'ban' });
+    if (ST().here('tho')) {
       const job = DTC.state.staff.bonJob, l = job && now() < job.until && DTC.House.layout(job.room);
-      if (l && DTC.House.get(job.room)) out.push({ id: 'bon', x: l.x + Math.min(l.w - 10, 42), y: FL[l.floor].walk, dir: 'up', frame: 0, prop: 'thung' });
-      else out.push({ id: 'bon', x: 328, y: FL[0].walk, dir: 'left', frame: 0, prop: 'thung' });
+      if (l && DTC.House.get(job.room)) out.push({ id: 'tho', x: l.x + Math.min(l.w - 10, 42), y: FL[l.floor].walk, dir: 'up', frame: 0, prop: 'thung' });
+      else out.push({ id: 'tho', x: 328, y: FL[0].walk, dir: 'left', frame: 0, prop: 'thung' });
     }
-    if (ST().here('ut')) {
+    if (ST().here('don')) {
       const k = (h - 7) / 3, up = DTC.state.built.tang2 && k >= 0.5, kk = up ? (k - 0.5) * 2 : DTC.state.built.tang2 ? k * 2 : k;
       const ph = (kk * 3) % 1, tri = ph < 0.5 ? ph * 2 : 2 - ph * 2, x0 = 40, x1 = 268;
-      out.push({ id: 'ut', x: x0 + tri * (x1 - x0), y: FL[up ? 1 : 0].walk, dir: ph < 0.5 ? 'right' : 'left', frame: [1, 0, 2, 0][Math.floor(t * 4) % 4], prop: 'choi' });
+      out.push({ id: 'don', x: x0 + tri * (x1 - x0), y: FL[up ? 1 : 0].walk, dir: ph < 0.5 ? 'right' : 'left', frame: [1, 0, 2, 0][Math.floor(t * 4) % 4], prop: 'choi' });
     }
-    if (ST().here('khanh')) {
-      const nap = ST().mood('khanh') === 'bieng' && h >= 1 && h < 4;
-      out.push({ id: 'khanh', x: 46, y: FL[0].walk, dir: nap ? 'down' : 'right', frame: 0, prop: 'ghe', nap });
+    if (ST().here('baove')) {
+      const nap = ST().mood('baove') === 'bieng' && h >= 1 && h < 4;
+      out.push({ id: 'baove', x: 46, y: FL[0].walk, dir: nap ? 'down' : 'right', frame: 0, prop: 'ghe', nap });
     }
     return out;
   }
@@ -71,10 +71,10 @@
     }
   }
 
-  // Đèn pin anh Khánh (lớp sáng ban đêm)
+  // Đèn pin bảo vệ (lớp sáng ban đêm)
   function glow(g) {
-    if (!ST() || !ST().on || !ST().here('khanh') || DTC.Clock.night < 0.3) return;
-    const p = spots().find(x => x.id === 'khanh');
+    if (!ST() || !ST().on || !ST().here('baove') || DTC.Clock.night < 0.3) return;
+    const p = spots().find(x => x.id === 'baove');
     if (!p || p.nap) return;
     const t = performance.now() / 1000, sw = Math.sin(t * 0.8) * 10;
     g.save();
@@ -89,15 +89,15 @@
       DTC.Render.layer('nguoi-lam', 20.6, draw);
       DTC.Render.layer('nguoi-lam-den', 45.8, glow);
       const say = (id, text) => { talk[id] = { text, until: performance.now() / 1000 + 2.5 }; };
-      DTC.on('staff:rent', () => say('phat', 'Để em làm giấy tờ!'));
-      DTC.on('staff:fix', () => say('bon', 'Xong rồi nha!'));
+      DTC.on('staff:rent', () => say('quanly', 'Để làm giấy tờ liền!'));
+      DTC.on('staff:fix', () => say('tho', 'Xong rồi nha!'));
     },
     // Bấm trúng người làm: nói một câu
     tap(x, y) {
       if (DTC.Render.where !== 'day') return false;
       const p = spots().find(a => Math.abs(x - a.x) <= 7 && y >= a.y - 26 && y <= a.y + 1);
       if (!p) return false;
-      const S = DTC.data.staff, line = DTC.util.pick(S.talk[p.id]);
+      const S = DTC.data.staff, line = DTC.Hire.say(ST().get(p.id), DTC.util.pick(S.talk[p.id]));
       talk[p.id] = { text: line.replace(/[“”]/g, '').slice(0, 34), until: performance.now() / 1000 + 3 };
       DTC.Sound.play('click');
       DTC.UI.toast(ST().callOf(p.id).replace(/^./, c => c.toUpperCase()) + ': ' + line, 3500);

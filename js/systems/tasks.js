@@ -71,7 +71,7 @@
     petRoom: () => !!(DTC.state.home && DTC.state.home.met) && ['meo', 'cho', 'chim'].some(k => DTC.Pets.freeFor(k)),
     adPost: () => DTC.Ads.on && !DTC.Ads.whyNotPost(),                         // Chương 3 (Bước 8A)
     furnish: () => DTC.Furnish.on && rooms().some(r => !r.set),
-    staff: () => DTC.Staff.on && DTC.data.staff.list.some(x => !DTC.Staff.hired(x.id)),
+    staff: () => DTC.Staff.on && DTC.data.staff.roles.some(x => !DTC.Staff.hired(x.id)),
     metroWork: () => DTC.BigEvents.metroWork,
   };
 

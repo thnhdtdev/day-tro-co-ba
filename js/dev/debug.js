@@ -14,7 +14,7 @@
 //   ?canho               Chương 3, có tầng 2, căn hộ P6–7 trống (đủ máy lạnh + nước nóng) · ?canho=xay đang đục tường
 //                        ?canho=o có nhà gia đình ở · =sinhnhat / =giayto: có người ở + tình huống ch-sinh-nhat / ch-giay-to liền
 //                        =chuyen: căn hộ trống + người ở phòng đơn đã cưới, hẹn ch-chuyen · =tach: trống 2 tháng, Cô Ba hỏi ch-tach
-//   ?nguoilamday         Chương 3, thuê đủ 4 người làm dãy trọ (anh Phát, chú Bốn, chị Út, anh Khánh) · =phat,bon: chỉ mấy người đó
+//   ?nguoilamday         Chương 3, thuê đủ 4 người làm dãy trọ (người quen: anh Phát, chú Bốn, chị Út, anh Khánh) · =quanly,tho (hoặc tên cũ phat,bon): chỉ mấy vị trí đó
 //                        =tangluong / =ngugat / =phatre / =tet: có đủ người + tình huống nl-… hiện liền · =bieng: ai cũng làm biếng
 //   ?bonoithat          Chương 3, có tầng 2: P1–P5 mỗi phòng một bộ nội thất, P6–P8 trống có bộ pastel / gaming / vintage
 //                        =toi-gian / vintage / pastel / gaming / gia-dinh: mọi phòng cùng bộ đó · =streamer: P4 bộ gaming có streamer ở, P3 hưu trí sát vách
@@ -40,6 +40,8 @@
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
 //   ?ct=bien,xe,angten   người hỏi thuê chỗ trống tới ngay (biển quảng cáo / xe bánh mì / cột ăng-ten) · ?ct=thue: cho thuê sẵn cả ba (biển app vay)
 //   ?hui                 cô Tư rủ chơi hụi ngay · ?hui=1000000: đã vô dây góp 1tr · ?hui=be: đã vô dây chênh vênh, tin đồn tới ngay
+//   ?tuyen               tìm người làm: tiệm cấp 2, người xin trông tiệm tới liền (bé Ngân + 3 người bậc khác nhau) · =3: vào Chương 3, mỗi vị trí
+//                        dãy trọ thêm người quen + một người Cao thủ · =tim: tiệm cấp 2, chưa ai tới (thử kênh tìm người)
 //   ?tiem                tiệm tạp hoá đã mở, đầy kệ · ?tiem=het: đã mở, hết sạch hàng · ?tiem=dong: khách tới liên tục (thử Tính hết)
 //                        ?tiem=hoi: nhiều khách xin ghi sổ / mặc cả · ?tiem=hu: trứng mai hư
 //                        ?tiem=cap3: tiệm cấp 3 (cap1–cap5) · ?tiem=nguoi: cấp 4, bé Ngân trông tiệm, tự nhập hàng
@@ -96,7 +98,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -120,6 +122,7 @@
       bonoithat: q.has('bonoithat') ? q.get('bonoithat') || 'all' : null,
       timkhach: q.has('timkhach') ? q.get('timkhach') || 'co' : null,
       chuhai: q.has('chuhai') ? q.get('chuhai') || 'kiot' : null,
+      tuyen: q.has('tuyen') ? q.get('tuyen') || 'tiem' : null,
       chuong: num('chuong'),
       doi: q.has('doi'),
       dacbiet: q.has('dacbiet') ? (q.get('dacbiet') || '').split(',').filter(Boolean) : null,
@@ -179,6 +182,8 @@
       if (p.santhuong && !p.tang3) p.tang3 = 'xong';
       if (p.canho && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); p.tang2 = true; }
       if (p.canho) p.tang2 = true;
+      if (p.tuyen && p.tuyen !== 'tiem' && p.tuyen !== 'tim' && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
+      if (p.tuyen && p.tiem === null) p.tiem = 'cap2';
       if (p.nguoilamday && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
       if ((p.bonoithat || p.timkhach) && s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); }
       if (p.bonoithat || p.timkhach) p.tang2 = true;
@@ -224,12 +229,13 @@
       }
       if (p.nguoilamday) {                            // người làm dãy trọ (Chương 3 Bước 5)
         const v = p.nguoilamday, at = () => DTC.state.time.day + DTC.state.time.t + 0.05;
-        const ids = /^[a-z,]+$/.test(v) && v.split(',').every(id => DTC.Staff.info(id)) ? v.split(',') : ['phat', 'bon', 'ut', 'khanh'];
+        const OLD = { phat: 'quanly', bon: 'tho', ut: 'don', khanh: 'baove' }, want = /^[a-z,]+$/.test(v) ? v.split(',').map(id => OLD[id] || id) : [];
+        const ids = want.length && want.every(id => DTC.Staff.info(id)) ? want : ['quanly', 'tho', 'don', 'baove'];
         for (const id of ids) DTC.Staff.hire(id);
         if (v === 'bieng') for (const id of ids) s.staff.list[id].mood = 'bieng';
         const sched = id => setTimeout(() => DTC.Situations.schedule(id, null, null, at()), 200);
-        if (v === 'tangluong') { s.staff.list.phat.since = s.time.m - 6; s.staff.ask = 'phat'; sched('nl-tang-luong'); }
-        if (v === 'ngugat') { s.staff.list.khanh.mood = 'bieng'; sched('nl-ngu-gat'); }
+        if (v === 'tangluong') { s.staff.list.quanly.since = s.time.m - 6; s.staff.ask = 'quanly'; sched('nl-tang-luong'); }
+        if (v === 'ngugat') { s.staff.list.baove.mood = 'bieng'; sched('nl-ngu-gat'); }
         if (v === 'phatre') { s.staff.re = { khach: 'chị Lan', phong: 'P3', gia: 1800000 }; s.staff.reDone = true; sched('nl-phat-re'); }
         if (v === 'tet') sched('nl-thuong-tet');
       }
@@ -392,6 +398,15 @@
         if (p.tiem !== 'het') for (const x of DTC.Shop.items) DTC.Shop.add(x.id, DTC.Shop.capOf(x.id));
         if (p.tiem === 'dong') DTC.data.shop.customers.base = 14;
         if (p.tiem === 'hoi') { const D = DTC.data.shop; D.customers.base = 10; D.tenantChance = 0.9; D.credit.chance = 1; D.prices.thuong.haggle = 0.5; }
+        if (p.tuyen) {                                // tìm người làm (KICH-BAN-TUYEN-NGUOI.md): người xin việc tới liền
+          if (s.shop.lvl < 2) s.shop.lvl = 2;
+          if (p.tuyen !== 'tim') setTimeout(() => {
+            for (const id of DTC.Hire.openRoles) {
+              DTC.Hire.debugArrive(id);
+              for (const t of id === 'tiem' ? [0, 2, 3] : [3]) DTC.Hire.debugAdd(id, t);
+            }
+          }, 300);
+        }
         if (p.tiem === 'hu') { const l = s.shop.lots.trung; if (l && l[0]) l[0].d -= DTC.data.shop.items.find(x => x.id === 'trung').life - 1; }
       }
       if (p.xe) {                                     // xe: có sẵn xe / tình huống ngay

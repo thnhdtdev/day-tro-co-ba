@@ -5,7 +5,7 @@
 //   - Bước B: khách cần hỏi ý (cuốn sổ: người thuê xin ghi sổ · bong bóng: mặc cả) → bấm vào mới hiện hộp chọn; Tính hết bỏ qua họ.
 //     Đông khách (từ theft.crowd người chờ) thì có người qua đường lén lấy hàng rồi chuồn.
 //   - Bước C: kệ theo cấp tiệm (nhiều món thì nhiều cột), tủ mát (cấp 3: món lạnh bày trong tủ), máy tính tiền (cấp 4),
-//     bảng hiệu đèn (cấp 5). Thuê người trông: bé Ngân đứng quầy thay chủ trọ, cứ speed giây tính tiền một khách,
+//     bảng hiệu đèn (cấp 5). Thuê người trông (js/systems/hire.js): người đó đứng quầy thay chủ trọ, cứ speed giây tính tiền một khách,
 //     khách cần hỏi ý thì làm theo dặn (state.shop.staff.credit / haggle). Chủ trọ vẫn bấm tính tiền được.
 //   - Bước D: hàng mùa không lên kệ mà treo dưới mái hiên (vơi / đầy theo hàng còn). Trung thu: lồng đèn treo trên bảng hiệu
 //     (tối thì sáng), Tết: câu đối đỏ hai bên cửa, mùa nóng: thùng đá trên két nước.
@@ -79,7 +79,7 @@
       R(g, fx, fy + fh - 2, fw, 2, '#8a8f99');
     }
     // Người đứng sau quầy (chủ trọ, hoặc bé Ngân nếu đã thuê), quầy che chân; hũ kẹo (máy tính tiền từ cấp 4) trên quầy
-    const keeper = DTC.Shop.staff ? (staffLook = staffLook || DTC.Looks.fixed(SD().staff.look)) : DTC.Profile.look;
+    const keeper = DTC.Shop.staff ? DTC.Shop.staff.look || (staffLook = staffLook || DTC.Looks.fixed(SD().staff.look)) : DTC.Profile.look;
     DTC.Sprites.draw(g, keeper, counterX(), fl - 2, 'down', 0, waiting().length > 2 ? 'binh' : 'vui');
     R(g, cx, fl - 7, 18, 7, '#b07a45'); R(g, cx, fl - 7, 18, 1, '#d6a86e');
     R(g, cx + 12, fl - 11, 4, 4, '#bfe3f0'); R(g, cx + 13, fl - 9, 2, 2, '#e5534b'); R(g, cx + 12, fl - 12, 4, 1, '#e8833a');
@@ -293,13 +293,13 @@
       c.x += Math.sign(dx) * Math.min(Math.abs(dx), (c.speed || SPEED) * WM() * dt);
       c.walkT += dt * WM(); c.frame = [1, 0, 2, 0][Math.floor(c.walkT / 0.14) % 4];
     }
-    // Người trông tiệm: cứ speed giây tính tiền khách đứng đầu hàng (khách cần hỏi ý thì làm theo dặn)
-    const st = DTC.Shop.staff;
+    // Người trông tiệm: cứ speed giây tính tiền khách đứng đầu hàng (khách cần hỏi ý thì làm theo dặn); bậc cao, chăm chỉ thì nhanh hơn
+    const st = DTC.Shop.staff, eff = DTC.Shop.staffEff, spd = SDD.staff.speed / eff;
     if (st && DTC.Shop.selling) {
       const first = waiting().sort((a, b) => b.x - a.x)[0];
-      if (!first) staffT = Math.min(staffT, SDD.staff.speed * 0.5);
+      if (!first) staffT = Math.min(staffT, spd * 0.5);
       else if ((staffT -= dt) <= 0) {
-        staffT = SDD.staff.speed * rr(0.8, 1.2);
+        staffT = spd * rr(0.8, 1.2);
         if (first.ask === 'so') credit(first, st.credit);
         else if (first.ask === 'bot') haggle(first, st.haggle);
         else checkout(first);
@@ -307,7 +307,7 @@
     }
     // Trộm vặt: đông người chờ thì có người qua đường lén lấy hàng rồi chuồn (có người trông thì ít hơn)
     const T = SDD.theft, w = waiting();
-    if (w.length >= T.crowd && rnd() < T.perSec * (st ? SDD.staff.theft : 1) * dt) {
+    if (w.length >= T.crowd && rnd() < T.perSec * (st ? Math.min(1, SDD.staff.theft / eff) : 1) * dt) {
       const c = w.filter(k => !k.tenant).pop();
       const st = c && DTC.Shop.steal(T.max);
       if (st) {

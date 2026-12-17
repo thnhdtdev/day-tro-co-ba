@@ -315,7 +315,7 @@
     }
     if (DTC.Staff.on) {
       const ids = DTC.Staff.ids();
-      tile('Người làm dãy trọ', ids.length + '/' + DTC.data.staff.list.length + ' người', ids.length ? ids.map(id => DTC.Staff.callOf(id)).join(', ') + ' · lương ' + U.moneyShort(DTC.Staff.monthly) + '/tháng' : 'Chưa thuê. Làm ở Nâng cấp → Người làm', ids.length ? 'good' : '');
+      tile('Người làm dãy trọ', ids.length + '/' + DTC.data.staff.roles.length + ' người', ids.length ? ids.map(id => DTC.Staff.callOf(id)).join(', ') + ' · lương ' + U.moneyShort(DTC.Staff.monthly) + '/tháng' : 'Chưa thuê. Làm ở Nâng cấp → Người làm', ids.length ? 'good' : '');
     }
     if (DTC.Furnish.on) {
       const n = DTC.Furnish.count;
@@ -327,7 +327,7 @@
     }
     if (DTC.Shop.opened) {
       const st = DTC.Shop.staff;
-      tile('Tiệm tạp hoá', 'Cấp ' + s.shop.lvl + '/' + DTC.data.shop.tiers.length, DTC.Shop.tier.name + (st ? ' · ' + DTC.data.shop.staff.call + ' trông tiệm' : ''), 'good');
+      tile('Tiệm tạp hoá', 'Cấp ' + s.shop.lvl + '/' + DTC.data.shop.tiers.length, DTC.Shop.tier.name + (st ? ' · ' + st.call + ' trông tiệm' : ''), 'good');
     } else tile('Tiệm tạp hoá', 'Chưa mở', 'Bấm vào tiệm sát cổng để mở');
     const k = s.kiosk && s.kiosk.shop;
     if (DTC.Kiosk.active) tile('Ki-ốt P1', k ? DTC.Kiosk.shopData(k.type).name : 'Đang trống', k ? U.moneyShort(k.rent) + '/tháng · hết hạn ' + DTC.Clock.label(k.endM) : 'Chờ người hỏi thuê', k ? 'good' : '');

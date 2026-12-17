@@ -15,7 +15,7 @@
     const info = DTC.Situations.info(inst), x = info.sit, who = info.who;
     if (!auto && !fromChip && remember[x.id] != null) return replay(inst, x, remember[x.id]);
     DTC.Sound.play('event');
-    const look = x.face === 'nl' ? DTC.Staff.askLook : x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face && x.face.startsWith('ct:') ? DTC.Spots.look(x.face.slice(3)) : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
+    const look = x.face === 'nl' || (x.face && x.face.startsWith('nl:')) ? DTC.Staff.face(x.face) : x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face && x.face.startsWith('ct:') ? DTC.Spots.look(x.face.slice(3)) : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
     const face = look && (!who || x.faceOver || x.face === 'kiosk' || x.face.startsWith('ct:')) ? DTC.Sprites.portrait(look, 'binh') : who ? DTC.Sprites.portrait(who.look, 'buon') : null;
     if (auto) {
       DTC.UI.modal({
@@ -52,7 +52,7 @@
   // Treo máy không chọn: có hạn thì "Để sau" (tới hạn tự chọn lười), không thì lựa chọn lười, không có thì lựa chọn rẻ nhất
   // (bằng giá nhau thì lấy lựa chọn đầu: thường là cách nhẹ nhàng, không phải "Đuổi")
   function autoIndex(x, inst) {
-    const phat = DTC.Staff.bestChoice(x, inst);                  // Chương 3: anh Phát có mặt thì chọn giùm chuyện nhỏ
+    const phat = DTC.Staff.bestChoice(x, inst);                  // Chương 3: quản lý có mặt thì chọn giùm chuyện nhỏ
     if (phat != null) return phat;
     if (inst.due != null) return x.choices.length;
     const lazy = x.choices.findIndex(c => c.lazy);

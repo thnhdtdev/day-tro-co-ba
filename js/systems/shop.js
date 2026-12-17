@@ -20,7 +20,7 @@
 //     Trong mùa: thêm khách (kệ còn hàng mùa), món thường có boost bán chạy hơn. Qua ngày lễ (until) thì hàng mùa ế.
 //     Hết mùa còn dư thì xả cho mối (clearOff): thu lại một phần giá nhập, phần lỗ ghi vào sổ (clear).
 //     Sắp vào mùa / vào mùa / qua ngày lễ: shop:season { id, s, kind: 'pre' | 'start' | 'late' } (bảng tiệm cho cô Tư mách).
-// state.shop = { open, lvl (cấp), staff: { days, credit, haggle, restock } | null, paidM, stock: { món: số }, lots: { món có hạn: [{ n, d (ngày nhập) }] }, order, price, tab: { người: tiền },
+// state.shop = { open, lvl (cấp), staff: { người (js/systems/hire.js: name, call, self, look, tier, mood, wage, known…), days, since, credit, haggle, restock, autoDay } | null, paidM, stock: { món: số }, lots: { món có hạn: [{ n, d (ngày nhập) }] }, order, price, tab: { người: tiền },
 //               fans: { người: { buy, miss } } (tháng này), today / month / total: sổ, last: tháng trước }
 // Sự kiện: shop:open · shop:order · shop:deliver · shop:sale { amount, gain, who, miss, credit, cut } · shop:lost { why } · shop:day ·
 //          shop:price { level } · shop:spoil { item, n, cost } · shop:give { item, n } · shop:steal { item, n } ·
@@ -45,6 +45,8 @@
       for (const k of Object.keys(b)) if (sh[k] === undefined) sh[k] = b[k];
       for (const k of ['today', 'month', 'total']) sh[k] = Object.assign(book(), sh[k]);
       for (const x of D().items) if (x.life && !sh.lots[x.id] && (sh.stock[x.id] || 0) > 0) sh.lots[x.id] = [{ n: sh.stock[x.id], d: dayNo() }];
+      // Ván trước khi có tìm người: bé Ngân đang trông thì thành người quen bậc Lành nghề, lương giữ như cũ
+      if (sh.staff && !sh.staff.name) sh.staff = Object.assign(DTC.Hire.knownPerson('tiem'), { since: s.time.m }, sh.staff);
     },
 
     init() {
@@ -192,31 +194,36 @@
 
     // ----- Người trông tiệm -----
     get staff() { return (S() && S().staff) || null; },
+    get staffCall() { const st = this.staff; return st ? st.call : D().staff.call; },
+    // Hiệu quả người trông = tính cách × bậc tay nghề: tính tiền nhanh hơn, ít bị trộm hơn
+    get staffEff() { const st = this.staff; return st ? DTC.Hire.mood(st.mood).mul * DTC.Hire.eff(st.tier) : 1; },
     get canHire() { return this.opened && S().lvl >= D().staff.from; },
-    hire() {
+    // Nhận người trông (person từ js/systems/hire.js; không đưa thì bé Ngân, dùng cho thử nhanh / bot)
+    hire(person) {
       const sh = S();
       if (!this.canHire || sh.staff) return false;
-      sh.staff = { days: 1, credit: true, haggle: false, restock: true, autoDay: -1 };
-      DTC.emit('shop:hire', {});
+      sh.staff = Object.assign({}, person || DTC.Hire.knownPerson('tiem'), { days: 1, since: DTC.state.time.m, credit: true, haggle: false, restock: true, autoDay: -1 });
+      DTC.emit('shop:hire', { call: sh.staff.call });
       return true;
     },
-    // Lương theo ngày làm (30 ngày = wage)
-    wageFor(days) { return Math.round(D().staff.wage * days / DTC.CONFIG.time.daysPerMonth / 10000) * 10000; },
+    // Lương theo ngày làm (30 ngày = lương tháng)
+    wageFor(days) { const st = this.staff; return Math.round((st && st.wage || D().staff.wage) * days / DTC.CONFIG.time.daysPerMonth / 10000) * 10000; },
     fire() {
       const sh = S();
       if (!sh.staff) return false;
       const paid = this.wageFor(sh.staff.days);
       if (paid) this.payOut(paid, sh.staff.days);
+      const call = sh.staff.call;
       sh.staff = null;
-      DTC.emit('shop:fire', { paid });
+      DTC.emit('shop:fire', { paid, call });
       return true;
     },
     setStaff(k, v) { const st = this.staff; if (st && k in st) { st[k] = v; DTC.emit('shop:staff', { k, v }); } },
     payOut(amount, days) {
       const sh = S();
-      DTC.Economy.add(-amount, 'Lương ' + D().staff.call + ' trông tiệm (' + days + ' ngày)', 'tiem');
+      DTC.Economy.add(-amount, 'Lương ' + this.staffCall + ' trông tiệm (' + days + ' ngày)', 'tiem');
       sh.month.wage += amount; sh.total.wage += amount;
-      DTC.emit('shop:wage', { amount, days });
+      DTC.emit('shop:wage', { amount, days, call: this.staffCall });
     },
     payWage() {
       const sh = S(), m = DTC.state.time.m;

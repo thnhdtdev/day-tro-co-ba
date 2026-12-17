@@ -34,6 +34,8 @@
         dot.hidden = !waiting && !hint; dot.classList.toggle('hint', hint);
         $('btn-viewing').title = hint ? 'Có thể tìm khách' : '';
       }
+      const hw = DTC.Hire.waiting, hd = $('shared-dot');            // chấm đỏ Nâng cấp: số người đang chờ gặp xin việc
+      if (hd.textContent !== String(hw)) { hd.textContent = hw; hd.hidden = !hw; }
       const key = [Math.round(s.money), s.debt, T.m, T.day, DTC.Clock.clockText, s.rep.toFixed(1), DTC.Game.paused, DTC.Game.speed].join('|');
       if (key === last) return;
       last = key;

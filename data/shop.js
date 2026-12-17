@@ -17,7 +17,8 @@
 //   items.tier  món mở từ cấp mấy (không ghi = có sẵn) · cold: món để tủ mát (từ cấp có cold thì khách hay mua hơn)
 //   tiers     cấp tiệm 1–5 (cân lại 17/12/2026: tiệm lời hơn tiền phòng nên cấp 3–5 ít khách hơn, cấp 4–5 nâng đắt hơn): cost tiền nâng (nhóm sổ nangcap), need đã bán cho bao nhiêu khách (state.shop.total.n),
 //             cap nhân kệ chứa, cust nhân số khách, cold nhân độ hay mua món lạnh, queue / patience đứng chờ, auto: người trông tự nhập hàng được
-//   staff     người trông tiệm: thuê được từ cấp from, lương wage mỗi tháng (tính theo ngày làm, trả cuối tháng),
+//   staff     người trông tiệm: thuê được từ cấp from, lương gốc wage mỗi tháng bậc Lành nghề (tính theo ngày làm, trả cuối tháng),
+//             tìm người ở bảng Người làm (data/hire.js); bé Ngân là người quen ★ tới trước. speed / theft chia cho hiệu quả (bậc × tính cách).
 //             speed giây tính tiền một khách, theft nhân tỉ lệ trộm, restockAt món dưới mức này (phần kệ) thì tự đặt hàng lúc restockHour, chừa lại keep trong túi
 // Bước D (hàng theo mùa):
 //   items.season  món chỉ bán trong mùa đó (seasons) · không ghi = bán quanh năm
@@ -88,7 +89,8 @@ DTC.data.shop = {
       text: 'Bảng hiệu đèn sáng cả hẻm: người ngoài đường thấy, ghé đông hơn nhiều.' },
   ],
   staff: {
-    call: 'bé Ngân', name: 'Ngân', look: 'beNgan', role: 'Cháu cô Tư · 18 tuổi',
+    call: 'bé Ngân', name: 'Ngân', look: 'beNgan', role: 'Cháu cô Tư · 18 tuổi', self: 'con', gender: 'nu', age: 18,   // người quen ★ của vị trí Trông tiệm (data/hire.js)
+    note: 'Cháu cô Tư, mới học xong lớp 12.',
     say: 'Dạ con mới học xong lớp 12, đang kiếm việc làm thêm. Cô Tư nói anh cần người trông tiệm, con trông được hết, tính tiền nhanh lắm!',
     from: 2, wage: 2500000, speed: 0.6, theft: 0.25, restockAt: 0.35, restockHour: 21, keep: 1000000,
   },

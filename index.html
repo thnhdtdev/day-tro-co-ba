@@ -78,7 +78,7 @@
       <!-- Thanh dưới -->
       <nav id="bottom-bar">
         <button id="btn-viewing" class="nav-btn" type="button"><span class="px-icon key" aria-hidden="true"></span><span class="nav-label">Xem phòng</span><span id="viewing-dot" class="dot" hidden>0</span></button>
-        <button id="btn-shared" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span></button>
+        <button id="btn-shared" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span><span id="shared-dot" class="dot" hidden>0</span></button>
         <button id="btn-book" class="nav-btn" type="button"><span class="px-icon book" aria-hidden="true"></span><span class="nav-label">Sổ người thuê</span></button>
         <button id="btn-reviews" class="nav-btn" type="button"><span class="px-icon chat" aria-hidden="true"></span><span class="nav-label">Nhóm review</span></button>
         <button id="btn-hood" class="nav-btn" type="button" hidden><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Khu phố</span><span id="hood-dot" class="dot" hidden>0</span></button>
@@ -164,6 +164,11 @@
       <!-- Nâng cấp chung (js/ui/shared-panel.js) -->
       <section id="shared" class="modal" hidden>
         <div id="shared-card" class="modal-card me-card"></div>
+      </section>
+
+      <!-- Người làm: tìm người, nhận, cho nghỉ (js/ui/hire-panel.js). Sau bảng tiệm và Nâng cấp để nằm trên khi mở từ đó -->
+      <section id="hire" class="modal" hidden>
+        <div id="hire-card" class="modal-card me-card mg-card hr-card"></div>
       </section>
 
       <!-- Nhóm review (js/ui/reviews-ui.js) -->
@@ -254,6 +259,7 @@
       'data/kiosk.js',
       'data/apts.js',
       'data/staff.js',
+      'data/hire.js',
       'data/furnish.js',
       'data/spots.js',
       'data/hui.js',
@@ -313,6 +319,7 @@
       'js/systems/spots.js',
       'js/systems/hui.js',
       'js/systems/shop.js',
+      'js/systems/hire.js',
       'js/systems/home.js',
       'js/systems/pets.js',
       'js/systems/garage.js',
@@ -372,6 +379,7 @@
       'js/ui/hood-panel.js',
       'js/ui/kiosk-panel.js',
       'js/ui/shop-panel.js',
+      'js/ui/hire-panel.js',
       'js/ui/home-panel.js',
       'js/ui/home-build.js',
       'js/ui/pet-panel.js',

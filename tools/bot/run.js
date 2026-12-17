@@ -17,8 +17,8 @@ const { chromium } = require('playwright-core');
     menha: { roomUp: false, home: true, FRAC: [0.3, 0.5, 0.9], SAVE: 1 },
     ch3luoi: { roomUp: false, opts: { tang2: 'vay' } },
     vay2: { roomUp: false, opts: { tang2: 'vay' } },
-    ch3: { roomUp: false, opts: { tang2: 'vay', tang3: 'vay', canho: 1, staff: ['bon', 'ut'], ads: true, sets: true } },
-    ch3dautu: { roomUp: false, opts: { tang2: 'vay', tang3: 'tien', canho: 2, staff: ['phat', 'bon', 'ut', 'khanh'], ads: true, sets: true } },
+    ch3: { roomUp: false, opts: { tang2: 'vay', tang3: 'vay', canho: 1, staff: ['tho', 'don'], ads: true, sets: true } },
+    ch3dautu: { roomUp: false, opts: { tang2: 'vay', tang3: 'tien', canho: 2, staff: ['quanly', 'tho', 'don', 'baove'], ads: true, sets: true } },
   }[kind];
   if (!KIND) { console.log('Kiểu không có: ' + kind); process.exit(1); }
   const b = await chromium.launch({ executablePath: process.env.EXE || undefined });
