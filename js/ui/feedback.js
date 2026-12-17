@@ -149,9 +149,10 @@
 
   DTC.module('Feedback', {
     init() { $('feedback').addEventListener('click', e => { if (e.target.id === 'feedback') close(); }); },
-    // kind: 'loi' | 'y' | 'khac' (mặc định góp ý). Báo lỗi thì tick sẵn gửi kèm ván.
-    open(k) {
+    // kind: 'loi' | 'y' | 'khac' (mặc định góp ý). Báo lỗi thì tick sẵn gửi kèm ván. pre: chữ điền sẵn (bảng Ủng hộ: nhắn tên)
+    open(k, pre) {
       kind = KINDS.some(x => x.id === k) ? k : 'y';
+      if (pre && !text.trim()) text = pre;
       withSave = kind === 'loi'; sent = false; err = '';
       render();
       $('feedback').hidden = false;

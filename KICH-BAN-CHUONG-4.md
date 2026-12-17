@@ -1,0 +1,472 @@
+# Dãy Trọ Cô Ba — Kịch bản Chương 4: Dãy thứ hai
+
+Cập nhật: 17/12/2026 · Nối tiếp [KICH-BAN-V2.md](KICH-BAN-V2.md) (mục "Dãy trọ thứ hai", "Kết thúc lớn", Bước 8) và [KICH-BAN-CHUONG-3.md](KICH-BAN-CHUONG-3.md).
+
+Mọi giá là **giá trong game**, nắn theo tiền phòng hẻm 47 lúc metro chạy (khoảng 2–2,5tr). Con số chỉnh lại bằng bot ở bước cuối. Tên, chuyện, tình huống và luật là phần chốt kỹ để khỏi sửa nhiều lần.
+
+## Mục lục
+
+1. [Tổng quan](#tổng-quan)
+2. [Vào Chương 4](#vào-chương-4)
+3. [Lịch 12 tháng](#lịch-12-tháng)
+4. [Chọn dãy thứ hai](#chọn-dãy-thứ-hai)
+5. [Bốn nơi](#bốn-nơi)
+6. [Bản đồ và đi lại](#bản-đồ-và-đi-lại)
+7. [Dãy mình không đứng (chạy ngầm)](#dãy-mình-không-đứng-chạy-ngầm)
+8. [Trọ Xanh trong Chương 4](#trọ-xanh-trong-chương-4)
+9. [Hẻm 47 trong Chương 4](#hẻm-47-trong-chương-4)
+10. [Người đặc biệt mới](#người-đặc-biệt-mới)
+11. [Kết thúc lớn](#kết-thúc-lớn)
+12. [Danh sách tình huống](#danh-sách-tình-huống)
+13. [Nối với các phần đã có](#nối-với-các-phần-đã-có)
+14. [Tiền và cân bằng](#tiền-và-cân-bằng)
+15. [Giao diện](#giao-diện)
+16. [Kỹ thuật](#kỹ-thuật)
+17. [Các bước làm](#các-bước-làm)
+18. [Cần người dùng chốt](#cần-người-dùng-chốt)
+19. [Ngoài phạm vi](#ngoài-phạm-vi)
+
+## Tổng quan
+
+**Năm thứ 4 làm chủ trọ.** Metro đã chạy, hẻm 47 kín phòng, tiền dư mỗi tháng. Cô Ba gọi: "Con lo một dãy giỏi rồi. Giờ thử hai dãy coi!"
+
+Chương này là **mở rộng ra ngoài hẻm**:
+
+- **Tháng 0–2:** đi xem, chọn và sang lại dãy thứ hai (ba khu mới, hoặc Trọ Xanh nếu chú Hai còn chờ). Bàn giao, sửa dãy cũ xuống cấp, tìm quản lý.
+- **Tháng 3–9:** chạy hai dãy cùng lúc. Mình đứng dãy nào thì chơi đầy đủ dãy đó, dãy kia **quản lý lo** (chạy ngầm), có chuyện thì quản lý gọi điện.
+- **Tháng 10–11:** dồn sức cho **kết thúc lớn**. Cuối chương Cô Ba về, tuỳ cách mình làm mà ra một trong các kết thúc.
+
+**Câu hỏi lớn người chơi tự trả lời:**
+- Chọn khu nào: rẻ mà đông (Làng Đại Học), ở lâu mà hay khất (Khu Công Nghiệp), đắt mà khó chiều (Phố Trung Tâm), hay quen thuộc ngay trong hẻm (Trọ Xanh)?
+- Mình ngồi dãy nào nhiều hơn? Dãy nào giao cho quản lý?
+- Môi giới trả giá tỷ bạc cho dãy hẻm 47: bán hay giữ?
+
+**Cái mới mở ra:**
+
+| Phần | Tóm tắt |
+| --- | --- |
+| Dãy thứ hai | 8 phòng (hoặc 6) ở một trong ba khu mới, hoặc sang lại Trọ Xanh |
+| Bản đồ | Nút Bản đồ: đi giữa hẻm 47, dãy thứ hai, Nhà mình. Đi mất vài giờ trong game |
+| Chạy ngầm | Dãy mình không đứng vẫn chạy: quản lý cho thuê, thu tiền, gọi điện khi có chuyện |
+| Chuyện theo khu | Mỗi khu có mùa riêng, hàng xóm riêng, 4–5 tình huống riêng, một người đặc biệt |
+| Trọ Xanh | Mua lại từ chú Hai, hoặc chủ mới mở chuỗi trọ kiểu mới |
+| Kết thúc lớn | Ông trùm phòng trọ, Chủ trọ có tâm, Bán dãy trọ, Siết nhà |
+
+**Giữ tinh thần game:**
+- Ít bấm mà có quyết định. Hai dãy không có nghĩa là bấm gấp đôi: dãy kia tự chạy, chỉ gọi mình khi cần quyết.
+- Thoại miền Nam, có câu hot trend (để riêng ở `data/lines-trend.js`).
+- Mỗi cái lợi có cái giá: dãy rẻ thì lời mỏng, dãy đắt thì khó giữ sao; không có quản lý thì dãy kia chạy lười.
+
+## Vào Chương 4
+
+### Ai vào, khi nào
+
+- **Đang ở Chương 3:** hết 12 tháng, chấm mục tiêu như cũ, tháng sau vào Chương 4.
+- **Đã qua Chương 3, đang chơi tiếp tự do** (bản Chương 3 báo "Chương 4 sẽ có ở bản sau"): **đầu tháng kế tiếp sau khi cập nhật** thì vào Chương 4 luôn (giống cách vào Chương 3).
+- Vào chương thì chụp **bản đầu chương** (thua thì chơi lại từ đây).
+- Tháng 0 của chương luôn là **tháng 8** (năm game bắt đầu tháng 8, `CONFIG.time.startMonth`).
+
+### Cô Ba gọi (intro)
+
+> Con ơi! Năm thứ tư rồi. Metro chạy, hẻm mình kín phòng, cô nghe cô Tư khen con quá trời.
+>
+> Cô tính vầy: con lo một dãy giỏi rồi, giờ thử sang thêm một dãy nữa coi. Cô có mấy chỗ quen bán lại: gần trường đại học, gần khu công nghiệp, với một dãy trên phố.
+>
+> *(Nếu chú Hai còn chờ)* Mà chú Hai cũng nhắn cô hoài, nói để Trọ Xanh cho con đó.
+>
+> Hai dãy thì con không đứng hai nơi được. Kiếm người quản lý đàng hoàng nha con, đừng để dãy kia bơ vơ.
+>
+> Chị Hằng nói ngân hàng cho vay tới 150 triệu. Cuối năm cô về, coi con làm ăn sao rồi cô tính chuyện giấy tờ dãy trọ luôn.
+
+### Mục tiêu chương (thưởng 20tr khi đạt hết)
+
+| id | Mục tiêu | Cách tính |
+| --- | --- | --- |
+| `day2` | Có dãy thứ hai, lấp kín | Đã sang lại dãy thứ hai và **có lúc kín hết phòng** (một lần là đạt) |
+| `sao2` | Dãy thứ hai từ 4 sao | Danh tiếng dãy thứ hai cuối chương ≥ 4 |
+| `rep4` | Hẻm 47 vẫn từ 4 sao | Danh tiếng hẻm 47 cuối chương ≥ 4 |
+| `loi40` | Một tháng lời 40 triệu | Có một tháng mà **dư** (thu trừ chi cả hai dãy, đã trừ lương, trả nợ) từ 40tr |
+
+Bán dãy hẻm 47 (kết thúc Bán dãy trọ) thì ván dừng ở kết thúc, không chấm mục tiêu.
+
+### Cô Ba gọi hết chương (outro)
+
+Thay bằng **cắt cảnh kết thúc lớn** (xem [Kết thúc lớn](#kết-thúc-lớn)). Thưởng 20tr cộng trước cắt cảnh.
+
+### Mở tính năng (unlocks)
+
+`banDo` (bản đồ) · `day2` (sang lại dãy) · `chayNgam` (dãy không đứng) · `khu` (chuyện theo khu) · `ketThuc` (kết thúc lớn). Mỗi bước làm xong thì thêm unlock của bước đó, để làm dở vẫn chơi được.
+
+## Lịch 12 tháng
+
+Tháng tính từ 0 (tháng 8). "Hẹn" là tình huống có ngày cố định; "ngẫu nhiên" là rải trong khoảng tháng đó.
+
+| Tháng | Chuyện chính | Ghi chú |
+| --- | --- | --- |
+| 0 (T8) | Cô Ba gọi · ngày 3 **chị Hằng mời vay** (`c4-vay`) · mở Bản đồ, đi xem bốn nơi | Làng Đại Học vào mùa nhập học |
+| 1 (T9) | Sang lại xong thì **bàn giao** (`c4-ban-giao`, chủ cũ dặn dò) · tìm quản lý | Làng Đại Học còn đông |
+| 2 (T10) | Chuyện khu (ngẫu nhiên) · người đặc biệt khu tới xem | |
+| 3 (T11) | Ngày 8 **mở rộng đường** ở hẻm 47 (`ev-mo-duong`, đã có) | |
+| 4 (T12) | **Trọ Xanh chủ mới khai trương** (nếu mình không mua) | Noel |
+| 5 (T1) | Tết: Khu Công Nghiệp về quê đồng loạt (`kcn-ve-que`) | |
+| 6 (T2) | **Môi giới trả giá thật** cho dãy hẻm 47 (`c4-moi-gioi`) → có thể bán | |
+| 7 (T3) | Phố Trung Tâm kiểm tra phòng cháy (`tt-pccc`) | |
+| 8 (T4) | Chuyện khu | Nóng |
+| 9 (T5) | Cô Ba gọi nhắc: "Hai tháng nữa cô về đó nghen" (`c4-coba-nhac`) | |
+| 10 (T6) | Làng Đại Học mùa thi, đầu hè vắng | |
+| 11 (T7) | **Cô Ba về** · tổng kết chương · **kết thúc lớn** | |
+
+## Chọn dãy thứ hai
+
+### Đi xem
+
+- Tháng 0 mở **Bản đồ**. Bốn chỗ có cờ "Bán lại": Làng Đại Học, Khu Công Nghiệp Bến Lúa, Phố Trung Tâm, và **Trọ Xanh** (chỉ khi `flags.troXanh === 'giu'`).
+- Bấm vào một chỗ: **Đi xem** (mất 2 giờ trong game, miễn phí). Tới nơi thấy cảnh dãy đó, chủ cũ đứng ở cổng, thẻ thông tin:
+  - số phòng, độ bền trung bình, người đang ở sẵn (bao nhiêu người, kiểu gì);
+  - giá hợp lý một phòng, khách hay tới là ai, mùa đông / mùa vắng;
+  - giá sang lại, cọc chủ cũ đang giữ của người thuê (mình nhận luôn khoản nợ cọc đó);
+  - một câu chủ cũ nói thật lòng (gài cái khó của khu).
+- Xem xong bấm **Sang lại** hoặc **Về**. Xem bao nhiêu nơi cũng được, chưa mua thì không tốn gì.
+
+### Sang lại
+
+- Trả tiền một lần. Thiếu thì **vay chị Hằng** (tối đa 150tr, trả 7,5tr/tháng trong 20 tháng, `Chapters.debtPerMonth` đã có cho Chương 4). Còn nợ Chương 3 thì vẫn trả song song.
+- **Sang tên mất 3 ngày** (giống mua lô đất Nhà mình). Xong thì có chìa khoá, dãy thành của mình.
+- **Mỗi ván chỉ một dãy thứ hai**, mua rồi không đổi được (bán lại dãy thứ hai để ngoài phạm vi).
+- Đã mua: cờ "Bán lại" ở ba chỗ kia tắt. Chủ cũ chỗ khác có thể nhắn một câu tiếc ("Có gì năm sau ghé chú nha").
+- Hết Chương 4 mà chưa mua: chơi tiếp vẫn mua được, chỉ trượt mục tiêu `day2`.
+
+### Bàn giao (`c4-ban-giao`, hẹn 1 ngày sau khi sang tên)
+
+Chủ cũ dặn dò, mỗi khu một chuyện riêng, ba lựa chọn:
+
+| Khu | Chủ cũ | Chuyện | Lựa chọn |
+| --- | --- | --- | --- |
+| Làng Đại Học | Cô Liên (về hưu, qua Úc ở với con) | "Có mấy đứa sinh viên nghèo cô cho ở rẻ, con thương tụi nó giùm cô." | Giữ giá rẻ cho 2 bạn (hài lòng +15, danh tiếng +0,2) · Lên giá dần trong 3 tháng · Lên giá liền (2 bạn buồn −20) |
+| Khu Công Nghiệp | Chú Tâm (mệt, bán về quê) | "Phòng 3 nợ hai tháng rồi, nó thất nghiệp. Con tính sao tính." | Xoá nợ (người đó +25, cả dãy +3) · Cho trả góp · Đòi dọn (danh tiếng −0,2) |
+| Phố Trung Tâm | Anh Vinh (đầu tư, bán lấy vốn) | "Dãy này anh cho thuê qua app, review trên mạng hơi tệ. Em lo sửa nha." | Sửa ngay 15tr (sao +0,4) · Sửa từ từ · Kệ (tháng sau một bài chê) |
+| Trọ Xanh | Chú Hai | "Chú đi rồi con giữ giùm cái tên Trọ Xanh nha." | Giữ tên Trọ Xanh (chú vui, người thuê cũ +5) · Đổi tên "Dãy Trọ Cô Ba 2" (người thuê cũ −3, danh tiếng dãy tính lại từ hẻm 47 × 0,8) |
+
+## Bốn nơi
+
+Mỗi nơi là **một cảnh riêng** (như Nhà mình ở xóm Hoa Sứ), vẽ pixel cùng phong cách, có nền riêng, một hàng xóm chính, người đi đường riêng.
+
+### Làng Đại Học
+
+- **Giá sang lại 200tr.** 8 phòng (2 tầng × 4), độ bền 40–55, có sẵn 5 sinh viên.
+- **Giá hợp lý một phòng 1,6tr.** Người xem: sinh viên ×4, nghệ sĩ ×1,5, streamer ×1,2, các kiểu khác thưa.
+- **Mùa:**
+  - **Nhập học (tháng 8–9):** người xem ×3, chịu giá +10%.
+  - **Mùa thi (tháng 12, tháng 6):** sinh viên cần yên: người ồn ào ở cạnh thì hàng xóm −2 thêm.
+  - **Hè (tháng 6–7):** 30% sinh viên xin về quê, chọn **giữ phòng trả nửa giá** hay **trả phòng** (`dh-he`).
+- **Hàng xóm chính:** **cô Hoa cơm tấm** đầu ngõ, bán cơm cho sinh viên, biết đứa nào sắp ra trường, đứa nào sắp dọn.
+- **Cái hay:** đông người xem, ít trống lâu. **Cái khó:** giá thấp, hay ồn khuya, ra trường là đi, hè vắng.
+- **Cảnh:** cổng trường xa xa, hàng cây dầu, quán photocopy, xe đạp dựng đầy hành lang.
+
+### Khu Công Nghiệp Bến Lúa
+
+(Tên bịa, đổi từ "Bình Lợi" trong KICH-BAN-V2.md cho khỏi trùng địa danh thật.)
+
+- **Giá sang lại 180tr.** 8 phòng, độ bền 35–50, có sẵn 6 công nhân.
+- **Giá hợp lý 1,7tr.** Người xem: công nhân ×4, shipper ×2, gia đình ×1,5.
+- **Mùa:**
+  - **Tăng ca (quanh năm):** về khuya, gõ cổng; có anh Khánh (bảo vệ) thì khỏi.
+  - **Lương về ngày 10:** cuối tháng hay khất, **khất thì trả đủ ngày 10** (`kcn-khat`, lựa chọn cho khất hay không).
+  - **Tết (tháng 1):** về quê đồng loạt, mỗi người 25% **không quay lại** (`kcn-ve-que`); giữ phòng có cọc thì đỡ.
+  - **Nhà máy cắt giảm** (ngẫu nhiên một lần, `kcn-cat-giam`): 3 người mất việc cùng lúc.
+- **Hàng xóm chính:** **chú Lâm xe ôm**, quen hết tổ trưởng các xưởng, giới thiệu khách cả nhóm.
+- **Cái hay:** ở lâu, ít đòi hỏi, ít review. **Cái khó:** hay khất, Tết trống phòng, cắt giảm là đi hàng loạt.
+- **Cảnh:** ống khói nhà máy, xe đưa đón công nhân, quán cơm bình dân, dây phơi đồ bảo hộ.
+
+### Phố Trung Tâm
+
+- **Giá sang lại 320tr.** 6 phòng (2 tầng × 3), độ bền 60–70, có sẵn 3 người (văn phòng, nước ngoài).
+- **Giá hợp lý 3,5tr.** Người xem: văn phòng ×3, nước ngoài ×3, cặp đôi ×2; sinh viên, công nhân gần như không.
+- **Luật riêng:**
+  - **Review khó:** sao lên xuống mạnh gấp 1,5.
+  - **Đòi hỏi cao:** thiếu máy lạnh / nước nóng / wifi thì −2 thêm mỗi tháng.
+  - **Gửi xe đắt:** người thuê có xe trả thêm, hay than.
+- **Hàng xóm chính:** **chị Trâm** quản lý toà văn phòng bên cạnh, hay giới thiệu nhân viên mới chuyển tới.
+- **Cái hay:** một phòng bằng hai phòng nơi khác, căn hộ (nếu gộp) giá rất cao. **Cái khó:** sao khó giữ, sửa đồ đắt (×1,3), trống một tháng là mất to.
+- **Cảnh:** toà kính cao tầng phía sau, cây xanh vỉa hè, xe cà phê, đèn đường vàng.
+
+### Trọ Xanh (chỉ khi chú Hai còn chờ)
+
+- **Giá 180tr**, đã bắt tay **160tr** (giá người nhà, chốt ở Chương 3). 6 phòng, độ bền 70 (mới xây ở Chương 2), có sẵn người thuê của Trọ Xanh.
+- **Cùng hẻm 47:** không có cảnh mới, kéo khung nhìn tới cuối hẻm là thấy. Đi qua **không mất giờ**.
+- **Giá hợp lý như hẻm 47** (metro +20%). Người xem chia nhau với dãy chính (cùng một dòng người).
+- **Cái hay:** gần, uy tín khu phố dùng chung, hết đối thủ, không cần đi lại. **Cái khó:** ít phòng nhất, không có mùa đông khách riêng, chú Hai đi rồi hẻm hơi buồn.
+- **Người thuê cũ của Trọ Xanh** là người có tên, có tính, có người từng "nhảy trọ" từ dãy mình qua (gặp lại, thoại riêng).
+
+## Bản đồ và đi lại
+
+- **Nút Bản đồ** ở thanh dưới (mở từ tháng 0 Chương 4). Gộp luôn nút **Về nhà** của Nhà mình: một bản đồ có hẻm 47, Nhà mình (xóm Hoa Sứ), dãy thứ hai (khi đã có) và các chỗ bán lại (tháng 0–2).
+- **Bản đồ vẽ pixel nhìn từ trên xuống:** đường lớn, tuyến metro (có tàu chạy), sông, các chỗ là icon nhà nhỏ; dãy nào có chuyện chờ thì có dấu "!".
+- **Đi lại mất giờ trong game**, tuỳ xe (Bước 2 Nhà mình đã có xe):
+
+| Đi bằng | Hẻm 47 ↔ khu mới | Ghi chú |
+| --- | --- | --- |
+| Xe máy cũ | 3 giờ | Mặc định |
+| Xe máy mới / xịn | 2 giờ | |
+| Ô tô (tự lái) | 2 giờ | Kẹt xe giờ cao điểm thêm 1 giờ |
+| Ô tô có anh Tài | 1,5 giờ | Không kẹt (anh Tài rành đường) |
+| Metro | 1,5 giờ | Chỉ khi khu mới là Phố Trung Tâm (có ga) |
+
+- **Lúc đang đi:** màn hình chạy cảnh xe trên đường (như intro, ngắn 2–3 giây thật), giờ game nhảy tới. Hai dãy vẫn chạy trong lúc đi.
+- **Nhà mình** đi như cũ (không đổi cách vào nhà).
+
+## Dãy mình không đứng (chạy ngầm)
+
+Đây là phần lõi của Chương 4. Mình đứng ở dãy nào thì dãy đó **chạy đầy đủ như giờ** (người đi lại, xem phòng, tình huống, gõ cửa thu tiền). Dãy kia **chạy ngầm**: không vẽ, tính gọn theo ngày.
+
+### Chạy ngầm làm gì
+
+| Việc | Có quản lý ở dãy đó | Không có quản lý |
+| --- | --- | --- |
+| Phòng trống | Mỗi ngày có khả năng cho thuê (theo khu, sao, mùa), giá 95–100% giá hợp lý (theo bậc quản lý) | Khả năng ×0,4, giá 85% |
+| Người xem phòng | Quản lý tự chọn người hợp với hàng xóm (tránh cặp kỵ nhau) | Ai tới trước lấy người đó |
+| Thu tiền cuối tháng | Quản lý thu, người hay khất trả 70% (bậc Giỏi trở lên 90%) | Thu được 60%, còn lại thành nợ |
+| Hư đồ | Có thợ sửa thì tự sửa; không thì quản lý báo, mình sửa từ xa bằng nút trong bảng | Để đó, hư thêm |
+| Hài lòng mỗi tháng | Tính như thường (bộ nội thất, hàng xóm, hư đồ) | Thêm −2 ("chủ trọ bỏ bê") |
+| Người báo dọn đi | Quản lý báo, mình bấm Giữ chân từ xa được | Dọn đi luôn |
+| Tình huống | **Quản lý gọi** (xem dưới) | Tự chọn phương án lười, chỉ báo tin |
+
+**Dừng lại khi vắng chủ** (để đỡ rối, lúc mình quay lại thì chạy tiếp):
+- chuyện cuộc đời (yêu nhau, cưới, có con…), người đặc biệt, người cũ quay lại;
+- gõ cửa từng phòng (thay bằng quản lý thu gọn);
+- tiệc, nhậu sân thượng, mấy chuyện chỉ để vẽ.
+
+### Quản lý gọi
+
+- Dãy kia có chuyện cần quyết (tình huống có đánh dấu `remote`): hộp hiện với chân dung quản lý, tiêu đề "📞 Anh Phát gọi từ Làng Đại Học", **lựa chọn y như tình huống thường**. Không cần chạy qua.
+- Tối đa **2 cuộc gọi mỗi tháng** mỗi dãy, còn lại quản lý tự chọn phương án tốt (anh Phát đã có `Staff.bestChoice`).
+- Chuyện lớn (bàn giao, người đặc biệt, kết thúc) **không gọi**: chờ mình tới, dãy đó có dấu "!" trên Bản đồ, quá 7 ngày thì quản lý tự chọn.
+
+### Người làm theo dãy
+
+- Mỗi dãy có **4 vị trí người làm riêng** (quản lý, thợ sửa, dọn vệ sinh, bảo vệ đêm), tìm người như cũ (Tìm người làm). Tìm người cho dãy nào thì người xin việc tới dãy đó.
+- **Người quen ★ cho quản lý dãy thứ hai:** nếu bé Ngân (tiệm tạp hoá) đã lên **Giỏi** trở lên, bé xin lên làm quản lý dãy mới ("Em muốn thử sức chị/anh ơi!"). Nhận thì tiệm phải tìm người trông mới. Không thì người quen là **anh Phát chuyển qua**, hẻm 47 tìm quản lý mới.
+- Lương cả hai dãy cộng vào dòng **Người làm dãy trọ** của tổng kết tháng, ghi rõ dãy nào.
+
+### Tổng kết tháng hai dãy
+
+- Gõ cửa thu tiền **chỉ ở dãy đang đứng** (như cũ).
+- Dãy kia hiện **một khối "Quản lý thu"**: số phòng có người, tiền thu, khất, người báo dọn đi, chi sửa đồ, lương.
+- Dòng tổng cuối bảng là **cả hai dãy**.
+
+## Trọ Xanh trong Chương 4
+
+### Mình mua Trọ Xanh
+
+- Tháng 0 có thêm tình huống **`tx-tien-chu-hai`** (sau khi sang tên): chú Hai về quê, cả hẻm tiễn. Lựa chọn: tặng chú quà 2tr (uy tín khu phố +3) · đãi bữa cơm chia tay 5tr (uy tín +5, người thuê hai dãy +3) · chỉ bắt tay chào (không gì).
+- Từ đó **hết đối thủ** trong hẻm: không còn giành khách, không còn nhảy trọ. Trọ Xanh là dãy thứ hai của mình.
+- Chú Hai thỉnh thoảng gọi hỏi thăm (thoại, không ảnh hưởng gì).
+
+### Mình không mua (hoặc chú Hai đã bán người khác)
+
+- Tháng 4: **Ổ Mây Co-living** (chuỗi trọ kiểu mới, tên bịa) khai trương ở Trọ Xanh. Quản lý là **chị Diễm**, trẻ, livestream tour phòng, phòng sơn trắng, khoá vân tay.
+- **Luật:** Ổ Mây giá cao hơn mình 10% nhưng danh tiếng khởi đầu 4,5 sao, hút dân văn phòng, nước ngoài, streamer. Người thuê mình thuộc mấy kiểu đó mà đang không vui có 10% nhảy qua (như Trọ Xanh cũ).
+- **Chuỗi chuyện chị Diễm** (3 tình huống, mỗi tháng 5 / 7 / 9):
+  - `om-khai-truong`: mời mình dự khai trương. Đi (quan hệ +1) · không đi.
+  - `om-livestream`: chị Diễm muốn quay clip so sánh "trọ truyền thống vs co-living" ở dãy mình. Cho quay (dãy mình sao +0,2 nếu từ 4 sao, −0,2 nếu dưới) · không cho.
+  - `om-hop-tac`: chị đề nghị gửi khách không hợp gu (gia đình, hưu trí, công nhân) qua dãy mình, mình gửi khách thích "sống ảo" qua bên đó. Đồng ý (hai bên đỡ giành khách) · từ chối (cạnh tranh tiếp).
+- Ổ Mây không có chuyện sang lại (ngoài phạm vi).
+
+## Hẻm 47 trong Chương 4
+
+- **Mở rộng đường** (`ev-mo-duong`, đã có): tháng 3 ngày 8. Giữ như cũ (nhận 20tr hoặc khiếu nại cần uy tín 60). Thêm: chọn nhận bồi thường thì cổng dãy hẹp lại trên cảnh, bảng tên dời vô.
+- **Tiệm tạp hoá khi mình vắng:** có người trông thì vẫn bán (tính gọn theo ngày, bằng 80% lúc mình đứng), không có thì **đóng cửa** cho tới khi mình về.
+- **Ki-ốt, cho thuê chỗ, hụi:** tính theo tháng như cũ, không đổi.
+- **Uy tín khu phố** chỉ có ở hẻm 47. Khu mới không có thanh uy tín, chỉ có **một hàng xóm chính** (thân như hàng xóm hẻm 47, từ 50 có ưu đãi):
+
+| Hàng xóm | Ưu đãi khi thân từ 50 |
+| --- | --- |
+| Cô Hoa cơm tấm (Làng Đại Học) | Báo trước ai sắp ra trường / dọn đi, giới thiệu sinh viên mùa nhập học +1 người xem mỗi ngày |
+| Chú Lâm xe ôm (Khu Công Nghiệp) | Giới thiệu khách theo nhóm (2–3 người một lúc), báo trước tin cắt giảm |
+| Chị Trâm (Phố Trung Tâm) | Giới thiệu nhân viên văn phòng, người xem văn phòng chịu giá +5% |
+
+## Người đặc biệt mới
+
+Mỗi khu một người, tới xem phòng ở tháng 2–4 sau khi có dãy (Trọ Xanh không có người mới, thay bằng chuyện tiễn chú Hai). Chuỗi 3 tình huống, dùng bộ máy `data/specials.js` đã có.
+
+| Người | Khu · kiểu | Chuyện |
+| --- | --- | --- |
+| **Bảo** "thủ khoa" | Làng Đại Học · sinh viên | Từ miền Tây lên, học giỏi mà nghèo. (1) Xin trả tiền trễ chờ học bổng: cho khất / không. (2) Rớt một môn, buồn muốn bỏ học: động viên (cả dãy góp tay) / kệ. (3) Ra trường làm kỹ sư (nếu đã giúp): giới thiệu đàn em (mùa nhập học năm sau +người xem), gửi quà về; không giúp thì Bảo về quê. |
+| **Chị Lụa** tổ trưởng | Khu Công Nghiệp · công nhân | (1) Hỏi thuê 3 phòng một lúc cho cả tổ, giảm 10% ở đủ 12 tháng: đồng ý / không. (2) Nhà máy cắt giảm, chị xin khất cho cả tổ một tháng: cho / không. (3) Nếu đã giúp: chị nghỉ xưởng, mở **quán cơm công nhân** ngay cổng dãy (như ki-ốt nhỏ, mỗi tháng 1,5tr mặt bằng, cả dãy +1). |
+| **Anh Leo** giáo viên tiếng Anh | Phố Trung Tâm · nước ngoài | Viết blog "Phòng Đẹp Sài Gòn". (1) Ở thử, chấm điểm từng thứ: thiếu gì than nấy. (2) Mời bạn bè nước ngoài qua chơi tối thứ Bảy, ồn: cho / nhắc nhở. (3) Viết bài về dãy: điểm cao (sao +0,5, nước ngoài ×2 trong 3 tháng) hay điểm thấp (sao −0,3), tuỳ hài lòng của anh lúc đó. |
+
+## Kết thúc lớn
+
+Xét ở **tổng kết tháng 11 Chương 4** (tháng 7, Cô Ba về), trừ Bán dãy trọ (lúc chọn bán) và Siết nhà (lúc phá sản).
+
+| Kết thúc | Điều kiện | Chuyện gì xảy ra |
+| --- | --- | --- |
+| **Ông trùm phòng trọ hẻm 47** | Có hai dãy, **hết nợ ngân hàng**, cả hai dãy từ 4 sao | Cả hẻm làm tiệc, Cô Ba trao **giấy tờ dãy trọ** cho mình (đứng tên chủ). Danh hiệu "Ông trùm hẻm 47" ở hồ sơ |
+| **Chủ trọ có tâm** | Hẻm 47 từ 4,5 sao **và** có người ở từ 3 năm (36 tháng) | Người thuê cũ (sổ người đã dọn đi) về họp mặt, chụp ảnh chung, Cô Ba khóc. Cô Ba vẫn trao giấy tờ |
+| **Bán dãy trọ** | Chọn bán khi môi giới trả giá (tháng 6) | Có tiền tỷ; người thuê dọn đi, tiệc chia tay buồn mà vui. Ván kết thúc ở đây |
+| **Năm thứ tư** (bình thường) | Không đạt cái nào ở trên | Cô Ba về chơi, khen, hẹn năm sau. Vẫn trao giấy tờ nếu đạt từ 3/4 mục tiêu chương |
+| **Ngân hàng siết nhà** | Phá sản (âm tiền 2 tháng liền khi còn nợ) | Như cũ, chơi lại từ bản đầu chương |
+
+- Đạt cả Ông trùm lẫn Có tâm: cắt cảnh **Ông trùm**, cuối cảnh thêm khung "người thuê cũ về chung vui"; cả hai thành tựu đều nhận.
+- **Cắt cảnh** (như cắt cảnh Siêu VIP đã có): Cô Ba đi xe khách từ Đà Lạt xuống, vào hẻm, mọi người chào; cảnh riêng theo kết thúc; khung **tổng kết 4 năm** (số người từng ở, đám cưới, em bé, tiền đã thu, sao cao nhất, người ở lâu nhất, tầng đã xây, dãy thứ hai).
+- **Sau kết thúc** (trừ Bán dãy và Siết nhà): **chơi tiếp không giới hạn**, năm 5 trở đi không có chương, vẫn có lễ trong năm, chuyện ngẫu nhiên, Nhà mình.
+- Kết thúc đã đạt ghi vào **Thành tựu** (mục mới "Kết thúc", 4 cái).
+
+### Bán dãy trọ (`c4-moi-gioi`, tháng 6)
+
+- Anh Quân (môi giới, có từ Chương 3) quay lại với giá thật: `BigEvents.brokerPrice` (đã có: 2,5 tỷ cho nhà 2 tầng, mỗi tầng thêm 600tr).
+- Lựa chọn:
+  - **Bán:** hỏi lại một lần ("Bán rồi là hết đó nghen con"). Đồng ý → cắt cảnh Bán dãy trọ. **Ván lưu bản trước khi bán** (`-truoc-ban`): xem xong được chọn **Quay lại trước khi bán** (chơi tiếp như chưa bán) hoặc **Ván mới**.
+  - **Không bán, giữ cho Cô Ba:** cô Tư kể cả hẻm khen, uy tín khu phố +5. Mở thoại người thuê "Nghe nói chủ không bán, mừng ghê".
+  - **Để con suy nghĩ:** tháng 9 anh Quân hỏi lại lần cuối, giá −10%.
+
+## Danh sách tình huống
+
+| id | Khi nào | Mục |
+| --- | --- | --- |
+| `c4-vay` | T0 ngày 3 | Chọn dãy |
+| `c4-ban-giao` | 1 ngày sau khi sang tên (4 bản theo khu) | Chọn dãy |
+| `c4-moi-gioi` | T6 (hỏi lại T9 nếu "suy nghĩ") | Kết thúc |
+| `c4-coba-nhac` | T9 | Kết thúc |
+| `dh-nhap-hoc`, `dh-o-ghep`, `dh-thi`, `dh-he`, `dh-ktx` | Làng Đại Học, theo mùa / ngẫu nhiên | Khu |
+| `kcn-khat`, `kcn-tang-ca`, `kcn-ve-que`, `kcn-cat-giam`, `kcn-xe-dua-don` | Khu Công Nghiệp | Khu |
+| `tt-pccc`, `tt-gui-xe`, `tt-cong-ty`, `tt-ngan-ngay`, `tt-review` | Phố Trung Tâm | Khu |
+| `tx-tien-chu-hai` | T0–1, mua Trọ Xanh | Trọ Xanh |
+| `om-khai-truong`, `om-livestream`, `om-hop-tac` | T4 / 5 / 7 / 9, không mua Trọ Xanh | Trọ Xanh |
+| Chuỗi Bảo, Lụa, Leo (3 × 3) | T2–4 trở đi | Người đặc biệt |
+
+**Chi tiết tình huống theo khu** (mỗi cái 2–3 lựa chọn, có `lazy`, đánh dấu `remote` nếu quản lý gọi được):
+
+- **`dh-nhap-hoc`** (T0–1): phụ huynh dẫn con tới xem, xin giảm giá vì "ở cả 4 năm". Giảm 5% ký 12 tháng · giữ giá.
+- **`dh-o-ghep`**: 3 sinh viên xin ở ghép một phòng. Cho (giá phòng +30%, phòng hao nhanh gấp đôi, hàng xóm −1) · chỉ cho 2 người.
+- **`dh-thi`** (T4, T10): cả dãy xin "giờ yên lặng" sau 22 giờ. Treo bảng nội quy (người ồn ào −3, còn lại +2) · kệ.
+- **`dh-he`** (T10): mấy bạn về quê xin giữ phòng trả nửa giá. Cho (ít tiền mà tháng 8 khỏi tìm người) · không cho (trả phòng, tháng 8 tìm người mới).
+- **`dh-ktx`** (ngẫu nhiên): trường mở thêm ký túc xá rẻ. 2 tháng người xem −40%. Giảm giá tháng đầu · kệ.
+- **`kcn-khat`** (cuối tháng): 2–3 người xin khất tới ngày 10. Cho khất (ngày 10 trả đủ, có 10% không trả) · đòi liền (−5 mỗi người).
+- **`kcn-tang-ca`**: đêm nào cũng gõ cổng. Làm thêm chìa khoá cổng 300k (mất đồ +5% nếu chưa có bảo vệ) · thuê bảo vệ · kệ (−2 mỗi tháng).
+- **`kcn-ve-que`** (tháng 1): về quê ăn Tết. Giữ phòng có cọc (mỗi người 25% không lên lại, mất người giữ cọc) · tặng mỗi người 200k tiền xe (không lên lại còn 10%).
+- **`kcn-cat-giam`** (ngẫu nhiên một lần): 3 người mất việc. Giảm giá 2 tháng · cho khất · để họ đi.
+- **`kcn-xe-dua-don`**: xe đưa đón đậu trước cổng 5 giờ sáng, hàng xóm than. Nói nhà xe dời chỗ (cần thân chú Lâm 30) · kệ.
+- **`tt-pccc`** (T7): kiểm tra phòng cháy. Lắp đủ bình, đèn thoát hiểm 12tr · chịu phạt 5tr và lắp sau (danh tiếng −0,2).
+- **`tt-gui-xe`**: bãi xe tăng giá, người thuê than. Mình bù một nửa (−1,5tr/tháng, +3) · kệ (−2).
+- **`tt-cong-ty`**: công ty xin thuê 3 phòng cho nhân viên, trả trước 6 tháng, giá 95%. Nhận · không.
+- **`tt-ngan-ngay`**: khách du lịch hỏi thuê theo đêm (phòng trống). Cho thuê ngắn ngày 7 ngày (gấp 1,5 giá ngày, hàng xóm −2) · không.
+- **`tt-review`**: một người thuê viết review chê vụ thang máy… mà dãy không có thang máy. Trả lời nhẹ nhàng (sao +0,1) · im lặng.
+
+**Tổng cộng khoảng 33 tình huống mới.**
+
+**Luật chung cho tình huống mới:**
+- Có lựa chọn `lazy` (tự chọn sau 20 giây khi treo máy).
+- Có quản lý ở dãy đó thì tình huống nhỏ chọn phương án tốt thay vì lười.
+- Thoại mỗi tình huống có 1–2 câu hot trend, để riêng ở `data/lines-trend.js` khi là câu nói của người thuê.
+
+## Nối với các phần đã có
+
+| Phần | Chương 4 thêm |
+| --- | --- |
+| **Nhà mình** | Bản đồ gộp nút Về nhà. Xe ảnh hưởng thời gian đi. Thu nhập hai dãy giúp đi nhanh hơn tới biệt thự / siêu VIP (người dùng chốt: tăng thu nhập thay vì hạ giá xây). |
+| **Tìm người làm** | Mỗi dãy 4 vị trí riêng. Bé Ngân / anh Phát lên quản lý dãy thứ hai. |
+| **Bộ nội thất** | Dùng được ở dãy thứ hai. Phố Trung Tâm: người xem hợp gu chịu +15% thay vì +10%. |
+| **Căn hộ mini** | Dãy thứ hai gộp được 1 căn (tối đa cả hai dãy 3 căn). |
+| **Tìm khách** | Mỗi dãy treo bảng, đăng nhóm, giảm giá riêng. |
+| **Tiệm tạp hoá** | Vắng chủ: có người trông thì bán 80%, không thì đóng. |
+| **Việc Cô Ba giao** | Nhóm nhiệm vụ Chương 4: "Đi xem 3 nơi", "Sang lại dãy thứ hai", "Có quản lý dãy thứ hai", "Kín phòng dãy thứ hai", "Dãy thứ hai 4 sao", "Tháng lời 40 triệu", "Trả bớt nợ ngân hàng"; việc giao thêm có việc Chương 4 (sửa phòng dãy hai, kê bộ nội thất dãy hai, nghe quản lý gọi…). |
+| **Thành tựu** | Mục mới **Hai dãy** (khoảng 8 cái: Chủ hai dãy, Sinh viên cả dãy, Công nhân tình nghĩa, Phố sang, Trọ Xanh của mình, Quản lý tin cậy, Đi đi về về (đi 30 chuyến), Chương 4 trọn vẹn) + mục **Kết thúc** (4 cái). |
+| **Chỉ dẫn + Sổ tay** | Chỉ dẫn: `chuong-4`, `ban-do`, `di-xem`, `day-hai`, `chay-ngam`, `quan-ly-goi`, `moi-gioi`. Sổ tay mục mới: Dãy thứ hai, Bản đồ & đi lại, Dãy vắng chủ, Kết thúc lớn. |
+| **Quản lý** | Tổng quan có công tắc **Cả hai dãy / Hẻm 47 / Dãy hai**. Tài sản: thêm dãy thứ hai (theo giá sang lại, cộng nâng cấp). Thu chi: tách nguồn theo dãy. Sổ người thuê: lọc theo dãy. |
+| **Album người thuê** | Ghi ở dãy nào. |
+
+## Tiền và cân bằng
+
+**Đang có** (bot Chương 3 sau khi cân tiệm 0.4.8): cuối Chương 3 dư 10–28tr/tháng; vào Chương 4 có khoảng 100–250tr (chăm đầu tư), bot lười tới ~540tr.
+
+**Dãy thứ hai mỗi tháng (kín phòng, có quản lý 4tr, chưa trừ nợ):**
+
+| Nơi | Tiền phòng | Trừ lương quản lý | Ghi chú |
+| --- | --- | --- | --- |
+| Làng Đại Học | ~12,8tr (8 × 1,6) | ~8,8tr | Nhập học đông, hè vắng |
+| Khu Công Nghiệp | ~13,6tr (8 × 1,7) | ~9,6tr | Hay khất, Tết vắng |
+| Phố Trung Tâm | ~21tr (6 × 3,5) | ~17tr | Sửa đắt, sao khó |
+| Trọ Xanh | ~13tr (6 × 2,2) | ~9tr | Không đi lại, có thể không cần quản lý nếu mình ở hẻm 47 suốt (vẫn tính chạy ngầm khi mình ở dãy chính, xem Kỹ thuật) |
+
+**Mục tiêu Chương 4:**
+
+| Lúc | Dư mỗi tháng cả hai dãy (người chơi bình thường) |
+| --- | --- |
+| Vừa sang lại, đang sửa, chưa kín (T1–3) | 10–20tr |
+| Kín hai dãy, trả nợ 7,5tr | 30–40tr |
+| Cuối chương | **40–50tr** (mục tiêu `loi40` đạt được khoảng tháng 6–9) |
+
+**Chi lớn trong chương:** sang lại 160–320tr (vay tới 150tr), sửa dãy cũ 15–30tr, bộ nội thất dãy hai ~25tr, lương người làm dãy hai tới 10,5tr/tháng.
+
+**Hết nợ để làm Ông trùm:** nợ Chương 4 150tr trả 7,5tr/tháng thì 20 tháng mới hết, nên muốn Ông trùm phải **trả thêm sớm** (nút Trả nợ đã có) khoảng 60–90tr trong năm. Đây là lựa chọn: trả nợ (Ông trùm) hay đầu tư (lời nhiều hơn).
+
+**Bot kiểm tra ở bước cuối** (thêm kiểu `ch4luoi` / `ch4` / `ch4dh` / `ch4kcn` / `ch4tt` / `ch4tx` vào tools/bot/run.js):
+- Không âm tiền khi mua bằng vay và chơi bình thường.
+- Bot lười (không mua dãy hai) vẫn sống, trượt mục tiêu.
+- Mỗi khu đều đạt được 4 mục tiêu nếu chơi chăm; Phố Trung Tâm khó giữ sao hơn.
+- Ông trùm đạt được nếu trả nợ sớm; không quá dễ (bot không trả thêm thì không đạt).
+
+## Giao diện
+
+- **Thanh trên:** tiền, nợ là **tổng**; sao là **của dãy đang đứng**, cạnh sao có tên dãy nhỏ ("Hẻm 47" / "Làng ĐH"). Dãy kia có chuyện chờ thì chấm đỏ ở nút Bản đồ.
+- **Thanh dưới:** thêm **Bản đồ** (thay nút Về nhà). Ở dãy thứ hai không có các nút chỉ có ở hẻm 47 (Khu phố, Ki-ốt…).
+- **Bản đồ:** khung lớn nhìn từ trên xuống, bấm từng nơi: Đi tới (ghi mất mấy giờ) · Xem nhanh (số phòng kín, tiền tháng này, quản lý, chuyện chờ).
+- **Thẻ đi xem dãy bán lại** (tháng 0–2): như mô tả ở [Đi xem](#đi-xem).
+- **Hộp Quản lý gọi:** chân dung quản lý, khung điện thoại, tên dãy.
+- **Tổng kết tháng:** khối "Quản lý thu" của dãy kia.
+- **Cắt cảnh kết thúc + khung tổng kết 4 năm.**
+
+## Kỹ thuật
+
+| Phần | File | Ghi chú |
+| --- | --- | --- |
+| Chương | `data/chapters.js` (n 4: goals, reward 20tr, intro, unlocks, bỏ `soon`) · `js/systems/chapters.js` | Ván đã có `done[3]` mà đang đứng ở Chương 3: `monthStart` thấy chương sau đã có thì `begin(4)` (đã có sẵn cách này). Mục tiêu mới `day2`, `sao2`, `rep4`, `loi40`. |
+| **Nhiều dãy** | `js/systems/props.js` (mới, mô-đun `Props`), `state.props` | Cách làm: **đổi chỗ** (swap). Mọi hệ thống hiện tại vẫn đọc `state.rooms`, `state.tenants`… như cũ. Mỗi dãy cất phần riêng trong `state.props.list[id]`; đi qua dãy khác thì `Props.go(id)` cất phần của dãy đang đứng vào list, lấy phần của dãy kia ra đặt lên `state`. Phần riêng mỗi dãy: `rooms, tenants, viewing, rels, shared, built, construction, rep, reviews, posts, apts, staff, ads, utility, book, gossipM`. Phần chung giữ trên `state`: tiền, nợ, thời gian, chương, tiệm, ki-ốt, hụi, khu phố, đối thủ, sự kiện, Nhà mình, thành tựu, việc Cô Ba. |
+| Tình huống | `js/systems/situations.js` | Tình huống trong hàng chờ ghi `prop`. Tới giờ hiện mà không ở đúng dãy: có `remote` thì thành Quản lý gọi (đổi chỗ tạm sang dãy đó để chạy hệ quả rồi đổi lại), không thì chờ, có dấu "!" trên Bản đồ. |
+| Chạy ngầm | `js/systems/props.js` `away(dt)` | Mỗi ngày tính gọn cho dãy không đứng: cho thuê phòng trống (sinh người thuê thật bằng `Tenants.make` để lúc về thấy người đó), hao độ bền, sửa nếu có thợ; cuối tháng thu tiền gọn, hài lòng theo `Happiness` (gọi trên dữ liệu dãy kia bằng cách đổi chỗ tạm), người dọn đi. Không vẽ, không đi lại. |
+| Nhà theo khu | `data/house.js` → `data/houses.js` (mới: `hem47` là bản hiện tại, thêm `dh`, `kcn`, `tt`; Trọ Xanh `tx` 6 phòng) · `js/systems/house.js` `House.use(id)` | Hình học phòng, tầng, cầu thang theo dãy. Trọ Xanh dùng hình Trọ Xanh trong `hood-scene.js` khi nhìn từ hẻm 47, bước vào thì cảnh riêng 6 phòng. |
+| Khu | `data/branches.js` (mới: giá, giá hợp lý, tỉ lệ kiểu người, mùa, hàng xóm chính, tình huống) · `js/gfx/branch-scene.js` (nền từng khu) | Cảnh hẻm 47 (hood, metro, shop, kiosk, spots) chỉ vẽ khi đang đứng hẻm 47. Place giữ `'day'`, nền đổi theo `Props.cur`. |
+| Bản đồ | `js/ui/map.js` (mới, `#map`), `js/gfx/map-art.js` | Đi lại: `Props.travel(to)` khoá thao tác, nhảy giờ theo xe (`Garage`), chạy cảnh xe ngắn. |
+| Kết thúc | `data/endings.js` (mới) · `js/systems/endings.js` (đã có cho V1, thêm kết thúc lớn) · `js/ui/ending-scene.js` | Cắt cảnh dựa trên cắt cảnh Siêu VIP (`home-story-ui.js`). Bản lưu `-truoc-ban`. |
+| Người làm | `js/systems/staff.js`, `js/systems/hire.js` | `state.staff` đã nằm trong phần riêng mỗi dãy nên tự tách. `Hire` thêm `prop` cho người xin việc. |
+| Lưu game | `js/core/save.js` | Bản lưu v25, hàm nâng: `state.props = { cur: 'hem47', list: {}, travel: null }`, ván cũ thành dãy `hem47`. |
+| Thử nhanh | `js/dev/debug.js` | `?chuong=4`, `?bando`, `?day2=dh` / `kcn` / `tt` / `tx` (đã sang lại, đứng ở dãy đó), `?day2=dh&o=hem47` (có dãy hai, đứng hẻm 47), `?quanlygoi`, `?moigioi4`, `?ketthuc=trum` / `tam` / `ban` / `thuong` |
+
+**Rủi ro lớn nhất:** đổi chỗ phải đủ hết các phần riêng, sót một cái là hai dãy lẫn nhau. Bước 1 làm riêng phần này, thử bằng máy: đi qua lại 50 lần, so `JSON` từng dãy trước / sau.
+
+## Các bước làm
+
+Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo làm bước tiếp.
+
+0. **Kịch bản** (file này).
+1. **Nền hai dãy.** `Props` đổi chỗ, `House.use`, bản lưu v25, dãy thử 8 phòng trống ở một cảnh tạm, nút Bản đồ đơn giản (chưa vẽ đẹp), đi qua lại, chạy ngầm tối thiểu (thời gian, tiền phòng cuối tháng). Thử 50 lần đi qua lại không lẫn.
+2. **Mở Chương 4 + chọn dãy.** Dữ liệu chương, mục tiêu, Cô Ba gọi, `c4-vay`, Bản đồ vẽ đẹp, đi xem bốn nơi, thẻ thông tin, sang lại, sang tên 3 ngày, bàn giao 4 bản. Vẽ ba khu (nhà + nền), Trọ Xanh bước vào.
+3. **Chạy ngầm đầy đủ + Quản lý gọi.** Bảng chạy ngầm, người làm theo dãy, bé Ngân / anh Phát lên quản lý, tổng kết tháng hai dãy, thanh trên, tiệm khi vắng.
+4. **Chuyện theo khu.** Mùa từng khu, 15 tình huống khu, ba hàng xóm chính.
+5. **Người đặc biệt + Trọ Xanh.** Bảo, chị Lụa, anh Leo; tiễn chú Hai; Ổ Mây và chị Diễm; cổng hẹp sau mở rộng đường.
+6. **Kết thúc lớn.** Môi giới tháng 6, bán dãy, bốn kết thúc, cắt cảnh, tổng kết 4 năm, chơi tiếp sau kết thúc.
+7. **Hoàn thiện Chương 4.** Chia như Chương 3: **7A** Tài sản / Thu chi / Quản lý theo dãy + việc Cô Ba giao · **7B** chỉ dẫn + Sổ tay · **7C** thành tựu · **7D** bot cân tiền + phát hành.
+
+## Cần người dùng chốt
+
+Mặc định là cách ghi trong file này. Người dùng muốn khác thì sửa ở đây trước khi làm bước đó.
+
+1. **Dãy không đứng chạy ngầm:** không vẽ, tính gọn; chuyện cuộc đời và người đặc biệt **dừng** khi mình vắng, về thì chạy tiếp.
+2. **Bốn lựa chọn và giá:** Làng Đại Học 200tr (8 phòng), Khu Công Nghiệp Bến Lúa 180tr (8 phòng), Phố Trung Tâm 320tr (6 phòng), Trọ Xanh 180tr / 160tr (6 phòng). Vay tối đa 150tr.
+3. **Chỉ một dãy thứ hai mỗi ván**, mua rồi không đổi được.
+4. **4 mục tiêu chương:** có dãy hai và kín phòng, dãy hai từ 4 sao, hẻm 47 từ 4 sao, một tháng lời 40tr. Thưởng 20tr.
+5. **Bán dãy trọ là kết thúc hẳn ván** (có nút Quay lại trước khi bán), không chơi tiếp với tiền tỷ.
+6. **Đi lại mất giờ trong game** (1,5–3 giờ tuỳ xe), Trọ Xanh thì không mất.
+7. **Không mua Trọ Xanh thì có đối thủ mới** Ổ Mây Co-living, chị Diễm.
+8. **Khu mới không có uy tín khu phố**, chỉ có một hàng xóm chính.
+9. **Cô Ba trao giấy tờ dãy trọ** ở Ông trùm, Có tâm, và Năm thứ tư nếu đạt từ 3/4 mục tiêu.
+10. **Tên mới:** cô Liên, chú Tâm, anh Vinh (chủ cũ); cô Hoa, chú Lâm, chị Trâm (hàng xóm); Bảo, chị Lụa, anh Leo (người đặc biệt); chị Diễm (Ổ Mây).
+
+## Ngoài phạm vi
+
+- Dãy thứ ba trở lên, bán lại dãy thứ hai, xây dãy mới từ đất trống.
+- Xây thêm tầng ở dãy thứ hai.
+- Uy tín khu phố và khu phố đầy đủ ở khu mới.
+- Lễ trong năm, độ khó, âm thanh mới (Bước 9 V2, làm sau Chương 4).
+- Chơi nhiều người, bảng xếp hạng.

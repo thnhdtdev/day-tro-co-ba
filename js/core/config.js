@@ -15,7 +15,9 @@ DTC.CONFIG = {
   },
   cloud: { sdk: '10.12.2', uploadEverySec: 120 },
   // Ủng hộ chủ trọ (js/ui/support.js): chuyển khoản tự nguyện, game vẫn miễn phí đầy đủ. qr: ảnh VietQR đã cắt gọn (bản gốc assets/vietqr.png)
-  support: { qr: 'assets/ung-ho-qr.png', bank: 'Techcombank', name: 'VO THANH DAT', account: '9472727979', note: 'Ung ho Day Tro Co Ba' },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
+  //   donors: tên trên bảng "Mạnh thường quân hẻm 47" (người ủng hộ nhắn tên qua Góp ý, chủ game tự thêm vào đây). Không tặng gì trong game.
+  support: { qr: 'assets/ung-ho-qr-timo.png', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
+    donors: [] },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW
