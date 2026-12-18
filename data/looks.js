@@ -148,6 +148,10 @@ DTC.data.looks = {
       skin: '#efc39f', hair: 'dai', hairColor: '#2a2226', top: 'khoac', topColor: '#2f3a4f',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['dien-thoai'],
     },
+    chiDiem: {     // chị Diễm quản lý Ổ Mây Co-living (Chương 4 Bước 5B): áo sơ mi trắng, chân váy, cầm điện thoại livestream
+      skin: '#f6d5b8', hair: 'dai', hairColor: '#8a5a3b', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'vay', bottomColor: '#b79fd8', shoes: '#f0efe9', gear: ['dien-thoai'],
+    },
     anhQuan: {
       skin: '#e2ad84', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['kinh-lao', 'dien-thoai'],

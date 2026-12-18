@@ -119,9 +119,17 @@
   // ----- Trọ Xanh (V2 Bước 6) -----
   const repTxt = n => n.toFixed(1).replace('.', ',') + '★';
   function rivalInfo(box) {
-    const RD = DTC.data.rival, R = DTC.Rival, s = DTC.state;
-    box.appendChild(el('div', 'hd-job', 'Danh tiếng: Trọ Xanh ' + repTxt(R.rep) + ' · dãy mình ' + repTxt(s.rep) + ' · ' + s.rival.full + '/' + RD.rooms + ' phòng có người · rẻ hơn ' + Math.round(RD.priceCut * 100) + '%'));
-    box.appendChild(el('div', 'hd-job', 'Chú Hai: ' + R.relText() + ' (' + (R.rel > 0 ? '+' : '') + R.rel + ') · ' + RD.modeText[R.mode]));
+    const R = DTC.Rival, RD = R.data(), s = DTC.state, om = R.om;
+    box.appendChild(el('div', 'hd-job', 'Danh tiếng: ' + (om ? RD.short : 'Trọ Xanh') + ' ' + repTxt(R.rep) + ' · dãy mình ' + repTxt(s.rep) + ' · ' + s.rival.full + '/' + RD.rooms + ' phòng có người · '
+      + (om ? 'đắt hơn ' + Math.round(RD.priceUp * 100) + '%' : 'rẻ hơn ' + Math.round(RD.priceCut * 100) + '%')));
+    box.appendChild(el('div', 'hd-job', cap(R.owner.call) + ': ' + R.relText() + ' (' + (R.rel > 0 ? '+' : '') + R.rel + ') · ' + RD.modeText[R.mode]));
+    if (om) {                                                     // Chương 4 Bước 5B: Ổ Mây hút người xem kiểu "sống ảo"
+      box.appendChild(el('div', 'hd-perk' + (R.mode === 'hoa' ? ' on' : ''), R.mode === 'hoa'
+        ? '✓ Hợp tác: chị Diễm gửi gia đình, hưu trí, công nhân qua. Dân văn phòng, nước ngoài, streamer vẫn hơi chuộng bên đó.'
+        : '⚠ Dân văn phòng, nước ngoài, streamer ít tới xem dãy mình hơn. Người kiểu đó đang buồn (dưới ' + RD.poachBelow + ') dễ nhảy qua Ổ Mây.'));
+      if (s.rival.poached) box.appendChild(el('div', 'hd-job', 'Đã có ' + s.rival.poached + ' người thuê nhảy sang Ổ Mây.'));
+      return;
+    }
     box.appendChild(el('div', 'hd-perk' + (R.stealing ? '' : ' on'), R.stealing
       ? '⚠ Trọ Xanh hơn sao: bớt người xem phòng. Người thuê đang buồn (dưới ' + RD.poachBelow + ') dễ nhảy qua bển.'
       : R.mode === 'hoa' ? '✓ Bạn làm ăn: không giành khách, chú Hai hết phòng là dẫn khách qua.'
@@ -136,6 +144,7 @@
   }
   function rivalCard(card) {
     const r = DTC.state.rival;
+    const om = DTC.Rival.om;
     if (!DTC.Rival.open) {
       if (DTC.Rival.mine) { card.appendChild(el('p', 'hd-tip', '💚 ' + DTC.Props.title('tx') + ' cuối hẻm giờ là dãy thứ hai của mình. Hết đối thủ trong hẻm.')); return; }
       if (r.teased) card.appendChild(el('p', 'hd-tip', '🏚 Nhà cuối hẻm đang sửa sang. Nghe nói sắp mở dãy trọ mới.'));
@@ -143,11 +152,11 @@
     }
     const c = el('div', 'hd-person hd-rival');
     const f = el('div', 'mg-face');
-    f.appendChild(face('chuHai', DTC.Rival.rel >= 1 ? 'vui' : DTC.Rival.rel <= -6 ? 'gian' : 'binh'));
+    f.appendChild(face(DTC.Rival.owner.id, DTC.Rival.rel >= 1 ? 'vui' : DTC.Rival.rel <= -6 ? 'gian' : 'binh'));
     c.appendChild(f);
     const info = el('div', 'mg-info');
     info.appendChild(el('div', 'mg-role', 'Đối thủ cuối hẻm'));
-    info.appendChild(el('div', 'hd-name', 'Trọ Xanh · chú Hai Lúa'));
+    info.appendChild(el('div', 'hd-name', om ? DTC.Rival.name + ' · chị Diễm' : 'Trọ Xanh · chú Hai Lúa'));
     rivalInfo(info);
     c.appendChild(info);
     const acts = el('div', 'hd-acts');
@@ -157,14 +166,15 @@
     card.appendChild(c);
   }
   function rivalPlace(card) {
-    head(card, 'Trọ Xanh', true);
+    const om = DTC.Rival.om, O = DTC.Rival.owner;
+    head(card, DTC.Rival.name, true);
     const box = el('div', 'mg-owner');
     const f = el('div', 'mg-face');
-    f.appendChild(face('chuHai', DTC.Rival.rel >= 1 ? 'vui' : DTC.Rival.rel <= -6 ? 'gian' : 'binh', 0.55));
+    f.appendChild(face(O.id, DTC.Rival.rel >= 1 ? 'vui' : DTC.Rival.rel <= -6 ? 'gian' : 'binh', 0.55));
     box.appendChild(f);
     const info = el('div', 'mg-info');
-    info.appendChild(el('div', 'mg-role', 'Chủ Trọ Xanh'));
-    info.appendChild(el('div', 'mg-name', 'Chú Hai Lúa'));
+    info.appendChild(el('div', 'mg-role', O.role));
+    info.appendChild(el('div', 'mg-name', om ? 'Chị Diễm' : 'Chú Hai Lúa'));
     info.appendChild(el('div', 'hd-say', '“' + (note || greet.troXanh) + '”'));
     box.appendChild(info);
     card.appendChild(box);
@@ -177,10 +187,10 @@
     const b = btn('hd-act', null, () => {
       const say = DTC.Rival.chat();
       if (!say) return;
-      DTC.Economy.add(-cost, 'Mời chú Hai ly cà phê', 'khac');
+      DTC.Economy.add(-cost, om ? 'Mời chị Diễm ly trà sữa' : 'Mời chú Hai ly cà phê', 'khac');
       DTC.Sound.play('click'); note = say; render();
     });
-    b.appendChild(el('b', null, 'Mời chú Hai ly cà phê (25k)'));
+    b.appendChild(el('b', null, om ? 'Mời chị Diễm ly trà sữa (25k)' : 'Mời chú Hai ly cà phê (25k)'));
     b.appendChild(el('span', null, DTC.Rival.canChat ? '+1 quan hệ' : 'Mới mời rồi, vài bữa nữa'));
     b.disabled = !ok;
     acts.appendChild(b);
@@ -207,7 +217,8 @@
       acts.appendChild(sb);
     }
     card.appendChild(acts);
-    card.appendChild(el('p', 'hd-tip', 'Quan hệ với chú Hai tốt thì nói chuyện dễ (lúc chú câu khách). Giữ danh tiếng cao hơn Trọ Xanh thì khách không bị giành.'));
+    card.appendChild(el('p', 'hd-tip', om ? 'Ổ Mây không hạ giá giành khách mà hút người thích phòng “sống ảo”. Giữ người thuê kiểu văn phòng, nước ngoài, streamer vui (từ 40) thì họ không nhảy qua. Thân chị Diễm thì dễ rủ hợp tác.'
+      : 'Quan hệ với chú Hai tốt thì nói chuyện dễ (lúc chú câu khách). Giữ danh tiếng cao hơn Trọ Xanh thì khách không bị giành.'));
   }
 
   // ----- Chuyện lớn trong hẻm (V2 Bước 6) -----
@@ -307,7 +318,7 @@
 
   function visit(id) {
     view = id; note = null;
-    greet[id] = DTC.Lines.pick([id === 'troXanh' ? 'chuHai' : id], 'chao') || 'Chào con!';
+    greet[id] = DTC.Lines.pick([id === 'troXanh' ? DTC.Rival.owner.id : id], 'chao') || 'Chào con!';
     render();
   }
 
@@ -366,8 +377,9 @@
       DTC.on('rival:teaser', ({ text }) => DTC.UI.toast('Cô Tư mách: “' + text + '”', 6000));
       DTC.on('rival:open', () => DTC.UI.toast('Trọ Xanh khai trương ở cuối hẻm! Xem trong bảng Khu phố.', 5000));
       DTC.on('rival:news', ({ text }) => DTC.UI.toast(text, 6000));   // Chương 3: chú Hai mở tiệm, đổi tiệm, bán Trọ Xanh
-      DTC.on('rival:refer', () => DTC.UI.toast('Chú Hai giới thiệu khách: “Bên chú hết phòng, qua bên chủ trọ coi nha.”', 4500));
-      DTC.on('rival:mode', ({ mode }) => { lastHud = ''; if (mode === 'canh') DTC.UI.toast('Trọ Xanh tuyên chiến: hạ giá, giành khách dữ hơn!', 4500); });
+      DTC.on('rival:refer', e => DTC.UI.toast(e && e.text ? e.text : 'Chú Hai giới thiệu khách: “Bên chú hết phòng, qua bên chủ trọ coi nha.”', 4500));
+      DTC.on('rival:call', ({ text }) => DTC.UI.toast('📞 Chú Hai gọi từ quê: “' + text + '”', 7000));   // Chương 4 Bước 5B: đã sang lại Trọ Xanh
+      DTC.on('rival:mode', ({ mode }) => { lastHud = ''; if (mode === 'canh' && !DTC.Rival.om) DTC.UI.toast('Trọ Xanh tuyên chiến: hạ giá, giành khách dữ hơn!', 4500); });
       DTC.on('hood:change', ({ delta, why }) => { if (Math.abs(delta) >= 3) DTC.UI.toast('Uy tín khu phố ' + (delta > 0 ? '+' : '−') + Math.abs(delta) + ': ' + why, 3500); });
       DTC.on('trait:reveal', ({ by }) => { if (by === 'coTu') lastHud = ''; });
     },

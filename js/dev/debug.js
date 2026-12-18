@@ -47,6 +47,8 @@
 //                        · =tu: hết lượt gọi tháng này, anh Phát tự xử · =khong: không ai quản lý, chỉ báo tin · =cho: chuyện lớn chờ mình tới
 //                        · =ngan: bé Ngân (Giỏi) xin lên quản lý Làng Đại Học · =phat: anh Phát (hẻm 47) xin chuyển qua · =tuyen: tìm người ở Làng Đại Học
 //   ?khu=dh-o-ghep       Chương 4 Bước 4B: có dãy của khu đó (dh / kcn / tt) 5 người thuê, đứng ở đó, tình huống khu hiện liền
+//   ?omay                Chương 4 Bước 5B: Ổ Mây Co-living mở ở Trọ Xanh, chị Diễm đứng trước (=hoa đã hợp tác · =khai / live / hoptac tình huống chị Diễm hiện liền
+//                        · =cho: chú Hai giữ chờ mình, qua tháng sau là Ổ Mây mở · =goi: đã sang lại Trọ Xanh, chú Hai gọi từ quê)
 //   &than=60             Chương 4 Bước 4C: thân hàng xóm chính khu đó (cô Hoa / chú Lâm / chị Trâm), đi với ?day2= hoặc ?khu=
 //                        (ví dụ ?day2=tt&nguoi2=2&than=60 rồi bấm chị Trâm trước toà văn phòng; ?khu=kcn-lam-om; ?day2=dh&nguoi2=2&than=60&thang=1 mùa nhập học)
 //                        (&o=hem47: đứng hẻm 47 thì không quản lý báo tin, &ql: có quản lý bên đó gọi về · &nguoi2=n số người)
@@ -116,7 +118,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -177,7 +179,7 @@
       sangten: q.has('sangten') ? q.get('sangten') || 'dh' : null,
       nhay: q.has('nhay'), tienhai: q.has('tienhai'), xemtx: q.has('xemtx'),
       quanlygoi: q.has('quanlygoi') ? q.get('quanlygoi') || 'goi' : null,
-      khu: q.get('khu'), ql: q.has('ql'), than: q.has('than') ? Number(q.get('than')) : null,
+      khu: q.get('khu'), ql: q.has('ql'), omay: q.has('omay') ? q.get('omay') || 'mo' : null, than: q.has('than') ? Number(q.get('than')) : null,
       bangiao: q.has('bangiao') ? q.get('bangiao') || 'dh' : null,
     },
     get testing() { return [...q.keys()].length > 0; },
@@ -206,7 +208,7 @@
       }
       const spArea = (p.dacbiet || []).map(id => DTC.Specials.data(id)).filter(d => d && d.area);   // Chương 4 Bước 5A: người đặc biệt theo khu
       if (spArea.length) { if (!p.day2) p.day2 = spArea[0].area; if (!p.nguoi2) p.nguoi2 = 2; }
-      if ((p.sangten || p.bangiao || p.xemtx || p.quanlygoi || p.khu || spArea.length) && !p.chuong) p.chuong = 4;
+      if ((p.sangten || p.bangiao || p.xemtx || p.quanlygoi || p.khu || spArea.length || p.omay) && !p.chuong) p.chuong = 4;
       if (p.tien !== null) s.money = p.tien;
       if (p.thang !== null) s.time.m = DTC.util.clamp(p.thang - 1, 0, T.months - 1);
       if (p.ngay !== null) s.time.day = DTC.util.clamp(p.ngay, 1, T.daysPerMonth);
@@ -335,6 +337,20 @@
         DTC.Rival.fast = !!p.doithu;
         DTC.Rival.openNow();
         if (p.timkhach === 'troxanh') s.rival.openM -= 10;   // qua 2 tháng khai trương: thấy băng rôn "GẦN GA"
+      }
+      if (p.omay) {                                   // Chương 4 Bước 5B: Ổ Mây mở ở Trọ Xanh (=hoa đã hợp tác · =khai / live / hoptac tình huống chị Diễm hiện liền · =cho: chú Hai giữ chờ mình, đầu tháng sau Ổ Mây mở · =goi: đã sang lại Trọ Xanh, chú Hai gọi)
+        const R = DTC.Rival, r = s.rival, v = p.omay;
+        if (v === 'goi') { r.open = false; r.sold = true; r.soldM = s.time.m - 1; DTC.data.rival.om.haiCall.chance = 1; setTimeout(() => R.ch4Month(), 900); }
+        else if (v === 'cho') { R.openNow(); s.flags.troXanh = 'giu'; s.chapter.startM = s.time.m - DTC.data.rival.om.openAt + 1; }
+        else {
+          R.openNow();
+          R.omOpen();
+          if (v === 'hoa') r.mode = 'hoa';
+          const sid = { khai: 'om-khai-truong', live: 'om-livestream', hoptac: 'om-hop-tac' }[v];
+          s.sit.queue = s.sit.queue.filter(q => !/^tx-/.test(q.id) && !(sid && /^om-/.test(q.id)));
+          if (sid) DTC.Situations.schedule(sid, null, null, s.time.day + s.time.t + 0.05);
+          if (v !== 'mo') r.openM -= 3;                     // qua khai trương: khỏi băng rôn
+        }
       }
       if (p.metro) {                                  // Chương 3: metro thi công / tuyến trên cảnh
         if (s.chapter.n < 3) { DTC.Chapters.jump(3); s.viewing.list = s.viewing.list.filter(v => v.arrived); DTC.Viewing.batch(); }

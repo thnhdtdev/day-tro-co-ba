@@ -59,6 +59,44 @@ DTC.data.rival = {
     warPost: 'Ở dãy cuối hẻm 47 bụi muốn xỉu, chủ trả lời tin nhắn chậm rì. Qua Trọ Xanh gần ga, phòng mới, “xịn xò” hơn nhiều nha mọi người.',
   },
 
+  // Chương 4 Bước 5B: mình không sang lại Trọ Xanh (hoặc chú Hai đã bán người khác) → tháng openAt của chương chuỗi Ổ Mây Co-living mở ở đó
+  //   (js/systems/rival.js ch4Month / omOpen). Dùng lại máy Trọ Xanh (state.rival.om = true): danh tiếng riêng, chuỗi chuyện chị Diễm, quan hệ rel.
+  //   Không giành khách kiểu chú Hai (viewerCut): hút người xem kiểu types (×typeMul, hợp tác ×hoaMul) · người thuê kiểu đó dưới poachBelow có poach % nhảy qua
+  //   · hợp tác (mode 'hoa'): đầu tháng hoaRefer % chị Diễm gửi một khách kiểu hoaTypes qua. Chỉ tính ở hẻm 47 (đứng dãy khác thì không).
+  //   haiCall: mình đã sang lại Trọ Xanh → đầu tháng chance % chú Hai gọi từ quê hỏi thăm (chỉ là lời, không tác dụng)
+  om: {
+    name: 'Ổ Mây Co-living', short: 'Ổ Mây', owner: { id: 'chiDiem', call: 'chị Diễm', role: 'Quản lý Ổ Mây' },
+    openAt: 4, rooms: 6, priceUp: 0.1, rep: 4.5, color: '#eceff4',
+    base: { chua: 4.3, canh: 4.2, hoa: 4.3 }, drift: 0.1, noise: 0.08,
+    types: ['van-phong', 'nuoc-ngoai', 'streamer'], typeMul: 0.6, hoaMul: 0.85,
+    poach: { chua: 0.1, canh: 0.1, hoa: 0 }, poachBelow: 40,
+    hoaTypes: ['gia-dinh', 'huu-tri', 'cong-nhan'], hoaRefer: 0.5,
+    chain: [
+      { after: 0, sit: 'om-khai-truong', day: 6 },
+      { after: 2, sit: 'om-livestream', day: 8 },
+      { after: 4, sit: 'om-hop-tac', day: 10 },
+    ],
+    modeText: {
+      chua: 'Mới mở, hút dân văn phòng, nước ngoài, streamer',
+      canh: 'Ai lo khách nấy, kiểu khách “sống ảo” chuộng bên đó',
+      hoa: 'Hợp tác: chị Diễm gửi gia đình, hưu trí, công nhân qua; mình gửi khách thích “sống ảo” qua bển',
+    },
+    live: { rep: 0.2, at: 4, clean: 0.5 },   // om-livestream: dãy mình từ 4 sao thì +0,2, dưới thì −0,2 (dọn trước tính thêm 0,5 sao)
+    news: {
+      giu: 'Cô Tư kể: “Chú Hai chờ con hoài không thấy, sang Trọ Xanh cho chuỗi Ổ Mây rồi. Tuần sau ổng về quê.”',
+      ban: 'Cô Tư kể: “Người mua Trọ Xanh là chuỗi Ổ Mây đó con. Sơn trắng hết trơn, khoá cửa bằng vân tay!”',
+      open: 'Ổ Mây Co-living khai trương ở cuối hẻm: phòng trắng, khoá vân tay, quản lý livestream tour phòng.',
+      refer: 'Chị Diễm gửi khách qua: “Bên em không hợp gu, chị qua dãy bên kia coi nha.”',
+    },
+    haiCall: { chance: 0.25, lines: [
+      'Chú về quê trồng xoài rồi con. Trọ Xanh giờ là của con, nhớ giữ cái tên cho chú nghen!',
+      'Cháu nội chú biết đi rồi đó con. Hồi đó mà không sang cho con chắc chú còn kẹt trên đó.',
+      'Mùa này xoài trúng, chú gửi lên cho con một thùng ăn chơi.',
+      'Dạo này hẻm mình sao rồi con? Cô Tư còn bán không? Chú nhớ ly cà phê anh Sơn ghê.',
+      'Chú nghe nói metro chạy rồi hả? Hên ghê, giá phòng lên rồi đó. Ráng làm nghen con.',
+    ] },
+  },
+
   teaser: 'Nhà cuối hẻm có người mua lại rồi đó con. Nghe nói sửa thành dãy trọ, phòng mới tinh. Coi chừng giành khách nha!',
 };
 
@@ -103,6 +141,36 @@ DTC.data.situations.push(
     choices: [
       { label: 'Con tính mua, chú chờ con tới đầu năm', lazy: true, effects: [{ flag: 'troXanh', value: 'giu' }, { rival: { rel: 1 } }], result: 'Chú Hai cười tít mắt: “Được! Chú giữ cho con tới đầu năm. Bán cho người quen chú mới yên tâm.”' },
       { label: 'Thôi, chú bán người khác đi', effects: [{ flag: 'troXanh', value: 'ban' }], result: 'Chú Hai gật đầu: “Ừ, để chú kiếm người. Có gì sau này hai dãy vẫn là hàng xóm nghen.”' },
+    ],
+  },
+
+  // ----- Chương 4 Bước 5B: chị Diễm, Ổ Mây Co-living (js/systems/rival.js om) -----
+  //   Thao tác riêng: { omLive: sao cộng thêm khi xét } (cho quay clip so sánh)
+  {
+    id: 'om-khai-truong', face: 'chiDiem', title: 'Ổ Mây mời dự khai trương', who: 'none', scheduled: true, deadline: 3,
+    say: 'Chị Diễm, quản lý Ổ Mây, ghé cổng đưa thiệp: “Bên em khai trương tối thứ Sáu, có DJ, có tour phòng. Anh chị chủ trọ bên này ghé chơi nha, làm hàng xóm mà!”',
+    choices: [
+      { label: 'Đi, mang lẵng hoa', cost: 500000, effects: [{ money: -500000 }, { rival: { rel: 2 } }, { hood: 1 }], result: 'Lẵng hoa “Hẻm 47 chúc mừng” đặt ngay cửa. Chị Diễm chụp hình đăng story, tag luôn dãy mình.' },
+      { label: 'Ghé chơi chút', effects: [{ rival: { rel: 1 } }], result: 'Phòng trắng tinh, khoá vân tay, đèn vàng ấm. Ai cũng cầm điện thoại quay. Chị Diễm cảm ơn rối rít.' },
+      { label: 'Không đi', lazy: true, effects: [{ rival: { rel: -1 } }], result: 'Tối thứ Sáu nhạc xập xình cả hẻm. Hôm sau chị Diễm gặp mình chỉ gật đầu.' },
+    ],
+  },
+  {
+    id: 'om-livestream', face: 'chiDiem', title: 'Chị Diễm xin quay clip so sánh', who: 'none', scheduled: true, deadline: 3,
+    say: 'Chị Diễm: “Em làm series “Trọ truyền thống vs co-living”, cho em quay ở dãy anh chị một buổi nha. Quay thật, nói thật, không dìm hàng đâu!” Clip bên đó mấy trăm ngàn lượt xem.',
+    choices: [
+      { label: 'Dọn dẹp rồi mới cho quay', cost: 1000000, effects: [{ money: -1000000 }, { omLive: 0.5 }, { rival: { rel: 1 } }], result: '' },
+      { label: 'Cho quay luôn', effects: [{ omLive: 0 }, { rival: { rel: 1 } }], result: '' },
+      { label: 'Không cho quay', lazy: true, effects: [{ rival: { rel: -1 } }], result: 'Chị Diễm quay mỗi bên Ổ Mây. Clip vẫn nổi, mà không nhắc gì tới dãy mình.' },
+    ],
+  },
+  {
+    id: 'om-hop-tac', face: 'chiDiem', title: 'Chị Diễm rủ hợp tác', who: 'none', scheduled: true, deadline: 3,
+    say: 'Chị Diễm: “Khách gia đình, hưu trí, công nhân hỏi bên em hoài mà không hợp gu co-living. Em gửi qua anh chị. Còn khách thích sống ảo, check-in thì anh chị gửi qua em. Đỡ giành nhau, hai bên cùng lời!”',
+    choices: [
+      { label: 'Đồng ý hợp tác', effects: [{ rival: { mode: 'hoa', rel: 2 } }, { hood: 2 }], result: 'Hai bên bắt tay, lập nhóm chat “Hàng xóm cuối hẻm”. Từ giờ bên nào khách không hợp thì chỉ qua bên kia.' },
+      { label: 'Từ chối, ai lo khách nấy', effects: [{ rival: { mode: 'canh', rel: -1 } }], result: 'Chị Diễm nhún vai: “Vậy cạnh tranh lành mạnh nha anh chị.” Ổ Mây chạy quảng cáo dữ hơn.' },
+      { label: 'Để suy nghĩ thêm', lazy: true, effects: [], result: 'Chị Diễm cười: “Dạ, khi nào anh chị muốn thì nhắn em.” Ổ Mây vẫn hút khách văn phòng như cũ.' },
     ],
   },
 );

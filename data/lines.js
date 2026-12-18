@@ -233,6 +233,12 @@ DTC.data.lines = {
     motMinh: ['Phòng mới tinh nè!', 'Giá rẻ nhất hẻm nè!', 'Khách ơi, ghé coi phòng!', 'Mới sơn lại, đẹp chưa?'],
     khoe: ['Bên chú mới lắp máy lạnh hết.', 'Tháng này bên chú kín phòng.', 'Làm ăn mà, ai rẻ người ta ở.', 'Chú làm trọ ba chục năm rồi.'],
   },
+  // Chương 4 Bước 5B: chị Diễm quản lý Ổ Mây (hood-scene.js đứng trước Ổ Mây thay chú Hai)
+  chiDiem: {
+    chao: ['Hi anh chị chủ trọ!', 'Ghé Ổ Mây uống trà nha!', 'Cuối tuần bên em có workshop.', 'Hàng xóm mình dễ thương ghê.'],
+    motMinh: ['Live tour phòng nè mọi người!', 'Khoá vân tay, quẹt là vô!', 'Phòng trắng tinh, lên hình xịn lắm.', 'Thả tim cho Ổ Mây nha!'],
+    khoe: ['Tuần này Ổ Mây full phòng rồi.', 'Bên em đóng tiền bằng app luôn.', 'Cư dân Ổ Mây toàn creator đó.', 'Clip tour phòng mới lên xu hướng.'],
+  },
   // Chương 3: mùa metro thi công (viewing.js: người xem than đường đào)
   metro: {
     nguoiXemGa: ['Ga metro có năm phút đi bộ, tiện ghê!', 'Em đi metro đi làm, ở đây là chuẩn bài.', 'Gần ga mà hẻm yên tĩnh, kiếm đâu ra.', 'Nghe nói từ ga đi bộ vô đây gần xịt.'],

@@ -316,7 +316,7 @@
       if (learner && U.chance(ST.chance)) { this.ask('tn-hoc-nghe', { role: learner }, at()); return; }
       // Trọ Xanh đang cạnh tranh: chú Hai rủ người giỏi qua làm
       const P = D().poach;
-      if (DTC.Rival.open && DTC.Rival.mode === 'canh') {
+      if (DTC.Rival.open && !DTC.Rival.om && DTC.Rival.mode === 'canh') {
         const good = this.workers().find(id => { const x = this.worker(id); return !x.nam && !x.poached && x.tier >= P.minTier && x.quitAt == null && m - (x.since != null ? x.since : m) >= P.minMonths; });
         if (good && U.chance(P.chance)) { this.worker(good).poached = true; this.ask('tn-bi-gianh', { role: good }, at()); }
       }
