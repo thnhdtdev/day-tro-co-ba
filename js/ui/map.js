@@ -156,7 +156,7 @@
       const roof = p.kind === 'sale' ? ['#9a8f86', '#bdb3a8'] : ROOF[p.id] || ROOF.dh;
       stamp(g, rows, x, y, p.kind === 'home' ? {} : { R: roof[0], L: roof[1] });
       if (p.kind === 'sale') stamp(g, FLAG, x + w + 1, y - 3, {});
-      if (DTC.Branch.alert(p.id)) stamp(g, BANG, Math.round(p.x - 2), y - 10 + Math.round(Math.sin(now / 150)), {});
+      if (DTC.Branch.alert(p.id) || DTC.Away.alerts(p.id)) stamp(g, BANG, Math.round(p.x - 2), y - 10 + Math.round(Math.sin(now / 150)), {});
     }
     // Tàu metro: 3 toa trắng sọc xanh chạy vòng
     const L = pathLen(METRO), head = (now / 40) % (L + 30);
@@ -216,7 +216,7 @@
       if (best && best.id !== (sel || here)) { DTC.Sound.play('click'); sel = best.id; render(); }
     });
     for (const p of list) {
-      const b = btn('map-pin' + (p.side ? ' ' + p.side : '') + (p.id === pick ? ' sel' : '') + (p.id === here ? ' here' : '') + (p.kind === 'sale' ? ' sale' : '') + (DTC.Branch.alert(p.id) ? ' alert' : ''),
+      const b = btn('map-pin' + (p.side ? ' ' + p.side : '') + (p.id === pick ? ' sel' : '') + (p.id === here ? ' here' : '') + (p.kind === 'sale' ? ' sale' : '') + (DTC.Branch.alert(p.id) || DTC.Away.alerts(p.id) ? ' alert' : ''),
         p.kind === 'sale' ? p.short + ' · ' + (DTC.Branch.status(p.id) === 'buying' ? 'đang sang tên' : 'bán lại') : p.short, () => {
         if (going) return;
         DTC.Sound.play('click');
@@ -267,6 +267,8 @@
       }
     }
     card.appendChild(info);
+    // Bước 3C: xem nhanh dãy mình không đứng (dãy đang đứng thì nhìn ngay trên cảnh)
+    if (!going && pick !== HOME && pick !== here && pick !== P.cur && placeOf(pick).kind !== 'sale' && P.has(pick)) card.appendChild(quick(pick));
     if (!going && pick !== here && pick !== HOME && pick !== P.cur && placeOf(pick).kind !== 'sale' && !P.canTravel(pick)) card.appendChild(el('p', 'map-note', 'Xong việc đang chờ (hộp thoại, thu tiền cuối tháng) rồi mới đi được.'));
     if (!going) card.appendChild(el('p', 'map-hint', 'Bấm vào một nơi trên bản đồ để xem và đi tới.'));
     const foot = el('div', 'map-foot');
@@ -276,6 +278,69 @@
     card.appendChild(foot);
     draw(performance.now());
   }
+
+  // ----- Xem nhanh một dãy (js/systems/away.js quick): phòng, tiền, quản lý, chuyện chờ, tin, đồ hư (sửa từ xa), người báo đi (giữ chân từ xa) -----
+  const money = n => DTC.util.moneyShort(n);
+  function quick(id) {
+    const A = DTC.Away, q = A.quick(id), box = el('div', 'map-quick'), K = DTC.CONFIG.happy.keep;
+    const line = (icon, text, cls) => { const d = el('div', 'mq-line' + (cls ? ' ' + cls : '')); d.appendChild(el('span', 'mq-ic', icon)); d.appendChild(el('span', null, text)); box.appendChild(d); return d; };
+    const head = (text) => box.appendChild(el('div', 'mq-h', text));
+    if (q.newIn) line('🏠', 'Tháng này ' + q.newIn + ' người mới dọn vào' + (q.full < q.rooms ? ', còn ' + (q.rooms - q.full) + ' phòng trống' : ', kín phòng') + '.');   // số phòng, sao: ô bên trên
+    line('💰', 'Tiền phòng tháng này: ' + money(q.rent) + (q.collect < 1 ? ' (không ai quản lý: thu được chừng ' + Math.round(q.collect * 100) + '%)' : q.near ? ' (cùng hẻm, mình tự thu)' : ' (quản lý thu cuối tháng)') + (q.owed ? ' · đang nợ ' + money(q.owed) : ''));
+    if (q.mgr) line('👤', 'Quản lý: ' + q.mgr.call + ' (' + q.mgr.tier + ') · đã gọi ' + q.calls + '/' + A.C.calls + ' cuộc tháng này');
+    else if (q.near) line('🚶', 'Cùng hẻm 47: mình đi qua lại coi được, khỏi cần quản lý.');
+    else line('⚠️', 'Chưa có quản lý: người thuê buồn thêm (chủ trọ bỏ bê), phòng trống lâu có người, chuyện gì cũng tự chọn cách lười. Qua đó mở Nâng cấp → Người làm để tìm người.', 'warn');
+    if (q.sad) line('😟', q.sad + ' người đang không vui (dưới 40).');
+    // Chuyện chờ mình tới
+    if (q.handover || q.waits.length) {
+      head('❗ Chờ bạn tới');
+      if (q.handover) line('•', 'Chủ cũ đang chờ bàn giao.', 'alert');
+      for (const w of q.waits) line('•', w.title + (q.mgr ? ' · còn ' + w.days + ' ngày rồi ' + q.mgr.call + ' tự xử' : ' · còn ' + w.days + ' ngày rồi tự xong'), 'alert');
+    }
+    // Tin tháng này (quản lý tự xử / báo tin)
+    if (q.news.length) {
+      head('📞 Tin tháng này');
+      for (const n of q.news) line('•', n.title + (n.choice ? ' → ' + n.choice : '') + (n.by ? ' (' + n.by + ')' : ''));
+    }
+    // Đồ hư: sửa từ xa
+    if (q.broke.length) {
+      head('🔧 Đồ hư (' + q.broke.length + ')');
+      line('•', q.broke.slice(0, 6).map(b => b.label + ' ' + b.name.toLowerCase()).join(', ') + (q.broke.length > 6 ? '…' : ''));
+      if (q.watched) {
+        const b = btn('big-btn small', 'Sửa hết từ xa (' + money(q.fixCost) + ')', () => {
+          const r = A.fixAll(id);
+          DTC.Sound.play(r.n ? 'coin' : 'click');
+          DTC.UI.toast(r.n ? 'Thợ tới sửa ' + r.n + ' món ở ' + q.short + ': ' + money(r.cost) + '.' : r.why, 3000);
+          render();
+        });
+        b.disabled = DTC.state.money < q.fixCost;
+        box.appendChild(b);
+      } else line('', 'Không ai ở đó mở cửa cho thợ: tới tận nơi mà sửa, hoặc tìm quản lý.', 'warn');
+    } else if (q.fixed) line('🔧', 'Thợ đã tự sửa vặt tháng này: ' + money(q.fixed) + '.');
+    // Người báo dọn đi: giữ chân từ xa
+    if (q.leaving.length) {
+      head('🚪 Báo dọn đi (' + q.leaving.length + ')');
+      for (const t of q.leaving) {
+        line('•', t.call + ' (' + t.room + ') · hài lòng ' + t.happy + (t.sudden ? ' · đi vì chuyện riêng, không giữ được' : ''));
+        if (!t.keep) continue;
+        const row = el('div', 'mq-keep');
+        const opts = [['cut', 'Giảm ' + money(K.cut) + '/tháng'], ['debt', 'Xoá nợ'], ['gift', 'Tặng quà ' + money(K.gift)]];
+        for (const [how, label] of opts) {
+          if (how === 'debt' && !t.ok.debt) continue;
+          const b = btn('pill btn', label, () => {
+            if (A.keep(id, t.id, how)) { DTC.Sound.play('coin'); DTC.UI.toast((q.mgr ? cap(q.mgr.call) + ' nói giùm: ' : '') + t.call + ' ở lại rồi!', 3000); }
+            render();
+          });
+          b.disabled = !t.ok[how];
+          row.appendChild(b);
+        }
+        box.appendChild(row);
+      }
+      if (!q.watched) line('', 'Không ai ở đó nói giùm: muốn giữ thì tới tận nơi.', 'warn');
+    }
+    return box;
+  }
+  const cap = t => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
   // Xe chạy từ chỗ đang đứng ra đường lớn, dọc đường tới chỗ cần tới, rồi mới đi thật (done)
   function ride(to, done) {
@@ -295,19 +360,20 @@
     }, RIDE_MS + 250);
   }
 
-  function open() {
-    sel = null;
+  function open(id) {
+    sel = id || null;                       // mở sẵn ô của dãy id (thử nhanh, chỉ dẫn)
     render();
     $('map').hidden = false;
     if (!raf) raf = requestAnimationFrame(loop);
   }
   function close() { $('map').hidden = true; }
 
+  let dotTick = 0;
   DTC.module('Map', {
     init() {
       $('btn-map').addEventListener('click', () => { DTC.Sound.play('click'); open(); });
       $('map').addEventListener('click', e => { if (e.target.id === 'map' && !going) close(); });
-      DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start', 'branch:buy', 'branch:own', 'branch:handover']);
+      DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start', 'branch:buy', 'branch:own', 'branch:handover', 'away:wait', 'away:news', 'away:rent', 'away:fix', 'away:keep']);
       // Đổi dãy: đóng bảng đang mở (bảng phòng, thẻ người thuê… là của dãy cũ), dựng lại người, tính lại khung nhìn
       DTC.on('prop:change', () => {
         DTC.UI.closePanels();
@@ -321,6 +387,11 @@
       const on = DTC.Branch.mapOn, b = $('btn-map'), h = $('btn-home');
       if (b.hidden === on) b.hidden = !on;
       if (h.hidden !== on) h.hidden = on;
+      // Chấm đỏ: việc đang chờ ở dãy mình không đứng (chuyện chờ mình tới, bàn giao, người báo đi giữ được)
+      if (on && ++dotTick % 20 === 0) {
+        const n = DTC.Away.alertCount, d = $('map-dot');
+        if (d && d.textContent !== String(n)) { d.textContent = n; d.hidden = !n; }
+      }
     },
     open, close,
     get isOpen() { return !$('map').hidden; },

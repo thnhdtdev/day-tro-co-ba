@@ -1350,3 +1350,14 @@ button.sd-card:hover { border-color: #b98a4f; }
 #modal.call .modal-face { border-radius: 50%; box-shadow: 0 0 0 calc(var(--u) * 1px) #5fbf7a; animation: call-ring 1.2s ease-in-out infinite; }
 #modal.call #modal-title { color: #2f7d4a; }
 @keyframes call-ring { 0%, 100% { box-shadow: 0 0 0 calc(var(--u) * 1px) #5fbf7a; } 50% { box-shadow: 0 0 0 calc(var(--u) * 2.2px) rgba(95, 191, 122, 0.35); } }
+
+/* Chương 4 Bước 3C: xem nhanh dãy vắng chủ trên Bản đồ (js/ui/map.js quick) */
+.map-quick { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 2px dashed #d9c3a3; border-radius: 10px; background: #fffdf7; }
+.mq-h { margin-top: 4px; font-size: 13px; font-weight: 900; color: #3a2a22; }
+.mq-line { display: flex; gap: 6px; font-size: 13px; line-height: 1.35; color: #5a4535; }
+.mq-ic { flex: none; width: 18px; text-align: center; }
+.mq-line.warn { color: #b0503a; }
+.mq-line.alert { color: #c0392b; font-weight: 700; }
+.map-quick .big-btn.small { align-self: flex-start; }
+.mq-keep { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 24px; }
+.mq-keep .btn { font-size: 13px; padding: 3px 10px; }

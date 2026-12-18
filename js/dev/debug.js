@@ -44,6 +44,7 @@
 //   ?quanlygoi           Chương 4 Bước 3B: có Làng Đại Học 4 người, anh Phát quản lý bên đó, mình đứng hẻm 47, chút nữa anh Phát gọi
 //                        · =tu: hết lượt gọi tháng này, anh Phát tự xử · =khong: không ai quản lý, chỉ báo tin · =cho: chuyện lớn chờ mình tới
 //                        · =ngan: bé Ngân (Giỏi) xin lên quản lý Làng Đại Học · =phat: anh Phát (hẻm 47) xin chuyển qua · =tuyen: tìm người ở Làng Đại Học
+//                        · =xem: Bước 3C, mở Bản đồ xem nhanh Làng Đại Học (có quản lý, đồ hư, người báo đi, chuyện chờ, tin) · =xembo: như vậy mà không có quản lý
 //   ?kiot                vào Chương 2, P1 thành ki-ốt trống, người hỏi thuê tới ngay · ?kiot=banh-mi: có sẵn tiệm (giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail)
 //   ?kiot=banh-mi&ks=giam-gia   có tiệm và tình huống ki-ốt hiện ngay (giam-gia, gia-han, het-han, lan-hem, phan-nan, no-don; nhiều cái: ks=lan-hem,phan-nan)
 //                        &ksbiz=e   ép tiệm đang ế / dat (đắt) / tb
@@ -660,7 +661,21 @@
       if (p.quanlygoi) {
         const v = p.quanlygoi, id = p.day2, P = DTC.Props, A = s.away, day = s.time.m * T.daysPerMonth + s.time.day;
         Object.assign(s.branch, { own: id, hand: { id, due: day, sched: true, done: true } });
-        if (v === 'goi' || v === 'tu' || v === 'cho') P.run(id, () => DTC.Staff.hire('quanly'));
+        if (v === 'goi' || v === 'tu' || v === 'cho' || v === 'xem') P.run(id, () => DTC.Staff.hire('quanly'));
+        if (v === 'xem' || v === 'xembo') {           // Bước 3C: dãy hai có đủ chuyện để xem nhanh trên Bản đồ
+          P.run(id, () => {
+            const L = DTC.Tenants.list(), rooms = s.rooms.filter(r => r.tenant);
+            if (rooms[0]) rooms[0].broken.push('quat');
+            if (rooms[1]) { rooms[1].broken.push('bong-den'); rooms[1].leak = true; }
+            if (L[0]) Object.assign(L[0], { leavingAt: s.time.m, happy: 22, owedAmount: 1500000, owedMonths: 1 });
+            if (L[1]) L[1].happy = 30;
+          });
+          const lg = DTC.Away.log(id);
+          lg.in.push({ call: 'em Thảo', room: 'D5', rent: 1500000 });
+          lg.news.push({ title: 'Sinh nhật tới 1 giờ sáng', choice: 'Tham gia cho vui', by: v === 'xem' ? 'anh Phát' : null });
+          A.wait.push({ key: 999, id: 'sinh-nhat', who: null, other: null, prop: id, at: day - 2 });
+          setTimeout(() => DTC.Map.open(id), 600);
+        }
         if (v === 'phat') P.run(P.home, () => DTC.Staff.hire('quanly'));
         if (v === 'ngan') { const st = DTC.Shop.staff; if (st) Object.assign(st, { tier: 2, since: s.time.m - 6 }); }
         if (v === 'ngan' || v === 'phat') { A.seen = { [id]: day - 5 }; setTimeout(() => DTC.Away.offerCheck(), 300); }
