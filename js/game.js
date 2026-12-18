@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.5.1', versionNote: 'Chương 1–3 · Nhà mình',
+  version: '0.5.2', versionNote: 'Chương 1–3 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -7925,7 +7925,24 @@ DTC.State = {
         this.batch();
         this.friends();
       });
-      DTC.on('day:start', () => this.trickle());
+      DTC.on('day:start', () => { this.fixRooms(); this.trickle(); });
+      DTC.on('tenant:move', () => this.fixRooms());       // đổi phòng / chuyển qua căn hộ: người đang xem phòng đó đổi phòng khác
+    },
+    // Ván lưu lúc người xem còn đứng chờ phòng đã có người (trước 0.5.2): sắp lại luôn, chưa có người vẽ nên khỏi báo
+    afterLoad() { this.fixRooms(true); },
+
+    // Người xem mà phòng họ đang chờ không còn hợp (vừa có người ở: đổi phòng, chuyển qua căn hộ…): qua phòng trống khác hợp
+    //   với họ, hết thì về. Trước 0.5.2: cặp đôi chuyển qua căn hộ thì người chờ xem căn hộ đứng mãi, bấm Xem phòng ra
+    //   "Hết phòng trống rồi" dù còn phòng đơn trống.
+    fixRooms(silent) {
+      const L = DTC.state.viewing.list;
+      for (const v of L.slice()) {
+        const left = this.roomsFor(v);
+        if (left.includes(v.room)) continue;
+        if (left.length) v.room = U.pick(left);
+        else if (silent) L.splice(L.indexOf(v), 1);
+        else this.remove(v, 'hetPhong', !v.arrived);
+      }
     },
 
     // Phòng còn trống và ở được. kind: 'one' chỉ phòng đơn · 'apt' chỉ căn hộ (Chương 3) · bỏ trống: cả hai.
