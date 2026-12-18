@@ -71,7 +71,7 @@
 
     // ----- Sửa -----
     // Giá sửa hư vặt (V2: ông Năm dạy sửa đồ thì rẻ hơn)
-    breakCost(kind) { return kind ? Math.round(kind.cost * DTC.Specials.repairMul * DTC.Hood.repairMul / 10000) * 10000 : 0; },   // ông Năm dạy sửa · thân cô Tư
+    breakCost(kind) { return kind ? Math.round(kind.cost * DTC.Specials.repairMul * DTC.Hood.repairMul * DTC.Areas.fixMul / 10000) * 10000 : 0; },   // Chương 4: Phố Trung Tâm ×1,3   // ông Năm dạy sửa · thân cô Tư
     fixBreak(roomId, kindId) {
       const r = DTC.House.get(roomId), kind = UP.breakdowns.find(b => b.id === kindId);
       const cost = this.breakCost(kind);
@@ -93,7 +93,7 @@
     },
     // Sửa chữa làm lại được nhiều lần (sửa chữa cơ bản: độ bền lên 80)
     // Giá sửa chữa lớn (chú Bốn thợ sửa: rẻ hơn 20%)
-    repairPrice(x) { return Math.round(x.price * DTC.Staff.repairMul / 10000) * 10000; },
+    repairPrice(x) { return Math.round(x.price * DTC.Staff.repairMul * DTC.Areas.fixMul / 10000) * 10000; },
     repair(roomId, id) {
       const r = DTC.House.get(roomId), x = UP.repairs.find(p => p.id === id), price = x && this.repairPrice(x);
       if (!r || !x || DTC.state.money < price || (x.setDur && r.durability >= x.setDur)) return false;

@@ -111,6 +111,7 @@
         n = Math.max(1, n - DTC.BigEvents.viewerCut);      // Chương 3: đường đào tùm lum, ít người kiếm tới
         if (U.chance(DTC.Home.viewMul - 1) && !DTC.Apts.isApt(room)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
         n = Math.round(n * DTC.Ads.batchMul(room));        // Chương 3: giảm giá tháng đầu, người xem ×2
+        n = Math.max(1, Math.round(n * DTC.Areas.viewMul()));   // Chương 4: mùa của khu (nhập học ×3, Tết vắng…)
         let at = start + U.rand(0.08, 0.4);
         for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
           s.viewing.list.push(makeViewer(room, at));
@@ -190,7 +191,7 @@
       const s = DTC.state;
       for (const room of this.emptyRooms()) {
         if (s.viewing.list.some(v => v.room === room)) continue;
-        const mul = (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul * DTC.BigEvents.trickleMul * DTC.Ads.trickleMul(room);   // Ads: bảng "Còn phòng", giảm giá tháng đầu
+        const mul = (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul * DTC.BigEvents.trickleMul * DTC.Ads.trickleMul(room) * DTC.Areas.viewMul();   // Ads: bảng "Còn phòng", giảm giá tháng đầu · Chương 4: mùa của khu (js/systems/areas.js)
         if (U.chance(CV.dailyChance * s.rep / 3 * mul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
       }
     },
@@ -221,7 +222,7 @@
     maxPrice(v, roomId, deposit, contract) {
       const fair = DTC.House.fairPrice(roomId);
       const fl = DTC.Construction.viewerMul(v, roomId);         // hưu trí xem tầng 3: chịu giá ×0,8
-      const like = DTC.Furnish.viewerMul(v, roomId) * DTC.Ads.priceMul(roomId) * DTC.Hire.viewerMul(v);   // Chương 3: mê bộ nội thất ×1,1 · giảm giá tháng đầu ×1,05 · quản lý nói tiếng Anh ×1,05 (người nước ngoài)
+      const like = DTC.Furnish.viewerMul(v, roomId) * DTC.Ads.priceMul(roomId) * DTC.Hire.viewerMul(v) * DTC.Areas.priceMul();   // Chương 4: mùa nhập học chịu giá +10% · Chương 3: mê bộ nội thất ×1,1 · giảm giá tháng đầu ×1,05 · quản lý nói tiếng Anh ×1,05 (người nước ngoài)
       return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * fl * like * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
     },
 

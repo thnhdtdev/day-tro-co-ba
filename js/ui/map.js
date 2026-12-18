@@ -192,7 +192,8 @@
   function stats(id) {
     const s = DTC.Props.of(id);
     const rooms = s.rooms.length, full = s.rooms.filter(r => r.tenant).length;
-    return full + '/' + rooms + ' phòng có người · ' + s.rep.toFixed(1).replace('.', ',') + '★';
+    const ss = DTC.Areas.seasons(id).map(x => x.name);           // Bước 4A: mùa của khu
+    return full + '/' + rooms + ' phòng có người · ' + s.rep.toFixed(1).replace('.', ',') + '★' + (ss.length ? ' · ' + ss.join(', ') : '');
   }
 
   function render() {
@@ -285,6 +286,8 @@
     const A = DTC.Away, q = A.quick(id), box = el('div', 'map-quick'), K = DTC.CONFIG.happy.keep;
     const line = (icon, text, cls) => { const d = el('div', 'mq-line' + (cls ? ' ' + cls : '')); d.appendChild(el('span', 'mq-ic', icon)); d.appendChild(el('span', null, text)); box.appendChild(d); return d; };
     const head = (text) => box.appendChild(el('div', 'mq-h', text));
+    const ssn = DTC.Areas.seasonText(id);
+    if (ssn) line('📅', ssn + '.');
     if (q.newIn) line('🏠', 'Tháng này ' + q.newIn + ' người mới dọn vào' + (q.full < q.rooms ? ', còn ' + (q.rooms - q.full) + ' phòng trống' : ', kín phòng') + '.');   // số phòng, sao: ô bên trên
     line('💰', 'Tiền phòng tháng này: ' + money(q.rent) + (q.collect < 1 ? ' (không ai quản lý: thu được chừng ' + Math.round(q.collect * 100) + '%)' : q.near ? ' (cùng hẻm, mình tự thu)' : ' (quản lý thu cuối tháng)') + (q.owed ? ' · đang nợ ' + money(q.owed) : ''));
     if (q.mgr) line('👤', 'Quản lý: ' + q.mgr.call + ' (' + q.mgr.tier + ') · đã gọi ' + q.calls + '/' + A.C.calls + ' cuộc tháng này');
@@ -374,6 +377,9 @@
       $('btn-map').addEventListener('click', () => { DTC.Sound.play('click'); open(); });
       $('map').addEventListener('click', e => { if (e.target.id === 'map' && !going) close(); });
       DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start', 'branch:buy', 'branch:own', 'branch:handover', 'away:wait', 'away:news', 'away:rent', 'away:fix', 'away:keep']);
+      // Bước 4A: mùa mới của khu, ngày lương Khu Công Nghiệp
+      DTC.on('area:season', ({ id, season }) => DTC.UI.toast('📅 ' + DTC.Props.title(id) + ': ' + season.name.toLowerCase() + ', ' + season.note + '.', 5000));
+      DTC.on('area:payday', ({ id, n, amount }) => DTC.UI.toast('💵 ' + DTC.Props.short(id) + ': lương về, ' + n + ' người trả tiền khất ' + DTC.util.moneyShort(amount) + '.', 4500));
       // Đổi dãy: đóng bảng đang mở (bảng phòng, thẻ người thuê… là của dãy cũ), dựng lại người, tính lại khung nhìn
       DTC.on('prop:change', () => {
         DTC.UI.closePanels();

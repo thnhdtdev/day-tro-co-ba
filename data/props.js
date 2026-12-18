@@ -14,6 +14,10 @@
 //   ống khói, 'tt' toà kính), neighbor hàng xóm chính { id (data/looks.js people), name, lot, x, open [giờ mở, giờ đóng], lines },
 //   walk người đi đường { types (kiểu người: tỉ lệ), bike (phần đi xe đạp), shift (giờ tan / vào ca: công nhân đi thành nhóm, xe đưa đón) }.
 //   house.lots: nhà hai bên dãy (cùng chỗ với hẻm 47), kind = mặt tiền tầng trệt branch-scene.js vẽ.
+//   rules (Bước 4A, js/systems/areas.js): luật riêng khu. seasons [{ id, name, months (tháng lịch), viewers (người xem ×),
+//   price (giá chịu ×), quiet (mùa thi: ở cạnh người ồn thì hài lòng thêm số này), note }] · noisy { types, traits } người ồn ·
+//   ask (cộng khả năng xin khất) · payday { day, chance } người đang nợ trả đủ ngày đó · repSwing / repPivot (sao lệch khỏi
+//   pivot × swing) · needs [{ line, lv, why }] + needGrief (thiếu tiện nghi: hài lòng mỗi tháng) · fixMul (giá sửa ×).
 //   Trọ Xanh (tx, Bước 2C): cùng hẻm 47 (sameAlley: đi bộ là tới, không mất giờ; giá hợp lý như hẻm 47 có metro; cầu metro
 //   vẫn thấy phía sau). Chỉ bán khi flags.troXanh === 'giu' (chốt ở Chương 3), giá theo Rival.sellPrice, người ở sẵn theo
 //   state.rival.full (+ người từng nhảy trọ từ dãy mình qua), danh tiếng theo Rival.rep. sale.price ở đây chỉ để dự phòng.
@@ -56,6 +60,14 @@
         name: 'Làng Đại Học', short: 'Làng ĐH', roomPrefix: 'D', rep: 3, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 160, y: 30 },
         types: { 'sinh-vien': 4, 'nghe-si': 1.5, streamer: 1.2 }, typeOther: 0.35,
+        rules: {
+          seasons: [
+            { id: 'nhapHoc', name: 'Mùa nhập học', months: [8, 9], viewers: 3, price: 1.1, note: 'người xem đông gấp 3, chịu giá cao hơn 10%' },
+            { id: 'thi', name: 'Mùa thi', months: [12, 6], quiet: -2, note: 'ở cạnh người ồn thì sinh viên buồn thêm' },
+            { id: 'he', name: 'Hè', months: [6, 7], viewers: 0.6, note: 'sinh viên về quê, ít người xem' },
+          ],
+          noisy: { types: ['streamer', 'nghe-si'], traits: ['hay-nhau', 'hieu-khach'] },
+        },
         house: house('D', 4, 1600000, [['photo', '#c9c08f', 2], ['comTam', '#e9c9a0', 2], ['sachCu', '#a5c4b0', 3], ['troKhac', '#d8c8e0', 3]], PAINT.dh),
         sign: 'Nhà trọ Hoa Dầu',
         scene: {
@@ -81,6 +93,14 @@
         name: 'Khu Công Nghiệp Bến Lúa', short: 'KCN Bến Lúa', roomPrefix: 'K', rep: 3, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 26, y: 80 },
         types: { 'cong-nhan': 4, shipper: 2, 'gia-dinh': 1.5 }, typeOther: 0.35,
+        rules: {
+          ask: 0.1,                                   // cuối tháng hay xin khất (lương về ngày 10)
+          payday: { day: 10, chance: 0.9 },           // ngày 10 người đang nợ trả đủ
+          seasons: [
+            { id: 'tet', name: 'Tết về quê', months: [1], viewers: 0.5, note: 'công nhân về quê ăn Tết, ít người xem' },
+            { id: 'sauTet', name: 'Sau Tết', months: [2], viewers: 1.6, note: 'công nhân mới lên thành phố tìm phòng' },
+          ],
+        },
         house: house('K', 4, 1700000, [['tapHoa', '#c9b48f', 2], ['comBinhDan', '#d9a48f', 2], ['phoiDo', '#b8c4a0', 2], ['coKhi', '#9aa3ad', 1]], PAINT.kcn),
         sign: 'Nhà trọ Bến Lúa',
         scene: {
@@ -106,6 +126,12 @@
         name: 'Phố Trung Tâm', short: 'Phố TT', roomPrefix: 'T', rep: 3.5, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 114, y: 104 },
         types: { 'van-phong': 3, 'nuoc-ngoai': 3, 'cap-doi': 2 }, typeOther: 0.25,
+        rules: {
+          repSwing: 1.5, repPivot: 3.5,               // review khó: sao lên xuống mạnh gấp 1,5
+          needs: [{ line: 'lam-mat', lv: 2, why: 'máy lạnh' }, { line: 'nuoc-nong', lv: 1, why: 'nước nóng' }, { shared: 'wifi', lv: 1, why: 'wifi' }],
+          needGrief: 2,                               // thiếu một trong mấy món trên: −2 mỗi tháng (đòi hỏi cao)
+          fixMul: 1.3,                                // sửa đồ đắt
+        },
         house: house('T', 3, 3500000, [['tienLoi', '#e4e6ea', 3], ['caPheMoi', '#3d4658', 3], ['toaVP', '#8fb4cc', 7], ['tiemHoa', '#f0dccf', 3]], PAINT.tt),
         sign: 'Phòng trọ Phố Mới',
         scene: {
