@@ -13,6 +13,7 @@ DTC.data.events = {
     { id: 'metro-moi-gioi', chapter: 3, at: 9, day: 10, sit: 'mt-moi-gioi' },      // Chương 3: môi giới hỏi mua dãy trọ (chưa bán được)
     { id: 'metro-chay', chapter: 3, at: 11, day: 5, sit: 'ev-metro-chay' },        // cuối Chương 3: metro chạy
     { id: 'metro-tang-gia', chapter: 3, at: 11, day: 8, sit: 'mt-tang-gia' },      // Cô Ba hỏi tăng giá người cũ (chỉ khi có người trả thấp)
+    { id: 'c4-vay', chapter: 4, at: 0, day: 3, sit: 'c4-vay' },                     // Chương 4: chị Hằng mời vay sang lại dãy thứ hai
     { id: 'mo-duong', chapter: 4, at: 3, day: 8, sit: 'ev-mo-duong' },             // Chương 4: mở rộng đường
     { id: 'ngap', random: true, season: 'mua', chance: 0.25, from: 2, sit: 'ev-ngap' },          // ngập lịch sử
     { id: 'mat-dien', random: true, season: 'nong', chance: 0.3, from: 2, sit: 'ev-mat-dien' },  // mất điện cả tuần

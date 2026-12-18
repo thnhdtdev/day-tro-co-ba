@@ -101,7 +101,8 @@
       if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
       if (DTC.Apts.sitEffect(e, who, ctx)) continue;              // căn hộ mini (Chương 3): { apt: 'move' | 'split' | 'cut' | 'visaRisk' }
       if (DTC.Staff.sitEffect(e, who, ctx)) continue;             // người làm dãy trọ (Chương 3): { staff: 'raise' | 'napCut' | 'tetHalf' | … }
-      if (DTC.Hire.sitEffect(e, who, ctx)) continue;              // tìm người / người làm lên bậc: { tn: 'up' | 'noUp' | 'hoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | … }
+      if (DTC.Hire.sitEffect(e, who, ctx)) continue;
+      if (DTC.Branch.sitEffect(e, who, ctx)) continue;            // Chương 4 bàn giao dãy thứ hai: { c4: 'giuRe' | 'xoaNo' | 'suaNgay' | … }              // tìm người / người làm lên bậc: { tn: 'up' | 'noUp' | 'hoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | … }
       if (DTC.Spots.sitEffect(e, who, ctx)) continue;             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }
       if (DTC.Hui.sitEffect(e, who, ctx)) continue;               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }
       if (DTC.Pets.sitEffect(e, who, ctx)) continue;              // thú cưng nhà mình: { pet: 'adopt' | 'later' | 'trap' | 'wantCat' | 'contest' }

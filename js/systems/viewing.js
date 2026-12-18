@@ -17,7 +17,7 @@
 
   function pickType(apt) {
     const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open).filter(t => !apt || DTC.Apts.viewerTypes().includes(t.id));   // căn hộ: chỉ vài kiểu người
-    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id));   // Chương 3: mùa metro
+    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id) * DTC.Branch.typeMul(t.id));   // Chương 3: mùa metro · Chương 4: khu nào kiểu người nấy
     let r = U.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < types.length; i++) { r -= w[i]; if (r <= 0) return types[i]; }
     return types[0];
@@ -30,8 +30,10 @@
     return U.pick(list);
   }
 
-  function makeViewer(room, arrive, friend) {
-    const s = DTC.state, N = DTC.data.names, apt = DTC.Apts.isApt(room), type = pickType(apt);
+  // forceType: dựng người có sẵn kiểu (Chương 4: người ở sẵn của dãy vừa sang lại, Viewing.seed)
+  function makeViewer(room, arrive, friend, forceType) {
+    const s = DTC.state, N = DTC.data.names, apt = DTC.Apts.isApt(room);
+    const type = (forceType && DTC.data.tenantTypes.find(t => t.id === forceType)) || pickType(apt);
     const gender = U.chance(0.5) ? 'nam' : 'nu';
     const age = U.int(type.age[0], type.age[1]);
     let name, call;
@@ -273,6 +275,8 @@
     },
 
     refuse(v, text) { this.remove(v, 'tuChoi', false, text); },
+    // Một người kiểu typeId cho phòng room, không vào danh sách người xem (branch.js dựng người ở sẵn rồi Tenants.add)
+    seed(room, typeId) { return makeViewer(room, now(), null, typeId); },
 
     // Câu người xem nói khi thấy phòng (trần dột...)
     roomRemark(v, roomId) {

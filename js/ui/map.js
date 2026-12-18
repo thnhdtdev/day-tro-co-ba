@@ -39,6 +39,8 @@
     '.KKKKKKK.',
   ];
   const PIN = ['.KKK.', 'KYYYK', 'KYYYK', '.KYK.', '..K..'];
+  const BANG = ['.KKK.', 'KRRRK', 'KRRRK', 'KRRRK', '.KRK.', '.KKK.', '.KRK.', '.KKK.'];   // dấu "!" đỏ: có chuyện chờ mình tới
+  const FLAG = ['KYYYY', 'KYYYY', 'K....', 'K....', 'K....'];                            // cờ vàng "Bán lại" cắm cạnh nhà
   const MOTO = ['....KK.', '.KKRRK.', 'KRRRRRK', 'KKKKKKK', '.K...K.'];
   const PAL = { K: '#3a2a22', W: '#f6ead2', D: '#8a5a3a', B: '#7fc8f8', Y: '#ffd166', R: '#c8503a', L: '#e07a5a' };
   const ROOF = { hem47: ['#c8503a', '#e07a5a'], dh: ['#3a7ad0', '#6fa3e6'], kcn: ['#6b7d3a', '#93a85a'], tt: ['#8a4fb0', '#b37fd6'], tx: ['#2f9a6a', '#5cc48f'] };
@@ -57,6 +59,13 @@
     for (const id of P.owned) {
       const m = (D.list[id] && D.list[id].map) || { x: 100, y: 60 };
       out.push({ id, x: m.x, y: m.y, name: P.title(id), short: P.short(id), kind: 'day' });
+    }
+    // Chương 4: chỗ bán lại / đang sang tên (js/systems/branch.js)
+    const B = DTC.Branch, sale = B.forSale().concat(B.buying ? [B.buying.id] : []);
+    for (const id of sale) {
+      if (P.has(id)) continue;
+      const m = D.list[id].map;
+      out.push({ id, x: m.x, y: m.y, name: P.title(id), short: P.short(id), kind: 'sale' });
     }
     const h = D.homeMap || { x: 46, y: 34 };
     out.push({ id: HOME, x: h.x, y: h.y, name: 'Nhà mình', short: 'Nhà mình', kind: 'home' });
@@ -144,8 +153,10 @@
       const x = Math.round(p.x - w / 2), y = Math.round(p.y - h);
       g.fillStyle = '#efe6d2'; g.fillRect(x - 2, y - 1, w + 4, h + 3);     // khoảng sân quanh nhà
       if (p.id === pick) { g.fillStyle = '#ffd166'; g.fillRect(x - 2, y - 1, w + 4, 1); g.fillRect(x - 2, y + h + 1, w + 4, 1); g.fillRect(x - 2, y - 1, 1, h + 3); g.fillRect(x + w + 1, y - 1, 1, h + 3); }
-      const roof = ROOF[p.id] || ROOF.dh;
+      const roof = p.kind === 'sale' ? ['#9a8f86', '#bdb3a8'] : ROOF[p.id] || ROOF.dh;
       stamp(g, rows, x, y, p.kind === 'home' ? {} : { R: roof[0], L: roof[1] });
+      if (p.kind === 'sale') stamp(g, FLAG, x + w + 1, y - 3, {});
+      if (DTC.Branch.alert(p.id)) stamp(g, BANG, Math.round(p.x - 2), y - 10 + Math.round(Math.sin(now / 150)), {});
     }
     // Tàu metro: 3 toa trắng sọc xanh chạy vòng
     const L = pathLen(METRO), head = (now / 40) % (L + 30);
@@ -205,7 +216,8 @@
       if (best && best.id !== (sel || here)) { DTC.Sound.play('click'); sel = best.id; render(); }
     });
     for (const p of list) {
-      const b = btn('map-pin' + (p.id === pick ? ' sel' : '') + (p.id === here ? ' here' : ''), p.short, () => {
+      const b = btn('map-pin' + (p.id === pick ? ' sel' : '') + (p.id === here ? ' here' : '') + (p.kind === 'sale' ? ' sale' : '') + (DTC.Branch.alert(p.id) ? ' alert' : ''),
+        p.kind === 'sale' ? p.short + ' · ' + (DTC.Branch.status(p.id) === 'buying' ? 'đang sang tên' : 'bán lại') : p.short, () => {
         if (going) return;
         DTC.Sound.play('click');
         sel = p.id;
@@ -223,12 +235,25 @@
     const words = el('div', 'map-words');
     if (going) {
       words.appendChild(el('b', null, '🛵 Đang chạy qua ' + (placeOf(going.to) || {}).name + '…'));
-      words.appendChild(el('span', null, going.to === HOME ? 'Về xóm Hoa Sứ' : hoursText(P.hours(going.to))));
+      words.appendChild(el('span', null, going.to === HOME ? 'Về xóm Hoa Sứ' : placeOf(going.to).kind === 'sale' ? 'Đi xem, mất ' + DTC.data.props.buy.visitHours + ' giờ' : hoursText(P.hours(going.to))));
       info.appendChild(words);
+    } else if (placeOf(pick).kind === 'sale') {
+      // Chỗ bán lại: Đi xem (mất giờ) lần đầu, xem rồi thì mở lại thẻ thông tin
+      const B = DTC.Branch, x = B.sale(pick), st = B.status(pick), seen = B.seen(pick);
+      words.appendChild(el('b', null, P.title(pick)));
+      words.appendChild(el('span', null, st === 'buying' ? 'Đang sang tên, còn ' + B.daysLeft() + ' ngày'
+        : x.ownerName + ' bán lại · ' + DTC.util.moneyShort(x.price) + ' · ' + DTC.data.props.list[pick].house.rooms.length + ' phòng' + (seen ? ' · đã xem' : '')));
+      info.appendChild(words);
+      if (seen || st === 'buying') info.appendChild(btn('big-btn', 'Xem thông tin', () => { DTC.Sound.play('click'); close(); DTC.BranchCard.open(pick); }));
+      else {
+        const go = btn('big-btn', 'Đi xem (mất ' + DTC.data.props.buy.visitHours + ' giờ)', () => ride(pick, () => DTC.Branch.visit(pick)));
+        go.disabled = !B.canGo;
+        info.appendChild(go);
+      }
     } else {
       const p = placeOf(pick);
       words.appendChild(el('b', null, p.name));
-      words.appendChild(el('span', null, pick === HOME ? 'Xóm Hoa Sứ' : stats(pick)));
+      words.appendChild(el('span', null, pick === HOME ? 'Xóm Hoa Sứ' : DTC.Branch.alert(pick) ? 'Chủ cũ đang chờ bàn giao! · ' + stats(pick) : stats(pick)));
       info.appendChild(words);
       if (pick === here) info.appendChild(el('span', 'map-here', 'Đang ở đây'));
       else if (pick === HOME) info.appendChild(btn('big-btn alt', 'Về nhà', () => ride(HOME, () => $('btn-home').click())));
@@ -242,7 +267,7 @@
       }
     }
     card.appendChild(info);
-    if (!going && pick !== here && pick !== HOME && pick !== P.cur && !P.canTravel(pick)) card.appendChild(el('p', 'map-note', 'Xong việc đang chờ (hộp thoại, thu tiền cuối tháng) rồi mới đi được.'));
+    if (!going && pick !== here && pick !== HOME && pick !== P.cur && placeOf(pick).kind !== 'sale' && !P.canTravel(pick)) card.appendChild(el('p', 'map-note', 'Xong việc đang chờ (hộp thoại, thu tiền cuối tháng) rồi mới đi được.'));
     if (!going) card.appendChild(el('p', 'map-hint', 'Bấm vào một nơi trên bản đồ để xem và đi tới.'));
     const foot = el('div', 'map-foot');
     const shut = btn('big-btn alt', 'Đóng', () => { DTC.Sound.play('click'); close(); });
@@ -258,8 +283,10 @@
     const a = placeOf(hereId()), b = placeOf(to);
     DTC.Sound.play('click');
     going = { to, t0: performance.now(), path: [[a.x, a.y], [a.x, ROAD_Y], [b.x, ROAD_Y], [b.x, b.y]] };
+    DTC.Game.hold('ride');                 // xe chạy trên bản đồ (1,5 giây thật): giờ game đứng, để "mất X giờ" đúng như ghi
     render();
     setTimeout(() => {
+      DTC.Game.release('ride');
       going = null;
       sel = null;
       close();
@@ -279,7 +306,7 @@
     init() {
       $('btn-map').addEventListener('click', () => { DTC.Sound.play('click'); open(); });
       $('map').addEventListener('click', e => { if (e.target.id === 'map' && !going) close(); });
-      DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start']);
+      DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start', 'branch:buy', 'branch:own', 'branch:handover']);
       // Đổi dãy: đóng bảng đang mở (bảng phòng, thẻ người thuê… là của dãy cũ), dựng lại người, tính lại khung nhìn
       DTC.on('prop:change', () => {
         DTC.UI.closePanels();
@@ -290,7 +317,7 @@
     },
     // Có Bản đồ (từ hai dãy) thì bỏ nút Nhà mình ở thanh dưới: về nhà bằng Bản đồ (người dùng chốt 17/12/2026)
     frame() {
-      const on = DTC.Props.many, b = $('btn-map'), h = $('btn-home');
+      const on = DTC.Branch.mapOn, b = $('btn-map'), h = $('btn-home');
       if (b.hidden === on) b.hidden = !on;
       if (h.hidden !== on) h.hidden = on;
     },

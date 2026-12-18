@@ -722,4 +722,40 @@ DTC.data.situations = [
     id: 'hui-be-hot', face: 'coTu', title: 'Dây hụi bể', who: 'none', scheduled: true, auto: true, effects: [],
     say: 'Cô Tư buồn rầu: “Dây hụi bể rồi con. Mà may con đã hốt rồi, khỏi góp tiếp.” Coi như lời được một khoản.',
   },
+  // ----- Chương 4: dãy thứ hai (js/systems/branch.js). Bàn giao: chủ cũ dặn dò lúc mình tới dãy vừa sang tên -----
+  {
+    id: 'c4-vay', face: 'chiHang', title: 'Chị Hằng ngân hàng ghé', who: 'none', scheduled: true,
+    say: 'Chị Hằng ghé ngồi uống ly cà phê: “Em nghe Cô Ba nói chuyện sang thêm dãy trọ. Bên chị cho vay tới 150 triệu, mỗi tháng trả 7,5 triệu thôi. Em ưng dãy nào thì bấm vay ở thẻ sang lại, chị lo hồ sơ liền.”',
+    choices: [
+      { label: 'Dạ, em đi xem dãy rồi tính', lazy: true, effects: [{ flag: 'c4Vay', value: 'ok' }], result: 'Chị Hằng cười: “Ừ, xem kỹ nha em. Rẻ quá thì coi chừng có chuyện, mắc quá thì coi chừng lỗ.”' },
+      { label: 'Em ráng tự bỏ tiền, đỡ nợ', effects: [{ flag: 'c4Vay', value: 'tu' }], result: 'Chị Hằng gật gù: “Vậy cũng hay. Mà kẹt thì cứ gọi chị, hồ sơ chị để sẵn đó.”' },
+    ],
+  },
+  {
+    id: 'c4-ban-giao-dh', face: 'coLien', title: 'Cô Liên bàn giao Làng Đại Học', who: 'none', scheduled: true,
+    say: 'Cô Liên đưa chùm chìa khoá, dặn nhỏ: “Có hai đứa sinh viên nghèo cô cho ở rẻ mấy năm nay. Học giỏi mà nhà khó. Con thương tụi nó giùm cô nha.”',
+    choices: [
+      { label: 'Dạ, con giữ giá rẻ cho hai bạn', effects: [{ c4: 'giuRe' }], result: 'Hai bạn mừng rơi nước mắt. Cô Liên nắm tay: “Cô yên tâm đi Úc rồi.” Tiếng lành đồn trong xóm trọ sinh viên.' },
+      { label: 'Con lên giá từ từ trong 3 tháng', lazy: true, effects: [{ c4: 'lenDan' }], result: 'Cô Liên gật đầu: “Vậy cũng được, từ từ cho tụi nó xoay.” Mỗi tháng giá nhích lên một chút tới giá thường.' },
+      { label: 'Con lên giá thường luôn', effects: [{ c4: 'lenLien' }], result: 'Cô Liên thở dài. Hai bạn buồn hẳn, ngồi tính lại tiền ăn cả tối.' },
+    ],
+  },
+  {
+    id: 'c4-ban-giao-kcn', face: 'chuTam', title: 'Chú Tâm bàn giao Khu Công Nghiệp', who: 'none', scheduled: true,
+    say: 'Chú Tâm giao sổ sách, gãi đầu: “Phòng K3 nợ hai tháng rồi con. Nó bị nhà máy cho nghỉ, đang kiếm việc. Con tính sao tính, chú không nỡ đuổi.”',
+    choices: [
+      { label: 'Xoá nợ cho người ta làm lại', effects: [{ c4: 'xoaNo' }], result: 'Người phòng K3 cúi đầu cảm ơn mãi. Cả dãy công nhân nhìn chủ mới bằng con mắt khác hẳn.' },
+      { label: 'Cho trả góp trong 3 tháng', lazy: true, effects: [{ c4: 'traGop' }], result: 'Phòng K3 hứa mỗi tháng góp một phần. Chú Tâm cười: “Vậy là phải đạo.”' },
+      { label: 'Mời dọn đi, con cần người trả đủ', effects: [{ c4: 'doiDon' }], result: 'Phòng K3 lẳng lặng gom đồ. Công nhân trong dãy xì xào chủ mới khó quá.' },
+    ],
+  },
+  {
+    id: 'c4-ban-giao-tt', face: 'anhVinh', title: 'Anh Vinh bàn giao Phố Trung Tâm', who: 'none', scheduled: true,
+    say: 'Anh Vinh lướt điện thoại: “Dãy này anh cho thuê qua app, review trên mạng hơi tệ. Ống nước rỉ, sơn tróc, máy lạnh kêu. Em lo sửa nha, khách phố khó lắm.”',
+    choices: [
+      { label: 'Sửa ngay một lượt (15 triệu)', effects: [{ c4: 'suaNgay' }], result: 'Thợ vô làm ba ngày liền. Phòng sáng sủa hẳn, người thuê chụp hình khoe lên mạng.' },
+      { label: 'Sửa từ từ, hư đâu sửa đó', lazy: true, effects: [{ c4: 'suaTuTu' }], result: 'Mình hứa với người thuê sẽ sửa dần. Họ gật gù, chờ coi.' },
+      { label: 'Kệ, còn ở được mà', effects: [{ c4: 'ke' }], result: 'Vài hôm sau có bài chê trên mạng: “Chủ mới cũng y chang chủ cũ.”' },
+    ],
+  },
 ];

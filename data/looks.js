@@ -121,6 +121,19 @@ DTC.data.looks = {
       skin: '#d9a072', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['ca-vat'],
     },
+    // Chương 4: chủ cũ ba dãy bán lại (data/props.js sale.owner)
+    coLien: {      // cô Liên, giáo viên về hưu, tóc bạc búi, áo len
+      skin: '#efc39f', hair: 'bui', hairColor: '#cfcad6', top: 'len', topColor: '#7fa36b',
+      bottom: 'dai', bottomColor: '#4a3f4f', shoes: '#5a4636', gear: ['kinh-lao'],
+    },
+    chuTam: {      // chú Tâm, gầy, áo sơ mi bạc màu
+      skin: '#c48a5e', hair: 'hoi', hairColor: '#8a8290', top: 'so-mi', topColor: '#a8b8a0',
+      bottom: 'dai', bottomColor: '#4a4a52', shoes: '#3a2a22', gear: [],
+    },
+    anhVinh: {     // anh Vinh, nhà đầu tư trẻ, áo khoác, điện thoại
+      skin: '#e2ad84', hair: 'ngan', hairColor: '#2a2226', top: 'khoac', topColor: '#2f3a4f',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#f0efe9', gear: ['dien-thoai'], acc: '#c8643a',
+    },
     // Anh Quân môi giới đất (Chương 3, mt-moi-gioi): sơ mi trắng, kính, điện thoại
     anhQuan: {
       skin: '#e2ad84', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',

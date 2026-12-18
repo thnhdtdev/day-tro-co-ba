@@ -1301,4 +1301,27 @@ button.sd-card:hover { border-color: #b98a4f; }
 .map-note { margin: 0; font-size: 13px; color: #b0503a; }
 .map-hint { margin: 0; font-size: 12px; color: #8a6d55; }
 .map-foot { display: flex; justify-content: flex-end; }
+.map-pin.sale { background: #efe7da; color: #6b5545; border-style: dashed; }
+.map-pin.sale.sel { background: #ffd166; color: #3a2a22; }
+.map-pin.alert::after { content: ' !'; color: #e5534b; }
+
+/* ---------- Thẻ dãy bán lại (Chương 4, js/ui/branch-card.js) ---------- */
+#branch { z-index: 25; }
+.branch-card { width: min(94vw, 520px); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.bc-head { display: flex; align-items: center; gap: 10px; }
+.bc-head img, .bc-head canvas { flex: none; }
+.bc-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bc-title h2 { margin: 0; }
+.bc-title span { font-size: 13px; color: #8a6d55; }
+.bc-say { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff1cf; color: #5a4636; font-style: italic; font-size: 14px; }
+.bc-list { display: flex; flex-direction: column; gap: 4px; }
+.bc-row { display: flex; gap: 10px; font-size: 14px; line-height: 1.35; }
+.bc-k { flex: none; width: 112px; color: #8a6d55; }
+.bc-v { flex: 1; font-weight: 700; color: #3a2a22; }
+.bc-price { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 10px; border: 2px solid #d9a441; border-radius: 10px; background: #fffaf0; }
+.bc-price b { font-size: 20px; color: #b0444f; }
+.bc-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.bc-foot .big-btn { flex: none; }
+.bc-note { margin: 0; font-size: 13px; color: #b0503a; }
+.bc-hint { margin: 0; font-size: 13px; color: #8a6d55; }
 .hud-prop { margin-left: 4px; font-size: 0.75em; opacity: 0.8; }

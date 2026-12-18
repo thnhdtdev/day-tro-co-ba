@@ -63,6 +63,13 @@
 
     // Đổi chỗ ngay (không mất giờ). Đi có mất giờ: travel()
     go(id) {
+      const from = S().cur;
+      if (!this.swap(id)) return false;
+      DTC.emit('prop:change', { from, to: id });
+      return true;
+    },
+    // Đổi chỗ phần riêng, không báo ai (go() và run() dùng)
+    swap(id) {
       const s = DTC.state, st = S();
       if (!this.has(id) || id === st.cur) return false;
       const from = st.cur, part = st.list[id];
@@ -73,8 +80,20 @@
       st.list[from] = away;
       st.cur = id;
       DTC.House.use(id);
-      DTC.emit('prop:change', { from, to: id });
       return true;
+    },
+    // Làm việc trên dữ liệu dãy id (đổi chỗ tạm rồi đổi lại, không báo prop:change). Người trong cảnh có thể lẫn:
+    // xong thì People.rebuild() nếu fn có thêm / bớt người thuê (branch.js dựng người ở sẵn của dãy vừa sang lại)
+    run(id, fn) {
+      const back = S().cur;
+      if (id === back || !this.has(id)) return fn();
+      this.swap(id);
+      try { return fn(); } finally { this.swap(back); }
+    },
+    // Cho giờ game trôi (cả các dãy vẫn chạy). Dừng sớm khi tới cuối tháng hay có hộp cần quyết
+    pass(hours) {
+      const C = DTC.CONFIG.time, steps = Math.round(hours * C.secPerDay / (C.dayTo - C.dayFrom) * 60);
+      for (let i = 0; i < steps && DTC.Game.running && !DTC.state.time.waiting; i++) DTC.call('update', 1 / 60);
     },
 
     // Giờ đi từ dãy đang đứng tới dãy kia (hẻm 47 ↔ khu mới), theo xe (data/garage.js; KICH-BAN-CHUONG-4.md bảng Đi lại)
@@ -91,12 +110,10 @@
     canTravel(to) { return this.has(to) && to !== this.cur && !this.traveling && DTC.Game.running && !DTC.state.time.waiting && !DTC.state.monthEnd; },
     travel(to, done) {
       if (!this.canTravel(to)) return false;
-      const hours = this.hours(to), C = DTC.CONFIG.time;
+      const hours = this.hours(to);
       S().travel = { to, hours };
       DTC.emit('prop:travel', { to, hours });
-      // Chạy giờ game: dừng sớm nếu tới cuối tháng hay có hộp cần quyết (vẫn tới nơi)
-      const steps = Math.round(hours * C.secPerDay / (C.dayTo - C.dayFrom) * 60);
-      for (let i = 0; i < steps && DTC.Game.running && !DTC.state.time.waiting; i++) DTC.call('update', 1 / 60);
+      this.pass(hours);                                // dừng sớm nếu tới cuối tháng hay có hộp cần quyết (vẫn tới nơi)
       S().travel = null;
       this.go(to);
       if (DTC.Render.where !== 'day') DTC.Render.go('day');

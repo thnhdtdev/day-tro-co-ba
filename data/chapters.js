@@ -7,6 +7,7 @@
 //                   dacBiet  người đặc biệt có chuỗi chuyện riêng (specials.js, data/specials.js)
 //                   khuPho  khu phố hẻm 47: cô Tư, anh Sơn, chú Bảy, uy tín khu phố (hood.js, data/hood.js)
 //                   metro  Chương 3: metro thi công / chạy, tình huống 'mt-…', tuyến metro trên cảnh (events.js, metro-scene.js)
+//                   banDo  Chương 4: Bản đồ (js/ui/map.js) · day2  sang lại dãy thứ hai (js/systems/branch.js, data/props.js sale)
 //   goals         mục tiêu chương: id do chapters.js kiểm tra (đạt hết thì nhận thưởng cuối chương)
 //   reward        thưởng khi đạt hết mục tiêu
 //   intro / outro Cô Ba gọi lúc vào chương / hết chương
@@ -58,5 +59,28 @@ DTC.data.chapters = [
     outroGood: ['Metro chạy, tầng 3 sáng đèn, chú Hai cũng phải nể. Con giỏi quá trời!', 'Cô gửi con 15 triệu nè. Năm sau cô tính chuyện lớn hơn nữa…'],
     outroBad: ['Năm nay cực quá ha con. Bụi bặm, ồn ào, mà con vẫn giữ được dãy trọ.', 'Năm sau metro chạy rồi, mình gỡ lại.'],
   },
-  { n: 4, name: 'Dãy thứ hai', months: 12, debtPerMonth: 7500000, unlocks: [], soon: true },
+  {
+    // KICH-BAN-CHUONG-4.md. Bước 2A: Bản đồ, đi xem ba dãy bán lại, sang lại (vay chị Hằng), sang tên, bàn giao.
+    //   Các bước sau thêm unlock: chayNgam (Bước 3) · khu (Bước 4) · cotMoc (Bước 6)
+    n: 4, name: 'Dãy thứ hai', months: 12, debtPerMonth: 7500000,
+    unlocks: ['banDo', 'day2'],
+    goals: [
+      { id: 'day2', text: 'Có dãy thứ hai, lấp kín' },
+      { id: 'sao2', text: 'Dãy thứ hai từ 4 sao', at: 4 },
+      { id: 'rep4', text: 'Hẻm 47 vẫn từ 4 sao', at: 4 },
+      { id: 'loi40', text: 'Một tháng lời 40 triệu', at: 40000000 },
+    ],
+    reward: 20000000,
+    intro: [
+      'Con ơi! Năm thứ tư rồi. Metro chạy, hẻm mình kín phòng, cô nghe cô Tư khen con quá trời.',
+      'Cô tính vầy: con lo một dãy giỏi rồi, giờ thử sang thêm một dãy nữa coi. Cô có mấy chỗ quen bán lại: gần trường đại học, gần khu công nghiệp, với một dãy trên phố.',
+      'Con mở Bản đồ ra, chạy qua xem từng chỗ. Xem thì không tốn gì, ưng chỗ nào thì sang lại chỗ đó.',
+      'Hai dãy thì con không đứng hai nơi được. Kiếm người quản lý đàng hoàng nha con, đừng để dãy kia bơ vơ.',
+      'Chị Hằng nói ngân hàng cho vay tới 150 triệu. Cuối năm cô về, coi con làm ăn sao rồi cô tính chuyện giấy tờ dãy trọ luôn.',
+      'Năm nay: có dãy thứ hai và lấp kín, dãy đó từ 4 sao, hẻm mình vẫn từ 4 sao, có một tháng lời 40 triệu. Được hết cô thưởng 20 triệu!',
+    ],
+    outroGood: ['Bốn năm rồi đó con. Hai dãy trọ đông người, tiếng thơm hai nơi.', 'Cô gửi con 20 triệu nè. Cô tự hào về con lắm!'],
+    outroBad: ['Bốn năm rồi đó con. Năm nay nhiều việc quá ha.', 'Không sao, dãy trọ còn đó, người thuê còn đó. Mình làm tiếp.'],
+  },
+  { n: 5, name: 'Năm thứ năm', months: 12, debtPerMonth: 7500000, unlocks: [], soon: true },
 ];

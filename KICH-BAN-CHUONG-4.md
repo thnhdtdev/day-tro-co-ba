@@ -452,7 +452,7 @@ Mỗi bước xong là chơi thử được, rồi chờ người dùng bảo l�
 
 0. **Kịch bản** (file này).
 1. **(Xong 17/12/2026)** **Nền hai dãy.** `Props` đổi chỗ, `House.use`, bản lưu v25, dãy thử 8 phòng trống ở một cảnh tạm, nút Bản đồ đơn giản (chưa vẽ đẹp), đi qua lại, chạy ngầm tối thiểu (thời gian, tiền phòng cuối tháng). Thử 50 lần đi qua lại không lẫn.
-2. **Mở Chương 4 + chọn dãy.** Dữ liệu chương, mục tiêu, Cô Ba gọi, `c4-vay`, Bản đồ vẽ đẹp, đi xem bốn nơi, thẻ thông tin, sang lại, sang tên 3 ngày, bàn giao 4 bản. Vẽ ba khu (nhà + nền), Trọ Xanh bước vào.
+2. **Mở Chương 4 + chọn dãy.** Chia ba (18/12/2026): **2A (xong 18/12/2026)** dữ liệu chương (mục tiêu day2 / sao2 / rep4 / loi40, thưởng 20tr, Cô Ba gọi, Chương 5 `soon`), `c4-vay`, Bản đồ vẽ pixel có chỗ bán lại, đi xem 2 giờ, thẻ thông tin, sang lại (vay chị Hằng tối đa 150tr), sang tên 3 ngày, bàn giao 3 bản (dh / kcn / tt), ba khu dùng tạm cảnh dãy hẻm 47 · **2B** vẽ ba khu (nhà + nền, hàng xóm chính, người đi đường), chủ cũ đứng cổng lúc đi xem · **2C** Trọ Xanh (6 phòng, cùng hẻm, bước vào, `tx-tien-chu-hai`, bàn giao bản thứ tư).
 3. **Chạy ngầm đầy đủ + Quản lý gọi.** Bảng chạy ngầm, người làm theo dãy, bé Ngân / anh Phát lên quản lý, tổng kết tháng hai dãy, thanh trên, tiệm khi vắng.
 4. **Chuyện theo khu.** Mùa từng khu, 15 tình huống khu, ba hàng xóm chính.
 5. **Người đặc biệt + Trọ Xanh.** Bảo, chị Lụa, anh Leo; tiễn chú Hai; Ổ Mây và chị Diễm; cổng hẹp sau mở rộng đường.

@@ -115,7 +115,8 @@
       const broken = room.durability < DTC.CONFIG.durability.brokenBelow ? R.brokenCut : 0;
       const mul = D.floors[lay.floor].priceMul || 1;
       const apt = DTC.Apts ? DTC.Apts.priceMul(id) : 1;           // căn hộ: hai phòng × 1,35
-      return Math.round((R.base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul * apt * DTC.BigEvents.priceMul / 10000) * 10000;   // tin metro: giá lên
+      const base = D.rentBase || R.base, metro = D.noMetro ? 1 : DTC.BigEvents.priceMul;   // Chương 4: dãy khu khác có giá gốc riêng, không ăn theo metro hẻm 47
+      return Math.round((base + extra + (noRep ? 0 : (DTC.state.rep - 3) * R.perStar) - broken) * mul * apt * metro / 10000) * 10000;   // tin metro: giá lên
     },
   });
 })();
