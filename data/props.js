@@ -17,14 +17,19 @@
 //   Trọ Xanh (tx) ở Bước 2C.
 (function () {
   const X0 = 34;
-  const PAINT = ['#f3e3c3', '#dcead2', '#e9d9ef', '#d8e6f0', '#f1dccc', '#e4efd9', '#efe2cf', '#dde3f3'];
+  // Màu tường phòng theo khu: Làng ĐH vôi vàng cũ, KCN sơn rẻ nhạt, Phố TT trắng xám
+  const PAINT = {
+    dh: ['#f1e3b8', '#efd9b0', '#f3e6c4', '#ead6ad'],
+    kcn: ['#d8e3e6', '#dde6d6', '#e3e0d3', '#d6dde8'],
+    tt: ['#f2f1ee', '#eceff0', '#f1ece4', '#e8ecea'],
+  };
   // Bố cục 2 tầng × perFloor phòng, mã phòng prefix1…; tầng 2 coi như đã xây (built tang2).
   //   3 phòng một tầng (Phố TT): phòng rộng 80 cho kín bề ngang dãy (cổng tới sân phơi 34–274)
-  function rooms(prefix, perFloor) {
+  function rooms(prefix, perFloor, paint) {
     const out = [], w = perFloor === 3 ? 80 : 60;
     for (let f = 0; f < 2; f++) for (let i = 0; i < perFloor; i++) {
       const n = f * perFloor + i;
-      out.push({ id: prefix + (n + 1), x: X0 + i * w, w, floor: f, paint: PAINT[n % PAINT.length],
+      out.push({ id: prefix + (n + 1), x: X0 + i * w, w, floor: f, paint: paint[n % paint.length],
         requires: f ? 'tang2' : undefined, note: f ? 'Tầng 2' : 'Tầng trệt' });
     }
     return out;
@@ -33,7 +38,7 @@
   // Nhà hai bên: cùng chỗ bốn lô của hẻm 47 (data/house.js lots), màu, số tầng, mặt tiền riêng
   const LOT = [[-182, 82], [-96, 84], [376, 96], [478, 112]];
   const lots = list => list.map(([kind, color, floors], i) => ({ x: LOT[i][0], w: LOT[i][1], kind, color, floors }));
-  const house = (prefix, perFloor, rentBase, lotList) => { const L = rooms(prefix, perFloor); return { rooms: L, start: start(L, rentBase), rentBase, noMetro: true, lots: lots(lotList) }; };
+  const house = (prefix, perFloor, rentBase, lotList, paint) => { const L = rooms(prefix, perFloor, paint); return { rooms: L, start: start(L, rentBase), rentBase, noMetro: true, lots: lots(lotList) }; };
 
   DTC.data.props = {
     home: 'hem47',
@@ -46,7 +51,7 @@
         name: 'Làng Đại Học', short: 'Làng ĐH', roomPrefix: 'D', rep: 3, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 160, y: 30 },
         types: { 'sinh-vien': 4, 'nghe-si': 1.5, streamer: 1.2 }, typeOther: 0.35,
-        house: house('D', 4, 1600000, [['photo', '#c9c08f', 2], ['comTam', '#e9c9a0', 2], ['sachCu', '#a5c4b0', 3], ['troKhac', '#d8c8e0', 3]]),
+        house: house('D', 4, 1600000, [['photo', '#c9c08f', 2], ['comTam', '#e9c9a0', 2], ['sachCu', '#a5c4b0', 3], ['troKhac', '#d8c8e0', 3]], PAINT.dh),
         sign: 'Nhà trọ Hoa Dầu',
         scene: {
           back: 'dh',
@@ -71,7 +76,7 @@
         name: 'Khu Công Nghiệp Bến Lúa', short: 'KCN Bến Lúa', roomPrefix: 'K', rep: 3, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 26, y: 80 },
         types: { 'cong-nhan': 4, shipper: 2, 'gia-dinh': 1.5 }, typeOther: 0.35,
-        house: house('K', 4, 1700000, [['tapHoa', '#c9b48f', 2], ['comBinhDan', '#d9a48f', 2], ['phoiDo', '#b8c4a0', 2], ['coKhi', '#9aa3ad', 1]]),
+        house: house('K', 4, 1700000, [['tapHoa', '#c9b48f', 2], ['comBinhDan', '#d9a48f', 2], ['phoiDo', '#b8c4a0', 2], ['coKhi', '#9aa3ad', 1]], PAINT.kcn),
         sign: 'Nhà trọ Bến Lúa',
         scene: {
           back: 'kcn',
@@ -96,7 +101,7 @@
         name: 'Phố Trung Tâm', short: 'Phố TT', roomPrefix: 'T', rep: 3.5, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 114, y: 104 },
         types: { 'van-phong': 3, 'nuoc-ngoai': 3, 'cap-doi': 2 }, typeOther: 0.25,
-        house: house('T', 3, 3500000, [['tienLoi', '#e4e6ea', 3], ['caPheMoi', '#3d4658', 3], ['toaVP', '#8fb4cc', 7], ['tiemHoa', '#f0dccf', 3]]),
+        house: house('T', 3, 3500000, [['tienLoi', '#e4e6ea', 3], ['caPheMoi', '#3d4658', 3], ['toaVP', '#8fb4cc', 7], ['tiemHoa', '#f0dccf', 3]], PAINT.tt),
         sign: 'Phòng trọ Phố Mới',
         scene: {
           back: 'tt',

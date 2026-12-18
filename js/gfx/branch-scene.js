@@ -145,6 +145,211 @@
     }
   }
 
+  // ================= Kiểu nhà trọ từng khu (scene.js hỏi part() / look()) =================
+  // Mỗi khu thay: hành lang + ban công (corridor), sàn phòng (roomFloor), cửa sổ (window), vách giữa phòng (pillar), diềm mái (fascia),
+  //   lan can (rail), lan can sân thượng (parapet), trụ cổng (gatePillar), cánh cổng (gateDoor), sân phơi (yard); màu cầu thang, cổng, cột.
+  function brick(g, x, y, w, h, base = '#b5583e', mortar = '#d4a68a', edge = '#8a3a28') {
+    R(g, x, y, w, h, base);
+    for (let yy = y + 2, k = 0; yy < y + h; yy += 3, k++) {
+      R(g, x, yy, w, 1, mortar);
+      for (let xx = x + (k % 2 ? 2 : 5); xx < x + w - 1; xx += 6) R(g, xx, yy - 2, 1, 2, mortar);
+    }
+    R(g, x + w - 1, y, 1, h, edge);
+  }
+  function plant(g, x, y, pot = '#b0563c') {
+    R(g, x, y - 4, 5, 4, pot); R(g, x, y - 4, 5, 1, '#d07a5a');
+    R(g, x - 1, y - 9, 7, 5, '#4f8a4a'); R(g, x + 1, y - 11, 3, 2, '#6aa65a'); R(g, x - 2, y - 7, 2, 2, '#3d6e3c');
+  }
+  const STYLES = {
+    // Làng Đại Học: nhà gạch cũ, tường vôi vàng, mái ngói đỏ chạy dọc diềm, cửa chớp xanh, lan can gỗ, gạch tàu
+    dh: {
+      look: {
+        stairs: ['#2f6e5a', '#4f9a80', '#245a49'], post: '#8a3a28',
+        gate: { pillar: ['#b5583e', '#8a3a28', '#c8764f'], sign: ['#6d4c35', '#a06a45', '#4a3226', '#fff1c8'], bar: '#2f6e5a' },
+      },
+      corridor(g, x0, x1, y, h, ground) {
+        R(g, x0, y, x1 - x0, h, '#c27a55');
+        for (let yy = y, r = 0; yy < y + h - (ground ? 2 : 0); yy += 6, r++) {
+          for (let x = x0 + (r % 2 ? 3 : 0); x < x1; x += 7) {
+            R(g, x, yy, 1, 6, '#a8653f');
+            if (hash(x * 3 + yy) > 0.78) R(g, x + 1, yy + 1, 5, 4, '#cf8a63');
+          }
+          R(g, x0, yy + 5, x1 - x0, 1, '#a8653f');
+        }
+        if (ground) R(g, x0, y + h - 2, x1 - x0, 2, '#8a5038');
+      },
+      roomFloor(g, r) {
+        R(g, r.x, r.bottom - 3, r.w, 3, '#b5643f'); R(g, r.x, r.bottom - 3, r.w, 1, '#c97a52');
+        for (let x = r.x + 3; x < r.x + r.w; x += 6) R(g, x, r.bottom - 2, 1, 2, '#934a2e');
+      },
+      window(g, wx, wy, glass, pr) {                                            // cửa sổ gỗ, hai cánh chớp xanh mở ra
+        R(g, wx, wy, 20, 14, '#2f6e5a'); R(g, wx + 1, wy + 1, 18, 12, glass); R(g, wx + 10, wy + 1, 1, 12, '#2f6e5a'); R(g, wx + 1, wy + 7, 18, 1, '#2f6e5a');
+        for (const sx of [wx - 5, wx + 21]) { R(g, sx, wy, 4, 14, '#3f8a6f'); for (let k = 1; k < 14; k += 2) R(g, sx + 1, wy + k, 2, 1, '#245a49'); }
+        R(g, wx - 1, wy + 14, 22, 2, '#c8764f'); R(g, wx - 1, wy + 14, 22, 1, pr[0]);
+      },
+      pillar(g, r, last) {
+        brick(g, r.x - 2, r.top, 4, r.bottom - r.top);
+        if (last) brick(g, r.x + r.w - 2, r.top, 4, r.bottom - r.top);
+      },
+      fascia(g, x, y, w, h) {                                                   // mái ngói đỏ: hàng ngói âm dương
+        R(g, x, y, w, h, '#b8553a'); R(g, x, y, w, 1, '#d9774f');
+        for (let xx = x; xx < x + w; xx += 4) { R(g, xx + 3, y + 1, 1, h - 2, '#8a3a28'); R(g, xx, y + h - 2, 3, 2, '#c8643f'); R(g, xx + 1, y + h - 1, 1, 1, '#8a3a28'); }
+      },
+      rail(g, x0, x1, y0, y1) {                                                 // lan can gỗ, con tiện
+        R(g, x0, y0 - 1, x1 - x0, 2, '#8b5a3c'); R(g, x0, y0 - 1, x1 - x0, 1, '#a8744c'); R(g, x0, y1 - 1, x1 - x0, 1, '#6d4c35');
+        for (let x = x0 + 1; x < x1; x += 5) { R(g, x, y0 + 1, 2, y1 - y0 - 2, '#a06a45'); R(g, x + 1, y0 + 1, 1, y1 - y0 - 2, '#7a5236'); R(g, x, y0 + 4, 2, 1, '#c8946a'); }
+      },
+      parapet(g, x0, w, y, fascia) {                                           // tường gạch sân thượng, ô gạch hoa gió
+        brick(g, x0, y + 1, w, fascia - y - 4); R(g, x0 - 1, y - 1, w + 2, 2, '#c8764f'); R(g, x0, fascia - 3, w, 3, '#a8653f');
+        for (let x = x0 + 5; x < x0 + w - 9; x += 12) { R(g, x, y + 4, 7, 6, '#efe2c8'); R(g, x + 3, y + 4, 1, 6, '#b5583e'); R(g, x, y + 6, 7, 1, '#b5583e'); R(g, x + 1, y + 8, 5, 1, '#b5583e'); }
+      },
+      gatePillar(g, px, y0, bot) {
+        brick(g, px, y0, 5, bot - y0);
+        R(g, px - 1, y0 - 3, 7, 3, '#c8643f'); R(g, px - 1, y0 - 3, 7, 1, '#d9774f'); R(g, px + 1, y0 - 5, 3, 2, '#b8553a');
+      },
+      yard(g, Y, top) {                                                         // tường gạch rêu, giá xe đạp, lu nước, chậu cây
+        brick(g, Y.x, top, Y.w, D.floorY - top); R(g, Y.x, top - 2, Y.w, 2, '#c8764f');
+        for (let k = 0; k < 9; k++) R(g, Y.x + 2 + Math.floor(hash(k + 3) * (Y.w - 4)), D.floorY - 3 - Math.floor(hash(k + 7) * 7), 2, 1, '#6a8a4a');   // rêu chân tường
+        R(g, Y.x + 4, D.feet.corridor - 9, Y.w - 26, 1, '#8a8f99'); for (let x = Y.x + 6; x < Y.x + Y.w - 22; x += 9) R(g, x, D.feet.corridor - 9, 1, 9, '#8a8f99');   // giá xe đạp
+        bike(g, Y.x + 12, D.feet.corridor + 1, '#e5534b', 1); bike(g, Y.x + 26, D.feet.corridor + 1, '#f2b705', -1);
+        R(g, Y.x + Y.w - 15, D.feet.corridor - 9, 9, 9, '#8a4a2e'); R(g, Y.x + Y.w - 14, D.feet.corridor - 11, 7, 2, '#a8603f'); R(g, Y.x + Y.w - 13, D.feet.corridor - 10, 5, 1, '#2f3a4f');   // lu nước
+        plant(g, Y.x + Y.w - 5, D.feet.corridor);
+      },
+    },
+
+    // KCN Bến Lúa: tường xi măng không sơn, diềm mái tôn xanh, khung sắt sơn xanh, sàn xi măng nứt, công tơ điện chi chít
+    kcn: {
+      look: {
+        stairs: ['#6a4a3a', '#8a6a52', '#4a3228'], post: '#3f6b9b',
+        gate: { pillar: ['#a8a39a', '#8a857c', '#b8b3aa'], sign: ['#f4f1ea', '#3f6b9b', '#3f6b9b', '#2a4a70'], bar: '#3f6b9b' },
+      },
+      corridor(g, x0, x1, y, h, ground) {
+        R(g, x0, y, x1 - x0, h, '#a29d93'); R(g, x0, y, x1 - x0, 1, '#b5b0a6');
+        for (let x = x0; x < x1; x += 2) if (hash(x * 1.7 + y) > 0.6) R(g, x, y + 1 + Math.floor(hash(x + y * 3) * (h - 3)), 1, 1, '#8f8a80');   // sạn
+        for (let x = x0 + 24; x < x1; x += 32) R(g, x, y, 1, h - (ground ? 2 : 0), '#8a857c');                 // ron đổ bê tông
+        for (let k = 0; k < 3; k++) {                                          // vết nứt
+          const cx = x0 + 20 + Math.floor(hash(k + y) * (x1 - x0 - 40));
+          for (let s = 0; s < 6; s++) R(g, cx + s, y + 2 + Math.floor(s * (h - 5) / 6) + (s % 2), 1, 1, '#7a756c');
+        }
+        if (ground) R(g, x0, y + h - 2, x1 - x0, 2, '#7a756c');
+      },
+      roomFloor(g, r) { R(g, r.x, r.bottom - 3, r.w, 3, '#9a958c'); R(g, r.x, r.bottom - 3, r.w, 1, '#b0aba1'); R(g, r.x + 9, r.bottom - 2, 6, 1, '#8a857c'); },
+      window(g, wx, wy, glass, pr) {                                            // cửa sổ nhỏ, khung sắt xanh, song ô vuông
+        R(g, wx, wy, 20, 14, '#3f6b9b'); R(g, wx + 1, wy + 1, 18, 12, glass);
+        for (let k = 4; k < 19; k += 4) R(g, wx + k, wy + 1, 1, 12, '#2a4a70');
+        R(g, wx + 1, wy + 5, 18, 1, '#2a4a70'); R(g, wx + 1, wy + 9, 18, 1, '#2a4a70');
+        R(g, wx + 1, wy + 13, 18, 2, '#a8a39a'); R(g, wx + 1, wy + 13, 18, 1, pr[0]);
+        R(g, wx + 4, wy + 15, 1, 4, 'rgba(110,100,90,0.35)'); R(g, wx + 13, wy + 15, 1, 3, 'rgba(110,100,90,0.3)');   // vệt nước mưa
+      },
+      pillar(g, r, last) {
+        for (const x of last ? [r.x - 1, r.x + r.w - 2] : [r.x - 1]) {
+          R(g, x, r.top, 3, r.bottom - r.top, '#b3ada2'); R(g, x + 2, r.top, 1, r.bottom - r.top, '#948e83');
+          R(g, x, r.bottom - 12, 3, 12, '#a29b8f');                             // chân tường ố
+        }
+      },
+      fascia(g, x, y, w, h) {                                                   // diềm mái tôn xanh, lốm đốm rỉ
+        R(g, x, y, w, h, '#3f6b9b');
+        for (let xx = x; xx < x + w; xx += 3) R(g, xx, y, 1, h, '#5a86b5');
+        R(g, x, y + h - 1, w, 1, '#2a4a70');
+        for (let xx = x + 7; xx < x + w; xx += 19) if (hash(xx + y) > 0.45) { R(g, xx, y + 2, 2, 2, '#a0603a'); R(g, xx, y + 4, 1, 2, 'rgba(160,96,58,0.6)'); }
+      },
+      rail(g, x0, x1, y0, y1) {                                                 // ống sắt sơn xanh
+        R(g, x0, y0 - 1, x1 - x0, 2, '#3f6b9b'); R(g, x0, y0 - 1, x1 - x0, 1, '#5a86b5');
+        R(g, x0, y0 + 3, x1 - x0, 1, '#3f6b9b'); R(g, x0, y1 - 1, x1 - x0, 1, '#2a4a70');
+        for (let x = x0; x < x1; x += 10) R(g, x, y0, 1, y1 - y0, '#2a4a70');
+      },
+      parapet(g, x0, w, y, fascia) {                                           // vách tôn sóng quây sân thượng
+        R(g, x0, y + 1, w, fascia - y - 4, '#8fa3b5');
+        for (let x = x0; x < x0 + w; x += 3) R(g, x, y + 1, 1, fascia - y - 4, '#7a8ea0');
+        R(g, x0, y, w, 1, '#5a6e80'); R(g, x0, fascia - 3, w, 3, '#9a958c');
+        for (let x = x0 + 10; x < x0 + w; x += 23) if (hash(x) > 0.4) R(g, x, y + 3, 1, 6, 'rgba(160,96,58,0.7)');
+      },
+      gatePillar(g, px, y0, bot) { R(g, px, y0, 5, bot - y0, '#a8a39a'); R(g, px + 4, y0, 1, bot - y0, '#8a857c'); R(g, px, bot - 14, 5, 14, '#9a948a'); },
+      gateDoor(g, G, top, bot, open) {                                          // cổng sắt lùa sơn xanh
+        const x0 = G.x + 5, w = G.w - 10;
+        if (open) { R(g, x0 + w - 6, top, 6, bot - top, '#3f6b9b'); for (let y = top + 2; y < bot; y += 4) R(g, x0 + w - 6, y, 6, 1, '#2a4a70'); R(g, x0 + w - 7, top, 1, bot - top, '#2a4a70'); return true; }
+        R(g, x0, top, w, bot - top, '#3f6b9b');
+        for (let x = x0 + 2; x < x0 + w; x += 4) R(g, x, top, 1, bot - top, '#5a86b5');
+        R(g, x0, top + 6, w, 1, '#2a4a70'); R(g, x0, bot - 6, w, 1, '#2a4a70'); R(g, x0 + w - 4, (top + bot) >> 1, 2, 3, '#c9ced4');
+        return true;
+      },
+      yard(g, Y, top) {                                                         // tường xi măng, thùng phuy, thau, dép
+        R(g, Y.x, top, Y.w, D.floorY - top, '#b3ada2'); R(g, Y.x, top - 2, Y.w, 2, '#948e83');
+        R(g, Y.x + 6, top + 3, 12, 10, 'rgba(110,100,90,0.25)');
+        const f = D.feet.corridor;
+        for (const bx of [Y.x + 4, Y.x + 15]) { R(g, bx, f - 13, 10, 13, '#3f6b9b'); R(g, bx, f - 13, 10, 1, '#5a86b5'); R(g, bx, f - 9, 10, 1, '#2a4a70'); R(g, bx, f - 4, 10, 1, '#2a4a70'); }   // thùng phuy
+        for (let k = 0; k < 3; k++) R(g, Y.x + 28, f - 3 - k * 2, 11, 2, ['#e5534b', '#3d6fa8', '#f2b705'][k]);   // chồng thau
+        for (let k = 0; k < 4; k++) R(g, Y.x + 42 + (k % 2) * 4, f - 2 - Math.floor(k / 2) * 3, 3, 1, ['#3a3036', '#e5534b'][k % 2]);   // dép
+      },
+    },
+
+    // Phố Trung Tâm: nhà mới, tường trắng, cột ốp lam gỗ, cửa sổ khung đen, lan can kính, sàn gỗ, đèn LED diềm ban đêm
+    tt: {
+      look: {
+        stairs: ['#2b2b33', '#a06a45', '#1f1f26'], post: '#2b2b33',
+        gate: { pillar: ['#e9e6e0', '#c9c5bd', '#2b2b33'], sign: ['#1f1f26', '#3a3a44', '#000000', '#f4f1ea'], bar: '#2b2b33' },
+      },
+      corridor(g, x0, x1, y, h, ground) {                                       // đá lát khổ lớn
+        R(g, x0, y, x1 - x0, h, '#d9d6d0'); R(g, x0, y, x1 - x0, 1, '#ebe8e2');
+        for (let x = x0; x < x1; x += 16) R(g, x, y, 1, h - (ground ? 2 : 0), '#c2beb7');
+        if (h > 9) R(g, x0, y + 8, x1 - x0, 1, '#c2beb7');
+        for (let x = x0 + 5; x < x1; x += 32) R(g, x, y + 2, 4, 1, '#f4f2ee');   // ánh sáng trên đá
+        if (ground) R(g, x0, y + h - 2, x1 - x0, 2, '#8f8a84');
+      },
+      roomFloor(g, r) {                                                         // sàn gỗ
+        R(g, r.x, r.bottom - 3, r.w, 3, '#c9a06a'); R(g, r.x, r.bottom - 3, r.w, 1, '#ddb880');
+        for (let x = r.x + 4; x < r.x + r.w; x += 11) R(g, x, r.bottom - 2, 1, 2, '#a8804e');
+      },
+      window(g, wx, wy, glass, pr) {                                            // cửa sổ lớn khung đen, bậu có chậu cây
+        R(g, wx - 3, wy - 1, 26, 17, '#2b2b33'); R(g, wx - 2, wy, 24, 15, glass); R(g, wx + 9, wy, 1, 15, '#2b2b33');
+        R(g, wx - 1, wy + 1, 2, 9, 'rgba(255,255,255,0.35)');
+        R(g, wx - 4, wy + 16, 28, 2, '#e9e6e0'); R(g, wx - 4, wy + 16, 28, 1, pr[0]);
+      },
+      pillar(g, r, last) {                                                      // cột ốp lam gỗ
+        for (const x of last ? [r.x - 2, r.x + r.w - 2] : [r.x - 2]) {
+          R(g, x, r.top, 4, r.bottom - r.top, '#8a5a3c'); R(g, x + 1, r.top, 1, r.bottom - r.top, '#a8744c'); R(g, x + 3, r.top, 1, r.bottom - r.top, '#6d4c35');
+        }
+      },
+      fascia(g, x, y, w, h) {                                                   // diềm bê tông trắng, đèn LED hắt xuống ban đêm
+        R(g, x, y, w, h, '#f0eeea'); R(g, x, y, w, 1, '#ffffff'); R(g, x, y + h - 1, w, 1, '#2b2b33');
+        if (dark() > 0.4) R(g, x, y + h, w, 1, '#ffe9a8');
+      },
+      rail(g, x0, x1, y0, y1) {                                                 // lan can kính tay vịn đen
+        g.fillStyle = 'rgba(190, 225, 240, 0.45)'; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+        R(g, x0, y0 - 1, x1 - x0, 1, '#2b2b33'); R(g, x0, y1 - 1, x1 - x0, 1, '#2b2b33');
+        for (let x = x0; x < x1; x += 30) { R(g, x, y0, 1, y1 - y0, '#2b2b33'); R(g, x + 4, y0 + 1, 1, 3, 'rgba(255,255,255,0.6)'); }
+      },
+      parapet(g, x0, w, y, fascia) {                                           // sân thượng sàn gỗ, lan can kính, chậu cây
+        R(g, x0, fascia - 3, w, 3, '#a06a45'); for (let x = x0; x < x0 + w; x += 6) R(g, x, fascia - 3, 1, 3, '#7a5236');
+        g.fillStyle = 'rgba(190, 225, 240, 0.4)'; g.fillRect(x0, y + 4, w, fascia - y - 7);
+        R(g, x0, y + 3, w, 1, '#2b2b33'); for (let x = x0; x < x0 + w; x += 30) R(g, x, y + 3, 1, fascia - y - 6, '#2b2b33');
+        for (let x = x0 + 18; x < x0 + w - 8; x += 46) plant(g, x, fascia - 3, '#e9e6e0');
+      },
+      gatePillar(g, px, y0, bot) {
+        R(g, px, y0, 5, bot - y0, '#e9e6e0'); R(g, px + 4, y0, 1, bot - y0, '#c9c5bd'); R(g, px - 1, y0 - 2, 7, 2, '#2b2b33');
+        for (let y = y0 + 8; y < bot; y += 10) R(g, px, y, 5, 1, '#d9d4cc');
+      },
+      gateDoor(g, G, top, bot, open) {                                          // cổng lùa nan ngang đen
+        const x0 = G.x + 5, w = G.w - 10;
+        if (open) { R(g, x0 + w - 5, top, 5, bot - top, '#2b2b33'); for (let y = top + 2; y < bot; y += 3) R(g, x0 + w - 5, y, 5, 1, '#4a4a55'); return true; }
+        for (let y = top; y < bot; y += 3) { R(g, x0, y, w, 2, '#2b2b33'); R(g, x0, y, w, 1, '#4a4a55'); }
+        R(g, x0 + w - 4, (top + bot) >> 1, 2, 4, '#c9ced4');
+        return true;
+      },
+      yard(g, Y, top) {                                                         // tường cây xanh, ghế gỗ, biển giữ xe
+        R(g, Y.x, top, Y.w, D.floorY - top, '#e9e6e0'); R(g, Y.x, top - 2, Y.w, 2, '#2b2b33');
+        const gx = Y.x + 4, gw = Y.w - 8, gh = 20;
+        R(g, gx - 1, top + 3, gw + 2, gh + 2, '#6d4c35');
+        for (let y = top + 4; y < top + 4 + gh; y += 2) for (let x = gx; x < gx + gw; x += 2) R(g, x, y, 2, 2, ['#3d7a44', '#4f9a54', '#2f5f36', '#6aa65a'][Math.floor(hash(x * 5 + y) * 4)]);
+        for (let k = 0; k < 4; k++) R(g, gx + 4 + k * 12, top + 6 + (k % 2) * 8, 2, 2, ['#f28bc0', '#f2b705', '#f4f1ea', '#e5534b'][k]);   // hoa
+        const f = D.feet.corridor;
+        R(g, Y.x + 6, f - 5, 24, 2, '#a06a45'); R(g, Y.x + 6, f - 5, 24, 1, '#c8946a'); R(g, Y.x + 8, f - 3, 2, 3, '#2b2b33'); R(g, Y.x + 26, f - 3, 2, 3, '#2b2b33');   // ghế gỗ
+        plant(g, Y.x + Y.w - 9, f, '#2b2b33');
+      },
+    },
+  };
+  const style = () => STYLES[SC().back];
+
   // ================= Mặt tiền nhà hai bên =================
   function cooker(g, x, y, open, t) {                                           // lò than nướng sườn, khói
     R(g, x, y - 8, 14, 3, '#3a3036'); R(g, x + 1, y - 5, 1, 5, '#3a3036'); R(g, x + 12, y - 5, 1, 5, '#3a3036');
@@ -319,13 +524,49 @@
     },
   };
 
-  // Xe đạp nhìn ngang (dir 1 đầu xe bên phải)
-  function bike(g, x, y, c, dir = 1) {
-    const X = Math.round(x), Y = Math.round(y);
-    for (const wx of [X - 6, X + 3]) { R(g, wx, Y - 6, 5, 1, '#2b2b33'); R(g, wx, Y - 1, 5, 1, '#2b2b33'); R(g, wx - 1, Y - 5, 1, 4, '#2b2b33'); R(g, wx + 5, Y - 5, 1, 4, '#2b2b33'); R(g, wx + 2, Y - 4, 1, 1, '#8a8f99'); }
-    R(g, X - 4, Y - 6, 8, 1, c); R(g, X - 3, Y - 8, 1, 3, c); R(g, X + 1, Y - 8, 1, 3, c); R(g, X - 2, Y - 7, 4, 1, c);
-    R(g, X + (dir > 0 ? -5 : 3), Y - 9, 3, 1, '#3a3036');                    // yên
-    R(g, X + (dir > 0 ? 4 : -5), Y - 10, 1, 4, '#8a8f99'); R(g, X + (dir > 0 ? 3 : -6), Y - 10, 3, 1, '#3a3036');   // ghi đông
+  // Vẽ theo toạ độ riêng của xe (lx tính về phía đầu xe, ly âm là lên trên), dir 1 đầu xe bên phải, -1 lật sang trái
+  const flip = (g, X, Y, dir) => (lx, ly, w, h, c) => R(g, dir > 0 ? X + lx : X - lx - w + 1, Y + ly, w, h, c);
+  function line(P, x0, y0, x1, y1, c, t = 1) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    for (let k = 0; k <= n; k++) P(Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n), t, t, c);
+  }
+  // Bánh xe đạp đường kính 7, nan xoay theo spin
+  const RIM = [[-1, -3], [0, -3], [1, -3], [-2, -2], [2, -2], [-3, -1], [3, -1], [-3, 0], [3, 0], [-3, 1], [3, 1], [-2, 2], [2, 2], [-1, 3], [0, 3], [1, 3]];
+  const SPOKE = [[[-1, -1], [1, 1], [-2, -2]], [[0, -2], [0, 2], [0, -1]], [[1, -1], [-1, 1], [2, -2]], [[-2, 0], [2, 0], [-1, 0]]];
+  function wheel(P, cx, spin) {
+    for (const [dx, dy] of RIM) P(cx + dx, -4 + dy, 1, 1, '#2b2b33');
+    P(cx - 1, -7, 3, 1, '#4b4f5a');                                            // gai vỏ phía trên sáng hơn
+    for (const [dx, dy] of SPOKE[spin & 3]) P(cx + dx, -4 + dy, 1, 1, '#b9bec6');
+    P(cx, -4, 1, 1, '#e3e6ea');
+  }
+  // Xe đạp mini có giỏ trước (sinh viên). x, y: giữa xe, mặt đất. spin: nan bánh xoay (đang chạy)
+  function bike(g, x, y, c, dir = 1, spin = 0, basket = '#e5534b') {
+    const P = flip(g, Math.round(x), Math.round(y), dir), cs = rgb(mix(hexRGB(c), [30, 26, 40], 0.35)), cl = rgb(mix(hexRGB(c), [255, 255, 255], 0.35));
+    wheel(P, -6, spin); wheel(P, 6, spin);
+    P(-9, -8, 5, 1, c); P(-10, -7, 1, 1, c); P(5, -8, 4, 1, c);                 // chắn bùn
+    P(-6, -4, 5, 1, cs);                                                        // gióng sau
+    line(P, -6, -4, -3, -9, cs);                                                // gióng chéo sau
+    line(P, -3, -5, -3, -10, c); P(-2, -10, 1, 5, cs);                          // cọc yên
+    line(P, -2, -5, 3, -9, c); line(P, -2, -6, 3, -10, cl);                     // ống xuống cong (xe mini, khỏi gióng ngang)
+    line(P, 4, -11, 6, -4, c);                                                  // phuộc trước
+    P(-5, -6, 5, 2, '#c9ced4'); P(-5, -6, 5, 1, '#e3e6ea');                     // ốp xích
+    P(-2, -5, 2, 2, '#5b5866');                                                 // giò đạp
+    P(-6, -11, 5, 1, '#2b2b33'); P(-5, -12, 3, 1, '#3a3036');                   // yên
+    P(4, -13, 1, 2, '#8a8f99'); P(2, -14, 4, 1, '#2b2b33'); P(1, -14, 1, 1, '#5b5866');   // ghi đông
+    P(6, -12, 5, 4, '#9aa3ad'); P(7, -11, 3, 2, basket); P(6, -12, 5, 1, '#c9ced4'); P(8, -12, 1, 4, '#c9ced4');   // giỏ trước có túi
+    P(6, -9, 1, 1, '#ffe9a8');                                                  // đèn
+  }
+  // Người đạp xe: nửa trên hình nhân vật ngồi yên, hai chân đạp theo vòng
+  function rider(g, w) {
+    const S = DTC.Sprites, dir = w.dir === 'right' ? 1 : -1, X = Math.round(w.x), Y = Math.round(w.y);
+    const P = flip(g, X, Y, dir), a = w.walkT * 9, pants = w.look.bottomColor || '#3d4a66', dk = rgb(mix(hexRGB(pants), [20, 20, 30], 0.35));
+    const ped = s => [Math.round(-1 + Math.cos(a + s) * 2), Math.round(-4 + Math.sin(a + s) * 2)];
+    const leg = (s, col) => { const [px, py] = ped(s); line(P, -3, -12, 0, -9, col, 2); line(P, 0, -9, px, py - 1, col, 2); P(px, py, 2, 1, '#2b2b33'); };
+    leg(Math.PI, dk);                                                           // chân phía xa
+    bike(g, X, Y, w.c, dir, Math.floor(w.walkT * 12), w.basket);
+    const cv = S.get(w.look, w.dir, 0, 'binh'), cut = S.oy - 7;                 // cắt từ hông lên
+    g.drawImage(cv, 0, 0, cv.width, cut, X - S.ox - 3 * dir, Y - 12 - cut, cv.width, cut);
+    leg(0, pants);                                                              // chân phía gần
   }
   // Xe máy đậu (chú Lâm)
   function moto(g, x, y, c) {
@@ -444,7 +685,7 @@
       const left = rnd() < 0.5, ride = rnd() < (W.bike || 0);
       spawn(ride ? 'xeDap' : 'qua', {
         look: DTC.Looks.random(pickType(W.types), rnd), x: left ? D.outX - 10 : b.x1 + 12, y: LANES[ride ? 2 : 1] + Math.round(rr(-1, 1)),
-        to: left ? b.x1 + 12 : D.outX - 10, speed: ride ? rr(58, 72) : rr(28, 42), c: ['#3d6fa8', '#e5534b', '#4f9a80', '#f28bc0', '#f2b705'][Math.floor(rnd() * 5)],
+        to: left ? b.x1 + 12 : D.outX - 10, speed: ride ? rr(58, 72) : rr(28, 42), c: ['#3d6fa8', '#e5534b', '#4f9a80', '#f28bc0', '#f2b705'][Math.floor(rnd() * 5)], basket: ['#e5534b', '#f2b705', '#4f9a80', '#f4f1ea', '#8a6ad0'][Math.floor(rnd() * 5)],
       });
     }
     const wm = DTC.CONFIG.people.walkMul || 1;
@@ -457,24 +698,40 @@
     }
   }
 
+  // Xe đưa đón công nhân: thân trắng, sọc xanh cam, kính lái đen, bảng chữ LED, cửa gấp, khách ngồi trong, bánh xoay
   function bus(g, w) {
-    const x = Math.round(w.x) - 32, y = Math.round(w.y), r = w.dir === 'right';
-    R(g, x, y - 22, 64, 18, '#f4f1ea'); R(g, x, y - 22, 64, 2, '#d9d4c8'); R(g, x, y - 10, 64, 3, '#3f6b9b');
-    for (let wx = x + 4; wx < x + 58; wx += 9) R(g, wx, y - 19, 7, 6, '#3d4a66');
-    R(g, r ? x + 60 : x, y - 19, 4, 9, '#3d4a66');                              // kính lái
-    g.font = '4px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#3f6b9b'; g.fillText('XE ĐƯA ĐÓN CÔNG NHÂN', x + 32, y - 4.5);
-    R(g, x + 8, y - 4, 8, 4, '#2b2b33'); R(g, x + 48, y - 4, 8, 4, '#2b2b33'); R(g, x + 10, y - 3, 4, 2, '#8a8f99'); R(g, x + 50, y - 3, 4, 2, '#8a8f99');
-    R(g, r ? x + 63 : x, y - 9, 1, 2, '#ffe9a8');
+    const L = 78, dir = w.dir === 'right' ? 1 : -1, X0 = Math.round(w.x) - (dir > 0 ? L / 2 : -L / 2), Y = Math.round(w.y);
+    const P = flip(g, X0, Y, dir), night = dark() > 0.5, spin = Math.floor(w.walkT * 10) & 3;
+    P(2, -1, 74, 2, 'rgba(0,0,0,0.25)');
+    P(1, -26, 75, 19, '#f4f1ea'); P(2, -26, 73, 1, '#ffffff'); P(3, -27, 71, 1, '#e2ded6');
+    P(24, -30, 24, 3, '#c9ced4'); P(25, -31, 22, 1, '#e3e6ea'); P(28, -29, 16, 1, '#a9b0b8');   // máy lạnh trên nóc
+    for (let k = 0, wx = 5; wx + 8 <= 59; k++, wx += 9) {                      // cửa sổ hông + khách
+      P(wx, -24, 8, 8, night ? '#d8b868' : '#2f3a52'); P(wx, -24, 8, 1, night ? '#f0d890' : '#4f6488');
+      if (hash(k * 3.1 + 7) > 0.25) { P(wx + 3, -21, 3, 3, '#2a2226'); P(wx + 2, -18, 5, 2, '#3f6b9b'); if (hash(k + 2) > 0.6) P(wx + 2, -22, 5, 1, '#e5534b'); }
+    }
+    P(61, -24, 6, 16, '#2f3a52'); P(61, -24, 6, 1, '#c9ced4'); P(64, -24, 1, 16, '#c9ced4'); P(60, -8, 8, 1, '#8a8f99');   // cửa gấp
+    P(69, -24, 7, 11, '#2f3a52'); P(71, -23, 1, 4, '#7f96b8'); P(72, -22, 1, 3, '#7f96b8'); P(70, -14, 4, 1, '#1f1a22');   // kính lái
+    P(66, -26, 10, 3, '#1f1a22'); for (let k = 0; k < 5; k++) P(67 + k * 2, -25, 1, 1, '#ff9a3a');   // bảng LED tuyến
+    P(77, -22, 1, 5, '#2b2b33'); P(78, -22, 1, 2, '#2b2b33');                  // gương chiếu hậu
+    P(1, -15, 75, 3, '#3f6b9b'); P(1, -12, 75, 1, '#f28a2a'); P(1, -15, 75, 1, '#5a86b5');   // sọc
+    P(1, -10, 75, 3, '#d9d4c8'); P(1, -7, 75, 1, '#8a8f99');
+    P(75, -10, 2, 2, '#ffe9a8'); P(73, -8, 4, 2, '#2b2b33'); P(0, -14, 1, 4, '#e5534b'); P(0, -8, 3, 2, '#2b2b33');
+    for (const cx of [17, 56]) {                                                // vòm bánh + bánh xe
+      P(cx - 6, -11, 12, 4, '#3a3036');
+      P(cx - 2, -8, 4, 1, '#2b2b33'); P(cx - 3, -7, 6, 1, '#2b2b33'); P(cx - 4, -6, 8, 4, '#2b2b33'); P(cx - 3, -2, 6, 1, '#2b2b33'); P(cx - 2, -1, 4, 1, '#2b2b33');
+      P(cx - 1, -5, 2, 2, '#c9ced4');
+      const [dx, dy] = [[-2, -1], [0, -3], [1, -1], [-1, 0]][spin]; P(cx + dx, -4 + dy, 1, 1, '#8a8f99');
+    }
+    g.font = '4px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#f4f1ea';
+    g.fillText('ĐƯA ĐÓN BẾN LÚA', dir > 0 ? X0 + 32 : X0 - 32, Y - 12.4);
+    if (night) { g.fillStyle = 'rgba(255, 233, 168, 0.18)'; const bx = dir > 0 ? X0 + 77 : X0 - 77 - 24; g.fillRect(bx, Y - 10, 24, 8); }   // đèn pha
   }
+
   function drawWalkers(g) {
     for (const w of walkers.slice().sort((a, b) => a.y - b.y)) {
       if (!onScreen(w.x, 40)) continue;
       if (w.kind === 'bus') { bus(g, w); continue; }
-      if (w.kind === 'xeDap') {
-        DTC.Sprites.draw(g, w.look, w.x, w.y - 5, w.dir, 0, 'binh');
-        bike(g, w.x, w.y, w.c, w.dir === 'right' ? 1 : -1);
-        continue;
-      }
+      if (w.kind === 'xeDap') { rider(g, w); continue; }
       DTC.Sprites.draw(g, w.look, w.x, w.y, w.dir, w.frame, 'binh');
     }
   }
@@ -505,8 +762,8 @@
     // Mặt hẻm, vỉa hè
     R(g, PV.x, D.groundY, PV.w, 20, '#5d5866'); R(g, PV.x, D.groundY, PV.w, 2, '#8c8690');
     R(g, PV.x, D.floorY, PV.w, D.groundY - D.floorY, '#a59d90');
-    R(g, 0, D.floorY, PV.x + PV.w, D.groundY - D.floorY, '#cdbb9f');
-    for (let x = 0; x < PV.x + PV.w; x += 8) R(g, x, D.floorY, 1, D.groundY - D.floorY - 2, '#b7a487');
+    const ST = STYLES[P.scene.back];                                         // kiểu nhà của khu đó
+    ST.corridor(g, 0, PV.x + PV.w, D.floorY, D.groundY - D.floorY, true);
     // Nhà bên trái cổng (lô 1)
     const L = H.lots[1], top = D.floorY - L.floors * 24 - 4;
     R(g, L.x, top, L.w, D.floorY - top, L.color); R(g, L.x + L.w - 3, top, 3, D.floorY - top, rgb(mix(hexRGB(L.color), [0, 0, 0], 0.15)));
@@ -515,28 +772,35 @@
     // Dãy đang bán: hai tầng phòng đóng cửa, cũ theo độ bền
     const offer = DTC.Branch.offer(id), ds = offer ? Object.values(offer.rooms) : [], dur = ds.length ? ds.reduce((a, v) => a + v, 0) / ds.length : 60;
     const grime = Math.max(0, (70 - dur) / 70);
+    const glass = rgb(mix([170, 214, 230], [40, 52, 90], d));
     for (const r of H.rooms) {
       if (r.x > PV.x + PV.w) continue;
-      const F = D.floors[r.floor], c = rgb(mix(hexRGB(r.paint), [120, 110, 100], grime * 0.6));
-      R(g, r.x, F.ceilY, r.w, F.floorY - F.ceilY, c); R(g, r.x, F.ceilY, 1, F.floorY - F.ceilY, '#8f8170');
-      R(g, r.x + 8, F.floorY - 26, 14, 26, '#8b5a3c'); R(g, r.x + 9, F.floorY - 25, 12, 25, '#a06a45'); R(g, r.x + 18, F.floorY - 13, 2, 2, '#ffd166');   // cửa
-      R(g, r.x + 32, F.ceilY + 10, 18, 12, '#6d4c35'); R(g, r.x + 33, F.ceilY + 11, 16, 10, d > 0.5 ? '#ffd98a' : '#aad6e6'); R(g, r.x + 41, F.ceilY + 11, 1, 10, '#6d4c35');
-      if (grime > 0.3) { R(g, r.x + 4, F.ceilY + 2, 6, 3, 'rgba(90,80,70,0.35)'); R(g, r.x + 50, F.floorY - 8, 5, 6, 'rgba(90,80,70,0.3)'); }   // vệt ố
-      R(g, r.x, F.ceilY - 7, r.w, 7, '#b9a48a'); R(g, r.x, F.ceilY - 7, r.w, 1, '#d4c3a8');
-      if (r.floor) { R(g, r.x, F.floorY + 7, r.w, 1, '#5b5866'); for (let x = r.x; x < r.x + r.w; x += 4) R(g, x, F.floorY + 7, 1, 6, '#5b5866'); }   // lan can
+      const F = D.floors[r.floor], c = rgb(mix(hexRGB(r.paint), [120, 110, 100], grime * 0.6)), box = { x: r.x, w: r.w, top: F.ceilY, bottom: F.floorY };
+      R(g, r.x, F.ceilY, r.w, F.floorY - F.ceilY, c);
+      ST.roomFloor(g, box);
+      R(g, r.x + 40, F.floorY - 27, 14, 24, '#8b5a3c'); R(g, r.x + 41, F.floorY - 26, 12, 23, '#a06a45'); R(g, r.x + 50, F.floorY - 14, 2, 2, '#ffd166');   // cửa phòng đóng
+      ST.window(g, r.x + 12, F.ceilY + 7, glass, DTC.Palette.ramp(r.paint));
+      if (grime > 0.3) { R(g, r.x + 4, F.ceilY + 2, 6, 3, 'rgba(90,80,70,0.35)'); R(g, r.x + 30, F.floorY - 9, 5, 6, 'rgba(90,80,70,0.3)'); }   // vệt ố
+      ST.pillar(g, box, false);
+      ST.fascia(g, r.x - 2, F.ceilY - 7, r.w + 4, 7, false);
+      if (r.floor) ST.corridor(g, r.x - 2, r.x + r.w + 2, F.floorY, 10, false);
     }
+    ST.rail(g, 34, PV.x + PV.w, D.floors[1].walk - 7, D.floors[1].walk + 1);
     // Cổng + bảng tên + bảng SANG LẠI
     const y0 = D.ceilY - 12;
-    for (const px of [0, 29]) { R(g, px, y0, 5, D.groundY - y0, '#dccaa8'); R(g, px + 4, y0, 1, D.groundY - y0, '#b8a684'); }
-    R(g, 3, y0, 28, 13, '#2f6e5a'); R(g, 3, y0, 28, 1, '#4f9a80');
-    R(g, 7, y0 + 4, 20, 1, '#cfe6da'); R(g, 9, y0 + 8, 16, 1, '#cfe6da');          // chữ tên dãy (nhỏ quá, vẽ vạch)
-    R(g, 47, D.ceilY - 4, 1, 6, '#5b5866');
-    R(g, 34, D.ceilY + 2, 27, 16, '#f4f1ea'); R(g, 34, D.ceilY + 2, 27, 1, '#c8443a'); R(g, 34, D.ceilY + 17, 27, 1, '#d9d4c8');
-    g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a'; g.fillText('SANG', 47.5, D.ceilY + 9); g.fillText('LẠI', 47.5, D.ceilY + 16);
+    for (const px of [0, 29]) ST.gatePillar(g, px, y0, D.groundY);
+    const sg = ST.look.gate.sign;
+    R(g, 3, y0, 28, 13, sg[0]); R(g, 3, y0, 28, 1, sg[1]);
+    R(g, 7, y0 + 4, 20, 1, sg[3]); R(g, 9, y0 + 8, 16, 1, sg[3]);          // chữ tên dãy (nhỏ quá, vẽ vạch)
+    for (let x = 6; x < 29; x += 3) R(g, x, D.ceilY + 4, 1, D.groundY - D.ceilY - 5, ST.look.gate.bar);   // cổng đóng
+    R(g, 5, D.ceilY + 4, 24, 1, ST.look.gate.bar);
+    R(g, 9, D.ceilY + 4, 1, 4, '#5b5866'); R(g, 24, D.ceilY + 4, 1, 4, '#5b5866');                // bảng treo trên cổng
+    R(g, 5, D.ceilY + 8, 24, 15, '#f4f1ea'); R(g, 5, D.ceilY + 8, 24, 1, '#c8443a'); R(g, 5, D.ceilY + 22, 24, 1, '#d9d4c8');
+    g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a'; g.fillText('SANG', 17, D.ceilY + 14); g.fillText('LẠI', 17, D.ceilY + 21);
     // Hàng xóm chính (nếu đứng bên này) + chủ cũ ở cổng
     const n = P.scene.neighbor;
     if (n && n.lot === 1 && isOpen(n.open)) DTC.Sprites.draw(g, DTC.Looks.fixed(n.id), n.x, KEEP_Y, 'right', 0, 'binh');
-    DTC.Sprites.draw(g, DTC.Looks.fixed(P.sale.owner), 17, D.floorY + 10, 'down', 0, 'vui');
+    DTC.Sprites.draw(g, DTC.Looks.fixed(P.sale.owner), 17, D.floorY + 12, 'down', 0, 'vui');
     if (P.scene.back === 'dh') bike(g, 88, D.floorY + 7, '#3d6fa8');
     if (P.scene.back === 'kcn') moto(g, -44, D.floorY + 8, '#3f6b9b');
     if (d > 0.5) { g.fillStyle = 'rgba(16,20,48,' + (DTC.Clock.darkness() * 0.7).toFixed(2) + ')'; g.fillRect(PV.x, PV.y, PV.w, PV.h); }
@@ -545,6 +809,9 @@
 
   DTC.module('BranchScene', {
     back(g, v) { const f = BACKS[SC().back]; if (!f) return false; f(g, v); return true; },
+    // Kiểu nhà trọ của khu đang đứng (scene.js): vẽ thay một phần → true; look(name) màu riêng hoặc null
+    part(name, ...a) { const S = style(), f = S && S[name]; if (typeof f !== 'function') return false; return f(...a) !== false; },
+    look(name) { const S = style(); return (S && S.look[name]) || null; },
     front(g, k, L, gy) { const f = FRONTS[L.kind]; if (!f) return false; f(g, L, gy); return true; },
     get sign() { return here().sign || DTC.Props.title(); },
     preview,
