@@ -8,8 +8,19 @@
 //   - Hẻm 47 và Trọ Xanh cùng hẻm (Props.alley): mình đứng bên này vẫn đi qua gõ cửa được → coi như có người coi (thu đủ, không bỏ bê).
 //   Dừng khi vắng chủ: chuyện cuộc đời, người đặc biệt, người cũ quay lại, tình huống, gõ cửa từng phòng, tiệc (không gọi các hệ thống đó).
 //   Mọi việc chạy trên dữ liệu dãy kia bằng Props.run (đổi chỗ tạm), Props.sim = id lúc đó (People không dựng người, UI không báo).
-// state.away = { log: { id: { in: [{ call, room, rent }], fix: tiền, broke: số món, wage: lương } } } (xoá khi sang tháng)
-// Sự kiện: away:rent { id, tenant, price }
+// Bước 3B: QUẢN LÝ GỌI. Tình huống của dãy vắng chủ (hàng chờ ghi prop, js/systems/situations.js) tới giờ thì fire():
+//   - chuyện chung (không dính người thuê / người làm dãy đó): hiện như thường, hệ quả chạy trên dãy đó;
+//   - cùng hẻm (Trọ Xanh ↔ hẻm 47): hiện như thường, tiêu đề ghi tên dãy (mình chạy qua là tới);
+//   - chuyện lớn (bigOk: người đặc biệt, cuộc đời, bàn giao) không gọi: chờ mình tới (state.away.wait), quá C.waitDays ngày thì quản lý tự xử;
+//   - có quản lý, tháng này dãy đó chưa gọi đủ C.calls cuộc: "📞 Anh Phát gọi từ Làng Đại Học", chọn như tình huống thường;
+//   - còn lại: quản lý tự chọn phương án tốt (Staff.bestChoice), không có quản lý thì chọn lười; chỉ báo tin (toast, log.news).
+//   Mỗi tháng dãy vắng chủ cũng được bốc 1–2 tình huống (remoteOk: tình huống của người thuê, không phải chuyện riêng hẻm 47).
+//   Người quen lên quản lý dãy thứ hai (offerCheck, mỗi dãy một lần, khi mình đứng hẻm 47 mà dãy kia chưa có quản lý):
+//   bé Ngân trông tiệm từ bậc Giỏi xin qua (c4-ngan-quan-ly), không thì anh Phát xin chuyển qua (c4-phat-qua).
+// state.away = { log: { id: { in: [{ call, room, rent }], fix: tiền, broke: số món, wage: lương, news: [{ title, choice, by }] } },
+//                wait: [{ key, id, who, other, prop, at (ngày tuyệt đối) }], calls: { m, n: { id: số cuộc } },
+//                asked: { id: true } (đã hỏi người quen lên quản lý), offer: { prop, who: 'ngan' | 'phat' } }
+// Sự kiện: away:rent { id, tenant, price } · away:wait { id, sit } · away:call { id, sit } · away:news { id, title, choice, by }
 (function () {
   const U = DTC.util;
   const P = () => DTC.data.props;
@@ -22,25 +33,43 @@
     payAsk: [0.7, 0.7, 0.9, 0.9],   // người hay khất trả bao nhiêu khi quản lý thu (theo bậc)
     payNoMgr: 0.6,
     neglect: -2,              // hài lòng mỗi tháng khi không ai coi
+    calls: 2,                 // quản lý gọi tối đa mỗi tháng mỗi dãy
+    waitDays: 7,              // chuyện lớn chờ mình tới, quá số ngày này quản lý tự xử
+    offerAfter: 2,            // sang tên xong bao nhiêu ngày thì người quen xin lên quản lý
   };
+  const dayAbs = () => DTC.state.time.m * DTC.CONFIG.time.daysPerMonth + DTC.state.time.day;
+  const cap = s => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  // Chuyện riêng hẻm 47 / thế giới chung: không bốc cho dãy vắng chủ
+  const LOCAL = /^(sp|life|c4|tx|ev|mt|ks|ct|hui|nha|hood|nl|tn|t3)-/;
+  // Chuyện lớn: chờ mình tới
+  const BIG = /^(sp|life|c4)-/;
   const r10k = n => Math.round(n / 10000) * 10000;
   const r50 = n => Math.round(n / 50000) * 50000;
 
   DTC.module('Away', {
     C,
-    newGame(s) { s.away = { log: {} }; },
-    afterLoad(s) { if (!s.away) this.newGame(s); },
+    newGame(s) { s.away = { log: {}, wait: [], calls: { m: -1, n: {} }, asked: {}, offer: null }; },
+    afterLoad(s) {
+      if (!s.away) this.newGame(s);
+      const a = s.away;
+      if (!a.wait) a.wait = [];
+      if (!a.calls) a.calls = { m: -1, n: {} };
+      if (!a.asked) a.asked = {};
+      if (a.offer === undefined) a.offer = null;
+    },
 
     init() {
-      DTC.on('day:start', () => this.day());
+      DTC.on('day:start', () => { this.day(); this.waitCheck(); this.offerCheck(); });
       DTC.on('month:end', () => this.payStaff());
       DTC.on('month:start', () => { if (DTC.state.away) DTC.state.away.log = {}; });
+      DTC.on('prop:change', ({ to }) => this.arrive(to));
+      DTC.on('situation:remote', e => this.news(e));
     },
 
     get ready() { return !!(DTC.state && DTC.state.away && DTC.Props.ready); },
     // Các dãy đang vắng chủ
     ids() { return this.ready ? DTC.Props.owned.filter(id => id !== DTC.Props.cur) : []; },
-    log(id) { const L = DTC.state.away.log; return L[id] || (L[id] = { in: [], fix: 0, broke: 0, wage: 0 }); },
+    log(id) { const L = DTC.state.away.log; L[id] = L[id] || { in: [], fix: 0, broke: 0, wage: 0 }; if (!L[id].news) L[id].news = []; return L[id]; },
     // Cùng hẻm với chỗ mình đang đứng (hẻm 47 ↔ Trọ Xanh)
     near(id) { return DTC.Props.alley(id) && DTC.Props.inAlley; },
     // Quản lý của dãy id: { call, tier, look } hoặc null (gọi được cả khi không đứng ở đó)
@@ -56,6 +85,144 @@
       const id = DTC.Props.sim;
       if (!id || !this.ready || this.watched(id)) return [];
       return [{ v: C.neglect, why: 'chủ trọ bỏ bê' }];
+    },
+
+    // ----- Quản lý gọi (Bước 3B) -----
+    // Tình huống bốc được cho dãy vắng chủ: chuyện của người thuê, không phải chuyện riêng hẻm 47
+    remoteOk(x) { return !!x.who && x.who !== 'none' && !LOCAL.test(x.id) && !x.roof; },
+    // Chuyện dính tới dãy đó (người thuê / người làm / bàn giao): không thì là chuyện chung, hiện như thường
+    bound(x, q) { return !!q.who || (!!x.who && x.who !== 'none') || /^(nl|tn|c4|ch)-/.test(x.id); },
+    big(x) { return BIG.test(x.id) || !!x.big; },
+    waits(id) { const w = this.ready ? DTC.state.away.wait : []; return id ? w.filter(x => x.prop === id) : w; },
+    callsLeft(id) {
+      const c = DTC.state.away.calls, m = DTC.state.time.m;
+      if (c.m !== m) { c.m = m; c.n = {}; }
+      return C.calls - (c.n[id] || 0);
+    },
+    // Lựa chọn khi không hỏi mình: quản lý chọn phương án tốt (chuyện nhỏ), không thì lựa chọn lười / rẻ nhất
+    decide(x, inst, mgr) {
+      const best = mgr ? DTC.Staff.bestChoice(x, inst, true) : null;
+      if (best != null) return best;
+      const lazy = x.choices.findIndex(c => c.lazy);
+      if (lazy >= 0) return lazy;
+      let i = 0;
+      x.choices.forEach((c, k) => { if ((c.cost || 0) < (x.choices[i].cost || 0)) i = k; });
+      return i;
+    },
+    // Mục hàng chờ q của dãy q.prop tới giờ mà mình không đứng ở đó (Situations.update gọi)
+    fire(q, x) {
+      const id = q.prop, Sit = DTC.Situations, run = extra => DTC.Props.run(id, () => Sit.fire(q, x, extra));
+      if (!this.bound(x, q)) return run({ inst: { prop: id } });
+      if (this.near(id)) return run({ inst: { prop: id, near: true } });
+      if (this.big(x)) {
+        DTC.state.away.wait.push({ key: q.key, id: q.id, who: q.who || null, other: q.other || null, prop: id, at: dayAbs() });
+        DTC.emit('away:wait', { id, sit: x });
+        return true;
+      }
+      const mgr = this.manager(id);
+      if (mgr && this.callsLeft(id) > 0) {
+        const ok = run({ inst: { prop: id, call: mgr.call } });
+        if (ok) { const n = DTC.state.away.calls.n; n[id] = (n[id] || 0) + 1; DTC.emit('away:call', { id, sit: x }); }
+        return ok;
+      }
+      return run({ inst: { prop: id, by: mgr ? mgr.call : null }, decide: (sx, inst) => this.decide(sx, inst, !!mgr) });
+    },
+    // Tới dãy có chuyện chờ: hiện từng chuyện như thường
+    arrive(to) {
+      if (!this.ready) return;
+      const a = DTC.state.away, list = a.wait.filter(w => w.prop === to);
+      if (!list.length) return;
+      a.wait = a.wait.filter(w => w.prop !== to);
+      for (const w of list) { const x = DTC.data.situations.find(s => s.id === w.id); if (x) DTC.Situations.fire(w, x); }
+    },
+    // Chờ quá lâu: quản lý tự xử (không có quản lý thì chọn lười)
+    waitCheck() {
+      if (!this.ready) return;
+      const a = DTC.state.away, now = dayAbs();
+      for (const w of a.wait.slice()) {
+        if (now - w.at < C.waitDays && DTC.Props.has(w.prop)) continue;
+        a.wait = a.wait.filter(o => o !== w);
+        const x = DTC.data.situations.find(s => s.id === w.id);
+        if (!x || !DTC.Props.has(w.prop)) continue;
+        if (w.prop === DTC.Props.cur) { DTC.Situations.fire(w, x); continue; }
+        const mgr = this.manager(w.prop);
+        DTC.Props.run(w.prop, () => DTC.Situations.fire(w, x, { inst: { prop: w.prop, by: mgr ? mgr.call : null, late: true }, decide: (sx, inst) => this.decide(sx, inst, !!mgr) }));
+      }
+    },
+    // Tin quản lý báo (tự xử): ghi sổ tháng, toast
+    news({ inst, title, text, choice }) {
+      if (!inst || !inst.prop || inst.prop === DTC.Props.standing) return;
+      const id = inst.prop, short = DTC.Props.short(id), by = inst.by;
+      this.log(id).news.push({ title, choice, by });
+      const head = by ? '📞 ' + cap(by) + (inst.late ? ' đợi không được, tự xử' : ' tự xử') : '📰 Tin từ ' + short;
+      DTC.UI.toast(head + ' (' + short + '): ' + title + (choice ? ' → “' + choice + '”' : '') + (text ? '. ' + text : ''), 6000);
+      DTC.emit('away:news', { id, title, choice, by });
+    },
+
+    // ----- Người quen lên quản lý dãy thứ hai -----
+    offerCheck() {
+      if (!this.ready || !DTC.Staff.on || !DTC.Props.atHome || DTC.Props.sim) return;
+      const a = DTC.state.away, b = DTC.state.branch;
+      if (a.offer || !b || !b.own || a.asked[b.own] || DTC.Situations.waiting('c4-ngan-quan-ly') || DTC.Situations.waiting('c4-phat-qua')) return;
+      const id = b.own;
+      if (DTC.Props.alley(id) || !(b.hand && b.hand.done) || this.manager(id)) return;    // Trọ Xanh cùng hẻm: mình coi được
+      const seen = a.seen || (a.seen = {});               // ngày đầu thấy đã bàn giao xong: đợi vài ngày rồi người quen mới xin
+      if (seen[id] == null) seen[id] = dayAbs();
+      if (dayAbs() - seen[id] < C.offerAfter) return;
+      const ngan = DTC.Shop.staff, phat = DTC.Staff.get('quanly');
+      let who = null;
+      if (ngan && ngan.known === 'ngan' && ngan.tier >= 2 && ngan.quitAt == null) who = 'ngan';
+      else if (phat && phat.known === 'phat' && phat.quitAt == null) who = 'phat';
+      a.asked[id] = true;
+      if (!who) return;
+      a.offer = { prop: id, who };
+      DTC.Situations.schedule(who === 'ngan' ? 'c4-ngan-quan-ly' : 'c4-phat-qua', null, null, DTC.state.time.day + (who === 'ngan' ? 0.75 : 0.35));
+    },
+    get offerLook() {
+      const o = this.ready && DTC.state.away.offer;
+      const p = o && (o.who === 'ngan' ? DTC.Shop.staff : DTC.Props.run(DTC.Props.home, () => DTC.Staff.get('quanly')));
+      return p ? p.look : DTC.Looks.fixed(o && o.who === 'phat' ? 'anhPhat' : 'beNgan');
+    },
+    // Chữ {ql:day|short|thang}
+    text(f) {
+      const o = this.ready && DTC.state.away.offer;
+      if (!o) return '';
+      if (f === 'day') return DTC.Props.title(o.prop);
+      if (f === 'short') return DTC.Props.short(o.prop);
+      if (f === 'thang') { const st = DTC.Shop.staff; return Math.max(1, DTC.state.time.m - (st && st.since != null ? st.since : DTC.state.time.m)) + ' tháng'; }
+      return '';
+    },
+    // Đổi người làm từ chỗ này qua quản lý dãy kia (giữ bậc, tính cách, nét riêng; lương theo bậc ở vị trí quản lý, không thấp hơn lương cũ)
+    promote(p, to) {
+      const H = DTC.Hire, base = DTC.Staff.info('quanly').wage;
+      const keep = ['pid', 'name', 'call', 'self', 'gender', 'age', 'look', 'tier', 'mood', 'trait', 'known', 'lvM', 'hoc', 'sour', 'sourUntil'];
+      const person = { role: 'quanly', nam: false, intro: '', note: '', vibe: null, poached: false, quitAt: null };
+      for (const k of keep) if (p[k] !== undefined) person[k] = JSON.parse(JSON.stringify(p[k]));
+      person.wage = Math.max(p.wage || 0, Math.round(base * H.tier(p.tier).wage / 50000) * 50000);
+      person.lvM = DTC.state.time.m;
+      return DTC.Props.run(to, () => DTC.Staff.hire('quanly', person));
+    },
+    // { away: 'nganLen' | 'nganO' | 'phatQua' | 'phatO' }
+    sitEffect(e, who, ctx) {
+      if (!e.away) return false;
+      const a = DTC.state.away, o = a.offer;
+      a.offer = null;
+      if (!o || !DTC.Props.has(o.prop)) return true;
+      if (e.away === 'nganLen') {
+        const p = DTC.Shop.staff;
+        if (!p || DTC.Props.run(o.prop, () => DTC.Staff.get('quanly'))) return true;
+        const copy = JSON.parse(JSON.stringify(p));
+        DTC.Shop.fire();
+        this.promote(copy, o.prop);
+      } else if (e.away === 'phatQua') {
+        const p = DTC.Props.run(DTC.Props.home, () => DTC.Staff.get('quanly'));
+        if (!p || DTC.Props.run(o.prop, () => DTC.Staff.get('quanly'))) return true;
+        const copy = JSON.parse(JSON.stringify(p));
+        DTC.Props.run(DTC.Props.home, () => DTC.Staff.fire('quanly'));
+        this.promote(copy, o.prop);
+      }
+      DTC.emit('hire:change', {});
+      return true;
     },
 
     // ----- Mỗi ngày -----

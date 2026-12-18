@@ -32,6 +32,8 @@
     const T = DTC.data.hire.tiers;
     card.appendChild(el('p', 'rp-note', 'Mỗi việc một người. Lương trả cuối tháng theo ngày làm. Bậc tay nghề: ' + T.map(t => '★'.repeat(t.star) + ' ' + t.name).join(' · ')
       + '. Bậc cao làm được nhiều hơn, lương cũng cao hơn. Tính cách thật phải nhận làm rồi mới biết.'));
+    // Chương 4: mỗi dãy người làm riêng, tìm người thì người ta tới dãy đang đứng (trông tiệm: tiệm ở hẻm 47)
+    if (DTC.Props.many) card.appendChild(el('p', 'rp-note hr-prop', '🏠 Người làm dãy trọ của ' + DTC.Props.title() + '. Muốn tìm người cho dãy khác thì qua dãy đó (Bản đồ) rồi mở bảng này.'));
     let lockedDay = false;
     for (const r of DTC.data.hire.roles) {
       if (!Hr.open(r.id)) {
@@ -138,7 +140,11 @@
     init() {
       $('hire').addEventListener('click', e => { if (e.target.id === 'hire') close(); });   // bấm ra ngoài: đóng
       DTC.UI.live('hire', render, ['day:start', 'money:change', 'hire:change', 'staff:change', 'shop:hire', 'shop:fire', 'chapter:start', 'shop:upgrade']);
-      DTC.on('hire:arrive', ({ cand: c }) => DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng ' + (c.role === 'tiem' ? 'trước tiệm' : 'ở cổng') + '. Bấm vào để gặp.', 5000));
+      DTC.on('hire:arrive', ({ cand: c }) => {
+        // Chương 4: người tới dãy khác chỗ mình đứng thì ghi tên dãy, gặp bằng bảng Người làm khi tới đó
+        const P = DTC.Props, at = c.prop || P.home, there = P.many && at !== P.standing;
+        DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng ' + (c.role === 'tiem' ? 'trước tiệm' : 'ở cổng') + (there ? ' ' + P.short(at) + '. Qua đó để gặp.' : '. Bấm vào để gặp.'), 5000);
+      });
       DTC.on('hire:leave', ({ cand: c, haggle }) => { if (!haggle) DTC.UI.toast(H().say(c, DTC.data.hire.leave), 3500); });
       DTC.on('hire:sulk', () => DTC.UI.toast('Chú Bảy hơi buồn vì mình không nhận cháu chú. (Thân chú Bảy −' + DTC.data.hire.refer.sulk + ')', 4500));
     },

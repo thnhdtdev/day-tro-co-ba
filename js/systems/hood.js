@@ -123,6 +123,8 @@
 
     // Thao tác tình huống (situations.js gọi trước): { hood: n } · { close: { người: n } }
     effect(e, who, ctx) {
+      // Chương 4: chuyện xảy ra ở dãy ngoài hẻm 47 (khu khác) không làm hàng xóm hẻm 47 khen / chê
+      if ((e.hood != null || e.close) && DTC.Props && DTC.Props.ready && !DTC.Props.alley(DTC.Props.cur)) return true;
       if (e.hood != null) { this.shift(e.hood, ctx && ctx.title ? ctx.title : 'Chuyện trong dãy'); return true; }
       if (e.close) { for (const [id, v] of Object.entries(e.close)) this.addClose(id, v); return true; }
       return false;

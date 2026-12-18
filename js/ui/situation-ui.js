@@ -11,15 +11,26 @@
   // "Không hỏi lại": lần chơi này (tới khi tải lại trang, không lưu) tình huống đó tự chọn như lần trước. { id tình huống: số thứ tự lựa chọn }
   const remember = {};
 
-  function show(inst, auto, autoResult, fromChip) {
+  // Chương 4: chuyện của dãy khác (inst.prop) dựng hộp trên dữ liệu dãy đó (chữ, người, lựa chọn đúng dãy)
+  function show(inst, auto, autoResult, fromChip) { return DTC.Situations.within(inst, () => show0(inst, auto, autoResult, fromChip)); }
+  function show0(inst, auto, autoResult, fromChip) {
     const info = DTC.Situations.info(inst), x = info.sit, who = info.who;
     if (!auto && !fromChip && remember[x.id] != null) return replay(inst, x, remember[x.id]);
     DTC.Sound.play('event');
-    const look = x.face === 'tn' ? DTC.Hire.subjectLook : x.face === 'nl' || (x.face && x.face.startsWith('nl:')) ? DTC.Staff.face(x.face) : x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face && x.face.startsWith('ct:') ? DTC.Spots.look(x.face.slice(3)) : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
-    const face = look && (!who || x.faceOver || x.face === 'kiosk' || x.face.startsWith('ct:')) ? DTC.Sprites.portrait(look, 'binh') : who ? DTC.Sprites.portrait(who.look, 'buon') : null;
+    const look = x.face === 'ql' ? DTC.Away.offerLook : x.face === 'tn' ? DTC.Hire.subjectLook : x.face === 'nl' || (x.face && x.face.startsWith('nl:')) ? DTC.Staff.face(x.face) : x.face === 'kiosk' ? DTC.Kiosk.ownerLook : x.face && x.face.startsWith('ct:') ? DTC.Spots.look(x.face.slice(3)) : x.face ? DTC.Looks.fixed(x.face) : null;   // face: người ngoài dãy (chú Hai, cô Tư…), 'kiosk' = chủ tiệm ki-ốt
+    let face = look && (!who || x.faceOver || x.face === 'kiosk' || x.face.startsWith('ct:')) ? DTC.Sprites.portrait(look, 'binh') : who ? DTC.Sprites.portrait(who.look, 'buon') : null;
+    // Quản lý gọi từ dãy vắng chủ: chân dung quản lý, tiêu đề "📞 Anh Phát gọi từ …" · cùng hẻm: tiêu đề ghi tên dãy
+    let title = info.title, text = [info.say], call = null;
+    if (inst.call && !auto) {
+      const mgr = DTC.Away.manager(inst.prop);
+      if (mgr && mgr.look) face = DTC.Sprites.portrait(mgr.look, 'binh');
+      title = '📞 ' + cap(inst.call) + ' gọi từ ' + DTC.Props.title(inst.prop);
+      text = ['Chuyện: ' + info.title + '.', info.say];
+      call = true;
+    } else if (inst.prop && inst.prop !== DTC.Props.standing) title = info.title + ' (' + DTC.Props.short(inst.prop) + ')';
     if (auto) {
       DTC.UI.modal({
-        face, title: info.title, text: [info.say].concat(autoResult ? [autoResult] : []),
+        face, title, text: text.concat(autoResult ? [autoResult] : []),
         buttons: x.id === 'review'
           ? [{ label: 'Xem nhóm review', onClick: () => DTC.ReviewsUI.open() }, { label: 'Ok', kind: 'alt' }]
           : [{ label: 'Ok' }],
@@ -36,7 +47,7 @@
       const left = inst.due - DTC.state.time.day;
       buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: checked => { keep(checked, -1); DTC.Situations.later(inst); renderChips(); } });
     }
-    DTC.UI.modal({ face, title: info.title, text: [info.say], buttons, auto: { sec: DTC.CONFIG.situations.autoSec, index: autoIndex(x, inst) },
+    DTC.UI.modal({ face, title, text, buttons, cls: call ? 'call' : null, auto: { sec: DTC.CONFIG.situations.autoSec, index: autoIndex(x, inst) },
       check: x.once || x.fixed || /^(sp|tx|ev|ks|ct|hui)-/.test(x.id) ? null : { label: 'Không hỏi lại (lần chơi này tự chọn như vậy)' } });   // chuyện chỉ xảy ra một lần: khỏi hỏi
   }
 

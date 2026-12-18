@@ -776,4 +776,21 @@ DTC.data.situations = [
       { label: 'Bắt tay chào chú', lazy: true, effects: [{ c4: 'tien' }], result: 'Chú Hai nắm chặt tay: “Có dịp về quê chú chơi nha.” Xe chạy, đầu hẻm vắng hẳn.' },
     ],
   },
+  // ----- Chương 4 Bước 3B: người quen lên quản lý dãy thứ hai (js/systems/away.js offerCheck) -----
+  {
+    id: 'c4-ngan-quan-ly', face: 'ql', title: 'Bé Ngân xin lên quản lý', who: 'none', scheduled: true,
+    say: 'Tối dọn quầy xong, bé Ngân đứng xoắn vạt áo: “Anh chủ ơi, {ql:day} chưa có ai coi hén? Em trông tiệm {ql:thang} rồi, sổ sách em rành. Em muốn thử sức!”',
+    choices: [
+      { label: 'Cho bé qua quản lý {ql:short}', effects: [{ away: 'nganLen' }], result: 'Bé Ngân nhảy cẫng lên: “Em hứa không làm anh chủ thất vọng!” Tiệm tạp hoá giờ cần người trông mới (Tìm người làm).' },
+      { label: 'Giữ bé ở tiệm', lazy: true, effects: [{ away: 'nganO' }], result: 'Bé Ngân cười: “Dạ, vậy em trông tiệm tiếp. Khi nào anh chủ cần thì kêu em nha.”' },
+    ],
+  },
+  {
+    id: 'c4-phat-qua', face: 'ql', title: 'Anh Phát xin qua dãy mới', who: 'none', scheduled: true,
+    say: 'Anh Phát gãi đầu: “Bên {ql:day} không có ai coi, để em qua đó cho. Hẻm 47 giờ quen nếp rồi, anh chủ kiếm người mới coi cũng dễ.”',
+    choices: [
+      { label: 'Cho anh Phát qua {ql:short}', effects: [{ away: 'phatQua' }], result: 'Anh Phát xách cặp đi liền: “Có gì em gọi anh chủ nha.” Hẻm 47 giờ cần quản lý mới (Tìm người làm).' },
+      { label: 'Giữ anh Phát ở hẻm 47', lazy: true, effects: [{ away: 'phatO' }], result: 'Anh Phát gật đầu: “Dạ. Vậy anh chủ nhớ kiếm người coi bên đó nha, bỏ không lâu là khách than.”' },
+    ],
+  },
 ];

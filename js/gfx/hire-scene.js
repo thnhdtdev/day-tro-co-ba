@@ -18,7 +18,7 @@
 
   function update(dt) {
     if (!DTC.Hire || !DTC.Hire.ready) return;
-    const list = DTC.Hire.cands(), away = night();
+    const list = DTC.Hire.present, away = night();   // Chương 4: chỉ người xin việc của dãy đang đứng
     for (const c of list) {
       const s = spot(c, list);
       let w = walkers[c.pid];
@@ -60,7 +60,8 @@
   DTC.module('HireScene', {
     init() {
       DTC.Render.layer('xin-viec', 20.7, draw);
-      DTC.on('hire:take', ({ cand }) => { delete walkers[cand.pid]; });   // nhận làm: đi làm theo giờ (staff-scene / quầy tiệm)
+      DTC.on('hire:take', ({ cand }) => { delete walkers[cand.pid]; });
+      DTC.on('prop:change', () => { for (const k of Object.keys(walkers)) delete walkers[k]; });   // Chương 4: qua dãy khác, người chờ ở dãy cũ không đi ra   // nhận làm: đi làm theo giờ (staff-scene / quầy tiệm)
     },
     update(dt) { update(dt); },
     // Bấm trúng người đang đứng chờ: mở thẻ phỏng vấn

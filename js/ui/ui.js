@@ -82,6 +82,7 @@
     current = opts;
     shownAt = performance.now();
     $('modal-title').textContent = opts.title || '';
+    $('modal').classList.toggle('call', opts.cls === 'call');   // Chương 4: quản lý gọi điện (khung điện thoại)
     const face = $('modal-face');
     face.innerHTML = '';
     face.hidden = !opts.face;
