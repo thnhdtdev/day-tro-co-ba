@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.5.0', versionNote: 'Chương 1–3 · Nhà mình',
+  version: '0.5.1', versionNote: 'Chương 1–3 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -12990,13 +12990,16 @@ DTC.State = {
 //   · nhờ người quen thì chú Bảy dắt cháu tới (tn-gioi-thieu) · người bị trả giá (sour) dễ nghỉ · nét riêng có tác dụng (fx…).
 //   Người đang làm có thêm: lvM (tháng nhận / lên bậc lần trước), hoc, poached, sourUntil, quitAt (người trông tiệm cũng vậy).
 // state.hire = { seq, hunts: { vị trí: { ch, at: [lúc tới] } }, cands: [người + { arrive, leaveAt, ch, refer }], met: { người quen: true },
-//                sub: { role, pid, kind } (người tình huống tn-… đang nói tới), refer: { vị trí: true } }
+//                sub: { role, pid, kind } (người tình huống tn-… đang nói tới), refer: { vị trí: true }, abs: true }
+//   Lúc tới / lúc về tính theo ngày liên tục cả ván (Hire.now() = tháng × 30 + ngày + phần ngày), không theo ngày trong tháng:
+//   trước bản 0.5.1 tìm người mấy ngày cuối tháng thì người hẹn "ngày 31, 32" không bao giờ tới, tin tìm người treo mãi (afterLoad sửa ván cũ).
 // Sự kiện: hire:change · hire:arrive { cand } · hire:leave { cand } · hire:take { cand, role, sour } · hire:up { role, person }
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.hire;
   const S = () => DTC.state.hire;
-  const now = () => DTC.state.time.day + DTC.state.time.t;
+  const DAYS = () => DTC.CONFIG.time.daysPerMonth;
+  const now = () => DTC.state.time.m * DAYS() + DTC.state.time.day + DTC.state.time.t;   // ngày liên tục cả ván
   const r50k = n => Math.round(n / 50000) * 50000;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -13008,11 +13011,12 @@ DTC.State = {
   }
 
   DTC.module('Hire', {
-    newGame(s) { s.hire = { seq: 1, hunts: {}, cands: [], met: {}, sub: null, refer: {} }; },
+    newGame(s) { s.hire = { seq: 1, hunts: {}, cands: [], met: {}, sub: null, refer: {}, abs: true }; },
     afterLoad(s) {
       if (!s.hire) this.newGame(s);
       if (!s.hire.refer) s.hire.refer = {};
       if (s.hire.sub === undefined) s.hire.sub = null;
+      if (!s.hire.abs) this.toAbs(s);
       // Ván cũ: người đang làm là người quen thì coi như đã gặp
       const met = s.hire.met;
       if (s.shop && s.shop.staff) met.ngan = true;
@@ -13028,6 +13032,19 @@ DTC.State = {
       DTC.on('month:start', () => this.month());
     },
     get ready() { return !!(DTC.state && DTC.state.hire); },
+    now,
+    // Ván trước 0.5.1: lúc tới / lúc về ghi theo ngày trong tháng → đổi sang ngày liên tục.
+    //   Hẹn quá cuối tháng (kẹt, không bao giờ tới) thì cho tới trong vài giờ nữa; người đứng chờ kẹt thì đợi lại 2 ngày.
+    toAbs(s) {
+      const h = s.hire, days = DTC.CONFIG.time.daysPerMonth, base = s.time.m * days, n = base + s.time.day + s.time.t;
+      const late = x => x >= days + 1;
+      for (const hu of Object.values(h.hunts || {})) hu.at = hu.at.map((x, i) => (late(x) ? n + 0.2 + i * 0.15 : base + x)).sort((a, b) => a - b);
+      for (const c of h.cands || []) {
+        c.arrive = base + Math.min(c.arrive, s.time.day + s.time.t);
+        c.leaveAt = late(c.leaveAt) ? n + D().wait : base + c.leaveAt;
+      }
+      h.abs = true;
+    },
 
     // ----- Vị trí -----
     role(id) { return D().roles.find(r => r.id === id); },
@@ -13162,7 +13179,7 @@ DTC.State = {
       }
       const n = now(), c = Object.assign(p, { arrive: n, leaveAt: n + D().wait, ch, refer: refer ? 'chuBay' : null });
       st.cands.push(c);
-      if (refer) this.ask('tn-gioi-thieu', { role, pid: c.pid }, n + 0.02);
+      if (refer) this.ask('tn-gioi-thieu', { role, pid: c.pid }, DTC.state.time.day + DTC.state.time.t + 0.02);   // tình huống: ngày trong tháng
       DTC.emit('hire:arrive', { cand: c });
       DTC.emit('hire:change', { role });
       return c;
@@ -31165,7 +31182,7 @@ DTC.State = {
     if (w) box.appendChild(worker(r, w));
     if (hunt) {
       const c = Hr.channel(hunt.ch);
-      box.appendChild(el('div', 'rp-note hr-hunt', '⏳ ' + c.did + ': còn ' + hunt.at.length + ' người sẽ tới' + (hunt.at.length ? ' trong khoảng ' + Math.max(1, Math.ceil(hunt.at[hunt.at.length - 1] - DTC.state.time.day - DTC.state.time.t)) + ' ngày' : '') + '.'));
+      box.appendChild(el('div', 'rp-note hr-hunt', '⏳ ' + c.did + ': còn ' + hunt.at.length + ' người sẽ tới' + (hunt.at.length ? ' trong khoảng ' + Math.max(1, Math.ceil(hunt.at[hunt.at.length - 1] - Hr.now())) + ' ngày' : '') + '.'));
     }
     for (const c of cands) box.appendChild(cand(r, c, !!w));
     if (!hunt) {
@@ -31211,7 +31228,7 @@ DTC.State = {
     else mid.appendChild(el('div', 'rp-note', 'Cảm giác: ' + c.vibe.toLowerCase() + '.'));
     const tr = Hr.trait(c.trait);
     if (tr) mid.appendChild(el('div', 'rp-note hr-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
-    const left = c.leaveAt - DTC.state.time.day - DTC.state.time.t;
+    const left = c.leaveAt - Hr.now();
     mid.appendChild(el('div', 'rp-note sv-warn', (c.role === 'tiem' ? 'Đứng chờ trước tiệm. ' : 'Đứng chờ ở cổng. ') + (left < 1 ? 'Sắp về, gặp lẹ.' : 'Đợi thêm khoảng ' + Math.ceil(left) + ' ngày.')));
     row.appendChild(mid);
     row.appendChild(btn('big-btn small' + (filled ? ' alt' : ''), 'Gặp', () => { DTC.Sound.play('click'); more[r.id] = false; close(); DTC.ShopPanel.close(); DTC.HireCard.open(c.pid, r.id); }));
@@ -35441,7 +35458,7 @@ DTC.State = {
             if (p.tuyen === 'lenbac') { const x = put(1); x.since = x.lvM = m - 6; H.ask('tn-len-bac', { role: 'tiem' }, at()); }
             if (p.tuyen === 'hoc') { const x = put(0); x.since = x.lvM = m - 2; H.ask('tn-hoc-nghe', { role: 'tiem' }, at()); }
             if (p.tuyen === 'gianh') { const x = put(2); x.since = m - 7; Object.assign(s.rival, { open: true, openM: m - 6, mode: 'canh' }); x.poached = true; H.ask('tn-bi-gianh', { role: 'tiem' }, at()); }
-            if (p.tuyen === 'chau') { s.hood.rep = Math.max(s.hood.rep, 60); DTC.data.hire.refer.chance = 1; s.hire.met.ngan = true; H.startHunt('tiem', 'quen'); s.hire.hunts.tiem.at = [at()]; }
+            if (p.tuyen === 'chau') { s.hood.rep = Math.max(s.hood.rep, 60); DTC.data.hire.refer.chance = 1; s.hire.met.ngan = true; H.startHunt('tiem', 'quen'); s.hire.hunts.tiem.at = [H.now() + 0.05]; }
             if (p.tuyen === 'buon') { const x = put(1); x.sourUntil = m + 6; }
           }, 300);
           if (p.tuyen !== 'tim' && !one) setTimeout(() => {
