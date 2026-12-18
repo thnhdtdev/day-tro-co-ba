@@ -67,6 +67,13 @@
       g => { for (let k = 0; k < 4; k++) { R(g, k * 4, 3, 4, 4, k % 2 ? '#f4f1ea' : '#3f9b5f'); R(g, k * 4 + 1, 7, 2, 1, k % 2 ? '#d9d2c2' : '#2f7a4c'); } R(g, 0, 2, 16, 1, '#5b4636'); for (let k = 0; k < 3; k++) R(g, 3 + k * 5, 10 + (k % 2) * 2, 1, 2, BLUE); },
       g => { R(g, 0, 2, 16, 3, '#5fa8c8'); R(g, 0, 2, 16, 1, '#9fd6ea'); R(g, 1, 5, 1, 11, '#6b6f78'); R(g, 14, 5, 1, 11, '#6b6f78'); R(g, 4, 14, 2, 2, '#2b2b33'); R(g, 9, 14, 2, 2, '#2b2b33'); R(g, 5, 11, 5, 2, '#3f9b5f'); box(g, 10, 7, 4, 4, '#e0a43a'); },
     ],
+    'san-thuong': [
+      g => { R(g, 0, 2, 16, 1, '#3a3a44'); const c = [RED, YEL, '#6cf08b', BLUE]; for (let k = 0; k < 4; k++) R(g, 1 + k * 4, 3 + (k % 2), 2, 2, c[k]);
+        box(g, 1, 10, 6, 3, RED); R(g, 2, 13, 1, 3, '#a8362f'); R(g, 5, 13, 1, 3, '#a8362f'); box(g, 9, 10, 6, 3, '#3d8fd0'); R(g, 10, 13, 1, 3, '#2a6aa0'); R(g, 13, 13, 1, 3, '#2a6aa0'); },
+      g => { for (const x of [0, 8]) { box(g, x, 10, 8, 6, WHITE); R(g, x + 1, 6, 6, 4, GREEN); R(g, x + 2, 4, 1, 2, '#77b86e'); R(g, x + 5, 5, 1, 2, '#8fd08a'); } R(g, 3, 2, 10, 1, '#3a3a44'); },
+      g => { R(g, 0, 1, 16, 3, '#5fa8c8'); R(g, 0, 1, 16, 1, '#9fd6ea'); R(g, 1, 4, 1, 12, '#6b6f78'); R(g, 14, 4, 1, 12, '#6b6f78');
+        box(g, 3, 10, 10, 3, WOOD); R(g, 4, 13, 1, 3, '#7a5236'); R(g, 11, 13, 1, 3, '#7a5236'); R(g, 5, 8, 2, 2, YEL); R(g, 9, 8, 2, 2, '#e8833a'); },
+    ],
     // Sửa chữa, trần dột
     'sua-co-ban': [g => { R(g, 2, 9, 9, 3, '#8a5a3c'); R(g, 9, 3, 2, 11, '#8a5a3c'); box(g, 6, 1, 8, 4, '#9aa3ad'); R(g, 1, 13, 7, 2, '#9aa3ad'); R(g, 1, 12, 2, 1, '#9aa3ad'); R(g, 6, 12, 2, 1, '#9aa3ad'); }],
     tran: [g => { R(g, 0, 0, 16, 3, '#a99f82'); R(g, 3, 3, 8, 2, '#b8ae92'); for (const [x, y] of [[5, 7], [9, 9], [6, 12]]) { R(g, x, y, 2, 2, '#6fb3d8'); R(g, x, y - 1, 1, 1, '#9fd0f0'); } }],
@@ -176,6 +183,7 @@
         box(g, Y.x + 20, fc - 5, 14, 3, '#9a9aa6'); R(g, Y.x + 21, fc - 2, 2, 2, '#7a7a86'); R(g, Y.x + 31, fc - 2, 2, 2, '#7a7a86');
       }
     }
+    roof3(g, now);                                  // sân thượng tầng 3
     // Mái che: cấp 1 bạt sọc · cấp 2 mái tôn nhựa xanh có cột + giá khoá xe ở cổng
     if (lv('mai-che') === 1) {
       for (let x = X0 - 6, k = 0; x < X1 + 6; x += 4, k++) { R(g, x, top, 4, 3, k % 2 ? '#f4f1ea' : '#3f9b5f'); R(g, x + 1, top + 3, 2, 1, k % 2 ? '#d9d2c2' : '#2f7a4c'); }
@@ -184,6 +192,55 @@
       R(g, X0 - 6, top, X1 - X0 + 12, 3, '#5fa8c8'); R(g, X0 - 6, top, X1 - X0 + 12, 1, '#9fd6ea');
       g.fillStyle = 'rgba(95, 168, 200, 0.12)'; g.fillRect(X0 - 6, top + 3, X1 - X0 + 12, H.groundY - top - 3);
       R(g, G.x + 9, fc - 7, 14, 1, '#9aa3ad'); for (let k = 0; k < 4; k++) R(g, G.x + 10 + k * 4, fc - 7, 1, 7, '#9aa3ad');
+    }
+  }
+
+  // ================= Sân thượng (Chương 3, mái tầng 3) =================
+  // Dây đèn ban đêm: vẽ ở lớp đèn (trên lớp tối) cho sáng thật (scene.js gọi)
+  function roofLights(g, now) {
+    const lv = DTC.Upkeep.sharedLevel('san-thuong'), d = DTC.Clock.night;
+    if (!lv || d < 0.4 || !DTC.state.built.tang3 || DTC.House.topFloor() !== 2) return;
+    const S = DTC.House.roofTop() - 6, ly = lv >= 3 ? S - 21 : S - 18, cols = ['#ff8a80', '#ffe08a', '#a8ffb8', '#9fd8ff'];
+    g.fillStyle = 'rgba(255,214,140,' + (0.12 * d).toFixed(3) + ')'; g.fillRect(156, ly - 2, 70, S - ly + 2);   // hắt sáng xuống chỗ ngồi
+    for (let x = 158, k = 0; x < 225; x += 4, k++) {
+      if (k % 2 || !(Math.floor(now * 1.5 + k) % 5)) continue;
+      const u = (x - 157) / 68, y = ly + Math.round(3 * Math.sin(u * Math.PI)) + 1;
+      g.fillStyle = 'rgba(255,230,160,0.35)'; g.fillRect(x - 1, y - 1, 3, 4);
+      R(g, x, y, 1, 2, cols[(k / 2) % 4]);
+    }
+  }
+  // Chỗ ngồi người thuê đứng: js/systems/people.js ROOF_SEATS (164–212). Mặt mái: mép trên lan can (roofTop − 6)
+  function roof3(g, now) {
+    const lv = DTC.Upkeep.sharedLevel('san-thuong');
+    if (!lv || !DTC.state.built.tang3 || DTC.House.topFloor() !== 2) return;
+    const S = DTC.House.roofTop() - 6, night = DTC.Clock.night > 0.4;
+    // Cấp 2: thùng xốp trồng rau dưới dây phơi
+    if (lv >= 2) for (const x of [58, 80, 102, 124]) {
+      box(g, x, S - 5, 14, 5, WHITE); R(g, x + 1, S - 8, 12, 3, GREEN);
+      for (let k = 0; k < 4; k++) R(g, x + 2 + k * 3, S - 10 + (k % 2), 1, 2, k % 2 ? '#77b86e' : '#8fd08a');
+    }
+    // Cấp 3: mái che tôn nhựa + bàn dài
+    if (lv >= 3) {
+      R(g, 157, S - 22, 1, 22, '#6b6f78'); R(g, 225, S - 22, 1, 22, '#6b6f78');
+      R(g, 154, S - 25, 75, 3, '#5fa8c8'); R(g, 154, S - 25, 75, 1, '#9fd6ea');
+      box(g, 168, S - 7, 46, 3, WOOD); R(g, 170, S - 4, 1, 4, '#7a5236'); R(g, 211, S - 4, 1, 4, '#7a5236');
+      R(g, 176, S - 9, 2, 2, YEL); R(g, 190, S - 9, 3, 2, '#e8833a'); R(g, 203, S - 10, 1, 3, '#6cc08b');   // đĩa mồi, chai nước
+    }
+    // Cấp 1: ghế nhựa + dây đèn (tối sáng nhấp nháy nhẹ)
+    const ly = lv >= 3 ? S - 21 : S - 18;
+    if (lv < 3) { R(g, 157, ly - 2, 1, S - ly + 2, '#6b6f78'); R(g, 225, ly - 2, 1, S - ly + 2, '#6b6f78'); }
+    const cols = [RED, YEL, '#6cf08b', BLUE];
+    for (let x = 158, k = 0; x < 225; x += 4, k++) {
+      const u = (x - 157) / 68, y = ly + Math.round(3 * Math.sin(u * Math.PI));
+      R(g, x, y, 1, 1, '#3a3a44');
+      if (k % 2 === 0) {
+        const c = cols[(k / 2) % 4], on = !night || Math.floor(now * 1.5 + k) % 5;
+        R(g, x, y + 1, 1, 2, on ? c : ramp(c)[3]);
+        if (night && on) { g.fillStyle = 'rgba(255,230,160,0.25)'; g.fillRect(x - 1, y, 3, 4); }
+      }
+    }
+    for (const [x, c] of [[161, RED], [173, '#3d8fd0'], [197, RED], [209, '#3d8fd0'], [219, RED]]) {   // ghế đẩu nhựa
+      box(g, x, S - 4, 5, 2, c); R(g, x + 1, S - 2, 1, 2, ramp(c)[3]); R(g, x + 3, S - 2, 1, 2, ramp(c)[3]);
     }
   }
 
@@ -199,6 +256,6 @@
       cache.set(key, c);
       return c;
     },
-    room, roofItems, shared,
+    room, roofItems, shared, roofLights,
   };
 })();

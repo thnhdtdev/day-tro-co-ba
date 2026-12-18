@@ -27,6 +27,8 @@
 
     // ----- Cấp hiện tại -----
     level(roomId, lineId) { return DTC.House.get(roomId).levels[lineId] || 0; },
+    // Dòng nâng cấp chung đang mở (dòng có requires, như Sân thượng cần tầng 3, chỉ có khi đã xây)
+    sharedLines() { return UP.shared.filter(l => !l.requires || !!DTC.state.built[l.requires]); },
     sharedLevel(lineId) { const x = DTC.state.shared[lineId]; return x ? x.level : 0; },
     // Thông tin cấp đang có / cấp kế tiếp (null nếu chưa có / đã tối đa)
     current(line, lv) { return lv > 0 ? line.levels[lv - 1] : null; },
@@ -41,6 +43,8 @@
     // ----- Mỗi ngày: hư vặt, người biết sửa đồ tự sửa -----
     daily() {
       const s = DTC.state;
+      const roof = s.built.tang3 && this.sharedInfo('san-thuong');            // vườn rau sân thượng: rau lên kệ tiệm mỗi sáng
+      if (roof && roof.rau && DTC.Shop.opened) DTC.Shop.add('raunha', roof.rau);
       for (const r of s.rooms) {
         const t = r.tenant && DTC.Tenants.get(r.tenant);
         if (!t) continue;
@@ -88,10 +92,12 @@
       return true;
     },
     // Sửa chữa làm lại được nhiều lần (sửa chữa cơ bản: độ bền lên 80)
+    // Giá sửa chữa lớn (chú Bốn thợ sửa: rẻ hơn 20%)
+    repairPrice(x) { return Math.round(x.price * DTC.Staff.repairMul / 10000) * 10000; },
     repair(roomId, id) {
-      const r = DTC.House.get(roomId), x = UP.repairs.find(p => p.id === id);
-      if (!r || !x || DTC.state.money < x.price || (x.setDur && r.durability >= x.setDur)) return false;
-      DTC.Economy.add(-x.price, x.name + ' ' + roomId, 'sua');
+      const r = DTC.House.get(roomId), x = UP.repairs.find(p => p.id === id), price = x && this.repairPrice(x);
+      if (!r || !x || DTC.state.money < price || (x.setDur && r.durability >= x.setDur)) return false;
+      DTC.Economy.add(-price, x.name + ' ' + roomId, 'sua');
       if (x.setDur) r.durability = Math.max(r.durability, x.setDur);
       bump(r.tenant && DTC.Tenants.get(r.tenant), x.joy || 0);
       DTC.emit('room:fix', { room: roomId, kind: x, by: null });
@@ -131,10 +137,10 @@
       return true;
     },
     sharedInfo(lineId) { return this.current(sharedLine(lineId), this.sharedLevel(lineId)); },
-    repBonus() { return UP.shared.reduce((a, l) => a + ((this.sharedInfo(l.id) || {}).repBonus || 0), 0); },
+    repBonus() { return UP.shared.reduce((a, l) => a + ((this.sharedInfo(l.id) || {}).repBonus || 0), 0) + (DTC.Staff ? DTC.Staff.repBonus : 0); },   // chị Út dọn vệ sinh (Chương 3)
     // Có nâng cấp nào chặn tình huống này không (Bước 6): 'mat-xe', 'mat-do', 'xe-uot', 'xe-chan'
     guards(kind) {
-      return UP.shared.some(l => l.levels.slice(0, this.sharedLevel(l.id)).some(x => x.guard === kind));
+      return UP.shared.some(l => l.levels.slice(0, this.sharedLevel(l.id)).some(x => x.guard === kind)) || DTC.Staff.guards(kind);   // anh Khánh bảo vệ đêm
     },
 
     // Phần hài lòng do phòng và tiện nghi (Happiness gọi): [{ v, why }]
@@ -151,6 +157,14 @@
       for (const l of UP.shared) if (loves(t, l.id)) love += this.sharedLevel(l.id);
       if (love) out.push({ v: Math.min(love, 6), why: 'tiện nghi ưng ý' });
       if (loves(t, 'wifi') && !this.sharedLevel('wifi')) out.push({ v: -2, why: 'thiếu wifi' });
+      // Sân thượng (Chương 3, có tầng 3): cả dãy lên hóng gió, hưu trí mê vườn rau, Min-jun mê sân thượng
+      const roof = DTC.state.built.tang3 && this.sharedInfo('san-thuong');
+      if (roof) {
+        if (roof.roofJoy) out.push({ v: roof.roofJoy, why: 'sân thượng hóng gió' });
+        const lv = roof.roofLove && roof.roofLove[t.type];
+        if (lv) out.push({ v: lv, why: 'vườn rau sân thượng' });
+        if (t.special && t.special.id === 'minjun') out.push({ v: 2, why: 'mê sân thượng' });
+      }
       return out;
     },
 
@@ -161,6 +175,7 @@
         const t = r.tenant && DTC.Tenants.get(r.tenant);
         let w = t ? (DTC.Tenants.typeOf(t).wear || 4) + U.int(CD.wearRand[0], CD.wearRand[1]) : CD.emptyWear;
         if (t && t.traits.includes('sach-se')) w = Math.ceil(w / 2);
+        w = Math.round(w * DTC.Staff.wearMul);                 // chị Út dọn vệ sinh: hao chậm 30%
         const from = r.durability;
         r.durability = Math.max(0, r.durability - w);
         rep.wear.push({ room: r.id, from, to: r.durability });

@@ -27,12 +27,15 @@
       case 'any': list = all; break;
       case 'worn': list = all.filter(t => { const r = DTC.House.get(t.room); return r.leak || r.durability < 50; }); break;
       case 'long': list = all.filter(t => t.id === 'bac-sau' || s.time.m - t.since >= 5); break;
+      case 'underpaid': list = all.filter(t => DTC.BigEvents.underpaid(t)); break;   // Chương 3: người trả thấp hơn hẳn giá metro
+      case 'apt': list = all.filter(t => DTC.Apts.isApt(t.room) && (!arg || t.type === arg)); break;   // Chương 3: người ở căn hộ (apt:kiểu)
       default: return [null];
     }
     if (sit.minStay) list = list.filter(t => s.time.m - t.since >= sit.minStay);
     if (sit.groundOnly) list = list.filter(t => DTC.House.floorOf(t.room) === 0);
     if (sit.notRoomFlag) list = list.filter(t => !(DTC.House.get(t.room).flags || {})[sit.notRoomFlag]);
     if (sit.oncePer === 'who') list = list.filter(t => !S().doneWho[sit.id + '|' + t.id]);
+    if (sit.notType) list = list.filter(t => !sit.notType.includes(t.type));
     if (sit.unmarried) list = list.filter(t => !t.married);
     if (sit.couple) list = list.filter(t => t.name.includes(' và '));
     return list;
@@ -46,10 +49,13 @@
     if (sit.minM != null && m < sit.minM) return false;
     if (sit.maxM != null && m > sit.maxM) return false;
     if (sit.season && !sit.season.includes(md.season)) return false;
-    if (sit.needEmpty && !DTC.Viewing.emptyRooms().length) return false;
+    if (sit.needEmpty && !DTC.Viewing.emptyRooms('one').length) return false;
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
     if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
+    if (sit.roof && !(s.built.tang3 && DTC.Upkeep.sharedLevel('san-thuong') >= sit.roof)) return false;   // Chương 3: cấp Sân thượng
+    if (sit.minPeople && DTC.Tenants.list().length < sit.minPeople) return false;
+    if (sit.nightGate && DTC.Staff.nightGate) return false;   // có anh Khánh bảo vệ đêm: khỏi gõ cổng
     return candidates(sit).length > 0;
   }
 
@@ -61,7 +67,7 @@
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f)).replace(/\{canHo:(\w+)\}/g, (_, f) => DTC.Apts.text(f)).replace(/\{nl:(\w+)\}/g, (_, f) => DTC.Staff.text(f)).replace(/\{tn:(\w+)\}/g, (_, f) => DTC.Hire.text(f)).replace(/\{tx:(\w+)\}/g, (_, f) => DTC.Rival.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -76,6 +82,11 @@
     const [k, v] = to.split(':');
     if (k === 'type') return all.filter(t => t.type === v);
     if (k === 'trait') return all.filter(t => t.traits.includes(v) && (!who || t.id !== who.id));
+    if (k === 'floor') return all.filter(t => DTC.House.floorOf(t.room) === +v);
+    if (to === 'nhau' && who) {                                 // nhóm nhậu: người rủ + tối đa 2 người thân nhất (quan hệ từ 0, không rủ người già, nhà có con nhỏ)
+      const pals = all.filter(t => t.id !== who.id && !['huu-tri', 'gia-dinh'].includes(t.type) && DTC.Neighbors.rel(who.id, t.id) >= 0).sort((a, b) => DTC.Neighbors.rel(who.id, b.id) - DTC.Neighbors.rel(who.id, a.id) || (a.id < b.id ? -1 : 1));
+      return [who].concat(pals.slice(0, 2));
+    }
     return [];
   }
 
@@ -87,18 +98,22 @@
       if (DTC.Hood.effect(e, who, ctx)) continue;              // khu phố (V2): { hood: n } uy tín · { close: { người: n } } thân
       if (DTC.Rival.effect(e, who, ctx)) continue;             // Trọ Xanh (V2 Bước 6): { rival: { rep, rel, mode } } · { loseViewers }
       if (DTC.BigEvents.effect(e, who, ctx)) continue;         // sự kiện lớn (V2 Bước 6): { event } · { flood } · { blackout, gen } · { rentAll }
-      if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;
-      if (DTC.Spots.sitEffect(e, who, ctx)) continue;
-      if (DTC.Hui.sitEffect(e, who, ctx)) continue;
+      if (DTC.Kiosk.sitEffect(e, who, ctx)) continue;             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
+      if (DTC.Apts.sitEffect(e, who, ctx)) continue;              // căn hộ mini (Chương 3): { apt: 'move' | 'split' | 'cut' | 'visaRisk' }
+      if (DTC.Staff.sitEffect(e, who, ctx)) continue;             // người làm dãy trọ (Chương 3): { staff: 'raise' | 'napCut' | 'tetHalf' | … }
+      if (DTC.Hire.sitEffect(e, who, ctx)) continue;              // tìm người / người làm lên bậc: { tn: 'up' | 'noUp' | 'hoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | … }
+      if (DTC.Spots.sitEffect(e, who, ctx)) continue;             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }
+      if (DTC.Hui.sitEffect(e, who, ctx)) continue;               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }
       if (DTC.Pets.sitEffect(e, who, ctx)) continue;              // thú cưng nhà mình: { pet: 'adopt' | 'later' | 'trap' | 'wantCat' | 'contest' }
       if (DTC.HomeStory.sitEffect(e, who, ctx)) continue;         // chuyện nhà mình (Bước 6): { story: 'trom' | 'tiktok' | 'bong' | 'thuY' | 'lacTim' | 'meoKeep' | 'vetTeach' | … }
-      if (DTC.Home.sitEffect(e, who, ctx)) continue;              // nhà mình: { xom: n } Thân xóm · { nhaMoney: n }               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }             // ki-ốt mặt bằng (V2): { kiosk: 'cut' | 'raise' | 'extend' | 'quit' | … } · { kioskChance, yes, no }
-      if (DTC.Garage.sitEffect(e, who, ctx)) continue;
-      if (DTC.Helpers.sitEffect(e, who, ctx)) continue;           // người làm nhà mình: { helper: 'tetGift' | 'tetPaid' | 'tetUnpaid' | 'advance' | 'advanceGift' }            // xe nhà mình: { xe: 'keepOld' | 'sellOld' | 'plateKeep' | 'plateSell' | 'plateAuction' | 'lock2' | 'lend' | 'give' }
+      if (DTC.Home.sitEffect(e, who, ctx)) continue;              // nhà mình: { xom: n } Thân xóm · { nhaMoney: n }
+      if (DTC.Garage.sitEffect(e, who, ctx)) continue;            // xe nhà mình: { xe: 'keepOld' | 'sellOld' | 'plateKeep' | 'plateSell' | 'plateAuction' | 'lock2' | 'lend' | 'give' }
+      if (DTC.Helpers.sitEffect(e, who, ctx)) continue;           // người làm nhà mình: { helper: 'tetGift' | 'tetPaid' | 'tetUnpaid' | 'advance' | 'advanceGift' }
       // Rẽ nhánh theo uy tín khu phố / thân với hàng xóm / quan hệ chú Hai; { result } đổi câu kết quả
       if (e.ifHood != null) { apply(DTC.Hood.rep >= e.ifHood ? e.yes : e.no, who, ctx); continue; }
       if (e.ifClose) { apply(DTC.Hood.close(e.ifClose[0]) >= e.ifClose[1] ? e.yes : e.no, who, ctx); continue; }
       if (e.ifRel != null) { apply(DTC.Rival.rel >= e.ifRel ? e.yes : e.no, who, ctx); continue; }
+      if (e.ifRep != null) { apply(s.rep >= e.ifRep ? e.yes : e.no, who, ctx); continue; }   // Chương 3: tx-review-war (từ 4 sao thì thắng)
       if (e.result != null) { ctx.result = fill(e.result, who, ctx.other); continue; }
       if (e.money) DTC.Economy.add(e.money, ctx.title, 'tinhhuong');
       if (e.happy) for (const t of targets(e.to, who, ctx.other)) t.happy = U.clamp(t.happy + e.happy, 0, 100);
@@ -282,7 +297,7 @@
     },
     flushPending() { for (const p of S().pending.slice()) this.autoLazy(p); },
     autoLazy(p) {
-      const x = byId(p.id), i = Math.max(0, x.choices.findIndex(c => c.lazy));
+      const x = byId(p.id), pick = DTC.Staff.bestChoice(x, p), i = pick != null ? pick : Math.max(0, x.choices.findIndex(c => c.lazy));   // quản lý chọn giùm chuyện nhỏ
       const text = this.choose(p, i);
       DTC.emit('situation:expired', { inst: p, sit: x, text });
     },

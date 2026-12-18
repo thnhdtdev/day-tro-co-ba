@@ -10,7 +10,7 @@
   let current = null;
   let shownAt = 0;                 // lúc hộp đang hiện được mở (chặn bấm đúp)
   let timer = null;          // hẹn giờ tự chọn (người treo máy)
-  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'handbook', 'support', 'home-item', 'home-shop', 'pets', 'pet-card', 'xe'];
+  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'hire', 'handbook', 'support', 'home-item', 'home-shop', 'pets', 'pet-card', 'xe', 'interview'];
   const lives = [];
   let pressing = false;
   document.addEventListener('pointerdown', () => { pressing = true; }, true);
@@ -31,10 +31,10 @@
   // Phím Esc: đóng bảng trên cùng (không đóng hộp thoại cần quyết định)
   window.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || current) return;
-    for (const id of ['feedback', 'support', 'settings', 'handbook', 'book', 'reviews', 'shared', 'kiosk', 'shop', 'hood', 'manage', 'room-panel', 'viewer-card', 'tenant-card']) {
+    for (const id of ['feedback', 'support', 'settings', 'handbook', 'book', 'reviews', 'hire', 'shared', 'kiosk', 'shop', 'hood', 'manage', 'interview', 'room-panel', 'viewer-card', 'tenant-card']) {
       const el = $(id);
       if (el && !el.hidden) {
-        if (/^(room-panel|viewer-card|tenant-card)$/.test(id)) DTC.emit('scene:tap', { esc: true });   // thẻ trong cảnh: đóng như bấm ra ngoài
+        if (/^(room-panel|viewer-card|tenant-card|interview)$/.test(id)) DTC.emit('scene:tap', { esc: true });   // thẻ trong cảnh: đóng như bấm ra ngoài
         else el.dispatchEvent(new MouseEvent('click', { bubbles: true }));   // bảng: như bấm ra ngoài (mỗi bảng tự đóng)
         return;
       }

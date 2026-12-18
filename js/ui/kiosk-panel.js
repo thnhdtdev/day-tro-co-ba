@@ -72,7 +72,7 @@
     card.appendChild(list);
     const box = el('div', 'build-box');
     box.appendChild(el('div', 'rp-note', 'Cải tạo ' + U.moneyShort(d.cost) + ', thi công ' + d.buildMonths + ' tháng. Tiền mặt bằng khoảng ' + U.moneyShort(KS().fair()) + '/tháng (hẻm càng có tiếng càng cao), cọc ' + d.depositMonths + ' tháng. Đổi lại thành phòng: ' + U.moneyShort(d.revert) + '.'));
-    const msg = { khoa: 'Mở từ Chương 2.', coNguoi: d.room + ' đang có người ở: đợi phòng trống mới cải tạo được.', tien: 'Chưa đủ tiền.' }[why];
+    const msg = { khoa: 'Mở từ Chương 2.', coNguoi: d.room + ' đang có người ở: đợi phòng trống mới cải tạo được.', canHo: d.room + ' đang là căn hộ: tách lại mới cải tạo được.', tien: 'Chưa đủ tiền.' }[why];
     if (msg) box.appendChild(el('div', 'rp-note sv-warn', msg));
     const row = el('div', 'tcard-actions');
     const b = btn('big-btn small', 'Cải tạo ' + d.room + ' thành ki-ốt · ' + U.moneyShort(d.cost), () => {

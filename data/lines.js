@@ -21,6 +21,8 @@
 //   Cô Ba:     chao, meo (mẹo), chuyenCu (kể chuyện cũ), nhanXetTot / nhanXetVua / nhanXetXau (cuối tháng)
 DTC.data.lines = {
   chung: {
+    // Chương 3: tối ngồi sân thượng tầng 3 (js/systems/people.js sanThuong)
+    sanThuong: ['Gió trên này mát ghê.', 'Ngồi đây coi đèn thành phố đã mắt.', 'Lên đây hóng gió là hết mệt.', 'Ước gì có ly trà đá.', 'Nhìn xuống hẻm thấy nhỏ xíu.', 'Ngồi đây nói chuyện xíu đi.'],
     chao: ['Chào chủ trọ!', 'Ăn cơm chưa đó?', 'Hôm nay nóng ghê ha.', 'Đi đâu đó?', 'Chủ trọ khoẻ hông?', 'Nay rảnh hả chủ trọ?'],
     motMinh: ['Trời nay đẹp ghê.', 'Mai nhớ đóng tiền điện.', 'Đói bụng quá trời.', 'Chiều nay ăn gì ta?', 'Hết nước mắm rồi.', 'Phơi đồ cái đã.'],
     vui: ['Ở đây vui ghê.', 'Hàng xóm dễ thương quá.', 'Phòng ổn áp à nha.', 'Nay trời mát, sướng ghê.'],
@@ -104,6 +106,7 @@ DTC.data.lines = {
     reviewXau: ['Mạng rớt hoài, mất cả chục đơn.', 'Không có chỗ để hàng gì hết.'],
   },
   'huu-tri': {
+    tang3: ['Lên tầng 3 hả? Thôi con ơi, gối tui hổng chịu nổi.', 'Ba tầng lầu, bác leo tới nơi là hết hơi.', 'Tầng 3 cao quá, bớt cho bác chút nha.'],
     gioiThieu: ['Bác về hưu, ở một mình.', 'Bác cần chỗ yên tĩnh thôi con.', 'Con cái ở xa, bác ở thuê.', 'Bác ở đâu là ở lâu lắm.', 'Bác thích trồng cây, có sân hông?'],
     vui: ['Dãy này có hậu ghê.', 'Nay trời mát, dễ chịu.', 'Mấy đứa nhỏ ngoan quá.'],
     than: ['Trẻ giờ ồn quá trời.', 'Lưng bác nhức quá.', 'Hàng ai chất đầy lối đi vậy?'],
@@ -229,6 +232,12 @@ DTC.data.lines = {
     chao: ['Chủ trọ khoẻ hông?', 'Làm ly cà phê hông?', 'Bên chú hết phòng rồi.', 'Hai dãy mình hên ghê.'],
     motMinh: ['Phòng mới tinh nè!', 'Giá rẻ nhất hẻm nè!', 'Khách ơi, ghé coi phòng!', 'Mới sơn lại, đẹp chưa?'],
     khoe: ['Bên chú mới lắp máy lạnh hết.', 'Tháng này bên chú kín phòng.', 'Làm ăn mà, ai rẻ người ta ở.', 'Chú làm trọ ba chục năm rồi.'],
+  },
+  // Chương 3: mùa metro thi công (viewing.js: người xem than đường đào)
+  metro: {
+    nguoiXemGa: ['Ga metro có năm phút đi bộ, tiện ghê!', 'Em đi metro đi làm, ở đây là chuẩn bài.', 'Gần ga mà hẻm yên tĩnh, kiếm đâu ra.', 'Nghe nói từ ga đi bộ vô đây gần xịt.'],
+    nhinTau: ['Ga gần quá trời!', 'Tàu chạy êm ghê!', 'Mai đi làm bằng metro nè.', 'Ủa tàu tới rồi kìa!', 'Ngồi đây coi tàu chạy cũng vui.'],
+    nguoiXem: ['Đường đào tùm lum, kiếm muốn xỉu.', 'Rào chắn đầu hẻm, em chạy vòng ba vòng mới tới.', 'Bụi quá trời, mà nghe nói metro xong là ngon lắm.', 'Gần công trường metro hả? Ồn hông chủ trọ?'],
   },
   baXoi: { rao: ['Xôi nóng đâyyy!', 'Xôi mặn xôi ngọt đây!', 'Xôi gấc xôi đậu nè!'] },
   xeRac: { rao: ['Rác đâyyy!', 'Đổ rác nè bà con ơi!', 'Leng keng… rác đây!'] },

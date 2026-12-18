@@ -185,7 +185,7 @@
       for (const b of s.book) {
         if (b.returnAt == null || b.returned || m < b.returnAt) continue;
         if (m > b.returnAt + 3) { b.returned = 'thoi'; continue; }      // đợi hoài không có phòng: thôi
-        if (!DTC.Viewing.emptyRooms().length) continue;
+        if (!DTC.Viewing.emptyRooms('one').length) continue;
         DTC.Viewing.addReturning(b);
         b.returned = true;
       }

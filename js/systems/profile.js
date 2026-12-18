@@ -45,7 +45,8 @@
       const T = DTC.Tenants.list();
       if (s.money >= 0) put(have, 'tien', 'Tiền mặt', s.money, 'Tiền trong túi');
       else put(owe, 'am', 'Âm tiền', -s.money, 'Phải bù trước khi hết tháng');
-      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý');
+      const apts = DTC.Apts.list().filter(x => x.stage === 'done').length;
+      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng' + (apts ? ' (có ' + apts + ' căn hộ)' : '') + ' · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý');
       put(have, 'kiot', 'Ki-ốt mặt bằng', this.kioskValue(), 'Ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền mặt bằng hợp lý');
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
@@ -61,6 +62,7 @@
       put(have, 'donha', 'Đồ đạc nhà mình', DTC.Home.value, 'Tính 30% tiền đã mua (đồ cũ bán lại rẻ)');
       put(have, 'xe', 'Xe cộ', DTC.Garage.value, DTC.Garage.valueNote);
       put(have, 'muon', 'Người thuê đang mượn', DTC.Garage.lent, s.home && s.home.xe ? s.home.xe.loans.filter(l => l.left > 0 && !l.warned).map(l => l.call).join(', ') : '');
+      put(have, 'bonoithat', 'Bộ nội thất trong phòng', DTC.Furnish.value, DTC.Furnish.on ? DTC.Furnish.count + ' bộ · tính 50% tiền đã mua' : '');   // Chương 3
       const owed = T.reduce((a, t) => a + (t.owedAmount || 0), 0);
       put(have, 'khat', 'Tiền phòng đang khất', owed, T.filter(t => t.owedAmount > 0).map(t => t.call).join(', '));
       const k = s.kiosk && s.kiosk.shop;
@@ -72,6 +74,7 @@
       put(owe, 'coc', 'Tiền cọc của người thuê', T.reduce((a, t) => a + (t.deposit || 0), 0), 'Trả lại khi dọn đi (trừ tiền còn nợ)');
       if (k) put(owe, 'cocmb', 'Tiền cọc mặt bằng', k.deposit, 'Trả ' + k.call + ' khi hết hợp đồng');
       put(owe, 'luong', 'Lương người làm tháng này', DTC.Helpers.owed, 'Trả cuối tháng theo ngày làm');
+      put(owe, 'luongDay', 'Lương người làm dãy trọ', DTC.Staff.owed, 'Trả cuối tháng theo ngày làm');
       if (l && l.took != null) put(owe, 'huino', 'Hụi đã hốt, còn phải góp', (parts - l.paid) * l.size, 'Còn ' + (parts - l.paid) + ' tháng × ' + U.moneyShort(l.size));
 
       const sum = L => L.reduce((a, x) => a + x.value, 0);

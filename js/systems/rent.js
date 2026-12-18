@@ -46,7 +46,7 @@
     due(t) {
       const s = DTC.state, days = DTC.CONFIG.time.daysPerMonth;
       const stayed = t.since === s.time.m && t.sinceDay ? days - t.sinceDay + 1 : days;
-      return Math.round(t.rent * stayed / days / 10000) * 10000;
+      return Math.round(t.rent * stayed / days * DTC.Ads.dueMul(t) / 10000) * 10000;   // Chương 3: giảm giá tháng đầu trả 70%
     },
 
     // Ghi tiền thu được: phần điện nước vào nhóm 'diennuoc', còn lại là tiền phòng
@@ -144,7 +144,7 @@
 
     // Thu chi tháng này theo nhóm (từ sổ thu chi)
     totals() {
-      const t = { phong: 0, diennuoc: 0, matbang: 0, chothue: 0, tiem: 0, hui: 0, coc: 0, sua: 0, nangcap: 0, tinhhuong: 0, no: 0, khac: 0 };
+      const t = { phong: 0, diennuoc: 0, matbang: 0, chothue: 0, tiem: 0, hui: 0, coc: 0, sua: 0, nangcap: 0, nguoiLam: 0, quangCao: 0, tinhhuong: 0, nha: 0, no: 0, khac: 0 };
       for (const e of DTC.state.ledger) t[e.cat in t ? e.cat : 'khac'] += e.amount;
       return t;
     },

@@ -38,4 +38,5 @@ DTC.data.compatTraits = {
   'me-cay': { withType: { 'huu-tri': 3, 'gia-dinh': 1 } },
   'hieu-khach': { all: -1 },
   'ngai-giao-tiep': { mute: true },
+  'di-ca-dem': { all: -1 },          // Chương 3: về lúc 6 giờ sáng, mở cửa cạch cạch
 };

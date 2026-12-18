@@ -127,6 +127,12 @@
       : R.mode === 'hoa' ? '✓ Bạn làm ăn: không giành khách, chú Hai hết phòng là dẫn khách qua.'
       : '✓ Dãy mình hơn sao: khách vẫn ghé đông. Người thuê đang buồn vẫn có thể nhảy qua bển.'));
     if (s.rival.poached) box.appendChild(el('div', 'hd-job', 'Đã có ' + s.rival.poached + ' người thuê nhảy sang Trọ Xanh.'));
+    // Chương 3: tiệm chú Hai dưới Trọ Xanh, chuyện sang lại
+    const k = R.kiot;
+    if (k) box.appendChild(el('div', 'hd-perk' + (R.clash ? '' : ' on'), R.clash ? '⚠ Chú Hai mở tiệm ' + k.data.sign.toLowerCase() + ' y chang tiệm ki-ốt mình: tiệm mình bán chậm hơn.'
+      : 'Dưới Trọ Xanh có tiệm ' + k.data.sign.toLowerCase() + ' của chú Hai' + (R.mode === 'hoa' && DTC.state.kiosk && DTC.state.kiosk.shop ? ', chú chỉ khách qua tiệm ki-ốt mình.' : '.')));
+    const tx = s.flags.troXanh;
+    if (tx) box.appendChild(el('div', 'hd-job', tx === 'giu' ? 'Chú Hai giữ Trọ Xanh chờ mình tới đầu năm (giá ' + U.moneyShort(R.sellPrice) + ').' : 'Chú Hai đã tính bán Trọ Xanh cho người khác.'));
   }
   function rivalCard(card) {
     const r = DTC.state.rival;
@@ -273,10 +279,11 @@
       acts.appendChild(b);
     }
     card.appendChild(acts);
-    if (id === 'chuBay' && !DTC.state.built.tang2 && DTC.Construction.unlocked()) {
-      const okP = DTC.Hood.canPermit;
-      card.appendChild(el('div', 'hd-perk' + (okP ? ' on' : ''), okP ? '✓ Chú Bảy chịu ký giấy xây tầng. Vô Nâng cấp → Xây dựng.'
-        : '🔒 Giấy xây tầng: chú Bảy chỉ ký khi uy tín khu phố từ ' + HD().levels.permit + ' (đang ' + DTC.Hood.rep + ').'));
+    const C = DTC.Construction, bk = C.next();
+    if (id === 'chuBay' && bk && !DTC.state.construction && C.unlocked(bk)) {
+      const okP = C.canPermit(bk), t3 = bk === 'tang3';
+      card.appendChild(el('div', 'hd-perk' + (okP ? ' on' : ''), okP ? '✓ Chú Bảy chịu ký giấy xây ' + (t3 ? 'tầng 3' : 'tầng') + '. Vô Nâng cấp → Xây dựng.'
+        : '🔒 Giấy xây ' + (t3 ? 'tầng 3' : 'tầng') + ': chú Bảy chỉ ký khi uy tín khu phố từ ' + C.permitLevel(bk) + ' (đang ' + DTC.Hood.rep + ')' + (t3 ? '. "Ba tầng rồi đó nha, phải coi kỹ."' : '.')));
     }
   }
 
@@ -346,6 +353,7 @@
       // V2 Bước 6: Trọ Xanh
       DTC.on('rival:teaser', ({ text }) => DTC.UI.toast('Cô Tư mách: “' + text + '”', 6000));
       DTC.on('rival:open', () => DTC.UI.toast('Trọ Xanh khai trương ở cuối hẻm! Xem trong bảng Khu phố.', 5000));
+      DTC.on('rival:news', ({ text }) => DTC.UI.toast(text, 6000));   // Chương 3: chú Hai mở tiệm, đổi tiệm, bán Trọ Xanh
       DTC.on('rival:refer', () => DTC.UI.toast('Chú Hai giới thiệu khách: “Bên chú hết phòng, qua bên chủ trọ coi nha.”', 4500));
       DTC.on('rival:mode', ({ mode }) => { lastHud = ''; if (mode === 'canh') DTC.UI.toast('Trọ Xanh tuyên chiến: hạ giá, giành khách dữ hơn!', 4500); });
       DTC.on('hood:change', ({ delta, why }) => { if (Math.abs(delta) >= 3) DTC.UI.toast('Uy tín khu phố ' + (delta > 0 ? '+' : '−') + Math.abs(delta) + ': ' + why, 3500); });

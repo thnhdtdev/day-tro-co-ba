@@ -1,0 +1,139 @@
+// Tìm người làm (KICH-BAN-TUYEN-NGUOI.md). Logic: js/systems/hire.js. Bảng: js/ui/hire-panel.js.
+//   Áp cho người trông tiệm tạp hoá (data/shop.js staff, từ tiệm cấp 2) và 4 người làm dãy trọ Chương 3 (data/staff.js roles).
+//   roles     vị trí: id, name, known (người quen ★ tới trước lần đầu tìm), ages [từ, tới], type (kiểu ngoại hình data/looks.js byType), gear
+//   tiers     bậc tay nghề: eff nhân tác dụng, wage nhân lương đòi, trait khả năng có nét riêng
+//   channels  kênh tìm: cost, n người tới, days [sớm, muộn] (ngày tới sau khi tìm), odds tỉ lệ bậc [Tập sự, Lành, Giỏi, Cao thủ], ch mở từ chương
+//             quenHood: uy tín khu phố từ chừng này thì nhờ người quen ra thêm 1 người · nhomRep: danh tiếng từ chừng này thì đăng nhóm dời 5 điểm Tập sự sang Giỏi
+//   wait      người xin việc đợi chừng này ngày, không ai gặp thì về
+//   haggle    trả giá −pct: yes khả năng chịu vui vẻ; không chịu thì stay khả năng vẫn làm mà hơi buồn (sour), còn lại bỏ về
+//   traits    nét riêng: roles (vị trí có được, 'all' = mọi vị trí), text (hiện trong thẻ). Tác dụng làm ở Bước 3.
+//   vibes     cảm giác lúc phỏng vấn theo tính cách thật; mo (khả năng mo) thì hiện câu khó đoán
+//   intro     câu tự giới thiệu theo vị trí ({toi} = cách xưng)
+// Bước 3 (tác dụng theo bậc + lên tay nghề):
+//   grow      làm đủ months[tính cách] tháng (tính từ lúc nhận / lần lên bậc trước) thì lên một bậc, xin tăng lương (tn-len-bac):
+//             lương đang trả + share × chênh lương thường hai bậc (tự dạy lên rẻ hơn thuê người giỏi sẵn), ít nhất raise × lương đang trả. Từ chối: quit khả năng cuối tháng nghỉ (sourQuit nếu đang buồn)
+//   sour      người bị trả giá mà vẫn làm (hơi buồn): mỗi tháng monthly khả năng cuối tháng nghỉ, hết buồn sau months tháng hoặc khi lên lương
+//   study     tn-hoc-nghe: Tập sự làm đủ after tháng, chance mỗi tháng xin tiền học cost, cho thì lên bậc sớm cut tháng (mỗi người một lần)
+//   poach     tn-bi-gianh: Trọ Xanh đang cạnh tranh, người bậc từ minTier làm từ minMonths tháng, chance mỗi tháng (mỗi người một lần);
+//             chú Hai trả offer × lương; giữ: tăng raise; nói chuyện: làm từ talkMonths tháng thì talkStay ở lại, chưa thì talkStayNew
+//   refer     tn-gioi-thieu: nhờ người quen mà uy tín khu phố từ hood, chance chú Bảy dắt cháu tới (mỗi vị trí một lần); nhận liền thân chú +close,
+//             cho về / để cháu đợi rồi về thì thân −sulk
+//   fx        nét riêng: foreign (người xem nước ngoài chịu giá ×), haggle (khách tiệm mặc cả ×), hood (quen hẻm: uy tín khu phố + khi nhận),
+//             picky (sạch sẽ quá mức: người khó tính +), electric (biết sửa điện: hư mấy món này sửa không tốn tiền)
+//   shop      người trông tiệm từ bậc patienceFrom: khách chịu chờ lâu hơn × patience
+DTC.data.hire = {
+  roles: [
+    { id: 'tiem', name: 'Trông tiệm', known: 'ngan', ages: [17, 45], type: 'sinh-vien', gear: [] },
+    { id: 'quanly', name: 'Quản lý', known: 'phat', ages: [26, 50], type: 'van-phong', gear: ['cap-tap'] },
+    { id: 'tho', name: 'Thợ sửa', known: 'bon', ages: [24, 62], type: 'cong-nhan', gear: [] },
+    { id: 'don', name: 'Dọn vệ sinh', known: 'ut', ages: [24, 60], type: 'gia-dinh', gear: [] },
+    { id: 'baove', name: 'Bảo vệ đêm', known: 'khanh', ages: [22, 55], type: 'cong-nhan', gear: [] },
+  ],
+  tiers: [
+    { name: 'Tập sự', star: 1, eff: 0.7, wage: 0.7, trait: 0 },
+    { name: 'Lành nghề', star: 2, eff: 1, wage: 1, trait: 0.15 },
+    { name: 'Giỏi', star: 3, eff: 1.3, wage: 1.4, trait: 0.5 },
+    { name: 'Cao thủ', star: 4, eff: 1.6, wage: 1.9, trait: 1 },
+  ],
+  channels: [
+    { id: 'quen', name: 'Nhờ người quen', cost: 0, n: 1, days: [3, 5], odds: [60, 35, 5, 0], quenHood: 70,
+      note: 'Cô Tư, chú Bảy hỏi giùm trong hẻm. Không tốn tiền mà chậm, đa số mới vô nghề.', did: 'Đã nhờ người quen hỏi giùm' },
+    { id: 'giay', name: 'Dán giấy cột điện', cost: 200000, n: 2, days: [1, 3], odds: [45, 40, 13, 2],
+      note: 'Dán giấy “Cần người” ở đầu hẻm.', did: 'Đã dán giấy ở cột điện' },
+    { id: 'nhom', name: 'Đăng nhóm tìm việc', cost: 500000, n: 3, days: [1, 2], odds: [30, 45, 20, 5], nhomRep: 4,
+      note: 'Đăng lên nhóm tìm việc quận. Nhiều người hỏi, có người giỏi.', did: 'Đã đăng nhóm tìm việc' },
+    { id: 'trungtam', name: 'Trung tâm giới thiệu việc làm', cost: 1500000, n: 2, days: [1, 1], odds: [0, 40, 45, 15], ch: 2,
+      note: 'Trung tâm lọc sẵn: không có người mới vô nghề, sáng mai có người tới.', did: 'Đã nhờ trung tâm giới thiệu' },
+  ],
+  wait: 2,
+  haggle: { pct: 0.1, yes: 0.5, stay: 0.5 },
+  traits: [
+    { id: 'tieng-anh', name: 'Nói tiếng Anh', roles: ['quanly'], text: 'Người xem nước ngoài chịu giá cao hơn chút' },
+    { id: 'sua-dien', name: 'Biết sửa điện', roles: ['tho'], text: 'Bóng đèn, quạt hư tự sửa không tốn tiền' },
+    { id: 'quen-hem', name: 'Quen hẻm', roles: 'all', text: 'Người trong hẻm quý, nhận vô là khu phố khen' },
+    { id: 'kheo-mieng', name: 'Khéo miệng', roles: ['tiem'], text: 'Khách ít mặc cả hơn' },
+    { id: 'xe-may', name: 'Có xe máy', roles: ['tiem'], text: 'Tự chạy đi lấy hàng, giao ngay trong đêm' },
+    { id: 'sach-qua', name: 'Sạch sẽ quá mức', roles: ['don'], text: 'Người khó tính cũng ưng' },
+    { id: 'thinh-ngu', name: 'Thính ngủ', roles: ['baove'], text: 'Không bao giờ ngủ gật' },
+  ],
+  vibes: {
+    mo: 0.3,
+    cham: ['Tới sớm hơn hẹn mười phút', 'Hỏi kỹ giờ giấc, việc làm', 'Có vẻ siêng', 'Tay chân lanh lẹ'],
+    thuong: ['Nói chuyện vừa phải', 'Có vẻ hiền', 'Trả lời đàng hoàng', 'Ăn mặc gọn gàng'],
+    bieng: ['Hơi lờ đờ', 'Ngáp hai lần lúc nói chuyện', 'Hỏi lương trước khi hỏi việc', 'Đi trễ, nói kẹt xe'],
+    khoDoan: ['Ít nói, khó đoán', 'Nói nhiều, chưa biết làm sao', 'Cười hoài, khó đoán', 'Mặt lạnh, khó đoán'],
+  },
+  intro: {
+    tiem: ['{Toi} tính tiền nhanh lắm, từng làm ở tiệm tạp hoá đầu chợ.', '{Toi} đang kiếm việc gần nhà, đứng quầy cả ngày cũng được.', 'Bán hàng {toi} quen rồi, khách nào {toi} cũng nhớ mặt.',
+      '{Toi} từng đứng quầy cửa hàng tiện lợi, ca đêm cũng làm.', 'Nhà {toi} ở hẻm bên, đi bộ qua là tới.', '{Toi} tính nhẩm giỏi, khỏi cần máy tính.'],
+    quanly: ['{Toi} từng làm lễ tân khách sạn, giấy tờ hợp đồng rành lắm.', 'Khách tới xem phòng cứ để {toi} tiếp, {toi} nói chuyện được.', '{Toi} quản lý nhà trọ cho người quen hai năm rồi.',
+      '{Toi} làm môi giới nhà đất, khách thuê phòng {toi} quen nhiều.', 'Sổ sách thu chi {toi} ghi kỹ từng đồng.'],
+    tho: ['Ống nước, ổ khoá, bóng đèn, {toi} làm được hết.', '{Toi} theo thợ xây mấy năm, sửa vặt là nghề.', 'Hư gì cứ kêu, {toi} có đủ đồ nghề.',
+      '{Toi} làm thợ điện nước cho chung cư bên quận 7.', 'Cái gì hư {toi} nhìn là biết bệnh.'],
+    don: ['Sáng {toi} tới sớm, quét dọn sạch bong.', '{Toi} dọn nhà cho mấy toà văn phòng rồi.', 'Siêng dọn lắm, thấy dơ là {toi} chịu không nổi.',
+      '{Toi} làm tạp vụ trường học mười năm.', 'Lau chùi {toi} kỹ lắm, góc nào cũng tới.'],
+    baove: ['Đêm {toi} thức quen rồi, canh cổng kỹ lắm.', '{Toi} từng làm bảo vệ siêu thị.', 'Có {toi} ở cổng, trộm không dám ghé.',
+      '{Toi} trực đêm bãi giữ xe ba năm.', '{Toi} ngủ ngày quen rồi, đêm tỉnh như sáo.'],
+  },
+  hire: {
+    tiem: '“Dạ {toi} đứng quầy liền nha. Khách tới {toi} tính tiền cho.”',
+    quanly: '“Dạ chào anh chủ. Khách tới xem phòng cứ để {toi} tiếp.”',
+    tho: '“Hư gì cứ kêu {toi}. Khỏi gọi thợ ngoài.”',
+    don: '“Mai {toi} tới sớm quét dọn, hành lang sạch bóng.”',
+    baove: '“Ban đêm để {toi} canh. Anh chủ ngủ ngon.”',
+  },
+  fire: {
+    tiem: '“Dạ, cảm ơn anh chủ thời gian qua. Có cần cứ gọi {toi}.”',
+    quanly: '“Sổ sách {toi} để trên bàn. Cảm ơn anh chủ thời gian qua.”',
+    tho: '“Có hư gì cứ gọi {toi} nghen.”',
+    don: '“Nhớ quét hành lang thường xuyên nha.”',
+    baove: '“Nhớ khoá cổng kỹ nha anh chủ.”',
+  },
+  leave: '{Ten} đợi không ai gặp, về rồi.',
+
+  grow: { months: { cham: 4, thuong: 6, bieng: 9 }, raise: 1.1, share: 0.5, quit: 0.3, sourQuit: 0.5 },
+  sour: { monthly: 0.05, months: 6 },
+  study: { after: 2, chance: 0.5, cost: 1000000, cut: 2 },
+  poach: { minTier: 2, minMonths: 2, chance: 0.15, offer: 1.3, raise: 0.2, talkMonths: 6, talkStay: 0.8, talkStayNew: 0.3 },
+  refer: { hood: 50, chance: 0.5, close: 5, sulk: 3 },
+  fx: { foreign: 1.05, haggle: 0.5, hood: 3, picky: 1, electric: ['bong-den', 'quat'] },
+  shop: { patienceFrom: 2, patience: 1.2 },
+};
+
+// ----- Tình huống tìm người / người làm (js/systems/hire.js tự hẹn). face 'tn' = chân dung người đang nói tới -----
+//   Chữ: {tn:ten|Ten|toi|viec|lam|bac|sao|moi|cu|thang|gia|giu|hoc} (lam: 'trông tiệm' / 'làm quản lý'…). Thao tác: { tn: 'up' | 'noUp' | 'hoc' | 'noHoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | 'xemDa' }
+DTC.data.situations.push(
+  {
+    id: 'tn-len-bac', face: 'tn', title: 'Người làm lên tay nghề', who: 'none', scheduled: true, deadline: 3,
+    say: '{tn:Ten} {tn:lam} được {tn:thang} tháng, tay nghề lên hẳn: giờ là {tn:sao} {tn:bac}. {tn:Ten} xin tăng lương lên {tn:moi} một tháng (đang {tn:cu}).',
+    choices: [
+      { label: 'Đồng ý, lên {tn:moi}', effects: [{ tn: 'up' }], result: '{tn:Ten} mừng ra mặt: “Cảm ơn anh chủ, {tn:toi} làm hết sức luôn!”' },
+      { label: 'Giữ lương cũ', lazy: true, effects: [{ tn: 'noUp' }], result: '' },
+    ],
+  },
+  {
+    id: 'tn-hoc-nghe', face: 'tn', title: 'Xin đi học thêm', who: 'none', scheduled: true, deadline: 3,
+    say: '{tn:Ten} gãi đầu: “Anh chủ ơi, buổi tối cho {tn:toi} đi học thêm lớp nghề nha. Học phí {tn:hoc}, anh chủ phụ giùm được không? Học xong làm giỏi hơn liền.”',
+    choices: [
+      { label: 'Phụ {tn:hoc} tiền học', effects: [{ tn: 'hoc' }], result: '{tn:Ten} cầm tiền đi đăng ký liền. Chắc lên tay nghề sớm hơn hai tháng.' },
+      { label: 'Thôi, tự học đi', lazy: true, effects: [{ tn: 'noHoc' }], result: '{tn:Ten} gật đầu, hơi tiếc. Vẫn làm như thường.' },
+    ],
+  },
+  {
+    id: 'tn-bi-gianh', face: 'tn', title: 'Chú Hai rủ người làm', who: 'none', scheduled: true, deadline: 3,
+    say: 'Cô Tư chạy qua nói nhỏ: “Chú Hai bên Trọ Xanh rủ {tn:ten} qua làm, trả {tn:gia} một tháng đó con!” {tn:Ten} đứng gãi đầu, chưa biết tính sao.',
+    choices: [
+      { label: 'Tăng lương lên {tn:giu} để giữ', effects: [{ tn: 'giu' }], result: '{tn:Ten} cười: “Vậy {tn:toi} ở lại với anh chủ.”' },
+      { label: 'Nói chuyện tình nghĩa', lazy: true, effects: [{ tn: 'noiChuyen' }], result: '' },
+      { label: 'Để đi', effects: [{ tn: 'thaDi' }], result: '{tn:Ten} dọn đồ qua Trọ Xanh. Việc {tn:viec} trống rồi, phải tìm người mới.' },
+    ],
+  },
+  {
+    id: 'tn-gioi-thieu', face: 'chuBay', title: 'Chú Bảy giới thiệu cháu', who: 'none', scheduled: true, deadline: 2,
+    say: 'Chú Bảy dắt {tn:ten} tới: “Cháu chú đó, siêng lắm. Con đang kiếm người {tn:viec} thì nhận giùm chú nha.” ({tn:sao} {tn:bac}, đòi {tn:moi} một tháng)',
+    choices: [
+      { label: 'Nhận liền ({tn:moi})', effects: [{ tn: 'nhanChau' }], result: 'Chú Bảy vỗ vai: “Được! Có gì chú lo.” (Thân chú Bảy +5)' },
+      { label: 'Để con nói chuyện đã', lazy: true, effects: [{ tn: 'xemDa' }], result: '“Ừ, con cứ nói chuyện với nó.” {tn:Ten} đứng chờ ở cổng. Không nhận thì chắc chú hơi buồn.' },
+    ],
+  },
+);

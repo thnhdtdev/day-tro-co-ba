@@ -36,6 +36,8 @@
     'tiem-hu': { poll: () => !me() && S().shop.open && DTC.data.shop.items.some(x => x.life && DTC.Shop.expiring(x.id) > 0) },
     'tiem-cap': { poll: () => !me() && S().shop.open && S().shop.lvl === 1 && !DTC.Shop.upgradeBlock() },
     'tiem-nguoi': { poll: () => !me() && DTC.Shop.canHire && !S().shop.staff && S().shop.lvl >= 2 },
+    'xin-viec': { on: 'hire:arrive' },                                       // Tìm người làm (KICH-BAN-TUYEN-NGUOI.md Bước 4)
+    'len-bac': { on: 'situation:show', match: e => e.sit.id === 'tn-len-bac', over: true },
     'tiem-mua': { poll: () => !me() && S().shop.open && Object.keys(DTC.data.shop.seasons).some(id => DTC.Shop.seasonPre(id)
       || (DTC.Shop.seasonOn(id) && !DTC.Shop.seasonOn(id, (DTC.Clock.month + 10) % 12 + 1) && S().time.day <= 10 && DTC.Shop.seasonItems(id).every(x => DTC.Shop.stock(x.id) <= 0 && !DTC.Shop.pending(x.id)))), go: () => DTC.ShopPanel.goTo() },
     'tiem-het': { poll: () => !me() && S().shop.open && !S().shop.order && DTC.Shop.empties.length >= 2 },
@@ -46,6 +48,18 @@
     'xay-tang': { poll: () => has('xayTang') && DTC.Hood.rep >= DTC.data.hood.levels.permit && !S().built.tang2 },
     'ki-ot': { poll: () => has('kiot') && S().time.m > S().chapter.startM && DTC.Kiosk.stage === 'none' },
     'doi-thu': { on: 'rival:open' },
+    // Chương 3 (Bước 8B)
+    'chuong-3': { poll: () => DTC.Chapters.n >= 3 && S().chapter.intro },
+    'metro': { poll: () => !me() && DTC.Chapters.n >= 3 && DTC.BigEvents.metroWork },
+    'metro-chay': { poll: () => !me() && DTC.Chapters.n >= 3 && DTC.BigEvents.metroRunning },
+    'tang3': { poll: () => !me() && has('tang3') && S().built.tang2 && !S().built.tang3 && !S().construction && DTC.Construction.canPermit('tang3') },
+    'can-ho': { poll: () => !me() && DTC.Apts.on && !DTC.Apts.list().length && DTC.Viewing.emptyRooms().some(id => DTC.Apts.partners(id).length) },
+    'nguoi-lam-day': { poll: () => !me() && DTC.Staff.on && !DTC.Staff.ids().length && S().time.m > S().chapter.startM },
+    'bo-noi-that': { on: 'room:tap', match: () => DTC.Furnish.on && !DTC.UI.modalOpen, over: true },
+    // Mua bộ nội thất mà chưa xây tầng 3, tiền còn dưới giá tầng 3: nhắc để dành xây trước (mục tiêu Chương 3)
+    'tang3-truoc': { on: 'furnish:change', match: e => !!e.set && has('tang3') && !S().built.tang3 && !(S().construction && S().construction.key === 'tang3')
+      && S().money < DTC.data.house.builds.tang3.price, over: true },
+    'tim-khach': { poll: () => !me() && DTC.Ads.on && !S().ads.sign && DTC.Viewing.emptyRooms().length > 0 && !S().viewing.list.length },
     // Nhà mình (Bước 8B): chỉ nhắn khi đang ở nhà (trừ xe mới, sang tên)
     'nha-minh': { poll: () => !me() && atHome() && S().home.met },
     'nha-trong': { poll: () => !me() && DTC.Render.where === 'trong' },

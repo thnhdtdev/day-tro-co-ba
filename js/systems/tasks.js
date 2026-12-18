@@ -44,6 +44,14 @@
     sang: () => (DTC.state.home ? DTC.Home.sang : 0),                           // Nhà mình (Bước 8A)
     xom: () => (DTC.state.home ? DTC.Home.xom : 0),
     pets: () => DTC.Pets.list.length,
+    sign: () => (DTC.Ads.ready && DTC.state.ads.sign ? 1 : 0),                  // Chương 3 (Bước 8A)
+    staff: () => DTC.Staff.ids().length,
+    sets: () => DTC.Furnish.count,
+    tang3: () => (DTC.state.built.tang3 ? 1 : 0),
+    apts: () => DTC.Apts.list().filter(x => x.stage === 'done').length,
+    aptRent: () => rooms().filter(r => r.tenant && DTC.Apts.isApt(r.id)).length,
+    metroRun: () => (DTC.BigEvents.metroRunning ? 1 : 0),
+    shopStaff: () => (DTC.Shop.staff ? 1 : 0),                                  // Tìm người làm (Bước 4)
   };
   const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
 
@@ -62,6 +70,12 @@
     homeSet: () => !!(DTC.state.home && DTC.state.home.met) && !DTC.Home.rebuilding,   // không đang ở tạm nhà bà Chín
     pet: () => DTC.Pets.list.some(p => DTC.Pets.kind(p).kind !== 'ca'),        // có thú vuốt được
     petRoom: () => !!(DTC.state.home && DTC.state.home.met) && ['meo', 'cho', 'chim'].some(k => DTC.Pets.freeFor(k)),
+    adPost: () => DTC.Ads.on && !DTC.Ads.whyNotPost(),                         // Chương 3 (Bước 8A)
+    furnish: () => DTC.Furnish.on && rooms().some(r => !r.set),
+    staff: () => DTC.Staff.on && DTC.data.staff.roles.some(x => !DTC.Staff.hired(x.id)),
+    metroWork: () => DTC.BigEvents.metroWork,
+    shopHire: () => !!DTC.Shop.canHire,                                         // Tìm người làm (Bước 4): tiệm cấp 2, tìm người trông được
+    hireOpen: () => !!DTC.Hire && DTC.Hire.ready && DTC.Hire.openRoles.some(id => !DTC.Hire.worker(id)),   // còn việc chưa có người làm
   };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
@@ -73,6 +87,7 @@
     rep35: () => DTC.state.rep >= 3.5,
     fullHouse: () => rooms().every(r => r.tenant),
     happy70: () => NOW.happyAvg() >= 70,
+    rep4: () => DTC.state.rep >= 4,
   };
 
   // ----- Sự kiện → việc được đếm -----
@@ -88,7 +103,7 @@
       const type = DTC.data.tenantTypes.find(x => x.id === e.viewer.type);
       return ['rent'].concat(type && type.chapter >= 2 ? ['rentNew'] : [], e.viewer.special ? ['rentSpecial'] : []);
     },
-    'situation:result': e => (e.choice != null ? ['situation'] : []),
+    'situation:result': e => (e.choice != null ? ['situation'].concat(/^(mt-|ev-metro-thi)/.test(e.sit.id) ? ['metroSit'] : []) : []),
     'life:merge': () => ['couple'],
     'life:change': e => (e.change && e.change.id === 'cuoi' ? ['couple'] : []),
     'review:post': e => (e.post.stars >= 4 ? ['goodReview'] : []),
@@ -101,6 +116,9 @@
     'pet:new': () => ['petNew'],
     'xe:change': e => (e.kind !== 'car' ? ['xeBuy'] : []),                     // mua xe máy, xe chở hàng, phụ kiện
     'xe:car': () => ['xeBuy'],                                                   // mua ô tô
+    'ads:post': () => ['adPost'],                                                // Chương 3 (Bước 8A)
+    'furnish:change': e => (e.set ? ['setBuy'] : []),
+    'hire:take': () => ['hire'],                                                 // Tìm người làm (Bước 4)
   };
 
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;     // ngày thứ mấy kể từ đầu game
@@ -123,6 +141,7 @@
 
     // Bản lưu cũ đang ở Chương 2 (chưa có việc tháng này): bốc luôn
     afterLoad(s) {
+      if (this.on && this.group && s.tasks.side.cur && s.tasks.side.cur.ready) this.claimSide();   // chương vừa có nhóm nhiệm vụ: việc giao thêm chờ nhận thì Cô Ba gửi luôn
       if (this.on && s.tasks.ch !== DTC.Chapters.n) this.startChapter();
       else if (this.on && (!s.tasks.month || s.tasks.month.m !== s.time.m)) this.newMonth();
     },

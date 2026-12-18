@@ -121,9 +121,31 @@ DTC.data.looks = {
       skin: '#d9a072', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['ca-vat'],
     },
+    // Anh Quân môi giới đất (Chương 3, mt-moi-gioi): sơ mi trắng, kính, điện thoại
+    anhQuan: {
+      skin: '#e2ad84', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['kinh-lao', 'dien-thoai'],
+    },
     chuHung: {
       skin: '#c48a5e', hair: 'ngan', hairColor: '#4a4248', top: 'dong-phuc', topColor: '#3f5a8a',
       bottom: 'dai', bottomColor: '#2f3a4f', shoes: '#2b2b33', gear: [],
+    },
+    // Người làm dãy trọ (Chương 3 Bước 5, data/staff.js)
+    anhPhat: {
+      skin: '#e2ad84', hair: 'ngan', hairColor: '#2a2226', top: 'so-mi', topColor: '#bcd6ee',
+      bottom: 'dai', bottomColor: '#3a3f52', shoes: '#1f1a22', gear: ['ca-vat', 'dien-thoai'], acc: '#3d6fa8',
+    },
+    chuBon: {
+      skin: '#b57a52', hair: 'ngan', hairColor: '#6a6266', top: 'thun', topColor: '#8a7a5a',
+      bottom: 'dai', bottomColor: '#4a4a52', shoes: '#3a2a22', gear: [],
+    },
+    chiUt: {
+      skin: '#cf9668', hair: 'bui', hairColor: '#2e2630', top: 'ba-ba', topColor: '#9fd0b0',
+      bottom: 'dai', bottomColor: '#3f4a5a', shoes: '#6b5a4a', gear: ['khau-trang'],
+    },
+    anhKhanh: {
+      skin: '#c48a5e', hair: 'ngan', hairColor: '#1f1a22', top: 'dong-phuc', topColor: '#4f6a3a',
+      bottom: 'dai', bottomColor: '#2f3a2a', shoes: '#1f1a22', gear: [],
     },
     xeRac: {
       skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'dong-phuc', topColor: '#e8833a',

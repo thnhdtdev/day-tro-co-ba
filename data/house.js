@@ -24,9 +24,13 @@ DTC.data.house = {
   floors: [
     { ceilY: 114, floorY: 160, feet: 158, walk: 170, priceMul: 1 },
     { ceilY: 51, floorY: 97, feet: 95, walk: 107, priceMul: 1.1, requires: 'tang2', walkX: [34, 344] },
+    // Tầng 3 (Chương 3): rẻ hơn tầng 2 vì leo xa, nóng. Ban công dài qua khỏi cầu thang (chiếu nghỉ đoạn thang thứ hai)
+    { ceilY: -12, floorY: 34, feet: 32, walk: 44, priceMul: 1.05, requires: 'tang3', walkX: [34, 368] },
   ],
   // Cầu thang sắt ngoài đầu sân phơi: chân thang ở tầng dưới (x0), đầu thang ở tầng trên (x1)
-  stairs: [{ from: 0, to: 1, x0: 358, x1: 336 }],
+  stairs: [{ from: 0, to: 1, x0: 358, x1: 336 }, { from: 1, to: 2, x0: 340, x1: 362 }],
+  // Thang sắt dựng sát vách phải phòng trong cùng, từ ban công tầng trên cùng leo lên sân thượng (có tầng 3 mới có)
+  roofLadder: { x: 278, from: 2 },
 
   // Chiều dọc của tầng trệt (từ trên xuống)
   roofY: 98,                  // mép trên mái tôn
@@ -54,12 +58,30 @@ DTC.data.house = {
     { id: 'P6', x: 94,  w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2', paint: '#f3e6c8' },
     { id: 'P7', x: 154, w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2', paint: '#d8ecde' },
     { id: 'P8', x: 214, w: 60, floor: 1, requires: 'tang2', note: 'Tầng 2: trong cùng, yên tĩnh', paint: '#f0dccf' },
+    // Tầng 3 (xây ở Chương 3): view đẹp mà nóng, người già ngại leo
+    { id: 'P9',  x: 34,  w: 60, floor: 2, requires: 'tang3', note: 'Tầng 3: view đẹp, hè nóng', paint: '#dcecf2' },
+    { id: 'P10', x: 94,  w: 60, floor: 2, requires: 'tang3', note: 'Tầng 3: nhìn thấy cầu metro', paint: '#f2e3d3' },
+    { id: 'P11', x: 154, w: 60, floor: 2, requires: 'tang3', note: 'Tầng 3', paint: '#e6efd6' },
+    { id: 'P12', x: 214, w: 60, floor: 2, requires: 'tang3', note: 'Tầng 3: sát thang lên sân thượng', paint: '#efe0ea' },
   ],
   bed: { x: 4, w: 22 },
 
   // Xây thêm (js/systems/construction.js): giá, tháng xin giấy, tháng thi công, phòng mới bắt đầu với độ bền này
   builds: {
-    tang2: { name: 'Tầng 2 (4 phòng)', price: 100000000, permitMonths: 1, buildMonths: 2, durability: 100, rent: 1700000 },
+    tang2: { name: 'Tầng 2 (4 phòng)', price: 100000000, permitMonths: 1, buildMonths: 2, durability: 100, rent: 1700000,
+      unlock: 'xayTang', floor: 1, note: 'Tầng 2 giá cao hơn 10%, không ngập. Lúc thi công cả dãy than ồn.' },
+    // Chương 3: cần tầng 2, uy tín khu phố từ 50 (chú Bảy khó hơn). Đang thi công thì tầng ngay dưới (tầng 2) than thêm
+    tang3: { name: 'Tầng 3 (4 phòng)', price: 120000000, permitMonths: 1, buildMonths: 2, durability: 100, rent: 1800000,
+      unlock: 'tang3', needs: 'tang2', hood: 50, floor: 2, underGrief: 2,
+      note: 'Tầng 3 view đẹp mà hè nóng, người già ngại leo; giá ×1,05. Có sân thượng mới. Lúc thi công cả dãy than ồn, tầng 2 than thêm.' },
+  },
+  // Tính chất tầng 3 (js/systems/construction.js parts, Viewing.maxPrice). Tháng là tháng ngoài đời.
+  top3: {
+    floor: 2,
+    view: { types: ['cap-doi', 'nghe-si', 'streamer'], v: 1 },     // view đẹp
+    hot: { months: [4, 5, 6, 7], v: -2, acBelow: 2 },              // hè nóng, phòng chưa có máy lạnh (lam-mat < 2)
+    climb: { types: ['huu-tri'], v: -2 },                          // leo 3 tầng (tầng 2 chỉ −1)
+    viewerMul: { 'huu-tri': 0.8 },                                 // người xem hưu trí chịu giá thấp hơn
   },
 
   // Tình trạng lúc bắt đầu (KICH-BAN-V1.md, mục "Phòng và nâng cấp")

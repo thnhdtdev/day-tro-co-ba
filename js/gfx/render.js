@@ -16,7 +16,7 @@
   const B = () => {
     if (DTC.Render.where === 'home') { const b = DTC.data.home.bounds; return DTC.HomeScene && DTC.HomePho && DTC.state && DTC.state.home ? DTC.HomeScene.bounds() : b; }   // nhà 3 tầng cao hơn, có ô tô rộng hơn
     if (DTC.Render.where === 'trong') return DTC.data.inside.bounds;
-    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.roofTop() - 36) }) : b;
+    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.viewTop() - 36, DTC.Metro ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
   };
   const house = () => DTC.data.house;
 
@@ -58,7 +58,7 @@
       const pw = Math.floor(window.innerWidth * dpr), ph = Math.floor(window.innerHeight * dpr);
       // Vừa khít: cao đủ thấy từ mái / sân thượng (cả bồn nước, dây phơi) xuống tới hẻm, chừa chỗ thanh trên.
       // Nhà một tầng: đúng 200 điểm như V1; có thêm tầng thì tự lùi xa ra.
-      const need = this.where === 'day' && DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.roofTop() - 30) + 16) : C.H;
+      const need = this.where === 'day' && DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.viewTop() - 30) + 16) : C.H;
       let fit = Math.max(1, Math.floor(ph / need));
       if (pw / fit < C.minW) fit = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
       this.fit = fit;

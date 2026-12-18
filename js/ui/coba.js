@@ -61,14 +61,19 @@
 
       // Xây dựng
       DTC.on('build:start', ({ key, loan }) => DTC.UI.toast('Đã nộp hồ sơ xin phép xây ' + DTC.data.house.builds[key].name.toLowerCase() + (loan ? '. Khoản vay cộng vào nợ.' : '.'), 4500));
-      DTC.on('build:stage', () => setTimeout(() => this.call('Bắt đầu thi công!', ['Giấy phép có rồi con. Thợ dựng giàn giáo sáng nay.',
+      DTC.on('build:stage', () => DTC.Render.resize());           // giàn giáo cao hơn mái: tính lại mức vừa khít
+      DTC.on('build:stage', ({ key }) => setTimeout(() => this.call('Bắt đầu thi công!', [key === 'tang3' ? 'Chú Bảy ký giấy rồi con. Thợ dựng giàn giáo trên mái tầng 2 sáng nay, tầng 2 ồn nhất đó.' : 'Giấy phép có rồi con. Thợ dựng giàn giáo sáng nay.',
         'Hai tháng này cả dãy sẽ ồn với bụi, người già với cặp đôi than nhiều nhất. Ráng chiều tụi nó chút nha.'], 'Dạ'), 300));
       DTC.on('build:done', ({ key }) => {
         DTC.Render.resize();                     // nhà cao lên: tính lại mức vừa khít
         DTC.Viewing.batch(DTC.data.house.rooms.filter(r => r.requires === key).map(r => r.id));
         DTC.Sound.play('party');
-        setTimeout(() => this.call('Tầng 2 xong rồi!', ['Đẹp quá con ơi! Bốn phòng mới tinh, có ban công với sân thượng phơi đồ.',
-          'Người ta tới xem phòng liền nè. Tầng trên giá cao hơn chút mà không lo ngập.'], 'Mở cửa đón khách!'), 400);
+        setTimeout(() => (key === 'tang3'
+          ? this.call('Tầng 3 xong rồi!', ['Ba tầng lầu rồi con ơi! Bốn phòng mới, đứng trên đó thấy cả cầu metro.',
+            'Dây phơi với bồn nước dời lên sân thượng mới. Con sắm ghế, trồng rau trên đó thì cả dãy mê lắm (Nâng cấp → Chung cả dãy → Sân thượng).',
+            'Tầng 3 hè nóng, người già ngại leo, con tính giá cho khéo nha.'], 'Mở cửa đón khách!')
+          : this.call('Tầng 2 xong rồi!', ['Đẹp quá con ơi! Bốn phòng mới tinh, có ban công với sân thượng phơi đồ.',
+            'Người ta tới xem phòng liền nè. Tầng trên giá cao hơn chút mà không lo ngập.'], 'Mở cửa đón khách!')), 400);
       });
 
       // Người đặc biệt (V2 Bước 4)

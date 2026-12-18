@@ -52,15 +52,16 @@
     // Giá hợp lý mặt bằng: hẻm có tiếng (uy tín khu phố) thì đắt hơn, metro về cũng vậy
     fair() {
       const rep = DTC.Hood.on ? DTC.Hood.rep : 30;
-      return round(D().base * (0.85 + rep * 0.003) * DTC.BigEvents.priceMul, D().step);
+      return round(D().base * (0.85 + rep * 0.003) * DTC.BigEvents.kioskMul, D().step);   // metro chạy: ×1,5
     },
 
     // ----- Cải tạo / đổi lại -----
-    // Lý do chưa cải tạo được (null = được): khoa · da · coNguoi · tien
+    // Lý do chưa cải tạo được (null = được): khoa · da · canHo · coNguoi · tien
     whyNotBuild() {
       const k = K(), r = DTC.House.get(D().room);
       if (!this.on) return 'khoa';
       if (k.stage !== 'none') return 'da';
+      if (DTC.Apts.get(D().room)) return 'canHo';                    // Chương 3: P1 đang là một nửa căn hộ
       if (!r || r.tenant) return 'coNguoi';
       if (DTC.state.money < D().cost) return 'tien';
       return null;
@@ -72,9 +73,9 @@
       k.saved = JSON.parse(JSON.stringify(s.rooms[i]));
       s.rooms.splice(i, 1);
       // Người đang xem P1: chuyển sang phòng trống khác, hết phòng thì về
-      const left = DTC.Viewing.emptyRooms();
       for (const v of s.viewing.list.slice()) {
         if (v.room !== id) continue;
+        const left = DTC.Viewing.roomsFor(v);
         if (left.length) v.room = U.pick(left); else DTC.Viewing.remove(v, 'hetPhong', !v.arrived);
       }
       Object.assign(k, { stage: 'build', untilM: s.time.m + D().buildMonths, apps: [], shop: null });
@@ -129,6 +130,7 @@
       if (DTC.BigEvents.flooding || DTC.BigEvents.blackout) out.push({ v: B.event, why: 'ngập / mất điện' });
       if (d.rival && DTC.Hood.on) out.push({ v: B.rival, why: 'giành khách với ' + DTC.Hood.place(d.rival).call });
       if (sh.sidewalk) out.push({ v: B.sidewalk, why: 'kê bàn ra hẻm' });
+      out.push(...DTC.Rival.kioskParts(sh));                // Chương 3: chú Hai mở tiệm dưới Trọ Xanh (trùng nghề / chỉ khách / giữ chân)
       const luck = Math.round(U.rand(-B.luck, B.luck) * 10) / 10;
       if (luck) out.push({ v: luck, why: luck > 0 ? 'tháng này may' : 'tháng này xui' });
       return out;

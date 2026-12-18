@@ -33,8 +33,8 @@
   <link rel="icon" type="image/png" href="assets/icons/icon-64.png">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/fonts/fonts.css?v=0.4.12">
-  <link rel="stylesheet" href="style.css?v=0.4.12">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=0.5.0">
+  <link rel="stylesheet" href="style.css?v=0.5.0">
 </head>
 <body>
   <!-- Màn "Đang tải" che khung giao diện lúc script chưa nạp xong (js/main.js gỡ sau khung vẽ đầu tiên) -->
@@ -78,7 +78,7 @@
       <!-- Thanh dưới -->
       <nav id="bottom-bar">
         <button id="btn-viewing" class="nav-btn" type="button"><span class="px-icon key" aria-hidden="true"></span><span class="nav-label">Xem phòng</span><span id="viewing-dot" class="dot" hidden>0</span></button>
-        <button id="btn-shared" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span></button>
+        <button id="btn-shared" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span><span id="shared-dot" class="dot" hidden>0</span></button>
         <button id="btn-book" class="nav-btn" type="button"><span class="px-icon book" aria-hidden="true"></span><span class="nav-label">Sổ người thuê</span></button>
         <button id="btn-reviews" class="nav-btn" type="button"><span class="px-icon chat" aria-hidden="true"></span><span class="nav-label">Nhóm review</span></button>
         <button id="btn-hood" class="nav-btn" type="button" hidden><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Khu phố</span><span id="hood-dot" class="dot" hidden>0</span></button>
@@ -114,6 +114,8 @@
 
       <!-- Thẻ hồ sơ người xem phòng (js/ui/viewing-card.js) -->
       <section id="viewer-card" class="vcard" hidden></section>
+      <!-- Thẻ phỏng vấn người xin việc (js/ui/hire-card.js) -->
+      <section id="interview" class="vcard iv-card" hidden></section>
 
       <!-- Cuối tháng: đi thu tiền, tổng kết (js/ui/month-end.js) -->
       <section id="monthend" class="modal" hidden>
@@ -164,6 +166,11 @@
       <!-- Nâng cấp chung (js/ui/shared-panel.js) -->
       <section id="shared" class="modal" hidden>
         <div id="shared-card" class="modal-card me-card"></div>
+      </section>
+
+      <!-- Người làm: tìm người, nhận, cho nghỉ (js/ui/hire-panel.js). Sau bảng tiệm và Nâng cấp để nằm trên khi mở từ đó -->
+      <section id="hire" class="modal" hidden>
+        <div id="hire-card" class="modal-card me-card mg-card hr-card"></div>
       </section>
 
       <!-- Nhóm review (js/ui/reviews-ui.js) -->
@@ -227,7 +234,7 @@
        vẫn hỏng thì ghi DTC_BOOT.missing để js/core/dtc.js báo "tải thiếu file". -->
   <script>
   (function () {
-    var V = '0.4.12';                                     // tools/version.py đổi
+    var V = '0.5.0';                                     // tools/version.py đổi
     var FILES = [
       // 1. Lõi: phải nạp trước
       'js/core/dtc.js',
@@ -252,6 +259,10 @@
       'data/rival.js',
       'data/events.js',
       'data/kiosk.js',
+      'data/apts.js',
+      'data/staff.js',
+      'data/hire.js',
+      'data/furnish.js',
       'data/spots.js',
       'data/hui.js',
       'data/shop.js',
@@ -303,9 +314,14 @@
       'js/systems/rival.js',
       'js/systems/events.js',
       'js/systems/kiosk.js',
+      'js/systems/apartments.js',
+      'js/systems/staff.js',
+      'js/systems/furnish.js',
+      'js/systems/ads.js',
       'js/systems/spots.js',
       'js/systems/hui.js',
       'js/systems/shop.js',
+      'js/systems/hire.js',
       'js/systems/home.js',
       'js/systems/pets.js',
       'js/systems/garage.js',
@@ -325,7 +341,11 @@
       'js/gfx/scene.js',
       'js/gfx/hood-scene.js',
       'js/gfx/kiosk-scene.js',
+      'js/gfx/staff-scene.js',
+      'js/gfx/hire-scene.js',
+      'js/gfx/furnish-art.js',
       'js/gfx/spots-scene.js',
+      'js/gfx/metro-scene.js',
       'js/gfx/donor-board.js',
       'js/gfx/shop-art.js',
       'js/gfx/shop-scene.js',
@@ -363,6 +383,8 @@
       'js/ui/hood-panel.js',
       'js/ui/kiosk-panel.js',
       'js/ui/shop-panel.js',
+      'js/ui/hire-panel.js',
+      'js/ui/hire-card.js',
       'js/ui/home-panel.js',
       'js/ui/home-build.js',
       'js/ui/pet-panel.js',

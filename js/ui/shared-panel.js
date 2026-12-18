@@ -14,6 +14,7 @@
     // Xây dựng (V2): tầng 2...
     build(card);
     utility(card);
+    staff(card);                                      // Chương 3: người làm cho dãy trọ
 
     // Từng phòng: mỗi phòng một nút, hiện số cấp đã nâng; bấm là mở bảng phòng đó
     card.appendChild(el('div', 'tcard-h', 'Từng phòng'));
@@ -29,7 +30,7 @@
     }
     card.appendChild(rooms);
     card.appendChild(el('div', 'tcard-h', 'Chung cả dãy'));
-    for (const line of UP.shared) {
+    for (const line of DTC.Upkeep.sharedLines()) {             // dòng có requires (Sân thượng cần tầng 3) chỉ hiện khi đã xây
       const lv = DTC.Upkeep.sharedLevel(line.id);
       const stop = line.levels[0].monthly && lv ? () => { DTC.Upkeep.stopShared(line.id); DTC.Sound.play('click'); render(); } : null;
       card.appendChild(DTC.UpgradeRow.make(line, lv, () => {
@@ -159,18 +160,19 @@
     if (c) {
       const left = c.untilM - s.time.m;
       box.appendChild(el('div', 'rp-note', c.stage === 'giayPhep' ? 'Đang xin giấy phép xây dựng · còn ' + left + ' tháng' : 'Đang thi công: cả dãy ồn, bụi · còn ' + left + ' tháng'));
-    } else if (!C.unlocked()) {
-      box.appendChild(el('div', 'rp-note', 'Mở khi trả xong nợ năm đầu (Chương 2).'));
-    } else if (!DTC.Hood.canPermit) {                         // V2 Bước 5: chú Bảy chưa chịu ký giấy
-      box.appendChild(el('div', 'rp-note', 'Chú Bảy tổ trưởng chưa chịu ký giấy xây tầng: cần uy tín khu phố từ ' + DTC.data.hood.levels.permit
-        + ' (đang ' + DTC.Hood.rep + '). Góp quỹ, giúp hàng xóm, đăng ký tạm trú đủ để lên uy tín.'));
+    } else if (!C.unlocked(key)) {
+      box.appendChild(el('div', 'rp-note', key === 'tang2' ? 'Mở khi trả xong nợ năm đầu (Chương 2).' : 'Mở ở Chương 3, khi đã có tầng 2.'));
+    } else if (!C.canPermit(key)) {                           // chú Bảy chưa chịu ký giấy (tầng 3 khó hơn)
+      box.appendChild(el('div', 'rp-note', 'Chú Bảy tổ trưởng chưa chịu ký giấy xây ' + (key === 'tang3' ? 'tầng 3 ("Ba tầng rồi đó nha, phải coi kỹ")' : 'tầng')
+        + ': cần uy tín khu phố từ ' + C.permitLevel(key) + ' (đang ' + DTC.Hood.rep + '). Góp quỹ, giúp hàng xóm, đăng ký tạm trú đủ để lên uy tín.'));
       const row = el('div', 'tcard-actions');
       row.appendChild(btn('big-btn small', 'Ghé chú Bảy', () => { close(); DTC.HoodPanel.open('chuBay'); }));
       box.appendChild(row);
     } else {
-      box.appendChild(el('div', 'rp-note', U.money(b.price) + ' · ' + b.permitMonths + ' tháng xin giấy + ' + b.buildMonths + ' tháng thi công. Tầng 2 giá cao hơn 10%, không ngập. Lúc thi công cả dãy than ồn.'));
+      box.appendChild(el('div', 'rp-note', U.money(b.price) + ' · ' + b.permitMonths + ' tháng xin giấy + ' + b.buildMonths + ' tháng thi công. ' + b.note));
+      if (DTC.BigEvents.metroWork) box.appendChild(el('div', 'rp-note sv-warn', 'Metro đang đào: xây lúc này người thuê khổ gấp đôi.'));
       const row = el('div', 'tcard-actions');
-      row.appendChild(btn('big-btn small', 'Vay ' + U.moneyShort(b.price) + ' (trả 5tr/tháng)', () => loan(key, b)));
+      row.appendChild(btn('big-btn small', 'Vay ' + U.moneyShort(b.price) + ' (trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + '/tháng)', () => loan(key, b)));
       const own = btn('big-btn small alt', 'Tự bỏ ' + U.moneyShort(b.price), () => { if (C.start(key, false)) { DTC.Sound.play('buy'); render(); } });
       own.disabled = s.money < b.price;
       row.appendChild(own);
@@ -186,7 +188,7 @@
       face: DTC.Sprites.portrait(DTC.Looks.fixed('chiHang'), 'vui'),
       title: 'Chị Hằng, nhân viên tín dụng',
       text: ['Chào chủ trọ! Ngân hàng cho vay ' + U.money(b.price) + ' để xây ' + b.name.toLowerCase() + '.',
-        'Mỗi tháng trả 5 triệu như khoản nợ cũ. Âm tiền hai tháng liền là ngân hàng siết nhà nha.'],
+        'Mỗi tháng trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + ' như khoản nợ cũ. Âm tiền hai tháng liền là ngân hàng siết nhà nha.'],
       buttons: [
         { label: 'Ký vay, xây luôn', onClick: () => { if (DTC.Construction.start(key, true)) DTC.Sound.play('buy'); } },
         { label: 'Để suy nghĩ thêm', kind: 'alt' },
@@ -194,12 +196,33 @@
     });
   }
 
+  // ----- Người làm (trông tiệm + dãy trọ Chương 3): tóm tắt, bấm mở bảng Người làm (js/ui/hire-panel.js) -----
+  function staff(card) {
+    const H = DTC.Hire, roles = H.openRoles;
+    if (!roles.length) return;
+    card.appendChild(el('div', 'tcard-h', 'Người làm'));
+    const have = roles.filter(id => H.worker(id)), wait = H.waiting, pay = have.reduce((a, id) => a + H.worker(id).wage, 0);
+    const r = el('div', 'up-row'), mid = el('div', 'rp-mid');
+    mid.appendChild(el('div', 'rp-name', have.length + '/' + roles.length + ' việc có người' + (pay ? ' · lương ' + U.moneyShort(pay) + '/tháng' : '')));
+    mid.appendChild(el('div', 'rp-note', have.length ? have.map(id => H.worker(id).call + ' (' + H.roleName(id).toLowerCase() + ')').join(', ') + '.' : 'Chưa thuê ai. Nhờ người quen, dán giấy, đăng nhóm để tìm người.'));
+    if (wait) mid.appendChild(el('div', 'rp-note sv-warn', wait + ' người đang chờ gặp xin việc.'));
+    r.appendChild(mid);
+    r.appendChild(btn('big-btn small', wait ? 'Gặp (' + wait + ')' : 'Mở', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open(); }));
+    card.appendChild(r);
+  }
+
   function close() { $('shared').hidden = true; }
 
   DTC.module('SharedPanel', {
     init() {
       $('shared').addEventListener('click', e => { if (e.target.id === 'shared') close(); });   // bấm ra ngoài: đóng
-      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change']);   // bảng không dừng game: có chuyện thì vẽ lại
+      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change', 'staff:change', 'hire:change', 'shop:hire', 'shop:fire']);
+      // Người làm dãy trọ (Chương 3): báo việc họ tự làm
+      const capf = s => s.charAt(0).toUpperCase() + s.slice(1);
+      DTC.on('staff:rent', ({ tenant, price, room }) => DTC.UI.toast(capf(DTC.Staff.callOf('quanly')) + ' cho ' + tenant.call + ' thuê ' + DTC.House.label(room) + ' giá ' + U.moneyShort(price) + ', đã nhận cọc.', 5000));
+      DTC.on('staff:fix', ({ room, kind, cost, who }) => DTC.UI.toast(capf(who) + ' sửa ' + kind.name.toLowerCase() + ' ở ' + room + ' (' + U.moneyShort(cost) + ')', 3500));
+      DTC.on('staff:skip', ({ id }) => DTC.UI.toast(capf(DTC.Staff.callOf(id)) + ' nay nghỉ ngang không báo.', 3500));
+      DTC.on('staff:quit', ({ call, why }) => DTC.UI.toast(why === 'namDi' ? 'Ông Năm dọn đi, không còn ai sửa đồ giùm.' : capf(call) + ' nghỉ làm rồi.', 5000));   // bảng không dừng game: có chuyện thì vẽ lại
     },
     open() { render(); $('shared').hidden = false; },
   });

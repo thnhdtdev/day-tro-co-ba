@@ -65,7 +65,8 @@
     if (t.leavingAt != null) {
       const when = 'Báo dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + '. ', keep = DTC.Tenants.canKeep(t);
       box.appendChild(el('p', 'tcard-leave', t.evicted ? 'Đã mời dọn đi, cuối tháng này đi.'
-        : !DTC.Tenants.canStay(t) ? when + (t.leaveReason === 'thiXong' ? 'Thi xong về quê' : 'Đi vì chuyện riêng') + (keep ? ', bấm Giữ chân thì ở lại.' : ', không giữ được.')
+        : t.sudden ? 'Sẽ dọn đi cuối tháng ' + DTC.Clock.monthOf(t.leavingAt) + (t.leaveReason === 'hetHan' ? ', hết hạn thuê ngắn hạn.' : ', vì chuyện riêng, không giữ được.')
+        : !DTC.Tenants.canStay(t) ? when + 'Thi xong về quê' + (keep ? ', bấm Giữ chân thì ở lại.' : ', không giữ được.')
         : t.happy >= H.stayAbove ? when + 'Cuối tháng hài lòng còn từ ' + H.stayAbove + ' thì đổi ý ở lại' + (keep ? ', hoặc bấm Giữ chân.' : '.')
         : when + 'Hài lòng lên ' + H.stayAbove + ' thì ở lại' + (keep ? ', hoặc bấm Giữ chân.' : '.')));
     }
@@ -116,7 +117,7 @@
     }
 
     const act2 = el('div', 'tcard-actions');
-    const empty = DTC.Viewing.emptyRooms();
+    const empty = DTC.Viewing.emptyRooms('one');   // căn hộ: chỉ qua tình huống ch-chuyen (giá khác hẳn)
     if (empty.length && !t.evicted) act2.appendChild(btn('pill btn' + (moveOpen ? ' on' : ''), 'Đổi phòng (' + U.moneyShort(DTC.CONFIG.neighbors.moveCost) + ')', () => { moveOpen = !moveOpen; lastKey = ''; }));
     else if (!t.evicted) {                         // kín phòng: vẫn hiện nút mờ để người chơi biết vì sao chưa đổi được
       const ruined = DTC.state.rooms.filter(r => !r.tenant && r.durability < DTC.CONFIG.durability.unrentableBelow).map(r => r.id);

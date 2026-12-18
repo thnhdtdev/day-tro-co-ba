@@ -25,15 +25,20 @@
     out.push(...DTC.Construction.parts(t));
     out.push(...DTC.Utility.parts(t));
     out.push(...DTC.Life.parts(t));
-    out.push(...DTC.Kiosk.parts(t));
-    out.push(...DTC.Spots.parts(t));
-    out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
+    out.push(...DTC.Kiosk.parts(t));                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
+    out.push(...DTC.Apts.parts(t));                            // Chương 3: căn hộ rộng rãi / thiếu máy lạnh, nước nóng · đục tường gộp phòng ồn
+    out.push(...DTC.Staff.parts(t));                           // Chương 3: chị Út dọn sạch (người sạch sẽ)
+    out.push(...DTC.Spots.parts(t));                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten
+    out.push(...DTC.BigEvents.parts(t));                       // Chương 3: mùa metro thi công, nét riêng than bụi / ồn
+    out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng
+    out.push(...DTC.Furnish.parts(t));                         // Chương 3: bộ nội thất hợp gu, phòng gaming chớp đèn
+    out.push(...DTC.Ads.parts(t));                             // Chương 3: giảm giá tháng đầu, tháng hai than "tưởng rẻ"
     // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
     const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);
     if (settle > 0) out.push({ v: -settle, why: 'quen dần' });
     if (room.leak) out.push({ v: -4, why: 'trần dột' });
     if (type.expect > 1) out.push({ v: -(type.expect - 1), why: 'đòi hỏi cao' });
-    const nb = DTC.Neighbors.partFor(t).total;
+    const nb = Math.round(DTC.Neighbors.partFor(t).total * DTC.Apts.neighborMul(t));   // căn hộ: ít đụng mặt hàng xóm
     if (nb) out.push({ v: nb, why: nb > 0 ? 'hàng xóm hợp' : 'hàng xóm kỵ' });
     for (const tr of DTC.Tenants.traitsOf(t, true)) {
       if (tr.monthly) out.push({ v: tr.monthly, why: tr.name.toLowerCase() });

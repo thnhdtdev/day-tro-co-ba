@@ -25,7 +25,7 @@
     h.appendChild(el('h2', null, 'Người làm'));
     h.appendChild(btn('pill btn mg-close', '✕', close));
     card.appendChild(h);
-    card.appendChild(el('p', 'rp-note', 'Lương trả cuối tháng theo số ngày làm (như bé Ngân). Đang trả ' + U.moneyShort(HP().monthly) + '/tháng. Tài xế cần có ô tô, bảo vệ cần biệt thự.'));
+    card.appendChild(el('p', 'rp-note', 'Lương trả cuối tháng theo số ngày làm (như người trông tiệm). Đang trả ' + U.moneyShort(HP().monthly) + '/tháng. Tài xế cần có ô tô, bảo vệ cần biệt thự.'));
     for (const x of D().list) {
       const r = el('div', 'up-row'), pic = el('div', 'up-pic hm-pic');
       pic.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Looks.fixed(x.look), 'vui'), 0.9));

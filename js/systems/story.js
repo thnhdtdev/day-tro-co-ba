@@ -145,7 +145,7 @@
 
     // ----- Người bí ẩn: thuê phòng trống, trả trước 6 tháng -----
     mysteryTenant() {
-      const s = DTC.state, room = DTC.Viewing.emptyRooms()[0];
+      const s = DTC.state, room = DTC.Viewing.emptyRooms('one')[0];
       if (!room) return;
       const rent = DTC.House.fairPrice(room), m = s.time.m;
       const look = DTC.Looks.random('streamer', U.random, 'nam');

@@ -22,7 +22,7 @@
 
   // Phòng trống, ưu tiên sát vách phòng của t
   function emptyNear(t) {
-    const empty = DTC.Viewing.emptyRooms();
+    const empty = DTC.Viewing.emptyRooms('one');   // căn hộ (Chương 3) để cho khách thuê căn hộ
     return empty.find(id => t && DTC.Neighbors.adjacent(id, t.room)) || empty[0] || null;
   }
 
@@ -174,7 +174,7 @@
     // Vy – Vân: Vân dọn sang phòng trống
     'vyvan.tach': ({ t, ctx }) => {
       if (!t) return;
-      const room = DTC.Viewing.emptyRooms().find(id => !DTC.Neighbors.adjacent(id, t.room)) || emptyNear(t);
+      const room = DTC.Viewing.emptyRooms('one').find(id => !DTC.Neighbors.adjacent(id, t.room)) || emptyNear(t);
       if (!room) { ctx.result = 'Hết phòng trống rồi. Hai chị em đành ở chung, mặt nặng mày nhẹ.'; return; }
       const look = JSON.parse(JSON.stringify(t.look));
       look.hairColor = '#7e8cf2'; look.topColor = '#5fd0c0';

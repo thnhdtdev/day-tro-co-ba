@@ -61,7 +61,7 @@
         if (!x.cur && m >= x.next) {
           if (!x.offer) {
             const k = U.pick(d.offers);
-            x.offer = { kind: k.id, price: k.price, look: this.makeLook(k) };
+            x.offer = { kind: k.id, price: Math.round(k.price * (d.id === 'bien' ? DTC.BigEvents.signMul : 1) / 10000) * 10000, look: this.makeLook(k) };   // metro chạy: biển gần ga đắt hơn
           }
           DTC.Situations.schedule('ct-' + d.id, null, null, U.int(4, 14) + U.rand(0.2, 0.6));
           DTC.emit('spot:offer', { id: d.id });
