@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.4.11', versionNote: 'Chương 1–2 · Nhà mình',
+  version: '0.4.12', versionNote: 'Chương 1–2 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -25563,7 +25563,7 @@ DTC.State = {
 //   Chương 1: nhiệm vụ Cô Ba theo mùa (quests.js) + việc Cô Ba giao thêm (tasks.js side, xong là có việc mới).
 //   Từ Chương 2: nhóm nhiệm vụ đang làm (tasks.js) — từng mục có đếm tiến độ, mục xong gạch ngang, dòng thưởng,
 //               việc trong tháng, dòng mục tiêu chương (bấm xem chi tiết). Xong hết nhóm thì hiện việc giao thêm.
-//   Bình thường thu gọn một dòng; rê chuột vào thì hiện đầy đủ (CSS :hover). Điện thoại: chạm tiêu đề để mở / đóng.
+//   Bình thường thu gọn một dòng; rê chuột vào thì hiện đầy đủ (CSS :hover). Bấm / chạm tiêu đề để giữ mở / thu gọn.
 //   Xong việc thì không tự cộng tiền: hiện nút "Nhận …" ngay dưới tiêu đề (thu gọn vẫn thấy), bấm mới nhận thưởng.
 (function () {
   const $ = id => document.getElementById(id);
@@ -25674,7 +25674,15 @@ DTC.State = {
       body.appendChild(el('div', 'tk-reward', (v.ready ? 'Chờ nhận: ' : 'Thưởng: ') + rewardText(v.reward)));
     }
     if (!head.querySelector('.tk-title') && m.ch) head.appendChild(el('b', 'tk-title', m.ch.title));
-    head.addEventListener('click', () => { DTC.Sound.play('click'); open = !open; card.classList.toggle('open', open); });
+    // Bấm tiêu đề hoặc chỗ trống trên khung: giữ mở / thu gọn. Máy tính: rê chuột vào là khung mở rộng lên trên, tiêu đề chạy lên,
+    // cú bấm rơi vào phần dưới, nên bấm đâu trên khung cũng được (trừ nút riêng: Nhận, Đổi việc, mục tiêu chương)
+    const tip = () => { card.title = open ? 'Bấm để thu gọn' : 'Bấm để giữ mở'; };
+    tip();
+    card.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b && b !== head) return;
+      DTC.Sound.play('click'); open = !open; card.classList.toggle('open', open); tip();
+    });
     card.appendChild(head);
     // Nút nhận thưởng: ngay dưới tiêu đề, thu gọn vẫn thấy
     if (m.claims.length) {
@@ -25745,7 +25753,7 @@ DTC.State = {
       });
     },
     frame() {
-      if (!DTC.state) return;
+      if (!DTC.state || DTC.UI.pressing) return;      // đang giữ chuột: đừng vẽ lại kẻo bấm tiêu đề / Nhận bị hụt
       const m = model(), key = JSON.stringify(m);
       if (key === last) return;
       last = key;
@@ -26935,6 +26943,7 @@ DTC.State = {
 //          Bước D: hàng theo mùa (seasonView: mùa đang có, mùa sắp tới; món mùa trong danh sách nhập hàng ghi bán tới khi nào), cô Tư mách lúc sắp vào mùa.
 // Không dừng game (bảng nào cũng vậy): có chuyện thì vẽ lại (DTC.UI.live).
 // Nút nhỏ trong khung góc trái dưới (#shop-chip): có khách chờ thì hiện "N khách chờ tính tiền" + Tính hết, bấm chữ thì kéo khung nhìn tới tiệm.
+//   Tiệm đã mở mà không có khách: nút vẫn giữ chỗ (ẩn, .empty) để khung Cô Ba giao phía trên khỏi nhảy.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
@@ -27237,14 +27246,23 @@ DTC.State = {
       chip = el('div', 'shop-chip'); chip.id = 'shop-chip'; chip.hidden = true;
       $('notices').appendChild(chip);
     }
-    const s = DTC.state, w = s && s.shop && s.shop.open ? DTC.ShopScene.waiting : 0;
+    const s = DTC.state, shopOpen = !!(s && s.shop && s.shop.open), w = shopOpen ? DTC.ShopScene.waiting : 0;
     const ask = w ? DTC.ShopScene.asking : 0, plainN = w - ask;
-    const key = w + '|' + ask + '|' + (DTC.Title && DTC.Title.isOpen);
+    const key = shopOpen + '|' + w + '|' + ask + '|' + (DTC.Title && DTC.Title.isOpen);
     if (key === lastChip) return;
     lastChip = key;
-    chip.hidden = !w || (DTC.Title && DTC.Title.isOpen);
+    // Tiệm đã mở thì nút luôn giữ chỗ (không có khách: ẩn đi nhưng vẫn chiếm chỗ, .empty), kẻo khách tới / đi làm
+    // khung Cô Ba giao ngay trên bị đẩy lên xuống, chuột đang rê trên khung rơi ra ngoài thì khung thu lại (người chơi báo 18/12/2026)
+    chip.hidden = !shopOpen || (DTC.Title && DTC.Title.isOpen);
+    chip.classList.toggle('empty', !w);
     chip.innerHTML = '';
-    if (!w) return;
+    if (!w) {
+      chip.appendChild(btn('shop-chip-go', '0 khách chờ', () => {}));
+      chip.appendChild(btn('big-btn small mg-btn green', 'Tính tiền', () => {}));
+      chip.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    chip.removeAttribute('aria-hidden');
     const go = btn('shop-chip-go', '', () => { DTC.Sound.play('click'); goTo(); });
     const ic = el('span', 'px-icon coin'); ic.setAttribute('aria-hidden', 'true');
     go.appendChild(ic);
