@@ -40,7 +40,7 @@
           const [t, id] = U.pick(secrets), tr = DTC.data.traits.find(x => x.id === id);
           t.revealed.push(id);
           DTC.emit('trait:reveal', { tenant: t, trait: tr, by: 'coTu' });
-          return 'Cô nghe người ta kể nè: ' + tr.gossip.replace('{ai}', t.call).replace(/^./, c => c.toLowerCase());
+          return 'Cô nghe người ta kể nè: ' + tr.gossip.replace(/^./, c => c.toLowerCase()).replace('{ai}', t.call);
         }
       }
       const warn = this.peekWarn && this.peekWarn();

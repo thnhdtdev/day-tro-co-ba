@@ -302,7 +302,7 @@
       const s = DTC.state, mgr = this.manager(id), near = this.near(id), L = this.log(id);
       for (const x of Object.values((s.staff && s.staff.list) || {})) x.days = (x.days || 0) + 1;   // người làm đi làm (ngày công)
       // Phòng trống: có người thuê
-      const repMul = U.clamp(s.rep / 3.5, 0.5, 1.3), mul = (mgr || near ? 1 : C.noMgr) * DTC.Areas.viewMul();   // mùa của khu (js/systems/areas.js)
+      const repMul = U.clamp(s.rep / 3.5, 0.5, 1.3), mul = (mgr || near ? 1 : C.noMgr) * DTC.Areas.viewMul() * DTC.Locals.awayMul(id);   // thân hàng xóm chính khu đó ×1,3 · mùa của khu (js/systems/areas.js)
       for (const room of DTC.Viewing.emptyRooms('one')) {
         if (!U.chance(C.rentDay * repMul * mul)) continue;
         const v = DTC.Viewing.seed(room), fair = DTC.House.fairPrice(room);

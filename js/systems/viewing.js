@@ -239,7 +239,7 @@
     maxPrice(v, roomId, deposit, contract) {
       const fair = DTC.House.fairPrice(roomId);
       const fl = DTC.Construction.viewerMul(v, roomId);         // hưu trí xem tầng 3: chịu giá ×0,8
-      const like = DTC.Furnish.viewerMul(v, roomId) * DTC.Ads.priceMul(roomId) * DTC.Hire.viewerMul(v) * DTC.Areas.priceMul();   // Chương 4: mùa nhập học chịu giá +10% · Chương 3: mê bộ nội thất ×1,1 · giảm giá tháng đầu ×1,05 · quản lý nói tiếng Anh ×1,05 (người nước ngoài)
+      const like = DTC.Furnish.viewerMul(v, roomId) * DTC.Ads.priceMul(roomId) * DTC.Hire.viewerMul(v) * DTC.Areas.priceMul() * DTC.Locals.priceMul(v);   // Chương 4: thân chị Trâm dân văn phòng +5% · mùa nhập học chịu giá +10% · Chương 3: mê bộ nội thất ×1,1 · giảm giá tháng đầu ×1,05 · quản lý nói tiếng Anh ×1,05 (người nước ngoài)
       return Math.floor(Math.min(v.budget, fair * CR.acceptOverFair * (v.priceMul || 1)) * fl * like * (deposit ? 1 : CR.noDepositBonus) * DTC.Contracts.priceFactor(contract) / 10000) * 10000;
     },
 

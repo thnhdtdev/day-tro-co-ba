@@ -109,6 +109,7 @@
       if (DTC.Hire.sitEffect(e, who, ctx)) continue;
       if (DTC.Branch.sitEffect(e, who, ctx)) continue;
       if (DTC.Away.sitEffect(e, who, ctx)) continue;
+      if (DTC.Locals.sitEffect(e, who, ctx)) continue;            // Chương 4 Bước 4C hàng xóm chính khu mới: { local: { coHoa: n } } thân
       if (DTC.Areas.sitEffect(e, who, ctx)) continue;             // Chương 4 Bước 4B tình huống khu: { area: 'nhapHoc' | 'ghep' | 'quiet' | 'heGiu' | 'khat' | 'veQue' | 'pccc' | 'congTy' | … }              // Chương 4 Bước 3B: { away: 'nganLen' | 'nganO' | 'phatQua' | 'phatO' }            // Chương 4 bàn giao dãy thứ hai: { c4: 'giuRe' | 'xoaNo' | 'suaNgay' | … }              // tìm người / người làm lên bậc: { tn: 'up' | 'noUp' | 'hoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | … }
       if (DTC.Spots.sitEffect(e, who, ctx)) continue;             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }
       if (DTC.Hui.sitEffect(e, who, ctx)) continue;               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }
@@ -119,7 +120,7 @@
       if (DTC.Helpers.sitEffect(e, who, ctx)) continue;           // người làm nhà mình: { helper: 'tetGift' | 'tetPaid' | 'tetUnpaid' | 'advance' | 'advanceGift' }
       // Rẽ nhánh theo uy tín khu phố / thân với hàng xóm / quan hệ chú Hai; { result } đổi câu kết quả
       if (e.ifHood != null) { apply(DTC.Hood.rep >= e.ifHood ? e.yes : e.no, who, ctx); continue; }
-      if (e.ifClose) { apply(DTC.Hood.close(e.ifClose[0]) >= e.ifClose[1] ? e.yes : e.no, who, ctx); continue; }
+      if (e.ifClose) { apply((DTC.Locals.closeOf(e.ifClose[0]) ?? DTC.Hood.close(e.ifClose[0])) >= e.ifClose[1] ? e.yes : e.no, who, ctx); continue; }
       if (e.ifRel != null) { apply(DTC.Rival.rel >= e.ifRel ? e.yes : e.no, who, ctx); continue; }
       if (e.ifRep != null) { apply(s.rep >= e.ifRep ? e.yes : e.no, who, ctx); continue; }   // Chương 3: tx-review-war (từ 4 sao thì thắng)
       if (e.result != null) { ctx.result = fill(e.result, who, ctx.other); continue; }

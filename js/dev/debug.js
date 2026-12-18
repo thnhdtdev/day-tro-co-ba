@@ -45,6 +45,8 @@
 //                        · =tu: hết lượt gọi tháng này, anh Phát tự xử · =khong: không ai quản lý, chỉ báo tin · =cho: chuyện lớn chờ mình tới
 //                        · =ngan: bé Ngân (Giỏi) xin lên quản lý Làng Đại Học · =phat: anh Phát (hẻm 47) xin chuyển qua · =tuyen: tìm người ở Làng Đại Học
 //   ?khu=dh-o-ghep       Chương 4 Bước 4B: có dãy của khu đó (dh / kcn / tt) 5 người thuê, đứng ở đó, tình huống khu hiện liền
+//   &than=60             Chương 4 Bước 4C: thân hàng xóm chính khu đó (cô Hoa / chú Lâm / chị Trâm), đi với ?day2= hoặc ?khu=
+//                        (ví dụ ?day2=tt&nguoi2=2&than=60 rồi bấm chị Trâm trước toà văn phòng; ?khu=kcn-lam-om; ?day2=dh&nguoi2=2&than=60&thang=1 mùa nhập học)
 //                        (&o=hem47: đứng hẻm 47 thì không quản lý báo tin, &ql: có quản lý bên đó gọi về · &nguoi2=n số người)
 //                        · =xem: Bước 3C, mở Bản đồ xem nhanh Làng Đại Học (có quản lý, đồ hư, người báo đi, chuyện chờ, tin) · =xembo: như vậy mà không có quản lý
 //   ?kiot                vào Chương 2, P1 thành ki-ốt trống, người hỏi thuê tới ngay · ?kiot=banh-mi: có sẵn tiệm (giat-say, ca-phe, banh-mi, sua-xe, tap-hoa, toc-nail)
@@ -112,7 +114,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -173,7 +175,7 @@
       sangten: q.has('sangten') ? q.get('sangten') || 'dh' : null,
       nhay: q.has('nhay'), tienhai: q.has('tienhai'), xemtx: q.has('xemtx'),
       quanlygoi: q.has('quanlygoi') ? q.get('quanlygoi') || 'goi' : null,
-      khu: q.get('khu'), ql: q.has('ql'),
+      khu: q.get('khu'), ql: q.has('ql'), than: q.has('than') ? Number(q.get('than')) : null,
       bangiao: q.has('bangiao') ? q.get('bangiao') || 'dh' : null,
     },
     get testing() { return [...q.keys()].length > 0; },
@@ -703,6 +705,10 @@
           if (/type:cong-nhan/.test(x.who) || p.khu === 'kcn-cat-giam') for (const t of DTC.Tenants.list().slice(0, 3)) t.type = 'cong-nhan';
           DTC.Situations.schedule(p.khu, null, null, s.time.day + s.time.t + 0.05);
         });
+      }
+      if (p.than !== null && p.day2) {                // Chương 4 Bước 4C: thân hàng xóm chính khu đó
+        const id = DTC.Locals.of(p.day2);
+        if (id) s.locals.close[id] = p.than;
       }
       if (p.gio !== null || p.ngay !== null || p.tang2 || p.tang3 || p.chuong || p.dacbiet || p.canho) DTC.People.rebuild();   // đổi giờ: đặt lại người cho đúng (đang ngủ hay thức)
     },

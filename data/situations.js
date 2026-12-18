@@ -926,6 +926,61 @@ DTC.data.situations = [
       { label: 'Im lặng', lazy: true, effects: [{ rep: -0.1 }], result: 'Bài nằm đó, người lạ đọc tưởng thật.' },
     ],
   },
+  // ----- Chương 4 Bước 4C: hàng xóm chính khu mới nhờ việc ({ local: { người: n } } thân, js/systems/locals.js) -----
+  {
+    id: 'dh-hoa-gui-xe', area: 'dh', face: 'coHoa', title: 'Cô Hoa xin gửi xe cơm qua đêm', who: 'none', cooldown: 8, weight: 2, deadline: 3,
+    say: 'Cô Hoa đẩy xe cơm tấm tới cổng: “Con ơi, chỗ cô hay để xe bị dẹp rồi. Cho cô gửi xe cơm trong sân dãy con qua đêm ít bữa được hông? Sáng 5 giờ cô lấy, không làm phiền ai đâu.”',
+    choices: [
+      { label: 'Cho gửi', effects: [{ local: { coHoa: 6 } }, { happy: -1, to: 'all' }], result: 'Sân hơi chật, sáng sớm có tiếng lạch cạch. Cô Hoa cảm ơn rối rít, bữa nào cũng dúi cho tụi nhỏ thêm miếng chả.' },
+      { label: 'Cho gửi, dặn nhẹ tay', effects: [{ local: { coHoa: 4 } }], result: '“Cô biết rồi, cô đẩy nhẹ hều.” Sáng ra cô dắt xe đi êm re.' },
+      { label: 'Sân chật, không cho', lazy: true, effects: [{ local: { coHoa: -3 } }], result: 'Cô Hoa gật đầu, đẩy xe đi gửi chỗ khác. Mấy bữa sau cô chào hơi nhạt.' },
+    ],
+  },
+  {
+    id: 'dh-hoa-no', area: 'dh', face: 'coHoa', faceOver: true, title: 'Sinh viên ăn thiếu cô Hoa', who: 'type:sinh-vien', cooldown: 8, weight: 2, deadline: 3,
+    say: 'Cô Hoa ghé cổng, giở cuốn sổ: “{ai} bên con ăn thiếu cô 400 ngàn hai tháng rồi. Cô không đòi gắt, mà con nói giùm cô một tiếng nghen.”',
+    choices: [
+      { label: 'Trả giùm một nửa', cost: 200000, effects: [{ money: -200000 }, { local: { coHoa: 5 } }, { happy: 4, to: 'who' }], result: 'Cô Hoa gạch sổ một nửa. {ai} đỏ mặt cảm ơn chủ trọ, hứa có lương làm thêm là trả nốt.' },
+      { label: 'Nhắc {ai} trả', effects: [{ local: { coHoa: 2 } }, { happy: -2, to: 'who' }], result: '{ai} hơi quê nhưng cuối tuần cũng ra trả cô Hoa. Cô cười: “Vậy là được rồi.”' },
+      { label: 'Chuyện riêng, kệ', lazy: true, effects: [{ local: { coHoa: -3 } }], result: 'Cô Hoa thở dài, gấp sổ lại. Từ đó cô bớt ghi sổ cho sinh viên dãy mình.' },
+    ],
+  },
+  {
+    id: 'kcn-lam-xe', area: 'kcn', face: 'chuLam', title: 'Chú Lâm xin đậu xe ôm trước cổng', who: 'none', cooldown: 8, weight: 2, deadline: 3,
+    say: 'Chú Lâm dắt xe tới: “Bến cũ bị dẹp rồi con. Cho chú đậu xe ôm trước cổng dãy con, chú ngồi chờ khách. Có chú ngồi đây, trộm nó cũng ngán.”',
+    choices: [
+      { label: 'Cho đậu, mời ly trà', effects: [{ local: { chuLam: 6 } }], result: 'Chú Lâm kê cái ghế nhựa trước cổng. Tối có chú ngồi, cả dãy thấy yên tâm.' },
+      { label: 'Cho đậu, nhớ chừa lối đi', effects: [{ local: { chuLam: 4 } }], result: '“Chú biết mà, chú đậu sát vách.” Lối đi vẫn rộng.' },
+      { label: 'Không cho', lazy: true, effects: [{ local: { chuLam: -3 } }], result: 'Chú Lâm dắt xe ra đầu đường. Gặp mình chú gật đầu, không nói gì.' },
+    ],
+  },
+  {
+    id: 'kcn-lam-om', area: 'kcn', face: 'chuLam', title: 'Chú Lâm đau lưng nghỉ chạy', who: 'none', cooldown: 10, weight: 2, deadline: 3,
+    say: 'Mấy bữa nay không thấy chú Lâm. Công nhân trong dãy kể: “Chú đau lưng nằm nhà, không chạy xe được. Chú sống một mình à chủ trọ.”',
+    choices: [
+      { label: 'Mua thuốc, gửi tiền', cost: 500000, effects: [{ money: -500000 }, { local: { chuLam: 10 } }, { happy: 2, to: 'type:cong-nhan' }], result: 'Chú Lâm cầm bịch thuốc, mắt đỏ hoe: “Chú chạy xe hai chục năm, chưa chủ trọ nào ghé thăm chú.” Công nhân trong dãy kể nhau nghe.' },
+      { label: 'Ghé hỏi thăm', effects: [{ local: { chuLam: 4 } }], result: 'Ngồi nói chuyện một lúc, chú Lâm vui hẳn. Tuần sau chú chạy lại.' },
+      { label: 'Bận, để sau', lazy: true, effects: [{ local: { chuLam: -2 } }], result: 'Tuần sau chú Lâm chạy lại, lưng còn khòm khòm.' },
+    ],
+  },
+  {
+    id: 'tt-tram-su-kien', area: 'tt', face: 'chiTram', title: 'Chị Trâm nhờ dán bảng sự kiện', who: 'none', cooldown: 8, weight: 2, deadline: 3,
+    say: 'Chị Trâm cầm tấm bảng: “Toà chị cuối tuần có ngày hội tuyển dụng. Cho chị dựng bảng trước cổng dãy em ba ngày nha. Người thuê bên em ai muốn đổi việc thì ghé luôn.”',
+    choices: [
+      { label: 'Cho dựng, báo người thuê', effects: [{ local: { chiTram: 6 } }, { happy: 2, to: 'type:van-phong' }], result: 'Mấy bạn văn phòng trong dãy ghé ngày hội, có bạn được mời phỏng vấn. Chị Trâm nháy mắt: “Nhờ em đó.”' },
+      { label: 'Cho dựng', effects: [{ local: { chiTram: 4 } }], result: 'Bảng dựng ba ngày, người qua lại tấp nập. Chị Trâm cảm ơn.' },
+      { label: 'Cổng hẹp, không cho', lazy: true, effects: [{ local: { chiTram: -3 } }], result: 'Chị Trâm dựng bảng chỗ khác, gặp mình chỉ cười xã giao.' },
+    ],
+  },
+  {
+    id: 'tt-tram-mua', area: 'tt', face: 'chiTram', title: 'Mưa lớn, nhân viên toà bên trú nhờ', who: 'none', season: ['mua'], cooldown: 6, weight: 2, deadline: 2,
+    say: 'Mưa như trút lúc tan ca. Chị Trâm dẫn mấy bạn nhân viên chạy qua: “Em ơi cho tụi chị trú nhờ dưới mái hiên dãy em chút, xe để ngoài ướt hết rồi.”',
+    choices: [
+      { label: 'Mở cổng, pha trà nóng', cost: 100000, effects: [{ money: -100000 }, { local: { chiTram: 6 } }], result: 'Mấy bạn ngồi uống trà, ngó quanh: “Ở đây cũng được ghê ta.” Chị Trâm nói nhỏ: “Bữa nào chị giới thiệu tụi nó qua.”' },
+      { label: 'Cho trú dưới mái hiên', effects: [{ local: { chiTram: 3 } }], result: 'Mưa tạnh, mọi người cảm ơn rồi về.' },
+      { label: 'Đóng cổng (giờ này ai cũng mệt)', lazy: true, effects: [{ local: { chiTram: -3 } }], result: 'Chị Trâm dẫn mọi người chạy qua mái hiên tiệm bên cạnh.' },
+    ],
+  },
 ];
 
 // Số liệu tình huống khu (Chương 4 Bước 4B, js/systems/areas.js)

@@ -955,7 +955,7 @@
     preview,
     walkers,
 
-    // Bấm hàng xóm chính: nói một câu
+    // Bấm hàng xóm chính: mở bảng ghé (js/ui/locals-panel.js), chú Hai thì nói một câu
     tap(x, y) {
       if (!away()) return false;
       if (hitBack(x, y)) {                                                      // Trọ Xanh: biển HẺM 47 → về dãy chính (đi bộ, không mất giờ)
@@ -967,8 +967,10 @@
       const n = nb();
       if (!n || !isOpen(n.open) || Math.abs(x - n.x) > 7 || y < KEEP_Y - 27 || y > KEEP_Y + 2) return false;
       const k = keeperFor(n);
-      k.bubble = { text: n.lines[Math.floor(rnd() * n.lines.length)], t: 3.2 }; k.sayT = rr(14, 28); k.dir = 'down';
+      k.sayT = rr(14, 28); k.dir = 'down';
       DTC.Sound.play('click');
+      if (DTC.Locals.is(n.id) && DTC.Locals.met(n.id)) { k.bubble = null; DTC.LocalsPanel.open(n.id); return true; }   // Chương 4 Bước 4C: ghé hàng xóm chính
+      k.bubble = { text: n.lines[Math.floor(rnd() * n.lines.length)], t: 3.2 };
       return true;
     },
 
