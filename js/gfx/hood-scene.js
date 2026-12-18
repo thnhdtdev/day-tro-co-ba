@@ -154,6 +154,28 @@
     for (const px of [gx - 6, gx + 23]) { R(g, px, D.floorY - 5, 5, 5, '#b0563c'); R(g, px - 1, D.floorY - 10, 7, 5, '#4f9e6a'); }
   }
 
+  // ---------- Trọ Xanh đã là của mình (Chương 4 Bước 2C): bảng tên theo tên mình giữ / đổi, đèn phòng theo người ở, bảng CÒN PHÒNG ----------
+  function myTx(g, L, gy) {
+    const RD = DTC.data.rival, x0 = L.x + 4, w = L.w - 10, pr = DTC.Palette.ramp(RD.color), P = DTC.Props;
+    const part = P.has('tx') ? P.of('tx') : null, name = P.title('tx').toUpperCase();
+    sign(g, x0 + 6, gy - 3, w - 12, 7, '#2f7a4c', '#1f4f40', '#ffd166', name);
+    R(g, x0, gy + 5, w, D.floorY - gy - 5, pr[1]);
+    const night = DTC.Clock.night > 0.5 && !DTC.BigEvents.blackout;
+    [x0 + 6, x0 + w - 30].forEach((wx, i) => {
+      const lit = night && part && part.rooms[i] && part.rooms[i].tenant;
+      R(g, wx, gy + 8, 24, 11, '#2f5a46'); R(g, wx + 1, gy + 9, 22, 9, lit ? '#ffd98a' : night ? '#3a4a60' : '#a9d6c0');
+      for (let k = 1; k < 6; k++) R(g, wx + k * 4, gy + 9, 1, 9, '#2f5a46');
+    });
+    const gx = x0 + (w >> 1) - 11;
+    R(g, gx, gy + 6, 22, D.floorY - gy - 6, '#24342c');
+    for (let i = 0; i < 8; i++) R(g, gx + 1 + i * 3, gy + 6, 1, D.floorY - gy - 6, '#5b6a62');
+    if (part && part.rooms.some(r => !r.tenant)) {                                 // bảng CÒN PHÒNG
+      R(g, x0 + w - 14, D.floorY - 13, 13, 9, '#f4f1ea'); R(g, x0 + w - 8, D.floorY - 4, 1, 4, '#5b4636');
+      g.font = '4px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#2f7a4c'; g.fillText('CÒN', x0 + w - 7.5, D.floorY - 8.5); g.fillText('PHÒNG', x0 + w - 7.5, D.floorY - 4.8);
+    }
+    for (const px of [gx - 6, gx + 23]) { R(g, px, D.floorY - 5, 5, 5, '#b0563c'); R(g, px - 1, D.floorY - 10, 7, 5, '#4f9e6a'); }
+  }
+
   // ---------- Nước ngập (V2 Bước 6: ngập lịch sử) ----------
   // Mặt nước vẽ DƯỚI người (lớp 11): hẻm, vỉa hè, hành lang và sàn phòng tầng trệt thành mặt nước.
   // Rồi vẽ nước đè lên chân từng người (lớp 35): ai cũng chỉ ngập tới gối, có gợn sóng quanh chân.
@@ -385,7 +407,7 @@
       const p = placeAt(k);
       if (!p) {
         if (k !== DTC.data.rival.lot) return false;
-        if (DTC.Rival.open) troXanh(g, L, gy); else choThue(g, L, gy);
+        if (DTC.Rival.open) troXanh(g, L, gy); else if (DTC.Rival.mine) myTx(g, L, gy); else choThue(g, L, gy);
         return true;
       }
       const open = isOpen(p);
@@ -395,7 +417,7 @@
     },
     parts: { sign, awning, shutter },                                         // shop-scene.js vẽ bảng hiệu, mái hiên, cửa cuốn cùng kiểu
     // Màu sơn nhà phố thứ k (null = giữ màu gốc): Trọ Xanh mở thì sơn xanh
-    lotColor(k) { return k === DTC.data.rival.lot && DTC.Rival.open ? DTC.data.rival.color : null; },
+    lotColor(k) { return k === DTC.data.rival.lot && (DTC.Rival.open || DTC.Rival.mine) ? DTC.data.rival.color : null; },
     // Hàng xóm nói một câu (bấm vào nhà lúc chưa mở khu phố)
     say(id, text) { if (text) keeper(id).bubble = { text, t: 3.2 }; },
     walkers,

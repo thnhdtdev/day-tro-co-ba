@@ -3,7 +3,8 @@
 //   state.props.list[id]. Đi qua dãy khác: cất phần của dãy đang đứng vào list, lấy phần dãy kia ra đặt lên state,
 //   House.use(id) đổi bố cục (data/house.js + data/props.js), báo 'prop:change' để vẽ lại người, đóng bảng.
 //   Phần chung (tiền, nợ, giờ, chương, tiệm, ki-ốt, hụi, khu phố, đối thủ, sự kiện, Nhà mình, thành tựu, việc Cô Ba) giữ trên state.
-// state.props = { cur: 'hem47', list: { [id]: { rooms, tenants, … } }, owned: ['hem47', …], travel: null }
+// state.props = { cur: 'hem47', list: { [id]: { rooms, tenants, … } }, owned: ['hem47', …], travel: null, names: { id: tên đổi } }
+// Trọ Xanh (Bước 2C) cùng hẻm 47 (data/props.js sameAlley): đi bộ là tới, chạy ngầm thu đủ khi mình đứng trong hẻm, cầu metro vẫn thấy.
 // Bước 1: dãy thử, Bản đồ đơn giản (js/ui/map.js), đi lại mất giờ, chạy ngầm tối thiểu (tiền phòng cuối tháng, chưa có quản lý: thu 60%).
 // Sự kiện: prop:change { from, to } · prop:travel { to, hours } · prop:add { id }
 (function () {
@@ -12,7 +13,7 @@
   const S = () => DTC.state.props;
   // Phần riêng mỗi dãy (đủ hết, sót một cái là hai dãy lẫn nhau)
   const KEYS = ['rooms', 'tenants', 'viewing', 'rels', 'shared', 'built', 'construction', 'rep', 'reviews', 'posts',
-    'apts', 'staff', 'ads', 'utility', 'book', 'gossipM'];
+    'apts', 'staff', 'ads', 'utility', 'book', 'gossipM', 'repMod'];
   const AWAY = { collect: 0.6 };     // chưa có quản lý: cuối tháng thu được 60%, còn lại thành nợ (Bước 3: quản lý thu 70–90%)
   const clone = o => JSON.parse(JSON.stringify(o));
 
@@ -28,27 +29,33 @@
     get ready() { return !!(DTC.state && DTC.state.props); },
     get cur() { return this.ready ? S().cur : P().home; },
     get atHome() { return this.cur === P().home; },     // đang đứng hẻm 47 (cảnh hàng xóm, tiệm, ki-ốt, metro chỉ vẽ ở đây)
+    // Dãy nằm trong hẻm 47 (chính hẻm 47 hoặc Trọ Xanh cuối hẻm)
+    alley(id = this.cur) { const x = this.info(id); return id === P().home || !!(x && x.sameAlley); },
+    get inAlley() { return this.alley(); },
     get owned() { return this.ready ? S().owned.slice() : [P().home]; },
     get many() { return this.ready && S().owned.length > 1; },
     has(id) { return this.ready && S().owned.includes(id); },
     info(id = this.cur) { return P().list[id]; },
-    title(id = this.cur) { const x = this.info(id); return x ? x.name : id; },
-    short(id = this.cur) { const x = this.info(id); return x ? x.short : id; },
+    title(id = this.cur) { const n = this.renamed(id); if (n) return n.name; const x = this.info(id); return x ? x.name : id; },
+    short(id = this.cur) { const n = this.renamed(id); if (n) return n.short; const x = this.info(id); return x ? x.short : id; },
+    // Tên mình tự đặt lại (Trọ Xanh → "Dãy Trọ Cô Ba 2"): { name, short } hoặc null nếu giữ tên cũ
+    renamed(id = this.cur) { return (this.ready && S().names && S().names[id]) || null; },
+    rename(id, name, short) { const st = S(); (st.names || (st.names = {}))[id] = { name, short: short || name }; DTC.emit('prop:rename', { id, name }); },
     // Tiền tố mã người xem / người thuê ở dãy này (hẻm 47 không có: mã cũ giữ nguyên) để hai dãy không trùng mã
     tag(id = this.cur) { return id === P().home ? '' : id + '-'; },
     // Phần riêng của một dãy (đang đứng thì là chính state)
     of(id) { const s = DTC.state; return id === S().cur ? s : S().list[id]; },
     get traveling() { return this.ready && !!S().travel; },
 
-    // Có thêm một dãy (sang lại): dựng phần riêng mới theo bố cục dãy đó
-    add(id) {
+    // Có thêm một dãy (sang lại): dựng phần riêng mới theo bố cục dãy đó. o.rep: sao lúc nhận (Trọ Xanh theo sao chú Hai)
+    add(id, o = {}) {
       const s = DTC.state, x = this.info(id);
       if (!x || this.has(id)) return false;
       const keep = DTC.House.using;
       DTC.House.use(id);
       const built = Object.assign({}, x.built || {});
       const part = { rooms: DTC.House.freshRooms(built), tenants: {}, viewing: { list: [], nextId: 1 }, rels: {}, shared: {}, built,
-        construction: null, rep: x.rep != null ? x.rep : DTC.CONFIG.rep.start, reviews: [], posts: [], book: [], gossipM: -1 };
+        construction: null, rep: o.rep != null ? o.rep : x.rep != null ? x.rep : DTC.CONFIG.rep.start, reviews: [], posts: [], book: [], gossipM: -1 };
       for (let i = 0; i < DTC.CONFIG.rep.seedReviews; i++) part.reviews.push({ stars: part.rep, by: 'cu', m: -1, weight: 1 });
       // Phần do mô-đun tự dựng (hình dạng đúng như ván mới)
       const tmp = {};
@@ -129,14 +136,14 @@
       if (!this.many) return;
       for (const id of S().owned) {
         if (id === S().cur) continue;
-        const part = S().list[id];
+        const part = S().list[id], rate = this.alley(id) && this.inAlley ? 1 : AWAY.collect;   // cùng hẻm: mình đi gõ cửa được, thu đủ
         let got = 0, owed = 0;
         for (const t of Object.values(part.tenants)) {
-          const due = t.rent, paid = Math.round(due * AWAY.collect / 10000) * 10000;
+          const due = t.rent, paid = Math.round(due * rate / 10000) * 10000;
           got += paid;
           if (due > paid) { t.owedAmount = (t.owedAmount || 0) + (due - paid); t.owedMonths = (t.owedMonths || 0) + 1; owed += due - paid; }
         }
-        if (got) DTC.Economy.add(got, 'Tiền phòng ' + this.title(id) + ' (không ai quản lý, thu được ' + Math.round(AWAY.collect * 100) + '%)', 'phong');
+        if (got) DTC.Economy.add(got, 'Tiền phòng ' + this.title(id) + (rate < 1 ? ' (không ai quản lý, thu được ' + Math.round(rate * 100) + '%)' : ''), 'phong');
         DTC.emit('prop:rent', { id, got, owed });
       }
     },

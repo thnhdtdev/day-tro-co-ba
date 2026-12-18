@@ -758,4 +758,22 @@ DTC.data.situations = [
       { label: 'Kệ, còn ở được mà', effects: [{ c4: 'ke' }], result: 'Vài hôm sau có bài chê trên mạng: “Chủ mới cũng y chang chủ cũ.”' },
     ],
   },
+  // Trọ Xanh (Bước 2C): chú Hai bàn giao, vài ngày sau cả hẻm tiễn chú về quê
+  {
+    id: 'c4-ban-giao-tx', face: 'chuHai', title: 'Chú Hai bàn giao Trọ Xanh', who: 'none', scheduled: true,
+    say: 'Chú Hai đưa chùm chìa khoá, vỗ vai: “Sáu phòng này chú xây bằng tiền dành dụm cả đời. Chú đi rồi con giữ giùm cái tên Trọ Xanh nha.”',
+    choices: [
+      { label: 'Dạ, con giữ tên Trọ Xanh', lazy: true, effects: [{ c4: 'giuTen' }], result: 'Chú Hai cười híp mắt: “Vậy là chú yên tâm rồi.” Người thuê cũ nghe vậy cũng mừng, khỏi đổi địa chỉ.' },
+      { label: 'Con đổi tên "Dãy Trọ Cô Ba 2"', effects: [{ c4: 'doiTen' }], result: 'Chú Hai hơi buồn mà gật đầu: “Ừ, dãy của con mà.” Bảng mới treo lên. Khách nhìn tên là biết của chủ dãy đầu hẻm.' },
+    ],
+  },
+  {
+    id: 'tx-tien-chu-hai', face: 'chuHai', title: 'Tiễn chú Hai về quê', who: 'none', scheduled: true,
+    say: 'Sáng nay chú Hai xách giỏ đồ ra đầu hẻm đón xe về quê. Cô Tư, chú Bảy, anh Sơn ra đứng tiễn. Chú Hai nhìn qua mình: “Hồi đó giành khách với con, giờ nghĩ lại thấy vui. Ráng làm ăn nha con.”',
+    choices: [
+      { label: 'Tặng chú món quà', cost: 2000000, effects: [{ money: -2000000 }, { hood: 3 }, { c4: 'tien' }], result: 'Chú Hai cầm hộp quà, mắt đỏ hoe: “Bày đặt quá con.” Cả hẻm khen chủ trọ biết điều.' },
+      { label: 'Đãi bữa cơm chia tay', cost: 5000000, effects: [{ money: -5000000 }, { hood: 5 }, { c4: 'tien', all: 3 }], result: 'Tối đó cả hẻm ngồi kín vỉa hè, người thuê hai dãy góp thêm món. Chú Hai hát một bài cải lương, ai cũng vỗ tay.' },
+      { label: 'Bắt tay chào chú', lazy: true, effects: [{ c4: 'tien' }], result: 'Chú Hai nắm chặt tay: “Có dịp về quê chú chơi nha.” Xe chạy, đầu hẻm vắng hẳn.' },
+    ],
+  },
 ];

@@ -4,7 +4,7 @@
 //   house: phần đè lên bố cục hẻm 47 (rooms, start…; cái gì không ghi thì giống hẻm 47) + rentBase (giá hợp lý gốc một phòng thay
 //   CONFIG.rent.base) + noMetro (giá không ăn theo metro hẻm 47), travel: giờ đi từ hẻm 47.
 //   map: { x, y } chỗ trên Bản đồ (js/ui/map.js, bản đồ 200×120: đường lớn ngang y 50, dọc x 84, sông góc phải dưới, metro chéo giữa;
-//   x, y là chân căn nhà nhỏ). homeMap: chỗ Nhà mình (xóm Hoa Sứ).
+//   x, y là chân căn nhà nhỏ; side 'right': tên ghi bên phải nhà thay vì bên dưới). homeMap: chỗ Nhà mình (xóm Hoa Sứ).
 //   types: người xem phòng ở khu này (nhân với tỉ lệ thường; kiểu không ghi thì × typeOther).
 //   sale: dãy đang bán lại ở Chương 4 (js/systems/branch.js, thẻ js/ui/branch-card.js): price giá sang lại, owner (chân dung
 //   data/looks.js people) + ownerName, line (chủ cũ nói thật lòng), dur [thấp, cao] độ bền phòng, seed người ở sẵn { n, types, poor
@@ -14,7 +14,9 @@
 //   ống khói, 'tt' toà kính), neighbor hàng xóm chính { id (data/looks.js people), name, lot, x, open [giờ mở, giờ đóng], lines },
 //   walk người đi đường { types (kiểu người: tỉ lệ), bike (phần đi xe đạp), shift (giờ tan / vào ca: công nhân đi thành nhóm, xe đưa đón) }.
 //   house.lots: nhà hai bên dãy (cùng chỗ với hẻm 47), kind = mặt tiền tầng trệt branch-scene.js vẽ.
-//   Trọ Xanh (tx) ở Bước 2C.
+//   Trọ Xanh (tx, Bước 2C): cùng hẻm 47 (sameAlley: đi bộ là tới, không mất giờ; giá hợp lý như hẻm 47 có metro; cầu metro
+//   vẫn thấy phía sau). Chỉ bán khi flags.troXanh === 'giu' (chốt ở Chương 3), giá theo Rival.sellPrice, người ở sẵn theo
+//   state.rival.full (+ người từng nhảy trọ từ dãy mình qua), danh tiếng theo Rival.rep. sale.price ở đây chỉ để dự phòng.
 (function () {
   const X0 = 34;
   // Màu tường phòng theo khu: Làng ĐH vôi vàng cũ, KCN sơn rẻ nhạt, Phố TT trắng xám
@@ -22,6 +24,7 @@
     dh: ['#f1e3b8', '#efd9b0', '#f3e6c4', '#ead6ad'],
     kcn: ['#d8e3e6', '#dde6d6', '#e3e0d3', '#d6dde8'],
     tt: ['#f2f1ee', '#eceff0', '#f1ece4', '#e8ecea'],
+    tx: ['#dff0e3', '#e6f2dc', '#d9ece6', '#e3efe0'],
   };
   // Bố cục 2 tầng × perFloor phòng, mã phòng prefix1…; tầng 2 coi như đã xây (built tang2).
   //   3 phòng một tầng (Phố TT): phòng rộng 80 cho kín bề ngang dãy (cổng tới sân phơi 34–274)
@@ -39,6 +42,8 @@
   const LOT = [[-182, 82], [-96, 84], [376, 96], [478, 112]];
   const lots = list => list.map(([kind, color, floors], i) => ({ x: LOT[i][0], w: LOT[i][1], kind, color, floors }));
   const house = (prefix, perFloor, rentBase, lotList, paint) => { const L = rooms(prefix, perFloor, paint); return { rooms: L, start: start(L, rentBase), rentBase, noMetro: true, lots: lots(lotList) }; };
+  // Trọ Xanh: giá gốc như hẻm 47 (CONFIG.rent.base), ăn theo metro
+  const txRooms = rooms('X', 3, PAINT.tx);
 
   DTC.data.props = {
     home: 'hem47',
@@ -120,6 +125,31 @@
           season: 'Đều quanh năm · review lên xuống mạnh · sửa đồ đắt hơn',
           good: 'Một phòng bằng hai phòng nơi khác', hard: 'Sao khó giữ, sửa đắt, trống một tháng là mất to',
           handover: 'c4-ban-giao-tt',
+        },
+      },
+      tx: {
+        name: 'Trọ Xanh', short: 'Trọ Xanh', roomPrefix: 'X', built: { tang2: true }, sameAlley: true,
+        travel: { hours: 0 }, visitHours: 0, map: { x: 117, y: 70, side: 'right' },   // tên ghi bên phải cho khỏi đè tên Hẻm 47
+        house: { rooms: txRooms, start: start(txRooms, 1500000),
+          lots: lots([['nhaHem', '#e8d2a8', 2], ['nuocMia', '#d9c3a0', 3], ['nhaHem', '#c9d6e0', 2], ['cuoiHem', '#b9b2a6', 1]]) },
+        sign: 'Trọ Xanh',
+        scene: {
+          back: 'tx',
+          neighbor: { id: 'chuHai', name: 'Chú Hai', lot: 1, x: 17, gate: true, open: [6, 22], lines: [
+            'Dãy này chú xây bằng tiền dành dụm cả đời đó con.', 'Phòng X4 nắng chiều, mùa hè con cho thêm cái quạt nha.',
+            'Mấy đứa ở đây dễ thương lắm, con thương tụi nó giùm chú.', 'Về quê chú trồng rau, nuôi gà, khỏi lo ai khất tiền.',
+            'Hồi đó giành khách với con, giờ nghĩ lại thấy vui ghê.', 'Cái tên Trọ Xanh chú đặt theo màu sơn đó, nghe mát không?',
+          ] },
+          walk: { types: { 'sinh-vien': 2, 'van-phong': 2, 'cong-nhan': 1, shipper: 1.2, 'gia-dinh': 1 }, bike: 0.12 },
+        },
+        sale: {
+          price: 180000000, owner: 'chuHai', ownerName: 'Chú Hai', why: 'già rồi, về quê ở với con cháu', needFlag: 'giu',
+          line: 'Dãy chú mới xây, sáu phòng thôi mà sạch sẽ. Chú đi rồi, giao cho con là chú yên tâm nhứt.',
+          dur: [65, 75], seed: { n: 3, types: ['van-phong', 'sinh-vien', 'shipper', 'cong-nhan', 'cap-doi'], dep: 0.8 },
+          guests: 'Như hẻm 47 (cùng một dòng người xem)',
+          season: 'Như hẻm 47 · metro chạy thì giá lên như dãy chính',
+          good: 'Đi bộ là tới, khỏi đi lại · khu phố dùng chung · hết đối thủ', hard: 'Ít phòng nhất, không có mùa đông khách riêng',
+          handover: 'c4-ban-giao-tx',
         },
       },
     },

@@ -58,14 +58,14 @@
     const P = DTC.Props, D = DTC.data.props, out = [];
     for (const id of P.owned) {
       const m = (D.list[id] && D.list[id].map) || { x: 100, y: 60 };
-      out.push({ id, x: m.x, y: m.y, name: P.title(id), short: P.short(id), kind: 'day' });
+      out.push({ id, x: m.x, y: m.y, side: m.side, name: P.title(id), short: P.short(id), kind: 'day' });
     }
     // Chương 4: chỗ bán lại / đang sang tên (js/systems/branch.js)
     const B = DTC.Branch, sale = B.forSale().concat(B.buying ? [B.buying.id] : []);
     for (const id of sale) {
       if (P.has(id)) continue;
       const m = D.list[id].map;
-      out.push({ id, x: m.x, y: m.y, name: P.title(id), short: P.short(id), kind: 'sale' });
+      out.push({ id, x: m.x, y: m.y, side: m.side, name: P.title(id), short: P.short(id), kind: 'sale' });
     }
     const h = D.homeMap || { x: 46, y: 34 };
     out.push({ id: HOME, x: h.x, y: h.y, name: 'Nhà mình', short: 'Nhà mình', kind: 'home' });
@@ -216,15 +216,15 @@
       if (best && best.id !== (sel || here)) { DTC.Sound.play('click'); sel = best.id; render(); }
     });
     for (const p of list) {
-      const b = btn('map-pin' + (p.id === pick ? ' sel' : '') + (p.id === here ? ' here' : '') + (p.kind === 'sale' ? ' sale' : '') + (DTC.Branch.alert(p.id) ? ' alert' : ''),
+      const b = btn('map-pin' + (p.side ? ' ' + p.side : '') + (p.id === pick ? ' sel' : '') + (p.id === here ? ' here' : '') + (p.kind === 'sale' ? ' sale' : '') + (DTC.Branch.alert(p.id) ? ' alert' : ''),
         p.kind === 'sale' ? p.short + ' · ' + (DTC.Branch.status(p.id) === 'buying' ? 'đang sang tên' : 'bán lại') : p.short, () => {
         if (going) return;
         DTC.Sound.play('click');
         sel = p.id;
         render();
       });
-      b.style.left = (p.x / W * 100) + '%';
-      b.style.top = ((p.y + 2) / H * 100) + '%';
+      b.style.left = ((p.side === 'right' ? p.x + 9 : p.x) / W * 100) + '%';
+      b.style.top = ((p.side === 'right' ? p.y - 4 : p.y + 2) / H * 100) + '%';
       b.disabled = !!going;
       board.appendChild(b);
     }
@@ -235,18 +235,18 @@
     const words = el('div', 'map-words');
     if (going) {
       words.appendChild(el('b', null, '🛵 Đang chạy qua ' + (placeOf(going.to) || {}).name + '…'));
-      words.appendChild(el('span', null, going.to === HOME ? 'Về xóm Hoa Sứ' : placeOf(going.to).kind === 'sale' ? 'Đi xem, mất ' + DTC.data.props.buy.visitHours + ' giờ' : hoursText(P.hours(going.to))));
+      words.appendChild(el('span', null, going.to === HOME ? 'Về xóm Hoa Sứ' : placeOf(going.to).kind === 'sale' ? 'Đi xem, ' + hoursText(DTC.Branch.visitHours(going.to)) : hoursText(P.hours(going.to))));
       info.appendChild(words);
     } else if (placeOf(pick).kind === 'sale') {
       // Chỗ bán lại: Đi xem (mất giờ) lần đầu, xem rồi thì mở lại thẻ thông tin
       const B = DTC.Branch, x = B.sale(pick), st = B.status(pick), seen = B.seen(pick);
       words.appendChild(el('b', null, P.title(pick)));
       words.appendChild(el('span', null, st === 'buying' ? 'Đang sang tên, còn ' + B.daysLeft() + ' ngày'
-        : x.ownerName + ' bán lại · ' + DTC.util.moneyShort(x.price) + ' · ' + DTC.data.props.list[pick].house.rooms.length + ' phòng' + (seen ? ' · đã xem' : '')));
+        : x.ownerName + ' bán lại · ' + DTC.util.moneyShort(B.price(pick)) + ' · ' + DTC.data.props.list[pick].house.rooms.length + ' phòng' + (seen ? ' · đã xem' : '')));
       info.appendChild(words);
       if (seen || st === 'buying') info.appendChild(btn('big-btn', 'Xem thông tin', () => { DTC.Sound.play('click'); close(); DTC.BranchCard.open(pick); }));
       else {
-        const go = btn('big-btn', 'Đi xem (mất ' + DTC.data.props.buy.visitHours + ' giờ)', () => ride(pick, () => DTC.Branch.visit(pick)));
+        const go = btn('big-btn', 'Đi xem (' + hoursText(B.visitHours(pick)) + ')', () => ride(pick, () => DTC.Branch.visit(pick)));
         go.disabled = !B.canGo;
         info.appendChild(go);
       }
@@ -282,7 +282,8 @@
     if (going) return;
     const a = placeOf(hereId()), b = placeOf(to);
     DTC.Sound.play('click');
-    going = { to, t0: performance.now(), path: [[a.x, a.y], [a.x, ROAD_Y], [b.x, ROAD_Y], [b.x, b.y]] };
+    const near = to !== HOME && a.id !== HOME && DTC.Props.alley(a.id) && DTC.Props.alley(to);   // hẻm 47 ↔ Trọ Xanh: đi bộ trong hẻm
+    going = { to, t0: performance.now(), path: near ? [[a.x, a.y], [b.x, b.y]] : [[a.x, a.y], [a.x, ROAD_Y], [b.x, ROAD_Y], [b.x, b.y]] };
     DTC.Game.hold('ride');                 // xe chạy trên bản đồ (1,5 giây thật): giờ game đứng, để "mất X giờ" đúng như ghi
     render();
     setTimeout(() => {

@@ -48,13 +48,13 @@
     // Hẹn ngày mở: giữa chương (bản lưu cũ đang giữa chương thì tháng sau)
     plan() {
       const r = S(), s = DTC.state;
-      if (r.open || r.planM != null) return;
+      if (r.open || r.sold || r.planM != null) return;
       r.planM = Math.max(s.chapter.startM + D().openAfter, s.time.m + 1);
     },
 
     openNow() {
       const r = S(), m = DTC.state.time.m;
-      if (r.open) return;
+      if (r.open || r.sold) return;
       Object.assign(r, { open: true, openM: m, planM: m, rep: D().rep, full: 2, mode: 'chua' });
       DTC.emit('rival:open', {});
       this.scheduleChain();
@@ -63,7 +63,7 @@
     monthStart() {
       const r = S(), s = DTC.state, m = s.time.m;
       if (!r.open) {
-        if (r.planM == null) return;
+        if (r.planM == null || r.sold) return;
         if (!r.teased && m >= r.planM - D().teaserBefore) { r.teased = true; DTC.emit('rival:teaser', { text: D().teaser }); }
         if (m >= r.planM) this.openNow();
         return;
@@ -126,6 +126,13 @@
         if (r.mode === 'canh' && r.rel <= C.sellRel) { s.flags.troXanh = 'ban'; this.news('ban'); }
         else DTC.Situations.schedule('tx-sang-lai', null, null, at(C.sangDay));
       }
+    },
+    // Chương 4 Bước 2C: mình sang lại Trọ Xanh (js/systems/branch.js) → hết đối thủ, chú Hai thôi giành khách, thôi rủ người thuê nhảy trọ
+    get mine() { const r = DTC.state && DTC.state.rival; return !!(r && r.sold); },
+    sold() {
+      const r = S();
+      r.open = false; r.sold = true;
+      DTC.emit('rival:sold', {});
     },
     get sellPrice() { return S().mode === 'hoa' ? D().ch3.priceHoa : D().ch3.price; },
     // Chữ tình huống {tx:gia}

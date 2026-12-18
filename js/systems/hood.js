@@ -330,12 +330,18 @@
         if (up && y < F.floorY - 24) return up.id;
         return ps.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).id;
       }
-      if (DTC.Rival.open && inLot(L[DTC.data.rival.lot])) return 'troXanh';       // V2 Bước 6
+      if ((DTC.Rival.open || DTC.Rival.mine) && inLot(L[DTC.data.rival.lot])) return 'troXanh';       // V2 Bước 6 · Chương 4: Trọ Xanh của mình
       return null;
     },
     tap(x, y) {
       const id = this.hit(x, y);
       if (!id) return false;
+      if (id === 'troXanh' && DTC.Rival.mine) {                                  // Trọ Xanh của mình: đi bộ qua (không mất giờ)
+        DTC.Sound.play('click');
+        if (DTC.Props.has('tx') && DTC.Props.travel('tx')) DTC.UI.toast('Qua ' + DTC.Props.title('tx') + ' rồi.', 2000);
+        else DTC.UI.toast(DTC.Branch.buying ? 'Đang sang tên, còn ' + DTC.Branch.daysLeft() + ' ngày.' : 'Xong việc đang chờ rồi mới đi được.', 2500);
+        return true;
+      }
       DTC.emit(id === 'tiem' ? 'shop:tap' : 'hood:tap', { id, x, y });
       return true;
     },

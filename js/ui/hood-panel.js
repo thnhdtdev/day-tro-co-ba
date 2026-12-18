@@ -137,6 +137,7 @@
   function rivalCard(card) {
     const r = DTC.state.rival;
     if (!DTC.Rival.open) {
+      if (DTC.Rival.mine) { card.appendChild(el('p', 'hd-tip', '💚 ' + DTC.Props.title('tx') + ' cuối hẻm giờ là dãy thứ hai của mình. Hết đối thủ trong hẻm.')); return; }
       if (r.teased) card.appendChild(el('p', 'hd-tip', '🏚 Nhà cuối hẻm đang sửa sang. Nghe nói sắp mở dãy trọ mới.'));
       return;
     }
@@ -193,6 +194,17 @@
       pb.appendChild(el('span', null, can ? 'Thôi giành khách, giới thiệu khách cho nhau · +3 uy tín' : 'Chú Hai còn giận: cần quan hệ từ ' + need));
       pb.disabled = !can;
       acts.appendChild(pb);
+    }
+    const B = DTC.Branch, txs = B.status('tx');                 // Chương 4: chú Hai giữ Trọ Xanh chờ mình sang lại (js/systems/branch.js)
+    if (txs === 'sale' || txs === 'buying') {
+      const sb = btn('hd-act', null, () => {
+        DTC.Sound.play('click'); close();
+        if (txs === 'buying' || B.seen('tx')) DTC.BranchCard.open('tx'); else B.visit('tx');
+      });
+      sb.appendChild(el('b', null, txs === 'buying' ? 'Trọ Xanh đang sang tên' : 'Xem sang lại Trọ Xanh'));
+      sb.appendChild(el('span', null, txs === 'buying' ? 'Còn ' + B.daysLeft() + ' ngày' : 'Chú để lại ' + U.moneyShort(B.price('tx')) + ' · 6 phòng, đi bộ là tới'));
+      sb.disabled = txs === 'sale' && !B.canGo;
+      acts.appendChild(sb);
     }
     card.appendChild(acts);
     card.appendChild(el('p', 'hd-tip', 'Quan hệ với chú Hai tốt thì nói chuyện dễ (lúc chú câu khách). Giữ danh tiếng cao hơn Trọ Xanh thì khách không bị giành.'));

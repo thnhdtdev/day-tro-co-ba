@@ -17,7 +17,7 @@
   const B = () => {
     if (DTC.Render.where === 'home') { const b = DTC.data.home.bounds; return DTC.HomeScene && DTC.HomePho && DTC.state && DTC.state.home ? DTC.HomeScene.bounds() : b; }   // nhà 3 tầng cao hơn, có ô tô rộng hơn
     if (DTC.Render.where === 'trong') return DTC.data.inside.bounds;
-    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.viewTop() - 36, DTC.Metro && (!DTC.Props || DTC.Props.atHome) ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
+    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.viewTop() - 36, DTC.Metro && (!DTC.Props || DTC.Props.inAlley) ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
   };
   const house = () => DTC.data.house;
 
@@ -156,8 +156,9 @@
       const v = this.view;
       ctx.setTransform(v.s, 0, 0, v.s, -v.left * v.s, -v.top * v.s);
       ctx.imageSmoothingEnabled = false;
-      const day = this.where === 'day', hem = day && (!DTC.Props || DTC.Props.atHome);
-      for (const l of this.layers) if (l.place === this.where || (l.place === 'hem' && hem) || (l.place === 'xa' && day && !hem)) l.draw(ctx, v);
+      const day = this.where === 'day', hem = day && (!DTC.Props || DTC.Props.atHome), ngo = day && (!DTC.Props || DTC.Props.inAlley);
+      // 'hem' chỉ ở hẻm 47 · 'ngo' cả hẻm 47 lẫn Trọ Xanh cuối hẻm (cầu metro) · 'xa' dãy khác hẻm 47
+      for (const l of this.layers) if (l.place === this.where || (l.place === 'hem' && hem) || (l.place === 'ngo' && ngo) || (l.place === 'xa' && day && !hem)) l.draw(ctx, v);
     },
   };
 })();
