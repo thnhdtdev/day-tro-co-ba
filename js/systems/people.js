@@ -251,7 +251,7 @@
   }
 
   function spawn(t) {
-    if (actors.some(a => a.id === t.id) || !t.room) return;
+    if (actors.some(a => a.id === t.id) || !t.room || (DTC.Props && DTC.Props.sim)) return;   // Chương 4: người dọn vào dãy vắng chủ (chạy ngầm) không có trong cảnh
     const room = roomOf(t), sleep = night(DTC.Clock.hour);
     actors.push({
       id: t.id, x: sleep ? bedX(room) : rr(room.x + 30, room.x + room.w - 7), y: room.feet,

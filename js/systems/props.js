@@ -5,8 +5,8 @@
 //   Phần chung (tiền, nợ, giờ, chương, tiệm, ki-ốt, hụi, khu phố, đối thủ, sự kiện, Nhà mình, thành tựu, việc Cô Ba) giữ trên state.
 // state.props = { cur: 'hem47', list: { [id]: { rooms, tenants, … } }, owned: ['hem47', …], travel: null, names: { id: tên đổi } }
 // Trọ Xanh (Bước 2C) cùng hẻm 47 (data/props.js sameAlley): đi bộ là tới, chạy ngầm thu đủ khi mình đứng trong hẻm, cầu metro vẫn thấy.
-// Bước 1: dãy thử, Bản đồ đơn giản (js/ui/map.js), đi lại mất giờ, chạy ngầm tối thiểu (tiền phòng cuối tháng, chưa có quản lý: thu 60%).
-// Sự kiện: prop:change { from, to } · prop:travel { to, hours } · prop:add { id }
+// Bước 1: dãy thử, Bản đồ đơn giản (js/ui/map.js), đi lại mất giờ. Chạy ngầm dãy vắng chủ: js/systems/away.js (Bước 3A).
+// Sự kiện: prop:change { from, to } · prop:travel { to, hours } · prop:add { id } · prop:rename { id, name }
 (function () {
   const U = DTC.util;
   const P = () => DTC.data.props;
@@ -14,7 +14,6 @@
   // Phần riêng mỗi dãy (đủ hết, sót một cái là hai dãy lẫn nhau)
   const KEYS = ['rooms', 'tenants', 'viewing', 'rels', 'shared', 'built', 'construction', 'rep', 'reviews', 'posts',
     'apts', 'staff', 'ads', 'utility', 'book', 'gossipM', 'repMod'];
-  const AWAY = { collect: 0.6 };     // chưa có quản lý: cuối tháng thu được 60%, còn lại thành nợ (Bước 3: quản lý thu 70–90%)
   const clone = o => JSON.parse(JSON.stringify(o));
 
   DTC.module('Props', {
@@ -31,7 +30,10 @@
     get atHome() { return this.cur === P().home; },     // đang đứng hẻm 47 (cảnh hàng xóm, tiệm, ki-ốt, metro chỉ vẽ ở đây)
     // Dãy nằm trong hẻm 47 (chính hẻm 47 hoặc Trọ Xanh cuối hẻm)
     alley(id = this.cur) { const x = this.info(id); return id === P().home || !!(x && x.sameAlley); },
-    get inAlley() { return this.alley(); },
+    get inAlley() { return this.alley(this.standing); },
+    // Dãy mình thật sự đang đứng (lúc run() đổi chỗ tạm thì cur là dãy đang tính, standing vẫn là chỗ mình đứng)
+    get standing() { return this.sim ? this.stand : this.cur; },
+    get home() { return P().home; },
     get owned() { return this.ready ? S().owned.slice() : [P().home]; },
     get many() { return this.ready && S().owned.length > 1; },
     has(id) { return this.ready && S().owned.includes(id); },
@@ -91,11 +93,15 @@
     },
     // Làm việc trên dữ liệu dãy id (đổi chỗ tạm rồi đổi lại, không báo prop:change). Người trong cảnh có thể lẫn:
     // xong thì People.rebuild() nếu fn có thêm / bớt người thuê (branch.js dựng người ở sẵn của dãy vừa sang lại)
+    //   Lúc đang chạy: sim = id (People không dựng người, js/systems/away.js biết đang tính dãy vắng chủ), standing = chỗ mình đứng
+    sim: null, stand: null,
     run(id, fn) {
       const back = S().cur;
       if (id === back || !this.has(id)) return fn();
       this.swap(id);
-      try { return fn(); } finally { this.swap(back); }
+      const was = [this.sim, this.stand];
+      this.sim = id; this.stand = was[0] ? was[1] : back;
+      try { return fn(); } finally { this.swap(back); this.sim = was[0]; this.stand = was[1]; }
     },
     // Cho giờ game trôi (cả các dãy vẫn chạy). Dừng sớm khi tới cuối tháng hay có hộp cần quyết
     pass(hours) {
@@ -128,24 +134,6 @@
       return true;
     },
 
-    // ----- Chạy ngầm tối thiểu (Bước 1): cuối tháng thu tiền phòng dãy vắng chủ -----
-    init() {
-      DTC.on('month:end', () => this.awayRent());
-    },
-    awayRent() {
-      if (!this.many) return;
-      for (const id of S().owned) {
-        if (id === S().cur) continue;
-        const part = S().list[id], rate = this.alley(id) && this.inAlley ? 1 : AWAY.collect;   // cùng hẻm: mình đi gõ cửa được, thu đủ
-        let got = 0, owed = 0;
-        for (const t of Object.values(part.tenants)) {
-          const due = t.rent, paid = Math.round(due * rate / 10000) * 10000;
-          got += paid;
-          if (due > paid) { t.owedAmount = (t.owedAmount || 0) + (due - paid); t.owedMonths = (t.owedMonths || 0) + 1; owed += due - paid; }
-        }
-        if (got) DTC.Economy.add(got, 'Tiền phòng ' + this.title(id) + (rate < 1 ? ' (không ai quản lý, thu được ' + Math.round(rate * 100) + '%)' : ''), 'phong');
-        DTC.emit('prop:rent', { id, got, owed });
-      }
-    },
+    // Chạy ngầm dãy vắng chủ: js/systems/away.js (Bước 3A)
   });
 })();

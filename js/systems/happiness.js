@@ -33,6 +33,7 @@
     out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng
     out.push(...DTC.Furnish.parts(t));                         // Chương 3: bộ nội thất hợp gu, phòng gaming chớp đèn
     out.push(...DTC.Ads.parts(t));                             // Chương 3: giảm giá tháng đầu, tháng hai than "tưởng rẻ"
+    out.push(...DTC.Away.parts(t));                            // Chương 4: dãy vắng chủ không ai coi: chủ trọ bỏ bê
     // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
     const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);
     if (settle > 0) out.push({ v: -settle, why: 'quen dần' });

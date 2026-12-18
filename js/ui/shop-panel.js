@@ -310,7 +310,7 @@
       chip = el('div', 'shop-chip'); chip.id = 'shop-chip'; chip.hidden = true;
       $('notices').appendChild(chip);
     }
-    const s = DTC.state, shopOpen = !!(s && s.shop && s.shop.open), w = shopOpen ? DTC.ShopScene.waiting : 0;
+    const s = DTC.state, shopOpen = !!(s && s.shop && s.shop.open) && !DTC.Shop.away, w = shopOpen ? DTC.ShopScene.waiting : 0;   // Chương 4: ở dãy xa thì không tính tiền tiệm được
     const ask = w ? DTC.ShopScene.asking : 0, plainN = w - ask;
     const key = shopOpen + '|' + w + '|' + ask + '|' + (DTC.Title && DTC.Title.isOpen);
     if (key === lastChip) return;

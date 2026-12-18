@@ -161,7 +161,7 @@
   function spawn() {
     const busy = new Set(customers.map(c => c.tenant).filter(Boolean));
     let look = null, tenant = null;
-    if (rnd() < SD().tenantChance) {
+    if (rnd() < SD().tenantChance && (!DTC.Props || DTC.Props.atHome)) {   // người thuê đi ngoài ghé mua: chỉ khi đứng hẻm 47 (người trong cảnh là người hẻm 47)
       const outs = DTC.People.actors.filter(a => a.out && !a.visitor && !a.leaving && !busy.has(a.id) && DTC.Tenants.get(a.id));
       if (outs.length) { const a = pick(outs); tenant = a.id; look = DTC.Tenants.get(a.id).look; a.wait = 1e6; }   // giữ chân: chưa cho về phòng
     }

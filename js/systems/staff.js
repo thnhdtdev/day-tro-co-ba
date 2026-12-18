@@ -151,7 +151,7 @@
       const m = DTC.state.time.m;
       for (const id of this.ids()) {
         const x = S().list[id], a = this.wageFor(id, x.days);
-        if (a > 0) DTC.Economy.add(-a, 'Lương ' + this.callOf(id) + ' (' + x.days + ' ngày)', 'nguoiLam');
+        if (a > 0) DTC.Economy.add(-a, 'Lương ' + this.callOf(id) + ' (' + x.days + ' ngày' + (DTC.Props && DTC.Props.many ? ', ' + DTC.Props.short() : '') + ')', 'nguoiLam');   // Chương 4: ghi rõ dãy nào
         x.days = 0;
         if (x.quitAt != null && x.quitAt <= m) { x.days = 0; this.fire(id, 'nghi'); }
       }

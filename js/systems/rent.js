@@ -26,6 +26,7 @@
   }
 
   DTC.module('Rent', {
+    askChance,
     newGame(s) { s.monthEnd = null; },
 
     init() {
@@ -128,6 +129,7 @@
       me.upkeep = DTC.Upkeep.monthEnd();                 // hao độ bền tháng này (ảnh hưởng tháng sau), wifi, máy giặt
       me.extra = DTC.Story.monthEnd();                   // thu thêm từ tình huống (góc kho...)
       me.utility = DTC.Utility.monthEnd(me);             // V2: trả công ty điện nước
+      me.away = DTC.Away.month();                        // Chương 4: dãy vắng chủ, quản lý thu gọn (js/systems/away.js)
       me.debtPaid = DTC.Economy.payDebt(DTC.Chapters.debtPerMonth);
       me.quest = DTC.Quests.check(true);                 // nhiệm vụ Cô Ba chấm cuối tháng
       me.stage = 'summary';
