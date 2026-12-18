@@ -408,7 +408,7 @@
             if (p.tuyen === 'lenbac') { const x = put(1); x.since = x.lvM = m - 6; H.ask('tn-len-bac', { role: 'tiem' }, at()); }
             if (p.tuyen === 'hoc') { const x = put(0); x.since = x.lvM = m - 2; H.ask('tn-hoc-nghe', { role: 'tiem' }, at()); }
             if (p.tuyen === 'gianh') { const x = put(2); x.since = m - 7; Object.assign(s.rival, { open: true, openM: m - 6, mode: 'canh' }); x.poached = true; H.ask('tn-bi-gianh', { role: 'tiem' }, at()); }
-            if (p.tuyen === 'chau') { s.hood.rep = Math.max(s.hood.rep, 60); DTC.data.hire.refer.chance = 1; s.hire.met.ngan = true; H.startHunt('tiem', 'quen'); s.hire.hunts.tiem.at = [at()]; }
+            if (p.tuyen === 'chau') { s.hood.rep = Math.max(s.hood.rep, 60); DTC.data.hire.refer.chance = 1; s.hire.met.ngan = true; H.startHunt('tiem', 'quen'); s.hire.hunts.tiem.at = [H.now() + 0.05]; }
             if (p.tuyen === 'buon') { const x = put(1); x.sourUntil = m + 6; }
           }, 300);
           if (p.tuyen !== 'tim' && !one) setTimeout(() => {
