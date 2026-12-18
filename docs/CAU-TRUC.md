@@ -110,7 +110,7 @@ js/gfx/               HÌNH
   sprites.js          nhân vật 16×26 ghép lớp, 4 hướng, tâm trạng, chân dung 48×48
   looks.js            sinh ngoại hình ngẫu nhiên theo nghề
   upgrade-art.js      hình minh hoạ nâng cấp: icon 16×16 từng cấp + vẽ từng cấp lên cảnh
-  render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ; ba nơi: Render.where 'day' (dãy trọ) | 'home' (nhà mình nhìn ngang) | 'trong' (trong nhà nhìn từ trên), layer(name, z, draw, place) (place 'hem': chỉ vẽ khi đứng dãy hẻm 47, Chương 4; mô-đun có `hem: true` chỉ nhận bấm ở hẻm 47), Render.go(place) nhớ khung nhìn từng nơi, báo place:change. Mô-đun có place: 'home' thì chỉ nhận bấm khi đang ở nhà (main.js); bấm trống ở nhà báo home:tap
+  render.js           khung nhìn: phóng theo nấc số nguyên, kéo 2 chiều trong giới hạn, lớp vẽ; ba nơi: Render.where 'day' (dãy trọ) | 'home' (nhà mình nhìn ngang) | 'trong' (trong nhà nhìn từ trên), layer(name, z, draw, place) (place 'hem': chỉ vẽ khi đứng dãy hẻm 47, Chương 4; 'xa': chỉ vẽ khi đứng dãy khác; mô-đun có `hem: true` chỉ nhận bấm ở hẻm 47), Render.go(place) nhớ khung nhìn từng nơi, báo place:change. Mô-đun có place: 'home' thì chỉ nhận bấm khi đang ở nhà (main.js); bấm trống ở nhà báo home:tap
   scene.js            trời, phố, dây điện, hẻm, 4 phòng có nội thất, mái tôn, cổng, sân phơi
   icons.js            icon pixel cho HTML
   spots-scene.js      biển quảng cáo, cột ăng-ten trên mái, xe bánh mì ngoài hẻm (giờ bán / trùm bạt), đèn ban đêm; bấm: mở bảng Nâng cấp
@@ -136,6 +136,7 @@ js/gfx/               HÌNH
   shop-scene.js       tiệm tạp hoá: mặt tiền (kệ vơi đầy theo hàng, chủ trọ đứng quầy), khách xếp hàng chờ tính tiền (bong bóng trắng có đồng xu "đ" + thanh chờ; tính xong "+13.000đ" vàng bay lên, đồng xu văng; sổ = xin ghi sổ, bong bóng chat = mặc cả → hộp hỏi ý), người thuê ghé mua rồi về phòng, trộm vặt khi đông, xe giao hàng; bấm khách = tính tiền; kệ / tủ mát / máy tính tiền / bảng hiệu đèn theo cấp, bé Ngân đứng quầy tự tính tiền; hàng mùa treo dây dưới mái hiên, lồng đèn Trung thu trên bảng hiệu (tối sáng), câu đối Tết, thùng đá mùa nóng
   kiosk-scene.js      ki-ốt ở ô P1: đang thi công, cửa cuốn dán giấy cho thuê, 6 kiểu tiệm (chủ tiệm, quầy, đồ theo loại), người hỏi thuê có "!", khách ghé mua; bấm: mở bảng Ki-ốt
   hood-scene.js       khu phố (chỉ để nhìn): mặt tiền tạp hoá / cà phê / nhà tổ trưởng, hàng xóm đứng trước nhà, bà bán xôi, xe rác, con nít, người đi ngang
+  branch-scene.js     (mô-đun BranchScene) Chương 4 Bước 2B: cảnh ba khu dãy thứ hai (data/props.js scene + house.lots): back() nền xa thay phố nhà ống (scene.js city() gọi: dh giảng đường + hàng dầu, kcn xưởng răng cưa + ống khói nhả khói, tt toà kính), front() mặt tiền nhà hai bên theo L.kind (scene.js lots() gọi khi đứng dãy khác), sign chữ bảng cổng; đồ trước nhà (xe đạp, xe ôm, cây, đèn đường, xe cà phê), hàng xóm chính (scene.neighbor, bấm thì nói), người đi đường theo khu (xe đạp, nhóm công nhân + xe đưa đón giờ ca); preview(id) hình nhỏ cho thẻ dãy bán lại (chủ cũ đứng cổng, bảng SANG LẠI). Lớp place 'xa'
 
 js/audio/sound.js     âm thanh 8-bit (chép từ Tiệm Trà Sữa)
 js/ui/                GIAO DIỆN HTML

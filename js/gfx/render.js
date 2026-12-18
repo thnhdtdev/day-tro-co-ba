@@ -7,7 +7,7 @@
 //   - Toạ độ trong cảnh không đổi theo khung nhìn: mọi thứ vẽ theo toạ độ cảnh, Render lo dịch và phóng.
 // Cảnh vẽ theo lớp, lớp z nhỏ vẽ trước. Mô-đun nào cần vẽ thì tự đăng ký: DTC.Render.layer('ten', z, (ctx, view) => ...)
 // Ba nơi (place): 'day' = dãy trọ đang đứng (mặc định; Chương 4 có nhiều dãy, js/systems/props.js) · 'hem' = chỉ vẽ khi đứng dãy hẻm 47
-//   (hàng xóm, tiệm, ki-ốt, metro, chỗ cho thuê, bảng cảm ơn) · 'home' = nhà mình ở xóm Hoa Sứ, nhìn ngang (js/gfx/home-scene.js)
+//   (hàng xóm, tiệm, ki-ốt, metro, chỗ cho thuê, bảng cảm ơn) · 'xa' = chỉ vẽ khi đứng dãy khác (Chương 4, js/gfx/branch-scene.js) · 'home' = nhà mình ở xóm Hoa Sứ, nhìn ngang (js/gfx/home-scene.js)
 //   · 'trong' = trong nhà mình, nhìn từ trên xuống (js/gfx/inside-scene.js).
 //   Lớp đăng ký kèm place, chỉ vẽ khi đang xem nơi đó. Mỗi nơi nhớ khung nhìn (tâm, nấc phóng) riêng. Đổi nơi: Render.go('home'), đang ở đâu: Render.where.
 (function () {
@@ -17,7 +17,7 @@
   const B = () => {
     if (DTC.Render.where === 'home') { const b = DTC.data.home.bounds; return DTC.HomeScene && DTC.HomePho && DTC.state && DTC.state.home ? DTC.HomeScene.bounds() : b; }   // nhà 3 tầng cao hơn, có ô tô rộng hơn
     if (DTC.Render.where === 'trong') return DTC.data.inside.bounds;
-    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.viewTop() - 36, DTC.Metro ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
+    const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.viewTop() - 36, DTC.Metro && (!DTC.Props || DTC.Props.atHome) ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
   };
   const house = () => DTC.data.house;
 
@@ -156,8 +156,8 @@
       const v = this.view;
       ctx.setTransform(v.s, 0, 0, v.s, -v.left * v.s, -v.top * v.s);
       ctx.imageSmoothingEnabled = false;
-      const hem = this.where === 'day' && (!DTC.Props || DTC.Props.atHome);
-      for (const l of this.layers) if (l.place === this.where || (l.place === 'hem' && hem)) l.draw(ctx, v);
+      const day = this.where === 'day', hem = day && (!DTC.Props || DTC.Props.atHome);
+      for (const l of this.layers) if (l.place === this.where || (l.place === 'hem' && hem) || (l.place === 'xa' && day && !hem)) l.draw(ctx, v);
     },
   };
 })();

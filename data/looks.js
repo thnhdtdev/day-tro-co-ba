@@ -135,6 +135,19 @@ DTC.data.looks = {
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#f0efe9', gear: ['dien-thoai'], acc: '#c8643a',
     },
     // Anh Quân môi giới đất (Chương 3, mt-moi-gioi): sơ mi trắng, kính, điện thoại
+    // Chương 4 Bước 2B: hàng xóm chính ba khu (data/props.js scene.neighbor)
+    coHoa: {       // cô Hoa bán cơm tấm đầu ngõ Làng Đại Học
+      skin: '#cf9668', hair: 'bui', hairColor: '#3a2a2a', top: 'ba-ba', topColor: '#f2a65a',
+      bottom: 'dai', bottomColor: '#3a3340', shoes: '#c8443a', gear: [],
+    },
+    chuLam: {      // chú Lâm xe ôm KCN Bến Lúa, áo khoác, mũ bảo hiểm
+      skin: '#b57a52', hair: 'ngan', hairColor: '#5a5058', top: 'khoac', topColor: '#3f6b9b',
+      bottom: 'dai', bottomColor: '#4a4a52', shoes: '#3a2a22', gear: ['mu-bao-hiem'], acc: '#e5534b',
+    },
+    chiTram: {     // chị Trâm quản lý toà văn phòng Phố Trung Tâm
+      skin: '#efc39f', hair: 'dai', hairColor: '#2a2226', top: 'khoac', topColor: '#2f3a4f',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['dien-thoai'],
+    },
     anhQuan: {
       skin: '#e2ad84', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['kinh-lao', 'dien-thoai'],

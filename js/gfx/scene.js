@@ -18,6 +18,7 @@
 
   const dark = () => DTC.Clock.night;                       // 0 ngày → 1 đêm
   const P = () => DTC.People;                                // có thể chưa nạp khi xem thử
+  const away = () => DTC.Props && DTC.BranchScene && DTC.state && !DTC.Props.atHome;   // đứng dãy khác hẻm 47
 
   DTC.Scene = {
     selected: null,       // id phòng đang chọn (viền sáng)
@@ -54,6 +55,7 @@
 
   // ---------- Phố phía sau (nhà ống) ----------
   function city(g, v) {
+    if (away() && DTC.BranchScene.back(g, v)) return;          // dãy khác (Chương 4): nền xa của khu đó, js/gfx/branch-scene.js
     const d = dark(), haze = mixRGB(SKY.dayLow, SKY.nightLow, d);
     const CW = 24;
     for (let cx = Math.floor(v.left / CW) * CW - CW; cx < v.right + CW; cx += CW) {
@@ -131,7 +133,7 @@
     const d = dark();
     for (const [k, L] of D.lots.entries()) {
       if (L.x > v.right || L.x + L.w < v.left) continue;
-      const color = (DTC.HoodScene && DTC.HoodScene.lotColor(k)) || L.color;      // Trọ Xanh sơn lại màu xanh
+      const color = (!away() && DTC.HoodScene && DTC.HoodScene.lotColor(k)) || L.color;      // Trọ Xanh sơn lại màu xanh
       const fh = 24, top = D.floorY - L.floors * fh - 4, pr = ramp(color);
       R(g, L.x, top, L.w, D.floorY - top, color);
       R(g, L.x, top - 3, L.w, 3, pr[3]); R(g, L.x - 1, top - 4, L.w + 2, 1, pr[4]);          // mép mái bằng
@@ -150,7 +152,7 @@
       }
       // Tầng trệt: tiệm / nhà hàng xóm (js/gfx/hood-scene.js), còn lại là biển hiệu trống + cửa cuốn đóng
       const gy = D.floorY - fh + 2;
-      if (DTC.HoodScene && DTC.HoodScene.front(g, k, L, gy)) continue;
+      if (away() ? DTC.BranchScene.front(g, k, L, gy) : DTC.HoodScene && DTC.HoodScene.front(g, k, L, gy)) continue;
       R(g, L.x + 4, gy - 2, L.w - 10, 6, pr[4]); R(g, L.x + 5, gy - 1, L.w - 12, 4, '#f4f1ea');
       for (let x = L.x + 9; x < L.x + L.w - 10; x += 6) R(g, x, gy, 3, 2, '#c9c2b0');
       R(g, L.x + 5, gy + 5, L.w - 12, D.floorY - gy - 5, '#9aa3ad');
@@ -523,7 +525,7 @@
       R(g, px, y0, 5, D.groundY - y0, '#dccaa8'); R(g, px + 4, y0, 1, D.groundY - y0, '#b8a684'); R(g, px - 1, y0 - 2, 7, 2, '#c4b08c');
     }
     // Bảng hiệu: tên dãy trọ (đổi trong bảng Quản lý), chia 2 dòng; dài quá thì bảng rộng ra hai bên, chữ nhỏ lại
-    const [l1, l2] = signLines(DTC.Profile.house.toUpperCase());
+    const [l1, l2] = signLines((away() ? DTC.BranchScene.sign : DTC.Profile.house).toUpperCase());
     g.font = '6px ' + TEXT;
     const tw = Math.max(g.measureText(l1).width, g.measureText(l2).width), fs = tw > 40 ? 5 : 6;
     const sw = Math.max(G.w - 10, Math.min(52, Math.ceil(tw * fs / 6) + 4)), sx = G.x + G.w / 2 - sw / 2;

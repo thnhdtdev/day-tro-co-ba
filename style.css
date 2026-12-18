@@ -1313,6 +1313,7 @@ button.sd-card:hover { border-color: #b98a4f; }
 .bc-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .bc-title h2 { margin: 0; }
 .bc-title span { font-size: 13px; color: #8a6d55; }
+.bc-scene { display: block; width: 100%; max-width: 360px; aspect-ratio: 200 / 106; margin: 0 auto; image-rendering: pixelated; border-radius: 8px; border: 2px solid #d9c4a0; }
 .bc-say { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff1cf; color: #5a4636; font-style: italic; font-size: 14px; }
 .bc-list { display: flex; flex-direction: column; gap: 4px; }
 .bc-row { display: flex; gap: 10px; font-size: 14px; line-height: 1.35; }
@@ -1321,7 +1322,8 @@ button.sd-card:hover { border-color: #b98a4f; }
 .bc-price { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 10px; border: 2px solid #d9a441; border-radius: 10px; background: #fffaf0; }
 .bc-price b { font-size: 20px; color: #b0444f; }
 .bc-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.bc-foot .big-btn { flex: none; }
+.bc-foot .big-btn { flex: 1 1 auto; min-width: 0; padding: 0 calc(var(--u) * 3px); }
+.bc-foot .big-btn.alt { flex: 0 0 auto; min-width: calc(var(--u) * 20px); }
 .bc-note { margin: 0; font-size: 13px; color: #b0503a; }
 .bc-hint { margin: 0; font-size: 13px; color: #8a6d55; }
 .hud-prop { margin-left: 4px; font-size: 0.75em; opacity: 0.8; }

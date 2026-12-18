@@ -1,5 +1,5 @@
 // Thẻ thông tin dãy bán lại (Chương 4, js/systems/branch.js). Mở sau khi Đi xem trên Bản đồ (hoặc Xem lại thông tin khi đã xem).
-//   Chủ cũ (chân dung, lời thật lòng), số phòng, độ bền, người ở sẵn, giá hợp lý, khách hay tới, mùa, tiền phòng nếu kín,
+//   Hình nhỏ khu đó (chủ cũ đứng cổng, BranchScene.preview), chủ cũ (chân dung, lời thật lòng), số phòng, độ bền, người ở sẵn, giá hợp lý, khách hay tới, mùa, tiền phòng nếu kín,
 //   cọc người thuê (mình giữ luôn, sau trả lại), giá sang lại. Nút Sang lại (trả đủ) / Sang lại, vay chị Hằng / Về.
 //   Bảng không dừng game. Báo tin sang tên / có dãy / bàn giao ở đây (toast).
 (function () {
@@ -31,6 +31,9 @@
     ht.appendChild(el('span', null, f.sale.ownerName + ' bán lại · ' + f.sale.why));
     head.appendChild(ht);
     card.appendChild(head);
+    const pic = DTC.BranchScene.preview(id);                                   // chủ cũ đứng cổng, bảng SANG LẠI (js/gfx/branch-scene.js)
+    pic.className = 'bc-scene';
+    card.appendChild(pic);
     card.appendChild(el('p', 'bc-say', '“' + f.sale.line + '”'));
 
     const list = el('div', 'bc-list');

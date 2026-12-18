@@ -10,22 +10,30 @@
 //   data/looks.js people) + ownerName, line (chủ cũ nói thật lòng), dur [thấp, cao] độ bền phòng, seed người ở sẵn { n, types, poor
 //   (sinh viên nghèo cô Liên cho ở rẻ), owe (phòng đang nợ 2 tháng), dep (phần người có cọc) }, guests / season / good / hard (thẻ thông tin),
 //   handover: tình huống bàn giao (data/situations.js).
-//   Bước 2A: ba khu dùng tạm cảnh dãy hẻm 47 (chưa có nền riêng, Bước 2B vẽ). Trọ Xanh (tx) ở Bước 2C.
+//   sign: chữ trên bảng cổng dãy đó. scene (Bước 2B, js/gfx/branch-scene.js): back nền xa ('dh' trường + hàng dầu, 'kcn' nhà máy
+//   ống khói, 'tt' toà kính), neighbor hàng xóm chính { id (data/looks.js people), name, lot, x, open [giờ mở, giờ đóng], lines },
+//   walk người đi đường { types (kiểu người: tỉ lệ), bike (phần đi xe đạp), shift (giờ tan / vào ca: công nhân đi thành nhóm, xe đưa đón) }.
+//   house.lots: nhà hai bên dãy (cùng chỗ với hẻm 47), kind = mặt tiền tầng trệt branch-scene.js vẽ.
+//   Trọ Xanh (tx) ở Bước 2C.
 (function () {
-  const X = [34, 94, 154, 214];
+  const X0 = 34;
   const PAINT = ['#f3e3c3', '#dcead2', '#e9d9ef', '#d8e6f0', '#f1dccc', '#e4efd9', '#efe2cf', '#dde3f3'];
-  // Bố cục 2 tầng × perFloor phòng, mã phòng prefix1…; tầng 2 coi như đã xây (built tang2)
+  // Bố cục 2 tầng × perFloor phòng, mã phòng prefix1…; tầng 2 coi như đã xây (built tang2).
+  //   3 phòng một tầng (Phố TT): phòng rộng 80 cho kín bề ngang dãy (cổng tới sân phơi 34–274)
   function rooms(prefix, perFloor) {
-    const out = [];
+    const out = [], w = perFloor === 3 ? 80 : 60;
     for (let f = 0; f < 2; f++) for (let i = 0; i < perFloor; i++) {
       const n = f * perFloor + i;
-      out.push({ id: prefix + (n + 1), x: X[i], w: 60, floor: f, paint: PAINT[n % PAINT.length],
+      out.push({ id: prefix + (n + 1), x: X0 + i * w, w, floor: f, paint: PAINT[n % PAINT.length],
         requires: f ? 'tang2' : undefined, note: f ? 'Tầng 2' : 'Tầng trệt' });
     }
     return out;
   }
   const start = (list, rent) => Object.fromEntries(list.map(r => [r.id, { durability: 75, tenant: null, rent }]));
-  const house = (prefix, perFloor, rentBase) => { const L = rooms(prefix, perFloor); return { rooms: L, start: start(L, rentBase), rentBase, noMetro: true }; };
+  // Nhà hai bên: cùng chỗ bốn lô của hẻm 47 (data/house.js lots), màu, số tầng, mặt tiền riêng
+  const LOT = [[-182, 82], [-96, 84], [376, 96], [478, 112]];
+  const lots = list => list.map(([kind, color, floors], i) => ({ x: LOT[i][0], w: LOT[i][1], kind, color, floors }));
+  const house = (prefix, perFloor, rentBase, lotList) => { const L = rooms(prefix, perFloor); return { rooms: L, start: start(L, rentBase), rentBase, noMetro: true, lots: lots(lotList) }; };
 
   DTC.data.props = {
     home: 'hem47',
@@ -38,7 +46,17 @@
         name: 'Làng Đại Học', short: 'Làng ĐH', roomPrefix: 'D', rep: 3, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 160, y: 30 },
         types: { 'sinh-vien': 4, 'nghe-si': 1.5, streamer: 1.2 }, typeOther: 0.35,
-        house: house('D', 4, 1600000),
+        house: house('D', 4, 1600000, [['photo', '#c9c08f', 2], ['comTam', '#e9c9a0', 2], ['sachCu', '#a5c4b0', 3], ['troKhac', '#d8c8e0', 3]]),
+        sign: 'Nhà trọ Hoa Dầu',
+        scene: {
+          back: 'dh',
+          neighbor: { id: 'coHoa', name: 'Cô Hoa', lot: 1, x: -40, open: [6, 21], lines: [
+            'Cơm tấm sườn bì chả đây con ơi!', 'Đứa phòng D2 sắp ra trường rồi đó, con tính trước nha.',
+            'Sinh viên ăn thiếu cô ghi sổ hết, cuối tháng trả.', 'Mùa thi tụi nhỏ thức khuya, cô bán tới khuya luôn.',
+            'Hè về quê hết, cô bán ế lắm con.', 'Chạy deadline mà bụng đói thì sao chạy nổi!',
+          ] },
+          walk: { types: { 'sinh-vien': 6, 'nghe-si': 1, streamer: 1, 'van-phong': 0.5 }, bike: 0.35 },
+        },
         sale: {
           price: 200000000, owner: 'coLien', ownerName: 'Cô Liên', why: 'về hưu, qua Úc ở với con',
           line: 'Sinh viên dễ thương lắm con, mà khuya là đàn hát, mùa hè thì về quê hết trơn. Cô già rồi, chạy không nổi.',
@@ -53,7 +71,17 @@
         name: 'Khu Công Nghiệp Bến Lúa', short: 'KCN Bến Lúa', roomPrefix: 'K', rep: 3, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 26, y: 80 },
         types: { 'cong-nhan': 4, shipper: 2, 'gia-dinh': 1.5 }, typeOther: 0.35,
-        house: house('K', 4, 1700000),
+        house: house('K', 4, 1700000, [['tapHoa', '#c9b48f', 2], ['comBinhDan', '#d9a48f', 2], ['phoiDo', '#b8c4a0', 2], ['coKhi', '#9aa3ad', 1]]),
+        sign: 'Nhà trọ Bến Lúa',
+        scene: {
+          back: 'kcn',
+          neighbor: { id: 'chuLam', name: 'Chú Lâm', lot: 1, x: -24, open: [5, 22], lines: [
+            'Xe ôm đây! Đi xưởng nào chú chở!', 'Tổ trưởng xưởng may là bạn nhậu chú đó.',
+            'Ngày 10 lương về, ai cũng vui, ai cũng trả nợ.', 'Tăng ca tới 10 giờ, chú đón về tận cổng.',
+            'Tết là cả khu về quê, vắng hoe à.', 'Nghe nói xưởng bên kia sắp cắt người, lo ghê.',
+          ] },
+          walk: { types: { 'cong-nhan': 6, shipper: 1.5, 'gia-dinh': 1 }, shift: [6.2, 17.3] },
+        },
         sale: {
           price: 180000000, owner: 'chuTam', ownerName: 'Chú Tâm', why: 'mệt rồi, bán về quê',
           line: 'Công nhân ở lâu, ít đòi hỏi. Mà lương về ngày 10, cuối tháng là khất. Tết về quê một lượt, có đứa không lên lại.',
@@ -68,7 +96,17 @@
         name: 'Phố Trung Tâm', short: 'Phố TT', roomPrefix: 'T', rep: 3.5, built: { tang2: true },
         travel: { hours: 3 }, map: { x: 114, y: 104 },
         types: { 'van-phong': 3, 'nuoc-ngoai': 3, 'cap-doi': 2 }, typeOther: 0.25,
-        house: house('T', 3, 3500000),
+        house: house('T', 3, 3500000, [['tienLoi', '#e4e6ea', 3], ['caPheMoi', '#3d4658', 3], ['toaVP', '#8fb4cc', 7], ['tiemHoa', '#f0dccf', 3]]),
+        sign: 'Phòng trọ Phố Mới',
+        scene: {
+          back: 'tt',
+          neighbor: { id: 'chiTram', name: 'Chị Trâm', lot: 2, x: 424, open: [7, 19], lines: [
+            'Toà chị mới có công ty chuyển về, nhân viên cần chỗ ở gần lắm.', 'Em có phòng trống là báo chị nha.',
+            'Khách bên chị khó tính, phòng phải sạch, wifi phải mạnh.', 'Sáng nào cũng kẹt xe trước toà, mệt ghê.',
+            'Cà phê xe đẩy kia ngon lắm, em thử chưa?', 'Người nước ngoài thích chỗ yên, có ban công.',
+          ] },
+          walk: { types: { 'van-phong': 5, 'nuoc-ngoai': 2, 'cap-doi': 1.5, shipper: 1 } },
+        },
         sale: {
           price: 320000000, owner: 'anhVinh', ownerName: 'Anh Vinh', why: 'đầu tư, bán lấy vốn làm chỗ khác',
           line: 'Khách ở đây trả cao mà khó tính lắm em. Thiếu máy lạnh, wifi chậm là lên mạng chê liền. Sửa gì cũng đắt.',
