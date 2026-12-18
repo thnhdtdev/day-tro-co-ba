@@ -175,7 +175,7 @@
         const t = r.tenant && DTC.Tenants.get(r.tenant);
         let w = t ? (DTC.Tenants.typeOf(t).wear || 4) + U.int(CD.wearRand[0], CD.wearRand[1]) : CD.emptyWear;
         if (t && t.traits.includes('sach-se')) w = Math.ceil(w / 2);
-        w = Math.round(w * DTC.Staff.wearMul);                 // chị Út dọn vệ sinh: hao chậm 30%
+        w = Math.round(w * DTC.Staff.wearMul * DTC.Areas.wearMul(t));   // chị Út dọn vệ sinh: hao chậm 30% · ở ghép 3 người hao ×2
         const from = r.durability;
         r.durability = Math.max(0, r.durability - w);
         rep.wear.push({ room: r.id, from, to: r.durability });

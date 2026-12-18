@@ -379,6 +379,7 @@
       DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start', 'branch:buy', 'branch:own', 'branch:handover', 'away:wait', 'away:news', 'away:rent', 'away:fix', 'away:keep']);
       // Bước 4A: mùa mới của khu, ngày lương Khu Công Nghiệp
       DTC.on('area:season', ({ id, season }) => DTC.UI.toast('📅 ' + DTC.Props.title(id) + ': ' + season.name.toLowerCase() + ', ' + season.note + '.', 5000));
+      DTC.on('area:news', ({ id, kind, n }) => { if (kind === 'veQue') DTC.UI.toast('🧳 ' + DTC.Props.short(id) + ': ra Giêng ' + n + ' người không lên lại, mất cọc.', 5000); });
       DTC.on('area:payday', ({ id, n, amount }) => DTC.UI.toast('💵 ' + DTC.Props.short(id) + ': lương về, ' + n + ' người trả tiền khất ' + DTC.util.moneyShort(amount) + '.', 4500));
       // Đổi dãy: đóng bảng đang mở (bảng phòng, thẻ người thuê… là của dãy cũ), dựng lại người, tính lại khung nhìn
       DTC.on('prop:change', () => {

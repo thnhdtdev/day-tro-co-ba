@@ -52,7 +52,9 @@
     if (sit.minM != null && m < sit.minM) return false;
     if (sit.maxM != null && m > sit.maxM) return false;
     if (sit.season && !sit.season.includes(md.season)) return false;
-    if (sit.needEmpty && !DTC.Viewing.emptyRooms('one').length) return false;
+    if (sit.needEmpty && DTC.Viewing.emptyRooms('one').length < (sit.needEmpty === true ? 1 : sit.needEmpty)) return false;
+    if (sit.area && !(DTC.Props.ready && DTC.Props.cur === sit.area)) return false;   // Chương 4 Bước 4B: tình huống riêng khu (dãy đó)
+    if (sit.cal && !sit.cal.includes(DTC.Clock.month)) return false;                  // tháng lịch (1–12)
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
     if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
@@ -106,7 +108,8 @@
       if (DTC.Staff.sitEffect(e, who, ctx)) continue;             // người làm dãy trọ (Chương 3): { staff: 'raise' | 'napCut' | 'tetHalf' | … }
       if (DTC.Hire.sitEffect(e, who, ctx)) continue;
       if (DTC.Branch.sitEffect(e, who, ctx)) continue;
-      if (DTC.Away.sitEffect(e, who, ctx)) continue;              // Chương 4 Bước 3B: { away: 'nganLen' | 'nganO' | 'phatQua' | 'phatO' }            // Chương 4 bàn giao dãy thứ hai: { c4: 'giuRe' | 'xoaNo' | 'suaNgay' | … }              // tìm người / người làm lên bậc: { tn: 'up' | 'noUp' | 'hoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | … }
+      if (DTC.Away.sitEffect(e, who, ctx)) continue;
+      if (DTC.Areas.sitEffect(e, who, ctx)) continue;             // Chương 4 Bước 4B tình huống khu: { area: 'nhapHoc' | 'ghep' | 'quiet' | 'heGiu' | 'khat' | 'veQue' | 'pccc' | 'congTy' | … }              // Chương 4 Bước 3B: { away: 'nganLen' | 'nganO' | 'phatQua' | 'phatO' }            // Chương 4 bàn giao dãy thứ hai: { c4: 'giuRe' | 'xoaNo' | 'suaNgay' | … }              // tìm người / người làm lên bậc: { tn: 'up' | 'noUp' | 'hoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | … }
       if (DTC.Spots.sitEffect(e, who, ctx)) continue;             // cho thuê chỗ trống: { spot, op } · { spotHaggle, yes, no }
       if (DTC.Hui.sitEffect(e, who, ctx)) continue;               // chơi hụi: { hui: 'join' | 'decline' | 'take' } · { huiTrue, yes, no }
       if (DTC.Pets.sitEffect(e, who, ctx)) continue;              // thú cưng nhà mình: { pet: 'adopt' | 'later' | 'trap' | 'wantCat' | 'contest' }
@@ -231,7 +234,8 @@
         for (; i < pool.length; i++) { r -= w[i]; if (r <= 0) break; }
         const pick = pool.splice(Math.min(i, pool.length - 1), 1)[0];
         let day;
-        for (let k = 0; k < 10; k++) { day = U.int(from, 27); if (!days.some(d => Math.abs(d - day) < 3)) break; }
+        const lo = Math.min(27, Math.max(from, pick.dayFrom || 0));   // dayFrom: chuyện cuối tháng (kcn-khat)
+        for (let k = 0; k < 10; k++) { day = U.int(lo, 27); if (!days.some(d => Math.abs(d - day) < 3)) break; }
         days.push(day);
         sit.queue.push(tag({ key: newKey(), id: pick.id, at: day + U.rand(0.15, 0.6) }, prop));
       }

@@ -60,6 +60,10 @@
 //   { staff: 'raise' | 'noRaise' | 'napWarn' | 'napCut' | 'phatPlus' | 'tetHalf' | 'tetSmall' | 'tetNone' }  người làm dãy trọ
 //                                        (Chương 3, data/staff.js). Chữ: {nl:ten|thang|moi|khach|phong|gia|ds|tet|bv|Bv|ql|Ql}
 //   { tn: 'up' | 'noUp' | 'hoc' | 'noHoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | 'xemDa' }  tìm người / lên tay nghề (data/hire.js). Chữ: {tn:…}
+//   { area: 'nhapHoc' | 'ghep' | 'quiet' | 'heGiu' | 'heTra' | 'ktx' | 'khat' | 'doi' | 'keys' | 'gate' | 'veQue' | 'tienXe' | 'catGiam' | 'catKhat' | 'catDi'
+//            | 'pccc' | 'pcccPhat' | 'park' | 'parkGrief' | 'congTy' | 'nganNgay' }  tình huống khu (Chương 4 Bước 4B, js/systems/areas.js)
+//   area / cal / must / dayFrom          tình huống khu: chỉ dãy đó · tháng lịch · hẹn chắc mỗi năm { months, day, unless } · bốc từ ngày
+//   needEmpty: n                         cần từ n phòng trống (true = 1)
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
   {
@@ -793,4 +797,146 @@ DTC.data.situations = [
       { label: 'Giữ anh Phát ở hẻm 47', lazy: true, effects: [{ away: 'phatO' }], result: 'Anh Phát gật đầu: “Dạ. Vậy anh chủ nhớ kiếm người coi bên đó nha, bỏ không lâu là khách than.”' },
     ],
   },
+
+  // ----- Chương 4 Bước 4B: tình huống theo khu (js/systems/areas.js sitEffect). area = id dãy (chỉ bốc khi tính cho dãy đó, vắng chủ thì quản lý gọi),
+  //   cal = tháng lịch, must = { months, day, unless } hẹn chắc mỗi năm (scheduled), dayFrom = bốc từ ngày đó (chuyện cuối tháng) -----
+  {
+    id: 'dh-nhap-hoc', area: 'dh', cal: [8, 9], title: 'Phụ huynh xin bớt giá', who: 'none', needEmpty: true, weight: 4, deadline: 2,
+    say: 'Một chị dắt con gái tới xem phòng, tay cầm giấy báo nhập học: “Con tui đậu rồi nè! Ở đây cả 4 năm luôn, chủ trọ bớt chút đỉnh cho sinh viên nha. Học là để đổi đời mà!”',
+    choices: [
+      { label: 'Giảm 5%, ký hợp đồng 12 tháng', effects: [{ area: 'nhapHoc' }], result: '{nguoiMoi} dọn vào {phongMoi}, hợp đồng 12 tháng. Chị phụ huynh dúi thêm bịch cam: “Gửi chủ trọ nha!”' },
+      { label: 'Giữ giá', lazy: true, effects: [{ area: 'nhapHocGia' }], result: 'Phụ huynh lắc đầu: “Để tui dắt con đi coi thêm vài chỗ.”' },
+    ],
+  },
+  {
+    id: 'dh-o-ghep', area: 'dh', title: 'Ba đứa ở ghép phòng {phong}', who: 'type:sinh-vien', oncePer: 'who', weight: 3, deadline: 3,
+    say: '{ai} rủ thêm hai đứa bạn: “Chủ trọ ơi, cho ba đứa tụi em ở chung {phong} nha, tụi em góp thêm tiền phòng. Sinh viên mà, ăn mì gói cũng là một loại trải nghiệm!”',
+    choices: [
+      { label: 'Cho ở ba người (tiền phòng +30%)', effects: [{ area: 'ghep' }, { happy: 4, to: 'who' }], result: 'Ba đứa dọn vô, chen chúc mà vui. Phòng hao nhanh gấp đôi, hàng xóm sát vách hơi khó chịu.' },
+      { label: 'Chỉ cho hai người (tiền phòng +15%)', lazy: true, effects: [{ area: 'ghep2' }, { happy: 1, to: 'who' }], result: '“Dạ, vậy một đứa ở chỗ khác.” Phòng {phong} giờ hai người.' },
+    ],
+  },
+  {
+    id: 'dh-thi', area: 'dh', cal: [12, 6], title: 'Xin giờ yên lặng mùa thi', who: 'none', minPeople: 3, cooldown: 3, weight: 4, deadline: 3,
+    say: 'Mùa thi tới, mấy bạn sinh viên gõ cửa: “Chủ trọ ơi, sau 10 giờ tối cho cả dãy giữ yên lặng được không? Qua môn là được, không cần điểm cao, mà ồn vầy là rớt thiệt á!”',
+    choices: [
+      { label: 'Treo bảng nội quy giờ yên lặng', effects: [{ area: 'quiet' }], result: 'Bảng treo ở cầu thang. Mấy người ồn ào làu bàu, còn lại cảm ơn rối rít. Mùa thi này hết ai than ồn.' },
+      { label: 'Kệ', lazy: true, effects: [], result: 'Tối nào cũng ồn. Sinh viên ôm sách ra quán cà phê ngồi.' },
+    ],
+  },
+  {
+    id: 'dh-he', area: 'dh', must: { months: [6], day: 5 }, scheduled: true, title: 'Hè về quê, xin giữ phòng', who: 'type:sinh-vien', deadline: 4,
+    say: 'Hè rồi, {ai} với mấy bạn sinh viên ôm balo: “Tụi em về quê hai tháng. Chủ trọ cho giữ phòng, trả nửa giá được hông? Tháng 8 tụi em lên lại liền!”',
+    choices: [
+      { label: 'Cho giữ phòng nửa giá 2 tháng', lazy: true, effects: [{ area: 'heGiu' }, { happy: 4, to: 'type:sinh-vien' }], result: 'Sinh viên gửi đồ lại, khoá cửa về quê. Hai tháng ít tiền mà tháng 8 khỏi tìm người.' },
+      { label: 'Không cho, trả phòng', effects: [{ area: 'heTra' }], result: 'Cuối tháng sinh viên dọn đồ về quê. Tháng 8 mùa nhập học tìm người mới.' },
+    ],
+  },
+  {
+    id: 'dh-ktx', area: 'dh', title: 'Trường mở ký túc xá mới', who: 'none', once: true, minM: 2, weight: 2, deadline: 3,
+    say: 'Tin trên nhóm sinh viên: trường mở thêm ký túc xá mới, giá rẻ bèo, có máy lạnh. Hai tháng tới người xem phòng chắc thưa hẳn.',
+    choices: [
+      { label: 'Giảm giá tháng đầu các phòng trống', effects: [{ area: 'ktxGiam' }], result: 'Bảng GIẢM GIÁ THÁNG ĐẦU dán khắp cổng. Ký túc xá rẻ thật mà 10 giờ đóng cổng, vẫn có người ghé.' },
+      { label: 'Kệ', lazy: true, effects: [{ area: 'ktx' }], result: 'Hai tháng tới người xem thưa thớt.' },
+    ],
+  },
+  {
+    id: 'kcn-khat', area: 'kcn', title: 'Xin khất tới ngày lương', who: 'none', minPeople: 3, dayFrom: 23, cooldown: 2, weight: 3, deadline: 2,
+    say: 'Gần cuối tháng, mấy anh chị công nhân rủ nhau qua: “Chủ trọ ơi, ngày 10 lương mới về. Cho tụi em khất tới ngày 10 nha, lương về là trả liền, không thiếu một đồng!”',
+    choices: [
+      { label: 'Cho khất tới ngày 10', lazy: true, effects: [{ area: 'khat' }], result: 'Mấy người cảm ơn rối rít. Ngày 10 lương về thì trả (có người lỡ tiêu mất).' },
+      { label: 'Đòi đủ cuối tháng', effects: [{ area: 'doi' }], result: 'Mấy người chạy vay mượn khắp nơi, mặt buồn hiu.' },
+    ],
+  },
+  {
+    id: 'kcn-tang-ca', area: 'kcn', title: 'Tăng ca về khuya gõ cổng', who: 'type:cong-nhan', nightGate: true, once: true, weight: 2, deadline: 3,
+    say: '{ai} gãi đầu: “Xưởng bắt tăng ca tới 11 giờ đêm, về tới cổng khoá rồi, đêm nào cũng phải gõ. Tăng ca thì mệt, mà không tăng ca thì… mệt hơn, vì nghèo!”',
+    choices: [
+      { label: 'Làm thêm chìa khoá cổng', cost: 300000, effects: [{ money: -300000 }, { area: 'keys' }, { happy: 3, to: 'type:cong-nhan' },
+        { chance: 0.15, yes: [{ money: -500000 }, { result: 'Mỗi người một chìa, hết gõ cổng. Mà có đêm ai quên khoá, mất cái xe đạp để ở sân, chủ trọ đền 500k.' }], no: [] }],
+        result: 'Mỗi người một chìa, về khuya tự mở. Hết gõ cổng.' },
+      { label: 'Thuê bảo vệ đêm', effects: [{ area: 'gate' }, { happy: 1, to: 'type:cong-nhan' }], result: 'Vô Tìm người làm, tuyển Bảo vệ đêm cho dãy này. Có người trực rồi thì hết gõ cổng.' },
+      { label: 'Kệ', lazy: true, effects: [{ area: 'gate' }, { happy: -2, to: 'type:cong-nhan' }], result: 'Đêm nào cũng có tiếng gõ cổng. Mỗi tháng công nhân lại bực thêm.' },
+    ],
+  },
+  {
+    id: 'kcn-ve-que', area: 'kcn', must: { months: [1], day: 4 }, scheduled: true, title: 'Về quê ăn Tết', who: 'none', minPeople: 1, deadline: 5,
+    say: 'Gần Tết, cả dãy xách giỏ về quê: “Chủ trọ giữ phòng giùm nha, ra Giêng tụi em lên lại!” Mà năm nào cũng có người ở quê luôn, kiếm việc gần nhà.',
+    choices: [
+      { label: 'Giữ phòng, có cọc là được', lazy: true, effects: [{ area: 'veQue' }], result: 'Ai cũng gửi chìa. Ra Giêng chắc vài người không lên lại (mất cọc).' },
+      { label: 'Tặng mỗi người 200k tiền xe', effects: [{ area: 'tienXe' }], result: 'Ai cũng cảm động: “Chủ trọ tâm lý quá!” Ra Giêng chắc ai cũng lên lại.' },
+    ],
+  },
+  {
+    id: 'kcn-cat-giam', area: 'kcn', title: 'Xưởng cắt giảm người', who: 'type:cong-nhan', once: true, minPeople: 3, minM: 1, weight: 2, deadline: 3,
+    say: '{ai} buồn so: “Xưởng cắt giảm rồi chủ trọ ơi, em với mấy người nữa mất việc. Đang chạy đi xin chỗ khác…” Ai cũng lo, có người tính về quê.',
+    choices: [
+      { label: 'Giảm 30% tiền phòng 2 tháng', effects: [{ area: 'catGiam' }], result: 'Mấy người rơm rớm: “Ơn này em nhớ.” Hai tháng ít tiền mà giữ được người.' },
+      { label: 'Cho khất tháng này', lazy: true, effects: [{ area: 'catKhat' }], result: 'Ghi sổ nợ. Có việc mới, ngày 10 có lương thì trả.' },
+      { label: 'Để họ đi', effects: [{ area: 'catDi' }], result: 'Cuối tháng mấy người dọn đi. Cả dãy buồn.' },
+    ],
+  },
+  {
+    id: 'kcn-xe-dua-don', area: 'kcn', title: 'Xe đưa đón bóp kèn lúc 5 giờ sáng', who: 'none', cooldown: 6, weight: 2, deadline: 3,
+    say: 'Xe đưa đón công nhân đậu ngay trước cổng từ 5 giờ sáng, nổ máy, bóp kèn. Mấy người làm ca đêm than: “Vừa chợp mắt là nghe tin tin! Ngủ chưa đủ 3 tiếng nữa.”',
+    choices: [
+      { label: 'Nhờ chú Lâm nói nhà xe dời chỗ', effects: [{ ifClose: ['chuLam', 30],
+        yes: [{ happy: 3, to: 'all' }, { result: 'Chú Lâm quen tài xế, nói một câu là xe dời ra đầu đường. Cả dãy ngủ ngon.' }],
+        no: [{ happy: -1, to: 'all' }, { result: 'Chú Lâm chưa thân mình mấy, nói qua loa cho có. Xe vẫn đậu đó.' }] }], result: '' },
+      { label: 'Kệ', lazy: true, effects: [{ happy: -2, to: 'all' }], result: 'Sáng nào cũng tin tin. Cả dãy ngáp dài.' },
+    ],
+  },
+  {
+    id: 'tt-pccc', area: 'tt', must: { months: [3], day: 8, unless: 'pccc' }, scheduled: true, title: 'Kiểm tra phòng cháy', who: 'none', deadline: 3,
+    say: 'Đoàn kiểm tra phòng cháy chữa cháy tới: “Phố trung tâm mà chưa có bình chữa cháy, đèn thoát hiểm, đầu báo khói? Lắp đủ đi, không là phạt.”',
+    choices: [
+      { label: 'Lắp đủ bình, đèn thoát hiểm', cost: 12000000, effects: [{ money: -12000000 }, { area: 'pccc' }, { happy: 2, to: 'all' }], result: 'Bình đỏ, đèn EXIT xanh sáng choang. Người thuê thấy yên tâm hẳn.' },
+      { label: 'Chịu phạt 5tr, lắp sau', lazy: true, effects: [{ money: -5000000 }, { rep: -0.2 }, { area: 'pcccPhat' }], result: 'Biên bản phạt dán ngay cổng, ai đi ngang cũng thấy. Ba tháng nữa đoàn quay lại.' },
+    ],
+  },
+  {
+    id: 'tt-gui-xe', area: 'tt', title: 'Bãi giữ xe tăng giá', who: 'none', once: true, minPeople: 2, weight: 3, deadline: 3,
+    say: 'Bãi giữ xe đầu phố tăng giá, người thuê than trong nhóm chat: “Tiền gửi xe sắp bằng tiền phòng rồi! Lương thì không tăng, chỉ có giá là tăng.”',
+    choices: [
+      { label: 'Bù một nửa (1,5tr/tháng, 6 tháng)', effects: [{ area: 'park' }], result: 'Người thuê thả tim tin nhắn. Sáu tháng tới mỗi tháng chủ trọ bù 1,5tr tiền gửi xe.' },
+      { label: 'Kệ', lazy: true, effects: [{ area: 'parkGrief' }], result: 'Người thuê than hoài. Sáu tháng tới ai cũng bực tiền gửi xe.' },
+    ],
+  },
+  {
+    id: 'tt-cong-ty', area: 'tt', title: 'Công ty xin thuê mấy phòng', who: 'none', once: true, needEmpty: 2, weight: 3, deadline: 3,
+    say: 'Chị nhân sự một công ty gần đó gọi: “Bên em cần chỗ ở cho nhân viên mới. Thuê luôn mấy phòng trống, trả trước 6 tháng, chủ trọ để giá 95% được không ạ?”',
+    choices: [
+      { label: 'Nhận (giá 95%, trả trước 6 tháng)', effects: [{ area: 'congTy' }], result: 'Ký liền {soPhong} phòng, nhận trước {tien}. Nhân viên mới dọn vào trong tuần.' },
+      { label: 'Không', lazy: true, effects: [], result: 'Chị nhân sự cảm ơn rồi gọi chỗ khác.' },
+    ],
+  },
+  {
+    id: 'tt-ngan-ngay', area: 'tt', title: 'Khách du lịch hỏi thuê một tuần', who: 'none', needEmpty: true, cooldown: 3, weight: 2, deadline: 2,
+    say: 'Hai bạn khách du lịch kéo vali hỏi: “Có phòng thuê một tuần không anh? Tụi em trả cao, chỉ cần chỗ ngủ gần phố đi bộ.”',
+    choices: [
+      { label: 'Cho thuê 7 đêm (gấp 1,5 giá ngày)', effects: [{ area: 'nganNgay' }], result: 'Khách trả {tien}. Đêm nào cũng về khuya, kéo vali lộc cộc, hàng xóm phòng bên khó chịu.' },
+      { label: 'Không', lazy: true, effects: [], result: 'Khách kéo vali đi tìm homestay.' },
+    ],
+  },
+  {
+    id: 'tt-review', area: 'tt', title: 'Review chê… thang máy', who: 'none', cooldown: 6, weight: 2, deadline: 3,
+    say: 'Trên nhóm review có bài một sao: “Thang máy hư hoài, chờ muốn xỉu!” …mà dãy trọ làm gì có thang máy. Bình luận bên dưới cười rần rần.',
+    choices: [
+      { label: 'Trả lời nhẹ nhàng', effects: [{ rep: 0.1 }], result: 'Chủ trọ trả lời: “Dãy mình chưa có thang máy, chỉ có cầu thang giúp bạn khoẻ mỗi ngày nha.” Ai đọc cũng khen chủ trọ có duyên.' },
+      { label: 'Im lặng', lazy: true, effects: [{ rep: -0.1 }], result: 'Bài nằm đó, người lạ đọc tưởng thật.' },
+    ],
+  },
 ];
+
+// Số liệu tình huống khu (Chương 4 Bước 4B, js/systems/areas.js)
+DTC.data.areaSits = {
+  nhapHocCut: 0.05, nhapHocTake: 0.5,   // dh-nhap-hoc: giảm 5% ký 12 tháng · giữ giá thì 50% vẫn thuê
+  ghepRaise: 0.3,                       // dh-o-ghep: ba người +30% (hai người +15%)
+  ktxViewers: 0.6,                      // dh-ktx: người xem ×0,6 trong 2 tháng
+  veQue: 0.25, veQueGift: 0.1, tienXe: 200000,   // kcn-ve-que: ai không lên lại (giữ phòng / tặng tiền xe)
+  catCut: 0.3,                          // kcn-cat-giam: giảm 30% tiền phòng 2 tháng
+  pcccAgain: 3,                         // tt-pccc: chịu phạt thì mấy tháng sau đoàn quay lại
+  park: 1500000, parkMonths: 6,         // tt-gui-xe: bù 1,5tr mỗi tháng, 6 tháng
+  congTyPrice: 0.95,                    // tt-cong-ty: giá 95%, trả trước 6 tháng
+  nganNgayMul: 1.5,                     // tt-ngan-ngay: gấp 1,5 giá ngày
+};

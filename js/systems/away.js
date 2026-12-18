@@ -93,9 +93,9 @@
 
     // ----- Quản lý gọi (Bước 3B) -----
     // Tình huống bốc được cho dãy vắng chủ: chuyện của người thuê, không phải chuyện riêng hẻm 47
-    remoteOk(x) { return !!x.who && x.who !== 'none' && !LOCAL.test(x.id) && !x.roof; },
+    remoteOk(x) { return (!!x.area || (!!x.who && x.who !== 'none')) && !LOCAL.test(x.id) && !x.roof; },   // tình huống khu (Bước 4B) cũng được
     // Chuyện dính tới dãy đó (người thuê / người làm / bàn giao): không thì là chuyện chung, hiện như thường
-    bound(x, q) { return !!q.who || (!!x.who && x.who !== 'none') || /^(nl|tn|c4|ch)-/.test(x.id); },
+    bound(x, q) { return !!q.who || (!!x.who && x.who !== 'none') || !!x.area || /^(nl|tn|c4|ch)-/.test(x.id); },
     big(x) { return BIG.test(x.id) || !!x.big; },
     waits(id) { const w = this.ready ? DTC.state.away.wait : []; return id ? w.filter(x => x.prop === id) : w; },
     callsLeft(id) {
@@ -347,10 +347,13 @@
     monthFor(id) {
       const mgr = this.manager(id), near = this.near(id), L = this.log(id);
       let got = 0, owed = 0, asked = 0;
+      const m = DTC.state.time.m;
       for (const t of DTC.Tenants.list()) {
+        if (t.prepaidUntil != null && m <= t.prepaidUntil) continue;                 // đã trả trước (công ty thuê, Bước 4B)
         const due = DTC.Rent.due(t);
         let rate = 1;
-        if (!near) {
+        if (t.deal && t.deal.m === m && t.deal.kind === 'khat') rate = 0;            // đã hẹn khất (Khu Công Nghiệp: ngày 10 lương về trả)
+        else if (!near) {
           if (!mgr) rate = C.payNoMgr;
           else if (U.chance(DTC.Rent.askChance(t))) { rate = C.payAsk[Math.min(mgr.tier, C.payAsk.length - 1)]; asked++; }
         }
