@@ -437,6 +437,7 @@ b.down { color: var(--bad); }
   .tk-card:hover .tk-count.short { display: none; }
   .tk-card:hover .tk-count.full { display: inline; }
 }
+.tk-card { cursor: pointer; }   /* bấm đâu trên khung cũng giữ mở / thu gọn (js/ui/task-card.js) */
 #notices .tk-card button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: calc(var(--u) * 1.5px); width: 100%; }
 .tk-head { font-size: calc(var(--u) * 4.3px); }
 .tk-head .px-icon.star { width: calc(var(--u) * 4.5px); height: calc(var(--u) * 4.5px); }
@@ -1019,6 +1020,7 @@ b.down { color: var(--bad); }
 .sh-foot .big-btn { width: auto; }
 #notices .shop-chip { display: flex; align-items: center; gap: calc(var(--u) * 1.2px); }
 #notices .shop-chip[hidden] { display: none; }
+#notices .shop-chip.empty { visibility: hidden; pointer-events: none; }   /* giữ chỗ cho khung Cô Ba giao khỏi nhảy */
 #notices .shop-chip-go { display: flex; align-items: center; gap: calc(var(--u) * 1.2px); background: #fff0c8; border-color: #e0a43a; animation: pulse 0.8s infinite alternate; }
 #notices .shop-chip-go .px-icon.coin { width: calc(var(--u) * 4px); height: calc(var(--u) * 4px); background-size: contain; }
 #notices .shop-chip .mg-btn { min-height: 0; padding: calc(var(--u) * 1px) calc(var(--u) * 2.5px); background: #7fcf98; border-color: #2f6e3f; color: #1f3f28; font-weight: 900; }

@@ -6,6 +6,7 @@
 //          Bước D: hàng theo mùa (seasonView: mùa đang có, mùa sắp tới; món mùa trong danh sách nhập hàng ghi bán tới khi nào), cô Tư mách lúc sắp vào mùa.
 // Không dừng game (bảng nào cũng vậy): có chuyện thì vẽ lại (DTC.UI.live).
 // Nút nhỏ trong khung góc trái dưới (#shop-chip): có khách chờ thì hiện "N khách chờ tính tiền" + Tính hết, bấm chữ thì kéo khung nhìn tới tiệm.
+//   Tiệm đã mở mà không có khách: nút vẫn giữ chỗ (ẩn, .empty) để khung Cô Ba giao phía trên khỏi nhảy.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
@@ -309,14 +310,23 @@
       chip = el('div', 'shop-chip'); chip.id = 'shop-chip'; chip.hidden = true;
       $('notices').appendChild(chip);
     }
-    const s = DTC.state, w = s && s.shop && s.shop.open ? DTC.ShopScene.waiting : 0;
+    const s = DTC.state, shopOpen = !!(s && s.shop && s.shop.open), w = shopOpen ? DTC.ShopScene.waiting : 0;
     const ask = w ? DTC.ShopScene.asking : 0, plainN = w - ask;
-    const key = w + '|' + ask + '|' + (DTC.Title && DTC.Title.isOpen);
+    const key = shopOpen + '|' + w + '|' + ask + '|' + (DTC.Title && DTC.Title.isOpen);
     if (key === lastChip) return;
     lastChip = key;
-    chip.hidden = !w || (DTC.Title && DTC.Title.isOpen);
+    // Tiệm đã mở thì nút luôn giữ chỗ (không có khách: ẩn đi nhưng vẫn chiếm chỗ, .empty), kẻo khách tới / đi làm
+    // khung Cô Ba giao ngay trên bị đẩy lên xuống, chuột đang rê trên khung rơi ra ngoài thì khung thu lại (người chơi báo 18/12/2026)
+    chip.hidden = !shopOpen || (DTC.Title && DTC.Title.isOpen);
+    chip.classList.toggle('empty', !w);
     chip.innerHTML = '';
-    if (!w) return;
+    if (!w) {
+      chip.appendChild(btn('shop-chip-go', '0 khách chờ', () => {}));
+      chip.appendChild(btn('big-btn small mg-btn green', 'Tính tiền', () => {}));
+      chip.setAttribute('aria-hidden', 'true');
+      return;
+    }
+    chip.removeAttribute('aria-hidden');
     const go = btn('shop-chip-go', '', () => { DTC.Sound.play('click'); goTo(); });
     const ic = el('span', 'px-icon coin'); ic.setAttribute('aria-hidden', 'true');
     go.appendChild(ic);
