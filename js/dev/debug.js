@@ -27,6 +27,8 @@
 //   ?chuong=2            vào thẳng Chương 2 (coi như đã trả xong nợ V1): kiểu người mới, hợp đồng, điện nước
 //   ?doi                 cuộc đời người thuê chạy nhanh ×8 (ra trường, yêu, cưới, có con… hay xảy ra)
 //   ?dacbiet=khoa        người đặc biệt tới xem phòng ngay (nhiều người: ?dacbiet=khoa,mai,dat), chuỗi chuyện mỗi bước cách 1 tháng
+//                        Chương 4 Bước 5A: ?dacbiet=bao (dh) / lua (kcn) / leo (tt): có dãy khu đó, đứng ở đó, người đó tới xem liền
+//                        (&o=hem47: đứng hẻm 47, hàng xóm chính nhắn, Bản đồ có dấu !)
 //                        id: khoa, mai, dat, hanh, nam, minjun, vyvan, linh (data/specials.js). Cần có phòng trống (thêm &tang2)
 //   ?khupho=70           vào Chương 2, uy tín khu phố = 70; hàng xóm nhờ việc ngay (không có số: giữ 30)
 //   ?doithu              Trọ Xanh mở ngay, chuỗi chuyện chú Hai hẹn hết trong vài ngày (khai trương, review giả, câu khách, bắt tay)
@@ -202,7 +204,9 @@
         const x = DTC.data.situations.find(y => y.id === p.khu);
         if (x && x.area) { p.day2 = x.area; if (!p.nguoi2) p.nguoi2 = 5; }
       }
-      if ((p.sangten || p.bangiao || p.xemtx || p.quanlygoi || p.khu) && !p.chuong) p.chuong = 4;
+      const spArea = (p.dacbiet || []).map(id => DTC.Specials.data(id)).filter(d => d && d.area);   // Chương 4 Bước 5A: người đặc biệt theo khu
+      if (spArea.length) { if (!p.day2) p.day2 = spArea[0].area; if (!p.nguoi2) p.nguoi2 = 2; }
+      if ((p.sangten || p.bangiao || p.xemtx || p.quanlygoi || p.khu || spArea.length) && !p.chuong) p.chuong = 4;
       if (p.tien !== null) s.money = p.tien;
       if (p.thang !== null) s.time.m = DTC.util.clamp(p.thang - 1, 0, T.months - 1);
       if (p.ngay !== null) s.time.day = DTC.util.clamp(p.ngay, 1, T.daysPerMonth);
@@ -316,7 +320,7 @@
       if (p.dacbiet) {
         DTC.Specials.fast = true;
         if (s.chapter.n < 2) DTC.Chapters.jump(2);
-        for (const id of p.dacbiet) { const d = DTC.Specials.data(id); if (d) DTC.Specials.arrive(d); }
+        for (const id of p.dacbiet) { const d = DTC.Specials.data(id); if (d && !d.area) DTC.Specials.arrive(d); }
       }
       if (p.khupho !== null) {
         if (s.chapter.n < 2) DTC.Chapters.jump(2);
@@ -705,6 +709,11 @@
           if (/type:cong-nhan/.test(x.who) || p.khu === 'kcn-cat-giam') for (const t of DTC.Tenants.list().slice(0, 3)) t.type = 'cong-nhan';
           DTC.Situations.schedule(p.khu, null, null, s.time.day + s.time.t + 0.05);
         });
+      }
+      for (const d of spArea) {                       // tới hạn ghé: đứng ở dãy đó thì tới liền, không thì hàng xóm nhắn + dấu ! trên Bản đồ
+        s.specials.areaAt[d.area] = s.time.m;
+        if (DTC.Props.cur === d.area) DTC.Specials.arrive(d);
+        else if (DTC.Props.has(d.area)) { s.specials.told[d.id] = true; setTimeout(() => DTC.emit('special:waiting', { id: d.id, prop: d.area }), 800); }
       }
       if (p.than !== null && p.day2) {                // Chương 4 Bước 4C: thân hàng xóm chính khu đó
         const id = DTC.Locals.of(p.day2);

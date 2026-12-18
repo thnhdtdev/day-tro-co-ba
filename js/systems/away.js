@@ -191,7 +191,7 @@
       });
       return Object.assign(q, {
         id, name: DTC.Props.title(id), short: DTC.Props.short(id), mgr: mgr ? { call: mgr.call, tier: DTC.Hire.tier(mgr.tier).name, look: mgr.look } : null,
-        near, watched, waits: W, handover: !!(DTC.Branch && DTC.Branch.alert(id)), news: L.news.slice(-3).reverse(), newIn: L.in.length, fixed: L.fix,
+        near, watched, waits: W, handover: !!(DTC.Branch && DTC.Branch.alert(id)), special: DTC.Specials.waitingAt(id) ? DTC.Specials.ofArea(id) : null, news: L.news.slice(-3).reverse(), newIn: L.in.length, fixed: L.fix,
         collect: near ? 1 : mgr ? 1 : C.payNoMgr, calls: C.calls - this.callsLeft(id),
         fixCost: q.broke.reduce((a, b) => a + b.cost, 0),
       });
@@ -222,7 +222,7 @@
     // Việc cần mình ở dãy id: chuyện chờ mình tới, bàn giao, người báo dọn đi còn giữ được (có người coi)
     alerts(id) {
       if (!this.ready || !DTC.Props.has(id) || id === DTC.Props.standing) return 0;
-      let n = this.waits(id).length + (DTC.Branch && DTC.Branch.alert(id) ? 1 : 0);
+      let n = this.waits(id).length + (DTC.Branch && DTC.Branch.alert(id) ? 1 : 0) + (DTC.Specials.waitingAt(id) ? 1 : 0);   // Chương 4 Bước 5A: người đặc biệt chờ gặp
       if (this.watched(id)) n += DTC.Props.run(id, () => DTC.Tenants.list().filter(t => DTC.Tenants.canKeep(t)).length);
       return n;
     },

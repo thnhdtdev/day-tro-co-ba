@@ -295,9 +295,10 @@
     else line('⚠️', 'Chưa có quản lý: người thuê buồn thêm (chủ trọ bỏ bê), phòng trống lâu có người, chuyện gì cũng tự chọn cách lười. Qua đó mở Nâng cấp → Người làm để tìm người.', 'warn');
     if (q.sad) line('😟', q.sad + ' người đang không vui (dưới 40).');
     // Chuyện chờ mình tới
-    if (q.handover || q.waits.length) {
+    if (q.handover || q.waits.length || q.special) {
       head('❗ Chờ bạn tới');
       if (q.handover) line('•', 'Chủ cũ đang chờ bàn giao.', 'alert');
+      if (q.special) line('•', q.special.call.charAt(0).toUpperCase() + q.special.call.slice(1) + ' muốn hỏi thuê phòng (người đặc biệt): tới dãy là gặp.', 'alert');
       for (const w of q.waits) line('•', w.title + (q.mgr ? ' · còn ' + w.days + ' ngày rồi ' + q.mgr.call + ' tự xử' : ' · còn ' + w.days + ' ngày rồi tự xong'), 'alert');
     }
     // Tin tháng này (quản lý tự xử / báo tin)

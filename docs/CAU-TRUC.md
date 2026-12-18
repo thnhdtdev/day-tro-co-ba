@@ -21,7 +21,7 @@ data/                 NỘI DUNG game: chỉ dữ liệu, không logic
   months.js           12 tháng: mùa, mưa, nhiệm vụ Cô Ba
   situations.js       tình huống (khung + 2 mẫu; Bước 6 viết đủ 16)
   life.js             cuộc đời người thuê (V2): các lần sang giai đoạn + tình huống hẹn (scheduled)
-  specials.js         người đặc biệt (V2): 8 người, chương nào ghé, các bước chuỗi chuyện + tình huống của chuỗi
+  specials.js         người đặc biệt (V2): 11 người, chương nào ghé (Chương 4 có `area` = dãy khu mới: Bảo, chị Lụa, anh Leo), các bước chuỗi chuyện + tình huống của chuỗi
   tasks.js            nhiệm vụ theo chương (V2): nhóm nhiệm vụ (chỉ số / đếm việc / giữ n tháng liền) + việc trong tháng + việc Cô Ba giao thêm (side: chain, pool; Bước 8A có việc Nhà mình)
   achieve.js          thành tựu (Bước 8C): nhóm → mục, mỗi thành tựu id / tên / lời / need / secret; điều kiện ở js/systems/achieve.js
   tips.js             chỉ dẫn đúng lúc (tips: lời Cô Ba lần đầu gặp chuyện gì) + Sổ tay chủ trọ (book: các mục, khoá theo tính năng: lock chương, lockRival, lockHome; Bước 8B có chỉ dẫn + mục Nhà mình)
@@ -82,7 +82,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   story.js            cốt truyện + mùa: anh Tuấn, người bí ẩn, chia tay, tạm trú, Tết, sinh viên dọn đi, mùa nóng
   situations.js       tình huống: bốc 2–4 cái mỗi tháng, áp dụng hệ quả, hạn 3 ngày; schedule() hẹn đúng người
   life.js             cuộc đời (V2): sang giai đoạn cuối tháng, ở chung, người cũ quay lại, album (t.life)
-  specials.js         người đặc biệt (V2): ghé xem phòng theo chương, chuỗi chuyện riêng (t.special), việc riêng từng chuỗi (OPS)
+  specials.js         người đặc biệt (V2): ghé xem phòng theo chương, chuỗi chuyện riêng (t.special), việc riêng từng chuỗi (OPS). Chương 4 Bước 5A: chỉ ghé khi mình đứng đúng dãy (homeArrive hẻm 47 / dayArrive khu mới, areaAt, special:waiting → hàng xóm chính nhắn, Away.alerts / quick), chuỗi chuyện chạy ở mọi dãy (Props.run, tình huống dãy vắng chủ chờ mình tới), refs (đàn em Bảo mùa nhập học), stalls (quán cơm chị Lụa: mặt bằng month:end, parts +1), fans (blog anh Leo: typeMul)
   tasks.js            nhiệm vụ theo chương (V2): đếm việc qua sự kiện, chấm điều kiện cuối tháng, thưởng (state.tasks); Nhà mình: chỉ số sang / xom / pets, việc homeBuy / petPet / petNew / xeBuy, need home / homeSet / pet / petRoom
                       + việc giao thêm (state.tasks.side): luôn có 1 việc, xong là bốc việc mới; 30 ngày chưa làm được thì tự đổi
   hood.js             khu phố (V2): uy tín, thân, việc nhờ, ưu đãi; bấm vào nhà trong hẻm (state.hood); bấm tiệm tạp hoá của mình (house.shopLot) → shop:tap

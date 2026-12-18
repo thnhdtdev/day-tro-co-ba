@@ -91,6 +91,10 @@
       DTC.on('local:tip', ({ id, text }) => DTC.UI.toast(cap(Lc().info(id).call) + ' mách: “' + text + '”', 7000));
       DTC.on('local:refer', ({ id, n }) => DTC.UI.toast(cap(Lc().info(id).call) + ' giới thiệu ' + (n > 1 ? n + ' người' : 'một người') + ' ghé xem phòng.', 4000));
       DTC.on('prop:change', () => close());
+      DTC.on('special:waiting', ({ id, prop }) => {                      // Chương 4 Bước 5A: người đặc biệt khu mới chờ mình tới
+        const d = DTC.Specials.data(id), n = Lc().of(prop), who = n ? cap(Lc().info(n).call) + ' nhắn' : 'Tin từ ' + DTC.Props.title(prop);
+        DTC.UI.toast(who + ': “Có ' + d.call + ' hỏi thuê phòng bên ' + DTC.Props.title(prop) + ' đó. Ghé qua gặp nghen.” (Bản đồ có dấu !)', 7000);
+      });
     },
     // Lần đầu đứng ở dãy có hàng xóm chính: nhắc bấm vào họ (lúc không có hộp nào)
     frame() {

@@ -703,10 +703,25 @@
     if (open) for (let i = 0; i < 3; i++) R(g, x - 6 + i * 5, y - 17, 3, 3, '#f4f1ea');
   }
 
+  // Quán cơm chị Lụa (Chương 4 Bước 5A, Specials.stallHere): bàn nấu có mái che, nồi bốc khói giờ cơm, ghế nhựa
+  function comStall(g, x) {
+    const y = D.floorY + 8, open = isOpen([10, 14]) || isOpen([17, 20]), t = performance.now() / 1000;
+    R(g, x - 15, y - 30, 30, 4, '#3f9a8c'); for (let i = 0; i < 6; i++) R(g, x - 15 + i * 5, y - 26, 3, 2, i % 2 ? '#f4f1ea' : '#3f9a8c');   // mái che
+    R(g, x - 14, y - 26, 1, 26, '#8a8f99'); R(g, x + 13, y - 26, 1, 26, '#8a8f99');
+    R(g, x - 13, y - 12, 26, 3, '#a06a45'); R(g, x - 13, y - 12, 26, 1, '#c8885a'); R(g, x - 12, y - 9, 24, 7, '#8b5a3c');            // bàn nấu
+    R(g, x - 9, y - 17, 7, 5, '#8a8f99'); R(g, x - 10, y - 17, 9, 1, '#b8bcc4');                                                       // nồi cơm
+    R(g, x + 2, y - 16, 7, 4, '#c8443a'); R(g, x + 1, y - 16, 9, 1, '#e06a5a');                                                         // nồi canh
+    if (open) for (let i = 0; i < 2; i++) { const k = (t * 0.8 + i * 0.5) % 1; R(g, x - 6 + i * 10 + Math.round(Math.sin((t + i) * 3)), y - 19 - Math.round(k * 7), 1, 2, 'rgba(255,255,255,' + (0.7 - k * 0.6).toFixed(2) + ')'); }
+    R(g, x - 10, y - 25, 20, 7, '#f4f1ea'); R(g, x - 10, y - 25, 20, 1, '#3f9a8c');                                                    // bảng tên
+    g.font = '4px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a'; g.fillText(open ? 'CƠM' : 'NGHỈ', x, y - 20);
+    for (const sx of [x - 22, x + 18]) { R(g, sx, y - 5, 5, 1, '#3d6fa8'); R(g, sx, y - 4, 1, 4, '#3d6fa8'); R(g, sx + 4, y - 4, 1, 4, '#3d6fa8'); }   // ghế nhựa
+  }
+
   // Đồ trước nhà theo khu (lớp 13, sau nội thất, trước người)
   function decor(g) {
     if (!DTC.state) return;
     const kind = SC().back, t = performance.now() / 1000;
+    if (DTC.Specials.stallHere()) comStall(g, 52);
     if (kind === 'dh') {
       const C = ['#3d6fa8', '#e5534b', '#4f9a80', '#f2b705'];
       [88, 148, 208, 268].forEach((x, i) => bike(g, x, D.floorY + 7, C[i], i % 2 ? -1 : 1));   // xe đạp dựng hành lang

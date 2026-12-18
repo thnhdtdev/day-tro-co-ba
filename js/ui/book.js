@@ -10,7 +10,7 @@
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const REASON = { khongHaiLong: 'không hài lòng', biMoiDi: 'bị mời đi', veQue: 'về quê không quay lại', tronNo: 'trốn nợ', oChung: 'dọn sang ở chung với người yêu',
     vanPhongMoi: 'dọn sang văn phòng lớn', chuyenDi: 'chuyển đi gần chỗ làm', troXanh: 'nhảy sang Trọ Xanh', hetHan: 'hết hạn thuê ngắn hạn', thiXong: 'thi xong về quê',
-    nghiHe: 'trả phòng về quê nghỉ hè', matViec: 'mất việc, về quê' };
+    nghiHe: 'trả phòng về quê nghỉ hè', matViec: 'mất việc, về quê', raTruong: 'ra trường đi làm', boHoc: 'bỏ học về quê' };
   const stars = n => n.toFixed(1).replace('.', ',') + '★';
   let tab = 'now';
 

@@ -100,6 +100,12 @@ DTC.CONFIG = {
     refer: 3,               // anh Đạt thành công: giới thiệu mấy người tới thuê
     repairMul: 0.6,         // ông Năm dạy sửa đồ: hư vặt sửa còn 60% giá
     viralMonths: 3,         // clip Vy – Vân nổi: người xem phòng đông hơn trong mấy tháng
+    // Chương 4 Bước 5A: người đặc biệt theo khu (data/specials.js area)
+    areaAfter: [2, 4],      // có dãy được mấy tháng thì người của khu đó tới xem
+    baoRefer: 3, baoGift: 2000000,   // Bảo ra trường: mùa nhập học dẫn 3 đàn em tới xem; đã được giúp lúc khó thì gửi quà 2tr
+    luaCut: 0.1, luaMarket: 300000, luaRent: 1500000,   // chị Lụa: bớt 10% cả tổ ký 12 tháng · mỗi người 300k đi chợ · quán cơm 1,5tr/tháng mặt bằng
+    luaTeam: [{ id: 'lua-tham', name: 'Thắm', call: 'chị Thắm', gender: 'nu', age: 27 }, { id: 'lua-nhi', name: 'Nhi', call: 'em Nhi', gender: 'nu', age: 20 }],
+    leo: { perPoint: 8, good: 70, ok: 50, goodRep: 0.5, badRep: -0.3, fanMul: 2, fanMonths: 3 },   // blog anh Leo: hài lòng + 8 × điểm sửa sang
     matchChance: 0.55,      // chị Linh se duyên trúng
     loveMul: 3,             // chị Linh đang mai mối: yêu nhau dễ gấp mấy lần
   },
