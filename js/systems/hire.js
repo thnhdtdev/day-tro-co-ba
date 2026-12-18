@@ -8,7 +8,9 @@
 //   · nhờ người quen thì chú Bảy dắt cháu tới (tn-gioi-thieu) · người bị trả giá (sour) dễ nghỉ · nét riêng có tác dụng (fx…).
 //   Người đang làm có thêm: lvM (tháng nhận / lên bậc lần trước), hoc, poached, sourUntil, quitAt (người trông tiệm cũng vậy).
 // state.hire = { seq, hunts: { vị trí: { ch, at: [lúc tới] } }, cands: [người + { arrive, leaveAt, ch, refer }], met: { người quen: true },
-//                sub: { role, pid, kind } (người tình huống tn-… đang nói tới), refer: { vị trí: true } }
+//                sub: { role, pid, kind } (người tình huống tn-… đang nói tới), refer: { vị trí: true }, abs: true }
+//   Lúc tới / lúc về tính theo ngày liên tục cả ván (Hire.now() = tháng × 30 + ngày + phần ngày), không theo ngày trong tháng:
+//   trước bản 0.5.1 tìm người mấy ngày cuối tháng thì người hẹn "ngày 31, 32" không bao giờ tới, tin tìm người treo mãi (afterLoad sửa ván cũ).
 // Chương 4 (nhiều dãy, Bước 3B): mỗi dãy 4 vị trí riêng (state.staff nằm trong phần riêng của dãy). Tìm người cho dãy nào thì người
 //   xin việc tới dãy đó: hunts theo khoá key(role) ('quanly' ở hẻm 47, 'dh:quanly' ở dãy khác; trông tiệm luôn 'tiem'), hunt.prop,
 //   cand.prop; cands(role) chỉ người của dãy đang đứng (trông tiệm: mọi nơi); take() chạy trên dãy của người đó.
@@ -18,7 +20,8 @@
   const U = DTC.util;
   const D = () => DTC.data.hire;
   const S = () => DTC.state.hire;
-  const now = () => DTC.state.time.day + DTC.state.time.t;
+  const DAYS = () => DTC.CONFIG.time.daysPerMonth;
+  const now = () => DTC.state.time.m * DAYS() + DTC.state.time.day + DTC.state.time.t;   // ngày liên tục cả ván
   const r50k = n => Math.round(n / 50000) * 50000;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -37,11 +40,12 @@
   }
 
   DTC.module('Hire', {
-    newGame(s) { s.hire = { seq: 1, hunts: {}, cands: [], met: {}, sub: null, refer: {} }; },
+    newGame(s) { s.hire = { seq: 1, hunts: {}, cands: [], met: {}, sub: null, refer: {}, abs: true }; },
     afterLoad(s) {
       if (!s.hire) this.newGame(s);
       if (!s.hire.refer) s.hire.refer = {};
       if (s.hire.sub === undefined) s.hire.sub = null;
+      if (!s.hire.abs) this.toAbs(s);
       // Ván cũ: người đang làm là người quen thì coi như đã gặp
       const met = s.hire.met;
       if (s.shop && s.shop.staff) met.ngan = true;
@@ -57,6 +61,19 @@
       DTC.on('month:start', () => this.month());
     },
     get ready() { return !!(DTC.state && DTC.state.hire); },
+    now,
+    // Ván trước 0.5.1: lúc tới / lúc về ghi theo ngày trong tháng → đổi sang ngày liên tục.
+    //   Hẹn quá cuối tháng (kẹt, không bao giờ tới) thì cho tới trong vài giờ nữa; người đứng chờ kẹt thì đợi lại 2 ngày.
+    toAbs(s) {
+      const h = s.hire, days = DTC.CONFIG.time.daysPerMonth, base = s.time.m * days, n = base + s.time.day + s.time.t;
+      const late = x => x >= days + 1;
+      for (const hu of Object.values(h.hunts || {})) hu.at = hu.at.map((x, i) => (late(x) ? n + 0.2 + i * 0.15 : base + x)).sort((a, b) => a - b);
+      for (const c of h.cands || []) {
+        c.arrive = base + Math.min(c.arrive, s.time.day + s.time.t);
+        c.leaveAt = late(c.leaveAt) ? n + D().wait : base + c.leaveAt;
+      }
+      h.abs = true;
+    },
 
     // ----- Vị trí -----
     role(id) { return D().roles.find(r => r.id === id); },
@@ -206,7 +223,7 @@
       }
       const n = now(), c = Object.assign(p, { arrive: n, leaveAt: n + D().wait, ch, refer: refer ? 'chuBay' : null, prop: propOf(role) });
       st.cands.push(c);
-      if (refer) this.ask('tn-gioi-thieu', { role, pid: c.pid }, n + 0.02);
+      if (refer) this.ask('tn-gioi-thieu', { role, pid: c.pid }, DTC.state.time.day + DTC.state.time.t + 0.02);   // tình huống: ngày trong tháng
       DTC.emit('hire:arrive', { cand: c });
       DTC.emit('hire:change', { role });
       return c;

@@ -59,7 +59,7 @@
     if (w) box.appendChild(worker(r, w));
     if (hunt) {
       const c = Hr.channel(hunt.ch);
-      box.appendChild(el('div', 'rp-note hr-hunt', '⏳ ' + c.did + ': còn ' + hunt.at.length + ' người sẽ tới' + (hunt.at.length ? ' trong khoảng ' + Math.max(1, Math.ceil(hunt.at[hunt.at.length - 1] - DTC.state.time.day - DTC.state.time.t)) + ' ngày' : '') + '.'));
+      box.appendChild(el('div', 'rp-note hr-hunt', '⏳ ' + c.did + ': còn ' + hunt.at.length + ' người sẽ tới' + (hunt.at.length ? ' trong khoảng ' + Math.max(1, Math.ceil(hunt.at[hunt.at.length - 1] - Hr.now())) + ' ngày' : '') + '.'));
     }
     for (const c of cands) box.appendChild(cand(r, c, !!w));
     if (!hunt) {
@@ -105,7 +105,7 @@
     else mid.appendChild(el('div', 'rp-note', 'Cảm giác: ' + c.vibe.toLowerCase() + '.'));
     const tr = Hr.trait(c.trait);
     if (tr) mid.appendChild(el('div', 'rp-note hr-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
-    const left = c.leaveAt - DTC.state.time.day - DTC.state.time.t;
+    const left = c.leaveAt - Hr.now();
     mid.appendChild(el('div', 'rp-note sv-warn', (c.role === 'tiem' ? 'Đứng chờ trước tiệm. ' : 'Đứng chờ ở cổng. ') + (left < 1 ? 'Sắp về, gặp lẹ.' : 'Đợi thêm khoảng ' + Math.ceil(left) + ' ngày.')));
     row.appendChild(mid);
     row.appendChild(btn('big-btn small' + (filled ? ' alt' : ''), 'Gặp', () => { DTC.Sound.play('click'); more[r.id] = false; close(); DTC.ShopPanel.close(); DTC.HireCard.open(c.pid, r.id); }));
