@@ -2,7 +2,7 @@
 //   Chương 1: nhiệm vụ Cô Ba theo mùa (quests.js) + việc Cô Ba giao thêm (tasks.js side, xong là có việc mới).
 //   Từ Chương 2: nhóm nhiệm vụ đang làm (tasks.js) — từng mục có đếm tiến độ, mục xong gạch ngang, dòng thưởng,
 //               việc trong tháng, dòng mục tiêu chương (bấm xem chi tiết). Xong hết nhóm thì hiện việc giao thêm.
-//   Bình thường thu gọn một dòng; rê chuột vào thì hiện đầy đủ (CSS :hover). Điện thoại: chạm tiêu đề để mở / đóng.
+//   Bình thường thu gọn một dòng; rê chuột vào thì hiện đầy đủ (CSS :hover). Bấm / chạm tiêu đề để giữ mở / thu gọn.
 //   Xong việc thì không tự cộng tiền: hiện nút "Nhận …" ngay dưới tiêu đề (thu gọn vẫn thấy), bấm mới nhận thưởng.
 (function () {
   const $ = id => document.getElementById(id);
@@ -113,7 +113,15 @@
       body.appendChild(el('div', 'tk-reward', (v.ready ? 'Chờ nhận: ' : 'Thưởng: ') + rewardText(v.reward)));
     }
     if (!head.querySelector('.tk-title') && m.ch) head.appendChild(el('b', 'tk-title', m.ch.title));
-    head.addEventListener('click', () => { DTC.Sound.play('click'); open = !open; card.classList.toggle('open', open); });
+    // Bấm tiêu đề hoặc chỗ trống trên khung: giữ mở / thu gọn. Máy tính: rê chuột vào là khung mở rộng lên trên, tiêu đề chạy lên,
+    // cú bấm rơi vào phần dưới, nên bấm đâu trên khung cũng được (trừ nút riêng: Nhận, Đổi việc, mục tiêu chương)
+    const tip = () => { card.title = open ? 'Bấm để thu gọn' : 'Bấm để giữ mở'; };
+    tip();
+    card.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b && b !== head) return;
+      DTC.Sound.play('click'); open = !open; card.classList.toggle('open', open); tip();
+    });
     card.appendChild(head);
     // Nút nhận thưởng: ngay dưới tiêu đề, thu gọn vẫn thấy
     if (m.claims.length) {
@@ -184,7 +192,7 @@
       });
     },
     frame() {
-      if (!DTC.state) return;
+      if (!DTC.state || DTC.UI.pressing) return;      // đang giữ chuột: đừng vẽ lại kẻo bấm tiêu đề / Nhận bị hụt
       const m = model(), key = JSON.stringify(m);
       if (key === last) return;
       last = key;
