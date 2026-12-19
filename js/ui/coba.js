@@ -54,10 +54,21 @@
       DTC.on('chapter:end', ({ chapter, ok, goals, reward, next }) => setTimeout(() => {
         DTC.Sound.play(ok ? 'party' : 'summary');
         const list = goals.map(g => (g.ok ? '✓ ' : '✗ ') + g.title + ' (' + g.text + ')').join(' · ');
+        const mk = chapter.n === 4 && DTC.Milestone.mark;          // Chương 4: Cô Ba về, cột mốc năm thứ 4 (js/systems/milestone.js)
+        if (mk) {
+          const x = DTC.data.milestone.marks.find(z => z.id === mk.id);
+          this.call('Cột mốc năm thứ 4: ' + x.name, DTC.Milestone.outro().concat([list + (ok ? ' · Cô thưởng ' + DTC.util.moneyShort(reward) + '!' : '')],
+            mk.paper ? ['📜 Giấy tờ dãy trọ hẻm 47 giờ đứng tên con.'] : [], x.title ? ['🏅 Danh hiệu mới: ' + x.title + '.'] : [],
+            next && next.soon ? ['Chương ' + next.n + ' (' + next.name + ') sẽ có ở bản sau. Giờ con cứ làm chủ trọ tiếp, không giới hạn nha!'] : []), 'Cảm ơn cô!');
+          return;
+        }
         this.call('Hết Chương ' + chapter.n + ': ' + chapter.name, (ok ? chapter.outroGood : chapter.outroBad).concat([list],
           next && next.soon ? ['Chương ' + next.n + ' (' + next.name + ') sẽ có ở bản sau. Giờ con cứ làm chủ trọ tiếp, không giới hạn nha!'] : []),
         ok ? 'Cảm ơn cô!' : 'Dạ, con sẽ cố');
       }, 400));
+
+      // Chương 4 Bước 6B: hai tháng trước khi về, Cô Ba gọi nhắc
+      DTC.on('milestone:nhac', ({ lines }) => setTimeout(() => this.call('Cô Ba gọi', lines, 'Dạ, con chờ cô về'), 400));
 
       // Xây dựng
       DTC.on('build:start', ({ key, loan }) => DTC.UI.toast('Đã nộp hồ sơ xin phép xây ' + DTC.data.house.builds[key].name.toLowerCase() + (loan ? '. Khoản vay cộng vào nợ.' : '.'), 4500));

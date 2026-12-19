@@ -4,8 +4,14 @@
 //   - Giá chốt lúc hỏi (BigEvents.brokerPrice tính trên hẻm 47), lần hỏi lại × raise. Tab Tài sản ghi "Anh Quân trả" (profile.js, chỉ để xem).
 //   - Bán: tối đó Cô Ba gọi video (c4-ban-hut-coba) → người ở lâu nhất hẻm 47 gõ cửa (c4-ban-hut-nguoi) → chỉ có "Thôi, con giữ".
 //   - Người thuê nhắc chuyện này 2 tháng (talkKind: 'khongBan' | 'huTuong', people.js ngoiCua).
-// state.milestone = { broker: { price, ask (lần hỏi 1 | 2), answer: null | 'giu' | 'hut' | 'cho' | 'im', m (tháng trả lời) }, coba (điểm Cô Ba), talk: { kind, until } }
-// Sự kiện: milestone:broker { answer }
+// 6B cột mốc năm thứ 4:
+//   - Tháng nhac.at ngày nhac.day Cô Ba gọi nhắc (milestone:nhac { lines }, coba.js hiện): nói việc còn thiếu cho Ông trùm / Có tâm.
+//   - Hết Chương 4 (chapter:end): judge() → cột mốc đầu tiên đạt trong data marks (trum → tam → nam4), ghi state.milestone.mark,
+//     thưởng nhỏ (trum: uy tín khu phố, tam: người thuê hẻm 47 vui), giấy tờ dãy trọ (paper). Lời Cô Ba: outro() (coba.js).
+//   - Danh hiệu: Milestone.title (bảng Quản lý, dòng dưới ảnh chủ trọ). Giấy tờ: Profile.balance ghi "giấy tờ đứng tên mình".
+// state.milestone = { broker: { price, ask (lần hỏi 1 | 2), answer: null | 'giu' | 'hut' | 'cho' | 'im', m (tháng trả lời) }, coba (điểm Cô Ba), talk: { kind, until },
+//                     nhac (đã gọi nhắc), mark: null | { id, both (đạt cả trum lẫn tam), paper, m, goals (số mục tiêu đạt) } }
+// Sự kiện: milestone:broker { answer } · milestone:nhac { lines } · milestone:mark { mark }
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.milestone;
@@ -14,10 +20,12 @@
   const ty = v => (Math.round(v / 1e8) / 10).toString().replace('.', ',') + ' tỷ';
 
   DTC.module('Milestone', {
-    newGame(s) { s.milestone = { broker: { price: 0, ask: 0, answer: null, m: -1 }, coba: 0, talk: null }; },
-    afterLoad(s) { if (!s.milestone) this.newGame(s); },
+    newGame(s) { s.milestone = { broker: { price: 0, ask: 0, answer: null, m: -1 }, coba: 0, talk: null, nhac: false, mark: null }; },
+    afterLoad(s) { if (!s.milestone) this.newGame(s); if (s.milestone.mark === undefined) s.milestone.mark = null; },
     init() {
       DTC.on('month:start', () => this.monthStart());
+      DTC.on('day:start', () => this.nhacCheck());
+      DTC.on('chapter:end', ({ chapter, goals }) => { if (chapter.n === 4) this.judge(goals); });
     },
     get ready() { return !!(DTC.state && DTC.state.milestone); },
 
@@ -70,6 +78,65 @@
         return sp ? ' ' + D().specialLine.replace('{ai2}', sp.call) : '';
       }
       return '';
+    },
+
+    // ----- 6B: cột mốc năm thứ 4 -----
+    // Sao một dãy (hẻm 47 / dãy thứ hai); null khi chưa có
+    stars(id) { return id && DTC.Props.has(id) ? DTC.Props.of(id).rep : null; },
+    // Có người đang ở hẻm 47 lâu từ longStay tháng (bác Sáu luôn tính)
+    longStay() {
+      const m = DTC.state.time.m;
+      return home(() => DTC.Tenants.list().some(t => t.id === 'bac-sau' || m - t.since >= D().longStay));
+    },
+    // Từng cột mốc đạt chưa: { trum, tam } + chữ việc còn thiếu
+    check() {
+      const s = DTC.state, P = DTC.Props, own = DTC.Branch.own, M = D().marks;
+      const homeRep = this.stars(P.home), twoRep = this.stars(own);
+      const trum = twoRep != null && s.debt <= 0 && homeRep >= M[0].rep && twoRep >= M[0].rep;
+      const tam = homeRep >= M[1].rep && this.longStay();
+      return { trum, tam, homeRep, twoRep, debt: Math.max(0, s.debt) };
+    },
+    get mark() { return this.ready ? S().mark : null; },
+    get title() { const k = this.mark, x = k && D().marks.find(z => z.id === k.id); return x ? x.title : null; },
+    get paper() { return !!(this.mark && this.mark.paper); },
+    // Hết Chương 4: chọn cột mốc, thưởng nhỏ, giấy tờ
+    judge(goals) {
+      if (!this.ready || S().mark) return S().mark;
+      const c = this.check(), M = D().marks, n = (goals || []).filter(g => g.ok).length;
+      const id = c.trum ? 'trum' : c.tam ? 'tam' : 'nam4', x = M.find(z => z.id === id);
+      const mark = S().mark = { id, both: c.trum && c.tam, paper: id !== 'nam4' || n >= D().paperGoals, m: DTC.state.time.m, goals: n };
+      if (c.trum) DTC.Hood.shift(M[0].hood, 'tiệc cả hẻm mừng ông trùm');
+      if (c.tam) home(() => { for (const t of DTC.Tenants.list()) t.happy = U.clamp(t.happy + M[1].happy, 0, 100); });
+      DTC.emit('milestone:mark', { mark, data: x });
+      return mark;
+    },
+    // Lời Cô Ba lúc về (coba.js; 6C thay bằng cắt cảnh): [câu…]
+    outro() {
+      const k = this.mark;
+      if (!k) return [];
+      const x = D().marks.find(z => z.id === k.id), out = x.outro.slice();
+      if (k.id === 'trum' && k.both) out.push(D().bothLine);
+      if (k.id === 'nam4') out.push(k.paper ? x.paperYes : x.paperNo);
+      const b = D().brokerLine[S().broker.answer];
+      if (b) out.push(b);
+      out.push(D().next);
+      return out;
+    },
+    // Tháng nhac.at: Cô Ba gọi nhắc (một lần)
+    nhacCheck() {
+      if (!this.ready || S().nhac) return;
+      const s = DTC.state, ch = s.chapter, N = D().nhac;
+      if (ch.n !== 4 || ch.done[4] || s.time.m - ch.startM !== N.at || s.time.day < N.day) return;
+      S().nhac = true;
+      DTC.emit('milestone:nhac', { lines: this.nhacLines() });
+    },
+    nhacLines() {
+      const T = D().nhacText, c = this.check(), out = [T.open];
+      if (!c.trum) out.push(T.trum);
+      if (c.debt > 0) out.push(T.debt.replace('{no}', U.moneyShort(c.debt)));
+      if (!c.tam) out.push(T.tam);
+      out.push(T.close);
+      return out;
     },
 
     // Thao tác tình huống { mg: … }

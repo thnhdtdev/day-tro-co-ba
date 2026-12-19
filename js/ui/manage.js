@@ -522,7 +522,7 @@
     face.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(DTC.Profile.look, 'binh'), 0.55));
     owner.appendChild(face);
     const info = el('div', 'mg-info');
-    info.appendChild(el('div', 'mg-role', 'Chủ trọ'));
+    info.appendChild(el('div', 'mg-role', 'Chủ trọ' + (DTC.Milestone.title ? ' · 🏅 ' + DTC.Milestone.title : '')));   // Chương 4: danh hiệu cột mốc
     info.appendChild(nameField('name', DTC.Profile.name, 'mg-name', DTC.CONFIG.profile.nameMax));
     info.appendChild(el('div', 'mg-sub', DTC.Profile.name === DTC.CONFIG.profile.name && editing !== 'name'
       ? 'Chưa đặt tên. Bấm “Đổi tên” để ghi tên của bạn.' : 'Tiếp quản từ ' + DTC.Clock.label(0) + ' · ' + (s.time.m + 1) + ' tháng làm chủ trọ'));

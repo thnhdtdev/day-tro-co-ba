@@ -3,6 +3,9 @@
 //   Giữ → uy tín khu phố + hood, cả dãy vui + happy · Bán → tối đó chuỗi c4-ban-hut (Cô Ba gọi video → người ở lâu nhất năn nỉ → "Thôi, con giữ")
 //   · Để suy nghĩ → tháng againAt hỏi lại lần cuối (c4-moi-gioi-2), giá × raise; không trả lời thì coi như giữ, không thưởng.
 //   Tình huống ở data/situations.js (c4-moi-gioi…), thao tác { mg: 'giu' | 'ban' | 'cho' | 'im' | 'coba' | 'thoi' }, chữ {mg:gia | tang | lanTruoc | nanni | dacBiet}.
+// 6B: tháng nhacAt Cô Ba gọi nhắc (coba.js), hết Chương 4 (chapter:end) xét cột mốc theo thứ tự marks: cái đầu tiên đạt là cột mốc của ván
+//   (đạt cả trum lẫn tam: cột mốc trum, ghi thêm tam). Giấy tờ dãy trọ: trum / tam luôn trao, nam4 khi đạt từ paperGoals mục tiêu chương.
+//   Lời Cô Ba hết chương thay bằng outro của cột mốc (coba.js, 6C thay bằng cắt cảnh).
 DTC.data.milestone = {
   broker: {
     askAt: 6, day: 10,          // tháng thứ 6 của Chương 4 (tháng 2 lịch), ngày 10
@@ -24,4 +27,44 @@ DTC.data.milestone = {
   },
   // Người đặc biệt đang ở hẻm 47 nói thêm một câu (data/specials.js id → câu)
   specialLine: 'Mà {ai2} ở phòng bên cũng nhắn: “Chủ bán là em buồn lắm đó nha!”',
+
+  // ----- 6B: cột mốc năm thứ 4 -----
+  nhac: { at: 9, day: 5 },      // tháng thứ 9 của chương (tháng 5 lịch) Cô Ba gọi nhắc
+  longStay: 36,                 // "Chủ trọ có tâm": có người đang ở hẻm 47 từ 36 tháng (bác Sáu ở với Cô Ba mười năm: luôn tính)
+  paperGoals: 3,                // Năm thứ tư: trao giấy tờ khi đạt từ 3/4 mục tiêu chương
+  marks: [
+    { id: 'trum', name: 'Ông trùm phòng trọ hẻm 47', title: 'Ông trùm hẻm 47', rep: 4, hood: 5,
+      need: 'Có hai dãy, hết nợ ngân hàng, cả hai dãy từ 4 sao',
+      outro: ['Cô về tới đầu hẻm mà cả xóm ra đón, cô Tư bày tiệc từ trưa tới tối.',
+        'Bốn năm trước con nhận dãy trọ với cục nợ. Giờ con có hai dãy, hết nợ, chỗ nào cũng 4 sao.',
+        'Giấy tờ dãy trọ cô sang tên con luôn rồi đó. Từ nay con là chủ thiệt, không phải giữ giùm cô nữa.'] },
+    { id: 'tam', name: 'Chủ trọ có tâm', title: 'Chủ trọ có tâm', rep: 4.5, happy: 5,
+      need: 'Hẻm 47 từ 4,5 sao và có người ở từ 3 năm',
+      outro: ['Cô vừa tới là mấy đứa ở trọ cũ kéo về đông nghẹt, đứa ôm con, đứa xách giỏ trái cây. Chụp chung tấm hình mà cô khóc quá trời.',
+        'Làm chủ trọ mà người ta dọn đi rồi còn nhớ về thăm, cái đó tiền tỷ không mua được đâu con.',
+        'Giấy tờ dãy trọ cô sang tên con rồi. Cô yên tâm giao hết cho con.'] },
+    { id: 'nam4', name: 'Năm thứ tư', title: null,
+      need: 'Không đạt hai cột mốc trên',
+      outro: ['Cô về chơi mấy bữa, đi một vòng hai dãy. Con làm được nhiều chuyện lắm đó.',
+        'Năm nào cũng có chuyện vui chuyện buồn, mà dãy trọ vẫn đông người, vậy là giỏi rồi.'],
+      paperYes: 'Con đạt gần hết việc cô dặn đầu năm, giấy tờ dãy trọ cô sang tên con luôn nghen.',
+      paperNo: 'Giấy tờ thì để năm sau cô tính, con ráng thêm chút nữa nha.' },
+  ],
+  // Cô Ba đạt cả hai: thêm câu "người thuê cũ về chung vui"
+  bothLine: 'Mà nghe tin con, mấy đứa ở trọ cũ cũng kéo về chung vui, chụp chung tấm hình đông nghẹt.',
+  // Theo vụ anh Quân (state.milestone.broker.answer)
+  brokerLine: {
+    giu: 'Cô Tư kể con không bán dãy cho anh môi giới, cô nghe mà mừng muốn khóc.',
+    hut: 'Bữa con suýt bán dãy, cô buồn mấy bữa. Mà con giữ lại, cô thương con nhiều hơn.',
+  },
+  // Gợi chuyện năm sau (Chương 5: chung cư mini)
+  next: 'Mà nè, anh Vinh bên Phố Trung Tâm hỏi cô chuyện xây chung cư mini cho dân văn phòng. Năm sau cô với con tính tiếp nghen!',
+  // Cô Ba gọi nhắc tháng 9: câu theo việc còn thiếu
+  nhacText: {
+    open: 'Alo con! Hai tháng nữa cô về đó nghen. Cô muốn coi con làm ăn sao, rồi cô tính chuyện giấy tờ dãy trọ.',
+    trum: 'Có hai dãy, hết nợ ngân hàng, dãy nào cũng từ 4 sao là cô mở tiệc cả hẻm luôn.',
+    tam: 'Hẻm mình từ 4,5 sao, có người ở lâu năm với mình là cô vui nhất.',
+    debt: 'Còn nợ ngân hàng {no} đó con, ráng trả bớt nha.',
+    close: 'Con cứ làm như mọi năm, cô về là cô vui rồi.',
+  },
 };
