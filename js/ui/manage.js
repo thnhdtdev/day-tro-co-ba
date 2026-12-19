@@ -8,6 +8,9 @@
 //   Nhiệm vụ: thưởng chờ nhận (nút Nhận dùng chung task-card.js) · mục tiêu chương · nhiệm vụ chương / nhiệm vụ mùa Chương 1
 //             (đã xong / đang làm / sắp tới) · việc trong tháng · việc Cô Ba giao thêm (đổi việc) · đã làm được bao nhiêu.
 //   Thành tựu (Bước 8C): js/ui/achieve-ui.js vẽ (AchieveUI.render); tab có chấm khi có thành tựu mới chưa xem.
+//   Chương 4 Bước 7A (có từ hai dãy, Props.many): Tổng quan có nút chọn Cả các dãy / từng dãy (view). Cả các dãy: ô chung (tiền, tài sản, nợ, chương…)
+//   + mỗi dãy một thẻ (bấm để xem dãy đó). Một dãy: ô của dãy đó tính trong Props.run (người thuê, sao, hài lòng, cần sửa, thu chi tháng này).
+//   Thu chi có mục Theo dãy (Economy.breakdownProp, history[].byProp). Tài sản: từng phòng + Cả dãy theo dãy chọn (dãy mình không đứng thì không bấm mở phòng).
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
@@ -18,6 +21,8 @@
   let editing = null;          // 'name' | 'house' | null
   let tab = 'tong';            // 'tong' | 'thuchi' | 'taisan' | 'nhiemvu' | 'thanhtuu'
   let pick = null;             // tab Thu chi: null = tháng này, số = chỉ số trong state.history
+  let view = 'all';
+  let hereId = null;           // dãy mình đang đứng (ghi trước khi Props.run đổi chỗ tạm)            // Chương 4 (Bước 7A, có từ hai dãy): 'all' = cả các dãy, hoặc mã dãy (Props) đang xem
 
   // Tên các nguồn tiền (Economy.source)
   const SRC = {
@@ -30,49 +35,64 @@
   const signed = n => (n > 0 ? '+' : n < 0 ? '−' : '') + U.moneyShort(Math.abs(n));
 
   // ----- Các ô chỉ số: [{ label, value, sub, cls, open }] -----
-  function tiles() {
+  // mode: 'one' (một dãy: như cũ) · 'all' (có nhiều dãy: chỉ ô chung + uy tín khu phố) · 'day' (một dãy trong nhiều dãy: chạy trong Props.run(id))
+  function tiles(mode = 'one', id = null) {
     const s = DTC.state, L = DTC.Tenants.list(), rooms = s.rooms, out = [];
+    const want = k => mode === 'one' || (mode === 'all' ? k !== 'd' : k === 'd' || (k === 'hood' && id === DTC.Props.home));
+    const here = mode !== 'day' || id === hereId;          // dãy đang đứng: mới mở được bảng của dãy (nhóm review…)
     const inc = s.ledger.filter(e => e.amount > 0).reduce((a, e) => a + e.amount, 0);
     const spend = s.ledger.filter(e => e.amount < 0).reduce((a, e) => a + e.amount, 0);
-    out.push({ label: 'Tiền', value: U.money(s.money), sub: 'Tháng này +' + U.moneyShort(inc) + ' / −' + U.moneyShort(-spend), cls: s.money < 0 ? 'bad' : '', tab: 'thuchi' });
+    if (want('g')) {
+      out.push({ label: 'Tiền', value: U.money(s.money), sub: 'Tháng này +' + U.moneyShort(inc) + ' / −' + U.moneyShort(-spend), cls: s.money < 0 ? 'bad' : '', tab: 'thuchi' });
+      const B = DTC.Profile.balance(), house = B.have.filter(x => /^nha(-|$)/.test(x.id)).reduce((a, x) => a + x.value, 0);
+      out.push({ label: 'Tổng tài sản', value: U.moneyShort(B.net), sub: (mode === 'all' ? 'Các dãy ~' : 'Nhà ~') + U.moneyShort(house) + (s.debt > 0 ? ' · nợ ' + U.moneyShort(s.debt) : ''), cls: 'big', tab: 'taisan' });
+      const last = s.history[s.history.length - 1];
+      out.push(last
+        ? { label: 'Tháng trước', value: (last.income + last.spend >= 0 ? '+' : '−') + U.moneyShort(Math.abs(last.income + last.spend)), sub: 'Thu ' + U.moneyShort(last.income) + ' · chi ' + U.moneyShort(-last.spend), cls: last.income + last.spend < 0 ? 'bad' : 'good', tab: 'thuchi', pick: s.history.length - 1 }
+        : { label: 'Tháng trước', value: '—', sub: 'Chưa hết tháng đầu' });
+    }
+    if (mode === 'day') {                                        // thu chi tháng này của riêng dãy này
+      const [a, b] = DTC.Economy.breakdownProp(s.ledger)[id] || [0, 0];
+      out.push({ label: 'Dãy này tháng này', value: signed(a + b), sub: 'Thu ' + U.moneyShort(a) + ' · chi ' + U.moneyShort(-b), cls: a + b < 0 ? 'bad' : 'good', tab: 'thuchi' });
+    }
 
-    const house = DTC.Profile.houseValue();
-    out.push({ label: 'Tổng tài sản', value: U.moneyShort(DTC.Profile.assets()), sub: 'Nhà ~' + U.moneyShort(house) + (s.debt > 0 ? ' · nợ ' + U.moneyShort(s.debt) : ''), cls: 'big', tab: 'taisan' });
-
-    const last = s.history[s.history.length - 1];
-    out.push(last
-      ? { label: 'Tháng trước', value: (last.income + last.spend >= 0 ? '+' : '−') + U.moneyShort(Math.abs(last.income + last.spend)), sub: 'Thu ' + U.moneyShort(last.income) + ' · chi ' + U.moneyShort(-last.spend), cls: last.income + last.spend < 0 ? 'bad' : 'good', tab: 'thuchi', pick: s.history.length - 1 }
-      : { label: 'Tháng trước', value: '—', sub: 'Chưa hết tháng đầu' });
-
-    const empty = rooms.filter(r => !r.tenant).length;
-    out.push({ label: 'Người thuê', value: L.length + '/' + rooms.length + ' phòng', sub: empty ? empty + ' phòng trống' : 'Kín phòng!', open: () => DTC.Book.open() });
-
-    out.push({ label: 'Danh tiếng', value: s.rep.toFixed(1).replace('.', ',') + '★', sub: s.posts.length + ' bài trên nhóm review', open: () => DTC.ReviewsUI.open() });
-    if (DTC.Hood.on) {                                         // V2 Bước 5
+    if (want('d')) {
+      const empty = rooms.filter(r => !r.tenant).length;
+      out.push({ label: 'Người thuê', value: L.length + '/' + rooms.length + ' phòng', sub: empty ? empty + ' phòng trống' : 'Kín phòng!', open: () => DTC.Book.open(id) });
+      out.push({ label: 'Danh tiếng', value: s.rep.toFixed(1).replace('.', ',') + '★', sub: s.posts.length + ' bài trên nhóm review', open: here ? () => DTC.ReviewsUI.open() : null });
+    }
+    if (want('hood') && DTC.Hood.on) {                          // V2 Bước 5
       const L = DTC.data.hood.levels, r = DTC.Hood.rep;
       out.push({ label: 'Uy tín khu phố', value: r + '/100', sub: r < L.permit ? 'Từ ' + L.permit + ' chú Bảy ký giấy xây tầng' : r < L.perks ? 'Từ ' + L.perks + ' hàng xóm giúp nhiều hơn' : 'Cả hẻm quý dãy trọ',
         cls: r < L.bad ? 'bad' : r >= L.perks ? 'good' : '', open: () => DTC.HoodPanel.open() });
     }
 
-    if (L.length) {
-      const avg = Math.round(L.reduce((a, t) => a + t.happy, 0) / L.length), best = L.slice().sort((a, b) => b.happy - a.happy)[0];
-      out.push({ label: 'Hài lòng trung bình', value: String(avg), sub: 'Vui nhất: ' + best.call, cls: avg >= 70 ? 'good' : avg < 40 ? 'bad' : '' });
-    } else out.push({ label: 'Hài lòng trung bình', value: '—', sub: 'Chưa có ai ở' });
+    if (want('d')) {
+      if (L.length) {
+        const avg = Math.round(L.reduce((a, t) => a + t.happy, 0) / L.length), best = L.slice().sort((a, b) => b.happy - a.happy)[0];
+        out.push({ label: 'Hài lòng trung bình', value: String(avg), sub: 'Vui nhất: ' + best.call, cls: avg >= 70 ? 'good' : avg < 40 ? 'bad' : '' });
+      } else out.push({ label: 'Hài lòng trung bình', value: '—', sub: 'Chưa có ai ở' });
+      const weak = rooms.filter(r => r.durability < DTC.CONFIG.durability.brokenBelow || r.leak).length;
+      const broken = rooms.reduce((a, r) => a + (r.broken ? r.broken.length : 0), 0);
+      out.push({ label: 'Phòng cần sửa', value: String(weak), sub: broken ? broken + ' đồ hư chờ sửa' : 'Không có đồ hư', cls: weak || broken ? 'bad' : '' });
+    }
 
-    const weak = rooms.filter(r => r.durability < DTC.CONFIG.durability.brokenBelow || r.leak).length;
-    const broken = rooms.reduce((a, r) => a + (r.broken ? r.broken.length : 0), 0);
-    out.push({ label: 'Phòng cần sửa', value: String(weak), sub: broken ? broken + ' đồ hư chờ sửa' : 'Không có đồ hư', cls: weak || broken ? 'bad' : '' });
-
-    out.push(s.debt > 0
+    if (want('g')) out.push(s.debt > 0
       ? { label: 'Nợ ngân hàng', value: U.moneyShort(s.debt), sub: 'Trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + ' mỗi cuối tháng' }
       : { label: 'Nợ ngân hàng', value: 'Hết nợ', sub: 'Nhẹ người!', cls: 'good' });
 
-    const old = L.slice().sort((a, b) => a.since - b.since)[0];
-    out.push(old
-      ? { label: 'Ở lâu nhất', value: cap(old.call), sub: Math.max(1, s.time.m - old.since + 1) + ' tháng · ' + old.room }
-      : { label: 'Ở lâu nhất', value: '—', sub: 'Chưa có ai ở' });
-
-    out.push({ label: 'Người từng ở', value: String(L.length + s.book.length), sub: s.book.length + ' người đã dọn đi', open: () => DTC.Book.open() });
+    if (mode === 'day' && DTC.Staff.on) {
+      const ids = DTC.Staff.ids(), q = DTC.Staff.get('quanly');
+      out.push({ label: 'Người làm', value: ids.length ? ids.length + ' người' : 'Chưa thuê', sub: q ? 'Quản lý: ' + q.call : id !== DTC.Props.home ? 'Chưa có quản lý: vắng chủ thì ít ai lo' : ids.map(x => DTC.Staff.callOf(x)).join(', ') });
+    }
+    if (want('d')) {
+      const old = L.slice().sort((a, b) => a.since - b.since)[0];
+      out.push(old
+        ? { label: 'Ở lâu nhất', value: cap(old.call), sub: Math.max(1, s.time.m - old.since + 1) + ' tháng · ' + old.room }
+        : { label: 'Ở lâu nhất', value: '—', sub: 'Chưa có ai ở' });
+      out.push({ label: 'Người từng ở', value: String(L.length + s.book.length), sub: s.book.length + ' người đã dọn đi', open: () => DTC.Book.open(id, 'left') });
+    }
+    if (!want('g')) return out;
     const A = DTC.Achieve, fr = A.fresh.length;
     out.push({ label: 'Thành tựu', value: A.count + '/' + A.total, sub: fr ? fr + ' thành tựu mới!' : A.count ? 'Bấm để xem huy hiệu' : 'Về Nhà mình để bắt đầu', cls: fr ? 'good' : '', tab: 'thanhtuu' });
 
@@ -95,6 +115,61 @@
       out.push({ label: 'Nhiệm vụ Cô Ba', value: done + ' việc xong', sub: 'Mỗi việc thưởng 500k', tab: 'nhiemvu' });
     }
     return out;
+  }
+
+  // ----- Chương 4 (Bước 7A): xem theo dãy -----
+  const many = () => DTC.Props && DTC.Props.many;
+  const dayName = id => id === DTC.Props.home ? 'Hẻm 47' : DTC.Props.title(id);
+  // Dãy đang xem ('all' chỉ ở Tổng quan; tab khác thì 'all' = dãy đang đứng)
+  function viewId(allowAll) {
+    if (view !== 'all' && !DTC.Props.has(view)) view = 'all';
+    return view === 'all' && !allowAll ? DTC.Props.cur : view;
+  }
+  // Nút chọn dãy: [Cả các dãy] Hẻm 47 · dãy hai (dấu 📍 ở dãy đang đứng)
+  function dayChips(card, allowAll) {
+    const cur = viewId(allowAll), row = el('div', 'tcard-actions mg-days');
+    const ids = (allowAll ? ['all'] : []).concat(DTC.Props.owned);
+    for (const id of ids) {
+      const label = id === 'all' ? 'Cả ' + DTC.Props.owned.length + ' dãy' : (id === DTC.Props.cur ? '📍 ' : '') + dayName(id);
+      row.appendChild(btn('pill btn' + (cur === id ? ' on' : ''), label, () => { if (cur === id) return; DTC.Sound.play('click'); view = id; render(); }));
+    }
+    card.appendChild(row);
+  }
+  // Tóm tắt một dãy (chạy trong Props.run(id)): thẻ ở Tổng quan · Cả các dãy
+  function daySummary(id) {
+    const s = DTC.state, L = DTC.Tenants.list(), rooms = s.rooms;
+    const [a, b] = DTC.Economy.breakdownProp(s.ledger)[id] || [0, 0];
+    const q = DTC.Staff.on ? DTC.Staff.get('quanly') : null;
+    return {
+      id, name: dayName(id), people: L.length, rooms: rooms.length, rep: s.rep, net: a + b,
+      happy: L.length ? Math.round(L.reduce((x, t) => x + t.happy, 0) / L.length) : null,
+      weak: rooms.filter(r => r.durability < DTC.CONFIG.durability.brokenBelow || r.leak || (r.broken && r.broken.length)).length,
+      owe: L.filter(t => t.owedAmount > 0).length, leaving: L.filter(t => t.leavingAt != null).length,
+      mgr: q ? q.call : null,
+    };
+  }
+  function dayCards(card) {
+    card.appendChild(el('div', 'tc-title', 'Các dãy (bấm để xem từng dãy)'));
+    const g = el('div', 'mg-days-grid');
+    for (const id of DTC.Props.owned) {
+      const x = DTC.Props.run(id, () => daySummary(id)), here = id === DTC.Props.cur;
+      const t = btn('mg-tile link mg-day' + (here ? ' here' : ''), null, () => { DTC.Sound.play('click'); view = id; render(); });
+      const h = el('div', 'mg-day-head');
+      h.appendChild(el('b', null, x.name + ' ›'));
+      h.appendChild(el('span', null, here ? '📍 Đang ở đây' : id === DTC.Props.home ? 'Nhà Cô Ba giao' : x.mgr ? 'Quản lý: ' + x.mgr : 'Vắng chủ, chưa có quản lý'));
+      t.appendChild(h);
+      const nums = el('div', 'mg-day-nums');
+      const num = (label, value, cls) => { const n = el('div', 'mg-day-n' + (cls ? ' ' + cls : '')); n.appendChild(el('b', null, value)); n.appendChild(el('span', null, label)); nums.appendChild(n); };
+      num('người ở', x.people + '/' + x.rooms, x.people === x.rooms ? 'good' : '');
+      num('sao', x.rep.toFixed(1).replace('.', ',') + '★', x.rep >= 4 ? 'good' : x.rep < 3 ? 'bad' : '');
+      num('hài lòng', x.happy == null ? '—' : String(x.happy), x.happy == null ? '' : x.happy >= 70 ? 'good' : x.happy < 40 ? 'bad' : '');
+      num('tháng này', signed(x.net), x.net < 0 ? 'bad' : 'good');
+      t.appendChild(nums);
+      const warn = [x.weak ? x.weak + ' phòng cần sửa' : '', x.owe ? x.owe + ' người nợ tiền' : '', x.leaving ? x.leaving + ' người sắp dọn đi' : ''].filter(Boolean);
+      t.appendChild(el('div', 'mg-tsub' + (warn.length ? ' bad' : ''), warn.length ? warn.join(' · ') : 'Mọi chuyện êm'));
+      g.appendChild(t);
+    }
+    card.appendChild(g);
   }
 
   // Ô sửa tên: chữ hiện tại + ô nhập khi đang sửa
@@ -123,10 +198,10 @@
     const s = DTC.state;
     if (i == null) {
       const inc = s.ledger.filter(e => e.amount > 0).reduce((a, e) => a + e.amount, 0);
-      return { m: s.time.m, now: true, inc, out: s.ledger.reduce((a, e) => a + Math.min(0, e.amount), 0), by: DTC.Economy.breakdown(s.ledger), nha: DTC.Economy.subBreakdown(s.ledger) };
+      return { m: s.time.m, now: true, inc, out: s.ledger.reduce((a, e) => a + Math.min(0, e.amount), 0), by: DTC.Economy.breakdown(s.ledger), nha: DTC.Economy.subBreakdown(s.ledger), byProp: DTC.Economy.breakdownProp(s.ledger) };
     }
     const h = s.history[i];
-    return { m: h.m, now: false, inc: h.income, out: h.spend, by: h.by || null, nha: h.nha || null };
+    return { m: h.m, now: false, inc: h.income, out: h.spend, by: h.by || null, nha: h.nha || null, byProp: h.byProp || null };
   }
 
   function renderMoney(card) {
@@ -167,6 +242,34 @@
       sum.appendChild(b);
     }
     card.appendChild(sum);
+
+    // Theo dãy (Chương 4 Bước 7A): mỗi dãy thu / chi / lời lỗ, tiền chung (nhà mình, nợ, hụi, Cô Ba…) một dòng riêng
+    if (many()) {
+      card.appendChild(el('div', 'tc-title', 'Theo dãy'));
+      if (!cur.byProp) card.appendChild(el('p', 'tc-note', 'Tháng này chưa có dãy thứ hai nên chưa tách theo dãy.'));
+      else {
+        const ids = DTC.Props.owned.concat(Object.keys(cur.byProp).filter(k => k !== 'chung' && !DTC.Props.owned.includes(k)), ['chung']);
+        const list = el('div', 'tc-src');
+        const hdr = el('div', 'tc-row tc-hdr');
+        for (const t of ['Dãy', 'Thu', 'Chi', 'Lời / lỗ']) hdr.appendChild(el('span', t === 'Dãy' ? 'tc-name' : null, t));
+        list.appendChild(hdr);
+        const rows = ids.map(k => { const [a, b] = cur.byProp[k] || [0, 0]; return { k, a, b, n: a + b }; }).filter(r => r.a || r.b || r.k !== 'chung');
+        const big = Math.max(1, ...rows.map(r => Math.abs(r.n)));
+        for (const r of rows) {
+          const row = el('div', 'tc-row');
+          row.appendChild(el('span', 'tc-name', r.k === 'chung' ? 'Chung (nhà mình, nợ, hụi…)' : dayName(r.k)));
+          row.appendChild(el('span', 'tc-in', r.a ? '+' + U.moneyShort(r.a) : ''));
+          row.appendChild(el('span', 'tc-out', r.b ? '−' + U.moneyShort(-r.b) : ''));
+          const nb = el('span', 'tc-n ' + (r.n < 0 ? 'bad' : 'good'));
+          const fill = el('i'); fill.style.width = Math.round(Math.abs(r.n) / big * 100) + '%';
+          nb.appendChild(fill); nb.appendChild(el('b', null, signed(r.n)));
+          row.appendChild(nb);
+          list.appendChild(row);
+        }
+        card.appendChild(list);
+        card.appendChild(el('p', 'tc-note', 'Tiệm tạp hoá, ki-ốt, cho thuê chỗ tính vào hẻm 47. Tiền sang lại dãy tính vào dãy mới mua.'));
+      }
+    }
 
     // Lời lỗ theo nguồn
     card.appendChild(el('div', 'tc-title', 'Theo nguồn'));
@@ -219,7 +322,7 @@
       const book = el('div', 'tc-book');
       for (const e of L.slice(0, MAX)) {
         const r = el('div', 'tc-line');
-        r.appendChild(el('span', 'tc-day', 'Ngày ' + e.day));
+        r.appendChild(el('span', 'tc-day', 'Ngày ' + e.day + (many() && e.p && DTC.Economy.propOf(e) !== 'chung' ? ' · ' + DTC.Props.short(e.p) : '')));
         r.appendChild(el('span', 'tc-why', e.reason));
         r.appendChild(el('span', e.amount < 0 ? 'tc-out' : 'tc-in', signed(e.amount)));
         book.appendChild(r);
@@ -231,7 +334,7 @@
 
   // ----- Tab Tài sản -----
   function renderAssets(card) {
-    const s = DTC.state, B = DTC.Profile.balance(), UP = DTC.data.upgrades;
+    const s = DTC.state, B = DTC.Profile.balance();
 
     const hero = el('div', 'ts-hero' + (B.net < 0 ? ' bad' : ''));
     hero.appendChild(el('div', 'mg-label', 'Tổng tài sản (đã trừ nợ)'));
@@ -261,13 +364,24 @@
     }
     card.appendChild(two);
 
-    // Từng phòng
-    card.appendChild(el('div', 'tc-title', 'Từng phòng (bấm để mở)'));
+    // Từng phòng + cả dãy: theo dãy chọn (Chương 4). Dãy mình không đứng: chỉ xem, không mở bảng phòng
+    const M = many(), vid = M ? viewId(false) : null, here = !M || vid === DTC.Props.cur;
+    if (M) { card.appendChild(el('div', 'tc-title', 'Xem từng dãy')); dayChips(card, false); }
+    if (M) DTC.Props.run(vid, () => dayAssets(card, here, vid));
+    else dayAssets(card, true, null);
+    card.appendChild(el('p', 'tc-note', 'Giá trị nhà và phòng là ước tính theo giá thuê hợp lý: phòng tốt, nâng cấp nhiều, danh tiếng cao thì đáng giá hơn.'));
+    if (s.home && s.home.met) homeTiles(card);
+  }
+
+  // Từng phòng + Cả dãy của dãy đang tính (Props.run). here: dãy mình đang đứng (bấm phòng mở bảng phòng)
+  function dayAssets(card, here, vid) {
+    const s = DTC.state, UP = DTC.data.upgrades, home = !vid || vid === DTC.Props.home;
+    card.appendChild(el('div', 'tc-title', here ? 'Từng phòng (bấm để mở)' : 'Từng phòng (tới ' + dayName(vid) + ' mới mở được)'));
     const list = el('div', 'ts-rooms');
     const brokenBelow = DTC.CONFIG.durability.brokenBelow;
     for (const r of s.rooms) {
       const t = r.tenant && DTC.Tenants.get(r.tenant), fair = DTC.House.fairPrice(r.id);
-      const row = btn('ts-room', null, () => { DTC.Sound.play('click'); close(); DTC.emit('room:tap', { id: r.id }); });
+      const row = here ? btn('ts-room', null, () => { DTC.Sound.play('click'); close(); DTC.emit('room:tap', { id: r.id }); }) : el('div', 'ts-room off');
       const id = el('div', 'ts-room-id');
       id.appendChild(el('b', null, DTC.Apts.isApt(r.id) ? DTC.Apts.short(r.id) : r.id));
       id.appendChild(el('span', null, 'Tầng ' + (DTC.House.floorOf(r.id) + 1)));
@@ -292,8 +406,8 @@
     }
     card.appendChild(list);
 
-    // Cả dãy: tầng, nâng cấp chung, các nguồn kiếm thêm
-    card.appendChild(el('div', 'tc-title', 'Cả dãy'));
+    // Cả dãy: tầng, nâng cấp chung, các nguồn kiếm thêm (tiệm, ki-ốt, cho thuê chỗ, hụi chỉ ở hẻm 47)
+    card.appendChild(el('div', 'tc-title', vid ? 'Cả dãy ' + (home ? 'hẻm 47' : dayName(vid)) : 'Cả dãy'));
     const g = el('div', 'mg-grid ts-grid');
     const tile = (label, value, sub, cls) => {
       const t = el('div', 'mg-tile' + (cls ? ' ' + cls : ''));
@@ -325,6 +439,7 @@
       const promo = Object.keys(s.ads.promo);
       tile('Tìm khách', s.ads.sign ? (DTC.Ads.signUp ? 'Bảng đang treo' : 'Bảng đã gỡ') : 'Chưa treo bảng', (s.ads.posts ? 'Đã đăng nhóm ' + s.ads.posts + ' lần' : 'Chưa đăng nhóm') + (promo.length ? ' · giảm giá tháng đầu: ' + promo.map(id => DTC.Apts.short(id)).join(', ') : ''), s.ads.sign ? 'good' : '');
     }
+    if (!home) { card.appendChild(g); return; }
     if (DTC.Shop.opened) {
       const st = DTC.Shop.staff;
       tile('Tiệm tạp hoá', 'Cấp ' + s.shop.lvl + '/' + DTC.data.shop.tiers.length, DTC.Shop.tier.name + (st ? ' · ' + st.call + ' trông tiệm' : ''), 'good');
@@ -338,8 +453,6 @@
     const l = DTC.Hui.line;
     if (l) tile('Hụi cô Tư', U.moneyShort(l.size) + '/tháng', 'Góp ' + l.paid + '/' + DTC.data.hui.parts + (l.took != null ? ' · đã hốt ' + U.moneyShort(l.got) : ' · chưa hốt'));
     card.appendChild(g);
-    card.appendChild(el('p', 'tc-note', 'Giá trị nhà và phòng là ước tính theo giá thuê hợp lý: phòng tốt, nâng cấp nhiều, danh tiếng cao thì đáng giá hơn.'));
-    if (s.home && s.home.met) homeTiles(card);
   }
 
   // Nhà mình (Bước 8A): mỗi ô bấm mở bảng tương ứng
@@ -530,16 +643,25 @@
     if (editing !== 'name') owner.appendChild(btn('big-btn small mg-btn green', 'Đổi tên', () => { DTC.Sound.play('click'); editing = 'name'; render(); }));
     card.appendChild(owner);
 
-    // Bảng hiệu dãy trọ (giống bảng ở cổng)
+    // Chương 4: có từ hai dãy thì chọn xem cả các dãy hay từng dãy
+    const M = many(), vid = M ? viewId(true) : null, home = !M || vid === 'all' || vid === DTC.Props.home;
+    if (M) dayChips(card, true);
+
+    // Bảng hiệu dãy trọ (giống bảng ở cổng). Dãy thứ hai: tên dãy, không đổi ở đây
     const sign = el('div', 'mg-sign');
-    if (editing === 'house') sign.appendChild(nameField('house', DTC.Profile.house, '', DTC.CONFIG.profile.houseMax));
+    if (!home) sign.appendChild(el('div', 'mg-sign-text', DTC.Props.title(vid).toUpperCase()));
+    else if (editing === 'house') sign.appendChild(nameField('house', DTC.Profile.house, '', DTC.CONFIG.profile.houseMax));
     else sign.appendChild(el('div', 'mg-sign-text', DTC.Profile.house.toUpperCase()));
     card.appendChild(sign);
-    if (editing !== 'house') card.appendChild(btn('big-btn small mg-btn orange', 'Đổi tên dãy trọ (bảng hiệu ở cổng đổi theo)', () => { DTC.Sound.play('click'); editing = 'house'; render(); }));
+    if (home && editing !== 'house') card.appendChild(btn('big-btn small mg-btn orange', 'Đổi tên dãy trọ' + (M ? ' hẻm 47' : '') + ' (bảng hiệu ở cổng đổi theo)', () => { DTC.Sound.play('click'); editing = 'house'; render(); }));
 
     // Ô chỉ số
+    hereId = DTC.Props.cur;
+    const list = !M ? tiles() : vid === 'all' ? tiles('all') : DTC.Props.run(vid, () => tiles('day', vid));
+    if (M && vid === 'all') dayCards(card);
+    if (M) card.appendChild(el('div', 'tc-title', vid === 'all' ? 'Chung cả các dãy' : vid === DTC.Props.home ? 'Dãy hẻm 47' : 'Dãy ' + dayName(vid)));
     const grid = el('div', 'mg-grid');
-    for (const x of tiles()) {
+    for (const x of list) {
       const t = el(x.open || x.tab ? 'button' : 'div', 'mg-tile' + (x.cls ? ' ' + x.cls : '') + (x.open || x.tab ? ' link' : ''));
       const go = x.open ? () => { close(); x.open(); } : x.tab ? () => { tab = x.tab; pick = x.pick == null ? null : x.pick; render(); } : null;
       if (go) { t.type = 'button'; t.addEventListener('click', () => { DTC.Sound.play('click'); go(); }); }
@@ -567,14 +689,15 @@
 
   DTC.module('Manage', {
     init() {
-      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done', 'home:buy', 'home:tier', 'xe:change', 'pet:new', 'helper:change', 'ach:new']);   // bảng không dừng game: có chuyện thì vẽ lại
+      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done', 'home:buy', 'home:tier', 'xe:change', 'pet:new', 'helper:change', 'ach:new', 'prop:change', 'prop:add']);   // bảng không dừng game: có chuyện thì vẽ lại
       $('btn-profile').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
       $('manage').addEventListener('click', e => { if (e.target.id === 'manage') close(); });   // bấm ra ngoài thì đóng
       window.addEventListener('resize', () => { faceDrawn = false; });
     },
     frame() { if (!faceDrawn && DTC.state && DTC.Render.view.ui) drawFace(); },
-    open(which) {
-      editing = null; tab = which || 'tong'; pick = null;
+    // prop (Chương 4): mở sẵn dãy đó; bỏ trống thì Tổng quan xem Cả các dãy
+    open(which, prop) {
+      editing = null; tab = which || 'tong'; pick = null; view = prop || 'all';
       DTC.AchieveUI.reset();
       render();
       $('manage').hidden = false;

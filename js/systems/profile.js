@@ -42,13 +42,30 @@
     balance() {
       const s = DTC.state, have = [], owe = [], U = DTC.util;
       const put = (L, id, label, value, sub) => { if (value > 0) L.push({ id, label, value, sub: sub || '' }); };
-      const T = DTC.Tenants.list();
-      if (s.money >= 0) put(have, 'tien', 'Tiền mặt', s.money, 'Tiền trong túi');
-      else put(owe, 'am', 'Âm tiền', -s.money, 'Phải bù trước khi hết tháng');
-      const apts = DTC.Apts.list().filter(x => x.stage === 'done').length;
-      const quan = DTC.Milestone && DTC.Milestone.offer && (!DTC.Props || DTC.Props.atHome !== false) ? ' · anh Quân trả ' + DTC.Milestone.offerText() + ' (chỉ để xem, không bán)' : '';   // Chương 4 Bước 6A
-      const paper = DTC.Milestone && DTC.Milestone.paper && (!DTC.Props || DTC.Props.atHome !== false) ? ' · giấy tờ đứng tên mình' : '';   // 6B
-      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng' + (apts ? ' (có ' + apts + ' căn hộ)' : '') + ' · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý' + paper + quan);
+      // Phần của từng dãy (Chương 4 Bước 7A: có hai dãy thì cộng cả hai, mỗi dãy một dòng "Dãy trọ …")
+      const P = DTC.Props, ids = P && P.many ? P.owned : [P ? P.home : null], many = ids.length > 1;
+      const per = ids.map(id => {
+        const get = () => {
+          const T = DTC.Tenants.list();
+          return {
+            id, T, rooms: DTC.state.rooms.length, value: this.houseValue(), apts: DTC.Apts.list().filter(x => x.stage === 'done').length,
+            furn: DTC.Furnish.value, furnN: DTC.Furnish.on ? DTC.Furnish.count : 0,
+            owed: T.reduce((a, t) => a + (t.owedAmount || 0), 0), owers: T.filter(t => t.owedAmount > 0).map(t => t.call),
+            dep: T.reduce((a, t) => a + (t.deposit || 0), 0), staff: DTC.Staff.owed,
+          };
+        };
+        return id && many ? P.run(id, get) : get();
+      });
+      const home = per[0], tag = x => many ? ' (' + P.short(x.id) + ')' : '';
+      const quan = DTC.Milestone && DTC.Milestone.offer ? ' · anh Quân trả ' + DTC.Milestone.offerText() + ' (chỉ để xem, không bán)' : '';   // Chương 4 Bước 6A
+      const paper = DTC.Milestone && DTC.Milestone.paper ? ' · giấy tờ đứng tên mình' : '';   // 6B
+      const years = ' · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý';
+      for (const x of per) {
+        const first = x === home, br = DTC.state.branch;
+        const label = !many ? 'Dãy trọ' : first ? 'Dãy trọ hẻm 47' : 'Dãy trọ ' + P.title(x.id);
+        const bought = !first && br && br.own === x.id && br.paid ? ' · sang lại ' + U.moneyShort(br.paid) : '';
+        put(have, first ? 'nha' : 'nha-' + x.id, label, x.value, x.rooms + ' phòng' + (x.apts ? ' (có ' + x.apts + ' căn hộ)' : '') + bought + years + (first ? paper + quan : ''));
+      }
       put(have, 'kiot', 'Ki-ốt mặt bằng', this.kioskValue(), 'Ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền mặt bằng hợp lý');
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
@@ -64,19 +81,19 @@
       put(have, 'donha', 'Đồ đạc nhà mình', DTC.Home.value, 'Tính 30% tiền đã mua (đồ cũ bán lại rẻ)');
       put(have, 'xe', 'Xe cộ', DTC.Garage.value, DTC.Garage.valueNote);
       put(have, 'muon', 'Người thuê đang mượn', DTC.Garage.lent, s.home && s.home.xe ? s.home.xe.loans.filter(l => l.left > 0 && !l.warned).map(l => l.call).join(', ') : '');
-      put(have, 'bonoithat', 'Bộ nội thất trong phòng', DTC.Furnish.value, DTC.Furnish.on ? DTC.Furnish.count + ' bộ · tính 50% tiền đã mua' : '');   // Chương 3
-      const owed = T.reduce((a, t) => a + (t.owedAmount || 0), 0);
-      put(have, 'khat', 'Tiền phòng đang khất', owed, T.filter(t => t.owedAmount > 0).map(t => t.call).join(', '));
+      const sumOf = k => per.reduce((a, x) => a + x[k], 0), furnN = sumOf('furnN');
+      put(have, 'bonoithat', 'Bộ nội thất trong phòng', sumOf('furn'), furnN ? furnN + ' bộ · tính 50% tiền đã mua' : '');   // Chương 3
+      put(have, 'khat', 'Tiền phòng đang khất', sumOf('owed'), per.map(x => x.owers.length ? x.owers.join(', ') + tag(x) : '').filter(Boolean).join(' · '));
       const k = s.kiosk && s.kiosk.shop;
       if (k) put(have, 'matbang', 'Tiền mặt bằng chưa trả', k.owed, k.call);
       const l = DTC.Hui.line, parts = DTC.data.hui.parts;
       if (l && l.took == null) put(have, 'hui', 'Hụi cô Tư đã góp', l.paid * l.size, 'Góp ' + l.paid + '/' + parts + ' tháng, chưa hốt');
 
       put(owe, 'no', 'Nợ ngân hàng', s.debt, s.debt > 0 ? 'Trả ' + U.moneyShort(DTC.Chapters.debtPerMonth) + ' mỗi cuối tháng' : '');
-      put(owe, 'coc', 'Tiền cọc của người thuê', T.reduce((a, t) => a + (t.deposit || 0), 0), 'Trả lại khi dọn đi (trừ tiền còn nợ)');
+      put(owe, 'coc', 'Tiền cọc của người thuê', sumOf('dep'), 'Trả lại khi dọn đi (trừ tiền còn nợ)' + (many ? ' · ' + per.filter(x => x.dep > 0).map(x => P.short(x.id) + ' ' + U.moneyShort(x.dep)).join(', ') : ''));
       if (k) put(owe, 'cocmb', 'Tiền cọc mặt bằng', k.deposit, 'Trả ' + k.call + ' khi hết hợp đồng');
       put(owe, 'luong', 'Lương người làm tháng này', DTC.Helpers.owed, 'Trả cuối tháng theo ngày làm');
-      put(owe, 'luongDay', 'Lương người làm dãy trọ', DTC.Staff.owed, 'Trả cuối tháng theo ngày làm');
+      put(owe, 'luongDay', 'Lương người làm dãy trọ', sumOf('staff'), 'Trả cuối tháng theo ngày làm' + (many ? ' · cả ' + ids.length + ' dãy' : ''));
       if (l && l.took != null) put(owe, 'huino', 'Hụi đã hốt, còn phải góp', (parts - l.paid) * l.size, 'Còn ' + (parts - l.paid) + ' tháng × ' + U.moneyShort(l.size));
 
       const sum = L => L.reduce((a, x) => a + x.value, 0);

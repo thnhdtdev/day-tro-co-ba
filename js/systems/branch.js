@@ -4,7 +4,7 @@
 //   xong thì có dãy (Props.add) với người ở sẵn đúng như thẻ đã ghi. Một ngày sau, tới dãy đó thì chủ cũ bàn giao (tình huống
 //   sale.handover; chờ mình tới, trên Bản đồ có dấu "!"). Mỗi ván chỉ một dãy thứ hai, mua rồi ba chỗ kia đóng.
 // state.branch = { offers: { id: { rooms: { mã phòng: độ bền }, tenants: [{ room, type, dep, poor, owe }] } }, seen: { id: true },
-//                  buy: null | { id, at (ngày, Home.today), borrow }, own: null | id, hand: null | { id, due, sched, done },
+//                  buy: null | { id, at (ngày, Home.today), borrow, price }, own: null | id, paid (giá đã sang lại), hand: null | { id, due, sched, done },
 //                  full (dãy hai đã có lúc kín phòng) }
 // Người thuê có thêm: poor (sinh viên nghèo cô Liên cho ở rẻ), oldDebt (nợ từ thời chủ cũ), ramp { left, step } (lên giá dần),
 //   gop { left, per } (trả góp nợ cũ). Mục tiêu chương 4 hỏi ở đây (chapters.js GOALS).
@@ -159,9 +159,9 @@
       const c = this.check(id, loan);
       if (!c.ok) return c;
       const s = DTC.state, x = P().list[id], borrow = loan ? this.loanAmount(id) : 0;
-      DTC.Economy.add(-(this.price(id) - borrow), 'Sang lại dãy trọ ' + x.name, 'day2');
+      DTC.Economy.add(-(this.price(id) - borrow), 'Sang lại dãy trọ ' + x.name, 'day2', false, id);
       if (borrow > 0) { s.debt += borrow; DTC.emit('debt:change', { paid: 0, debt: s.debt }); }
-      S().buy = { id, at: today() + P().buy.days, borrow };
+      S().buy = { id, at: today() + P().buy.days, borrow, price: this.price(id) };
       DTC.emit('branch:buy', { id, borrow });
       return { ok: true, borrow };
     },
@@ -195,6 +195,7 @@
     // Sang tên xong: có dãy, phòng và người ở sẵn đúng như thẻ
     finish() {
       const b = S(), id = b.buy.id, o = this.offer(id), m = DTC.state.time.m, tx = !!this.sale(id).needFlag;
+      b.paid = b.buy.price || this.price(id);              // giá sang lại (tab Tài sản)
       b.buy = null;
       const book = DTC.Props.of(P().home).book || [];
       if (!DTC.Props.add(id, tx ? { rep: Math.round(DTC.Rival.rep * 100) / 100 } : {})) return;
@@ -279,7 +280,7 @@
       return { ok: rep >= at, text: label + ' ' + f(rep) + '/' + f(at) + ' sao' };
     },
     // Tháng lời nhiều nhất trong chương (đã khép sổ): thu − chi, không tính tiền Nhà mình
-    goalProfit(at) {
+    bestProfit() {
       const s = DTC.state, from = s.chapter.startM;
       let best = null;
       for (const h of s.history) {
@@ -288,6 +289,10 @@
         const net = h.income + h.spend - nha;
         if (best == null || net > best) best = net;
       }
+      return best;
+    },
+    goalProfit(at) {
+      const best = this.bestProfit();
       return { ok: best != null && best >= at, text: best == null ? 'chưa hết tháng nào' : 'tháng lời nhất ' + U.moneyShort(best) + '/' + U.moneyShort(at) };
     },
   });

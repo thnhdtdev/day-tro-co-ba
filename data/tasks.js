@@ -161,6 +161,58 @@ DTC.data.tasks = {
         ],
       },
     ],
+    // Chương 4 (Bước 7A2): đi xem → sang lại → quản lý → lấp kín → 4 sao → tháng lời 40 triệu → nhẹ nợ (KICH-BAN-CHUONG-4.md mục Việc Cô Ba giao)
+    4: [
+      {
+        id: 'di-xem', title: 'Đi xem chỗ bán lại', reward: { money: 2000000 },
+        goals: [
+          { now: 'seen', n: 3, text: 'Đi xem {n} chỗ bán lại (nút Bản đồ)' },
+          { count: 'situation', n: 3, text: 'Giải quyết {n} tình huống' },
+        ],
+      },
+      {
+        id: 'sang-lai', title: 'Có dãy thứ hai', reward: { money: 5000000 },
+        goals: [
+          { now: 'day2', n: 1, text: 'Sang lại một dãy (Bản đồ → chỗ đã xem)' },
+          { now: 'day2Hand', n: 1, text: 'Tới dãy mới nhận bàn giao từ chủ cũ' },
+        ],
+      },
+      {
+        id: 'quan-ly', title: 'Có người trông dãy', reward: { money: 4000000 },
+        goals: [
+          { now: 'day2Mgr', n: 1, text: 'Có quản lý ở dãy thứ hai (đứng ở dãy đó → Nâng cấp → Người làm)' },
+          { count: 'trip2', n: 2, text: 'Ghé dãy thứ hai {n} lần' },
+        ],
+      },
+      {
+        id: 'lap-kin-2', title: 'Lấp kín dãy thứ hai', reward: { money: 5000000 },
+        goals: [
+          { now: 'day2Full', n: 1, text: 'Dãy thứ hai kín phòng' },
+          { now: 'day2Sets', n: 3, text: 'Kê bộ nội thất cho {n} phòng ở dãy thứ hai' },
+        ],
+      },
+      {
+        id: 'sao-2', title: 'Dãy thứ hai 4 sao', reward: { money: 6000000 },
+        goals: [
+          { now: 'day2Rep', n: 4, text: 'Dãy thứ hai từ {n} sao' },
+          { count: 'goodReview', n: 3, text: 'Có {n} bài review tốt' },
+        ],
+      },
+      {
+        id: 'loi-40', title: 'Tháng lời 40 triệu', reward: { money: 6000000 },
+        goals: [
+          { now: 'bestNet', n: 40000000, text: 'Một tháng lời {n} (không tính tiền Nhà mình)' },
+          { streak: 'homeRep4', n: 2, text: 'Hẻm 47 giữ từ 4 sao {n} tháng liền' },
+        ],
+      },
+      {
+        id: 'nhe-no', title: 'Nhẹ nợ', reward: { money: 8000000 },
+        goals: [
+          { now: 'lowDebt', n: 1, text: 'Nợ ngân hàng còn dưới 80 triệu (bảng cuối tháng có nút trả thêm)' },
+          { streak: 'noOwe', n: 2, text: 'Không ai nợ tiền nhà {n} tháng liền' },
+        ],
+      },
+    ],
   },
 
   monthlyReward: 600000,
@@ -178,6 +230,9 @@ DTC.data.tasks = {
     // Chương 3 (Bước 8A)
     { id: 'dang-bai', count: 'adPost', n: 1, text: 'Đăng nhóm review tìm khách {n} lần', need: 'adPost' },
     { id: 'noi-that', count: 'setBuy', n: 1, text: 'Kê {n} bộ nội thất', need: 'furnish' },
+    // Chương 4 (Bước 7A2)
+    { id: 'ghe-day2', count: 'trip2', n: 2, text: 'Ghé dãy thứ hai {n} lần', need: 'day2' },
+    { id: 'sua-day2', count: 'fix2', n: 1, text: 'Sửa {n} đồ hư ở dãy thứ hai', need: 'broken2' },
   ],
 
   // Việc Cô Ba giao thêm: lúc nào cũng có đúng một việc đang làm, xong là có việc mới ngay (không chờ sang tháng).
@@ -197,6 +252,11 @@ DTC.data.tasks = {
   //   staff còn người làm chưa thuê · metroWork đang thi công metro.
   //   Tìm người làm (KICH-BAN-TUYEN-NGUOI.md Bước 4): chỉ số shopStaff (có người trông tiệm); việc hire nhận một người làm (mọi vị trí);
   //   need shopHire tiệm tìm người trông được · hireOpen còn việc chưa có người.
+  //   Chương 4 (Bước 7A2): chỉ số seen (chỗ bán lại đã đi xem; đã mua thì tính đủ 3) · day2 (có dãy thứ hai) · day2Hand (đã bàn giao) ·
+  //   day2Mgr (dãy hai có quản lý) · day2Full (dãy hai từng kín phòng, state.branch.full) · day2Sets (phòng dãy hai có bộ nội thất) ·
+  //   day2Rep (sao dãy hai) · bestNet (tháng lời nhất trong chương, Branch.bestProfit) · lowDebt (nợ dưới 80tr); việc trip2 đi tới dãy hai ·
+  //   fix2 / setBuy2 / rent2 sửa, kê bộ, cho thuê ở dãy hai · call trả lời quản lý gọi về; điều kiện cuối tháng homeRep4 hẻm 47 từ 4 sao;
+  //   need day2 · broken2 / furnish2 / empty2 (dãy hai có đồ hư / phòng chưa có bộ / phòng trống) · mgrAway (có dãy vắng chủ có quản lý).
   //   Giữa chừng hết điều kiện need mà chưa làm được chút nào (ví dụ người khác sửa mất đồ hư) thì đổi việc khác.
   side: {
     reward: 300000,          // việc trong chain
@@ -253,6 +313,13 @@ DTC.data.tasks = {
       { id: 'p-metro', count: 'metroSit', n: 1, text: 'Giải quyết 1 chuyện thi công metro', need: 'metroWork' },
       // Tìm người làm (KICH-BAN-TUYEN-NGUOI.md Bước 4)
       { id: 'p-tuyen', count: 'hire', n: 1, text: 'Nhận 1 người làm vào việc còn trống (Nâng cấp → Người làm)', need: 'hireOpen' },
+      // Chương 4 (Bước 7A2): dãy thứ hai
+      { id: 'p-ghe-day2', count: 'trip2', n: 1, text: 'Ghé dãy thứ hai 1 lần (nút Bản đồ)', need: 'day2' },
+      { id: 'p-sua-day2', count: 'fix2', n: 1, text: 'Sửa 1 đồ hư ở dãy thứ hai', need: 'broken2' },
+      { id: 'p-noi-that-2', count: 'setBuy2', n: 1, text: 'Kê 1 bộ nội thất ở dãy thứ hai', need: 'furnish2' },
+      { id: 'p-cho-thue-2', count: 'rent2', n: 1, text: 'Cho thuê 1 phòng ở dãy thứ hai (đứng ở dãy đó)', need: 'empty2' },
+      { id: 'p-nghe-goi', count: 'call', n: 1, text: 'Nghe quản lý gọi về, tự quyết 1 chuyện ở dãy vắng chủ', need: 'mgrAway' },
+      { id: 'p-sao-2', now: 'day2Rep', add: 0.2, step: 0.1, cap: 4.8, text: 'Dãy thứ hai đạt {n} sao', need: 'day2' },
     ],
   },
 };

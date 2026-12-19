@@ -1361,3 +1361,21 @@ button.sd-card:hover { border-color: #b98a4f; }
 .map-quick .big-btn.small { align-self: flex-start; }
 .mq-keep { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 24px; }
 .mq-keep .btn { font-size: 13px; padding: 3px 10px; }
+
+/* Chương 4 Bước 7A: Quản lý / Album theo dãy */
+.mg-days { margin: calc(var(--u) * 2px) 0 calc(var(--u) * 1px); flex-wrap: wrap; }
+.mg-days-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(var(--u) * 2px); margin-top: calc(var(--u) * 2px); }
+.mg-day.here { border-color: #2f8f6f; box-shadow: inset 0 0 0 calc(var(--u) * 0.5px) #2f8f6f; }
+.mg-day-head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 2px); }
+.mg-day-head b { font-size: 1.05em; }
+.mg-day-head span { font-size: 0.8em; color: #7a6a52; text-align: right; }
+.mg-day-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1px); margin: calc(var(--u) * 1.5px) 0; }
+.mg-day-n { display: flex; flex-direction: column; align-items: center; padding: calc(var(--u) * 1px) 0; border-radius: calc(var(--u) * 1.5px); background: #f6ecd9; }
+.mg-day-n b { font-size: 1.05em; }
+.mg-day-n span { font-size: 0.72em; color: #7a6a52; }
+.mg-day-n.good b { color: #2f8f6f; }
+.mg-day-n.bad b { color: #c0392b; }
+.mg-tsub.bad { color: #c0392b; }
+.ts-room.off { cursor: default; opacity: 0.85; }
+.ts-room.off:hover { border-color: #ead9b8; }
+@media (max-width: 600px) { .mg-days-grid { grid-template-columns: 1fr; } }

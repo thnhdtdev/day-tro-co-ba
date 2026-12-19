@@ -23,6 +23,10 @@
 
   // ----- Chỉ số hiện tại -----
   const rooms = () => DTC.state.rooms;
+  // Chương 4: dãy thứ hai (mã) và chạy fn trên dữ liệu dãy đó (không có dãy thì trả dflt)
+  const own2 = () => { const b = DTC.state.branch; return b && b.own && DTC.Props.has(b.own) ? b.own : null; };
+  const in2 = (fn, dflt) => { const id = own2(); return id ? DTC.Props.run(id, fn) : dflt; };
+  const at2 = () => { const id = own2(); return !!id && DTC.Props.cur === id; };      // đang tính trên dãy thứ hai (đứng đó hoặc Props.run)
   const NOW = {
     tenants: () => rooms().filter(r => r.tenant).length,
     money: () => DTC.state.money,
@@ -52,8 +56,25 @@
     aptRent: () => rooms().filter(r => r.tenant && DTC.Apts.isApt(r.id)).length,
     metroRun: () => (DTC.BigEvents.metroRunning ? 1 : 0),
     shopStaff: () => (DTC.Shop.staff ? 1 : 0),                                  // Tìm người làm (Bước 4)
+    seen: () => { const b = DTC.state.branch; return !b ? 0 : b.own || b.buy ? 3 : Object.keys(b.seen || {}).length; },   // Chương 4 (Bước 7A2)
+    day2: () => (own2() ? 1 : 0),
+    day2Hand: () => { const b = DTC.state.branch; return b && b.own && b.hand && b.hand.done ? 1 : 0; },
+    day2Mgr: () => in2(() => (DTC.Staff.get('quanly') ? 1 : 0), 0),
+    day2Full: () => (own2() && DTC.state.branch.full ? 1 : 0),
+    day2Sets: () => in2(() => DTC.Furnish.count, 0),
+    day2Rep: () => { const id = own2(); return id ? DTC.Props.of(id).rep : 0; },
+    bestNet: () => Math.max(0, DTC.Branch.bestProfit() || 0),
+    lowDebt: () => (DTC.state.debt < 80000000 ? 1 : 0),
   };
-  const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
+  const SHOW = { money: n => U.moneyShort(n), rep: n => n.toFixed(1).replace('.', ','), bestNet: n => U.moneyShort(n), day2Rep: n => n.toFixed(1).replace('.', ',') };      // cách hiện số
+  // Chỉ số có / chưa: hiện chữ thay vì 0/1 (Chương 4)
+  const SHOWX = {
+    day2: ok => (ok ? 'xong' : DTC.state.branch && DTC.state.branch.buy ? 'đang sang tên' : 'chưa'),
+    day2Hand: ok => (ok ? 'xong' : 'chưa'),
+    day2Mgr: ok => (ok ? 'xong' : 'chưa'),
+    day2Full: ok => (ok ? 'xong' : in2(() => rooms().filter(r => r.tenant).length + '/' + rooms().length + ' phòng', 'chưa có dãy')),
+    lowDebt: ok => (ok ? 'xong' : 'còn ' + U.moneyShort(DTC.state.debt)),
+  };
 
   // Điều kiện để bốc một việc (việc trong tháng, việc giao thêm)
   const NEED = {
@@ -76,6 +97,11 @@
     metroWork: () => DTC.BigEvents.metroWork,
     shopHire: () => !!DTC.Shop.canHire,                                         // Tìm người làm (Bước 4): tiệm cấp 2, tìm người trông được
     hireOpen: () => !!DTC.Hire && DTC.Hire.ready && DTC.Hire.openRoles.some(id => !DTC.Hire.worker(id)),   // còn việc chưa có người làm
+    day2: () => !!own2(),                                                       // Chương 4 (Bước 7A2)
+    broken2: () => in2(() => rooms().some(r => r.leak || (r.broken && r.broken.length)), false),
+    furnish2: () => in2(() => DTC.Furnish.on && rooms().some(r => !r.set), false),
+    empty2: () => in2(() => DTC.Viewing.emptyRooms().length > 0, false),
+    mgrAway: () => DTC.Props.owned.some(id => id !== DTC.Props.cur && DTC.Props.run(id, () => !!DTC.Staff.get('quanly'))),
   };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
@@ -88,12 +114,13 @@
     fullHouse: () => rooms().every(r => r.tenant),
     happy70: () => NOW.happyAvg() >= 70,
     rep4: () => DTC.state.rep >= 4,
+    homeRep4: () => DTC.Props.run(DTC.Props.home, () => DTC.state.rep >= 4),       // Chương 4: hẻm 47 (đứng dãy nào cũng tính hẻm 47)
   };
 
   // ----- Sự kiện → việc được đếm -----
   const COUNT = {
     'contract:sign': e => (e.months > 0 ? ['contract'].concat(e.months >= 12 ? ['contract12'] : []) : []),
-    'room:fix': e => (e.by ? [] : ['fix']),
+    'room:fix': e => (e.by ? [] : ['fix'].concat(at2() ? ['fix2'] : [])),
     'room:upgrade': () => ['upgrade'],
     'shop:sale': e => ['shopSale'].concat(e.sea ? ['shopSea'] : []),
     'shop:order': () => ['shopOrder'],
@@ -101,9 +128,10 @@
     'shared:upgrade': e => (e.level > 0 ? ['upgrade'] : []),
     'viewer:accepted': e => {
       const type = DTC.data.tenantTypes.find(x => x.id === e.viewer.type);
-      return ['rent'].concat(type && type.chapter >= 2 ? ['rentNew'] : [], e.viewer.special ? ['rentSpecial'] : []);
+      return ['rent'].concat(type && type.chapter >= 2 ? ['rentNew'] : [], e.viewer.special ? ['rentSpecial'] : [], at2() ? ['rent2'] : []);
     },
-    'situation:result': e => (e.choice != null ? ['situation'].concat(/^(mt-|ev-metro-thi)/.test(e.sit.id) ? ['metroSit'] : []) : []),
+    'situation:result': e => (e.choice != null ? ['situation'].concat(/^(mt-|ev-metro-thi)/.test(e.sit.id) ? ['metroSit'] : [],
+      e.inst && e.inst.prop && e.inst.prop !== DTC.Props.standing ? ['call'] : []) : []),          // Chương 4: tự quyết chuyện dãy vắng chủ (quản lý gọi)
     'life:merge': () => ['couple'],
     'life:change': e => (e.change && e.change.id === 'cuoi' ? ['couple'] : []),
     'review:post': e => (e.post.stars >= 4 ? ['goodReview'] : []),
@@ -117,12 +145,13 @@
     'xe:change': e => (e.kind !== 'car' ? ['xeBuy'] : []),                     // mua xe máy, xe chở hàng, phụ kiện
     'xe:car': () => ['xeBuy'],                                                   // mua ô tô
     'ads:post': () => ['adPost'],                                                // Chương 3 (Bước 8A)
-    'furnish:change': e => (e.set ? ['setBuy'] : []),
+    'furnish:change': e => (e.set ? ['setBuy'].concat(at2() ? ['setBuy2'] : []) : []),
+    'prop:change': e => (own2() && e.to === own2() ? ['trip2'] : []),            // Chương 4 (Bước 7A2): đi tới dãy thứ hai
     'hire:take': () => ['hire'],                                                 // Tìm người làm (Bước 4)
   };
 
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;     // ngày thứ mấy kể từ đầu game
-  const fillText = g => g.text.replace('{n}', g.now === 'money' ? U.moneyShort(g.n) : g.n);
+  const fillText = g => g.text.replace('{n}', g.now === 'money' || g.now === 'bestNet' ? U.moneyShort(g.n) : g.n);
 
   DTC.module('Tasks', {
     newGame(s) { s.tasks = { ch: 0, g: 0, c: {}, st: {}, ok: {}, log: [], month: null, side: { cur: null, done: [], k: 0, last: null, skip: [] } }; },
@@ -177,7 +206,8 @@
       const have = g.now ? NOW[g.now]() : g.count ? t.c[g.count] || 0 : t.st[g.streak] || 0;
       const fmt = SHOW[g.now] || (x => String(x));
       const ok = done || have >= g.n;
-      return { text: fillText(g), have, n: g.n, done: ok, show: fmt(ok ? g.n : Math.min(have, g.n)) + '/' + fmt(g.n), streak: !!g.streak };
+      const show = g.now && SHOWX[g.now] ? SHOWX[g.now](ok) : fmt(ok ? g.n : Math.min(have, g.n)) + '/' + fmt(g.n);
+      return { text: fillText(g), have, n: g.n, done: ok, show, streak: !!g.streak };
     },
 
     // Xét mục nào xong; xong hết nhóm thì chờ bấm Nhận thưởng. Gọi mỗi ngày, mỗi khi đếm việc, cuối tháng

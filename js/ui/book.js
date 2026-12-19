@@ -2,6 +2,7 @@
 //   Đang ở · Đã dọn đi · Quan hệ trong dãy.
 //   Mỗi người có dòng thời gian (V2 Bước 3, js/systems/life.js): dọn vào, ký hợp đồng, ra trường, yêu, cưới, có con, dọn đi…
 //   Mốc nào đổi ngoại hình thì có ảnh chân dung lúc đó (đổi trang phục, địu em bé…).
+//   Chương 4 (Bước 7A, có từ hai dãy): nút chọn dãy ở trên, cả bảng vẽ trong Props.run(dãy chọn) (người thuê, sổ đã dọn đi, quan hệ là của từng dãy).
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
@@ -42,10 +43,24 @@
     return tl;
   }
 
+  let prop = null;             // Chương 4: dãy đang xem (null = dãy đang đứng)
   function render() {
-    const s = DTC.state, card = $('book-card');
+    const P = DTC.Props, card = $('book-card');
     card.innerHTML = '';
     card.appendChild(el('h2', null, 'Album người thuê'));
+    if (!P.many) { body(card); return; }
+    if (!prop || !P.has(prop)) prop = P.cur;
+    const days = el('div', 'tcard-actions mg-days');
+    for (const id of P.owned) {
+      const label = (id === P.cur ? '📍 ' : '') + (id === P.home ? 'Hẻm 47' : P.title(id));
+      days.appendChild(btn('pill btn' + (prop === id ? ' on' : ''), label, () => { if (prop === id) return; DTC.Sound.play('click'); prop = id; render(); }));
+    }
+    card.appendChild(days);
+    P.run(prop, () => body(card));
+  }
+
+  function body(card) {
+    const s = DTC.state;
     const months = (from, to) => Math.max(1, to - from + 1);
     const now = DTC.Tenants.list().sort((a, b) => a.room.localeCompare(b.room));
 
@@ -98,9 +113,12 @@
   DTC.module('Book', {
     init() {
       $('book').addEventListener('click', e => { if (e.target.id === 'book') $('book').hidden = true; });   // bấm ra ngoài: đóng
-      DTC.UI.live('book', render, ['day:start', 'tenant:in', 'tenant:out', 'rel:change', 'trait:reveal']);   // bảng không dừng game: có chuyện thì vẽ lại
+      DTC.UI.live('book', render, ['day:start', 'tenant:in', 'tenant:out', 'rel:change', 'trait:reveal', 'prop:change']);   // bảng không dừng game: có chuyện thì vẽ lại
     },
-    open() {
+    // id (Chương 4): mở sẵn dãy đó (mặc định dãy đang đứng) · which: 'now' | 'left' | 'rel'
+    open(id, which) {
+      prop = id || null;
+      if (which) tab = which;
       render();
       $('book').hidden = false;
     },
