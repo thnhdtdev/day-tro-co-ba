@@ -10,7 +10,7 @@
 //     thưởng nhỏ (trum: uy tín khu phố, tam: người thuê hẻm 47 vui), giấy tờ dãy trọ (paper). Lời Cô Ba: outro() (coba.js).
 //   - Danh hiệu: Milestone.title (bảng Quản lý, dòng dưới ảnh chủ trọ). Giấy tờ: Profile.balance ghi "giấy tờ đứng tên mình".
 // state.milestone = { broker: { price, ask (lần hỏi 1 | 2), answer: null | 'giu' | 'hut' | 'cho' | 'im', m (tháng trả lời) }, coba (điểm Cô Ba), talk: { kind, until },
-//                     nhac (đã gọi nhắc), mark: null | { id, both (đạt cả trum lẫn tam), paper, m, goals (số mục tiêu đạt) }, shown (đã xem cắt cảnh + lời Cô Ba), best (sao cao nhất hẻm 47) }
+//                     nhac (đã gọi nhắc), freeEarly (đầu tháng còn freeLeft tháng hết chương: đã hết nợ chưa; Ông trùm cần true), mark: null | { id, both (đạt cả trum lẫn tam), paper, m, goals (số mục tiêu đạt) }, shown (đã xem cắt cảnh + lời Cô Ba), best (sao cao nhất hẻm 47) }
 // Sự kiện: milestone:broker { answer } · milestone:nhac { lines } · milestone:mark { mark }
 (function () {
   const U = DTC.util;
@@ -25,7 +25,7 @@
     // Sao cao nhất hẻm 47 (bảng Tổng kết 4 năm; ván cũ tính từ lúc cập nhật)
     trackBest() { if (!this.ready) return; const r = this.stars(DTC.Props ? DTC.Props.home : null) ?? DTC.state.rep; if (r > (S().best || 0)) S().best = r; },
     init() {
-      DTC.on('month:start', () => this.monthStart());
+      DTC.on('month:start', () => { this.freeCheck(); this.monthStart(); });
       DTC.on('day:start', () => { this.nhacCheck(); this.trackBest(); });
       DTC.on('chapter:end', ({ chapter, goals }) => { if (chapter.n === 4) this.judge(goals); });
     },
@@ -39,6 +39,12 @@
     // Người ở lâu nhất hẻm 47 (năn nỉ)
     longest() {
       return home(() => DTC.Tenants.list().filter(t => t.leavingAt == null).sort((a, b) => a.since - b.since || (a.id === 'bac-sau' ? -1 : 1))[0] || null);
+    },
+    // Ông trùm phải hết nợ sớm: đầu tháng còn freeLeft tháng (Cô Ba về) mà còn nợ thì trượt (trả đúng hạn không trả thêm thì nợ hết đúng tháng cuối)
+    freeCheck() {
+      const s = DTC.state;
+      if (!this.ready || s.chapter.n !== 4 || s.chapter.done[4] || DTC.Chapters.monthsLeft !== D().marks[0].freeLeft) return;
+      S().freeEarly = s.debt <= 0;
     },
     // Đầu tháng: đã "Để con suy nghĩ" thì tới tháng againAt hỏi lại lần cuối
     monthStart() {
@@ -94,9 +100,9 @@
     check() {
       const s = DTC.state, P = DTC.Props, own = DTC.Branch.own, M = D().marks;
       const homeRep = this.stars(P.home), twoRep = this.stars(own);
-      const trum = twoRep != null && s.debt <= 0 && homeRep >= M[0].rep && twoRep >= M[0].rep;
+      const trum = twoRep != null && s.debt <= 0 && S().freeEarly !== false && homeRep >= M[0].rep && twoRep >= M[0].rep;
       const tam = homeRep >= M[1].rep && this.longStay();
-      return { trum, tam, homeRep, twoRep, debt: Math.max(0, s.debt) };
+      return { trum, tam, homeRep, twoRep, debt: Math.max(0, s.debt), late: S().freeEarly === false };
     },
     get mark() { return this.ready ? S().mark : null; },
     get title() { const k = this.mark, x = k && D().marks.find(z => z.id === k.id); return x ? x.title : null; },

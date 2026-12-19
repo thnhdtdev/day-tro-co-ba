@@ -8,11 +8,15 @@
 //         ch3 (vay xây tầng 3, 1 căn hộ, chú Bốn + chị Út, tìm khách, bộ nội thất hợp gu) · ch3dautu (tự bỏ tiền tầng 3, 2 căn hộ, đủ 4 người làm)
 //         Tìm người làm (Bước 4): tiemgioi / tiemre / tiemcu (Chương 1–2, người chơi không đứng quầy, người trông tiệm giỏi nhất / rẻ nhất / bé Ngân) ·
 //         ch3re (như ch3tuyen mà nhận người lương thấp nhất) · ch3tuyen (như ch3dautu mà tìm người qua đăng nhóm, nhận người bậc cao nhất, cho lên bậc) · ch3trungtam (qua trung tâm)
+//         Chương 4 (Bước 7D, chạy tới hết Chương 4, ~50 tháng; nền như ch3): ch4luoi (không mua dãy hai) · ch4dh / ch4kcn / ch4tt / ch4tx
+//         (sang lại khu đó, thiếu thì vay, thuê quản lý người quen, ghé dãy hai ngày 8 và 20 mỗi tháng) · ch4trum (như ch4dh mà trả thêm nợ ở bảng
+//         cuối tháng, chừa 30tr: đi đường Ông trùm) · ch4bo (như ch4dh mà không thuê quản lý, không ghé, không nâng cấp: dãy hai bỏ bê).
+//         Các kiểu mua dãy (trừ ch4bo) nâng cấp phòng dãy hai khi dưới 4,3 sao (ch4.up), tối đa 4 món mỗi tháng. Kết quả: KICH-BAN-CHUONG-4.md Bước 7 (7D)
 //   In tiền mỗi quý, tháng lên từng hạng nhà / cấp nhà, số tháng âm tiền. Bot chơi trong trang: tools/bot/bot-core.js, chi tiêu nhà: pol-home.js.
 const { chromium } = require('playwright-core');
 (async () => {
   const [seed = '11', months = '72', kind = 'menha'] = process.argv.slice(2);
-  const KIND = {
+  const KINDS = {
     day: { roomUp: false },
     nangphong: { roomUp: true },
     nha30: { roomUp: false, home: true, FRAC: [0.3, 0.3, 0.3], SAVE: 0 },
@@ -27,7 +31,19 @@ const { chromium } = require('playwright-core');
     tiemre: { roomUp: false, opts: { tang2: 'vay', staff: true, hire: 'nhom', pick: 'cheap', lazyShop: true } },
     tiemcu: { roomUp: false, opts: { tang2: 'vay', staff: true, lazyShop: true } },
     ch3trungtam: { roomUp: false, opts: { tang2: 'vay', tang3: 'tien', canho: 2, staff: ['quanly', 'tho', 'don', 'baove'], ads: true, sets: true, hire: 'trungtam', tnUp: true } },
-  }[kind];
+  };
+  const CH3 = { tang2: 'vay', tang3: 'vay', canho: 1, staff: ['tho', 'don'], ads: true, sets: true, until: 4 };
+  const c4 = (ch4, base) => ({ roomUp: false, opts: Object.assign({}, base || CH3, { ch4 }) });
+  Object.assign(KINDS, {
+    ch4luoi: c4({ buy: null }, { tang2: 'vay', until: 4 }),
+    ch4dh: c4({ buy: 'dh', mgr: true, visit: [8, 20], up: true }),
+    ch4kcn: c4({ buy: 'kcn', mgr: true, visit: [8, 20], up: true }),
+    ch4tt: c4({ buy: 'tt', mgr: true, visit: [8, 20], up: true }),
+    ch4tx: c4({ buy: 'tx', mgr: true, visit: [8, 20], up: true }),
+    ch4trum: c4({ buy: 'dh', mgr: true, visit: [8, 20], up: true, pay: 30e6 }),
+    ch4bo: c4({ buy: 'dh' }),
+  });
+  const KIND = KINDS[kind];
   if (!KIND) { console.log('Kiểu không có: ' + kind); process.exit(1); }
   const b = await chromium.launch({ executablePath: process.env.EXE || undefined });
   const p = await (await b.newContext({ viewport: { width: 1000, height: 700 } })).newPage();
@@ -54,10 +70,22 @@ const { chromium } = require('playwright-core');
     for (const x of c3) console.log('  T' + x.k3 + ' · tiền ' + tr(x.money) + (x.debt ? ' · nợ ' + tr(x.debt) : '') + ' · dư ' + tr(x.net) + ' · người thuê ' + x.tenants + ' · bỏ đi mùa metro ' + x.metroLost + ' · sao ' + x.rep.toFixed(1) + (x.staff ? ' · người làm ' + x.staff : '') + (x.sets ? ' · bộ ' + x.sets : ''));
     console.log('Mục tiêu Chương 3: ' + JSON.stringify(r.ch3done || r.ch3goals));
   }
+  // Chương 4: từng tháng (dư cả hai dãy, lời riêng dãy hai theo byProp), mục tiêu, cột mốc
+  const c4m = r.months.filter(x => x.ch === 4);
+  if (c4m.length) {
+    console.log('Chương 4 (T là tháng trong chương):');
+    for (const x of c4m) {
+      const d2 = x.own && x.byProp && x.byProp[x.own] ? x.byProp[x.own][0] + x.byProp[x.own][1] : null;
+      console.log('  T' + x.k3 + ' · tiền ' + tr(x.money) + (x.debt ? ' · nợ ' + tr(x.debt) : '') + ' · dư ' + tr(x.net) + ' · hẻm 47 ' + x.ten1 + ' ' + x.rep1.toFixed(1) + '★'
+        + (x.own ? ' · ' + x.own + ' ' + x.ten2 + ' ' + x.rep2.toFixed(1) + '★' + (d2 != null ? ' lời ' + tr(d2) : '') : ''));
+    }
+    console.log('Mục tiêu Chương 4: ' + JSON.stringify(r.ch4done || r.ch4goals) + ' · cột mốc ' + JSON.stringify(r.mark) + ' · anh Quân ' + r.broker + ' · nâng cấp dãy hai ' + r.up2 + ' lần');
+  }
   // Lời lỗ theo nguồn (history[].by: { nguồn: [thu, chi] }), trung bình mỗi tháng của từng chương
   const NAME = { phong: 'tiền phòng', diennuoc: 'điện nước', matbang: 'ki-ốt', chothue: 'cho thuê chỗ', tiem: 'tiệm tạp hoá', hui: 'hụi', coc: 'cọc',
     sua: 'sửa chữa', nangcap: 'nâng cấp', nguoiLam: 'người làm dãy', quangCao: 'tìm khách', tinhhuong: 'tình huống', nha: 'nhà mình', no: 'trả nợ', khac: 'khác', coba: 'Cô Ba thưởng' };
-  for (const ch of [1, 2, 3]) {
+  NAME.day2 = 'sang lại dãy';
+  for (const ch of [1, 2, 3, 4]) {
     const L = r.months.filter(x => x.ch === ch && x.by);
     if (!L.length) continue;
     const sum = {};

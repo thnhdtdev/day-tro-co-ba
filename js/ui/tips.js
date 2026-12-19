@@ -52,12 +52,12 @@
     'chuong-3': { poll: () => DTC.Chapters.n >= 3 && S().chapter.intro },
     'metro': { poll: () => !me() && DTC.Chapters.n >= 3 && DTC.BigEvents.metroWork },
     'metro-chay': { poll: () => !me() && DTC.Chapters.n >= 3 && DTC.BigEvents.metroRunning },
-    'tang3': { poll: () => !me() && has('tang3') && S().built.tang2 && !S().built.tang3 && !S().construction && DTC.Construction.canPermit('tang3') },
+    'tang3': { poll: () => !me() && has('tang3') && DTC.Construction.here && S().built.tang2 && !S().built.tang3 && !S().construction && DTC.Construction.canPermit('tang3') },
     'can-ho': { poll: () => !me() && DTC.Apts.on && !DTC.Apts.list().length && DTC.Viewing.emptyRooms().some(id => DTC.Apts.partners(id).length) },
     'nguoi-lam-day': { poll: () => !me() && DTC.Staff.on && !DTC.Staff.ids().length && S().time.m > S().chapter.startM },
     'bo-noi-that': { on: 'room:tap', match: () => DTC.Furnish.on && !DTC.UI.modalOpen, over: true },
     // Mua bộ nội thất mà chưa xây tầng 3, tiền còn dưới giá tầng 3: nhắc để dành xây trước (mục tiêu Chương 3)
-    'tang3-truoc': { on: 'furnish:change', match: e => !!e.set && has('tang3') && !S().built.tang3 && !(S().construction && S().construction.key === 'tang3')
+    'tang3-truoc': { on: 'furnish:change', match: e => !!e.set && has('tang3') && DTC.Construction.here && !S().built.tang3 && !(S().construction && S().construction.key === 'tang3')
       && S().money < DTC.data.house.builds.tang3.price, over: true },
     'tim-khach': { poll: () => !me() && DTC.Ads.on && !S().ads.sign && DTC.Viewing.emptyRooms().length > 0 && !S().viewing.list.length },
     // Chương 4 (Bước 7B)

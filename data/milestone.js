@@ -36,8 +36,9 @@ DTC.data.milestone = {
   longStay: 36,                 // "Chủ trọ có tâm": có người đang ở hẻm 47 từ 36 tháng (bác Sáu ở với Cô Ba mười năm: luôn tính)
   paperGoals: 3,                // Năm thứ tư: trao giấy tờ khi đạt từ 3/4 mục tiêu chương
   marks: [
-    { id: 'trum', name: 'Ông trùm phòng trọ hẻm 47', title: 'Ông trùm hẻm 47', rep: 4, hood: 5,
-      need: 'Có hai dãy, hết nợ ngân hàng, cả hai dãy từ 4 sao',
+    // freeLeft: đầu tháng còn bấy nhiêu tháng hết chương (Cô Ba về) phải hết nợ ngân hàng rồi (trả thêm sớm ở nút Trả nợ)
+    { id: 'trum', name: 'Ông trùm phòng trọ hẻm 47', title: 'Ông trùm hẻm 47', rep: 4, hood: 5, freeLeft: 2,
+      need: 'Có hai dãy, hết nợ ngân hàng trước khi Cô Ba về 2 tháng, cả hai dãy từ 4 sao',
       outro: ['Cô về tới đầu hẻm mà cả xóm ra đón, cô Tư bày tiệc từ trưa tới tối.',
         'Bốn năm trước con nhận dãy trọ với cục nợ. Giờ con có hai dãy, hết nợ, chỗ nào cũng 4 sao.',
         'Giấy tờ dãy trọ cô sang tên con luôn rồi đó. Từ nay con là chủ thiệt, không phải giữ giùm cô nữa.'] },
@@ -67,7 +68,7 @@ DTC.data.milestone = {
     open: 'Alo con! Hai tháng nữa cô về đó nghen. Cô muốn coi con làm ăn sao, rồi cô tính chuyện giấy tờ dãy trọ.',
     trum: 'Có hai dãy, hết nợ ngân hàng, dãy nào cũng từ 4 sao là cô mở tiệc cả hẻm luôn.',
     tam: 'Hẻm mình từ 4,5 sao, có người ở lâu năm với mình là cô vui nhất.',
-    debt: 'Còn nợ ngân hàng {no} đó con, ráng trả bớt nha.',
+    debt: 'Còn nợ ngân hàng {no} đó con. Cô muốn về thấy con hết nợ từ sớm, ráng trả hết trong tháng này nha, cuối tháng có nút Trả nợ đó.',
     close: 'Con cứ làm như mọi năm, cô về là cô vui rồi.',
   },
 

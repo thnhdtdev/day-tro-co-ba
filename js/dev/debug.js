@@ -48,7 +48,7 @@
 //                        · =tu: hết lượt gọi tháng này, anh Phát tự xử · =khong: không ai quản lý, chỉ báo tin · =cho: chuyện lớn chờ mình tới
 //                        · =ngan: bé Ngân (Giỏi) xin lên quản lý Làng Đại Học · =phat: anh Phát (hẻm 47) xin chuyển qua · =tuyen: tìm người ở Làng Đại Học
 //   ?khu=dh-o-ghep       Chương 4 Bước 4B: có dãy của khu đó (dh / kcn / tt) 5 người thuê, đứng ở đó, tình huống khu hiện liền
-//   ?cotmoc=trum         Chương 4 Bước 6B: có Làng Đại Học 4 người, hết chương liền, Cô Ba về xét cột mốc (=trum ông trùm · =tam có tâm · =ca đạt cả hai
+//   ?cotmoc=trum         Chương 4 Bước 6B: có Làng Đại Học 4 người, hết chương liền, Cô Ba về xét cột mốc (=trum ông trùm · =tre hết nợ trễ, không thành ông trùm · =tam có tâm · =ca đạt cả hai
 //                        · =nam4 năm thứ tư · =nhac tháng 9, Cô Ba gọi nhắc liền)
 //   ?moigioi             Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 hiện liền (=ban: đã bấm Bán, Cô Ba gọi liền · =lai: đã "Để em suy nghĩ", hỏi lần cuối liền)
 //   ?omay                Chương 4 Bước 5B: Ổ Mây Co-living mở ở Trọ Xanh, chị Diễm đứng trước (=hoa đã hợp tác · =khai / live / hoptac tình huống chị Diễm hiện liền
@@ -711,7 +711,8 @@
         else {
           const home = P.of(P.home);
           const rep = (o, n) => { o.reviews = Array.from({ length: 12 }, () => ({ m: s.time.m, stars: n, weight: 1 })); o.repMod = 0; o.rep = n; };   // sao bền (game tính lại từ đánh giá)
-          if (v === 'trum' || v === 'ca') { s.debt = 0; rep(home, v === 'ca' ? 4.6 : 4.2); rep(two, 4.1); }
+          if (v === 'trum' || v === 'ca') { s.debt = 0; s.milestone.freeEarly = true; rep(home, v === 'ca' ? 4.6 : 4.2); rep(two, 4.1); }
+          else if (v === 'tre') { s.debt = 0; s.milestone.freeEarly = false; rep(home, 4.2); rep(two, 4.1); }   // hết nợ mà trễ: không thành Ông trùm
           else if (v === 'tam') { rep(home, 4.6); rep(two, 3.4); }
           else { rep(home, 3.6); rep(two, 3.2); }
           if (v === 'ca') s.milestone.broker.answer = 'giu';

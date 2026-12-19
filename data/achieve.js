@@ -91,7 +91,7 @@ DTC.data.achieve = {
     { id: 'd-di-ve', group: 'day', sec: 'hai', name: 'Đi đi về về', text: 'Chạy qua lại giữa các dãy 30 chuyến.', need: 30 },
     { id: 'd-chuong-4', group: 'day', sec: 'hai', name: 'Chương 4 trọn vẹn', text: 'Đạt hết mục tiêu Chương 4.' },
     // Cột mốc năm thứ tư (Chương 4 Bước 6, data/milestone.js)
-    { id: 'd-ong-trum', group: 'day', sec: 'moc', name: 'Ông trùm hẻm 47', text: 'Hết Chương 4: có hai dãy, hết nợ ngân hàng, cả hai dãy từ 4 sao.' },
+    { id: 'd-ong-trum', group: 'day', sec: 'moc', name: 'Ông trùm hẻm 47', text: 'Hết Chương 4: có hai dãy, hết nợ ngân hàng trước khi Cô Ba về 2 tháng, cả hai dãy từ 4 sao.' },
     { id: 'd-co-tam', group: 'day', sec: 'moc', name: 'Chủ trọ có tâm', text: 'Hết Chương 4: hẻm 47 từ 4,5 sao, có người ở với mình từ 3 năm.' },
     { id: 'd-nam-4', group: 'day', sec: 'moc', name: 'Năm thứ tư', text: 'Làm chủ trọ tròn bốn năm, Cô Ba về thăm.' },
     { id: 'd-giu-nha', group: 'day', sec: 'moc', name: 'Giữ nhà cho Cô Ba', text: 'Anh Quân trả giá cao mà vẫn không bán hẻm 47.' },

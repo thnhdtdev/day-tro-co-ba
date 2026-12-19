@@ -77,7 +77,7 @@ js/systems/           LOGIC game (không vẽ, không HTML)
   utility.js          điện nước theo đồng hồ: số điện theo kiểu người + đồ trong phòng, thu giá nhà nước / giá cao
   rent.js             cuối tháng: gõ cửa thu tiền, khất / né mặt / trừ cọc, trả ngân hàng, thua khi âm 2 tháng
   neighbors.js        hàng xóm: điểm hợp nhau, quan hệ riêng từng cặp, đổi phòng, bác Sáu kể chuyện
-  construction.js     xây thêm (tầng 2, tầng 3): vay / tự bỏ tiền, xin giấy, thi công, phòng mới; unlocked(key) / permitLevel / canPermit (tầng 3 cần uy tín 50); parts: thi công, tầng ngay dưới công trường, tính chất tầng 3 (data/house.js top3); viewerMul (hưu trí xem tầng 3 ×0,8)
+  construction.js     xây thêm (tầng 2, tầng 3): vay / tự bỏ tiền, xin giấy, thi công, phòng mới; unlocked(key) / permitLevel / canPermit (tầng 3 cần uy tín 50); parts: thi công, tầng ngay dưới công trường, tính chất tầng 3 (data/house.js top3); viewerMul (hưu trí xem tầng 3 ×0,8); chỉ hẻm 47 xây (here), sang tháng lúc đứng dãy khác vẫn tính tiến độ hẻm 47
   upkeep.js           độ bền hao, hư vặt, người biết sửa tự sửa, sửa chữa, nâng cấp theo bậc (phòng + chung), wifi/máy giặt hằng tháng; sharedLines() (dòng có requires như Sân thượng chỉ hiện khi đã xây), Sân thượng: roofJoy / roofLove / rau lên kệ tiệm
   happiness.js        hài lòng hằng tháng, nét riêng lộ ra, báo dọn đi, dọn đi, tự chấm sao
   reviews.js          nhóm review: bài đăng, bình luận (mỗi bài là một đánh giá gấp 3)

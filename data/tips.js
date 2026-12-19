@@ -374,7 +374,7 @@ DTC.data.tips = {
     { id: 'nam-thu-4', title: 'Năm thứ tư', icon: 'star', lock: 'day2', lines: [
       'Giữa năm anh Quân môi giới hỏi mua dãy hẻm 47 giá cao. Dãy của Cô Ba giao, giữ hay không là chuyện của con, mà cả hẻm đều đang nhìn.',
       'Tháng 9 Cô Ba gọi nhắc: hai tháng nữa cô về coi con làm ăn sao.',
-      'Hết chương Cô Ba về, có ba cột mốc: Ông trùm hẻm 47 (có hai dãy, hết nợ ngân hàng, cả hai dãy từ 4 sao) · Chủ trọ có tâm (hẻm 47 từ 4,5 sao và có người ở từ 3 năm) · Năm thứ tư (còn lại).',
+      'Hết chương Cô Ba về, có ba cột mốc: Ông trùm hẻm 47 (có hai dãy, hết nợ ngân hàng trước khi Cô Ba về 2 tháng, cả hai dãy từ 4 sao; chỉ trả đúng hạn thì thường không kịp, nhớ trả thêm sớm ở nút Trả nợ) · Chủ trọ có tâm (hẻm 47 từ 4,5 sao và có người ở từ 3 năm) · Năm thứ tư (còn lại).',
       'Cột mốc lớn thì Cô Ba sang tên giấy tờ dãy trọ, có danh hiệu ở bảng Quản lý. Năm thứ tư mà đạt từ 3/4 mục tiêu chương cũng được sang tên.',
     ] },
   ],
