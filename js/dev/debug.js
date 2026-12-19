@@ -33,6 +33,7 @@
 //   ?khupho=70           vào Chương 2, uy tín khu phố = 70; hàng xóm nhờ việc ngay (không có số: giữ 30)
 //   ?doithu              Trọ Xanh mở ngay, chuỗi chuyện chú Hai hẹn hết trong vài ngày (khai trương, review giả, câu khách, bắt tay)
 //   ?sukien=ngap         sự kiện lớn xảy ra ngay: ngap · matdien · metrotin · thicong · metrochay · moduong
+//                        · =conghep: Chương 4, đã nhận bồi thường mở rộng đường, cổng hẻm 47 hẹp sẵn
 //   ?metro               Chương 3, metro đang thi công (bỏ qua hộp khởi công). ?metro=khoicong: hộp khởi công hiện ngay
 //                        ?metro=tru / dam / xong / chaythu / chay: tuyến metro trên cảnh tới giai đoạn đó · ?metro=mt: 8 tình huống thi công hẹn liền
 //                        ?metro=moigioi: anh Quân môi giới hỏi mua liền · ?metro=tanggia: metro chạy + Cô Ba hỏi tăng giá người trả thấp liền
@@ -378,6 +379,10 @@
         if (s.chapter.n < 2) DTC.Chapters.jump(2);
         const id = { ngap: 'ev-ngap', matdien: 'ev-mat-dien', metrotin: 'ev-metro-tin', thicong: 'ev-metro-thi-cong', metrochay: 'ev-metro-chay', moduong: 'ev-mo-duong' }[p.sukien];
         if (id) DTC.Situations.schedule(id, null, null, s.time.day + s.time.t + 0.05);
+        if (p.sukien === 'conghep') {
+          if (s.chapter.n < 4) DTC.Chapters.jump(4);
+          DTC.BigEvents.effect({ event: 'moDuong' });
+        }
       }
       if (p.kiot !== null) {                          // ki-ốt mặt bằng: cải tạo xong, có người hỏi thuê (hoặc có sẵn tiệm)
         if (s.chapter.n < 2) DTC.Chapters.jump(2);

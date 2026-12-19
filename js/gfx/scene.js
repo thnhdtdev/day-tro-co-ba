@@ -24,9 +24,16 @@
   const part = (name, ...a) => away() && DTC.BranchScene.part(name, ...a);
   const look = (name, def) => (away() && DTC.BranchScene.look(name)) || def;
 
+  // Khung cổng đang vẽ. Chương 4 mở rộng đường (BigEvents.gateCut): ở hẻm 47 trụ trái dời vô, cổng hẹp lại, bảng tên dời theo
+  function gateBox() {
+    const c = !away() && DTC.BigEvents && DTC.state && DTC.state.events ? DTC.BigEvents.gateCut : 0;
+    return c ? { x: D.gate.x + c, w: D.gate.w - c, cut: c } : D.gate;
+  }
+
   DTC.Scene = {
     selected: null,       // id phòng đang chọn (viền sáng)
     get gateOpen() { const h = DTC.Clock.hour; return h >= 5 && h < 23; },
+    gateBox,              // furnish-art (bảng CÒN PHÒNG), upgrade-art (khoá, camera) vẽ theo cổng này
   };
 
   // ---------- Trời ----------
@@ -119,10 +126,16 @@
     }
 
     // Vỉa hè hai bên dãy trọ (ngang hành lang)
-    R(g, v.left, D.floorY, Math.max(0, D.gate.x - v.left), D.groundY - D.floorY, '#a59d90');
+    const GB = gateBox();
+    R(g, v.left, D.floorY, Math.max(0, GB.x - v.left), D.groundY - D.floorY, '#a59d90');
     R(g, X1 + 56, D.floorY, Math.max(0, v.right - X1 - 56), D.groundY - D.floorY, '#a59d90');
+    if (GB.cut) {                                                // mở rộng đường: phần cổng cũ thành vỉa hè mới (xi măng còn sáng màu)
+      const cx = D.gate.x, h = D.groundY - D.floorY;
+      R(g, cx, D.floorY, GB.cut, h, '#bdb6a9'); R(g, cx, D.floorY, GB.cut, 1, '#cfc9bd');
+      R(g, cx + GB.cut - 1, D.floorY, 1, h, '#968e82'); R(g, cx, D.floorY + 8, GB.cut, 1, '#a9a295');
+    }
     // Hành lang lát gạch (cổng → sân phơi)
-    const hx0 = D.gate.x, hx1 = D.yard.x + D.yard.w;
+    const hx0 = GB.x, hx1 = D.yard.x + D.yard.w;
     if (part('corridor', g, hx0, hx1, D.floorY, D.groundY - D.floorY, true)) return;
     R(g, hx0, D.floorY, hx1 - hx0, D.groundY - D.floorY, '#cdbb9f');
     for (let x = hx0; x < hx1; x += 8) {
@@ -534,7 +547,8 @@
     return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
   }
   function gate(g) {
-    const G = D.gate, y0 = D.ceilY - 12;
+    const G = gateBox(), y0 = D.ceilY - 12;
+    if (G.cut) cutMark(g, G, y0);
     const gl = look('gate', { pillar: ['#dccaa8', '#b8a684', '#c4b08c'], sign: ['#2f6e5a', '#4f9a80', '#1f4f40', '#ffd166'], bar: '#4b4f5a' });
     for (const px of [G.x, G.x + G.w - 5]) {
       if (part('gatePillar', g, px, y0, D.groundY)) continue;
@@ -558,6 +572,15 @@
       R(g, G.x + 5, top, G.w - 10, 1, bar); R(g, G.x + 5, (top + bot) >> 1, G.w - 10, 1, bar); R(g, G.x + 5, bot - 1, G.w - 10, 1, bar);
     }
     R(g, G.x + 1, y0 - 6, 3, 3, '#3c3a48'); R(g, G.x + 1, y0 - 3, 3, 1, dark() > 0.4 ? '#ffe9a0' : '#cfcab8');   // đèn cổng
+  }
+
+  // Mở rộng đường: cột mốc lộ giới sơn đỏ trắng chỗ trụ cũ, vết tường cũ trên vách nhà kế, trụ mới tô vữa còn mới
+  function cutMark(g, G, y0) {
+    const ox = D.gate.x, bot = D.groundY;
+    R(g, ox, y0 - 2, 2, bot - y0 - 6, 'rgba(120, 100, 80, 0.25)');                 // vết trụ cũ còn trên vách
+    R(g, ox + 1, bot - 9, 3, 8, '#e8e4dc'); R(g, ox + 1, bot - 9, 3, 2, '#c8362b'); R(g, ox + 1, bot - 5, 3, 1, '#c8362b');   // cột mốc
+    R(g, ox + 3, bot - 9, 1, 8, '#b9b4aa'); R(g, ox, bot - 1, 5, 1, '#7d776c');
+    R(g, G.x, bot - 3, 5, 2, '#9a9284');                                             // vữa còn vương chân trụ mới
   }
 
   // ---------- Sân phơi ----------
@@ -665,7 +688,7 @@
       g.fillStyle = 'rgba(120, 90, 30, ' + 0.35 * d + ')';
       for (let x = X0 - 4; x < X1 + 4; x += 6) g.fillRect(x - 1, D.ceilY - 4, 4, 4);
     }
-    const gx = D.gate.x + 2, gy = D.ceilY - 15;                  // quầng đèn cổng
+    const gx = gateBox().x + 2, gy = D.ceilY - 15;               // quầng đèn cổng
     for (let k = 3; k >= 1; k--) { g.fillStyle = 'rgba(110, 90, 40, ' + 0.18 * d + ')'; g.fillRect(gx - k * 5, gy - k * 3, k * 10 + 1, k * 9); }
     g.restore();
   });

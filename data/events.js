@@ -21,6 +21,7 @@ DTC.data.events = {
   // Giá hợp lý nhân thêm theo tin metro (House.fairPrice)
   priceMul: { metroTin: 1.05, metroChay: 1.2 },
   budgetMul: { metroChay: 1.1 },       // metro chạy: người có tiền tới xem đông hơn (người xem chịu chi hơn)
+  moDuong: { cut: 8 },     // Chương 4 ev-mo-duong: nhận bồi thường thì cổng cắt vô 8px (1 mét), trụ trái dời vô, chỗ cũ thành vỉa hè mới
   flood: { days: 3, dur: -8, breakChance: 0.7 },   // ngập: nước ngập mấy ngày (vẽ), phòng tầng trệt mất độ bền, có thể hư đồ
   // Chữ cho bảng Khu phố (mục "Chuyện lớn trong hẻm")
   news: {
@@ -29,7 +30,7 @@ DTC.data.events = {
     metroXong: 'Metro xong phần đào, đường mới trải nhựa, chờ ngày chạy',
     metroThu: 'Metro đang chạy thử, chưa chở khách',
     metroChay: 'Metro đã chạy: giá hợp lý +20%, người có tiền tới xem nhiều hơn',
-    moDuong: 'Đường mở rộng',
+    moDuong: 'Đường mở rộng: cổng dãy trọ cắt vô 1 mét, bảng tên dời vô theo',
   },
   // ----- Chương 3: mùa metro thi công (js/systems/events.js, KICH-BAN-CHUONG-3.md mục Metro) -----
   //   Bắt đầu khi chọn ở ev-metro-thi-cong (news 'metroThiCong'), hết khi mt-xong (news 'metroXong').

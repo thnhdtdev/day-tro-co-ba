@@ -1,5 +1,6 @@
 // Sự kiện lớn của khu phố (V2 Bước 6). Dữ liệu: data/events.js; tình huống 'ev-…' trong data/situations.js.
-//   - Hẹn theo chương: tin đồn metro (cuối Chương 2), thi công metro (Chương 3), metro chạy (cuối Chương 3), mở rộng đường (Chương 4).
+//   - Hẹn theo chương: tin đồn metro (cuối Chương 2), thi công metro (Chương 3), metro chạy (cuối Chương 3), mở rộng đường (Chương 4:
+//     nhận bồi thường thì cổng dãy hẻm 47 hẹp lại trên cảnh, bảng tên dời vô theo: gateCut, js/gfx/scene.js gateBox).
 //   - Ngẫu nhiên theo mùa: ngập lịch sử (mùa mưa), mất điện cả tuần (mùa nóng); mỗi chương tối đa một lần.
 //   - Giá hợp lý nhân theo tin metro (house.js), người xem chịu chi hơn khi metro chạy (viewing.js).
 //   - Ngập: nước ngập hẻm vài ngày (vẽ), phòng tầng trệt mất độ bền, hư đồ. Mất điện: tối không đèn (people.js, hood-scene.js).
@@ -36,6 +37,8 @@
     get flooding() { const e = DTC.state && DTC.state.events; return !!e && today() <= e.floodUntil; },
     get blackout() { const e = DTC.state && DTC.state.events; return !!e && today() <= e.blackoutUntil; },
     get lightsOut() { return this.blackout && !E().gen; },       // dãy mình tối (không có máy phát)
+    // Chương 4: đã nhận bồi thường mở rộng đường (ev-mo-duong) thì cổng dãy hẻm 47 cắt vô mấy px (0 = chưa cắt). Vẽ: scene.js gateBox
+    get gateCut() { const e = DTC.state && DTC.state.events; return e && (e.news || []).includes('moDuong') ? D().moDuong.cut : 0; },
     news() {
       return (E().news || []).map(k => {
         const t = D().news[k];
@@ -131,9 +134,11 @@
         this.schedule(x, x.day);
       }
     },
+    // Sự kiện khu phố là chuyện hẻm 47: đang đứng dãy khác (Chương 4) thì vẫn gắn cho hẻm 47 (hiện như thường, hệ quả tính ở hẻm 47)
     schedule(x, day) {
-      const s = DTC.state;
-      DTC.Situations.schedule(x.sit, null, null, Math.max(day + 0.4, s.time.day + s.time.t + 0.3));
+      const s = DTC.state, P = DTC.Props;
+      const go = () => DTC.Situations.schedule(x.sit, null, null, Math.max(day + 0.4, s.time.day + s.time.t + 0.3));
+      if (P && P.ready) P.run(P.home, go); else go();
     },
 
     // Đầu tháng trong mùa thi công: hẹn tình huống 'mt-…' (tháng 1–5 của chương); lỡ quá tháng 6 mà chưa dỡ rào thì tự hết
