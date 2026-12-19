@@ -797,6 +797,39 @@ DTC.data.situations = [
       { label: 'Giữ anh Phát ở hẻm 47', lazy: true, effects: [{ away: 'phatO' }], result: 'Anh Phát gật đầu: “Dạ. Vậy anh chủ nhớ kiếm người coi bên đó nha, bỏ không lâu là khách than.”' },
     ],
   },
+  // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
+  {
+    id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,
+    say: 'Anh Quân môi giới quay lại, lần này cầm sẵn hợp đồng: “{mg:lanTruoc}Metro chạy rồi, dãy {mg:tang} trong hẻm 47 bên em trả {mg:gia}, chuyển khoản liền trong tuần. Tiền tỷ đó chủ trọ, đâu phải tiền triệu đâu. Chốt kèo không?”',
+    choices: [
+      { label: 'Không bán, giữ cho Cô Ba', effects: [{ mg: 'giu' }], result: 'Anh Quân lắc đầu cười, cất hợp đồng. Chiều đó cô Tư kể khắp hẻm: “Chủ trọ không bán đó nghen, giữ cho bả Ba!” Hàng xóm gật gù, người thuê mừng ra mặt.' },
+      { label: 'Bán!', effects: [{ mg: 'ban' }], result: 'Anh Quân bắt tay thiệt chặt: “Chốt! Mai em đem giấy qua ký nha chủ trọ.” Tối đó điện thoại reo…' },
+      { label: 'Để em suy nghĩ', lazy: true, effects: [{ mg: 'cho' }], result: 'Anh Quân để lại danh thiếp: “Ừ, ba tháng nữa em ghé hỏi lần cuối. Giá này hiếm lắm đó nha.”' },
+    ],
+  },
+  {
+    id: 'c4-moi-gioi-2', face: 'anhQuan', title: 'Anh Quân hỏi lần cuối', who: 'none', scheduled: true,
+    say: 'Anh Quân ghé lần cuối: “Bên mua chịu thêm nè, {mg:gia2}. Giá này qua tháng là không còn đâu chủ trọ. Bán hay giữ, chủ nói một tiếng thôi.”',
+    choices: [
+      { label: 'Không bán, giữ cho Cô Ba', effects: [{ mg: 'giu' }], result: 'Anh Quân thở dài: “Thôi được, chủ trọ có tâm ghê.” Cô Tư nghe được, chiều đó cả hẻm biết. Người thuê mừng ra mặt.' },
+      { label: 'Bán!', effects: [{ mg: 'ban' }], result: 'Anh Quân mừng rỡ: “Chốt! Mai em đem giấy qua ký.” Tối đó điện thoại reo…' },
+      { label: 'Ậm ừ cho qua', lazy: true, effects: [{ mg: 'im' }], result: 'Anh Quân chờ hoài không thấy trả lời, nhắn: “Vậy thôi nha, bên mua lấy chỗ khác rồi.” Dãy trọ vẫn là của mình.' },
+    ],
+  },
+  {
+    id: 'c4-ban-hut-coba', face: 'coBa', faceOver: true, title: 'Cô Ba gọi video', who: 'none', scheduled: true,
+    say: 'Tối, Cô Ba gọi video, mặt buồn hiu: “Cô Tư nói con tính bán dãy trọ hả con? Cô không cấm… Mà dãy đó cô gầy dựng từ hồi còn con gái. Người ta ở đó như người nhà. Con bán thiệt hả, cô buồn lắm nghen…”',
+    choices: [
+      { label: 'Dạ… để con nghĩ lại', effects: [{ mg: 'coba' }], result: 'Cô Ba không nói gì thêm, chỉ “ừ” một tiếng rồi cúp máy. Một lúc sau có tiếng gõ cửa…' },
+    ],
+  },
+  {
+    id: 'c4-ban-hut-nguoi', title: '{ai} gõ cửa', who: 'any', scheduled: true,
+    say: '{ai} đứng ngoài cửa, mắt đỏ hoe: “{mg:nanni}”{mg:dacBiet}',
+    choices: [
+      { label: 'Thôi, con giữ', effects: [{ mg: 'thoi' }], result: 'Chủ trọ nhắn anh Quân: “Thôi, em giữ.” Anh Quân nhắn lại: “Tiếc ghê, có gì gọi anh.” Sáng hôm sau cả dãy thở phào, Cô Ba gửi cái sticker trái tim.' },
+    ],
+  },
 
   // ----- Chương 4 Bước 4B: tình huống theo khu (js/systems/areas.js sitEffect). area = id dãy (chỉ bốc khi tính cho dãy đó, vắng chủ thì quản lý gọi),
   //   cal = tháng lịch, must = { months, day, unless } hẹn chắc mỗi năm (scheduled), dayFrom = bốc từ ngày đó (chuyện cuối tháng) -----

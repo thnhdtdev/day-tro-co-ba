@@ -15,6 +15,7 @@ DTC.data.events = {
     { id: 'metro-tang-gia', chapter: 3, at: 11, day: 8, sit: 'mt-tang-gia' },      // Cô Ba hỏi tăng giá người cũ (chỉ khi có người trả thấp)
     { id: 'c4-vay', chapter: 4, at: 0, day: 3, sit: 'c4-vay' },                     // Chương 4: chị Hằng mời vay sang lại dãy thứ hai
     { id: 'mo-duong', chapter: 4, at: 3, day: 8, sit: 'ev-mo-duong' },             // Chương 4: mở rộng đường
+    { id: 'c4-moi-gioi', chapter: 4, at: 6, day: 10, sit: 'c4-moi-gioi' },          // Chương 4: anh Quân trả giá thật (data/milestone.js)
     { id: 'ngap', random: true, season: 'mua', chance: 0.25, from: 2, sit: 'ev-ngap' },          // ngập lịch sử
     { id: 'mat-dien', random: true, season: 'nong', chance: 0.3, from: 2, sit: 'ev-mat-dien' },  // mất điện cả tuần
   ],

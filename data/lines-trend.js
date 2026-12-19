@@ -16,6 +16,8 @@ DTC.data.linesTrend = [
   { text: 'Bụi metro mà em vẫn ráng tới, tâm huyết ghê chưa.', who: 'metro', kind: 'nguoiXem', year: 2026 },
   { text: 'Gần ga metro, đúng gu em luôn.',            who: 'metro', kind: 'nguoiXemGa', year: 2026 },
   { text: 'Tàu chạy ngang, view này đỉnh nóc.',        who: 'metro', kind: 'nhinTau', year: 2026 },
+  { text: 'Chủ không bán dãy trọ, đúng là chủ trọ quốc dân.', who: 'chung', kind: 'khongBan', year: 2026 },
+  { text: 'Tưởng bị đuổi ra đảo rồi chớ, hú hồn.',          who: 'chung', kind: 'huTuong', year: 2026 },
   { text: 'Sân thượng chill phết, healing dữ chưa.',    who: 'chung', kind: 'sanThuong', year: 2026 },
   { text: 'Lên đây hóng gió, chữa lành tâm hồn.',       who: 'chung', kind: 'sanThuong', year: 2026 },
   { text: 'Phòng này đúng vibe luôn.',             who: 'chung', kind: 'dongY', year: 2026 },

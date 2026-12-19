@@ -113,7 +113,9 @@
       walk(a, 'corridor', room.x + room.w / 2 + rr(-8, 8), () => {
         a.dir = 'down';
         a.wait = rr(3, 6);
-        if (rnd() < 0.5) say(a, moodKind(t));
+        const mg = DTC.Milestone && DTC.Props.atHome !== false && DTC.Milestone.talkKind();   // Chương 4: vụ anh Quân hỏi mua (chỉ hẻm 47)
+        if (mg && rnd() < 0.35) say(a, mg);
+        else if (rnd() < 0.5) say(a, moodKind(t));
       }, room.floor);
     },
     phoiDo(a) {

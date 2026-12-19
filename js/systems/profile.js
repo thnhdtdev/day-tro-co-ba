@@ -46,7 +46,8 @@
       if (s.money >= 0) put(have, 'tien', 'Tiền mặt', s.money, 'Tiền trong túi');
       else put(owe, 'am', 'Âm tiền', -s.money, 'Phải bù trước khi hết tháng');
       const apts = DTC.Apts.list().filter(x => x.stage === 'done').length;
-      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng' + (apts ? ' (có ' + apts + ' căn hộ)' : '') + ' · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý');
+      const quan = DTC.Milestone && DTC.Milestone.offer && (!DTC.Props || DTC.Props.atHome !== false) ? ' · anh Quân trả ' + DTC.Milestone.offerText() + ' (chỉ để xem, không bán)' : '';   // Chương 4 Bước 6A
+      put(have, 'nha', 'Dãy trọ', this.houseValue(), s.rooms.length + ' phòng' + (apts ? ' (có ' + apts + ' căn hộ)' : '') + ' · ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền thuê hợp lý' + quan);
       put(have, 'kiot', 'Ki-ốt mặt bằng', this.kioskValue(), 'Ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền mặt bằng hợp lý');
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
