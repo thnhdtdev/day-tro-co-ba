@@ -710,9 +710,10 @@
         if (v === 'nhac') { s.chapter.startM = s.time.m - DTC.data.milestone.nhac.at; s.time.day = Math.max(s.time.day, DTC.data.milestone.nhac.day); setTimeout(() => DTC.Milestone.nhacCheck(), 900); }
         else {
           const home = P.of(P.home);
-          if (v === 'trum' || v === 'ca') { s.debt = 0; home.rep = v === 'ca' ? 4.6 : 4.2; two.rep = 4.1; }
-          else if (v === 'tam') { home.rep = 4.6; two.rep = 3.4; }
-          else { home.rep = 3.6; two.rep = 3.2; }
+          const rep = (o, n) => { o.reviews = Array.from({ length: 12 }, () => ({ m: s.time.m, stars: n, weight: 1 })); o.repMod = 0; o.rep = n; };   // sao bền (game tính lại từ đánh giá)
+          if (v === 'trum' || v === 'ca') { s.debt = 0; rep(home, v === 'ca' ? 4.6 : 4.2); rep(two, 4.1); }
+          else if (v === 'tam') { rep(home, 4.6); rep(two, 3.4); }
+          else { rep(home, 3.6); rep(two, 3.2); }
           if (v === 'ca') s.milestone.broker.answer = 'giu';
           s.chapter.startM = s.time.m - 12;
           setTimeout(() => DTC.Chapters.monthStart(), 900);

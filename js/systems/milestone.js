@@ -10,7 +10,7 @@
 //     thưởng nhỏ (trum: uy tín khu phố, tam: người thuê hẻm 47 vui), giấy tờ dãy trọ (paper). Lời Cô Ba: outro() (coba.js).
 //   - Danh hiệu: Milestone.title (bảng Quản lý, dòng dưới ảnh chủ trọ). Giấy tờ: Profile.balance ghi "giấy tờ đứng tên mình".
 // state.milestone = { broker: { price, ask (lần hỏi 1 | 2), answer: null | 'giu' | 'hut' | 'cho' | 'im', m (tháng trả lời) }, coba (điểm Cô Ba), talk: { kind, until },
-//                     nhac (đã gọi nhắc), mark: null | { id, both (đạt cả trum lẫn tam), paper, m, goals (số mục tiêu đạt) } }
+//                     nhac (đã gọi nhắc), mark: null | { id, both (đạt cả trum lẫn tam), paper, m, goals (số mục tiêu đạt) }, shown (đã xem cắt cảnh + lời Cô Ba), best (sao cao nhất hẻm 47) }
 // Sự kiện: milestone:broker { answer } · milestone:nhac { lines } · milestone:mark { mark }
 (function () {
   const U = DTC.util;
@@ -22,9 +22,11 @@
   DTC.module('Milestone', {
     newGame(s) { s.milestone = { broker: { price: 0, ask: 0, answer: null, m: -1 }, coba: 0, talk: null, nhac: false, mark: null }; },
     afterLoad(s) { if (!s.milestone) this.newGame(s); if (s.milestone.mark === undefined) s.milestone.mark = null; },
+    // Sao cao nhất hẻm 47 (bảng Tổng kết 4 năm; ván cũ tính từ lúc cập nhật)
+    trackBest() { if (!this.ready) return; const r = this.stars(DTC.Props ? DTC.Props.home : null) ?? DTC.state.rep; if (r > (S().best || 0)) S().best = r; },
     init() {
       DTC.on('month:start', () => this.monthStart());
-      DTC.on('day:start', () => this.nhacCheck());
+      DTC.on('day:start', () => { this.nhacCheck(); this.trackBest(); });
       DTC.on('chapter:end', ({ chapter, goals }) => { if (chapter.n === 4) this.judge(goals); });
     },
     get ready() { return !!(DTC.state && DTC.state.milestone); },
@@ -102,6 +104,7 @@
     // Hết Chương 4: chọn cột mốc, thưởng nhỏ, giấy tờ
     judge(goals) {
       if (!this.ready || S().mark) return S().mark;
+      this.trackBest();
       const c = this.check(), M = D().marks, n = (goals || []).filter(g => g.ok).length;
       const id = c.trum ? 'trum' : c.tam ? 'tam' : 'nam4', x = M.find(z => z.id === id);
       const mark = S().mark = { id, both: c.trum && c.tam, paper: id !== 'nam4' || n >= D().paperGoals, m: DTC.state.time.m, goals: n };
@@ -122,6 +125,36 @@
       out.push(D().next);
       return out;
     },
+    // ----- 6C: bảng Tổng kết 4 năm: [{ label, value }] (cả các dãy đang có) -----
+    summary() {
+      const s = DTC.state, L = D().summary, P = DTC.Props, ids = P && P.ready ? P.owned : [null], U2 = U;
+      const all = [];
+      for (const id of ids) (id ? P.run(id, () => all.push(...DTC.Tenants.list(), ...(DTC.state.book || []))) : all.push(...DTC.Tenants.list(), ...(s.book || [])));
+      const seen = new Set(), people = all.filter(t => !seen.has(t.id) && seen.add(t.id));
+      const marks = txt => people.filter(t => (t.life || []).some(e => e.text === txt)).length;
+      const lifeMark = id => (DTC.data.life.changes.find(c => c.id === id) || {}).mark;
+      const weddings = Math.max(marks(lifeMark('cuoi')), (s.ach && s.ach.n && s.ach.n.cuoi) || 0);
+      const stay = t => (t.to != null ? t.to - t.from : s.time.m - (t.since || 0)) + (t.id === 'bac-sau' ? 120 : 0);   // bác Sáu ở với Cô Ba mười năm
+      const lon = people.slice().sort((a, b) => stay(b) - stay(a))[0];
+      const span = n => (n >= 12 ? Math.floor(n / 12) + ' năm' + (n % 12 ? ' ' + (n % 12) + ' tháng' : '') : n + ' tháng');
+      const income = (s.history || []).reduce((a, h) => a + (h.income || 0), 0);
+      this.trackBest();
+      const best = Math.max(S().best || 0, this.stars(P ? P.home : null) || 0);
+      const own = DTC.Branch && DTC.Branch.own, homeInfo = home(() => (DTC.House.topFloor() + 1) + ' tầng, ' + DTC.state.rooms.length + ' phòng');
+      const rows = [
+        [L.people, people.length + ' người'],
+        [L.weddings, weddings + ' đám'],
+        [L.babies, marks(lifeMark('co-con')) + ' bé'],
+        [L.income, U2.moneyShort(income)],
+        [L.best, best.toFixed(1).replace('.', ',') + ' sao'],
+        [L.longest, lon ? lon.call.charAt(0).toUpperCase() + lon.call.slice(1) + ' · ' + span(stay(lon)) + (lon.id === 'bac-sau' ? ' (tính cả hồi ở với Cô Ba)' : '') : 'chưa có'],
+        [L.floors, homeInfo],
+        [L.second, own && P.has(own) ? P.title(own) + ' · ' + P.of(own).rooms.length + ' phòng' : 'chưa có'],
+      ];
+      if (s.home && s.home.met && DTC.Home.tier) rows.push([L.home, DTC.Home.tier.name]);
+      return rows.map(([label, value]) => ({ label, value }));
+    },
+
     // Tháng nhac.at: Cô Ba gọi nhắc (một lần)
     nhacCheck() {
       if (!this.ready || S().nhac) return;

@@ -5,7 +5,10 @@
 //   Tình huống ở data/situations.js (c4-moi-gioi…), thao tác { mg: 'giu' | 'ban' | 'cho' | 'im' | 'coba' | 'thoi' }, chữ {mg:gia | tang | lanTruoc | nanni | dacBiet}.
 // 6B: tháng nhacAt Cô Ba gọi nhắc (coba.js), hết Chương 4 (chapter:end) xét cột mốc theo thứ tự marks: cái đầu tiên đạt là cột mốc của ván
 //   (đạt cả trum lẫn tam: cột mốc trum, ghi thêm tam). Giấy tờ dãy trọ: trum / tam luôn trao, nam4 khi đạt từ paperGoals mục tiêu chương.
-//   Lời Cô Ba hết chương thay bằng outro của cột mốc (coba.js, 6C thay bằng cắt cảnh).
+//   Lời Cô Ba hết chương thay bằng outro của cột mốc.
+// 6C: cắt cảnh Cô Ba về (js/ui/milestone-cut.js, cảnh hẻm 47): khung chung cut.start → khung theo cột mốc cut[id] (đạt cả hai thêm cut.both)
+//   → cut.end; xong thì bảng Tổng kết 4 năm (Milestone.summary) rồi Cô Ba nói outro (coba.js không gọi lời hết Chương 4 nữa).
+//   Khung: { cam: 'dau' | 'giua' | 'cong', text, coba (Cô Ba nói), show: 'tiec' | 'giay' | 'chup' | 'vong' (vẽ thêm từ khung đó) }
 DTC.data.milestone = {
   broker: {
     askAt: 6, day: 10,          // tháng thứ 6 của Chương 4 (tháng 2 lịch), ngày 10
@@ -66,5 +69,38 @@ DTC.data.milestone = {
     tam: 'Hẻm mình từ 4,5 sao, có người ở lâu năm với mình là cô vui nhất.',
     debt: 'Còn nợ ngân hàng {no} đó con, ráng trả bớt nha.',
     close: 'Con cứ làm như mọi năm, cô về là cô vui rồi.',
+  },
+
+  // ----- 6C: cắt cảnh Cô Ba về -----
+  cut: {
+    cam: { dau: -132, giua: -40, cong: 40 },      // x giữa khung nhìn (cảnh hẻm 47)
+    start: [
+      { cam: 'dau', text: 'Tháng 7. Chiếc xe khách Đà Lạt – Sài Gòn dừng ở đầu hẻm 47.' },
+      { cam: 'giua', text: 'Cô Ba kéo va li vô hẻm. Cô Tư chạy ra trước, anh Sơn với chú Bảy đứng ngoắc tay chào.' },
+      { cam: 'cong', text: 'Bốn năm rồi đó con! Để cô coi con làm ăn sao.', coba: true },
+    ],
+    trum: [
+      { cam: 'giua', text: 'Cả hẻm giăng đèn, kê bàn ra giữa hẻm. Cô Tư bày tiệc từ trưa tới tối.', show: 'tiec' },
+      { cam: 'cong', text: 'Giấy tờ dãy trọ nè. Cô sang tên con luôn, từ nay con là chủ thiệt!', coba: true, show: 'giay' },
+    ],
+    tam: [
+      { cam: 'cong', text: 'Người thuê cũ kéo về đông nghẹt trước cổng, đứa ôm con, đứa xách giỏ trái cây.', show: 'chup' },
+      { cam: 'cong', text: 'Đứng sát vô, chụp chung một tấm nè! … Cô khóc quá trời.', coba: true, show: 'chup', flash: true },
+    ],
+    both: [
+      { cam: 'cong', text: 'Nghe tin, người thuê cũ cũng kéo về chung vui. Chụp chung tấm hình đông nghẹt.', show: 'chup', flash: true },
+    ],
+    nam4: [
+      { cam: 'cong', text: 'Cô Ba đi một vòng dãy trọ, gõ cửa hỏi thăm từng phòng, gật gù.', show: 'vong' },
+    ],
+    end: [
+      { cam: 'cong', text: 'Tối đó cô cháu ngồi trước cổng, ăn bánh, kể chuyện bốn năm.' },
+    ],
+  },
+  // Bảng Tổng kết 4 năm (Milestone.summary): chữ từng dòng
+  summary: {
+    title: 'Tổng kết 4 năm làm chủ trọ',
+    people: 'Người từng ở', weddings: 'Đám cưới', babies: 'Em bé chào đời', income: 'Tiền đã thu',
+    best: 'Sao cao nhất hẻm 47', longest: 'Người ở lâu nhất', floors: 'Hẻm 47', second: 'Dãy thứ hai', home: 'Nhà mình',
   },
 };
