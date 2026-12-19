@@ -10,7 +10,7 @@
   let cur = null;
 
   const homeMet = () => !!(DTC.state && DTC.state.home && DTC.state.home.met);
-  const locked = x => (x.lock && !DTC.Chapters.has(x.lock)) || (x.lockRival && !(DTC.Rival && DTC.Rival.open)) || (x.lockHome && !homeMet());
+  const locked = x => (x.lock && !DTC.Chapters.has(x.lock)) || (x.lockRival && !(DTC.Rival && DTC.Rival.open) && !(DTC.state && DTC.state.rival && DTC.state.rival.sold) && DTC.Chapters.n < 3) || (x.lockHome && !homeMet());
   const lockCh = x => { const c = DTC.data.chapters.find(c => (c.unlocks || []).includes(x.lock)); return c ? c.n : 2; };   // chương mở tính năng
   const lockText = x => (x.lockRival ? 'Mở khi Trọ Xanh khai trương (giữa Chương 2).' : x.lockHome ? 'Mở khi về Nhà mình lần đầu (nút Nhà mình ở thanh dưới).' : 'Mở ở Chương ' + lockCh(x) + '.');
 

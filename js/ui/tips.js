@@ -60,6 +60,15 @@
     'tang3-truoc': { on: 'furnish:change', match: e => !!e.set && has('tang3') && !S().built.tang3 && !(S().construction && S().construction.key === 'tang3')
       && S().money < DTC.data.house.builds.tang3.price, over: true },
     'tim-khach': { poll: () => !me() && DTC.Ads.on && !S().ads.sign && DTC.Viewing.emptyRooms().length > 0 && !S().viewing.list.length },
+    // Chương 4 (Bước 7B)
+    'chuong-4': { poll: () => DTC.Chapters.n >= 4 && S().chapter.intro },
+    'ban-do': { on: 'click:btn-map', match: () => has('banDo'), over: true },
+    'sang-lai': { on: 'branch:visit', over: true },
+    'hai-day': { on: 'branch:handover' },
+    'vang-chu': { poll: () => !me() && DTC.Props.many && DTC.Props.owned.some(id => id !== DTC.Props.cur && !DTC.Props.alley(id) && !DTC.Props.run(id, () => DTC.Staff.get('quanly')))
+      && !!S().branch && !!S().branch.hand && S().branch.hand.done },
+    'quan-ly-goi': { on: 'situation:show', match: e => !!(e.inst && e.inst.prop && e.inst.prop !== DTC.Props.standing), over: true },
+    'khu': { on: 'prop:change', match: e => !!e.to && !DTC.Props.alley(e.to) },
     // Nhà mình (Bước 8B): chỉ nhắn khi đang ở nhà (trừ xe mới, sang tên)
     'nha-minh': { poll: () => !me() && atHome() && S().home.met },
     'nha-trong': { poll: () => !me() && DTC.Render.where === 'trong' },
@@ -148,8 +157,10 @@
     newGame(s) { s.tips = { seen: {}, off: !!(DTC.Dev && DTC.Dev.testing && !DTC.Dev.params.chidan) }; },
     init() {
       const evs = new Set(Object.values(WHEN).map(w => w.on).filter(Boolean));
-      for (const ev of evs) if (!ev.startsWith('click:')) DTC.on(ev, p => trigger(ev, p));
-      $('btn-hood').addEventListener('click', () => setTimeout(() => trigger('click:btn-hood'), 200));
+      for (const ev of evs) {
+        if (!ev.startsWith('click:')) DTC.on(ev, p => trigger(ev, p));
+        else { const b = $(ev.slice(6)); if (b) b.addEventListener('click', () => setTimeout(() => trigger(ev), 200)); }   // bấm nút (khu phố, bản đồ)
+      }
       DTC.on('game:new', () => { queue = []; close(); });
     },
     frame() {

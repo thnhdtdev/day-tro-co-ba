@@ -79,6 +79,21 @@ DTC.data.tips = {
       text: 'Khoan sắm bộ cho hết các phòng đã con! Tầng 3 tốn 120 triệu, xin giấy với xây mất 3 tháng, mà hết chương phải xong. Để dành tiền xây tầng 3 trước (hoặc vay), xong rồi sắm bộ cho cả mấy phòng mới luôn.' },
     'tim-khach': { ch: 3, book: 'tim-khach',
       text: 'Phòng trống mà ít người xem thì đi tìm khách: bấm Nhóm review → Tìm khách. Treo bảng CÒN PHÒNG ở cổng, đăng nhóm review, hay giảm giá tháng đầu cho từng phòng.' },
+    // ----- Chương 4 (Bước 7B) -----
+    'chuong-4': { ch: 4, book: 'day-hai',
+      text: 'Chương 4 nè con: sang thêm một dãy nữa. Bấm Bản đồ ở thanh dưới, chạy qua xem ba chỗ bán lại (xem không tốn tiền). Có hai dãy thì kiếm người quản lý dãy kia. Quên gì thì mở Sổ tay.' },
+    'ban-do': { ch: 4, book: 'ban-do',
+      text: 'Đây là Bản đồ: bấm vào nhà hay tên chỗ nào để xem. Đi xem chỗ bán lại mất 2 giờ, đi qua dãy khác mất cỡ 3 giờ (có xe nhanh hơn). Lúc mình đi, dãy nào cũng vẫn chạy.' },
+    'sang-lai': { ch: 4, book: 'day-hai',
+      text: 'Coi kỹ thẻ thông tin nha con: mấy phòng có người, ai còn nợ chủ cũ, phòng cũ hay mới, khách khu đó là ai, mùa nào đông. Ưng thì sang lại: trả đủ, hoặc thiếu thì vay chị Hằng. Sang tên mất 3 ngày.' },
+    'hai-day': { ch: 4, book: 'vang-chu',
+      text: 'Giờ con có hai dãy rồi! Đứng ở đâu thì lo ở đó; dãy kia vẫn chạy, cuối tháng thu tiền cả hai. Bảng Quản lý (bấm avatar) có nút chọn từng dãy để coi.' },
+    'vang-chu': { ch: 4, book: 'vang-chu',
+      text: 'Dãy kia đang không ai trông đó con! Phòng trống lâu có người, cho thuê rẻ, người hay khất trả thiếu, ai cũng buồn dần. Qua dãy đó → Nâng cấp → Người làm, tìm một người quản lý.' },
+    'quan-ly-goi': { ch: 4, book: 'vang-chu',
+      text: 'Quản lý gọi về hỏi ý con nè! Chọn như bình thường, quản lý làm theo. Mỗi dãy mỗi tháng gọi 2 lần thôi, chuyện nhỏ còn lại quản lý tự lo. Chuyện lớn thì chờ con tới.' },
+    'khu': { ch: 4, book: 'khu',
+      text: 'Mỗi khu một kiểu khách, một kiểu luật: gần trường đại học thì theo mùa học, gần khu công nghiệp thì theo ngày lương, trên phố thì khách khó tính. Làm thân với hàng xóm chính ở đây, họ giúp nhiều lắm.' },
     // ----- Nhà mình (Bước 8B) -----
     'nha-minh': { ch: 1, book: 'nha-minh',
       text: 'Nhà cũ của cô đó con, cứ ở đi khỏi tốn tiền. Bấm Mua sắm để sắm đồ: đồ càng xịn thì điểm Sang càng cao, lên hạng nhà, hàng xóm nể. Có món giúp dãy trọ nữa: máy tính đăng tin thêm người xem phòng, bàn thờ Thần Tài ngày vía tiệm đông khách.' },
@@ -107,6 +122,8 @@ DTC.data.tips = {
       'Trả xong nợ thì tháng sau vào Chương 2.',
       'Từ Chương 2 mỗi chương có mục tiêu riêng, xem ở Quản lý → Nhiệm vụ. Đạt hết thì Cô Ba thưởng lớn (Chương 3: 15 triệu).',
       'Chương 3: xây xong tầng 3, giữ người qua mùa metro (không quá 2 người bỏ đi vì thi công hay qua Trọ Xanh), không thua Trọ Xanh, giữ từ 4 sao.',
+      'Chương 4: có dãy thứ hai và lấp kín, dãy đó từ 4 sao, hẻm 47 vẫn từ 4 sao, có một tháng lời 40 triệu. Đạt hết thưởng 20 triệu. Ngân hàng trừ 7,5 triệu mỗi tháng.',
+      'Có hai dãy thì bảng Quản lý có nút chọn Cả hai dãy hay từng dãy; tab Thu chi có mục Theo dãy.',
     ] },
     { id: 'cho-thue', title: 'Cho thuê phòng', icon: 'key', lines: [
       'Người xem phòng có dấu ! trên đầu. Bấm vào để xem hồ sơ: nghề, tính, chịu giá bao nhiêu.',
@@ -196,6 +213,7 @@ DTC.data.tips = {
       'Việc khó làm lúc đó thì bấm Đổi việc (mỗi ngày 1 lần). 30 ngày chưa làm được thì Cô Ba tự đổi.',
       'Từ Chương 2: nhóm nhiệm vụ làm lần lượt, thêm 3 việc nhỏ mỗi tháng. Đang làm nhóm thì việc giao thêm tạm nghỉ, xong hết nhóm mới giao tiếp.',
       'Về Nhà mình rồi thì Cô Ba giao cả việc ở nhà: sắm đồ, lên Sang, Thân xóm, vuốt thú cưng, sắm xe.',
+      'Chương 4: 7 nhóm từ đi xem chỗ bán lại tới nhẹ nợ. Có dãy thứ hai thì Cô Ba giao cả việc ở dãy đó (ghé, sửa đồ, kê bộ, cho thuê, nghe quản lý gọi).',
     ] },
     { id: 'thoi-gian', title: 'Thời gian & lưu', icon: 'gear', lines: [
       'Một ngày 20 giây. Nút ×1/×2 để chạy nhanh, II (hoặc phím cách) để tạm dừng.',
@@ -275,6 +293,8 @@ DTC.data.tips = {
       'Chương 3: tháng 4 chú Hai mở tiệm dưới Trọ Xanh. Trùng nghề ki-ốt mình thì giành khách: qua nói chuyện (cần thân), giảm tiền mặt bằng giữ tiệm, hay kệ.',
       'Đang cạnh tranh thì chú có thể đăng bài chê dãy mình. Đã làm hoà thì chú rủ cà phê, hai bên giới thiệu khách cho nhau.',
       'Tháng 10 chú tính sang lại Trọ Xanh (giá người nhà rẻ hơn nếu đã bắt tay). Chương này chỉ trả lời, chuyện mua để Chương 4.',
+      'Chương 4: đã nói giữ thì Trọ Xanh là một chỗ bán lại trên Bản đồ, cùng hẻm nên đi qua không mất giờ. Mua rồi thì hết đối thủ.',
+      'Không mua Trọ Xanh thì tháng 4 Chương 4 chị Diễm mở Ổ Mây Co-living ở đó: đắt hơn mà 4,5 sao, giành dân văn phòng, người nước ngoài, streamer. Cạnh tranh hay hợp tác là do con.',
     ] },
     // ----- Chương 3 (Bước 8B) -----
     { id: 'metro', title: 'Metro', icon: 'house', lock: 'metro', lines: [
@@ -320,6 +340,42 @@ DTC.data.tips = {
       'Bảng "CÒN PHÒNG" ở cổng 300k, trả một lần: người xem ghé giữa tháng ×1,5. Kín phòng tự gỡ, trống lại tự treo. Metro chạy thì bảng ghi thêm "Gần ga".',
       'Đăng nhóm review 500k, mỗi tuần một lần: 3 ngày tới mỗi phòng trống thêm người xem (từ 4 sao thêm nữa). Dưới 3 sao dễ có người vô chê.',
       'Giảm giá tháng đầu (bật từng phòng trống): người xem ×2, dễ chốt hơn; người thuê kế tiếp trả 70% tháng đầu. Tháng sau trả đủ, có người than "tưởng rẻ".',
+    ] },
+    // ----- Chương 4 (Bước 7B) -----
+    { id: 'ban-do', title: 'Bản đồ & đi lại', icon: 'key', lock: 'banDo', lines: [
+      'Từ Chương 4 có nút Bản đồ ở thanh dưới (thay nút Nhà mình: về nhà cũng bằng Bản đồ). Bấm vào nhà hay tên chỗ nào để xem.',
+      'Đi xem chỗ bán lại: mất 2 giờ, không tốn tiền. Đi qua dãy khác: chừng 3 giờ. Có xe máy 2 giờ; ô tô nhanh mà giờ tan tầm (7–9 giờ, 17–19 giờ) kẹt thêm; có tài xế 1,5 giờ. Trọ Xanh cùng hẻm, đi liền.',
+      'Lúc xe chạy thì giờ đứng; tới nơi thì giờ đã trôi đúng số giờ đi đường. Cả hai dãy vẫn chạy trong lúc đó.',
+      'Dãy mình không đứng thì bấm trên Bản đồ để xem nhanh: người ở, phòng trống, đồ hư, ai sắp đi. Sửa hết từ xa được (gọi thợ), giữ chân người sắp đi được.',
+      'Dấu "!" trên Bản đồ: có chuyện chờ mình tới (bàn giao, chuyện lớn quản lý không tự quyết).',
+    ] },
+    { id: 'day-hai', title: 'Dãy thứ hai', icon: 'house', lock: 'day2', lines: [
+      'Ba chỗ bán lại: Làng Đại Học 200 triệu (cô Liên), Khu Công Nghiệp Bến Lúa 180 triệu (chú Tâm), Phố Trung Tâm 320 triệu (anh Vinh). Chương 3 nói giữ Trọ Xanh thì có thêm Trọ Xanh.',
+      'Đi xem rồi mới có thẻ thông tin: người ở sẵn, ai còn nợ chủ cũ, độ bền phòng, khách khu đó, mùa đông vắng. Mỗi ván chỉ một dãy thứ hai.',
+      'Thiếu tiền thì vay chị Hằng phần thiếu (tối đa 150 triệu, chừa 10 triệu trong túi), cộng vào nợ ngân hàng.',
+      'Sang tên mất 3 ngày. Xong thì tới dãy đó nhận bàn giao (Bản đồ có dấu "!"): chủ cũ gửi gắm một chuyện, chọn sao là do con.',
+      'Làng ĐH có hai bạn nghèo cô Liên cho ở rẻ (giữ giá, lên dần, hay lên liền) · KCN có người nợ từ thời chú Tâm (xoá nợ, trả góp, hay mời đi) · Phố TT phòng cũ (sửa ngay 15 triệu, sửa dần, hay kệ).',
+      'Mỗi dãy có sao, review, người làm, nâng cấp riêng. Tiền, nợ, tiệm tạp hoá, khu phố hẻm 47, Nhà mình là chung.',
+    ] },
+    { id: 'vang-chu', title: 'Vắng chủ & quản lý', icon: 'book', lock: 'day2', lines: [
+      'Dãy mình không đứng vẫn chạy: người ở, người xem, đồ hư, chuyện xảy ra. Cuối tháng tiền phòng dãy kia gộp chung bảng tổng kết.',
+      'Không có quản lý: phòng trống lâu mới có người, cho thuê chỉ 85% giá; người hay khất chỉ trả 60%; người ở buồn dần mỗi tháng.',
+      'Có quản lý (đứng ở dãy đó → Nâng cấp → Người làm): phòng trống chừng 8 ngày có người, giá gần đủ; quản lý thu tiền người hay khất được nhiều hơn. Quản lý giỏi làm khéo hơn.',
+      'Quản lý gọi về hỏi ý (tối đa 2 lần mỗi tháng mỗi dãy); không gọi thì tự quyết chuyện nhỏ. Chuyện lớn (người đặc biệt, cuộc đời người thuê, bàn giao) chờ mình tới, quá 7 ngày quản lý tự xử.',
+      'Thợ sửa, dọn vệ sinh, bảo vệ thuê riêng cho từng dãy. Lương mỗi dãy ghi riêng trong sổ.',
+    ] },
+    { id: 'khu', title: 'Ba khu', icon: 'hood', lock: 'day2', lines: [
+      'Làng Đại Học: sinh viên đông, giá thấp. Nhập học (tháng 8–9) người xem đông gấp 3, chịu giá cao hơn; mùa thi cần yên, ở cạnh người ồn thì buồn; hè (tháng 6–7) vắng. Hàng xóm: cô Hoa cơm tấm.',
+      'Khu Công Nghiệp Bến Lúa: công nhân ở lâu, ít đòi hỏi mà hay khất cuối tháng; ngày 10 lương về là trả. Tết về quê vắng, sau Tết người mới lên đông. Hàng xóm: chú Lâm xe ôm.',
+      'Phố Trung Tâm: văn phòng, người nước ngoài, cặp đôi, một phòng bằng hai phòng nơi khác. Thiếu máy lạnh, nước nóng, wifi là buồn mỗi tháng; review lên xuống mạnh; sửa đồ đắt hơn. Hàng xóm: chị Trâm toà văn phòng.',
+      'Bấm hàng xóm chính để ghé chơi, giúp việc họ nhờ. Thân từ 50 có ưu đãi: mách người sắp chán, dẫn khách tới, vắng chủ thì phòng trống mau có người. Thân tụt dần mỗi tháng, ghé thường mới giữ được.',
+      'Mỗi khu có một người đặc biệt sẽ tới hỏi phòng, có chuyện riêng kéo dài (Bảo ở Làng ĐH, chị Lụa ở KCN, anh Leo ở Phố TT).',
+    ] },
+    { id: 'nam-thu-4', title: 'Năm thứ tư', icon: 'star', lock: 'day2', lines: [
+      'Giữa năm anh Quân môi giới hỏi mua dãy hẻm 47 giá cao. Dãy của Cô Ba giao, giữ hay không là chuyện của con, mà cả hẻm đều đang nhìn.',
+      'Tháng 9 Cô Ba gọi nhắc: hai tháng nữa cô về coi con làm ăn sao.',
+      'Hết chương Cô Ba về, có ba cột mốc: Ông trùm hẻm 47 (có hai dãy, hết nợ ngân hàng, cả hai dãy từ 4 sao) · Chủ trọ có tâm (hẻm 47 từ 4,5 sao và có người ở từ 3 năm) · Năm thứ tư (còn lại).',
+      'Cột mốc lớn thì Cô Ba sang tên giấy tờ dãy trọ, có danh hiệu ở bảng Quản lý. Năm thứ tư mà đạt từ 3/4 mục tiêu chương cũng được sang tên.',
     ] },
   ],
 };
