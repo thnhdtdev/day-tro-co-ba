@@ -771,7 +771,7 @@
           s.money = Math.max(s.money, 80000000);
           Q.buy();
           if (p.quan === 'het') x.stock = {};
-          if (p.quan === 'co' || p.quan === 'day') for (const id of Q.items) { const n = Math.min(Q.item(id).max, 40) - Q.have(id); if (n > 0) Q.add(id, n); }
+          if (p.quan === 'co' || p.quan === 'day' || p.quan === 'ngoai') for (const id of Q.items) { const n = Math.min(Q.item(id).max, 40) - Q.have(id); if (n > 0) Q.add(id, n); }
           if (p.capquan) {                              // &capquan=2: mọi món lên cấp 2 (=max hết cấp), bán sẵn 1500 phần
             const n = p.capquan === 'max' ? 99 : +p.capquan || 0;
             for (const it of Q.ups) x.up[it.id] = Math.min(n, it.levels.length - 1);

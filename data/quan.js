@@ -163,6 +163,11 @@ DTC.data.quan = {
       ],
       fast: 1.25,                      // nét riêng Tay chân lanh lẹ: làm nhanh hơn chừng này
     },
+    // Vắng chủ (Bước 2B): mình không đứng trong quán mà có Phụ bếp đi làm + (Thu ngân hoặc mã QR) thì người làm bán giùm.
+    //   mul: khách so với lúc mình đứng · cook: bậc phụ bếp ăn theo (×(1 − cook + cook × hiệu quả)) · noDon: thiếu người dọn (chưa có bàn tự dọn) ×
+    //   pick: mỗi khách người dọn nhặt một miếng rác (× hiệu quả) · litter: không người dọn thì rác ×
+    //   Phụ bếp tự đặt hàng mỗi tối orderAt giờ (đủ khách ước lúc vắng chủ + 10%), chừa reserve tiền; Tập sự đặt dư rookie (dễ hư)
+    away: { mul: 0.8, cook: 0.3, noDon: 0.85, pick: 0.5, litter: 0.5, orderAt: 19, reserve: 1000000, rookie: 1.25 },
     takeaway: 0.2,                   // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi

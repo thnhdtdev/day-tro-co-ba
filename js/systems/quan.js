@@ -1,21 +1,23 @@
 // Quán theo khu (KICH-BAN-QUAN.md). Bước 1A: quán cơm công nhân ở KCN Bến Lúa. Dữ liệu: data/quan.js.
 //   Sang quán: có dãy KCN đủ buy.afterMonths tháng, đứng ở KCN từ ngày buy.day thì dì Năm hỏi (q-di-nam, mỗi tháng một lần).
 //   "Để con suy nghĩ" quá buy.maxAsk lần thì dì sang cho người khác (gone). Sang rồi: bấm mặt tiền quán trên cảnh KCN là vào trong
-//   (js/ui/quan-panel.js, cảnh js/gfx/quan-scene.js). Bước 1A chưa có người làm: mình phải đứng trong quán thì quán mới bán,
-//   ra ngoài là đóng cửa (mặt tiền kéo cửa cuốn).
+//   (js/ui/quan-panel.js, cảnh js/gfx/quan-scene.js). Chưa đủ người làm: mình phải đứng trong quán thì quán mới bán,
+//   ra ngoài là đóng cửa (mặt tiền kéo cửa cuốn). Bước 2B: có Phụ bếp + Thu ngân (hoặc mã QR) thì người làm bán giùm lúc vắng chủ
+//   (awaySell, khách × awayMul, không vẽ cảnh), Phụ bếp tự đặt hàng mỗi tối (staffOrder).
 //   Tiền: mỗi phần bán vào sổ nhóm 'quan' (gộp dòng trong ngày). Nguyên liệu mình tự nhập (người dùng muốn; có người làm thì họ lo):
 //   đặt hôm nay sáng mai 6 giờ giao, hoặc chạy chợ mua liền đắt hơn 20%. Kho theo lô { n, d (ngày về) }, lấy lô cũ trước, quá hạn thì hư bỏ.
 // state.quan = { id: null | 'com', lvl, since (tháng sang quán), asks (số lần "để suy nghĩ"), askedM (tháng đã hỏi), gone,
 //                seenSince: { dãy: tháng đầu tiên thấy mình có dãy đó }, day: { n, rev, cost, lost, late, het, spoil }, total: { n, rev },
-//                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted, up, layout, trash: [[x, y, kiểu]], staff: { list: { vị trí: người } } (js/systems/quan-staff.js) }
+//                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted, up, layout, trash: [[x, y, kiểu]], staff: { list: { vị trí: người } } (js/systems/quan-staff.js),
+//                autoOrder (false = phụ bếp không tự đặt hàng), autoDay / autoPoor (ngày đã đặt / thiếu tiền), awayAcc (phần khách lẻ lúc vắng chủ) }
 // Thao tác tình huống: { quan: 'sang' | 'cho' }
 // Sự kiện: quan:buy · quan:sale { price } · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
-//          quan:order { items, cost, rush } · quan:deliver { items } · quan:spoil { items: { món: n } } · quan:stock
+//          quan:order { items, cost, rush } · quan:autoOrder { who, cost, items | poor } (phụ bếp tự đặt) · quan:deliver { items } · quan:spoil { items: { món: n } } · quan:stock
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.quan;
   const S = () => DTC.state.quan;
-  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0 });
+  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0 });
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const ST = () => DTC.Quan.data.stock;
 
@@ -33,8 +35,66 @@
     get data() { return D()[(DTC.state && S().id) || 'com']; },
     // Đang đứng trong quán
     get inside() { return this.own && DTC.Render.where === 'quan'; },
-    // Mặt tiền trên cảnh khu: dì Năm còn bán (chưa sang) thì mở theo giờ; của mình mà mình không đứng trong thì đóng
-    get frontOpen() { return !this.own || this.inside; },
+    // Mặt tiền trên cảnh khu: dì Năm còn bán (chưa sang) thì mở theo giờ; của mình: mình đứng trong hoặc người làm bán giùm
+    get frontOpen() { return !this.own || this.inside || this.crewOk; },
+
+    // ----- Vắng chủ (Bước 2B, data/quan.js away) -----
+    // Người làm bán giùm được không: Phụ bếp hôm nay đi làm + (Thu ngân hoặc mã QR khách tự trả)
+    get crewOk() {
+      const QS = DTC.QuanStaff;
+      return this.own && !!QS && QS.ready && QS.has('q-muc') && (QS.has('q-thu') || this.fx.autoPay > 0);
+    },
+    // Thiếu gì để bán giùm (bảng quán): [] = đủ
+    get crewMissing() {
+      const QS = DTC.QuanStaff, out = [];
+      if (!QS || !QS.ready) return ['Phụ bếp', 'Thu ngân'];
+      if (!QS.has('q-muc')) out.push(QS.get('q-muc') ? 'Phụ bếp (hôm nay nghỉ)' : 'Phụ bếp');
+      if (!QS.has('q-thu') && !(this.fx.autoPay > 0)) out.push(QS.get('q-thu') ? 'Thu ngân (hôm nay nghỉ)' : 'Thu ngân (hoặc mã QR)');
+      return out;
+    },
+    // Đang bán giùm lúc này
+    get running() { return this.crewOk && !this.inside && this.open(); },
+    // Khách so với lúc mình đứng quán
+    get awayMul() {
+      const A = this.data.away, QS = DTC.QuanStaff;
+      if (!this.crewOk) return 0;
+      const cook = 1 - A.cook + A.cook * QS.eff('q-muc');
+      const don = QS.has('q-don') || this.fx.autoClean > 0 ? 1 : A.noDon;
+      return A.mul * cook * don;
+    },
+    // Tiền nguyên liệu trung bình một phần (gạo + món mặn theo khách thích + rau)
+    get unitCost() {
+      const it = id => this.item(id).price / this.item(id).n;
+      return this.items.reduce((a, id) => a + (this.item(id).dish ? this.item(id).like * it(id) : it(id)), 0);
+    },
+    // Ước một tháng (30 ngày) nếu để người làm bán giùm cả tháng: { n phần, gain lời trước lương, wages lương }
+    get awayMonth() {
+      const n = Math.round(Math.min(this.cookCap, this.perDay * this.awayMul) * DTC.CONFIG.time.daysPerMonth);
+      return { n, gain: Math.round(n * (this.data.price - this.unitCost) / 10000) * 10000, wages: DTC.QuanStaff ? DTC.QuanStaff.monthly : 0 };
+    },
+    // Một khách lúc vắng chủ: múc, thu tiền liền; rác người dọn nhặt hoặc nằm lại
+    awaySell() {
+      const p = S(), A = this.data.away, QS = DTC.QuanStaff;
+      const r = this.serveOne();
+      if (!r.ok) { this.lost('het'); return; }
+      this.sell(this.data.price);
+      p.day.away++;
+      if (QS.has('q-don')) { if (p.trash.length && U.chance(Math.min(1, A.pick * QS.eff('q-don')))) { p.trash.shift(); DTC.emit('quan:trash', { n: p.trash.length }); } }
+      else if (DTC.QuanScene && U.chance(this.data.trash.drop * this.fx.litter * A.litter)) DTC.QuanScene.litter(1);
+    },
+    // Phụ bếp tự đặt hàng mỗi tối (state.quan.autoOrder !== false)
+    get autoOrder() { return !!DTC.state && S().autoOrder !== false; },
+    setAutoOrder(on) { S().autoOrder = !!on; DTC.emit('quan:stock'); },
+    staffOrder() {
+      const p = S(), A = this.data.away, x = DTC.QuanStaff.get('q-muc');
+      p.autoDay = dayNo();
+      const items = this.suggest(A.mul * (x.tier === 0 ? A.rookie : 1));   // Tập sự đặt dư
+      const clean = this.fit(items);
+      if (!Object.keys(clean).length) return;
+      const cost = this.cost(clean);
+      if (DTC.state.money - cost < A.reserve) { p.autoPoor = dayNo(); DTC.emit('quan:autoOrder', { who: x.call, cost, poor: true }); return; }
+      if (this.order(clean)) { p.order.auto = true; DTC.emit('quan:autoOrder', { who: x.call, cost, items: clean }); }
+    },
     // Giờ mở cửa (bếp nâng cấp thì mở sáng, ca đêm)
     get hours() { const o = this.data.open, f = this.fx; return [Math.min(o[0], f.openFrom || 99), Math.max(o[1], f.openTo || 0)]; },
     open(h = DTC.Clock.hour) { const o = this.hours; return h >= o[0] && h < o[1]; },
@@ -252,8 +312,8 @@
       return (S().stock[id] || []).reduce((a, l) => a + (!life || now + 1 - l.d < life ? l.n : 0), 0);
     },
     // Gợi ý số gói cần nhập cho ngày mai (đủ khách ước thêm 10%)
-    suggest() {
-      const need = this.perDay * 1.1, out = {};
+    suggest(scale = 1) {
+      const need = this.perDay * scale * 1.1, out = {};
       for (const id of this.items) {
         const x = this.item(id), share = x.dish ? x.like : 1;
         const want = Math.ceil(need * share) - this.fresh(id) - this.pending(id);
@@ -266,8 +326,15 @@
     update(dt) {
       const p = DTC.state && S();
       if (p && p.order && dayNo() > p.order.at && DTC.Clock.hour >= ST().deliverAt) this.deliver();
-      // Mình không đứng quán giờ mở cửa: khách tới gặp cửa cuốn (Bước 2 có người làm thì hết)
-      if (p && p.id && !this.inside && this.open()) { const T = DTC.CONFIG.time; p.day.shut = (p.day.shut || 0) + this.rate() * (T.dayTo - T.dayFrom) / T.secPerDay * dt; }
+      if (!p || !p.id) return;
+      // Mình không đứng quán giờ mở cửa: đủ người làm thì họ bán giùm (khách × awayMul), không thì khách gặp cửa cuốn
+      if (!this.inside && this.open()) {
+        const T = DTC.CONFIG.time, n = this.rate() * (T.dayTo - T.dayFrom) / T.secPerDay * dt;
+        if (this.crewOk) { p.awayAcc = (p.awayAcc || 0) + n * this.awayMul; while (p.awayAcc >= 1) { p.awayAcc--; this.awaySell(); } }
+        else p.day.shut = (p.day.shut || 0) + n;
+      }
+      // Phụ bếp tự đặt hàng cho ngày mai
+      if (this.autoOrder && p.autoDay !== dayNo() && DTC.Clock.hour >= this.data.away.orderAt && DTC.QuanStaff && DTC.QuanStaff.has('q-muc')) this.staffOrder();
     },
 
     // ----- Sang quán -----

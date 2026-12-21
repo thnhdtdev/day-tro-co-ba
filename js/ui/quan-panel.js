@@ -18,6 +18,9 @@
 
   // ----- Vào / ra quán -----
   const inside = () => DTC.Render.where === 'quan';
+  const near = () => inside() || (DTC.Props && DTC.Props.cur === Qn().data.prop);   // đang ở KCN (trong hoặc ngoài quán): mới báo chuyện quán
+  const capf = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   function lot() {
     const Q = Qn().data;
     if (!DTC.Props || DTC.Props.cur !== Q.prop) return null;
@@ -83,13 +86,26 @@
     const top = el('div', 'build-box sh-top');
     const st = el('div', 'sh-status');
     const opened = Qn().open();
-    st.appendChild(el('b', opened && inside() ? 'good' : '', opened ? (inside() ? '● Đang bán' : '● Đóng cửa (mình không đứng quán)') : '● Ngoài giờ (mở ' + hours(Q.open) + ')'));
+    st.appendChild(el('b', opened && (inside() || Qn().crewOk) ? 'good' : '', opened ? (inside() ? '● Đang bán' : Qn().crewOk ? '● Người làm đang bán giùm' : '● Đóng cửa (mình không đứng quán)') : '● Ngoài giờ (mở ' + hours(Q.open) + ')'));
     st.appendChild(el('span', null, 'Giá ' + k(Q.price) + ' một phần'));
     top.appendChild(st);
     const d = p.day;
-    top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '')));
+    top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần' + (d.away ? ' (người làm bán giùm ' + d.away + ')' : '') + ' · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '')));
     top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Qn().perDay) + ' khách mỗi ngày nếu đứng bán cả ngày (trưa 11h – 12h30 đông nhất). Bếp nấu tối đa ' + Qn().cookCap + ' phần một ngày' + (d.cooked ? ' (hôm nay đã nấu ' + d.cooked + ')' : '') + '. Người thuê dãy KCN càng đông, quán càng khang trang thì khách càng nhiều.'));
     const low = Qn().low;
+    const A = Q.away, miss = Qn().crewMissing, muc = DTC.QuanStaff.get('q-muc');
+    if (!miss.length) {
+      const am = Qn().awayMonth, net = am.gain - am.wages;
+      top.appendChild(el('div', 'hd-perk on', 'Đủ người: mình đi vắng thì người làm bán giùm, khách bằng khoảng ' + Math.round(Qn().awayMul * 100) + '% lúc mình đứng quán' + (DTC.QuanStaff.has('q-don') || Qn().fx.autoClean ? '' : ' (chưa có người dọn nên bàn dơ, rác nằm lại)') + '.'));
+      top.appendChild(el('div', 'hd-perk' + (net < 0 ? ' sv-warn' : ''), 'Để người làm bán cả tháng: khoảng ' + am.n + ' phần, lời ' + k(am.gain) + ' trừ lương ' + k(am.wages) + ' = ' + (net < 0 ? 'lỗ ' + k(-net) + '. Nâng quán cho đông khách hơn, hoặc tự đứng bán.' : 'còn ' + k(net) + '.')));
+    }
+    else top.appendChild(el('div', 'hd-perk', 'Mình đi vắng là quán đóng cửa. Muốn người làm bán giùm (khách ~' + Math.round(A.mul * 100) + '%) cần thêm: ' + miss.join(', ') + '.'));
+    if (muc) {
+      const ao = el('div', 'hd-perk' + (Qn().autoOrder ? ' on' : ''));
+      ao.appendChild(el('span', null, Qn().autoOrder ? capf(muc.call) + ' (phụ bếp) tự đặt hàng mỗi tối ' + A.orderAt + ' giờ cho ngày mai, chừa lại ' + k(A.reserve) + (muc.tier === 0 ? '. Còn Tập sự nên hay đặt dư, dễ hư.' : '.') + (p.autoPoor === dayNo() ? ' Tối nay không đủ tiền nên chưa đặt.' : '') : 'Phụ bếp không tự đặt hàng, mình tự nhập.'));
+      ao.appendChild(btn('pill btn', Qn().autoOrder ? 'Tắt' : 'Bật', () => { DTC.Sound.play('click'); Qn().setAutoOrder(!Qn().autoOrder); }));
+      top.appendChild(ao);
+    }
     if (Qn().trash.length) top.appendChild(el('div', 'hd-perk sv-warn', 'Sàn có ' + Qn().trash.length + ' miếng rác: khách chê, bớt ' + Math.round(Qn().trashLoss * 100) + '% khách. Bấm rác (hoặc nút Nhặt rác) để đi nhặt; nâng Thùng rác thì khách ít xả rác.'));
     if (Qn().hotShare > 0) top.appendChild(el('div', 'hd-perk sv-warn', 'Trời nóng: ' + Math.round(Qn().hotShare * 100) + '% ghế không có quạt, khách chê, bớt ' + Math.round(Qn().hotShare * Q.layout.hotLoss * 100) + '% khách. Dời quạt bằng nút Bố trí, hoặc nâng Quạt.'));
     if (!Qn().cookLeft) top.appendChild(el('div', 'hd-perk sv-warn', 'Hôm nay nấu hết ' + Qn().cookCap + ' phần rồi. Nâng bếp, nồi cơm để nấu được nhiều hơn.'));
@@ -274,7 +290,7 @@
 
   // Trên cảnh KCN: quán của mình đang giờ bán mà mình chưa vào thì có bảng "VÀO BÁN" nhấp nhô trên cửa cuốn
   function doorHint(g) {
-    if (!DTC.state || !Qn().own || !Qn().open()) return;
+    if (!DTC.state || !Qn().own || !Qn().open() || Qn().crewOk) return;   // người làm bán giùm thì thôi
     const L = lot(); if (!L) return;
     const fy = DTC.data.house.floorY, cx = L.x + (L.w - 6) / 2, y = fy - 40 + Math.round(Math.sin(performance.now() / 260) * 1.5);
     g.fillStyle = '#3a2a22'; g.fillRect(cx - 19, y, 38, 10);
@@ -299,7 +315,7 @@
     },
     init() {
       DTC.Render.layer('quan-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'place:change']);
+      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change']);
       $('quan').addEventListener('click', e => { if (e.target.id === 'quan') close(); });
       $('btn-quan-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-quan-kho').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'kho') close(); else open('kho'); });
@@ -314,9 +330,11 @@
       $('btn-quan-nguoi').addEventListener('click', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open('quan'); });
       $('btn-quan-up').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'up') close(); else openUp(); });
       DTC.on('quan:itemTap', ({ id }) => { DTC.Sound.play('click'); openUp(id); });
-      DTC.on('quan:buy', () => setTimeout(() => DTC.UI.toast('Quán cơm giờ là của mình! Bấm vào quán trên cảnh để vào bán. Mình đứng quán thì quán mới mở cửa.', 6000), 400));
-      DTC.on('quan:deliver', ({ items }) => DTC.UI.toast('Chợ đầu mối giao tới quán cơm: ' + Object.entries(items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + '.', 4000));
+      DTC.on('quan:buy', () => setTimeout(() => DTC.UI.toast('Quán cơm giờ là của mình! Bấm vào quán trên cảnh để vào bán. Chưa có người làm thì mình phải đứng quán, quán mới mở cửa.', 6000), 400));
+      DTC.on('quan:deliver', ({ items }) => near() && DTC.UI.toast('Chợ đầu mối giao tới quán cơm: ' + Object.entries(items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + '.', 4000));
       DTC.on('quan:spoil', ({ items }) => DTC.UI.toast('Quán cơm: ' + Object.entries(items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + ' để lâu hư, phải bỏ.', 4500));
+      DTC.on('quan:autoOrder', ({ who, cost, poor }) => { if (near()) DTC.UI.toast(poor ? capf(who) + ' (phụ bếp) muốn đặt hàng cho mai ' + k(cost) + ' mà tiền còn ít quá, chưa dám đặt.' : capf(who) + ' (phụ bếp) đã đặt hàng cho mai: ' + k(cost) + '.', 4000); });
+      DTC.on('quanStaff:skip', ({ id }) => { const x = DTC.QuanStaff.get(id); if (x && near()) DTC.UI.toast(capf(x.call) + ' (' + DTC.QuanStaff.info(id).name.toLowerCase() + ') xin nghỉ hôm nay.' + (!Qn().crewOk ? ' Mình không đứng quán thì quán đóng cửa.' : ''), 4500); });
       DTC.on('month:end', () => { if (inside()) go('day', true); });
       for (const ev of ['game:new', 'game:loaded', 'prop:change']) DTC.on(ev, () => { if (inside()) go('day', true); cart = {}; });
     },
