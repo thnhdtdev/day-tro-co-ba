@@ -1472,3 +1472,9 @@ button.sd-card:hover { border-color: #b98a4f; }
   margin: calc(var(--u) * -1.5px) calc(var(--u) * -1px) calc(var(--u) * -6.5px) auto; border-radius: calc(var(--u) * 2px); background: var(--paper); }
 .vcard > .tcard-x { top: calc(var(--u) * -2.5px); margin: calc(var(--u) * -2.5px) calc(var(--u) * -2px) calc(var(--u) * -5.5px) auto; }
 #quan .hd-perk > .pill { margin-left: calc(var(--u) * 2px); padding: 0 calc(var(--u) * 2px); }
+/* Người làm quán: thanh mệt, nút ngày nghỉ (js/ui/hire-panel.js quanBits) */
+#hire .hr-tired { display: inline-block; vertical-align: middle; width: calc(var(--u) * 18px); height: calc(var(--u) * 2px); margin: 0 calc(var(--u) * 1.5px); background: #e6dccb; border: 1px solid #b9a88f; }
+#hire .hr-tired span { display: block; height: 100%; background: #6aa65a; }
+#hire .hr-tired.warn span { background: #e0a03a; }
+#hire .hr-tired.bad span { background: #c9503a; }
+#hire .hr-qacts { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1px); margin-top: calc(var(--u) * 1px); }

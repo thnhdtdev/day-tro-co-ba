@@ -334,7 +334,7 @@
     // Lương xin khi lên bậc (người dùng chọn 17/12/2026: người mình tự dạy lên thì xin nhẹ hơn thuê người giỏi sẵn):
     //   lương đang trả + share × (lương thường bậc mới − lương thường bậc cũ), ít nhất raise × lương đang trả
     upWage(role) {
-      const x = this.worker(role), G = D().grow, base = this.baseWage(role);
+      const x = this.worker(role), G = D().grow, base = this.baseWage(role) * (x.tenantMul || 1);   // người thuê phụ quán: lương rẻ
       const gap = base * (this.tier(x.tier + 1).wage - this.tier(x.tier).wage);
       return Math.max(r50k(x.wage + gap * G.share), r50k(x.wage * G.raise));
     },

@@ -72,10 +72,31 @@
     return box;
   }
 
+  // Người làm quán (Bước 2C): mệt, ngày nghỉ tuần, cho về nghỉ hôm nay, người thuê làm thêm
+  function quanBits(id, w, mid) {
+    const QS = DTC.QuanStaff, T = DTC.Quan.data.staff.tired, t = Math.round(w.tired || 0), why = QS.away(id);
+    const bar = el('div', 'hr-tired' + (t >= T.sick ? ' bad' : t >= T.slow ? ' warn' : ''));
+    const fill = el('span'); fill.style.width = t + '%'; bar.appendChild(fill);
+    const line = el('div', 'rp-note' + (t >= T.slow ? ' sv-warn' : ''));
+    line.appendChild(el('span', null, 'Mệt ' + t + '%'));
+    line.appendChild(bar);
+    line.appendChild(el('span', null, t >= T.sick ? 'mệt lả, làm chậm hẳn, dễ xin nghỉ' + (t >= T.quit ? ', cuối tháng có khi nghỉ luôn' : '') : t >= T.slow ? 'hơi đuối, làm chậm lại' : 'còn khoẻ'));
+    mid.appendChild(line);
+    const off = QS.offDays(id), bits = [];
+    if (w.tenant) bits.push('người thuê dãy KCN làm thêm, có bữa xưởng tăng ca không tới');
+    bits.push(off.length ? 'nghỉ tuần các ngày ' + off.join(', ') : 'không có ngày nghỉ, làm cả tháng');
+    if (why) bits.push('hôm nay ' + QS.awayText(id));
+    mid.appendChild(el('div', 'rp-note', cap(bits.join(' · ')) + '.'));
+    const acts = el('div', 'hr-qacts');
+    acts.appendChild(btn('pill btn', off.length ? 'Bỏ ngày nghỉ tuần' : 'Cho nghỉ mỗi tuần một ngày', () => { DTC.Sound.play('click'); QS.setOff(id, !off.length); render(); }));
+    if (!why) acts.appendChild(btn('pill btn', 'Cho về nghỉ hôm nay', () => { DTC.Sound.play('click'); if (QS.sendHome(id)) DTC.UI.toast(cap(w.call) + ' về nghỉ, mai đỡ mệt. Hôm nay không tính công.', 3500); render(); }));
+    mid.appendChild(acts);
+  }
+
   function worker(r, w) {
     const Hr = H(), row = el('div', 'up-row'), mid = el('div', 'rp-mid'), m = DTC.state.time.m;
     row.appendChild(pic(Hr.lookOf(r.id)));
-    mid.appendChild(el('div', 'rp-name', cap(w.call) + (w.known ? ' (người quen)' : '') + ' · ' + Hr.stars(w.tier) + ' ' + Hr.tier(w.tier).name + ' · ' + k(w.wage) + '/tháng'));
+    mid.appendChild(el('div', 'rp-name', cap(w.call) + (w.known ? ' (người quen)' : '') + ' · ' + Hr.stars(w.tier) + ' ' + Hr.tier(w.tier).name + ' · ' + k(w.wage) + '/tháng' + (w.tenant ? ' (trừ tiền phòng)' : '')));
     const tr = Hr.trait(w.trait);
     const bits = [Hr.mood(w.mood).name, (m - (w.since != null ? w.since : m) > 0 ? 'làm ' + (m - w.since) + ' tháng' : 'mới vô làm'), 'tháng này ' + w.days + ' ngày (' + k(Hr.wageFor(r.id, w.days)) + ')'];
     if (w.skipDay === DTC.state.time.day) bits.push('hôm nay nghỉ ngang');
@@ -88,6 +109,7 @@
     } else if (!w.nam) bits.push('tay nghề cao nhất rồi');
     mid.appendChild(el('div', 'rp-note', bits.join(' · ') + '.'));
     if (tr) mid.appendChild(el('div', 'rp-note hr-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
+    if (Hr.isQ(r.id)) quanBits(r.id, w, mid);
     row.appendChild(mid);
     const sure = fireSure === r.id;
     row.appendChild(btn('big-btn small alt', sure ? 'Bấm lần nữa để cho nghỉ' : 'Cho nghỉ', () => {

@@ -806,6 +806,15 @@ DTC.data.situations = [
       { label: 'Để con suy nghĩ thêm', lazy: true, effects: [{ quan: 'cho' }], result: 'Dì Năm gật gù: “Ừ, không gấp. Tháng sau dì hỏi lại nha.”' },
     ],
   },
+  // Quán Bước 2C: người thuê dãy KCN xin phụ quán, lương trừ vào tiền phòng (js/systems/quan-staff.js askCheck)
+  {
+    id: 'q-lam-them', title: 'Xin phụ quán cơm', who: 'none', scheduled: true, deadline: 3,
+    say: '{ai} ghé quán lúc nghỉ ca: “Chủ trọ ơi, em làm ca ở xưởng xong là rảnh. Quán mình đang thiếu người {quan:viec}, cho em phụ nha? Khỏi trả tiền mặt, chủ trọ trừ vô tiền phòng giùm em, chừng {quan:tien} một tháng. Có điều bữa nào xưởng bắt tăng ca thì em chịu thua.”',
+    choices: [
+      { label: 'Nhận, trừ vào tiền phòng', effects: [{ quan: 'lamThem' }], result: '{ai} mừng rỡ: “Vậy mai em vô liền!” Rẻ hơn thuê người ngoài, mà ở ngay dãy, có chuyện gọi là có.' },
+      { label: 'Thôi, để chủ tìm người ngoài', lazy: true, effects: [{ quan: 'khongLamThem' }], result: '{ai} cười gượng: “Dạ, vậy thôi.” Hơi buồn chút.' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,

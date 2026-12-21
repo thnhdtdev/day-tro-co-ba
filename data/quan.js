@@ -162,6 +162,13 @@ DTC.data.quan = {
         { id: 'q-don', name: 'Dọn rửa', wage: 2000000, clean: 1.0, pick: 0.5, spot: [196, 178], fx: ['Dọn bàn dơ, đi nhặt rác dưới sàn'] },
       ],
       fast: 1.25,                      // nét riêng Tay chân lanh lẹ: làm nhanh hơn chừng này
+      // Mệt (Bước 2C): mỗi ngày làm +day (× mood: chăm 0,85 · biếng 1,3; quán hôm qua đông thêm tới busy phần → × (1 + busyMul)), ngày nghỉ −rest.
+      //   Từ slow trở lên làm chậm dần, tới 100 thì chậm slowMax. Từ sick mỗi ngày sickP khả năng xin nghỉ hôm đó. Cuối tháng từ quit thì quitP khả năng nghỉ việc.
+      //   Mặc định mỗi tuần nghỉ một ngày (week ngày một lần, cả quán nghỉ chung một ngày); mình bỏ ngày nghỉ được (làm cả tháng), hoặc cho về nghỉ hôm nay.
+      tired: { day: 9, busy: 60, busyMul: 0.5, rest: 70, mood: { cham: 0.85, thuong: 1, bieng: 1.3 }, slow: 50, slowMax: 0.35, sick: 75, sickP: 0.2, quit: 90, quitP: 0.35, week: 7 },
+      // Người thuê dãy KCN xin phụ quán (tình huống q-lam-them): lương = giá gốc × bậc × wageMul, trừ vào tiền phòng; vui thêm happy;
+      //   mỗi ngày tangCa khả năng xưởng tăng ca nên không tới; mệt hơn (làm hai nơi) × tired. Mỗi tháng ask khả năng có người xin khi quán còn thiếu việc.
+      tenant: { types: ['cong-nhan'], wageMul: 0.6, happy: 3, tangCa: 0.1, tired: 1.2, ask: 0.5, day: 5 },
     },
     // Vắng chủ (Bước 2B): mình không đứng trong quán mà có Phụ bếp đi làm + (Thu ngân hoặc mã QR) thì người làm bán giùm.
     //   mul: khách so với lúc mình đứng · cook: bậc phụ bếp ăn theo (×(1 − cook + cook × hiệu quả)) · noDon: thiếu người dọn (chưa có bàn tự dọn) ×

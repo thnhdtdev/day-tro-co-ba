@@ -97,7 +97,7 @@
     if (!miss.length) {
       const am = Qn().awayMonth, net = am.gain - am.wages;
       top.appendChild(el('div', 'hd-perk on', 'Đủ người: mình đi vắng thì người làm bán giùm, khách bằng khoảng ' + Math.round(Qn().awayMul * 100) + '% lúc mình đứng quán' + (DTC.QuanStaff.has('q-don') || Qn().fx.autoClean ? '' : ' (chưa có người dọn nên bàn dơ, rác nằm lại)') + '.'));
-      top.appendChild(el('div', 'hd-perk' + (net < 0 ? ' sv-warn' : ''), 'Để người làm bán cả tháng: khoảng ' + am.n + ' phần, lời ' + k(am.gain) + ' trừ lương ' + k(am.wages) + ' = ' + (net < 0 ? 'lỗ ' + k(-net) + '. Nâng quán cho đông khách hơn, hoặc tự đứng bán.' : 'còn ' + k(net) + '.')));
+      top.appendChild(el('div', 'hd-perk' + (net < 0 ? ' sv-warn' : ''), 'Để người làm bán cả tháng' + (DTC.QuanStaff.crewShare < 1 ? ' (ngày người làm nghỉ tuần thì quán đóng)' : '') + ': khoảng ' + am.n + ' phần, lời ' + k(am.gain) + ' trừ lương ' + k(am.wages) + ' = ' + (net < 0 ? 'lỗ ' + k(-net) + '. Nâng quán cho đông khách hơn, hoặc tự đứng bán.' : 'còn ' + k(net) + '.')));
     }
     else top.appendChild(el('div', 'hd-perk', 'Mình đi vắng là quán đóng cửa. Muốn người làm bán giùm (khách ~' + Math.round(A.mul * 100) + '%) cần thêm: ' + miss.join(', ') + '.'));
     if (muc) {
@@ -334,6 +334,11 @@
       DTC.on('quan:deliver', ({ items }) => near() && DTC.UI.toast('Chợ đầu mối giao tới quán cơm: ' + Object.entries(items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + '.', 4000));
       DTC.on('quan:spoil', ({ items }) => DTC.UI.toast('Quán cơm: ' + Object.entries(items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + ' để lâu hư, phải bỏ.', 4500));
       DTC.on('quan:autoOrder', ({ who, cost, poor }) => { if (near()) DTC.UI.toast(poor ? capf(who) + ' (phụ bếp) muốn đặt hàng cho mai ' + k(cost) + ' mà tiền còn ít quá, chưa dám đặt.' : capf(who) + ' (phụ bếp) đã đặt hàng cho mai: ' + k(cost) + '.', 4000); });
+      const nm = id => { const x = DTC.QuanStaff.get(id); return x ? capf(x.call) + ' (' + DTC.QuanStaff.info(id).name.toLowerCase() + ')' : ''; };
+      const short = () => (!Qn().crewOk && !inside() ? ' Mình không đứng quán thì quán đóng cửa.' : '');
+      DTC.on('quanStaff:sick', ({ id }) => { if (near()) DTC.UI.toast(nm(id) + ' mệt quá, xin nghỉ hôm nay. Cho nghỉ mỗi tuần một ngày thì đỡ.' + short(), 5000); });
+      DTC.on('quanStaff:tangCa', ({ id }) => { if (near()) DTC.UI.toast(nm(id) + ': “Xưởng bắt tăng ca, hôm nay em không phụ quán được!”' + short(), 4500); });
+      DTC.on('quanStaff:quitTired', ({ call }) => DTC.UI.toast(capf(call) + ' (quán cơm) làm cả tháng mệt rã rời, xin nghỉ việc luôn.', 6000));
       DTC.on('quanStaff:skip', ({ id }) => { const x = DTC.QuanStaff.get(id); if (x && near()) DTC.UI.toast(capf(x.call) + ' (' + DTC.QuanStaff.info(id).name.toLowerCase() + ') xin nghỉ hôm nay.' + (!Qn().crewOk ? ' Mình không đứng quán thì quán đóng cửa.' : ''), 4500); });
       DTC.on('month:end', () => { if (inside()) go('day', true); });
       for (const ev of ['game:new', 'game:loaded', 'prop:change']) DTC.on(ev, () => { if (inside()) go('day', true); cart = {}; });

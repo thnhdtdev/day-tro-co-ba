@@ -10,7 +10,7 @@
 //                seenSince: { dãy: tháng đầu tiên thấy mình có dãy đó }, day: { n, rev, cost, lost, late, het, spoil }, total: { n, rev },
 //                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted, up, layout, trash: [[x, y, kiểu]], staff: { list: { vị trí: người } } (js/systems/quan-staff.js),
 //                autoOrder (false = phụ bếp không tự đặt hàng), autoDay / autoPoor (ngày đã đặt / thiếu tiền), awayAcc (phần khách lẻ lúc vắng chủ) }
-// Thao tác tình huống: { quan: 'sang' | 'cho' }
+// Thao tác tình huống: { quan: 'sang' | 'cho' | 'lamThem' | 'khongLamThem' (js/systems/quan-staff.js) }
 // Sự kiện: quan:buy · quan:sale { price } · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
 //          quan:order { items, cost, rush } · quan:autoOrder { who, cost, items | poor } (phụ bếp tự đặt) · quan:deliver { items } · quan:spoil { items: { món: n } } · quan:stock
 (function () {
@@ -48,8 +48,8 @@
     get crewMissing() {
       const QS = DTC.QuanStaff, out = [];
       if (!QS || !QS.ready) return ['Phụ bếp', 'Thu ngân'];
-      if (!QS.has('q-muc')) out.push(QS.get('q-muc') ? 'Phụ bếp (hôm nay nghỉ)' : 'Phụ bếp');
-      if (!QS.has('q-thu') && !(this.fx.autoPay > 0)) out.push(QS.get('q-thu') ? 'Thu ngân (hôm nay nghỉ)' : 'Thu ngân (hoặc mã QR)');
+      if (!QS.has('q-muc')) out.push(QS.get('q-muc') ? 'Phụ bếp (hôm nay ' + QS.awayText('q-muc') + ')' : 'Phụ bếp');
+      if (!QS.has('q-thu') && !(this.fx.autoPay > 0)) out.push(QS.get('q-thu') ? 'Thu ngân (hôm nay ' + QS.awayText('q-thu') + ')' : 'Thu ngân (hoặc mã QR)');
       return out;
     },
     // Đang bán giùm lúc này
@@ -67,10 +67,10 @@
       const it = id => this.item(id).price / this.item(id).n;
       return this.items.reduce((a, id) => a + (this.item(id).dish ? this.item(id).like * it(id) : it(id)), 0);
     },
-    // Ước một tháng (30 ngày) nếu để người làm bán giùm cả tháng: { n phần, gain lời trước lương, wages lương }
+    // Ước một tháng (30 ngày, trừ ngày người làm nghỉ tuần) nếu để người làm bán giùm cả tháng: { n phần, gain lời trước lương, wages lương }
     get awayMonth() {
-      const n = Math.round(Math.min(this.cookCap, this.perDay * this.awayMul) * DTC.CONFIG.time.daysPerMonth);
-      return { n, gain: Math.round(n * (this.data.price - this.unitCost) / 10000) * 10000, wages: DTC.QuanStaff ? DTC.QuanStaff.monthly : 0 };
+      const n = Math.round(Math.min(this.cookCap, this.perDay * this.awayMul) * DTC.CONFIG.time.daysPerMonth * (DTC.QuanStaff ? DTC.QuanStaff.crewShare : 1));   // trừ ngày nghỉ tuần
+      return { n, gain: Math.round(n * (this.data.price - this.unitCost) / 10000) * 10000, wages: DTC.QuanStaff ? DTC.QuanStaff.monthlyWork : 0 };
     },
     // Một khách lúc vắng chủ: múc, thu tiền liền; rác người dọn nhặt hoặc nằm lại
     awaySell() {
@@ -364,6 +364,7 @@
     },
     sitEffect(e, who, ctx) {
       if (!e.quan) return false;
+      if (e.quan === 'lamThem' || e.quan === 'khongLamThem') return DTC.QuanStaff.sitEffect(e, who, ctx);   // người thuê KCN xin phụ quán (Bước 2C)
       const p = S(), Q = D().com;
       if (e.quan === 'sang') {
         if (!this.buy()) {
@@ -391,6 +392,6 @@
     },
 
     // Chữ trong tình huống: {quan:gia}
-    text(f) { return f === 'gia' ? U.moneyShort(D().com.buy.price) : ''; },
+    text(f) { return f === 'gia' ? U.moneyShort(D().com.buy.price) : DTC.QuanStaff.text(f); },
   });
 })();
