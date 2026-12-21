@@ -107,6 +107,11 @@ DTC.data.quan = {
         { name: 'Bồn 2 ngăn, kệ úp chén', price: 4000000, need: 80, fx: { autoClean: 6 } },
         { name: 'Máy rửa chén', price: 12000000, need: 300, fx: { autoClean: 2.5, fame: 3 } },
       ] },
+      { id: 'thungrac', name: 'Thùng rác', desc: 'Có chỗ bỏ rác thì khách ít xả rác xuống sàn, đỡ phải đi nhặt.', levels: [
+        { name: 'Một thùng rác cạnh cửa' },
+        { name: 'Thùng rác nhỏ khắp quán', price: 800000, fx: { litter: 0.6 } },
+        { name: 'Thùng đạp chân, bảng "Giữ vệ sinh chung"', price: 3000000, need: 150, fx: { litter: 0.35, fame: 2 } },
+      ] },
       { id: 'bang', name: 'Bảng hiệu, thực đơn', desc: 'Bảng đẹp thì người đi ngang ghé vô (trong quán lẫn ngoài mặt tiền).', levels: [
         { name: 'Bảng phấn viết tay' },
         { name: 'Bảng in có hình món', price: 1500000, fx: { fame: 4 } },
@@ -135,13 +140,17 @@ DTC.data.quan = {
       foot: [-16, -14, 32, 36],        // chỗ một bàn chiếm (cả ghế): hai bàn không được chồng nhau
       block: [-14, 0, 28, 11],         // mặt bàn chắn lối đi
       zones: [[14, 72, 168, 120], [252, 72, 142, 120]],   // khu đặt bàn (x, y, rộng, cao): gian trái, gian bên phải (giữa là lối khách xếp hàng, ra quầy, ra cửa)
-      reserve: [[126, 72, 64, 36], [176, 72, 18, 82], [204, 72, 46, 56], [188, 140, 62, 56]],   // chừa: trước tủ cơm, hàng chờ múc, hàng chờ trả tiền, lối ra cửa
+      reserve: [[96, 72, 30, 14], [126, 72, 64, 36], [176, 72, 18, 82], [204, 72, 46, 56], [188, 140, 62, 56]],   // chừa: lối mình ra khỏi tủ cơm (đi nhặt rác), trước tủ cơm, hàng chờ múc, hàng chờ trả tiền, lối ra cửa
       fanZone: [18, 92, 374, 96],      // chân quạt đặt được trong khung này (x, y, rộng, cao)
       fanR: 34,                        // quạt đứng mát tới bấy nhiêu điểm (quạt hơi nước: fx.fanR)
       hot: [4, 5, 6, 7],               // tháng nóng: ghế không có quạt thì khách chê
       hotLoss: 0.2,                    // tất cả ghế đều nóng thì −20% khách
       hotEat: 0.75,                    // ngồi chỗ nóng ăn vội
     },
+    // Rác dưới sàn: khách ăn xong có khi xả rác cạnh ghế (khăn giấy, ly nhựa, tăm…), khách mua về có khi vứt bao ni lông ở lối ra.
+    //   Chưa có người làm thì mình phải rời tủ cơm đi nhặt (lúc đó không ai múc cơm, thu tiền); có người làm thì họ nhặt (bước sau).
+    //   Rác nằm lại qua ngày (lưu trong state.quan.trash). Mỗi miếng rác bớt loss khách, tối đa max miếng.
+    trash: { drop: 0.3, take: 0.12, loss: 0.02, max: 12, near: 22, say: 0.35, pick: 0.45 },
     takeaway: 0.2,                   // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi
@@ -157,6 +166,7 @@ DTC.data.quan = {
       het: ['Hết cơm rồi hả trời…', 'Không còn món gì luôn à?', 'Tủ trống trơn vậy.'],
       khongRau: ['Không có rau hả chủ?', 'Cơm mà không có canh…'],
       nong: ['Nóng quá trời!', 'Ngồi đây đổ mồ hôi luôn.', 'Quạt đâu chủ ơi…'],
+      rac: ['Quán gì rác dưới chân luôn…', 'Sàn dơ quá chủ ơi.', 'Ai xả rác bậy vậy trời.'],
     },
   },
 };

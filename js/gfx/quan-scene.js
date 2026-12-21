@@ -10,7 +10,10 @@
 //   bàn dơ tự dọn (autoClean), số bàn (tables). Bấm một món (bếp, tủ, quầy…) khi không có việc thì mở bảng Nâng cấp món đó.
 //   Múc: lấy gạo + món + rau trong kho (js/systems/quan.js). Tủ trống / hết cơm nấu thì khách ghé cửa nhìn rồi đi.
 //   Chỉ chạy khi mình đứng trong quán (chưa có người làm). Ra ngoài thì khách đang có biến mất.
-// Lớp vẽ (place 'quan'): 10 phòng (vẽ sẵn theo cấp) + khay + thứ động trên tường · 20 bàn, ghế, người (xếp theo y) (cả quạt đứng) · 49 bố trí · 50 bong bóng, tiền bay
+//   Rác (state.quan.trash): khách ăn xong có khi xả rác cạnh ghế, khách mua về vứt bao ni lông ở lối ra. Bấm rác (hoặc nút Nhặt rác)
+//   thì mình rời tủ cơm đi nhặt theo lối đi; lúc đó không múc, không thu tiền được (bấm Múc cơm / thu tiền thì mình chạy về trước).
+//   Có người làm thì họ nhặt (bước sau). Rác càng nhiều quán càng bớt khách (Quan.trashLoss).
+// Lớp vẽ (place 'quan'): 10 phòng (vẽ sẵn theo cấp) + khay + thứ động trên tường · 20 bàn, ghế, người, rác (xếp theo y) (cả quạt đứng) · 49 bố trí · 50 bong bóng, tiền bay
 (function () {
   const PLACE = 'quan';
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -57,8 +60,8 @@
     }
     return b;
   }
-  function bfs(list, fans) {
-    const b = blockedGrid(list, fans), d = new Int16Array(GC * GR).fill(-1), [hc, hr] = cellOf(HUB[0], HUB[1]), q = [hr * GC + hc];
+  function bfs(list, fans, from = HUB) {
+    const b = blockedGrid(list, fans), d = new Int16Array(GC * GR).fill(-1), [hc, hr] = cellOf(from[0], from[1]), q = [hr * GC + hc];
     d[q[0]] = 0;
     for (let i = 0; i < q.length; i++) {
       const k = q[i], c = k % GC, r = (k / GC) | 0;
@@ -72,10 +75,10 @@
   }
   const tableList = () => active().map(t => [t.x, t.y]);
   const getField = () => field || (field = bfs(tableList(), DTC.Quan.activeFans));
-  // Lối từ một chỗ (ghế) về HUB: lần theo ô gần HUB hơn, ưu tiên đi thẳng; chỉ giữ chỗ rẽ
-  function pathHome(x, y, d = getField()) {
+  // Lối từ một chỗ (ghế) về HUB (hoặc về end, với d = bfs từ end): lần theo ô gần hơn, ưu tiên đi thẳng; chỉ giữ chỗ rẽ
+  function pathHome(x, y, d = getField(), end = HUB) {
     let [c, r] = cellOf(x, y);
-    if (d[r * GC + c] < 0) return [[HUB[0], HUB[1]]];
+    if (d[r * GC + c] < 0) return [[end[0], end[1]]];
     const pts = [], dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
     let last = null;
     while (d[r * GC + c] > 0) {
@@ -89,7 +92,7 @@
       if (last && step !== last) pts.push([c * G + 2, GY0 + r * G + 2]);
       last = step; c += step[0]; r += step[1];
     }
-    pts.push([HUB[0], HUB[1]]);
+    pts.push([end[0], end[1]]);
     return pts;
   }
   const reach = (x, y, d) => { const [c, r] = cellOf(x, y); return d[r * GC + c] >= 0; };
@@ -145,7 +148,93 @@
       if (ok) { DTC.Quan.setLayout('fan', i, ok[0], ok[1]); moved = true; }
     });
     field = null;
+    nudgeTrash();
     return moved;
+  }
+
+  // ----- Rác dưới sàn (state.quan.trash = [[x, y, kiểu]]) -----
+  const trashList = () => DTC.Quan.trash;
+  const openCell = (x, y, d) => { if (x < 18 || x > W - 18 || y < GY0 + 6 || y > BOT - 3) return false; const [c, r] = cellOf(x, y); return d[r * GC + c] >= 0; };
+  // Xả một miếng rác quanh (x, y) (chỗ có lối đi tới); dy: khoảng lệch dọc
+  function drop(x, y, kinds, dy = [-3, 9]) {
+    const T = trashList(), d = getField();
+    if (!DTC.state || T.length >= Q().trash.max) return false;
+    for (let i = 0; i < 16; i++) {
+      const px = Math.round(x + rr(-10, 10)), py = Math.round(y + rr(dy[0], dy[1]));
+      if (!openCell(px, py, d)) continue;
+      T.push([px, py, pick(kinds)]);
+      DTC.emit('quan:trash', { n: T.length });
+      return true;
+    }
+    return false;
+  }
+  // Dời bàn / quạt đè lên rác: rác lăn ra chỗ trống gần đó
+  function nudgeTrash() {
+    if (!DTC.state) return;
+    const T = trashList(), d = getField();
+    for (let i = T.length - 1; i >= 0; i--) {
+      const j = T[i];
+      if (openCell(j[0], j[1], d)) continue;
+      let ok = null;
+      for (let r = 4; r <= 40 && !ok; r += 4) for (let a = 0; a < 8 && !ok; a++) { const x = Math.round(j[0] + Math.cos(a * Math.PI / 4) * r), y = Math.round(j[1] + Math.sin(a * Math.PI / 4) * r); if (openCell(x, y, d)) ok = [x, y]; }
+      if (ok) { j[0] = ok[0]; j[1] = ok[1]; } else T.splice(i, 1);
+    }
+  }
+
+  // ----- Mình (chủ quán): đứng sau tủ cơm; chưa có người làm thì tự đi nhặt rác -----
+  const EXIT = [102, 80];                          // lối ra khỏi tủ cơm (khu chừa sẵn data/quan.js layout.reserve)
+  const me = { x: OWNER.x, y: OWNER.y, path: [], state: 'home', jobs: [], cur: null, t: 0, dir: 'down', frame: 0, walkT: 0, after: [] };
+  const home = () => me.state === 'home';
+  function nextJob() {
+    const T = trashList();
+    me.jobs = me.jobs.filter(j => T.includes(j));
+    if (!me.jobs.length) return null;
+    me.jobs.sort((a, b) => Math.hypot(a[0] - me.x, a[1] - me.y) - Math.hypot(b[0] - me.x, b[1] - me.y));
+    return me.jobs[0];
+  }
+  function goPick(j) {
+    me.cur = j; me.state = 'go';
+    const behind = me.y < GY0, d = bfs(tableList(), DTC.Quan.activeFans, [j[0], j[1]]);
+    me.path = behind ? [[118, 50], [102, 54], EXIT, ...pathHome(EXIT[0], EXIT[1], d, j)] : pathHome(me.x, me.y, d, j);
+  }
+  function goBack() {
+    me.cur = null; me.jobs = []; me.state = 'back';
+    const tail = [[102, 54], [118, 50], [OWNER.x, OWNER.y]];
+    if (me.y < GY0) { me.path = me.y > 52 ? tail : tail.slice(1); return; }
+    me.path = [...pathHome(me.x, me.y, bfs(tableList(), DTC.Quan.activeFans, EXIT), EXIT), ...tail];
+  }
+  function addJob(j) {
+    if (!me.jobs.includes(j)) me.jobs.push(j);
+    if (me.state === 'back' && !me.after.length) { const n = nextJob(); if (n) goPick(n); }
+  }
+  // Việc ở tủ cơm / quầy: mình đang đi nhặt rác thì chạy về trước rồi mới làm
+  function atHome(fn) {
+    if (home()) return fn();
+    me.after.push(fn);
+    if (me.state !== 'back') goBack();
+    return true;
+  }
+  function pickUp(j) {
+    const T = trashList(), i = T.indexOf(j);
+    if (i < 0) return;
+    T.splice(i, 1);
+    DTC.Sound.play('click');
+    float('Nhặt rác', j[0], j[1] - 10, false, false);
+    DTC.emit('quan:trash', { n: T.length });
+  }
+  function updateMe(dt) {
+    if (home()) { const j = nextJob(); if (j) goPick(j); return; }
+    const at = walk(me, dt);
+    if (me.state === 'go') {
+      if (!trashList().includes(me.cur)) { const j = nextJob(); if (j) goPick(j); else goBack(); }
+      else if (at) { me.state = 'pick'; me.t = Q().trash.pick; me.dir = 'down'; }
+    } else if (me.state === 'pick') {
+      if ((me.t -= dt) <= 0) { pickUp(me.cur); const j = nextJob(); if (j) goPick(j); else goBack(); }
+    } else if (me.state === 'back' && at) {
+      Object.assign(me, { state: 'home', dir: 'down', x: OWNER.x, y: OWNER.y, frame: 0 });
+      const fns = me.after; me.after = [];
+      for (const f of fns) f();
+    }
   }
 
   const people = [];      // { look, x, y, path: [[x,y]…], state, t, max, seat, take, dir, frame, walkT, bubble, dish }
@@ -244,6 +333,7 @@
       else if (rnd() < 0.45) say(p, pick(Q().lines.vui));
     }
     p.state = 'out'; p.path = [[DOOR.x, BOT - 4], [DOOR.x, DOOR.y + 12]];
+    if (p.take && rnd() < Q().trash.take * DTC.Quan.fx.litter) drop(218, 166, [3, 3, 4, 1], [-12, 10]);   // mua về vứt bao ni lông ở lối ra
     reslot(paying(), PAY);
   }
   function clean(t, quiet) {
@@ -280,7 +370,8 @@
     acc += DTC.Quan.rate(h) * HPS() * dt;
     while (acc >= 1) { acc -= 1; spawn(); }
     if (acc < 0) acc = 0;
-    if (serveQ > 0) { serveT -= dt; if (serveT <= 0) { serveQ--; serveT = Qd.serveGap / fx.scoop; if (!serve()) serveQ = 0; } }
+    updateMe(dt);
+    if (serveQ > 0 && home()) { serveT -= dt; if (serveT <= 0) { serveQ--; serveT = Qd.serveGap / fx.scoop; if (!serve()) serveQ = 0; } }
     if (ownerT > 0) ownerT -= dt;
     // Chỗ rửa tốt: bàn dơ tự dọn sau fx.autoClean giây
     if (fx.autoClean) for (const s of seats()) if (s.dirty && (s.dirtyT += dt) >= fx.autoClean) { s.dirty = false; s.dirtyT = 0; }
@@ -299,10 +390,14 @@
       } else if (p.state === 'toSeat' && at) {
         p.state = 'eat'; p.t = rr(Qd.eat[0], Qd.eat[1]); p.dir = p.seat.dir;
         if (DTC.Quan.hotMonth && !DTC.Quan.cool(p.seat.x, p.seat.y)) { p.t *= Qd.layout.hotEat; if (rnd() < 0.4) say(p, pick(Qd.lines.nong)); }   // chỗ nóng: ăn vội, chê
+        if (!p.bubble && rnd() < Qd.trash.say && trashList().some(j => Math.hypot(j[0] - p.seat.x, j[1] - p.seat.y) < Qd.trash.near)) say(p, pick(Qd.lines.rac));   // rác dưới chân
       }
       else if (p.state === 'eat') {
         p.t -= dt;
-        if (p.t <= 0) { p.seat.dirty = true; p.seat.dirtyT = 0; p.seat.who = null; p.tray = false; toPay(p); }
+        if (p.t <= 0) {
+          if (rnd() < Qd.trash.drop * fx.litter) drop(p.seat.x, p.seat.y, [0, 0, 1, 2, 4], p.seat.dir === 'down' ? [-8, 1] : [-2, 8]);   // xả rác cạnh ghế
+          p.seat.dirty = true; p.seat.dirtyT = 0; p.seat.who = null; p.tray = false; toPay(p);
+        }
       } else if (p.state === 'toPay' && at) { p.state = 'pay'; p.t = 0; p.max = Qd.waitPay + fx.payWait; p.dir = 'up'; reslot(paying(), PAY); }
       else if (p.state === 'pay') {
         p.t += dt;
@@ -315,6 +410,7 @@
   }
   function reset() {
     people.length = 0; floats.length = 0; coins.length = 0; acc = 0; serveQ = 0;
+    Object.assign(me, { x: OWNER.x, y: OWNER.y, path: [], state: 'home', jobs: [], cur: null, after: [], dir: 'down', frame: 0 });
     for (const t of TABLES) for (const s of t.seats) s.who = null;
   }
 
@@ -338,6 +434,7 @@
         if (lb === 4 && s.dir === 'up') list.push({ y: s.y + 0.5, f: () => A().chair(g, s, lb, 'back') });
       }
     }
+    for (const j of trashList()) list.push({ y: j[1] - 1, f: () => A().trashPiece(g, j[0], j[1], j[2]) });   // rác trên sàn
     for (const p of people) list.push({ y: p.y, f: () => {
       const mood = p.state === 'queue' && p.t > p.max * 0.6 ? 'gian' : p.state === 'pay' && p.t > p.max * 0.6 ? 'binh' : 'vui';
       DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, mood);
@@ -350,7 +447,7 @@
       list.push({ y, f: () => { if (dragging) g.globalAlpha = 0.35; A().standFan(g, x, y, kind, undefined, on); g.globalAlpha = 1; } });
       if (dragging) list.push({ y: drag.y, f: () => A().standFan(g, drag.x, drag.y, kind, undefined, on) });
     });
-    list.push({ y: OWNER.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, OWNER.x, OWNER.y + (ownerT > 0 ? 1 : 0), 'down', 0, queued().length > 3 ? 'binh' : 'vui') });
+    list.push({ y: me.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, me.x, me.y + ((home() && ownerT > 0) || me.state === 'pick' ? 1 : 0), me.dir, me.frame, queued().length > (home() ? 3 : 0) ? 'binh' : 'vui') });
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   }
   // Mặt bàn + khay đang ăn / chén dơ
@@ -383,6 +480,8 @@
       if (ac) R(g, t.x - 6, y + 6, Math.round(12 * Math.min(1, Math.max(...d.map(s => s.dirtyT)) / ac)), 1, '#7fd08f');
       g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#b0444f'; g.fillText('DỌN', t.x, y + 6);
     }
+    // Rác mình sắp đi nhặt: mũi tên vàng nhấp nhô
+    for (const j of me.jobs) { const y = j[1] - 9 + Math.round(Math.sin(zz * 6 + j[0]) * 1.5); R(g, j[0] - 2, y, 5, 1, '#ffd166'); R(g, j[0] - 1, y + 1, 3, 1, '#ffd166'); R(g, j[0], y + 2, 1, 1, '#ffd166'); }
     const cs = DTC.ShopScene.coinSmall;
     for (const k of coins) { g.globalAlpha = Math.min(1, k.t * 3); g.drawImage(cs, Math.round(k.x) - 2, Math.round(k.y) - 2); }
     g.globalAlpha = 1; g.textAlign = 'center';
@@ -521,19 +620,26 @@
       ensure();
       const hit = p => Math.abs(p.x - x) <= 8 && y >= p.y - 46 && y <= p.y + 2;
       const pay = paying().find(hit);
-      if (pay) { collect(pay); return true; }
+      if (pay) { atHome(() => { if (pay.state === 'pay') collect(pay); }); return true; }
       const lv = levels(), inR = r => r && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
-      if (queued().length && (queued().some(hit) || inR(A().rect('tu', lv)))) { if (scoop()) return true; }
+      if (queued().length && (queued().some(hit) || inR(A().rect('tu', lv)))) { if (atHome(() => scoop())) return true; }
+      const tr = trashList().find(j => Math.abs(j[0] - x) <= 6 && Math.abs(j[1] - 1 - y) <= 6);
+      if (tr) { addJob(tr); DTC.Sound.play('click'); return true; }
       const t = active().find(t => Math.abs(t.x - x) <= 15 && y >= t.y - 20 && y <= t.y + 22);
       if (t && clean(t)) return true;
       if (t) { DTC.emit('quan:itemTap', { id: 'ban' }); return true; }
-      for (const id of ['quay', 'tu', 'noi', 'bep', 'kho', 'tra', 'rua', 'bang', 'quat', 'trangtri']) if (inR(A().rect(id, lv))) { DTC.emit('quan:itemTap', { id }); return true; }
+      for (const id of ['quay', 'tu', 'noi', 'bep', 'kho', 'tra', 'rua', 'bang', 'quat', 'trangtri', 'thungrac']) if (inR(A().rect(id, lv))) { DTC.emit('quan:itemTap', { id }); return true; }
       return false;
     },
     // Nút trong khung góc trái dưới (js/ui/quan-panel.js)
-    get counts() { return { queue: queued().length, pay: paying().length, dirty: active().filter(t => t.seats.some(s => s.dirty)).length }; },
-    serveAll() { serveQ = queued().length; serveT = 0; },
-    collectAll() { let n = 0; for (const p of paying()) { collect(p); n++; } return n; },
+    get counts() { return { queue: queued().length, pay: paying().length, dirty: active().filter(t => t.seats.some(s => s.dirty)).length, trash: DTC.state ? trashList().length : 0, out: !home() }; },
+    serveAll() { atHome(() => { serveQ = queued().length; serveT = 0; }); },
+    collectAll() { let n = paying().length; atHome(() => { for (const p of paying()) collect(p); }); return n; },
+    // Nhặt hết rác: mình đi một vòng, gần trước xa sau
+    pickAll() { for (const j of trashList()) addJob(j); return me.jobs.length; },
+    get ownerOut() { return !home(); },
+    // Thử nhanh: xả n miếng rác quanh các ghế
+    litter(n) { ensure(); const S2 = seats(); let k = 0; for (let i = 0; i < n * 4 && k < n; i++) { const st = pick(S2); if (drop(st.x, st.y, [0, 1, 2, 3, 4], st.dir === 'down' ? [-8, 1] : [-2, 8])) k++; } return k; },
     cleanAll() { let n = 0; for (const t of active()) if (clean(t)) n++; return n; },
     // Thử nhanh: khách đông ngay
     rush(n) { for (let i = 0; i < n; i++) spawn(); },

@@ -7,7 +7,7 @@
 //   đặt hôm nay sáng mai 6 giờ giao, hoặc chạy chợ mua liền đắt hơn 20%. Kho theo lô { n, d (ngày về) }, lấy lô cũ trước, quá hạn thì hư bỏ.
 // state.quan = { id: null | 'com', lvl, since (tháng sang quán), asks (số lần "để suy nghĩ"), askedM (tháng đã hỏi), gone,
 //                seenSince: { dãy: tháng đầu tiên thấy mình có dãy đó }, day: { n, rev, cost, lost, late, het, spoil }, total: { n, rev },
-//                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted }
+//                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted, up, layout, trash: [[x, y, kiểu]] }
 // Thao tác tình huống: { quan: 'sang' | 'cho' }
 // Sự kiện: quan:buy · quan:sale { price } · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
 //          quan:order { items, cost, rush } · quan:deliver { items } · quan:spoil { items: { món: n } } · quan:stock
@@ -20,8 +20,8 @@
   const ST = () => DTC.Quan.data.stock;
 
   DTC.module('Quan', {
-    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false, up: {}, layout: null }; },
-    afterLoad(s) { if (!s.quan) this.newGame(s); if (!s.quan.stock) s.quan.stock = {}; if (!s.quan.up) s.quan.up = {}; },
+    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false, up: {}, layout: null, trash: [] }; },
+    afterLoad(s) { if (!s.quan) this.newGame(s); if (!s.quan.stock) s.quan.stock = {}; if (!s.quan.up) s.quan.up = {}; if (!s.quan.trash) s.quan.trash = []; },
 
     init() {
       DTC.on('day:start', () => this.dayStart());
@@ -43,8 +43,12 @@
       const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
       const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = part ? Object.keys(part.tenants || {}).length : 0;
-      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare);
+      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss);
     },
+
+    // ----- Rác dưới sàn: state.quan.trash = [[x, y, kiểu]] (js/gfx/quan-scene.js xả, nhặt) -----
+    get trash() { return (DTC.state && S().trash) || []; },
+    get trashLoss() { const T = this.data.trash; return T.loss * Math.min(this.trash.length, T.max); },   // phần khách bớt vì sàn dơ
 
     // ----- Bố trí (Bước 1C): chỗ bàn, chỗ quạt trần, ghế nào mát -----
     // state.quan.layout = { t: [[x, y] × 8], f: [[x, y] × 4] } (null: như mặc định data/quan.js layout)
@@ -88,13 +92,13 @@
     level(id, n = this.lv(id)) { return this.upItem(id).levels[n]; },
     // Tác dụng gộp của mọi món ở cấp hiện tại
     get fx() {
-      const out = { fame: 0, patience: 0, payWait: 0, tables: 4, scoop: 1, autoPay: 0, autoClean: 0, cook: 0, store: 1, life: 0, openFrom: 0, openTo: 0, fans: 0, fanR: 0, cold: 0 };
+      const out = { fame: 0, patience: 0, payWait: 0, tables: 4, scoop: 1, autoPay: 0, autoClean: 0, cook: 0, store: 1, life: 0, openFrom: 0, openTo: 0, fans: 0, fanR: 0, cold: 0, litter: 1 };
       if (!DTC.state) return out;
       for (const it of this.ups) {
         const f = (it.levels[this.lv(it.id)] || {}).fx || {};
         for (const [k, v] of Object.entries(f)) {
           if (k === 'fame' || k === 'patience' || k === 'payWait' || k === 'cook') out[k] += v;
-          else if (k === 'autoPay' || k === 'autoClean' || k === 'openFrom') out[k] = out[k] ? Math.min(out[k], v) : v;
+          else if (k === 'autoPay' || k === 'autoClean' || k === 'openFrom' || k === 'litter') out[k] = out[k] ? Math.min(out[k], v) : v;
           else out[k] = Math.max(out[k], v);
         }
       }

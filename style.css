@@ -1064,6 +1064,7 @@ b.down { color: var(--bad); }
 #stage.at-quan #bottom-bar, #stage.at-quan #view-home { display: none; }
 #notices .quan-chip .mg-btn.q-pay { background: #ffd166; border-color: #b8862a; color: #4a3210; }
 #notices .quan-chip .mg-btn.q-clean { background: #9ac8ea; border-color: #2f5a8a; color: #1f2f48; }
+#notices .quan-chip .mg-btn.q-trash { background: #d9c8a8; border-color: #6d4c35; color: #3a2a22; }
 /* Tab Nâng cấp trong bảng quán */
 .qu-item .qu-pic { flex: none; width: calc(var(--u) * 26px); min-height: calc(var(--u) * 14px); overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .qu-item > .big-btn { flex: none; }
