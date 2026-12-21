@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.6.2', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.6.3', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -38625,6 +38625,7 @@ DTC.State = {
       if (C.status) body.appendChild(el('p', 'ts-sub', C.status));
       return;
     }
+    if (u && C.failed) body.appendChild(btn('ts-guest', 'Thử xem lại ván trên mạng ›', () => { DTC.Sound.play('click'); C.retry(); }));
     const q = u && C.question;
     if (q) {
       body.appendChild(el('p', 'title-ask', q.title));
@@ -39930,6 +39931,8 @@ DTC.State = {
 //       · Trong máy mới hơn: nếu ván trong máy nối tiếp lần đồng bộ trước với đúng tài khoản này (SYNC) → gửi lên; không thì hỏi
 //         (ví dụ chơi khách một ván khác rồi mới đăng nhập: không tự đè ván trên mạng).
 //     Câu hỏi hiện ngay trong Sổ chủ trọ khi đang ở màn hình đầu (Cloud.pending, title.js), đang chơi thì hiện hộp.
+//     Không bao giờ kẹt ở "Đang xem ván trên mạng…" (người chơi báo 21/12/2026): đọc ván quá WAIT giây không trả lời, hoặc ghi ván
+//     trên mạng vào máy không được (máy hết chỗ) thì coi như so không được (failed): vẫn cho chơi ván trong máy, có nút Thử lại.
 //   - Lưu trên mạng: bản lưu (chuỗi JSON), tóm tắt (tháng, ngày, tiền, chương) và giờ lưu. Không lưu email.
 //   - Góp ý / báo lỗi (js/ui/feedback.js): Cloud.feedback(doc) ghi vào Firestore feedback/{id} (ai cũng gửi được, không cần đăng nhập;
 //     chỉ ghi, không ai đọc được từ game — đọc ở Firebase Console). Luật: firestore.rules.
@@ -39945,6 +39948,8 @@ DTC.State = {
   const syncMark = () => { try { return JSON.parse(localStorage.getItem(SYNC)) || null; } catch (e) { return null; } };
   const setMark = at => { try { localStorage.setItem(SYNC, JSON.stringify({ uid: user.uid, at })); } catch (e) { /* bỏ qua */ } };
   const status = { text: '', at: 0 };
+  const WAIT = 10;                                    // giây chờ đọc ván trên mạng, quá thì thôi (mạng chặn / chậm)
+  let syncId = 0;                                     // lần so đang chạy (trả lời trễ của lần cũ thì bỏ)
 
   function script(src) {
     return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('Không tải được ' + src)); document.head.appendChild(s); });
@@ -40023,8 +40028,17 @@ DTC.State = {
   function sync() {
     if (!user || DTC.Dev.testing) return;               // chơi thử bằng tham số: không đụng ván trên mạng
     synced = false; pending = null; failed = false;
+    const id = ++syncId;
     DTC.emit('cloud:change', { user });
+    setTimeout(() => {
+      if (id !== syncId || synced || pending || failed) return;
+      syncId++;                                         // trả lời tới trễ thì bỏ (người chơi có thể đã vào chơi ván trong máy)
+      failed = true;
+      status.text = 'Mạng chậm, chưa xem được ván trên mạng. Ván vẫn lưu trong máy, đầu tháng sau tự thử lại.';
+      DTC.emit('cloud:change', { user });
+    }, WAIT * 1000);
     docRef().get().then(snap => {
+      if (id !== syncId) return;
       const cloud = snap.exists ? snap.data() : null, raw = localRaw();
       const mine = raw ? savedAtOf(raw) : 0, mark = syncMark();
       // Ván trong máy nối tiếp lần đồng bộ trước với tài khoản này (máy cũ chưa có dấu: từng đăng nhập trên máy này thì coi là đúng)
@@ -40035,6 +40049,7 @@ DTC.State = {
       if (mine > cloud.savedAt && same) { done(); upload(true); return; }
       ask(cloud, raw, mine > cloud.savedAt);
     }).catch(err => {
+      if (id !== syncId) return;
       // Chưa so được: vẫn cho chơi (lưu trong máy) nhưng không gửi lên; đầu tháng sau so lại
       failed = true;
       status.text = 'Chưa đọc được ván trên mạng (' + (err.code || err.message) + '). Ván vẫn lưu trong máy.';
@@ -40059,7 +40074,15 @@ DTC.State = {
       DTC.Save.enabled = false;                                 // khỏi bị lưu đè lúc đang tải lại
       localStorage.setItem(KEY(), cloud.data);
       if (cloud.chapter) localStorage.setItem(KEY() + '-chuong', cloud.chapter); else localStorage.removeItem(KEY() + '-chuong');
-    } catch (e) { DTC.UI.toast('Không ghi được vào máy: ' + e.message); return; }
+    } catch (e) {
+      // máy hết chỗ / trình duyệt chặn lưu: thôi tải về, cho chơi ván trong máy (trước đây kẹt "Đang xem ván trên mạng…")
+      DTC.Save.enabled = true;
+      failed = true;
+      status.text = 'Máy không còn chỗ lưu nên chưa tải được ván trên mạng về (' + (e.name || e.message) + ').';
+      DTC.emit('cloud:change', { user });
+      DTC.UI.toast('Không ghi được vào máy: ' + (e.name || e.message), 5000);
+      return;
+    }
     setMark(cloud.savedAt || 0);
     DTC.UI.toast('Đang tải ván trên mạng…', 2000);
     setTimeout(() => location.reload(), 300);
@@ -40070,6 +40093,9 @@ DTC.State = {
     // Đã đăng nhập, đang so ván hai bên (màn hình đầu hiện "Đang xem ván trên mạng…", chưa cho Chơi tiếp / Bắt đầu)
     get syncing() { return !!user && !synced && !pending && !failed && !DTC.Dev.testing; },
     get pending() { return pending; },
+    get failed() { return !!user && failed; },
+    // Thử so lại ván trên mạng (nút ở màn hình đầu khi so không được)
+    retry() { if (user && ready) sync(); },
     // Câu hỏi chọn ván: { title, lines }
     get question() {
       if (!pending) return null;
