@@ -109,6 +109,7 @@
       if (C.status) body.appendChild(el('p', 'ts-sub', C.status));
       return;
     }
+    if (u && C.failed) body.appendChild(btn('ts-guest', 'Thử xem lại ván trên mạng ›', () => { DTC.Sound.play('click'); C.retry(); }));
     const q = u && C.question;
     if (q) {
       body.appendChild(el('p', 'title-ask', q.title));
