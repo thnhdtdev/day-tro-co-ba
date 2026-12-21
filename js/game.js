@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.7.3', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.7.4', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -32989,7 +32989,8 @@ DTC.State = {
   function rentStage(card, me) {
     card.appendChild(el('h2', null, 'Cuối tháng ' + DTC.Clock.month + ' · Đi thu tiền' + (DTC.Props.many ? ' ' + DTC.Props.title() : '')));
     const others = DTC.Away.ids();                     // Chương 4: dãy vắng chủ thu gọn lúc tổng kết
-    if (others.length) card.appendChild(el('p', 'me-note', 'Gõ cửa ở dãy đang đứng. ' + others.map(id => DTC.Props.title(id)).join(', ') + ': ' + (others.length > 1 ? 'mỗi dãy' : 'dãy đó') + ' thu gọn khi tổng kết.'));
+    const awayEst = others.map(id => awayPreview(card, id));   // mỗi dãy kia một ô: ai thu, mấy phòng, khoảng bao nhiêu
+    if (others.length) card.appendChild(el('p', 'me-note', 'Gõ cửa các phòng ' + DTC.Props.title() + ' (dãy đang đứng):'));
     const rooms = DTC.Rent.rooms();
     if (!rooms.length) card.appendChild(el('p', 'me-note', 'Dãy trọ không có ai ở, không thu được đồng nào.'));
     const list = el('div', 'me-rows');
@@ -33021,7 +33022,9 @@ DTC.State = {
     }
     card.appendChild(list);
     const got = DTC.Rent.totals();
-    card.appendChild(el('p', 'me-total', 'Tiền phòng thu được tháng này: ' + U.money(got.phong) + (got.diennuoc ? ' · điện nước ' + U.money(got.diennuoc) : '')));
+    card.appendChild(el('p', 'me-total', 'Tiền phòng thu được tháng này' + (others.length ? ' ở ' + DTC.Props.title() : '') + ': ' + U.money(got.phong) + (got.diennuoc ? ' · điện nước ' + U.money(got.diennuoc) : '')));
+    const est = awayEst.reduce((a, b) => a + b, 0);
+    if (others.length) card.appendChild(el('p', 'me-note', 'Cộng thêm ' + others.map(id => DTC.Props.title(id)).join(', ') + ' khoảng ' + U.money(est) + ' lúc tổng kết.'));
     const foot = el('div', 'me-foot');
     const left = rooms.filter(id => !me.results[id]);
     if (left.length > 1) foot.appendChild(btn('big-btn alt', 'Gõ hết các phòng', () => { left.forEach((id, k) => setTimeout(() => knock(id), k * 350)); }));
@@ -33031,6 +33034,24 @@ DTC.State = {
     foot.appendChild(go);
     card.appendChild(foot);
   }
+
+  // Ô xem trước một dãy vắng chủ ở bước gõ cửa (người chơi báo: đứng dãy 2 tưởng dãy 1 không thu tiền). Trả số tiền ước
+  function awayPreview(card, id) {
+    const q = DTC.Away.quick(id);
+    if (!q) return 0;
+    const est = Math.round(q.rent * q.collect / 10000) * 10000;
+    const box = el('div', 'me-away');
+    const head = el('div', 'me-away-h');
+    if (q.mgr) head.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(q.mgr.look, 'vui'), 0.3));
+    head.appendChild(el('b', null, q.name + ' · ' + whoCollects(q.near, q.mgr && q.mgr.call)));
+    box.appendChild(head);
+    box.appendChild(el('div', 'me-away-r', q.full + '/' + q.rooms + ' phòng có người · tiền phòng khoảng ' + U.moneyShort(est) + (q.owed ? ' · đang nợ ' + U.moneyShort(q.owed) : '') + '.'));
+    box.appendChild(el('div', 'me-away-r', q.full ? 'Khỏi gõ cửa: tiền dãy này tự cộng vào lúc bấm Trả ngân hàng & tổng kết.' : 'Không có ai ở, không thu được.'));
+    if (!q.mgr && !q.near) box.appendChild(el('div', 'me-away-r', 'Không ai quản lý: chỉ thu được khoảng 60%.'));
+    card.appendChild(box);
+    return est;
+  }
+  function whoCollects(near, mgr) { return near ? (mgr ? cap(mgr) + ' thu giùm (cùng hẻm, thu đủ)' : 'mình chạy qua thu (cùng hẻm)') : mgr ? cap(mgr) + ' quản lý thu' : 'không ai quản lý'; }
 
   function knock(id) {
     if (!DTC.state.monthEnd || DTC.state.monthEnd.results[id]) return;
@@ -33136,7 +33157,7 @@ DTC.State = {
     const box = el('div', 'me-away');
     const head = el('div', 'me-away-h');
     if (b.mgrLook) head.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(b.mgrLook, 'vui'), 0.3));
-    head.appendChild(el('b', null, b.name + ' · ' + (b.near ? 'mình chạy qua thu (cùng hẻm)' : b.mgr ? cap(b.mgr) + ' quản lý thu' : 'không ai quản lý')));
+    head.appendChild(el('b', null, b.name + ' · ' + whoCollects(b.near, b.mgr)));
     box.appendChild(head);
     const lines = [
       b.full + '/' + b.rooms + ' phòng có người · thu ' + U.moneyShort(b.got) + (b.owed ? ' · khất ' + U.moneyShort(b.owed) : '') + ' · ' + stars(b.repFrom) + (Math.abs(b.repTo - b.repFrom) >= 0.05 ? ' → ' + stars(b.repTo) : ''),
