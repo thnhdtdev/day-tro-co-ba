@@ -52,7 +52,7 @@
       if (refund > 0) DTC.Economy.add(-refund, 'Trả cọc ' + t.room, 'coc');
       s.book.push({
         id: t.id, name: t.name, call: t.call, type: t.type, look: t.look, room: t.room, age: t.age, gender: t.gender, traits: t.traits.slice(),
-        from: t.since, to: s.time.m, reason, review: review || null, unpaid: Math.max(0, t.owedAmount - t.deposit), broke: !!t.breaking,
+        from: t.since, to: s.time.m, reason, sudden: !!t.sudden, review: review || null, unpaid: Math.max(0, t.owedAmount - t.deposit), broke: !!t.breaking,
       });
       const room = DTC.House.get(t.room);
       if (room && room.tenant === id) room.tenant = null;

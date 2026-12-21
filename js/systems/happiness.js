@@ -134,7 +134,8 @@
         const room = t.room, deposit = t.deposit, owed = t.owedAmount, broke = t.breaking;
         if ((t.leaveReason === 'troXanh' || t.leaveReason === 'oMay') && !t.evicted) DTC.Rival.poached(t);
         DTC.Tenants.remove(t.id, t.evicted ? 'biMoiDi' : t.leaveReason || 'khongHaiLong', review);
-        rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, refund: broke ? 0 : Math.max(0, deposit - owed),
+        const planned = !t.evicted && (!!t.sudden || DTC.Tasks.PLANNED.includes(t.leaveReason));   // hết hạn, thi xong, chuyện riêng: không phải bỏ đi vì chán
+        rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, planned, refund: broke ? 0 : Math.max(0, deposit - owed),
           unpaid: Math.max(0, owed - deposit), kept: broke ? deposit : 0 });
       }
       rep.rels = DTC.Neighbors.monthDrift();

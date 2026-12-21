@@ -16,7 +16,7 @@
 //                 rentNew cho kiểu người mới (Chương 2) thuê · rentSpecial cho người đặc biệt thuê · situation giải quyết tình huống
 //                 couple có cặp về ở chung / đám cưới · goodReview bài review tốt · register đăng ký tạm trú
 //                 hoodJob giúp xong một việc hàng xóm nhờ · hoodFund góp quỹ khu phố
-// Điều kiện cuối tháng (streak / end): noOwe không ai khất, né, trừ cọc · nhaNuoc thu điện nước giá nhà nước · nobodyLeft không ai dọn đi
+// Điều kiện cuối tháng (streak / end): noOwe không ai khất, né, trừ cọc · nhaNuoc thu điện nước giá nhà nước · nobodyLeft không ai bỏ đi (đi theo lịch: hết hạn, thi xong, chuyện riêng không tính)
 //                 rep35 từ 3,5 sao · fullHouse kín phòng · happy70 hài lòng trung bình từ 70
 //
 // monthly: mỗi tháng bốc 3 việc nhỏ, làm đủ 3 được monthlyReward.
@@ -75,7 +75,7 @@ DTC.data.tasks = {
       {
         id: 'giu-chan', title: 'Giữ chân người thuê', reward: { money: 4000000 },
         goals: [
-          { streak: 'nobodyLeft', n: 3, text: 'Không ai dọn đi {n} tháng liền' },
+          { streak: 'nobodyLeft', n: 3, text: 'Không ai chán bỏ đi {n} tháng liền' },
           { now: 'happyAvg', n: 70, text: 'Hài lòng trung bình từ {n}' },
           { now: 'maxStay', n: 12, text: 'Có người ở đủ {n} tháng' },
         ],
@@ -112,7 +112,7 @@ DTC.data.tasks = {
         goals: [
           { now: 'sign', n: 1, text: 'Treo bảng "CÒN PHÒNG" ở cổng (Nhóm review → Tìm khách)' },
           { count: 'metroSit', n: 3, text: 'Giải quyết {n} chuyện thi công metro' },
-          { streak: 'nobodyLeft', n: 3, text: 'Không ai dọn đi {n} tháng liền' },
+          { streak: 'nobodyLeft', n: 3, text: 'Không ai chán bỏ đi {n} tháng liền' },
         ],
       },
       {
@@ -224,7 +224,7 @@ DTC.data.tasks = {
     { id: 'tam-tru', count: 'register', n: 1, text: 'Đăng ký tạm trú {n} người', need: 'unregistered' },
     { id: 'hop-dong', count: 'contract', n: 1, text: 'Ký {n} hợp đồng', need: 'empty' },
     { id: 'tra-du', end: 'noOwe', text: 'Cả dãy trả đủ tiền nhà' },
-    { id: 'khong-di', end: 'nobodyLeft', text: 'Không ai dọn đi tháng này' },
+    { id: 'khong-di', end: 'nobodyLeft', text: 'Không ai chán bỏ đi tháng này' },
     { id: 'giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm {n} việc' },
     { id: 'gop-quy', count: 'hoodFund', n: 1, text: 'Góp quỹ khu phố (nhà chú Bảy)' },
     // Chương 3 (Bước 8A)
