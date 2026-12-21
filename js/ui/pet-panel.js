@@ -49,8 +49,9 @@
       info.appendChild(h);
     }
     const sex = k.kind !== 'chim' && k.kind !== 'ca' && p.kind !== 'rua' ? (p.female ? ' · cái' + (p.fixed ? ' (đã triệt sản)' : '') : ' · đực') : '';
-    info.appendChild(el('div', 'vc-sub', k.name + sex + ' · về nhà ' + DTC.Clock.label(p.since)));
+    info.appendChild(el('div', 'vc-sub', k.name + sex + ' · về nhà ' + DTC.Clock.label(p.since) + (p.grewM != null ? ' · lớn lên ' + DTC.Clock.label(p.grewM) : '')));
     info.appendChild(el('span', 'pt-badge' + (away ? ' away' : ''), away ? 'Gửi bà Chín' : 'Ở nhà'));
+    if (p.baby) info.appendChild(el('span', 'pt-badge baby', 'Con nhỏ · còn ' + Math.max(1, P().growIn(p)) + ' tháng'));
     head.appendChild(info);
     box.appendChild(head);
     box.appendChild(bondBar(p));
@@ -82,10 +83,11 @@
 
       // kỹ năng
       box.appendChild(el('div', 'tcard-h', 'Kỹ năng'));
-      for (const s of k.skills) {
-        const on = p.bond >= s.at;
+      if (p.baby) box.appendChild(el('div', 'rp-note', 'Còn nhỏ, chưa biết làm gì ngoài phá. Lớn rồi (còn ' + Math.max(1, P().growIn(p)) + ' tháng) mới có kỹ năng, bù lại thân lên nhanh gấp rưỡi.'));
+      k.skills.forEach((s, i) => {
+        const on = P().skillOn(p, i);
         box.appendChild(el('div', 'rp-note' + (on ? ' next' : ''), (on ? '✓ ' : 'Thân ' + s.at + ': ') + s.name + '. ' + s.text));
-      }
+      });
       if (P().fx(p, 'mouse') && DTC.state.home.cat.mouseNews === DTC.state.time.m) box.appendChild(el('div', 'rp-note', p.name + ' tháng này bắt được một con chuột, tha ra khoe trước cửa.'));
 
       // đồ dùng
@@ -247,7 +249,7 @@
     c.appendChild(el('span', 'pt-mood', p.bond >= 50 ? '😊' : '😐'));
     const f = el('div', 'pt-tface'); f.appendChild(face(p, 0.7)); c.appendChild(f);
     c.appendChild(el('div', 'pt-tname', p.name));
-    c.appendChild(el('div', 'pt-tkind', P().kind(p).name));
+    c.appendChild(el('div', 'pt-tkind', P().kind(p).name + (p.baby ? ' · con nhỏ' : '')));
     const bar = el('span', 'pt-tbar'), fill = el('span', p.bond >= 50 ? 'good' : '');
     fill.style.width = p.bond + '%'; bar.appendChild(fill); c.appendChild(bar);
     c.appendChild(el('span', 'pt-badge' + (away ? ' away' : ''), away ? 'Gửi bà Chín' : 'Ở nhà'));
@@ -287,7 +289,7 @@
       r.appendChild(pic);
       const mid = el('div', 'rp-mid');
       mid.appendChild(el('div', 'rp-name', k.name + (k.price ? ' · ' + U.moneyShort(k.price) : '')));
-      mid.appendChild(el('div', 'rp-note', k.note + ' Tiền ăn ' + U.moneyShort(k.food) + '/tháng.'));
+      mid.appendChild(el('div', 'rp-note', k.note + ' Tiền ăn ' + U.moneyShort(k.food) + '/tháng.' + (P().babyOk(id) ? ' Mua về là con nhỏ, ' + D().baby.months + ' tháng sau mới lớn.' : '')));
       mid.appendChild(el('div', 'rp-note next', k.skills.map(s => 'Thân ' + s.at + ': ' + s.name).join(' · ')));
       r.appendChild(mid);
       if (k.price) {
@@ -405,8 +407,8 @@
     init() {
       $('btn-pets').addEventListener('click', () => { DTC.Sound.play('click'); if ($('pets').hidden) openList(); else closeList(); });
       $('pets').addEventListener('click', e => { if (e.target.id === 'pets') closeList(); });
-      DTC.UI.live('pets', () => { if (!naming) renderList(); }, ['day:start', 'money:change', 'pet:new', 'pet:change', 'pet:bond', 'pet:foster', 'pet:bring', 'pet:give', 'pet:gone', 'pet:dress']);
-      DTC.UI.live('pet-card', () => { if (cardId && !naming) renderCard(); }, ['day:start', 'money:change', 'pet:change', 'pet:bond', 'pet:foster', 'pet:bring', 'pet:dress']);
+      DTC.UI.live('pets', () => { if (!naming) renderList(); }, ['day:start', 'money:change', 'pet:new', 'pet:change', 'pet:bond', 'pet:foster', 'pet:bring', 'pet:give', 'pet:gone', 'pet:dress', 'pet:grow']);
+      DTC.UI.live('pet-card', () => { if (cardId && !naming) renderCard(); }, ['day:start', 'money:change', 'pet:change', 'pet:bond', 'pet:foster', 'pet:bring', 'pet:dress', 'pet:grow']);
       DTC.on('pet:tap', ({ id }) => {
         const p = P().get(id);
         if (!p) return;
@@ -420,6 +422,7 @@
       for (const ev of ['pet:foster', 'pet:bring', 'pet:give', 'pet:visit']) DTC.on(ev, ({ text }) => DTC.UI.toast(text, 4000));
       DTC.on('pet:remind', ({ text }) => DTC.UI.toast(text, 6000));
       DTC.on('pet:dress', ({ text }) => DTC.UI.toast(text, 5000));
+      DTC.on('pet:grow', ({ text }) => { DTC.Sound.play('levelup'); DTC.UI.toast(text, 5000); });
       DTC.on('pet:xom', ({ pet }) => DTC.UI.toast(pet.name + ' làm thân với xóm: Thân xóm +1.', 3500));
       DTC.on('pet:skill', ({ pet, skill }) => { DTC.Sound.play('levelup'); DTC.UI.toast(pet.name + ' thân ' + skill.at + ': mở “' + skill.name + '”! ' + skill.text, 5000); });
       DTC.on('pet:new', ({ pet }) => { if (DTC.Render.where === 'home') setTimeout(() => { if (!DTC.UI.modalOpen) openCard(pet.id); }, 300); });

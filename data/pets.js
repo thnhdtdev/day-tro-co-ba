@@ -278,6 +278,17 @@ DTC.data.pets = {
     stars: ['Chưa nuôi', 'Đã nuôi', 'Thân 50', 'Thân 100'],
   },
 
+  // Con nhỏ (Bước B3): mèo, chó, thỏ mới về là con nhỏ months tháng: hình nhỏ, chạy lăng xăng (busy: nhân thời gian đứng một chỗ),
+  //   thân mỗi ngày × gain, chưa có kỹ năng (lớn rồi mới mở). Đủ tháng thì lớn (đầu tháng), có câu khen. Chim, cá, rùa mua về là lớn.
+  baby: { months: 2, gain: 1.5, busy: 0.5, types: ['meo', 'cho'], kinds: ['tho'],
+    grow: {
+      meo: ['{ten} lớn bộn rồi, bà Chín đi ngang khen: “Bữa mới đem về bé xíu à!”', '{ten} hết là mèo con rồi, giờ nhảy lên nóc tủ ngon ơ.'],
+      cho: ['{ten} lớn phổng, sủa ra dáng chó giữ nhà rồi nha.', 'Anh Lộc đi ngang: “Ủa con chó nhỏ xíu bữa hổm đó hả? Lớn dữ!”'],
+      nho: ['{ten} lớn rồi, tai dài thòng, nhảy tưng tưng cả sân.'],
+    },
+    away: 'Bà Chín nhắn: “{ten} lớn rồi nghen con, ghé coi nó nè!”',
+  },
+
   // Đồ theo mùa (Bước B2): mua một lần cho từng con, tới mùa thì tự mặc (năm sau cũng vậy). months: tháng ngoài đời (Clock.month).
   //   Mèo, chó, thỏ mặc trên người; chim thì trang trí lồng (bird). Rùa, cá không có.
   //   Đang mặc trong mùa: Sang +sang mỗi con; đầu mùa mặc lên thì thân +bond (một lần mỗi mùa).

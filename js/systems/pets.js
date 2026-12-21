@@ -14,6 +14,8 @@
 //     foster / bring / give / visit; cuối tháng trả phí gửi (tiền ăn + data foster.fee), tụt thân. Sự kiện pet:foster, pet:bring, pet:give, pet:visit.
 //   Sổ thú cưng (Bước B1): state.home.petBook = { loài: { m: tháng đầu nuôi, top: thân cao nhất từng có, names: [tên gần nhất] } }.
 //     Ghi khi có con mới (add), thân lên (addBond), đổi tên. Pets.book / bookCount / stars(loài) / starsTotal / bookHint(loài).
+//   Con nhỏ (Bước B3, data/pets.js baby): p.baby khi mới về (mèo, chó, thỏ). Con nhỏ: thân mỗi ngày × 1,5, chưa có kỹ năng
+//     (skillOn / fx / sangOf / addBond đều xét), hình nhỏ (pet-art.js). Đầu tháng đủ 2 tháng thì lớn (growCheck, p.grewM, 'pet:grow').
 //   Đồ theo mùa (Bước B2, data/pets.js seasonWear): p.outfit = [mã mùa đã mua]. Pets.wearing(p) = món đang mặc (đúng tháng ngoài đời).
 //     Mặc trong mùa: Sang +1; đầu mùa (month:start) hoặc mua giữa mùa thì thân +3 một lần (p.wornId / p.wornM). Sổ ghi wore.
 (function () {
@@ -204,9 +206,9 @@
     get birds() { return this.list.filter(p => this.typeOf(p) === 'chim'); },
     // chim đem đi thi: con thân nhất
     get bird() { return this.birds.sort((a, b) => b.bond - a.bond)[0]; },
-    skillOn(p, i) { const k = this.kind(p).skills[i]; return !!k && p.bond >= k.at; },
+    skillOn(p, i) { const k = this.kind(p).skills[i]; return !!k && !p.baby && p.bond >= k.at; },
     // kỹ năng đang mở có fx này (trả về kỹ năng đầu tiên)
-    fx(p, fx) { return this.kind(p).skills.find(k => k.fx === fx && p.bond >= k.at); },
+    fx(p, fx) { return p.baby ? undefined : this.kind(p).skills.find(k => k.fx === fx && p.bond >= k.at); },
     // còn chỗ cho loại này (góc mèo, chuồng chó, lồng chim) và còn chỗ trong nhà
     freeFor(type) { return this.room > 0 && this.list.filter(p => this.typeOf(p) === type).length < D().slots[type].n; },
     get mouser() { return this.list.some(p => this.fx(p, 'mouse')); },
@@ -237,7 +239,7 @@
       const k = this.kind(kind), h = H(), p0 = kind;
       const used = this.all.map(p => p.name);
       const name = k.names.find(n => !used.includes(n)) || k.names[0];
-      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: !!k.female || (k.kind !== 'chim' && k.kind !== 'ca' && p0 !== 'rua' && U.chance(0.5)), fixed: false,
+      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, baby: this.babyOk(kind), female: !!k.female || (k.kind !== 'chim' && k.kind !== 'ca' && p0 !== 'rua' && U.chance(0.5)), fixed: false,
         gear: { bed: k.kind === 'chim' || k.kind === 'ca' ? 1 : 0, toy: 0, wear: 0, food: 0 }, since: DTC.state.time.m };
       h.pets.push(p);
       this.note(p);
@@ -294,12 +296,28 @@
     dailyGain(p) {
       const B = D().bond, g = p.gear;
       if (!g.bed) return 0;
-      return B.base + B.perGear * (g.bed + g.toy + g.wear) + (g.food ? B.premium : 0);
+      const v = B.base + B.perGear * (g.bed + g.toy + g.wear) + (g.food ? B.premium : 0);
+      return p.baby ? Math.round(v * D().baby.gain * 10) / 10 : v;
     },
+
+    // ----- Con nhỏ (KICH-BAN-THU-CUNG.md Bước B3) -----
+    babyOk(kind) { const B = D().baby; return B.types.includes(this.kind(kind).kind) || B.kinds.includes(kind); },
+    growIn(p) { return p.baby ? Math.max(0, p.since + D().baby.months - DTC.state.time.m) : 0; },   // còn mấy tháng nữa lớn
+    grow(p) {
+      if (!p.baby) return false;
+      p.baby = false; p.grewM = DTC.state.time.m;
+      const B = D().baby, lines = B.grow[this.typeOf(p)] || B.grow.meo;
+      const text = (this.isAway(p) ? B.away : U.pick(lines)).replace('{ten}', p.name);
+      DTC.emit('pet:grow', { pet: p, text });
+      this.kind(p).skills.forEach((k, i) => { if (p.bond >= k.at) DTC.emit('pet:skill', { pet: p, skill: k, index: i }); });
+      DTC.Home.checkRank();
+      return true;
+    },
+    growCheck() { for (const p of this.all.slice()) if (p.baby && this.growIn(p) <= 0) this.grow(p); },
     addBond(p, v) {
       const was = p.bond;
       p.bond = U.clamp(Math.round((p.bond + v) * 10) / 10, 0, D().bond.max);
-      this.kind(p).skills.forEach((k, i) => { if (was < k.at && p.bond >= k.at) DTC.emit('pet:skill', { pet: p, skill: k, index: i }); });
+      if (!p.baby) this.kind(p).skills.forEach((k, i) => { if (was < k.at && p.bond >= k.at) DTC.emit('pet:skill', { pet: p, skill: k, index: i }); });
       if (Math.floor(was) !== Math.floor(p.bond)) { this.note(p); DTC.emit('pet:bond', { pet: p, value: p.bond }); }
       if (was < 100 && p.bond >= 100) DTC.Home.checkRank();
     },
@@ -318,7 +336,7 @@
     get food() { return this.list.reduce((n, p) => n + this.foodOf(p), 0); },
     sangOf(p) {
       const g = p.gear, S = D().sang;
-      const fx = this.kind(p).skills.reduce((n, k) => n + (k.fx === 'sang' && p.bond >= k.at ? k.v || 0 : 0), 0);
+      const fx = p.baby ? 0 : this.kind(p).skills.reduce((n, k) => n + (k.fx === 'sang' && p.bond >= k.at ? k.v || 0 : 0), 0);
       return S.each + g.bed + g.toy + g.wear + (g.food ? 1 : 0) + fx + (this.wearing(p) ? this.SW.sang : 0);
     },
     get sang() { return this.list.reduce((n, p) => n + this.sangOf(p), 0); },
@@ -338,6 +356,8 @@
     month() {
       if (!H()) return;
       const h = H(), m = DTC.state.time.m, S = DTC.Situations, t0 = () => U.int(4, 24) + U.rand(0.2, 0.6);
+      // Con nhỏ đủ tháng thì lớn
+      this.growCheck();
       // Đồ theo mùa: vào mùa thì con ở nhà mặc lên, thân +3 (một thông báo chung)
       const dressed = this.list.filter(p => this.dress(p));
       if (dressed.length) {

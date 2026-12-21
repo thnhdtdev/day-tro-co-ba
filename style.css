@@ -1104,6 +1104,7 @@ b.down { color: var(--bad); }
 .pt-badge { display: inline-block; padding: 0 calc(var(--u) * 1.5px); border-radius: 999px; font-size: calc(var(--u) * 3px); font-weight: 800; background: #e3f1dd; color: #3f7a3a; border: calc(var(--u) * 0.4px) solid #8fc38a; }
 .pt-badge.away { background: #fbedc8; color: #8a5a14; border-color: #e0b75a; }
 .vc-info .pt-badge { margin-top: calc(var(--u) * 1px); }
+.pt-badge.baby { background: #fde4ec; color: #a2405e; border-color: #eaa0b6; margin-left: calc(var(--u) * 1px); }
 .pt-detail { border: calc(var(--u) * 0.6px) solid #ead9b8; border-radius: calc(var(--u) * 2.5px); background: #fffdf6; padding: calc(var(--u) * 2.5px); min-width: 0; }
 .pt-move { display: flex; flex-direction: column; gap: calc(var(--u) * 1px); align-items: flex-start; }
 .pt-move .big-btn.small { height: auto; min-height: calc(var(--u) * 8px); white-space: normal; line-height: 1.15; padding: calc(var(--u) * 0.8px) calc(var(--u) * 2.5px); }

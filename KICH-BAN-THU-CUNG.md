@@ -139,3 +139,11 @@ Vì sao: có gửi nuôi / cho đi rồi thì người chơi đổi con được
 - Mèo cam, chó con anh Lộc, mèo con (mèo đẻ) luôn bắt đầu là con nhỏ.
 - Lớn rồi: bà Chín / người thuê khen một câu, sổ ghi "lớn lên tháng …".
 - Chim, cá, rùa không có con nhỏ (mua về là lớn).
+
+**B3 xong (21/12/2026).** Giữ đúng ý trên, chốt thêm:
+- Con nhỏ chưa có kỹ năng nào (cả thân 50 lẫn 100); lớn rồi thì kỹ năng đủ thân mở liền, có thông báo.
+- Đứng một chỗ ngắn bằng nửa con lớn (chạy lăng xăng trong cảnh nhìn ngang).
+- Mèo con, chó con giữ đầu to, thân nhỏ; thỏ con thân nhỏ, tai ngắn. Đồ đeo, đồ theo mùa vẫn mặc được.
+- Con đang gửi bà Chín vẫn lớn, bà nhắn "lớn rồi nghen con".
+- Mèo mẹ đang là con nhỏ thì không đẻ.
+- Thử: `?thu=meo,corgi,tho&connho` (con nhỏ), `?thu=meo:60,corgi&connho=lon` (lớn liền). `?thu=` không có `&connho` thì cho con lớn như trước. Scratchpad pw/gn8.js, gn8z.js.
