@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.6.0', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.6.1', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -2865,7 +2865,7 @@ DTC.data.situations.push(
 //                 rentNew cho kiểu người mới (Chương 2) thuê · rentSpecial cho người đặc biệt thuê · situation giải quyết tình huống
 //                 couple có cặp về ở chung / đám cưới · goodReview bài review tốt · register đăng ký tạm trú
 //                 hoodJob giúp xong một việc hàng xóm nhờ · hoodFund góp quỹ khu phố
-// Điều kiện cuối tháng (streak / end): noOwe không ai khất, né, trừ cọc · nhaNuoc thu điện nước giá nhà nước · nobodyLeft không ai dọn đi
+// Điều kiện cuối tháng (streak / end): noOwe không ai khất, né, trừ cọc · nhaNuoc thu điện nước giá nhà nước · nobodyLeft không ai bỏ đi (đi theo lịch: hết hạn, thi xong, chuyện riêng không tính)
 //                 rep35 từ 3,5 sao · fullHouse kín phòng · happy70 hài lòng trung bình từ 70
 //
 // monthly: mỗi tháng bốc 3 việc nhỏ, làm đủ 3 được monthlyReward.
@@ -2924,7 +2924,7 @@ DTC.data.tasks = {
       {
         id: 'giu-chan', title: 'Giữ chân người thuê', reward: { money: 4000000 },
         goals: [
-          { streak: 'nobodyLeft', n: 3, text: 'Không ai dọn đi {n} tháng liền' },
+          { streak: 'nobodyLeft', n: 3, text: 'Không ai chán bỏ đi {n} tháng liền' },
           { now: 'happyAvg', n: 70, text: 'Hài lòng trung bình từ {n}' },
           { now: 'maxStay', n: 12, text: 'Có người ở đủ {n} tháng' },
         ],
@@ -2961,7 +2961,7 @@ DTC.data.tasks = {
         goals: [
           { now: 'sign', n: 1, text: 'Treo bảng "CÒN PHÒNG" ở cổng (Nhóm review → Tìm khách)' },
           { count: 'metroSit', n: 3, text: 'Giải quyết {n} chuyện thi công metro' },
-          { streak: 'nobodyLeft', n: 3, text: 'Không ai dọn đi {n} tháng liền' },
+          { streak: 'nobodyLeft', n: 3, text: 'Không ai chán bỏ đi {n} tháng liền' },
         ],
       },
       {
@@ -3073,7 +3073,7 @@ DTC.data.tasks = {
     { id: 'tam-tru', count: 'register', n: 1, text: 'Đăng ký tạm trú {n} người', need: 'unregistered' },
     { id: 'hop-dong', count: 'contract', n: 1, text: 'Ký {n} hợp đồng', need: 'empty' },
     { id: 'tra-du', end: 'noOwe', text: 'Cả dãy trả đủ tiền nhà' },
-    { id: 'khong-di', end: 'nobodyLeft', text: 'Không ai dọn đi tháng này' },
+    { id: 'khong-di', end: 'nobodyLeft', text: 'Không ai chán bỏ đi tháng này' },
     { id: 'giup-xom', count: 'hoodJob', n: 1, text: 'Giúp hàng xóm {n} việc' },
     { id: 'gop-quy', count: 'hoodFund', n: 1, text: 'Góp quỹ khu phố (nhà chú Bảy)' },
     // Chương 3 (Bước 8A)
@@ -3387,6 +3387,7 @@ DTC.data.tips = {
       'Xong việc thì khung sáng lên, có nút xanh "Nhận": bấm vào mới nhận thưởng, rồi Cô Ba giao việc mới.',
       'Việc khó làm lúc đó thì bấm Đổi việc (mỗi ngày 1 lần). 30 ngày chưa làm được thì Cô Ba tự đổi.',
       'Từ Chương 2: nhóm nhiệm vụ làm lần lượt, thêm 3 việc nhỏ mỗi tháng. Đang làm nhóm thì việc giao thêm tạm nghỉ, xong hết nhóm mới giao tiếp.',
+      'Việc "Không ai chán bỏ đi": người dọn đi theo lịch (công nhân metro hết hạn, sinh viên thi xong, ra trường, cưới, chuyện riêng) không tính. Người bỏ đi vì chán, bị giành, bị mời đi thì tính lại từ đầu.',
       'Về Nhà mình rồi thì Cô Ba giao cả việc ở nhà: sắm đồ, lên Sang, Thân xóm, vuốt thú cưng, sắm xe.',
       'Chương 4: 7 nhóm từ đi xem chỗ bán lại tới nhẹ nợ. Có dãy thứ hai thì Cô Ba giao cả việc ở dãy đó (ghé, sửa đồ, kê bộ, cho thuê, nghe quản lý gọi).',
     ] },
@@ -10162,7 +10163,7 @@ DTC.State = {
       if (refund > 0) DTC.Economy.add(-refund, 'Trả cọc ' + t.room, 'coc');
       s.book.push({
         id: t.id, name: t.name, call: t.call, type: t.type, look: t.look, room: t.room, age: t.age, gender: t.gender, traits: t.traits.slice(),
-        from: t.since, to: s.time.m, reason, review: review || null, unpaid: Math.max(0, t.owedAmount - t.deposit), broke: !!t.breaking,
+        from: t.since, to: s.time.m, reason, sudden: !!t.sudden, review: review || null, unpaid: Math.max(0, t.owedAmount - t.deposit), broke: !!t.breaking,
       });
       const room = DTC.House.get(t.room);
       if (room && room.tenant === id) room.tenant = null;
@@ -11400,7 +11401,8 @@ DTC.State = {
         const room = t.room, deposit = t.deposit, owed = t.owedAmount, broke = t.breaking;
         if ((t.leaveReason === 'troXanh' || t.leaveReason === 'oMay') && !t.evicted) DTC.Rival.poached(t);
         DTC.Tenants.remove(t.id, t.evicted ? 'biMoiDi' : t.leaveReason || 'khongHaiLong', review);
-        rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, refund: broke ? 0 : Math.max(0, deposit - owed),
+        const planned = !t.evicted && (!!t.sudden || DTC.Tasks.PLANNED.includes(t.leaveReason));   // hết hạn, thi xong, chuyện riêng: không phải bỏ đi vì chán
+        rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, planned, refund: broke ? 0 : Math.max(0, deposit - owed),
           unpaid: Math.max(0, owed - deposit), kept: broke ? deposit : 0 });
       }
       rep.rels = DTC.Neighbors.monthDrift();
@@ -12850,11 +12852,15 @@ DTC.State = {
   };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
+  // Dọn đi theo lịch, không phải vì chán: công nhân metro hết hạn, sinh viên thi xong (cùng người đi vì chuyện riêng t.sudden)
+  const PLANNED = ['hetHan', 'thiXong'];
+  // Sổ người đã dọn đi: tháng mm có ai bỏ đi (không tính đi theo lịch / chuyện riêng)
+  const leftIn = mm => (DTC.state.book || []).some(b => b.to === mm && (b.reason === 'biMoiDi' || !(b.sudden || PLANNED.includes(b.reason))));
   const BAD = { khat: 1, khongCo: 1, coc: 1, neMat: 1, xinKhat: 1 };
   const END = {
     noOwe: me => !Object.values(me.results || {}).some(r => BAD[r.status]),
     nhaNuoc: () => DTC.Utility.on && DTC.Utility.rate === 'nhaNuoc',
-    nobodyLeft: me => !(me.report && me.report.left.length),
+    nobodyLeft: me => !(me.report && me.report.left.some(x => !x.planned)),   // người đi theo lịch / chuyện riêng không tính (PLANNED)
     rep35: () => DTC.state.rep >= 3.5,
     fullHouse: () => rooms().every(r => r.tenant),
     happy70: () => NOW.happyAvg() >= 70,
@@ -12899,6 +12905,7 @@ DTC.State = {
   const fillText = g => g.text.replace('{n}', g.now === 'money' || g.now === 'bestNet' ? U.moneyShort(g.n) : g.n);
 
   DTC.module('Tasks', {
+    PLANNED,
     newGame(s) { s.tasks = { ch: 0, g: 0, c: {}, st: {}, ok: {}, log: [], month: null, side: { cur: null, done: [], k: 0, last: null, skip: [] } }; },
 
     get on() { return DTC.Chapters.n >= 2; },
@@ -12915,9 +12922,22 @@ DTC.State = {
 
     // Bản lưu cũ đang ở Chương 2 (chưa có việc tháng này): bốc luôn
     afterLoad(s) {
+      this.fixLeftStreak(s);
       if (this.on && this.group && s.tasks.side.cur && s.tasks.side.cur.ready) this.claimSide();   // chương vừa có nhóm nhiệm vụ: việc giao thêm chờ nhận thì Cô Ba gửi luôn
       if (this.on && s.tasks.ch !== DTC.Chapters.n) this.startChapter();
       else if (this.on && (!s.tasks.month || s.tasks.month.m !== s.time.m)) this.newMonth();
+    },
+
+    // Bản 0.6.1: trước đây người đi theo lịch (công nhân metro hết hạn, thi xong…) cũng làm chuỗi "Không ai dọn đi" về 0.
+    //   Ván cũ: đếm lại chuỗi từ sổ người đã dọn đi, tính từ lúc bắt đầu nhóm đang làm (chỉ tăng, không giảm)
+    fixLeftStreak(s) {
+      const grp = this.on && this.group, t = s.tasks;
+      if (!grp || t.ready || s.monthEnd || !grp.goals.some(g => g.streak === 'nobodyLeft')) return;
+      const last = t.log[t.log.length - 1], from = t.g > 0 && last ? last.m : s.chapter.startM;
+      let n = 0;
+      for (let mm = s.time.m - 1; mm >= from && !leftIn(mm); mm--) n++;
+      if (n > (t.st.nobodyLeft || 0)) t.st.nobodyLeft = n;
+      this.check();
     },
 
     startChapter() {
