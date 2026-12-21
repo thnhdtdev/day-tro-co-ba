@@ -247,6 +247,8 @@ DTC.data.tips = {
       'Thân cao là có tài: mèo bắt chuột, chó giữ nhà (bắt trộm), chim hót thi với ông Tám, vẹt nói.',
       'Mèo cái có thể đẻ (cho bớt hay nuôi hết); triệt sản thì khỏi lo. Thú biếng ăn thì đem đi thú y.',
       'Tiền ăn trừ cuối tháng. Mỗi con +Sang.',
+      'Nhà hết chỗ mà muốn nuôi con khác: gửi bà Chín nuôi giùm (tối đa 6 con, phí = tiền ăn + 100k/tháng). Con đang gửi không tính Sang, tạm nghỉ kỹ năng, thân tụt chậm; ghé vuốt mỗi ngày được. Có chỗ thì Đón về.',
+      'Cho đi: mèo, thỏ, rùa cho bà Chín; chó cho anh Lộc; chim cho ông Tám; cá thả hồ chùa. Không lấy tiền, Thân xóm +1, cho rồi không lấy lại được.',
     ] },
     { id: 'nha-xe', title: 'Xe', icon: 'key', lockHome: true, lines: [
       'Xe số cũ chạy từ hồi văn phòng. Đổi xe thì xe cũ bán lại 30%. Từ xe tay ga thì chạy đi lấy hàng liền được (2 giờ có hàng).',

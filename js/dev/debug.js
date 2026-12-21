@@ -71,6 +71,8 @@
 //                        ?tiem=cap3: tiệm cấp 3 (cap1–cap5) · ?tiem=nguoi: cấp 4, bé Ngân trông tiệm, tự nhập hàng
 //                        hàng mùa: ?tiem&thang=2 (Trung thu) · thang=6 (Tết) · thang=8 (mùa nóng) · ?tiem&thang=1&ngay=27 (đặt trước)
 //   ?nha                 về Nhà mình ngay, có 50 triệu (bà Chín qua chào lần đầu) · ?nha=2: đồ trong nhà sẵn cấp 2 (0–4, cấp nhà chưa cho thì giữ cấp cao nhất được), không chào
+//   ?guinuoi=anh        Thú cưng Bước A: gửi bà Chín sẵn (mã như ?thu, nhiều con cách dấu phẩy; về Nhà mình) · =nhac gửi mèo cam 3 tháng chưa ghé, sang tháng bà nhắn
+//                       · =day nhà cũ hết chỗ (mèo cam + chó ta ở nhà), bà đang giữ mèo Anh + chào mào
 //   ?thu=meo,anh,chim    có sẵn thú cưng (mèo cam, mèo Anh, chào mào), về Nhà mình · ?thu=meo:60 đặt thân · ?thu=hoi: mèo cam theo về ngay
 //                        tên tắt cho (chó ta), corgi, vet (vẹt xám), hoặc mã loài trong data/pets.js: ?thu=cho-husky,meo-xiem,sao-noi:60
 //   ?xe=3                xe máy loại 3 (0–5, data/garage.js), về Nhà mình · thêm ,bagac / ,tai (xe chở hàng) · ,do (đủ phụ kiện)
@@ -122,7 +124,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -165,6 +167,7 @@
       ksbiz: q.get('ksbiz'),
       nha: q.has('nha') ? q.get('nha') || '' : null,
       thu: q.has('thu') ? (q.get('thu') || 'meo').split(',').filter(Boolean) : null,
+      guinuoi: q.has('guinuoi') ? (q.get('guinuoi') || 'meo').split(',').filter(Boolean) : null,
       xe: q.has('xe') ? (q.get('xe') || '2').split(',').filter(Boolean) : null,
       suanha: q.has('suanha') ? q.get('suanha') || '' : null,
       trong: q.has('trong'),
@@ -522,6 +525,15 @@
           if (k === 'ruahoi') { h.cat.rua = 999; DTC.Situations.schedule('nha-rua', null, null, t0); }
           if (k === 'thichim') { if (!P.bird) P.add('chao-mao'); P.bird.since = -1; if (b) P.bird.bond = Number(b); DTC.Situations.schedule('nha-thi-chim', null, null, t0); }
         }
+      }
+      if (p.guinuoi) {                                // Thú cưng Bước A: gửi bà Chín nuôi sẵn
+        const P = DTC.Pets, h = s.home, ids = { meo: 'meo-cam', anh: 'meo-anh', chim: 'chao-mao', cho: 'cho-ta', corgi: 'cho-corgi', vet: 'vet-xam', tho: 'tho' };
+        h.met = true;
+        if (p.nha === null) p.nha = '';
+        const v = p.guinuoi[0], send = (id, back) => { const pet = P.list.find(x => x.kind === id) || P.add(id); if (pet.gear.bed === 0) pet.gear.bed = 1; pet.bond = 55; P.foster(pet); if (back) { pet.at = s.time.m - back; pet.seen = pet.at; } return pet; };
+        if (v === 'nhac') send('meo-cam', 3);
+        else if (v === 'day') { for (const id of ['meo-anh', 'chao-mao']) send(id); for (const id of ['meo-cam', 'cho-ta']) if (!P.has(id)) { const x = P.add(id); x.gear.bed = 1; } }
+        else for (const k of p.guinuoi) { const id = ids[k] || (DTC.data.pets.kinds[k] ? k : null); if (id) send(id); }
       }
       if (p.suanha !== null) {                        // sang tên, sửa nhà
         const h = s.home, t0 = s.time.day + s.time.t + 0.05, v = p.suanha;

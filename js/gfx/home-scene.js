@@ -423,6 +423,7 @@
       DTC.Sprites.draw(g, bc, B + 53, G.floorY + 8, 'down', 0, 'binh');
     }
     drawOngTam(g, t);
+    fostered(g, t);
     const gs = gardenerAt();
     if (gs) {                                                                         // chú Sáu làm vườn tưới cây ngoài sân (Bước 5C)
       DTC.Sprites.draw(g, DTC.Looks.fixed('chuSau'), gs.x, gs.y, 'left', 0, 'vui');
@@ -497,6 +498,24 @@
     if (h >= 18.5 && h < 19.5) return { x: -254 + (h - 18.5) * SPAN, dir: 'right' };
     return null;
   };
+  // Thú cưng đang gửi bà Chín nuôi (Pets.away, tối đa 3 con cho đỡ rối): chim treo lồng dưới mái hiên, mèo nằm hiên, chó / thỏ / rùa trước cửa
+  function fostered(g, t) {
+    const A = DTC.Pets && DTC.Pets.away;
+    if (!A || !A.length) return;
+    const B = 328, ground = [[B + 66, 'loaf', -1], [B + 78, 'sit', -1], [B + 20, 'sit', 1]];
+    let gi = 0, birds = 0;
+    for (const p of A.slice(0, 3)) {
+      const type = DTC.Pets.typeOf(p);
+      if (type === 'chim') {
+        const x = B + 4 + birds * 16; birds++;
+        R(g, x + 6, 104, 1, 5, '#5b5866');
+        DTC.PetArt.cage(g, p, x, 109, t + birds * 1.3, false);
+      } else if (type !== 'ca') {
+        const [x, pose, dir] = ground[gi++];
+        DTC.PetArt.pet(g, p, x, G.floorY + 10, type === 'meo' ? pose : 'sit', dir, t);
+      }
+    }
+  }
   function drawOngTam(g, t) {
     const o = ongTamAt();
     if (!o) return;
