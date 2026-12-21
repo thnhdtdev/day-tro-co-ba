@@ -66,13 +66,20 @@
       if (pw / fit < C.minW) fit = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
       let uiFit = fit;                                    // cỡ nút HTML: trong quán vẫn như ngoài cảnh (quán phóng nhỏ hơn cho vừa)
       if (this.where === 'quan') { uiFit = Math.max(1, Math.floor(ph / C.H)); if (pw / uiFit < C.minW) uiFit = Math.max(1, Math.floor(pw / C.minW)); }
-      if (this.where === 'quan') fit = Math.max(1, Math.min(fit, Math.floor(pw / (B().x1 - B().x0))));   // trong quán: thấy hết bề ngang (bếp tới quầy)
+      let whole = 0;                                     // trong quán: mức thấy trọn bề ngang cả quán (thu nhỏ hết cỡ)
+      if (this.where === 'quan') {                       // trong quán: vừa chiều cao; màn hình đủ rộng thì thấy hết bề ngang, hẹp (điện thoại) thì kéo ngang xem gian phải
+        const rw = B().x1 - B().x0, narrow = DTC.data.quan.narrow || 264;
+        whole = Math.max(1, Math.floor(pw / rw));
+        fit = Math.max(1, Math.min(fit, Math.max(whole, Math.floor(pw / narrow))));
+        whole = Math.min(whole, fit);
+      }
       this.fit = fit;
       // Thu nhỏ tối đa: nửa mức vừa khít, nhưng cảnh (kể cả phần nâng) phải chiếm ít nhất C.fill chiều cao màn hình
       // (điện thoại dọc thu nhỏ quá thì trên toàn trời, dưới dồn cục)
       const liftAt = s => Math.round(C.liftUi * uiFit / s);
       let minS = Math.max(1, Math.ceil(fit / 2));
       while (minS < fit && need + liftAt(minS) < C.fill * Math.floor(ph / minS)) minS++;
+      if (whole) minS = Math.min(minS, whole);
       this.minS = minS;
       const r = this.zoomRange;
       this.zoom = DTC.util.clamp(this.zoom, r.min, r.max);
@@ -98,7 +105,7 @@
       if (this.cam) { left = this.cam.cx - v.W / 2; top = this.cam.cy - v.H / 2; }
       else if (this.where === 'home') { left = DTC.data.home.center - v.W / 2; top = bot - v.H; }
       else if (this.where === 'trong') { left = DTC.data.inside.center - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }
-      else if (this.where === 'quan') { left = DTC.data.quan.center - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }
+      else if (this.where === 'quan') { const Qd = DTC.data.quan; left = (v.W < b.x1 - b.x0 ? Qd.focus : Qd.center) - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }   // trong quán: hẹp thì nhìn quanh tủ cơm, hàng chờ
       else { left = D.gate.x + (D.yard.x + D.yard.w - D.gate.x) / 2 - v.W / 2; top = bot - v.H; }
       left = v.W >= b.x1 - b.x0 ? (b.x0 + b.x1 - v.W) / 2 : DTC.util.clamp(left, b.x0, b.x1 - v.W);
       top = DTC.util.clamp(top, Math.min(b.top, bot - v.H), bot - v.H);   // màn hình cao hơn cảnh: phần dư là trời

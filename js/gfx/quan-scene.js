@@ -1,6 +1,6 @@
 // Cảnh trong quán cơm (KICH-BAN-QUAN.md mục A3), nhìn từ trên xuống (xéo 3/4 như cảnh Vào nhà). Place 'quan' (js/gfx/render.js).
 //   Tường sau: bếp + nồi cơm bên trái, tủ đông, tủ cơm kính giữa, trà đá, quầy thu ngân bên phải; chỗ rửa chén tường trái; cửa góc phải dưới.
-//   Tối đa 8 bàn (nâng Số bàn mở thêm), mỗi bàn 4 ghế. Hình từng món theo cấp: js/gfx/quan-art.js.
+//   Tối đa 12 bàn (nâng Số bàn mở thêm; 9–12 ở gian bên phải), mỗi bàn 4 ghế. Hình từng món theo cấp: js/gfx/quan-art.js.
 //   Bố trí (Bước 1C): kéo bàn (cả ghế) và quạt đứng (Quan.tables / activeFans, state.quan.layout). Chân quạt chắn lối như bàn. Bàn không chồng nhau, không lấn khu trước tủ cơm,
 //   mọi ghế phải có lối đi tới (lưới 4 điểm, BFS từ HUB); khách đi theo lối đó. Ghế ngoài tầm quạt: tháng 4–7 khách ăn vội, chê, quán bớt khách.
 //   Khách (cách B: giây thật, không lưu): vào cửa → xếp hàng trước tủ cơm → mình múc (bấm khách / tủ, hoặc nút Múc cơm) → ngồi bàn ăn 4–6 giây
@@ -25,14 +25,14 @@
   const HPS = () => { const T = DTC.CONFIG.time; return (T.dayTo - T.dayFrom) / T.secPerDay; };   // giờ game mỗi giây
 
   // ----- Chỗ trong quán -----
-  const W = 264, BOT = 186;
+  const W = 408, BOT = 186;
   const DOOR = { x: 228, y: 194 };
   const OWNER = { x: 141, y: 50 };                 // mình đứng sau tủ cơm
   const QUEUE = [[141, 84], [156, 86], [171, 88], [184, 98], [184, 110], [184, 122], [184, 134], [184, 146]];
   const PAY = [[212, 84], [227, 86], [240, 96], [240, 108], [240, 120]];
   const HUB = [150, 100];                          // trước tủ cơm (khu chừa sẵn, không đặt bàn): từ đây tìm lối xuống bàn, từ bàn về đây rồi ra quầy
   // 8 bàn, theo thứ tự mở (Số bàn). Chỗ bàn theo bố trí của mình (Quan.tables, Bước 1C); ghế giữ trạng thái khách / dơ
-  const TABLES = Array.from({ length: 8 }, (_, i) => ({ i, x: 0, y: 0, seats: Array.from({ length: 4 }, () => ({ x: 0, y: 0, dir: 'down', who: null, dirty: false, dirtyT: 0 })) }));
+  const TABLES = Array.from({ length: 14 }, (_, i) => ({ i, x: 0, y: 0, seats: Array.from({ length: 4 }, () => ({ x: 0, y: 0, dir: 'down', who: null, dirty: false, dirtyT: 0 })) }));
   function placeTable(t, x, y) {
     t.x = x; t.y = y;
     DTC.Quan.seatsOf(x, y).forEach((p, k) => Object.assign(t.seats[k], p));
@@ -43,7 +43,7 @@
   const tableOf = s => TABLES.find(t => t.seats.includes(s));
 
   // ----- Lối đi: lưới 4 điểm, mặt bàn chắn; tính khoảng cách từ HUB (BFS), khách lần theo đó -----
-  const G = 4, GY0 = 72, GC = Math.ceil(W / G), GR = Math.ceil((200 - GY0) / G), WALK = [14, 248];
+  const G = 4, GY0 = 72, GC = Math.ceil(W / G), GR = Math.ceil((200 - GY0) / G), WALK = [14, W - 14];
   let field = null;
   const cellOf = (x, y) => [Math.max(0, Math.min(GC - 1, Math.floor(x / G))), Math.max(0, Math.min(GR - 1, Math.floor((y - GY0) / G)))];
   // list: chỗ bàn [[x, y]…], fans: chân quạt đứng [[x, y]…] (đều chắn lối)
@@ -104,8 +104,8 @@
     return false;
   }
   function tableOk(i, x, y) {
-    const L = Q().layout, [fx, fy, fw, fh] = L.foot, X = x + fx, Y = y + fy, z = L.zone, fans = DTC.Quan.activeFans;
-    if (X < z[0] || Y < z[1] || X + fw > z[0] + z[2] || Y + fh > z[1] + z[3]) return 'zone';
+    const L = Q().layout, [fx, fy, fw, fh] = L.foot, X = x + fx, Y = y + fy, fans = DTC.Quan.activeFans;
+    if (!L.zones.some(z => X >= z[0] && Y >= z[1] && X + fw <= z[0] + z[2] && Y + fh <= z[1] + z[3])) return 'zone';
     if (L.reserve.some(r => inRect(X, Y, fw, fh, r))) return 'reserve';
     const list = active().map(t => (t.i === i ? [x, y] : [t.x, t.y]));
     for (let j = 0; j < list.length; j++) if (j !== i && inRect(X, Y, fw, fh, [list[j][0] + fx, list[j][1] + fy, fw, fh])) return 'overlap';
@@ -122,12 +122,12 @@
     if (fans.some((f, j) => j !== i && Math.hypot(f[0] - x, f[1] - y) < 14)) return 'fan';
     return stuck(list, fans) ? 'stuck' : '';
   }
-  const WHY = { zone: 'Ra ngoài khu đặt được rồi.', reserve: 'Chừa chỗ trước tủ cơm cho khách xếp hàng, đi ra quầy.', overlap: 'Đụng bàn khác.', fan: 'Đụng quạt.', stuck: 'Kẹt lối đi: có ghế khách không đi tới được.' };
+  const WHY = { zone: 'Ra ngoài khu đặt được rồi.', reserve: 'Chừa lối cho khách xếp hàng, ra quầy, ra cửa.', overlap: 'Đụng bàn khác.', fan: 'Đụng quạt.', stuck: 'Kẹt lối đi: có ghế khách không đi tới được.' };
   // Mở thêm bàn / quạt (nâng cấp) mà chỗ mặc định bị đồ mình đã dời chiếm: tìm chỗ trống gần đó
   function nearest(kind, i, x0, y0) {
     const L = Q().layout, spots = [];
     if (kind === 'fan') { const z = L.fanZone; for (let y = z[1]; y <= z[1] + z[3]; y += 2) for (let x = z[0]; x <= z[0] + z[2]; x += 2) spots.push([x, y, Math.hypot(x - x0, y - y0)]); }
-    else { const z = L.zone, [fx, fy, fw, fh] = L.foot; for (let y = z[1] - fy; y + fy + fh <= z[1] + z[3]; y += 2) for (let x = z[0] - fx; x + fx + fw <= z[0] + z[2]; x += 2) spots.push([x, y, Math.hypot(x - x0, y - y0)]); }
+    else { const [fx, fy, fw, fh] = L.foot; for (const z of L.zones) for (let y = z[1] - fy; y + fy + fh <= z[1] + z[3]; y += 2) for (let x = z[0] - fx; x + fx + fw <= z[0] + z[2]; x += 2) spots.push([x, y, Math.hypot(x - x0, y - y0)]); }
     spots.sort((a, b) => a[2] - b[2]);
     return spots.find(([x, y]) => !(kind === 'fan' ? fanOk(i, x, y) : tableOk(i, x, y)));
   }
@@ -397,7 +397,7 @@
     g.globalAlpha = 1;
     // Ngoài giờ mở cửa: bảng ĐÓNG CỬA giữa quán
     if (!DTC.Quan.open()) {
-      const o = DTC.Quan.hours, x = 132, y = 140, hh = n => Math.floor(n) + 'h' + (n % 1 ? '30' : '');
+      const o = DTC.Quan.hours, x = W / 2, y = 140, hh = n => Math.floor(n) + 'h' + (n % 1 ? '30' : '');
       R(g, x - 40, y - 12, 80, 22, '#3a2a22'); R(g, x - 39, y - 11, 78, 20, '#fff4c2');
       g.font = '8px ' + TEXT; g.fillStyle = '#b0444f'; g.fillText('ĐÓNG CỬA', x, y - 2);
       g.font = '6px ' + TEXT; g.fillStyle = '#5a4636'; g.fillText('Mở ' + hh(o[0]) + ' – ' + hh(o[1]), x, y + 6);
@@ -417,7 +417,7 @@
     if (!DTC.state || !DTC.Quan.own || !arrange) return;
     const L = Q().layout, Qn = DTC.Quan, [fx, fy, fw, fh] = L.foot;
     // Khu đặt bàn, khu chừa
-    g.fillStyle = 'rgba(255, 255, 255, 0.08)'; g.fillRect(L.zone[0], L.zone[1], L.zone[2], L.zone[3]);
+    g.fillStyle = 'rgba(255, 255, 255, 0.08)'; for (const z of L.zones) g.fillRect(z[0], z[1], z[2], z[3]);
     g.fillStyle = 'rgba(240, 80, 70, 0.12)'; for (const r of L.reserve) g.fillRect(r[0], r[1], r[2], r[3]);
     // Tầm mát của quạt (vòng xanh quanh chân quạt)
     const fans = drag && drag.kind === 'fan' && drag.moved ? Qn.activeFans.map((f, i) => (i === drag.i ? [drag.x, drag.y] : f)) : Qn.activeFans;
@@ -449,7 +449,7 @@
     const c = Qn.seatCool;
     const msg = cold ? 'Máy lạnh: ghế nào cũng mát' : !fans.length ? 'Chưa có quạt: tháng 4–7 ghế nào cũng nóng' : 'Ghế mát ' + c.cool + '/' + c.n + ' (chấm xanh) · tháng 4–7 ghế nóng khách chê';
     g.font = '7px ' + TEXT; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#3a2a22';
-    g.strokeText(msg, 132, 190); g.fillStyle = '#fff4d8'; g.fillText(msg, 132, 190);
+    g.strokeText(msg, W / 2, 190); g.fillStyle = '#fff4d8'; g.fillText(msg, W / 2, 190);
   }
   function pointer(canvas) {
     const world = e => DTC.Render.toWorld(canvas, e.clientX, e.clientY);

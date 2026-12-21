@@ -54,7 +54,7 @@
 //   ?omay                Chương 4 Bước 5B: Ổ Mây Co-living mở ở Trọ Xanh, chị Diễm đứng trước (=hoa đã hợp tác · =khai / live / hoptac tình huống chị Diễm hiện liền
 //                        · =cho: chú Hai giữ chờ mình, qua tháng sau là Ổ Mây mở · =goi: đã sang lại Trọ Xanh, chú Hai gọi từ quê)
 //   ?quan                Quán theo khu: có dãy KCN, đã sang quán cơm, đứng trong quán gần trưa (=moi dì Năm hỏi sang · =ngoai đứng ngoài · =het kho trống)
-//                        &capquan=2: mọi món trong quán lên cấp 2 (=max hết cấp), bán sẵn 1000 phần · &capquan=0 cấp đầu
+//                        &capquan=2: mọi món trong quán lên cấp 2 (=max hết cấp), bán sẵn 1500 phần · &capquan=0 cấp đầu
 //   &than=60             Chương 4 Bước 4C: thân hàng xóm chính khu đó (cô Hoa / chú Lâm / chị Trâm), đi với ?day2= hoặc ?khu=
 //                        (ví dụ ?day2=tt&nguoi2=2&than=60 rồi bấm chị Trâm trước toà văn phòng; ?khu=kcn-lam-om; ?day2=dh&nguoi2=2&than=60&thang=1 mùa nhập học)
 //                        (&o=hem47: đứng hẻm 47 thì không quản lý báo tin, &ql: có quản lý bên đó gọi về · &nguoi2=n số người)
@@ -768,10 +768,10 @@
           Q.buy();
           if (p.quan === 'het') x.stock = {};
           if (p.quan === 'co' || p.quan === 'day') for (const id of Q.items) { const n = Math.min(Q.item(id).max, 40) - Q.have(id); if (n > 0) Q.add(id, n); }
-          if (p.capquan) {                              // &capquan=2: mọi món lên cấp 2 (=max hết cấp), bán sẵn 1000 phần
+          if (p.capquan) {                              // &capquan=2: mọi món lên cấp 2 (=max hết cấp), bán sẵn 1500 phần
             const n = p.capquan === 'max' ? 99 : +p.capquan || 0;
             for (const it of Q.ups) x.up[it.id] = Math.min(n, it.levels.length - 1);
-            x.total.n = Math.max(x.total.n, n ? 1000 : 0);
+            x.total.n = Math.max(x.total.n, n ? 1500 : 0);
           }
           if (p.quan !== 'ngoai') setTimeout(() => DTC.QuanPanel.go('quan', true), 300);
         }

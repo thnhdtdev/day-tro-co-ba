@@ -6,11 +6,11 @@
 //   tableTop / chair : bàn, ghế (lớp người, xếp theo y)
 //   preview(id, lv) : hình nhỏ một món ở cấp đó (bảng Nâng cấp)
 //   rect(id)        : khung món trên cảnh (bấm vào mở bảng Nâng cấp món đó)
-// Toạ độ phòng: rộng W 264, tường sau y 6–38, sàn y 38–186, cửa x 214–242 ở tường trước, vỉa hè tới y 206.
+// Toạ độ phòng: rộng W 408 (x 252–404 là gian ăn bên phải, mở khi 10 bàn), tường sau y 6–38, sàn y 38–186, cửa x 214–242 ở tường trước, vỉa hè tới y 206.
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
   const TEXT = '"VT323", monospace';
-  const W = 264, FLOOR_Y = 38, BOT = 186, H = 206;
+  const W = 408, FLOOR_Y = 38, BOT = 186, H = 206;
   const now = () => performance.now() / 1000;
 
   // ---------- Tường, sàn ----------
@@ -48,6 +48,15 @@
     R(g, 232, 11, 10, 10, '#3a2a22'); R(g, 233, 12, 8, 8, '#f4f1ea'); R(g, 236, 13, 1, 4, '#3a2a22'); R(g, 236, 16, 3, 1, '#c8443a');
     R(g, 246, 10, 12, 16, '#f4f1ea'); R(g, 246, 10, 12, 5, '#c8443a'); R(g, 248, 17, 8, 1, '#8a7a6a'); R(g, 248, 20, 6, 1, '#8a7a6a');
     if (lv.trangtri < 2) { R(g, 202, 12, 20, 12, '#5a4636'); R(g, 203, 13, 18, 10, '#9ac0d8'); R(g, 204, 19, 16, 4, '#6a9a5a'); }
+    // gian bên phải: hai cửa sổ song sắt nhìn ra hẻm, cột ngăn hai gian
+    R(g, 258, 6, 6, FLOOR_Y - 6, '#d9cdb6'); R(g, 258, 6, 1, FLOOR_Y - 6, '#efe6d2'); R(g, 263, 6, 1, FLOOR_Y - 6, '#b5a88f');
+    for (const x of [286, 350]) {
+      R(g, x - 1, 9, 34, 20, '#6d4c35'); R(g, x, 10, 32, 18, '#bfe0ea'); R(g, x, 22, 32, 6, '#9ccbd6');
+      R(g, x + 2, 12, 8, 3, '#ffffff'); R(g, x + 15, 10, 1, 18, '#6d4c35');
+      for (let k = x + 4; k < x + 32; k += 5) R(g, k, 10, 1, 18, '#8a8f96');
+      R(g, x - 2, 28, 36, 2, '#8a6a4a');
+    }
+    R(g, 322, 12, 14, 18, '#f2d36b'); R(g, 323, 13, 12, 4, '#c8443a'); for (let y = 19; y < 29; y += 3) R(g, 324, y, 10, 1, '#8a6a4a');   // bảng giá dán tường
   }
 
   // ---------- Bếp (x 8–84, lò ở x 10–58) ----------
@@ -232,7 +241,7 @@
     R(g, x + 1, y + 2, 10, 9, '#4f9a50'); R(g, x + 3, y, 6, 4, '#6aa65a'); R(g, x, y + 5, 3, 4, '#3d7f42'); R(g, x + 9, y + 4, 3, 5, '#3d7f42'); R(g, x + 5, y + 3, 2, 2, '#8ac47a');
   }
   function trangtri(g, lv) {
-    if (lv >= 1) { plant(g, 5, 166); plant(g, 246, 160); }
+    if (lv >= 1) { plant(g, 5, 166); plant(g, 246, 160); plant(g, W - 17, 160); plant(g, W - 17, 44); }
     if (lv >= 2) { R(g, 196, 8, 30, 18, '#1f1a22'); R(g, 209, 26, 4, 2, '#3a3a40'); }
     if (lv >= 3) { R(g, 2, 114, 16, 38, '#3a3a40'); R(g, 3, 115, 14, 36, '#5ab0d8'); R(g, 3, 115, 14, 2, '#8ad0f0'); R(g, 3, 146, 14, 5, '#d9c08a'); R(g, 5, 136, 2, 10, '#4f9a50'); R(g, 13, 132, 2, 14, '#3d7f42'); }
   }
@@ -386,10 +395,11 @@
       return c;
     }
     if (id === 'soban') {
-      const n = DTC.Quan.level('soban', lv).fx.tables, [c, g] = blank(44, 26);
-      R(g, 0, 0, 44, 26, '#e2d6bf');
-      for (let i = 0; i < 8; i++) {
-        const x = 3 + (i % 4) * 10, y = 3 + Math.floor(i / 4) * 12;
+      const n = DTC.Quan.level('soban', lv).fx.tables, [c, g] = blank(53, 37);
+      R(g, 0, 0, 53, 37, '#e2d6bf');
+      for (let i = 0; i < 15; i++) {
+        if (i === 14) break;
+        const x = 3 + (i % 5) * 10, y = 3 + Math.floor(i / 5) * 11;
         if (i < n) { R(g, x, y + 2, 8, 5, '#c9ced4'); R(g, x, y + 2, 8, 1, '#eef1f4'); R(g, x + 1, y, 2, 2, '#3d6fa8'); R(g, x + 5, y, 2, 2, '#3d6fa8'); R(g, x + 1, y + 7, 2, 2, '#3d6fa8'); R(g, x + 5, y + 7, 2, 2, '#3d6fa8'); }
         else { R(g, x, y + 2, 8, 5, '#d5cab4'); }
       }

@@ -4,8 +4,9 @@
 //   chờ, ăn, trả tiền tính bằng giây thật.
 DTC.data.quan = {
   // Cảnh trong quán nhìn từ trên xuống (js/gfx/quan-scene.js, place 'quan'). Toạ độ cảnh, đơn vị điểm game.
-  bounds: { x0: 0, x1: 264, top: -18, bottom: 226 },   // quán vẽ 0–206; dư trên dưới cho thanh trên, thanh nút (vừa khít thấy hết quán)
-  center: 132,                       // khung nhìn mặc định canh giữa quán
+  bounds: { x0: 0, x1: 408, top: -18, bottom: 226 },   // quán vẽ 0–206; dư trên dưới cho thanh trên, thanh nút (vừa khít thấy hết quán)
+  center: 204,                       // khung nhìn mặc định canh giữa quán
+  narrow: 264, focus: 150,           // màn hình hẹp (điện thoại): thấy ít nhất 264 điểm bề ngang, khung nhìn quanh tủ cơm, hàng chờ; kéo ngang xem gian phải
 
   com: {
     name: 'Quán Cơm Bình Dân', short: 'Quán cơm', prop: 'kcn', lotKind: 'comBinhDan',
@@ -51,6 +52,9 @@ DTC.data.quan = {
         { name: '6 bàn', price: 3500000, need: 40, fx: { tables: 6 } },
         { name: '7 bàn', price: 5500000, need: 150, fx: { tables: 7 } },
         { name: '8 bàn', price: 8000000, need: 350, fx: { tables: 8 } },
+        { name: '10 bàn (mở gian bên phải)', price: 12000000, need: 600, fx: { tables: 10 } },
+        { name: '12 bàn', price: 18000000, need: 900, fx: { tables: 12 } },
+        { name: '14 bàn (kín gian bên phải)', price: 26000000, need: 1300, fx: { tables: 14 } },
       ] },
       { id: 'tu', name: 'Tủ cơm', desc: 'Tủ tốt múc nhanh: một lần bấm múc được nhiều phần.', levels: [
         { name: 'Tủ kính cũ' },
@@ -89,7 +93,7 @@ DTC.data.quan = {
         { name: 'Chưa có quạt' },
         { name: 'Một quạt đứng', price: 600000, fx: { patience: 1, fame: 2, fans: 1 } },
         { name: 'Ba quạt đứng', price: 2500000, fx: { patience: 2, fame: 4, fans: 3 } },
-        { name: 'Bốn quạt hơi nước (mát xa hơn)', price: 5500000, need: 150, fx: { patience: 3, fame: 7, fans: 4, fanR: 40 } },
+        { name: 'Sáu quạt hơi nước (mát xa hơn)', price: 5500000, need: 150, fx: { patience: 3, fame: 7, fans: 6, fanR: 40 } },
         { name: 'Máy lạnh', price: 15000000, need: 400, fx: { patience: 5, fame: 12, cold: 1 } },
       ] },
       { id: 'tra', name: 'Trà đá', desc: 'Trà đá miễn phí: khách vừa uống vừa chờ.', levels: [
@@ -122,17 +126,17 @@ DTC.data.quan = {
         { name: 'Bể cá cảnh', price: 8000000, need: 250, fx: { fame: 8, patience: 1 } },
       ] },
     ],
-    // Bố trí (Bước 1C, js/gfx/quan-scene.js): kéo bàn (cả 4 ghế) và quạt trần. Toạ độ trong quán (rộng 264)
+    // Bố trí (Bước 1C, js/gfx/quan-scene.js): kéo bàn (cả 4 ghế) và quạt đứng. Toạ độ trong quán (rộng 408, gian bên phải từ x 252)
     layout: {
-      tables: [[32, 124], [78, 124], [32, 162], [78, 162], [124, 124], [124, 162], [32, 86], [78, 86]],   // chỗ mặc định, theo thứ tự mở (Số bàn)
-      fans: [[55, 132], [101, 132], [55, 172], [101, 172]],   // quạt đứng (chân quạt), theo thứ tự mở (Quạt: 1 / 3 / 4 cây)
+      tables: [[32, 124], [78, 124], [32, 162], [78, 162], [124, 124], [124, 162], [32, 86], [78, 86], [270, 124], [316, 124], [270, 162], [316, 162], [362, 124], [362, 162]],   // chỗ mặc định, theo thứ tự mở (Số bàn); 9–14 ở gian bên phải
+      fans: [[55, 132], [101, 132], [55, 172], [101, 172], [293, 132], [293, 172]],   // quạt đứng (chân quạt), theo thứ tự mở (Quạt: 1 / 3 / 6 cây)
       fanBox: [-6, -4, 13, 6],         // chân quạt chiếm chỗ trên sàn (chắn lối, không đặt chồng bàn)
       seats: [[-6, -4, 'down'], [6, -4, 'down'], [-6, 17, 'up'], [6, 17, 'up']],   // ghế quanh bàn
       foot: [-16, -14, 32, 36],        // chỗ một bàn chiếm (cả ghế): hai bàn không được chồng nhau
       block: [-14, 0, 28, 11],         // mặt bàn chắn lối đi
-      zone: [14, 72, 168, 120],        // khu đặt bàn (x, y, rộng, cao)
-      reserve: [[126, 72, 64, 36]],    // chừa trước tủ cơm: khách xếp hàng, đi ra quầy
-      fanZone: [18, 92, 228, 96],      // chân quạt đặt được trong khung này (x, y, rộng, cao)
+      zones: [[14, 72, 168, 120], [252, 72, 142, 120]],   // khu đặt bàn (x, y, rộng, cao): gian trái, gian bên phải (giữa là lối khách xếp hàng, ra quầy, ra cửa)
+      reserve: [[126, 72, 64, 36], [176, 72, 18, 82], [204, 72, 46, 56], [188, 140, 62, 56]],   // chừa: trước tủ cơm, hàng chờ múc, hàng chờ trả tiền, lối ra cửa
+      fanZone: [18, 92, 374, 96],      // chân quạt đặt được trong khung này (x, y, rộng, cao)
       fanR: 34,                        // quạt đứng mát tới bấy nhiêu điểm (quạt hơi nước: fx.fanR)
       hot: [4, 5, 6, 7],               // tháng nóng: ghế không có quạt thì khách chê
       hotLoss: 0.2,                    // tất cả ghế đều nóng thì −20% khách
