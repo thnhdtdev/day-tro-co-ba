@@ -85,6 +85,11 @@
         <button id="btn-map" class="nav-btn" type="button" hidden><span class="px-icon map" aria-hidden="true"></span><span class="nav-label">Bản đồ</span><span id="map-dot" class="dot" hidden>0</span></button>
         <button id="btn-home" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Nhà mình</span></button>
       </nav>
+      <!-- Thanh dưới khi đang trong quán theo khu (js/ui/quan-panel.js) -->
+      <nav id="quan-bar">
+        <button id="btn-quan-out" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Ra ngoài</span></button>
+        <button id="btn-quan-kho" class="nav-btn" type="button"><span class="px-icon coin" aria-hidden="true"></span><span class="nav-label">Nhập hàng</span><span id="quan-dot" class="dot" hidden>0</span></button>
+      </nav>
       <!-- Thanh dưới khi đang ở Nhà mình (js/ui/home-panel.js) -->
       <nav id="home-bar">
         <button id="btn-back" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Về dãy trọ</span><span id="back-dot" class="dot" hidden>0</span></button>
@@ -157,6 +162,11 @@
       <!-- Chương 4 Bước 4C: ghé hàng xóm chính ở khu mới (js/ui/locals-panel.js) -->
       <section id="locals" class="modal" hidden>
         <div id="locals-card" class="modal-card me-card mg-card hd-card"></div>
+      </section>
+
+      <!-- Quán theo khu: kho nguyên liệu, nhập hàng (js/ui/quan-panel.js) -->
+      <section id="quan" class="modal" hidden>
+        <div id="quan-card" class="modal-card me-card mg-card sh-card"></div>
       </section>
 
       <!-- Ki-ốt mặt bằng P1: cải tạo, người hỏi thuê, tiệm đang thuê (js/ui/kiosk-panel.js) -->
@@ -261,6 +271,7 @@
       'data/house.js',
       'data/props.js',
       'data/locals.js',
+      'data/quan.js',
       'data/milestone.js',
       'data/chapters.js',
       'data/story.js',
@@ -318,6 +329,7 @@
       'js/systems/away.js',
       'js/systems/areas.js',
       'js/systems/locals.js',
+      'js/systems/quan.js',
       'js/systems/milestone.js',
       'js/systems/contracts.js',
       'js/systems/tenants.js',
@@ -366,6 +378,7 @@
       'js/gfx/scene.js',
       'js/gfx/hood-scene.js',
       'js/gfx/branch-scene.js',
+      'js/gfx/quan-scene.js',
       'js/gfx/kiosk-scene.js',
       'js/gfx/staff-scene.js',
       'js/gfx/hire-scene.js',
@@ -408,6 +421,7 @@
       'js/ui/manage.js',
       'js/ui/hood-panel.js',
       'js/ui/locals-panel.js',
+      'js/ui/quan-panel.js',
       'js/ui/map.js',
       'js/ui/branch-card.js',
       'js/ui/kiosk-panel.js',

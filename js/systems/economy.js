@@ -4,7 +4,7 @@
 //        debtPeak (khoản nợ lớn nhất của đợt vay đang trả, để vẽ thanh nợ; trả hết thì về 0)
 (function () {
   const C = DTC.CONFIG.money;
-  const DAY_CATS = ['phong', 'coc', 'sua', 'nangcap', 'nguoiLam', 'quangCao', 'diennuoc', 'tinhhuong', 'day2'];
+  const DAY_CATS = ['phong', 'coc', 'sua', 'nangcap', 'nguoiLam', 'quangCao', 'diennuoc', 'tinhhuong', 'day2', 'quan'];
   const HEM_CATS = ['tiem', 'matbang', 'chothue'];
 
   DTC.module('Economy', {

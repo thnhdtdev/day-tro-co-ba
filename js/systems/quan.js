@@ -1,0 +1,239 @@
+// Quán theo khu (KICH-BAN-QUAN.md). Bước 1A: quán cơm công nhân ở KCN Bến Lúa. Dữ liệu: data/quan.js.
+//   Sang quán: có dãy KCN đủ buy.afterMonths tháng, đứng ở KCN từ ngày buy.day thì dì Năm hỏi (q-di-nam, mỗi tháng một lần).
+//   "Để con suy nghĩ" quá buy.maxAsk lần thì dì sang cho người khác (gone). Sang rồi: bấm mặt tiền quán trên cảnh KCN là vào trong
+//   (js/ui/quan-panel.js, cảnh js/gfx/quan-scene.js). Bước 1A chưa có người làm: mình phải đứng trong quán thì quán mới bán,
+//   ra ngoài là đóng cửa (mặt tiền kéo cửa cuốn).
+//   Tiền: mỗi phần bán vào sổ nhóm 'quan' (gộp dòng trong ngày). Nguyên liệu mình tự nhập (người dùng muốn; có người làm thì họ lo):
+//   đặt hôm nay sáng mai 6 giờ giao, hoặc chạy chợ mua liền đắt hơn 20%. Kho theo lô { n, d (ngày về) }, lấy lô cũ trước, quá hạn thì hư bỏ.
+// state.quan = { id: null | 'com', lvl, since (tháng sang quán), asks (số lần "để suy nghĩ"), askedM (tháng đã hỏi), gone,
+//                seenSince: { dãy: tháng đầu tiên thấy mình có dãy đó }, day: { n, rev, cost, lost, late, het, spoil }, total: { n, rev },
+//                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted }
+// Thao tác tình huống: { quan: 'sang' | 'cho' }
+// Sự kiện: quan:buy · quan:sale { price } · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
+//          quan:order { items, cost, rush } · quan:deliver { items } · quan:spoil { items: { món: n } } · quan:stock
+(function () {
+  const U = DTC.util;
+  const D = () => DTC.data.quan;
+  const S = () => DTC.state.quan;
+  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0 });
+  const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
+  const ST = () => DTC.Quan.data.stock;
+
+  DTC.module('Quan', {
+    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false }; },
+    afterLoad(s) { if (!s.quan) this.newGame(s); if (!s.quan.stock) s.quan.stock = {}; },
+
+    init() {
+      DTC.on('day:start', () => this.dayStart());
+      DTC.on('prop:change', () => this.offerCheck());
+    },
+
+    get own() { return !!DTC.state && !!DTC.state.quan && !!S().id; },
+    get id() { return this.own ? S().id : null; },
+    get data() { return D()[(DTC.state && S().id) || 'com']; },
+    // Đang đứng trong quán
+    get inside() { return this.own && DTC.Render.where === 'quan'; },
+    // Mặt tiền trên cảnh khu: dì Năm còn bán (chưa sang) thì mở theo giờ; của mình mà mình không đứng trong thì đóng
+    get frontOpen() { return !this.own || this.inside; },
+    open(h = DTC.Clock.hour) { const o = this.data.open; return h >= o[0] && h < o[1]; },
+    // Khách mỗi giờ game lúc h (cách B: dòng khách theo giờ)
+    rate(h = DTC.Clock.hour) {
+      const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
+      if (!f || !this.open(h)) return 0;
+      const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = part ? Object.keys(part.tenants || {}).length : 0;
+      return f[2] * (1 + Q.tenantMul * n);
+    },
+
+    // ----- Tiền -----
+    sell(price) {
+      const p = S(), Q = this.data;
+      DTC.Economy.add(price, Q.short + ': bán cơm', 'quan', true, Q.prop);
+      p.day.n++; p.day.rev += price; p.total.n++; p.total.rev += price;
+      DTC.emit('quan:sale', { price });
+    },
+    lost(why) { const d = S().day; d[why === 'late' ? 'late' : 'lost']++; if (why === 'het') d.het++; DTC.emit('quan:lost', { why }); },
+
+    // ----- Kho nguyên liệu -----
+    item(id) { return ST().items[id]; },
+    get items() { return Object.keys(ST().items); },
+    get dishes() { return this.items.filter(id => this.item(id).dish); },
+    have(id) { return (S().stock[id] || []).reduce((a, l) => a + l.n, 0); },
+    pending(id) { const o = S().order; return (o && o.items[id]) || 0; },
+    room(id) { return Math.max(0, this.item(id).max - this.have(id) - this.pending(id)); },
+    // Một gói (pack) = n phần; giá theo gói
+    packs(id, n) { return Math.ceil(n / this.item(id).n); },
+    cost(items, rush) {
+      let c = 0;
+      for (const [id, k] of Object.entries(items)) c += k * this.item(id).price;
+      return Math.round(c * (rush ? ST().rushMul : 1) / 1000) * 1000;
+    },
+    add(id, n) {
+      const st = S().stock;
+      (st[id] = st[id] || []).push({ n, d: dayNo() });
+    },
+    take(id) {
+      const lots = S().stock[id] || [];
+      lots.sort((a, b) => a.d - b.d);
+      const l = lots.find(x => x.n > 0);
+      if (!l) return false;
+      l.n--;
+      S().stock[id] = lots.filter(x => x.n > 0);
+      return true;
+    },
+    // Còn món gì để múc (có gạo và ít nhất một món mặn)
+    get canServe() { return this.have('gao') > 0 && this.dishes.some(id => this.have(id) > 0); },
+    // Múc một phần: khách thích món nào (cuối tháng thích trứng), hết thì lấy món khác
+    serveOne(rnd = Math.random) {
+      if (!this.canServe) return { ok: false };
+      const cheap = DTC.state.time.day >= ST().cheapEnd;
+      const w = this.dishes.map(id => this.item(id).like * (cheap && id === 'trung' ? 2 : 1));
+      let r = rnd() * w.reduce((a, b) => a + b, 0), want = this.dishes[0];
+      for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) { want = this.dishes[i]; break; } }
+      let dish = want;
+      if (!this.have(want)) { const left = this.dishes.filter(id => this.have(id) > 0); dish = left[Math.floor(rnd() * left.length)]; }
+      this.take('gao'); this.take(dish);
+      const rau = this.items.filter(id => this.item(id).side).every(id => this.take(id));
+      DTC.emit('quan:stock');
+      return { ok: true, dish, swap: dish !== want, rau };
+    },
+    // Đặt hàng: items { món: số gói }. Trả tiền ngay, sáng mai giao
+    order(items) {
+      const clean = this.fit(items);
+      if (!Object.keys(clean).length) return false;
+      const cost = this.cost(clean), p = S(), Q = this.data;
+      if (DTC.state.money < cost) return false;
+      DTC.Economy.add(-cost, Q.short + ': nhập nguyên liệu', 'quan', true, Q.prop);
+      p.day.cost += cost;
+      if (!p.order) p.order = { items: {}, cost: 0, at: dayNo() };
+      for (const [id, k] of Object.entries(clean)) p.order.items[id] = (p.order.items[id] || 0) + k * this.item(id).n;
+      p.order.cost += cost; p.order.at = dayNo();
+      DTC.emit('quan:order', { items: clean, cost });
+      return true;
+    },
+    // Chạy chợ mua liền: đắt hơn, có ngay
+    rush(items) {
+      const clean = this.fit(items);
+      if (!Object.keys(clean).length) return false;
+      const cost = this.cost(clean, true), p = S(), Q = this.data;
+      if (DTC.state.money < cost) return false;
+      DTC.Economy.add(-cost, Q.short + ': chạy chợ mua liền', 'quan', true, Q.prop);
+      p.day.cost += cost;
+      for (const [id, k] of Object.entries(clean)) this.add(id, k * this.item(id).n);
+      DTC.emit('quan:order', { items: clean, cost, rush: true });
+      DTC.emit('quan:stock');
+      return true;
+    },
+    // Bỏ phần vượt chỗ chứa (số gói)
+    fit(items) {
+      const out = {};
+      for (const [id, k] of Object.entries(items || {})) {
+        const x = this.item(id); if (!x || !(k > 0)) continue;
+        const n = Math.min(k, Math.floor(this.room(id) / x.n));
+        if (n > 0) out[id] = n;
+      }
+      return out;
+    },
+    deliver() {
+      const p = S(), o = p.order;
+      p.order = null;
+      for (const [id, n] of Object.entries(o.items)) this.add(id, n);
+      DTC.emit('quan:deliver', { items: o.items });
+      DTC.emit('quan:stock');
+    },
+    spoil() {
+      const p = S(), now = dayNo(), lost = {};
+      for (const id of this.items) {
+        const life = this.item(id).life;
+        if (!life || !p.stock[id]) continue;
+        let n = 0;
+        p.stock[id] = p.stock[id].filter(l => { if (now - l.d >= life) { n += l.n; return false; } return true; });
+        if (n) lost[id] = n;
+      }
+      if (Object.keys(lost).length) { p.day.spoil += Object.values(lost).reduce((a, b) => a + b, 0); DTC.emit('quan:spoil', { items: lost }); DTC.emit('quan:stock'); }
+    },
+    // Khách ước mỗi ngày nếu mình đứng bán từ lúc mở tới lúc đóng
+    get perDay() {
+      const Q = this.data;
+      return Q.flow.reduce((a, f) => a + (Math.min(f[1], Q.open[1]) - Math.max(f[0], Q.open[0])) * this.rate((f[0] + f[1]) / 2), 0);
+    },
+    // Phần còn dùng được ngày mai (bỏ lô mai hư)
+    fresh(id) {
+      const life = this.item(id).life, now = dayNo();
+      return (S().stock[id] || []).reduce((a, l) => a + (!life || now + 1 - l.d < life ? l.n : 0), 0);
+    },
+    // Gợi ý số gói cần nhập cho ngày mai (đủ khách ước thêm 10%)
+    suggest() {
+      const need = this.perDay * 1.1, out = {};
+      for (const id of this.items) {
+        const x = this.item(id), share = x.dish ? x.like : 1;
+        const want = Math.ceil(need * share) - this.fresh(id) - this.pending(id);
+        if (want > 0) { const n = Math.min(Math.ceil(want / x.n), Math.floor(this.room(id) / x.n)); if (n > 0) out[id] = n; }
+      }
+      return out;
+    },
+    // Món sắp hết (dưới 5 phần) hoặc hết hẳn
+    get low() { return this.items.filter(id => this.have(id) + this.pending(id) < 5); },
+    update(dt) {
+      const p = DTC.state && S();
+      if (p && p.order && dayNo() > p.order.at && DTC.Clock.hour >= ST().deliverAt) this.deliver();
+      // Mình không đứng quán giờ mở cửa: khách tới gặp cửa cuốn (Bước 2 có người làm thì hết)
+      if (p && p.id && !this.inside && this.open()) { const T = DTC.CONFIG.time; p.day.shut = (p.day.shut || 0) + this.rate() * (T.dayTo - T.dayFrom) / T.secPerDay * dt; }
+    },
+
+    // ----- Sang quán -----
+    // Có dãy KCN từ tháng nào (ghi lần đầu thấy), đủ tháng chưa
+    offerReady() {
+      if (!DTC.state || !DTC.Chapters.has('day2')) return false;
+      const p = S(), Q = D().com, m = DTC.state.time.m;
+      if (p.id || p.gone || !DTC.Props.has(Q.prop)) return false;
+      if (p.seenSince[Q.prop] == null) p.seenSince[Q.prop] = m;
+      return m - p.seenSince[Q.prop] >= Q.buy.afterMonths;
+    },
+    offerCheck() {
+      if (!this.offerReady()) return;
+      const p = S(), Q = D().com, s = DTC.state;
+      if (p.askedM === s.time.m || s.time.day < Q.buy.day || DTC.Props.cur !== Q.prop || DTC.Render.where !== 'day' || DTC.Situations.waiting('q-di-nam')) return;
+      p.askedM = s.time.m;
+      DTC.Situations.schedule('q-di-nam', null, null, s.time.day + s.time.t + 0.05);
+    },
+    buy() {
+      const p = S(), Q = D().com;
+      if (p.id || DTC.state.money < Q.buy.price) return false;
+      DTC.Economy.add(-Q.buy.price, 'Sang quán cơm của dì Năm', 'quan', false, Q.prop);
+      Object.assign(p, { id: 'com', lvl: 1, since: DTC.state.time.m, stock: {}, order: null });
+      for (const [id, n] of Object.entries(Q.stock.start)) this.add(id, n);
+      DTC.emit('quan:buy', { id: 'com' });
+      return true;
+    },
+    sitEffect(e, who, ctx) {
+      if (!e.quan) return false;
+      const p = S(), Q = D().com;
+      if (e.quan === 'sang') {
+        if (!this.buy()) {
+          p.asks++;
+          if (ctx) ctx.result = 'Dì Năm cười hiền: “Chưa đủ tiền hả con? Dì chờ thêm một tháng nữa, tháng sau dì hỏi lại nha.” (Cần ' + U.moneyShort(Q.buy.price) + '.)';
+        }
+      } else if (e.quan === 'cho') {
+        p.asks++;
+        if (p.asks > Q.buy.maxAsk) {
+          p.gone = true;
+          if (ctx) ctx.result = 'Dì Năm gật đầu: “Thôi để dì sang cho người khác nha con, con trai dì giục về quê rồi.” Quán cơm giờ của người khác.';
+        }
+      }
+      return true;
+    },
+
+    // ----- Mỗi ngày -----
+    dayStart() {
+      if (!DTC.state || !DTC.state.quan) return;
+      const p = S();
+      if (p.id && (p.day.n || p.day.lost || p.day.late)) DTC.emit('quan:day', { day: Object.assign({}, p.day) });
+      p.day = blankDay();
+      if (p.id) this.spoil();
+      this.offerCheck();
+    },
+
+    // Chữ trong tình huống: {quan:gia}
+    text(f) { return f === 'gia' ? U.moneyShort(D().com.buy.price) : ''; },
+  });
+})();

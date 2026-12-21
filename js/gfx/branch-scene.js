@@ -538,8 +538,8 @@
       for (let i = 0; i < 3; i++) { R(g, x0 + 4 + i * 9, D.floorY - 6, 8, 6, '#5bb8f0'); R(g, x0 + 4 + i * 9, D.floorY - 6, 8, 1, '#a6dcf6'); }   // lốc nước
     },
     comBinhDan(g, L, gy) {
-      const P = parts(), open = isOpen([10, 20.5]), x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
-      P.sign(g, x0, gy - 3, w, 7, '#c8443a', '#8a2f2a', '#fff4d8', 'CƠM BÌNH DÂN 25K');
+      const mine = DTC.Quan && DTC.Quan.own, P = parts(), open = mine ? DTC.Quan.open() && DTC.Quan.inside : isOpen([10, 20.5]), x0 = L.x + 4, w = L.w - 10, iy = gy + 9;   // quán của mình (KICH-BAN-QUAN.md): mình đứng trong mới mở
+      P.sign(g, x0, gy - 3, w, 7, '#c8443a', '#8a2f2a', '#fff4d8', mine ? 'CƠM BÌNH DÂN 30K' : 'CƠM BÌNH DÂN 25K');
       P.awning(g, x0 - 1, gy + 4, w + 2, '#3d6fa8', '#f4f1ea');
       if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); return; }
       opening(g, L, gy, '#7a6a5a');
@@ -766,7 +766,7 @@
     const gy = D.floorY - 22;
     for (const L of D.lots) {                                                  // tiệm còn mở: trong tiệm sáng, hắt ra vỉa hè
       const lit = { tienLoi: [0, 24], caPheMoi: [7, 22], comTam: [6, 21], photo: [7, 22], comBinhDan: [10, 20.5], sachCu: [8, 21], tapHoa: [6, 22], tiemHoa: [7, 21], toaVP: [0, 24], nuocMia: [7, 21], nhaHem: [17, 21.5] }[L.kind];
-      if (!lit || !isOpen(lit)) continue;
+      if (!lit || !isOpen(lit) || (L.kind === 'comBinhDan' && DTC.Quan && DTC.Quan.own && !DTC.Quan.inside)) continue;   // quán của mình, mình không đứng: tắt đèn
       g.fillStyle = 'rgba(120, 85, 30, ' + (0.45 * d).toFixed(3) + ')';
       g.fillRect(L.x + 4, gy + 9, L.w - 10, D.floorY - gy - 9);
       g.fillStyle = 'rgba(90, 60, 20, ' + (0.3 * d).toFixed(3) + ')';

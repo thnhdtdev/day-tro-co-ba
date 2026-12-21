@@ -797,6 +797,15 @@ DTC.data.situations = [
       { label: 'Giữ anh Phát ở hẻm 47', lazy: true, effects: [{ away: 'phatO' }], result: 'Anh Phát gật đầu: “Dạ. Vậy anh chủ nhớ kiếm người coi bên đó nha, bỏ không lâu là khách than.”' },
     ],
   },
+  // ----- Quán theo khu (KICH-BAN-QUAN.md A2): dì Năm sang quán cơm ở KCN (js/systems/quan.js, { quan: … }) -----
+  {
+    id: 'q-di-nam', face: 'diNam', title: 'Dì Năm muốn sang quán cơm', who: 'none', scheduled: true, fixed: true,
+    say: 'Dì Năm quán cơm bình dân lau tay vô tạp dề: “Con ơi, dì bán cơm ở đây 15 năm rồi, giờ lưng yếu, thằng con rước về quê. Con có muốn sang lại quán không? Dì để {quan:gia}, đủ nồi niêu bàn ghế, còn nửa bao gạo với ít rau trứng. Khách quen công nhân dì dặn ghé con hết.”',
+    choices: [
+      { label: 'Sang lại quán ({quan:gia})', effects: [{ quan: 'sang' }], result: 'Dì Năm nắm tay mình: “Dì giao quán cho con nha. Nhớ tối nào cũng nhập gạo, thịt, rau cho sáng mai, trưa công nhân ra là đông dữ lắm.”' },
+      { label: 'Để con suy nghĩ thêm', lazy: true, effects: [{ quan: 'cho' }], result: 'Dì Năm gật gù: “Ừ, không gấp. Tháng sau dì hỏi lại nha.”' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,

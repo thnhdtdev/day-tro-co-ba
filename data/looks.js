@@ -134,6 +134,11 @@ DTC.data.looks = {
       skin: '#e2ad84', hair: 'ngan', hairColor: '#2a2226', top: 'khoac', topColor: '#2f3a4f',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#f0efe9', gear: ['dien-thoai'], acc: '#c8643a',
     },
+    // Quán theo khu (KICH-BAN-QUAN.md): dì Năm bán cơm bình dân ở KCN 15 năm, sang quán cho mình (q-di-nam)
+    diNam: {
+      skin: '#c48a5e', hair: 'bui', hairColor: '#9c96a4', top: 'ba-ba', topColor: '#6f8fb8',
+      bottom: 'dai', bottomColor: '#3a3340', shoes: '#5a4636', gear: [],
+    },
     // Anh Quân môi giới đất (Chương 3, mt-moi-gioi): sơ mi trắng, kính, điện thoại
     // Chương 4 Bước 2B: hàng xóm chính ba khu (data/props.js scene.neighbor)
     coHoa: {       // cô Hoa bán cơm tấm đầu ngõ Làng Đại Học

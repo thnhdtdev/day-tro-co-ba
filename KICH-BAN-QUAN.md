@@ -1,0 +1,533 @@
+# Dãy Trọ Cô Ba — Kịch bản Quán theo khu (bản nháp)
+
+Cập nhật: 21/12/2026 · Ý của người dùng: mỗi khu Chương 4 có một quán hợp khu đó, bấm vào quán thì vào trong, nhìn từ trên xuống, đặt bàn ghế, người làm nấu, thu ngân, dọn dẹp. Nối tiếp [KICH-BAN-CHUONG-4.md](KICH-BAN-CHUONG-4.md).
+
+Mọi con số là **đề xuất**, chạy bot chỉnh sau như các chương trước.
+
+**Đã chốt:**
+- **Giờ trong quán: cách B.** Giờ game giữ nguyên (1 ngày = 20 giây). Quán không đi theo phút trong game mà theo **dòng khách**: giờ cao điểm dòng khách dày, giờ vắng thưa; ăn, ngồi, chờ tính bằng **giây thật**.
+- Làm **cả ba quán**: Cơm công nhân (KCN) trước, rồi Cà phê sách (Làng Đại Học), Căn tin văn phòng (Phố Trung Tâm).
+- Đề xuất mặc định cho quán cơm (người dùng chưa đổi): sang quán dì Năm 60tr · giữ cả ba đường với chị Lụa · thiếu người thì người chơi tự đứng thay · lời tối đa 10–12tr/tháng.
+
+Còn chờ chốt: xem [mục cuối](#cần-chốt).
+
+## Mục lục
+
+0. [Phần chung ba quán](#0-phần-chung-ba-quán)
+1. [Quán Cơm Công Nhân, KCN Bến Lúa](#a-quán-cơm-công-nhân-kcn-bến-lúa)
+2. [Cà phê Sách, Làng Đại Học](#b-cà-phê-sách-làng-đại-học)
+3. [Căn tin văn phòng, Phố Trung Tâm](#c-căn-tin-văn-phòng-phố-trung-tâm)
+4. [So ba quán](#d-so-ba-quán)
+5. [Các bước làm](#e-các-bước-làm)
+6. [Cần chốt](#cần-chốt)
+
+---
+
+## 0. Phần chung ba quán
+
+Ba quán dùng **chung một bộ máy**, chỉ khác luật. Làm xong quán cơm KCN thì hai quán sau phần lớn là dữ liệu và hình mới.
+
+| Phần chung | Dùng lại |
+| --- | --- |
+| Cảnh trong quán nhìn từ trên xuống, kéo thả bố trí | Cảnh Vào nhà (InsideScene, Bố trí) |
+| Dòng khách theo giờ (cách B) | Khách tiệm tạp hoá |
+| Người làm 4 bậc, thiếu người thì người chơi tự đứng thay | Tìm người làm (Hire) |
+| Thực đơn chọn mỗi ngày, nhập hàng tối trước | Nhập hàng tiệm tạp hoá |
+| 5 cấp, cần bán đủ + có tiền | Cấp tiệm tạp hoá |
+| Vắng chủ vẫn chạy nếu đủ người, lời ×0,8, có chuyện lớn thì quản lý gọi | Away, quản lý gọi (Chương 4) |
+| Thu, chi vào sổ, sổ nợ ở tab Tài sản | Economy, Profile |
+
+**Mỗi ván chỉ có một quán**, theo khu đã mua ở Chương 4. Mỗi quán có **một nét chơi riêng**:
+
+| Quán | Nét chơi riêng |
+| --- | --- |
+| Cơm công nhân (KCN) | **Nhanh, đông**: giữ hàng chờ ngắn, ghi sổ tới ngày lương |
+| Cà phê sách (Làng ĐH) | **Chỗ ngồi là tiền**: khách ngồi lâu, phải xếp chỗ khéo |
+| Căn tin văn phòng (Phố TT) | **Chất lượng và tiếng tăm**: khách khó tính, đơn giao hàng, review lên xuống mạnh |
+
+**Giữ hồn game:**
+- Quán gắn với người thuê: người thuê dãy đó ăn ở quán thì vui hơn, quán ngon thì dãy đông người hỏi thuê, quán là chỗ nảy ra drama.
+- Ít bấm mà có quyết định: người làm lo việc hằng ngày, người chơi bố trí, chọn món, xếp người, chỉ ra tay lúc có chuyện (bài học giữ xe, giặt đồ).
+- Không thành bản sao game quán net: cái hay nằm ở người thuê và chuyện, không ở bàn ghế.
+- Quán là khoản phụ, không lấn tiền phòng của cả hai dãy. Cân bằng nhẹ tay.
+
+**Cách B, cụ thể:**
+- Quán mở 6h–23h, khoảng 14 giây thật mỗi ngày. Khách vào liên tục theo mật độ của giờ đó.
+- Ăn 4–6 giây, ngồi học (cà phê sách) 10–30 giây, chờ quá khoảng 8 giây thì bỏ đi.
+- Ca sáng, ca đêm không phải ca riêng: chỉ là giờ mở cửa thêm (mở theo cấp) và dòng khách thưa hay dày.
+
+---
+
+# A. Quán Cơm Công Nhân, KCN Bến Lúa
+
+## A1. Ý chính
+
+- Chủ trọ có dãy ở KCN thì **sang lại quán cơm bình dân** ngay trong khu (lô `comBinhDan` đã có trên cảnh KCN).
+- Bấm vào quán thì vào trong: bếp, tủ cơm kính, quầy thu ngân, bàn ghế, chỗ rửa.
+- Nét riêng: **giờ trưa đông nghẹt** và **ghi sổ tới ngày lương mùng 10** (luật khu KCN đã có).
+
+## A2. Mở quán
+
+**Điều kiện:** đã sang lại dãy KCN và đã sở hữu đủ 1 tháng.
+
+**Tình huống `q-di-nam` (dì Năm sang quán):**
+> *"Con ơi, dì bán cơm ở đây 15 năm rồi, giờ lưng yếu, con trai rước về quê. Con có muốn sang lại quán không? Dì để 60 triệu, đủ nồi niêu bàn ghế."*
+
+- **Sang lại 60tr:** có sẵn bàn ghế cũ, bếp gas, tủ cơm, **khách quen của dì Năm**.
+- **Để suy nghĩ:** tháng sau dì hỏi lại, quá 2 lần thì dì sang cho người khác.
+
+**Nếu đã giúp chị Lụa** (chuỗi `sp-lua`, chị đã mở quán cơm ở cổng dãy), thêm lựa chọn:
+- **Rủ chị Lụa về làm bếp trưởng:** chị dẹp quán cổng, về nấu cho mình. Có bếp trưởng bậc Giỏi ngay, lương vừa.
+- **Mở quán riêng, cạnh tranh với chị Lụa:** hai quán giành khách, quan hệ với chị xấu dần.
+- **Hùn với chị Lụa:** chia lời 50/50, chị lo bếp, mình lo mặt bằng và người.
+
+## A3. Trong quán
+
+```
+┌───────────────────────────────────────┐
+│ BẾP: bếp gas · nồi cơm · thớt · bồn   │
+├────────────┬──────────────────────────┤
+│ TỦ CƠM KÍNH│  QUẦY THU NGÂN           │
+├────────────┴──────────────────────────┤
+│  bàn  bàn  bàn  bàn                   │  ← khu ngồi trong
+│  bàn  bàn  bàn  bàn                   │
+├───────────────────────────────────────┤
+│  vỉa hè: bàn nhựa (mở khi có mái che) │  ← khu ngồi ngoài
+└───────────────────────────────────────┘
+       chỗ rửa chén · thùng rác · bình trà đá
+```
+
+- **Bố trí:** kéo bàn ghế, quạt, bình trà đá. Mỗi bàn 4 ghế.
+- **Bình trà đá miễn phí:** đặt xa quá thì khách phải đi lấy, chậm.
+- **Quạt:** chỗ ngồi không có quạt thì mùa nóng khách ăn vội, không quay lại.
+- Chật quá thì lối đi kẹt, người làm đi chậm.
+
+## A4. Thực đơn
+
+**Cơm phần chọn món từ tủ kính:** cơm + 1 món mặn + 1 rau + canh.
+
+- **Mỗi sáng chọn 4–8 món** trong tủ. Nhập nguyên liệu từ tối trước (chợ đầu mối 4 giờ sáng giao).
+- **Món hết** thì khách chọn món khác, hoặc bỏ đi nếu không còn món thích.
+
+| Nhóm | Ví dụ | Giá vốn | Ghi chú |
+| --- | --- | --- | --- |
+| Mặn rẻ | trứng chiên, đậu hũ sốt cà | thấp | Cuối tháng khách chọn nhiều |
+| Mặn thường | thịt kho trứng, cá kho, gà xào sả | vừa | Món chính |
+| Mặn ngon | sườn ram, cá chiên, thịt quay | cao | Ngày lương bán chạy |
+| Rau, canh | rau muống xào, canh chua, canh bí | thấp | Thiếu thì khách chê |
+
+**Giá một phần:** 25k / 30k / 35k (rẻ / thường / mắc).
+
+**Ba quyết định riêng:**
+1. **Cơm thêm miễn phí:** công nhân ăn nhiều, cho thêm thì khách quý quán, mình lời ít hơn.
+2. **Trà đá miễn phí:** có hay không.
+3. **Mang về hộp xốp hay hộp giấy:** hộp giấy đắt hơn mà sạch.
+
+## A5. Giờ và dòng khách
+
+| Giờ | Khách | Ghi chú |
+| --- | --- | --- |
+| 6–7h | Bánh mì, xôi mang đi | Mở từ cấp 3 |
+| **11h–12h30** | Công nhân ra cổng | **Cao điểm**, dòng khách dày nhất |
+| 17–18h | Mua mang về sau giờ tan ca | Xe đưa đón ghé ngang |
+| 22–23h | Công nhân ca đêm | Mở từ cấp 4, ít khách mà khách quen |
+
+## A6. Khách
+
+- **Công nhân:** đông nhất, ăn nhanh, chờ lâu là bỏ đi.
+- **Người thuê dãy mình:** ăn ở quán thì vui thêm, bao cơm tháng được giảm (A10).
+- **Chú Lâm xe ôm và các tài xế:** ăn muộn, ngồi lâu, kể chuyện. Thân chú Lâm thì chú dẫn khách tới.
+- **Quản đốc, tổ trưởng:** ít, ăn món ngon, đặt suất cho cả tổ.
+
+Hàng chờ trước tủ cơm. Chờ quá lâu là bỏ đi và quán mất điểm tiếng. Biểu tượng trên đầu khách: 😊 vui, 😤 chờ lâu, 🤢 món dở, 💸 xin ghi sổ.
+
+## A7. Người làm
+
+| Vị trí | Làm gì | Thiếu thì |
+| --- | --- | --- |
+| **Đầu bếp** | Nấu món, giữ món ngon | Món dở, khách ít quay lại |
+| **Phụ bếp / múc cơm** | Múc cơm ở tủ kính | Hàng chờ dài, người chơi phải bấm múc thay |
+| **Thu ngân** | Tính tiền, ghi sổ | Người chơi bấm thu tiền như tiệm tạp hoá (có nút Thu hết) |
+| **Dọn rửa** | Dọn bàn, rửa chén | Bàn bẩn không ngồi được, mất chỗ |
+
+- 4 bậc Tập sự → Cao thủ như đã có.
+- **Mệt:** làm cả tuần thì cuối tuần chậm, dễ xin nghỉ.
+- **Người thuê làm thêm:** người thuê dãy KCN xin phụ quán, đổi lại giảm tiền phòng. Rẻ mà vui, nhưng nghỉ ngang khi xưởng tăng ca.
+- Người chơi gần như chỉ đứng xem. Chỉ bấm khi có chuyện, hoặc tự đứng thay vị trí thiếu.
+
+## A8. Ghi sổ tới ngày lương
+
+- Cuối tháng công nhân hết tiền, xin **ghi sổ tới ngày 10**.
+- Luật chủ đặt cho thu ngân: **cho ghi sổ tất cả** (đông, rủi ro) · **chỉ khách quen** · **không ghi sổ** (an toàn, mất khách cuối tháng).
+- **Ngày 10:** phần lớn trả đủ, có người trả một nửa, có người **nghỉ việc biến mất**.
+- **Xưởng cắt giảm** (`kcn-cat-giam`): sổ nợ dồn, nhiều người không trả nổi. Có lựa chọn **xoá nợ** để giữ tình nghĩa.
+- **Sổ nợ quán** hiện ở tab Tài sản.
+
+## A9. Gắn với người thuê
+
+- **Bao cơm tháng:** người thuê dãy KCN đăng ký ăn trưa cả tháng, giảm 15%, trừ thẳng vào tiền phòng. Vui +3, ít khi bỏ đi.
+- **Quán đông thì dãy đông:** quán từ 4 sao thì người xem phòng dãy KCN ×1,3 (*"ở đây có quán cơm ngon ngay dưới"*).
+- **Quán là chỗ nảy chuyện:** người thuê gặp nhau ở quán và thân hơn, tỏ tình ở bàn cuối, hai tổ cãi nhau giành bàn.
+- **Thoại riêng:** người thuê đi ngang quán nói câu về món hôm nay.
+
+## A10. Tình huống
+
+| id | Chuyện | Lựa chọn |
+| --- | --- | --- |
+| `q-tang-ca` | Xưởng tăng ca đột xuất, đặt 40 suất giao tận xưởng | Nhận (cả bếp chạy, thiếu người thì trễ) · nhận nửa · từ chối |
+| `q-hop-dong-xuong` | Quản đốc muốn ký suất ăn hằng ngày, ép giá 22k | Ký (đều tiền, lời mỏng) · mặc cả 25k (50% họ đi chỗ khác) · không ký |
+| `q-gia-thit` | Giá thịt heo tăng mạnh | Tăng giá phần · bớt thịt thêm trứng đậu · chịu lỗ một tháng |
+| `q-toc` | Khách la có sợi tóc trong cơm, quay clip | Xin lỗi + miễn tiền · đổi phần · cãi (review xấu) |
+| `q-ve-sinh` | Đoàn kiểm tra vệ sinh an toàn thực phẩm | Đủ chuẩn thì qua · thiếu thì phạt, sửa trong 1 tuần |
+| `q-ngat` | Công nhân trẻ xỉu vì nhịn ăn tiết kiệm tiền gửi về quê | Cho ăn miễn phí · cho ghi sổ dài · gọi tổ trưởng |
+| `q-chi-lua` | (Nếu cạnh tranh) chị Lụa giảm giá còn 22k | Giảm theo · giữ giá, làm ngon hơn · qua nói chuyện hùn |
+| `q-dau-bep` | Đầu bếp có quán khác trả cao hơn | Tăng lương · để đi · nhờ chị Lụa nấu tạm |
+| `q-mua-ngap` | Mưa ngập trước quán | Đưa cơm tận xưởng bằng xe ba gác · nghỉ một buổi |
+| `q-tet` | Tết công nhân về quê, KCN vắng | Đóng quán 2 tuần · bán cho người ở lại (ít khách, khách cảm động) |
+| `q-sau-tet` | Sau Tết người mới lên đông | Thêm bàn vỉa hè · thuê thêm người tạm |
+| `q-di-nam-ve` | Dì Năm lên thăm quán cũ | Mời dì nấu một bữa: cả quán +, khách cũ quay lại |
+
+## A11. Nâng cấp
+
+| Cấp | Mở |
+| --- | --- |
+| 1 | Quán cũ của dì Năm: ghế nhựa, bếp gas, 4 bàn |
+| 2 | Bàn inox, quạt trần, thêm 2 bàn, tủ cơm giữ nóng |
+| 3 | **Mái che vỉa hè** (+4 bàn ngoài), mở sáng, nồi cơm công nghiệp |
+| 4 | Bếp công nghiệp, **mở ca đêm**, **xe đẩy giao cơm vào xưởng** |
+| 5 | Quạt hơi nước, bảng hiệu đèn, **hợp đồng suất ăn nhiều xưởng** |
+
+Mỗi cấp cần bán đủ số suất và có đủ tiền, như tiệm tạp hoá.
+
+**Người dùng thêm (21/12/2026): nhiều nâng cấp, từng món nâng riêng** (quầy, bàn ghế…), mỗi món nhiều cấp, có hình riêng từng cấp. Làm ở Bước 1B. Đề xuất (chờ người dùng xem):
+
+| Món | Cấp | Tác dụng |
+| --- | --- | --- |
+| Bàn ghế | ghế nhựa + bàn inox cũ → bàn inox mới → bàn gỗ ghế đẩu → bàn gỗ có tựa | ngồi ăn nhanh / chậm, khách vui, ít dơ |
+| Số bàn | 4 → 5 → 6 (+ vỉa hè khi có mái che) | thêm chỗ ngồi |
+| Tủ cơm | tủ kính cũ → tủ giữ nóng → tủ inox dài 12 khay | múc nhanh hơn, thêm món |
+| Quầy thu ngân | bàn gỗ + hộp tiền → máy tính tiền → máy quét mã | thu nhanh, khách chờ trả lâu hơn mới bực |
+| Bếp | bếp gas 2 lò → 3 lò → bếp công nghiệp | nấu được nhiều, mở sáng / đêm |
+| Nồi cơm | nồi điện → nồi công nghiệp | gạo đủ cả ngày |
+| Tủ đông / kho | thùng xốp → tủ đông → kho lạnh | chứa nhiều, thịt cá để lâu hơn |
+| Quạt | không → quạt đứng → quạt trần → quạt hơi nước | mùa nóng khách ăn chậm, vui |
+| Bình trà đá | bình nhựa → thùng inox có vòi | khách vui |
+| Chỗ rửa | thau → bồn rửa → máy rửa chén | dọn bàn nhanh |
+| Bảng hiệu | bảng sơn → hộp đèn → bảng LED | khách mới ghé nhiều hơn |
+
+## A12. Tiền
+
+| Lúc | Lời / tháng (đã trừ lương, nguyên liệu) |
+| --- | --- |
+| Mới sang quán (cấp 1) | ~2–3tr |
+| Cấp 3, đủ người | ~5–7tr |
+| Cấp 5, có hợp đồng xưởng | ~10–12tr |
+
+- Sang quán 60tr, mỗi cấp 10–40tr. Nâng hết khoảng 1 năm.
+- Lương 4 người làm khoảng 8–12tr/tháng, là cái giá lớn nhất.
+- Bot 3 kiểu: chủ siêng, chủ lười (để người làm tự chạy), chủ cho ghi sổ hết.
+
+## A13. Việc Cô Ba giao và thành tựu
+
+**Việc Cô Ba giao:** bán 100 suất · không ai bỏ đi vì chờ trong 1 tuần · thu đủ sổ nợ ngày 10 · nâng quán cấp 3.
+
+**Thành tựu:** Nối nghiệp dì Năm · Cơm thêm thoải mái (bật cơm thêm 3 tháng) · Sổ nợ sạch (một ngày 10 không ai quỵt) · Bếp của chị Lụa · Nghìn suất cơm · Nuôi cả xưởng (ký hợp đồng suất ăn).
+
+## A14. Vẽ mới
+
+Nền quán, bếp, tủ cơm kính, quầy, bàn inox, ghế nhựa, quạt · 15–20 món trong tủ kính (khay 8×6 pixel) · dì Năm · mặt tiền quán ở lô `comBinhDan`.
+
+---
+
+# B. Cà phê Sách, Làng Đại Học
+
+## B1. Ý chính
+
+Quán nhỏ, ấm, nhiều kệ sách. Sinh viên tới học bài, ngồi cả buổi với **một ly trà đá**. Cái khó **không phải đông khách** mà là **khách ngồi lâu quá**: chỗ ngồi kín mà tiền vào ít.
+
+## B2. Mở quán
+
+Trên cảnh Làng Đại Học đã có lô **tiệm sách cũ** (`sachCu`).
+
+**Tình huống `qs-ong-khai`:**
+> *"Tiệm sách này ông giữ 30 năm, giờ sinh viên đọc điện thoại hết rồi. Con mở cà phê thì giữ giùm ông mấy kệ sách nha, đừng bán ve chai."*
+
+- **Sang lại 45tr:** có sẵn 3 kệ sách cũ và vài cái bàn gỗ.
+- **Hứa giữ kệ sách:** ông Khải hay ghé đọc báo, kể chuyện. Sau có tình huống tặng sách quý.
+- **Dẹp kệ sách lấy chỗ:** thêm 2 bàn, ông Khải buồn, không ghé nữa.
+
+## B3. Trong quán
+
+```
+┌──────────────────────────────────────┐
+│ QUẦY PHA CHẾ        │ KỆ SÁCH · KỆ SÁCH│
+├─────────────────────┴────────────────┤
+│ KHU YÊN LẶNG: bàn 1 người, ổ điện    │
+├──────────────────────────────────────┤
+│ KHU NHÓM: bàn dài 6 người            │
+├──────────────────────────────────────┤
+│ GÁC XÉP: phòng học nhóm (mở cấp 3)   │
+└──────────────────────────────────────┘
+```
+
+- **Khu yên lặng và khu nhóm phải tách nhau.** Nhóm ồn ngồi sát khu yên lặng thì khách học bài bực, về sớm.
+- **Ổ điện:** bàn có ổ ai cũng giành. Bàn không có ổ thì khách hết pin là về.
+- **Wifi:** gói thường thì giờ đông chậm, khách than. Gói mạnh thì tốn tiền tháng.
+- **Kệ sách** gần khu yên lặng thì khách mượn đọc, vui thêm.
+
+## B4. Thực đơn
+
+- Rẻ: trà đá, nước sâm, cà phê sữa đá **15–25k**.
+- Thêm: trà sữa, bánh mì que, mì ly, combo "học xuyên đêm" (cà phê + bánh).
+
+**Bốn quyết định riêng:**
+1. **Giới hạn giờ ngồi:** không giới hạn (vui, ít tiền) · 2 tiếng phải gọi thêm (tiền hơn, có khách bực) · tính tiền theo giờ ngồi.
+2. **Phụ thu sạc pin:** miễn phí hay 5k.
+3. **Mượn sách:** miễn phí, đặt cọc, hay bán sách cũ.
+4. **Mở khuya:** tới 23h, hay mùa thi mở thâu đêm.
+
+## B5. Khách và mùa (dùng lịch khu đã có)
+
+| Mùa | Tháng | Quán |
+| --- | --- | --- |
+| **Nhập học** | 8–9 | Tân sinh viên ghé thử, đông, gọi món đắt hơn |
+| **Mùa thi** | 12, 6 | **Kín chỗ cả ngày**, ngồi lâu nhất, cần khu yên lặng |
+| **Hè** | 6–7 | Sinh viên về quê, vắng |
+| Tết | 1–2 | Gần như đóng cửa |
+
+**Khách:** sinh viên ôn thi, nhóm làm đồ án, người làm tự do mang laptop, cặp đôi học chung, nghệ sĩ ngồi vẽ.
+
+## B6. Người làm
+
+| Vị trí | Làm gì |
+| --- | --- |
+| **Pha chế** | Pha nước, món ngon hay dở |
+| **Phục vụ** | Mang nước, nhắc khách ngồi quá giờ |
+| **Thu ngân** | Tính tiền (thiếu thì người chơi bấm thay) |
+| **Dọn dẹp** | Dọn bàn, xếp sách |
+
+- **Sinh viên làm thêm:** lương ×0,6 nhưng **nghỉ mùa thi** và **nghỉ hè về quê**.
+- **Bảo** (người đặc biệt Làng ĐH): đã giúp em ở chuỗi học bổng thì em xin làm thêm ở quán. Siêng, lương rẻ, rồi có ngày ra trường và đi.
+
+## B7. Gắn với người thuê
+
+- Người thuê dãy Làng ĐH học ở quán thì **mùa thi bớt buồn**: luật "ở cạnh người ồn thì buồn thêm" nhẹ đi một nửa.
+- Quán đẹp thì mùa nhập học người xem phòng tăng thêm.
+- Người thuê **là nghệ sĩ** xin treo tranh bán ở quán, hoặc hát mỗi tối thứ Bảy.
+
+## B8. Tình huống
+
+| id | Chuyện | Lựa chọn |
+| --- | --- | --- |
+| `qs-mot-ly` | Nhóm 6 người gọi 2 ly, ngồi từ sáng tới tối | Nhắc khéo · tính theo giờ · kệ (khách quen) |
+| `qs-cup-dien` | Cúp điện đúng mùa thi | Mua máy phát 8tr · nến, ngồi tạm · đóng cửa |
+| `qs-open-mic` | Câu lạc bộ âm nhạc xin tổ chức đêm nhạc | Cho mượn quán (đông, ồn) · thu phí · không cho |
+| `qs-quen-laptop` | Khách quên laptop, có người muốn lấy | Giữ, chờ chủ · đăng lên nhóm trường |
+| `qs-to-tinh` | Hai bạn hay ngồi cùng bàn, một người nhờ giúp tỏ tình | Giúp (nến, nhạc) · từ chối khéo |
+| `qs-sach-quy` | Ông Khải tặng một cuốn sách xưa quý | Trưng ở quầy (quán +sao) · bán được giá |
+| `qs-review-tiktok` | Một bạn quay TikTok "quán học bài chill" | Cho quay · không cho. Nổi thì mùa sau đông ×1,5 |
+| `qs-thi-xong` | Hết mùa thi, cả lớp xin quán làm tiệc | Nhận (lời, ồn) · không nhận |
+| `qs-co-hoa` | Cô Hoa cơm tấm muốn bán cơm hộp trong quán | Hợp tác chia tiền · không (giữ quán sạch mùi) |
+
+## B9. Nâng cấp
+
+| Cấp | Mở |
+| --- | --- |
+| 1 | Quán cũ: 4 bàn, quạt, wifi thường |
+| 2 | Ổ điện mọi bàn, máy lạnh nhỏ, thêm kệ sách |
+| 3 | **Gác xép phòng học nhóm** cho thuê theo giờ (nguồn tiền chính) |
+| 4 | Mở thâu đêm mùa thi, wifi mạnh, ghế êm |
+| 5 | Góc in ấn, máy chiếu cho nhóm thuyết trình, sân sau trồng cây |
+
+## B10. Tiền
+
+**Quán lời ít nhất** nhưng dễ chơi nhất.
+
+| Lúc | Lời / tháng |
+| --- | --- |
+| Mới mở | ~1,5–2,5tr |
+| Cấp 3 có phòng học nhóm | ~4–6tr |
+| Cấp 5 | ~7–9tr |
+
+Mùa thi lời nhiều nhất, hè gần như hoà vốn.
+
+## B11. Việc Cô Ba giao và thành tựu
+
+**Việc Cô Ba giao:** giữ kệ sách của ông Khải · qua một mùa thi không ai bỏ về vì ồn · cho thuê phòng học nhóm 20 lượt.
+
+**Thành tựu:** Giữ sách cho ông Khải · Thâu đêm mùa thi · Quán học bài nổi tiếng (TikTok nổi) · Bảo phụ quán.
+
+---
+
+# C. Căn tin văn phòng, Phố Trung Tâm
+
+## C1. Ý chính
+
+Quán ở **sảnh toà văn phòng**: sáng bán cà phê mang đi, trưa bán cơm văn phòng, có **đơn giao hàng qua app**. Khách trả cao nhưng **khó tính**: chậm một chút là chê, chê là review rớt mạnh (luật khu "review lên xuống mạnh gấp 1,5" đã có). Cái khó là **giữ chất lượng đều**.
+
+## C2. Mở quán
+
+**Tình huống `qv-chi-tram`** (cần thân với chị Trâm từ 40):
+> *"Ê, căn tin sảnh toà chị đang trống nè. Ban quản lý muốn người làm ăn đàng hoàng. Em có muốn thuê không? Chị nói giùm cho."*
+
+- **Thuê mặt bằng:** cọc 30tr + **tiền thuê 6tr/tháng** (khác hai quán kia là mua đứt).
+- **Luật ban quản lý toà:** không nấu mùi nặng (không chiên cá, không mắm), giữ sạch, phải có giấy vệ sinh an toàn thực phẩm.
+- Chưa đủ thân thì chị Trâm nói *"Để chị hỏi thử"*, tháng sau hỏi lại.
+
+## C3. Trong quán
+
+```
+┌──────────────────────────────────────┐
+│ QUẦY BARISTA · MÁY PHA │ TỦ CƠM HỘP  │
+├────────────────────────┴─────────────┤
+│ QUẦY ORDER / THU NGÂN · KỆ ĐƠN APP   │
+├──────────────────────────────────────┤
+│ BÀN CAO đứng ăn nhanh · BÀN 2 NGƯỜI   │
+├──────────────────────────────────────┤
+│ cửa kính ra sảnh · cửa sau cho shipper│
+└──────────────────────────────────────┘
+```
+
+- **Đường đi của khách và shipper không được cắt nhau.** Shipper chen qua hàng chờ thì khách bực.
+- **Bàn cao** quay vòng nhanh, **bàn 2 người** khách ngồi lâu mà gọi nhiều.
+- **Kệ đơn app** gần cửa sau thì shipper lấy nhanh, sao trên app cao.
+
+## C4. Thực đơn
+
+- **Sáng:** cà phê máy, cà phê phin, bạc xỉu, croissant, bánh mì **35–60k**.
+- **Trưa:** cơm văn phòng, salad, cơm gạo lứt, mì Ý **55–85k**.
+- **Chiều:** trà, bánh ngọt, **tiệc trà cho phòng họp**.
+
+**Bốn quyết định riêng:**
+1. **Cà phê máy hay phin:** máy nhanh, đều, đắt tiền máy. Phin rẻ mà chậm, khách Việt thích, khách nước ngoài lạ.
+2. **Lên app giao hàng:** app ăn 20% mỗi đơn, nhưng thêm nhiều đơn. Có **sao trên app** riêng.
+3. **Thẻ tích điểm:** khách quen quay lại nhiều hơn, mình giảm chút ít.
+4. **Hộp đựng:** nhựa rẻ, giấy đắt. Khách văn phòng và khách nước ngoài khen hộp giấy.
+
+## C5. Khách và giờ
+
+| Giờ | Khách | Đặc điểm |
+| --- | --- | --- |
+| 7–9h | Nhân viên lên làm | **Mang đi, phải nhanh** |
+| 11h30–13h | Ăn trưa | Đông nhất, gọi cơm, ngồi ăn |
+| 14–16h | Tiệc trà phòng họp, đơn app | Ít khách tại chỗ, nhiều đơn |
+| 17–19h | Tan làm, mua mang về | Thưa |
+
+**Cuối tuần toà vắng, quán gần như nghỉ.**
+
+**Khách:** nhân viên văn phòng, sếp đặt tiệc, khách nước ngoài, shipper lấy đơn, khách tới họp. Mỗi lần chậm, sai món, nguội thì có thể **viết review ngay**; làm tốt thì có thể khen.
+
+## C6. Người làm
+
+| Vị trí | Làm gì |
+| --- | --- |
+| **Barista** | Pha cà phê. Bậc cao làm latte art, khách chụp hình khen |
+| **Bếp** | Nấu cơm trưa, làm salad |
+| **Order / thu ngân** | Nhận món, nhận đơn app |
+| **Dọn + đóng gói** | Dọn bàn, gói đơn app |
+
+- Lương ×1,3 so với hai quán kia, nhưng người giỏi dễ tìm hơn.
+- **Barista Cao thủ** dễ bị quán chuỗi **giành** nhất (dùng lại chuyện bị giành người).
+
+## C7. Đối thủ: quán chuỗi cà phê
+
+Lô **cà phê mới** (`caPheMoi`) trên cảnh Phố TT thành **chuỗi cà phê** (tên hư cấu, ví dụ "The Daily Brew"):
+- Giá rẻ hơn 10%, mua 1 tặng 1 mỗi quý.
+- Mình thắng bằng **chất lượng**, **thân với khách quen**, **cơm trưa** (họ không có).
+- Một lần họ hỏi mua lại quán (`qv-chuoi-mua`).
+
+## C8. Gắn với người thuê
+
+- Người thuê dãy Phố TT ăn sáng ở quán thì **đỡ than thiếu tiện nghi**: luật thiếu máy lạnh, nước nóng, wifi nhẹ đi.
+- Quán từ 4,5 sao trên app thì người xem phòng dãy TT tăng.
+- **Anh Leo** (khó tính, nước ngoài) chấm điểm quán từng thứ. Khen thì cộng nhiều, chê thì rớt mạnh. Có thể nhờ anh viết **menu tiếng Anh**.
+
+## C9. Tình huống
+
+| id | Chuyện | Lựa chọn |
+| --- | --- | --- |
+| `qv-tiec-hop` | Công ty tầng 7 đặt tiệc trà 30 người lúc 3 giờ, báo trước 2 tiếng | Nhận (cả quán chạy) · nhận, thuê người tạm · từ chối |
+| `qv-hop-dong` | Một công ty muốn đặt cơm trưa 20 suất mỗi ngày | Ký (đều tiền, ép giá) · không ký |
+| `qv-review-1sao` | Khách viết 1 sao vì chờ 10 phút | Xin lỗi + tặng phiếu · giải thích · kệ |
+| `qv-app-sale` | App mời chạy khuyến mãi, quán chịu 30% | Chạy (đơn ×2, lời mỏng) · không |
+| `qv-mui` | Ban quản lý nhắc mùi đồ ăn bay lên sảnh | Máy hút mùi 15tr · bỏ món chiên · cãi (bị phạt) |
+| `qv-barista` | Quán chuỗi rủ barista của mình qua | Tăng lương · để đi · hứa cho đi học thêm |
+| `qv-latte` | Khách nổi tiếng chụp latte art đăng mạng | Mời ly sau · kệ. Nổi thì tháng sau đông |
+| `qv-mat-dien-toa` | Toà bảo trì điện cả ngày | Bán phin, bánh mì nguội · nghỉ |
+| `qv-chuoi-mua` | Quán chuỗi hỏi mua lại quán | Bán · không bán |
+| `qv-leo-menu` | Anh Leo chê menu không có tiếng Anh | Nhờ anh viết · tự dịch (có chỗ sai, khách cười) · kệ |
+
+## C10. Nâng cấp
+
+| Cấp | Mở |
+| --- | --- |
+| 1 | Quầy nhỏ, cà phê phin, 4 bàn |
+| 2 | **Máy pha cà phê**, tủ cơm hộp mát |
+| 3 | **Lên app giao hàng**, kệ đơn, cửa sau cho shipper |
+| 4 | Bếp nhỏ có máy hút mùi, cơm nóng, **tiệc trà phòng họp** |
+| 5 | Mở rộng nửa sảnh, ghế sofa, **hợp đồng cơm trưa nhiều công ty** |
+
+## C11. Tiền
+
+**Quán lời nhiều nhất mà rủi ro nhất**: thuê mặt bằng cao, lương cao, review xấu là khách giảm liền.
+
+| Lúc | Lời / tháng (đã trừ thuê 6tr) |
+| --- | --- |
+| Mới mở | ~1–3tr (có tháng lỗ) |
+| Cấp 3 có app | ~6–8tr |
+| Cấp 5 có hợp đồng | ~12–14tr |
+
+## C12. Việc Cô Ba giao và thành tựu
+
+**Việc Cô Ba giao:** giữ 4,5 sao trên app một tháng · nhận 5 tiệc trà phòng họp · không thua quán chuỗi trong một quý.
+
+**Thành tựu:** Căn tin của chị Trâm · Latte art nổi tiếng · Menu anh Leo viết · Không bán cho chuỗi.
+
+---
+
+## D. So ba quán
+
+| | Cơm công nhân | Cà phê sách | Căn tin văn phòng |
+| --- | --- | --- | --- |
+| Khu | KCN Bến Lúa | Làng Đại Học | Phố Trung Tâm |
+| Có quán | Sang lại 60tr | Sang lại 45tr | Thuê 6tr/tháng + cọc 30tr |
+| Cái khó | Hàng chờ, ghi sổ | Khách ngồi lâu, xếp chỗ | Khách khó tính, review |
+| Cao điểm | Trưa | Mùa thi | Sáng + trưa ngày thường |
+| Lúc vắng | Tết | Hè, Tết | Cuối tuần |
+| Người quen | Chị Lụa, chú Lâm, dì Năm | Ông Khải, cô Hoa, Bảo | Chị Trâm, anh Leo |
+| Lời tối đa | 10–12tr | 7–9tr | 12–14tr |
+| Độ khó | Vừa | Dễ | Khó |
+
+---
+
+## E. Các bước làm
+
+**Quán cơm KCN (làm trước, dựng bộ máy chung):**
+1. Quán cơ bản: sang quán, cảnh trong quán, bàn ghế, thực đơn, dòng khách, thu tiền, giờ cao điểm.
+   - **1A xong** (21/12/2026, nhánh `quan`): dì Năm hỏi sang quán (q-di-nam, 60tr), cảnh trong quán nhìn từ trên xuống, khách theo dòng giờ, mình múc / thu / dọn; **tự nhập nguyên liệu** (người dùng muốn: gạo, thịt, cá, trứng, rau; đặt hôm nay sáng mai 6 giờ giao hoặc chạy chợ mua liền +20%; thịt cá rau để 2 ngày, trứng 7, gạo không hư; có người làm thì họ nhập giùm). Chưa có người làm nên mình đứng quán quán mới mở.
+   - **1B**: nâng cấp từng món (bảng đề xuất ở A11).
+   - **1C**: kéo bố trí.
+2. Người làm + vắng chủ.
+3. Ghi sổ tới ngày lương + gắn với người thuê.
+4. Tình huống + chị Lụa.
+5. Nâng cấp 5 cấp + hợp đồng xưởng.
+
+**Hai quán sau:**
+6. Cà phê sách: dữ liệu, hình, luật chỗ ngồi lâu, khu yên lặng / khu nhóm, mùa.
+7. Căn tin văn phòng: dữ liệu, hình, đơn app, review, cuối tuần nghỉ, quán chuỗi.
+
+**Cuối:**
+8. Chỉ dẫn, Sổ tay, thành tựu, bot cân tiền cả ba quán, phát hành.
+
+Mỗi bước xong là chơi thử được. Xong Bước 1–5 có thể phát hành quán cơm trước.
+
+---
+
+## Cần chốt
+
+1. **Người chọn Trọ Xanh** ở Chương 4 thì sao: không có quán, hay thêm quán thứ tư (ví dụ quán bún bò / quán nhậu nhẹ trong hẻm 47)?
+2. Căn tin văn phòng **thuê mặt bằng** thay vì mua đứt, được không?
+3. Có làm **app giao hàng** (đơn, sao trên app) không, hay bỏ cho đơn giản?
+4. **Quán chuỗi cà phê** làm đối thủ ở Phố TT, ổn không?
+5. Lời tối đa **10–12tr / 7–9tr / 12–14tr** có hợp không?
+6. Mỗi ván **chỉ một quán**, hay sau này (Chương 6 mua thêm dãy) mở thêm quán ở khu khác?
