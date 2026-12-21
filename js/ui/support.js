@@ -7,6 +7,10 @@
 //   Vào game thì tải file đó (thêm ?t= cho khỏi lấy bản cũ), nhớ bản gần nhất trong máy (localStorage CACHE);
 //   mở bảng lại thì tải lại (cách nhau ít nhất 1 phút). Không tải được (mở file://, mất mạng) thì dùng bản nhớ hoặc CONFIG.support.donors.
 //   Support.openWall() từ màn hình đầu (dòng chữ "💛 Mạnh thường quân" dưới cùng) và Cài đặt; bảng Ủng hộ cũng có ở cuối.
+//   Quỹ làm chương mới: thanh phần trăm (không ghi số tiền) ở data/fund.json { hien, chuong, canCo, daCo } (đồng; game tự tính %), tải như donors.json
+//   (nhớ ở localStorage FCACHE). Support.fundBar(kind) trả khối thanh quỹ tự vẽ lại khi tải xong (lớp .sp-fund, mọi chỗ cùng cập nhật):
+//   bảng Ủng hộ, bảng Mạnh thường quân, màn hình đầu ('title': bấm mở bảng Ủng hộ). Tấm bảng CẢM ƠN trong hẻm đọc Support.fund.
+//   Thử: ?quy=35 (không tải file).
 //   Thông tin tài khoản: CONFIG.support.
 (function () {
   const $ = id => document.getElementById(id);
@@ -14,6 +18,8 @@
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const ASKED = 'day-tro-co-ba-ungho';
   const URL_ = 'data/donors.json', CACHE = 'day-tro-co-ba-donors', REFETCH = 60000;
+  const FURL = 'data/fund.json', FCACHE = 'day-tro-co-ba-fund';
+  const FTEST = (/[?&]quy=(\d+)/.exec(location.search) || [])[1];
   let fetchedAt = 0, cur = 'full';     // cur: bảng đang mở kiểu nào (tải xong danh sách thì vẽ lại đúng kiểu đó)
 
   // Một người: 'Tên' hoặc { name, note }. Bỏ dòng hỏng, cắt chữ dài (sửa tay trên GitHub dễ gõ nhầm)
@@ -38,10 +44,63 @@
     if (!force && Date.now() - fetchedAt < REFETCH) return;
     fetchedAt = Date.now();
     if (!window.fetch || location.protocol === 'file:') return;
-    fetch(URL_ + '?t=' + Date.now(), { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
-      .then(list => { if (list) useList(list, 'net'); })
+    const get = url => fetch(url + '?t=' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null));
+    get(URL_).then(list => { if (list) useList(list, 'net'); })
       .catch(() => { /* mất mạng / file hỏng: giữ danh sách đang có */ });
+    if (!FTEST) get(FURL).then(f => { if (f) useFund(f, 'net'); }).catch(() => { /* giữ quỹ đang có */ });
+  }
+
+  // ----- Quỹ làm chương mới (chỉ phần trăm) -----
+  function cleanFund(f) {
+    if (!f || typeof f !== 'object' || Array.isArray(f)) return null;
+    // Chủ game ghi số tiền (daCo / canCo, đồng), game tự quy ra phần trăm (làm tròn xuống: chỉ đủ tiền mới 100%). Ghi phanTram thẳng cũng được.
+    const can = Number(f.canCo) || 0, co = Number(f.daCo) || 0;
+    const raw = can > 0 && f.daCo != null ? Math.floor(co / can * 100) : Math.round(Number(f.phanTram) || 0);
+    return { hien: f.hien !== false, chuong: Math.round(Number(f.chuong) || 5), phanTram: Math.max(0, Math.min(100, raw)) };
+  }
+  function useFund(f, from) {
+    const C = DTC.CONFIG.support, x = cleanFund(f);
+    if (!x) return;
+    const changed = JSON.stringify(x) !== JSON.stringify(cleanFund(C.fund));
+    C.fund = x;
+    if (from === 'net') try { localStorage.setItem(FCACHE, JSON.stringify(x)); } catch (e) { /* bỏ qua */ }
+    if (changed) { DTC.emit('fund:change', x); refreshFund(); }
+  }
+  // Quỹ đang hiện (null: tắt, hoặc chương đó đã ra / không có trong data/chapters.js)
+  function fund() {
+    const f = cleanFund(DTC.CONFIG.support.fund);
+    if (!f || !f.hien) return null;
+    const ch = (DTC.data.chapters || []).find(c => c.n === f.chuong);
+    return ch && ch.soon ? Object.assign({ name: ch.name }, f) : null;
+  }
+  function fillFund(box) {
+    const f = fund(), kind = box.dataset.kind;
+    box.hidden = !f;
+    box.innerHTML = '';
+    if (!f) return;
+    const full = f.phanTram >= 100;
+    const top = el('div', 'sp-fund-top');
+    top.appendChild(el('b', null, (kind === 'title' ? '💛 ' : '') + 'Quỹ làm Chương ' + f.chuong));
+    top.appendChild(el('span', 'sp-fund-pct', f.phanTram + '%'));
+    box.appendChild(top);
+    box.classList.toggle('full', full);
+    const bar = el('div', 'sp-fund-bar'), fill = el('i');
+    fill.style.width = f.phanTram + '%';
+    bar.appendChild(fill);
+    box.appendChild(bar);
+    box.appendChild(el('p', 'sp-fund-text', kind === 'title'
+      ? (full ? 'Đủ quỹ rồi! Cảm ơn mọi người, Chương ' + f.chuong + ' đang làm gấp.' : 'Chương ' + f.chuong + ' ra chậm hơn vì kinh phí hạn hẹp (máy chủ…). Bấm để ủng hộ ›')
+      : (full ? 'Đủ quỹ rồi! Cảm ơn mọi người nhiều lắm, chủ trọ đang làm gấp Chương ' + f.chuong + ' nha.'
+        : 'Chương ' + f.chuong + ' sẽ ra chậm hơn các chương trước vì kinh phí hạn hẹp. Làm game có nhiều khoản phải trả hằng tháng: máy chủ, công cụ vẽ và làm game. Ai thương thì ủng hộ để duy trì game và Chương ' + f.chuong + ' ra nhanh hơn nha!')));
+  }
+  function refreshFund() { document.querySelectorAll('.sp-fund').forEach(fillFund); }
+  // kind: 'panel' (bảng Ủng hộ / Mạnh thường quân) · 'title' (màn hình đầu: bấm mở bảng Ủng hộ)
+  function fundBar(kind) {
+    const box = el(kind === 'title' ? 'button' : 'div', 'sp-fund' + (kind === 'title' ? ' sp-fund-title' : ''));
+    box.dataset.kind = kind || 'panel';
+    if (kind === 'title') { box.type = 'button'; box.addEventListener('click', () => { DTC.Sound.play('click'); DTC.Support.open(); }); }
+    fillFund(box);
+    return box;
   }
   // Tên mẫu để xem bảng trông ra sao (chỉ hiện với ?ungho=mau khi CONFIG.support.donors còn trống, không bao giờ hiện cho người chơi)
   const DEMO = [
@@ -99,6 +158,7 @@
       : 'Game miễn phí, chơi đủ hết không cần trả gì. Nếu con thấy vui, mời chủ trọ ly cà phê để có thêm sức làm chương mới nha. Cô cảm ơn nhiều!'));
     head.appendChild(words);
     card.appendChild(head);
+    card.appendChild(fundBar('panel'));
     if (wallOnly) {
       card.appendChild(wall(C));
       const row = el('div', 'sp-btns');
@@ -113,7 +173,7 @@
     const qr = el('img', 'sp-qr');
     qr.src = C.qr; qr.alt = 'Mã VietQR ủng hộ chủ trọ';
     mid.appendChild(qr);
-    mid.appendChild(el('p', 'sp-note', 'Tiền ủng hộ dùng để làm chương mới và sửa lỗi cho game chạy mượt hơn. Bao nhiêu cũng quý. Tiền đi thẳng qua ngân hàng, game không giữ thông tin thanh toán nào.'));
+    mid.appendChild(el('p', 'sp-note', 'Tiền ủng hộ dùng trả máy chủ, công cụ làm game, để làm chương mới và sửa lỗi cho game chạy mượt hơn. Bao nhiêu cũng quý. Tiền đi thẳng qua ngân hàng, game không giữ thông tin thanh toán nào.'));
     card.appendChild(mid);
 
     card.appendChild(wall(C));
@@ -153,12 +213,16 @@
       DTC.on('milestone:done', () => setTimeout(() => ask(4), 500));   // Chương 4: hỏi sau cắt cảnh Cô Ba về + lời Cô Ba
       // Danh sách Mạnh thường quân: bản nhớ trong máy trước (có liền), rồi tải bản mới nhất trên web
       try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c) useList(c, 'cache'); } catch (e) { /* bỏ qua */ }
+      if (FTEST) useFund({ hien: true, chuong: (fund() || DTC.CONFIG.support.fund).chuong, phanTram: +FTEST }, 'test');
+      else try { const f = JSON.parse(localStorage.getItem(FCACHE)); if (f) useFund(f, 'cache'); } catch (e) { /* bỏ qua */ }
       loadDonors(true);
     },
     open() { render('full'); $('support').hidden = false; loadDonors(); },
     // Chỉ bảng Mạnh thường quân (màn hình đầu, Cài đặt, tấm bảng gỗ trong hẻm)
     openWall() { render('wall'); $('support').hidden = false; loadDonors(); },
     get donors() { return clean(DTC.CONFIG.support.donors) || []; },
+    get fund() { return fund(); },
+    fundBar,
     reloadDonors: () => loadDonors(true),
     close,
     ask,

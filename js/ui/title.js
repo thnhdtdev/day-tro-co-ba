@@ -57,6 +57,7 @@
     const fb = el('button', 'ts-support ts-feedback', '✉ Góp ý / báo lỗi');
     fb.type = 'button';
     fb.addEventListener('click', () => { DTC.Sound.play('click'); DTC.Feedback.open(); });
+    if (DTC.Support && DTC.Support.fundBar) foot.appendChild(DTC.Support.fundBar('title'));   // Quỹ làm chương mới (data/fund.json)
     const btns = el('div', 'ts-btns');
     btns.appendChild(fb);
     btns.appendChild(sup);

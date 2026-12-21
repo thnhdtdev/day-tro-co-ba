@@ -72,6 +72,21 @@ Gõ sai (thiếu dấu phẩy, dư dấu phẩy) thì game bỏ qua file, vẫn 
 
 Lưu ý: sửa `data/donors.json` trên `main` xong thì các nhánh đang làm (`v2`, `chuong-3`…) gộp `main` vào để khỏi lệch. `CONFIG.support.donors` trong `js/core/config.js` chỉ là bản dự phòng khi không tải được file (mở bằng file://).
 
+### Cập nhật Quỹ làm Chương 5 (không cần phát hành bản mới)
+
+Thanh "Quỹ làm Chương 5" (ở bảng Ủng hộ, màn hình đầu, tấm bảng CẢM ƠN trong hẻm) đọc `data/fund.json`. Bạn ghi **số tiền**, game tự tính ra phần trăm và trong game chỉ hiện phần trăm.
+
+```json
+{ "hien": true, "chuong": 5, "canCo": 2000000, "daCo": 0 }
+```
+
+- `daCo`: số tiền đã nhận được (đồng, viết liền không chấm, ví dụ `350000`). Mỗi lần có người ủng hộ thì cộng thêm vào số này.
+- `canCo`: mục tiêu (đồng). Đủ hoặc dư mục tiêu thì 100%, thanh vàng, chữ đổi thành "Đủ quỹ rồi!". Chưa đủ thì làm tròn xuống (1.990.000 / 2.000.000 là 99%).
+- Lưu ý: file này công khai (ai mở `daytro.io.vn/data/fund.json` hoặc xem repo đều thấy số tiền), chỉ trong game là không hiện.
+- `hien`: `false` để tắt thanh. Ra Chương 5 rồi (bỏ `soon` trong `data/chapters.js`) thì thanh tự ẩn; gây quỹ chương sau thì đổi `chuong`.
+- Sửa giống `data/donors.json`: GitHub → `main` → `data/fund.json` → ✏️ → Commit changes. Gõ sai thì game giữ số cũ.
+- Thử trên máy: `?quy=35`.
+
 ## Tiến độ V1
 
 - [x] Bước 0 — Cấu trúc: lõi, dữ liệu từ kịch bản, lưu game, khung nhìn, thanh trên/dưới, lịch tháng
