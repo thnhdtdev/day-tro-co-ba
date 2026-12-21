@@ -119,7 +119,7 @@ Vì sao: có gửi nuôi / cho đi rồi thì người chơi đổi con được
 
 **B1 xong (21/12/2026).** `Pets.note / book / bookCount / stars / starsTotal / bookHint`, tab Sổ trong pet-panel.js, `data/pets.js` book (gợi ý mèo cam, rùa), 3 thành tựu so-5 / so-10 / so-du. Thử `?sothu` (7 loài đủ mức sao), `?sothu=du` (đủ 23 loài), `?sothu=0` (sổ trống). Scratchpad pw/gn5.js.
 
-## B2. Đồ đeo theo mùa (để sau, chưa làm)
+## B2. Đồ đeo theo mùa
 
 - Mỗi mùa một món rẻ (100–300k) mua cho từng con. Có món thì con vật mặc món đó trên cảnh và trên chân dung, nhưng chỉ trong mùa đó. Mua một lần, năm sau tới mùa tự mặc lại.
 - Mùa theo tháng ngoài đời: Tết (tháng 1–2: áo dài đỏ / khăn đỏ), mùa mưa (6–10: áo mưa vàng), Trung thu (9: lồng đèn ngậm / đeo), Noel (12: mũ ông già Noel).
@@ -133,7 +133,7 @@ Vì sao: có gửi nuôi / cho đi rồi thì người chơi đổi con được
 - Thêm thành tựu **Bốn mùa thay đồ** (một con có đủ 4 món). Tổng 101 → 102.
 - Thử: `?thu=meo,cho,tho,chim&dothu=noel` (=tet / trungthu / mua; thêm &trong xem trong nhà). Scratchpad pw/gn6.js, gn7.js.
 
-## B3. Con nhỏ lớn lên (để sau, chưa làm)
+## B3. Con nhỏ lớn lên
 
 - Mua / nhận nuôi thì là **con nhỏ** 2 tháng đầu: hình nhỏ hơn, chạy lăng xăng, thân lên nhanh hơn (×1,5), chưa mở kỹ năng thân 50.
 - Mèo cam, chó con anh Lộc, mèo con (mèo đẻ) luôn bắt đầu là con nhỏ.
