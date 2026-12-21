@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.6.1', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.6.2', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -21784,7 +21784,10 @@ DTC.State = {
     'tap-hoa': ['Cô ơi, gói mì!', 'Bán chai nước suối.'], 'toc-nail': ['Cắt tóc ngắn nha!', 'Sơn móng màu hồng.'],
   };
   function update(dt) {
+    // Ki-ốt ở hẻm 47: đứng dãy khác (Chương 4) thì không có ô P1, bỏ khách ghé mua (trước đây lỗi 'x' → đen màn hình)
+    if (DTC.Props && !DTC.Props.atHome) { buyers.length = 0; return; }
     const r = L();
+    if (!r) return;
     const biz = (DTC.Kiosk.shop && DTC.Kiosk.shop.biz) || 'tb', RATE = { dat: [2.5, 6, 3], tb: [6, 12, 2], e: [16, 32, 1] }[biz];   // đắt: khách ghé liên tục
     if (isOpen() && buyers.length < RATE[2] && (nextBuyer -= dt) <= 0) {
       nextBuyer = rr(RATE[0], RATE[1]);
