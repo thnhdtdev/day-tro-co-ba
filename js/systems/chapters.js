@@ -28,6 +28,11 @@
       const n = DTC.state.chapter.metroLost || 0, ok = n <= g.max, work = DTC.BigEvents.metroWork;
       return { ok, text: work || !DTC.BigEvents.metroDone ? 'mùa metro: đã đi ' + n + '/' + g.max + ' người' : ok ? 'qua mùa metro' : 'mất ' + n + ' người mùa metro' };
     },
+    // Chương 4 (js/systems/branch.js): dãy thứ hai, sao từng dãy, tháng lời nhiều nhất
+    day2: () => DTC.Branch.goalDay2(),
+    sao2: g => DTC.Branch.goalStars(DTC.Branch.own, g.at, 'dãy hai'),
+    rep4: g => DTC.Branch.goalStars(DTC.data.props.home, g.at, 'hẻm 47'),
+    loi40: g => DTC.Branch.goalProfit(g.at),
     troXanh: () => {
       const R = DTC.Rival, hoa = R.open && R.mode === 'hoa', mine = DTC.state.rep, theirs = R.open ? R.rep : 0;
       const f = n => n.toFixed(1).replace('.', ',');

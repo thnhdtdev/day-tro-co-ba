@@ -95,7 +95,9 @@
 
     get opened() { return !!(DTC.state && S() && S().open); },
     // Đang giờ mở cửa (đã mở tiệm)
-    get selling() { const h = DTC.Clock.hour; return this.opened && h >= D().open[0] && h < D().open[1]; },
+    get selling() { const h = DTC.Clock.hour; return this.opened && h >= D().open[0] && h < D().open[1] && !(this.away && !this.staff); },
+    // Chương 4: mình đứng dãy khác hẻm 47 (không phải Trọ Xanh cùng hẻm): có người trông thì vẫn bán (80%), không thì đóng cửa
+    get away() { return !!(DTC.Props && DTC.Props.ready && !DTC.Props.inAlley); },
     item(id) { return D().items.find(x => x.id === id); },
     stock(id) { return S().stock[id] || 0; },
     pending(id) { const o = S().order, r = S().rush; return ((o && o.items[id]) || 0) + ((r && r.items[id]) || 0); },
@@ -271,13 +273,15 @@
     // Khách mỗi ngày (ước chừng)
     get rate() {
       const C = D().customers, f = this.fill;
-      let r = C.base + C.perTenant * DTC.Tenants.list().length;
+      const home = DTC.Props && DTC.Props.ready ? DTC.Props.of(DTC.Props.home) : DTC.state;   // người thuê hẻm 47 (đứng dãy khác vẫn tính đúng)
+      let r = C.base + C.perTenant * Object.keys(home.tenants || {}).length;
       r *= C.emptyMul + (1 - C.emptyMul) * f;
       r *= this.level.cust * this.tier.cust;
       r += this.seasonCust * this.level.cust;                 // khách tới mua hàng mùa (không nhân theo cấp tiệm)
       if (this.kioskRival) r *= C.kioskMul;
       r *= DTC.Home.shopMul;                                  // Nhà mình: ngày vía Thần Tài
       r *= DTC.BigEvents.shopMul;                             // Chương 3: metro thi công, hẻm vắng
+      if (this.away) r *= C.awayMul || 0.8;                   // Chương 4: chủ vắng, bé Ngân trông một mình
       if (DTC.BigEvents.lunchTime) {                          // công nhân metro ghé mua trưa: thêm lunch.n khách trong mấy giờ trưa
         const L = DTC.data.events.metro.lunch, O = D().open;
         r += L.n * (O[1] - O[0]) / (L.to - L.from);

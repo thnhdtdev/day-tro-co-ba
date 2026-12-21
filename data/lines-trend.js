@@ -16,6 +16,8 @@ DTC.data.linesTrend = [
   { text: 'Bụi metro mà em vẫn ráng tới, tâm huyết ghê chưa.', who: 'metro', kind: 'nguoiXem', year: 2026 },
   { text: 'Gần ga metro, đúng gu em luôn.',            who: 'metro', kind: 'nguoiXemGa', year: 2026 },
   { text: 'Tàu chạy ngang, view này đỉnh nóc.',        who: 'metro', kind: 'nhinTau', year: 2026 },
+  { text: 'Chủ không bán dãy trọ, đúng là chủ trọ quốc dân.', who: 'chung', kind: 'khongBan', year: 2026 },
+  { text: 'Tưởng bị đuổi ra đảo rồi chớ, hú hồn.',          who: 'chung', kind: 'huTuong', year: 2026 },
   { text: 'Sân thượng chill phết, healing dữ chưa.',    who: 'chung', kind: 'sanThuong', year: 2026 },
   { text: 'Lên đây hóng gió, chữa lành tâm hồn.',       who: 'chung', kind: 'sanThuong', year: 2026 },
   { text: 'Phòng này đúng vibe luôn.',             who: 'chung', kind: 'dongY', year: 2026 },
@@ -54,6 +56,8 @@ DTC.data.linesTrend = [
   { text: 'Tổ mình phải “ăn chắc mặc bền”.',      who: 'chuBay', kind: 'tinDon', year: 2026 },
   { text: 'Trọ Xanh là “best choice” nha.',        who: 'chuHai', kind: 'motMinh', year: 2026 },
   { text: 'Cạnh tranh lành mạnh, “no cap”.',       who: 'chuHai', kind: 'khoe', year: 2026 },
+  { text: 'Ổ Mây là “vibe” sống mới nha.',          who: 'chiDiem', kind: 'motMinh', year: 2026 },
+  { text: 'Phòng này lên hình “auto đẹp”.',         who: 'chiDiem', kind: 'khoe', year: 2026 },
   // Nhà mình Bước 6: người thuê nhắc nhà chủ trọ theo hạng (kind 'nhaHang' + chỉ số hạng, js/systems/home-story.js)
   { text: 'Nhà chủ trọ nhìn “chill” ghê, đúng vibe luôn.',   who: 'chung', kind: 'nhaHang2', year: 2026 },
   { text: 'Chủ trọ dạo này flex nhẹ nha.',                   who: 'chung', kind: 'nhaHang3', year: 2026 },

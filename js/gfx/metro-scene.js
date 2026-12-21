@@ -280,11 +280,12 @@
     workerLook,
     walkers,
     init() {
-      DTC.Render.layer('metro-cau', 0.5, bridge);
-      DTC.Render.layer('metro-cong-nhan', 21.2, drawWalkers);
-      DTC.Render.layer('metro-rao', 33, fence);
-      DTC.Render.layer('metro-bui', 37, dustDraw);
-      DTC.Render.layer('metro-den', 45.7, (g, v) => { lights(g, v); trainLights(g, v); });
+      DTC.Render.layer('metro-cau', 0.5, bridge, 'ngo');                  // cả hẻm 47 (đứng ở Trọ Xanh cuối hẻm vẫn thấy cầu, tàu)
+      DTC.Render.layer('metro-cong-nhan', 21.2, drawWalkers, 'hem');
+      DTC.Render.layer('metro-rao', 33, fence, 'hem');
+      DTC.Render.layer('metro-bui', 37, dustDraw, 'hem');
+      DTC.Render.layer('metro-den', 45.7, lights, 'hem');
+      DTC.Render.layer('metro-den-tau', 45.71, trainLights, 'ngo');
     },
     newGame() { walkers.length = 0; dust.length = 0; trains.length = 0; lastH = null; },
     afterLoad() { walkers.length = 0; dust.length = 0; trains.length = 0; lastH = null; },

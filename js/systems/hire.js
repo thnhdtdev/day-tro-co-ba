@@ -11,6 +11,10 @@
 //                sub: { role, pid, kind } (người tình huống tn-… đang nói tới), refer: { vị trí: true }, abs: true }
 //   Lúc tới / lúc về tính theo ngày liên tục cả ván (Hire.now() = tháng × 30 + ngày + phần ngày), không theo ngày trong tháng:
 //   trước bản 0.5.1 tìm người mấy ngày cuối tháng thì người hẹn "ngày 31, 32" không bao giờ tới, tin tìm người treo mãi (afterLoad sửa ván cũ).
+// Chương 4 (nhiều dãy, Bước 3B): mỗi dãy 4 vị trí riêng (state.staff nằm trong phần riêng của dãy). Tìm người cho dãy nào thì người
+//   xin việc tới dãy đó: hunts theo khoá key(role) ('quanly' ở hẻm 47, 'dh:quanly' ở dãy khác; trông tiệm luôn 'tiem'), hunt.prop,
+//   cand.prop; cands(role) chỉ người của dãy đang đứng (trông tiệm: mọi nơi); take() chạy trên dãy của người đó.
+//   Người quen ★ đang làm ở dãy nào cũng tính là bận (employed), khỏi tới xin hai chỗ.
 // Sự kiện: hire:change · hire:arrive { cand } · hire:leave { cand } · hire:take { cand, role, sour } · hire:up { role, person }
 (function () {
   const U = DTC.util;
@@ -20,6 +24,13 @@
   const now = () => DTC.state.time.m * DAYS() + DTC.state.time.day + DTC.state.time.t;   // ngày liên tục cả ván
   const r50k = n => Math.round(n / 50000) * 50000;
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  const Pr = () => DTC.Props;
+  const home = () => (Pr() ? Pr().home : 'hem47');
+  // Dãy của vị trí (trông tiệm: hẻm 47) và khoá hunts
+  const propOf = role => (role === 'tiem' || !Pr() || !Pr().ready ? home() : Pr().cur);
+  const key = (role, prop = propOf(role)) => (prop === home() ? role : prop + ':' + role);
+  const candProp = c => c.prop || home();
 
   function pickW(list, ws) {
     const sum = ws.reduce((a, b) => a + b, 0);
@@ -132,8 +143,19 @@
 
     // ----- Kênh tìm -----
     channel(id) { return D().channels.find(c => c.id === id); },
-    hunt(role) { return this.ready ? S().hunts[role] || null : null; },
-    cands(role) { return this.ready ? S().cands.filter(c => !role || c.role === role) : []; },
+    hunt(role) { return this.ready ? S().hunts[key(role)] || null : null; },
+    // Người xin việc của dãy đang đứng (trông tiệm: ở hẻm 47, mọi nơi đều thấy trong bảng)
+    cands(role) { return this.ready ? S().cands.filter(c => (!role || c.role === role) && (c.role === 'tiem' || candProp(c) === propOf(c.role))) : []; },
+    // Người đứng chờ trong cảnh đang đứng (trông tiệm chỉ khi đứng hẻm 47)
+    get present() { return this.cands().filter(c => c.role !== 'tiem' || !Pr() || Pr().atHome); },
+    // Người quen ★ đang làm ở đâu đó (tiệm, dãy nào cũng tính)
+    employed(k) {
+      if (!k) return false;
+      const st = DTC.Shop.staff;
+      if (st && st.known === k) return true;
+      const ids = Pr() && Pr().ready ? Pr().owned : [home()];
+      return ids.some(id => { const part = Pr() ? Pr().of(id) : DTC.state, L = part && part.staff && part.staff.list; return !!L && Object.values(L).some(x => x.known === k); });
+    },
     get waiting() { return this.cands().length; },
     // Số người kênh này đem tới (nhờ người quen: uy tín khu phố cao thì thêm 1)
     count(ch) { const c = this.channel(ch); return c.n + (c.quenHood && DTC.Hood.on && DTC.Hood.rep >= c.quenHood ? 1 : 0); },
@@ -158,7 +180,7 @@
         at.push(t);
       }
       at.sort((a, b) => a - b);
-      S().hunts[role] = { ch, at };
+      S().hunts[key(role)] = { ch, at, role, prop: propOf(role) };
       DTC.emit('hire:change', { role });
       return { ok: true };
     },
@@ -167,9 +189,13 @@
     update() {
       if (!this.ready) return;
       const st = S(), n = now();
-      for (const [role, h] of Object.entries(st.hunts)) {
-        while (h.at.length && h.at[0] <= n) { h.at.shift(); this.arrive(role, h.ch); }
-        if (!h.at.length) { delete st.hunts[role]; DTC.emit('hire:change', { role }); }
+      for (const [k, h] of Object.entries(st.hunts)) {
+        const role = h.role || k.split(':').pop(), prop = h.prop || home();
+        while (h.at.length && h.at[0] <= n) {
+          h.at.shift();
+          if (Pr() && Pr().ready && Pr().has(prop)) Pr().run(prop, () => this.arrive(role, h.ch));
+        }
+        if (!h.at.length) { delete st.hunts[k]; DTC.emit('hire:change', { role }); }
       }
       const gone = st.cands.filter(c => c.leaveAt <= n);
       if (gone.length) {
@@ -181,7 +207,7 @@
     arrive(role, ch) {
       if (!this.open(role)) return null;
       const st = S(), r = this.role(role), w = this.worker(role);
-      const busy = k => (w && w.known === k) || st.cands.some(c => c.known === k);
+      const busy = k => (w && w.known === k) || st.cands.some(c => c.known === k) || this.employed(k);
       let p = null;
       if (role === 'tho' && DTC.Staff.namHere() && !st.met.nam && !busy('nam')) p = this.namPerson();
       else if (!st.met[r.known] && !busy(r.known)) p = this.knownPerson(role);
@@ -195,7 +221,7 @@
         p.intro = this.say(p, 'Chú Bảy là chú ruột {toi}. Chú dặn làm đàng hoàng, {toi} hứa không làm chú mất mặt.');
         st.refer[role] = true;
       }
-      const n = now(), c = Object.assign(p, { arrive: n, leaveAt: n + D().wait, ch, refer: refer ? 'chuBay' : null });
+      const n = now(), c = Object.assign(p, { arrive: n, leaveAt: n + D().wait, ch, refer: refer ? 'chuBay' : null, prop: propOf(role) });
       st.cands.push(c);
       if (refer) this.ask('tn-gioi-thieu', { role, pid: c.pid }, DTC.state.time.day + DTC.state.time.t + 0.02);   // tình huống: ngày trong tháng
       DTC.emit('hire:arrive', { cand: c });
@@ -212,10 +238,12 @@
     },
     // Nhận người (có người cũ thì người cũ nghỉ, nhận lương những ngày đã làm)
     take(pid, wage, sour) {
+      const c0 = this.cand(pid);
+      if (c0 && c0.role !== 'tiem' && Pr() && Pr().ready && Pr().has(candProp(c0)) && candProp(c0) !== Pr().cur) return Pr().run(candProp(c0), () => this.take(pid, wage, sour));
       const c = this.cand(pid), ok = this.takeCheck(c);
       if (!ok.ok) return ok;
       const p = Object.assign({}, c, { wage: wage || c.wage, sour: !!sour });
-      for (const k of ['arrive', 'leaveAt', 'ch', 'vibe', 'introKey', 'refer']) delete p[k];
+      for (const k of ['arrive', 'leaveAt', 'ch', 'vibe', 'introKey', 'refer', 'prop']) delete p[k];
       const m = DTC.state.time.m;
       Object.assign(p, { lvM: m, hoc: false, poached: false, quitAt: null, sourUntil: sour ? m + D().sour.months : null });
       if (this.worker(c.role)) {
@@ -288,7 +316,7 @@
       if (learner && U.chance(ST.chance)) { this.ask('tn-hoc-nghe', { role: learner }, at()); return; }
       // Trọ Xanh đang cạnh tranh: chú Hai rủ người giỏi qua làm
       const P = D().poach;
-      if (DTC.Rival.open && DTC.Rival.mode === 'canh') {
+      if (DTC.Rival.open && !DTC.Rival.om && DTC.Rival.mode === 'canh') {
         const good = this.workers().find(id => { const x = this.worker(id); return !x.nam && !x.poached && x.tier >= P.minTier && x.quitAt == null && m - (x.since != null ? x.since : m) >= P.minMonths; });
         if (good && U.chance(P.chance)) { this.worker(good).poached = true; this.ask('tn-bi-gianh', { role: good }, at()); }
       }
@@ -387,7 +415,7 @@
     // Thử nhanh: người xin việc tới liền (không qua kênh)
     debugArrive(role, ch) { return this.arrive(role, ch || 'nhom'); },
     debugAdd(role, tier) {
-      const n = now(), c = Object.assign(this.make(role, tier), { arrive: n, leaveAt: n + D().wait, ch: 'nhom' });
+      const n = now(), c = Object.assign(this.make(role, tier), { arrive: n, leaveAt: n + D().wait, ch: 'nhom', prop: propOf(role) });
       S().cands.push(c);
       DTC.emit('hire:change', { role });
       return c;

@@ -40,7 +40,7 @@
           const [t, id] = U.pick(secrets), tr = DTC.data.traits.find(x => x.id === id);
           t.revealed.push(id);
           DTC.emit('trait:reveal', { tenant: t, trait: tr, by: 'coTu' });
-          return 'Cô nghe người ta kể nè: ' + tr.gossip.replace('{ai}', t.call).replace(/^./, c => c.toLowerCase());
+          return 'Cô nghe người ta kể nè: ' + tr.gossip.replace(/^./, c => c.toLowerCase()).replace('{ai}', t.call);
         }
       }
       const warn = this.peekWarn && this.peekWarn();
@@ -58,6 +58,7 @@
   };
 
   DTC.module('Hood', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     newGame(s) {
       s.hood = {
         started: false, met: false, rep: D().start, close: {}, offer: {}, job: {}, next: {}, used: {}, log: [], warned: {}, sonM: -1, lastJob: null,
@@ -122,6 +123,8 @@
 
     // Thao tác tình huống (situations.js gọi trước): { hood: n } · { close: { người: n } }
     effect(e, who, ctx) {
+      // Chương 4: chuyện xảy ra ở dãy ngoài hẻm 47 (khu khác) không làm hàng xóm hẻm 47 khen / chê
+      if ((e.hood != null || e.close) && DTC.Props && DTC.Props.ready && !DTC.Props.alley(DTC.Props.cur)) return true;
       if (e.hood != null) { this.shift(e.hood, ctx && ctx.title ? ctx.title : 'Chuyện trong dãy'); return true; }
       if (e.close) { for (const [id, v] of Object.entries(e.close)) this.addClose(id, v); return true; }
       return false;
@@ -329,12 +332,18 @@
         if (up && y < F.floorY - 24) return up.id;
         return ps.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a)).id;
       }
-      if (DTC.Rival.open && inLot(L[DTC.data.rival.lot])) return 'troXanh';       // V2 Bước 6
+      if ((DTC.Rival.open || DTC.Rival.mine) && inLot(L[DTC.data.rival.lot])) return 'troXanh';       // V2 Bước 6 · Chương 4: Trọ Xanh của mình
       return null;
     },
     tap(x, y) {
       const id = this.hit(x, y);
       if (!id) return false;
+      if (id === 'troXanh' && DTC.Rival.mine) {                                  // Trọ Xanh của mình: đi bộ qua (không mất giờ)
+        DTC.Sound.play('click');
+        if (DTC.Props.has('tx') && DTC.Props.travel('tx')) DTC.UI.toast('Qua ' + DTC.Props.title('tx') + ' rồi.', 2000);
+        else DTC.UI.toast(DTC.Branch.buying ? 'Đang sang tên, còn ' + DTC.Branch.daysLeft() + ' ngày.' : 'Xong việc đang chờ rồi mới đi được.', 2500);
+        return true;
+      }
       DTC.emit(id === 'tiem' ? 'shop:tap' : 'hood:tap', { id, x, y });
       return true;
     },

@@ -113,6 +113,42 @@ DTC.data.specials = [
       { after: 3, sit: 'sp-linh-dichvu', if: 'mai', mark: 'Mở dịch vụ se duyên' },
     ],
   },
+
+  // ===== Chương 4: mỗi khu mới một người (area = id dãy; tới xem 2–4 tháng sau khi có dãy đó, mình phải đứng ở dãy đó mới gặp) =====
+  {
+    id: 'bao', chapter: 4, area: 'dh', name: 'Bảo', call: 'em Bảo', gender: 'nam', type: 'sinh-vien', age: 19, traits: ['dung-ngay'], budget: 1500000,
+    look: { hair: 'ngan', hairColor: '#2e2630', skin: '#cf9668', top: 'so-mi', topColor: '#f4f1ea', bottom: 'dai', bottomColor: '#2f3a4f', gear: ['ba-lo'], acc: '#4a6fa5' },
+    intro: 'Dạ em ở Sóc Trăng lên. Em đậu thủ khoa đầu vào mà nhà em làm ruộng, phòng nào rẻ rẻ em ở được hết ạ.',
+    teaser: 'Thủ khoa từ miền Tây lên, học giỏi mà nghèo. Giúp một tay thì sau này nhớ hoài.',
+    steps: [
+      { after: 1, sit: 'sp-bao-hocbong', mark: 'Xin trả tiền phòng trễ chờ học bổng' },
+      { after: 2, sit: 'sp-bao-rot', mark: 'Rớt một môn, buồn muốn bỏ học' },
+      { after: 3, sit: 'sp-bao-ratruong', if: 'hoc', mark: 'Ra trường, làm kỹ sư' },
+      { after: 0, sit: 'sp-bao-veque', unless: 'hoc', mark: 'Bỏ học về quê' },
+    ],
+  },
+  {
+    id: 'lua', chapter: 4, area: 'kcn', name: 'Lụa', call: 'chị Lụa', gender: 'nu', type: 'cong-nhan', age: 38, traits: ['hieu-khach'], budget: 1800000,
+    look: { hair: 'buoc', hairColor: '#4a3230', skin: '#e2ad84', top: 'dong-phuc', topColor: '#4fa3a5', bottom: 'dai', bottomColor: '#3d4a66', gear: [] },
+    intro: 'Chị làm tổ trưởng xưởng may bên kia đường. Tổ chị mười mấy đứa, đứa nào cũng như em ruột.',
+    teaser: 'Tổ trưởng xưởng may, lo cho cả tổ như mẹ. Có chị là có cả tổ.',
+    steps: [
+      { after: 1, sit: 'sp-lua-to', need: 'empty', mark: 'Xin thuê phòng cho cả tổ' },
+      { after: 3, sit: 'sp-lua-catgiam', mark: 'Xưởng cắt giảm, xin khất cho cả tổ' },
+      { after: 3, sit: 'sp-lua-quan', if: 'giup', mark: 'Nghỉ xưởng, mở quán cơm ở cổng' },
+    ],
+  },
+  {
+    id: 'leo', chapter: 4, area: 'tt', name: 'Leo', call: 'anh Leo', gender: 'nam', type: 'nuoc-ngoai', age: 33, traits: ['kho-tinh'], budget: 4200000,
+    look: { hair: 'xu', hairColor: '#d9b26a', skin: '#f6d5b8', top: 'so-mi', topColor: '#5f8fd0', bottom: 'dai', bottomColor: '#c9b48f', gear: ['may-anh'], acc: '#2b2b33' },
+    intro: 'Hello! Tôi dạy tiếng Anh, có viết blog “Phòng Đẹp Sài Gòn”. Tôi ở đâu là tôi chấm điểm chỗ đó, haha.',
+    teaser: 'Thầy giáo tiếng Anh viết blog chấm điểm phòng trọ. Khen thì khách tây kéo tới, chê thì…',
+    steps: [
+      { after: 1, sit: 'sp-leo-cham', mark: 'Chấm điểm phòng từng thứ' },
+      { after: 2, sit: 'sp-leo-tiec', mark: 'Mời bạn bè tới chơi tối thứ Bảy' },
+      { after: 2, sit: 'sp-leo-blog', mark: 'Viết bài về dãy trọ' },
+    ],
+  },
 ];
 
 // ===== Tình huống của chuỗi chuyện (chỉ hiện khi specials.js hẹn) =====
@@ -353,6 +389,99 @@ DTC.data.situations.push(
     choices: [
       { label: 'Cho treo bảng', effects: [{ income: { months: 6, amount: 300000, label: 'Chị Linh thuê chỗ treo bảng' } }, { happy: 5, to: 'who' }], result: 'Bảng hiệu hồng chóe treo ở cổng: “Se duyên Linh Linh – bao cưới”.' },
       { label: 'Thôi chị', lazy: true, effects: [{ happy: -3, to: 'who' }], result: '“Vậy chị treo trên Facebook thôi.”' },
+    ],
+  },
+
+  // ----- Chương 4 · Bảo "thủ khoa" (Làng Đại Học) -----
+  {
+    id: 'sp-bao-hocbong', title: '{ai} xin trả tiền phòng trễ', who: 'any', scheduled: true,
+    say: '{ai} gãi đầu: “Dạ học bổng của em tháng sau mới về. Chủ trọ cho em trả tiền phòng tháng này trễ một tháng được không ạ? Em hứa trả đủ, không thiếu đồng nào.”',
+    choices: [
+      { label: 'Cho trả trễ một tháng', effects: [{ deal: 'khat' }, { sp: 'bao', set: { tin: true } }, { happy: 10, to: 'who' }], result: '{ai} cúi đầu cảm ơn rối rít. Tháng này ghi nợ, tháng sau học bổng về em trả bù.' },
+      { label: 'Cho trả trễ, tặng thêm tiền sách', cost: 500000, effects: [{ money: -500000 }, { deal: 'khat' }, { sp: 'bao', set: { tin: true } }, { happy: 15, to: 'who' }], result: '{ai} cầm tiền mua sách, mắt đỏ hoe: “Em nhớ ơn chủ trọ suốt đời.” Nhóm Zalo lớp có thêm một người khoe chủ trọ.' },
+      { label: 'Tiền phòng phải đúng hạn', lazy: true, effects: [{ happy: -6, to: 'who' }], result: '{ai} đi làm thêm phụ quán cơm buổi tối, đóng đủ mà mặt phờ phạc.' },
+    ],
+  },
+  {
+    id: 'sp-bao-rot', title: '{ai} rớt môn', who: 'any', scheduled: true,
+    say: 'Mấy bữa nay {ai} đóng cửa phòng, không ra ăn cơm. Bạn cùng lớp kể: “Bảo rớt môn Giải tích, mất học bổng kỳ này. Nó nói muốn bỏ học về quê phụ ba má.”',
+    choices: [
+      { label: 'Động viên, nhờ cả dãy kèm', effects: [{ sp: 'bao', set: { hoc: true } }, { happy: 10, to: 'who' }, { rel: 1, to: 'pairs' }], result: 'Tối nào cũng có người qua phòng {ai} giảng bài, người mang cơm, người cho mượn sách. Bảo nói: “Em học lại, em không bỏ đâu.”' },
+      { label: 'Đóng tiền học lại giùm', cost: 1500000, effects: [{ money: -1500000 }, { sp: 'bao', set: { hoc: true, tin: true } }, { happy: 15, to: 'who' }], result: '{ai} nhận tiền mà khóc: “Ra trường em trả lại chủ trọ gấp đôi.”' },
+      { label: 'Chuyện học là chuyện của em', lazy: true, effects: [{ happy: -8, to: 'who' }], result: 'Đèn phòng {ai} tắt sớm hơn mọi khi.' },
+    ],
+  },
+  {
+    id: 'sp-bao-ratruong', title: '{ai} ra trường', who: 'any', scheduled: true,
+    say: '{ai} mặc áo cử nhân chạy về cổng: “Chủ trọ ơi, em tốt nghiệp loại giỏi! Công ty bên khu công nghệ nhận em làm kỹ sư, tháng sau em dọn qua gần chỗ làm.”',
+    choices: [
+      { label: 'Làm bữa tiệc mừng', cost: 1000000, effects: [{ money: -1000000 }, { happy: 4, to: 'all' }, { sp: 'bao', op: 'raTruong' }], result: '' },
+      { label: 'Chúc mừng em', lazy: true, effects: [{ sp: 'bao', op: 'raTruong' }], result: '' },
+    ],
+  },
+  {
+    id: 'sp-bao-veque', title: '{ai} bỏ học về quê', who: 'any', scheduled: true,
+    say: '{ai} ôm ba lô đứng ở cổng: “Em không theo nổi nữa chủ trọ ơi. Em về quê phụ ba má làm ruộng. Cuối tháng em trả phòng.”',
+    choices: [
+      { label: 'Cho em tiền xe về quê', cost: 300000, effects: [{ money: -300000 }, { sp: 'bao', op: 'veQue' }, { happy: 6, to: 'who' }, { rep: 0.1 }], result: '{ai} cúi đầu chào. Xe đò chạy rồi mà cả dãy còn đứng ngó theo.' },
+      { label: 'Tiễn em', lazy: true, effects: [{ sp: 'bao', op: 'veQue' }], result: 'Cuối tháng {ai} dọn đi. Phòng sạch tinh, trên bàn còn mảnh giấy “Em cảm ơn chủ trọ”.' },
+    ],
+  },
+
+  // ----- Chương 4 · Chị Lụa tổ trưởng (Khu Công Nghiệp) -----
+  {
+    id: 'sp-lua-to', title: '{ai} xin thuê cho cả tổ', who: 'any', scheduled: true,
+    say: '{ai}: “Tổ chị có hai đứa mới lên, đang ở chen chúc nhà người quen. Em cho tụi nó thuê luôn, chị bảo đảm ở đủ 12 tháng. Em bớt cho cả ba chị em 10% nha?”',
+    choices: [
+      { label: 'Đồng ý: bớt 10%, ký 12 tháng', effects: [{ sp: 'lua', op: 'to' }, { happy: 8, to: 'who' }], result: '' },
+      { label: 'Cho thuê, giữ giá', effects: [{ sp: 'lua', op: 'to', full: true }, { happy: 2, to: 'who' }], result: '' },
+      { label: 'Thôi chị, để em tìm người khác', lazy: true, effects: [{ happy: -4, to: 'who' }], result: '“Ừ, vậy để chị kiếm chỗ khác cho tụi nó.”' },
+    ],
+  },
+  {
+    id: 'sp-lua-catgiam', title: 'Xưởng cắt giảm, {ai} xin khất', who: 'any', scheduled: true,
+    say: '{ai} đứng ở cổng, mắt thâm quầng: “Xưởng cắt đơn hàng, cả tổ nghỉ không lương một tháng. Em cho cả tổ khất tiền phòng tháng này nha. Có việc lại chị thu từng đứa trả đủ.”',
+    choices: [
+      { label: 'Cho cả tổ khất', effects: [{ sp: 'lua', op: 'khat' }, { sp: 'lua', set: { giup: true } }], result: '{ai} nắm tay chủ trọ: “Chị không quên đâu.” Tối đó cả tổ nấu nồi canh chua mời chủ trọ.' },
+      { label: 'Gửi mỗi người 300k đi chợ', effects: [{ sp: 'lua', op: 'tien' }, { sp: 'lua', set: { giup: true } }], result: '' },
+      { label: 'Tiền phòng vẫn phải đóng', lazy: true, effects: [{ sp: 'lua', op: 'khong' }], result: 'Cả tổ vét tiền đóng đủ, rồi ăn mì gói tới cuối tháng.' },
+    ],
+  },
+  {
+    id: 'sp-lua-quan', title: '{ai} xin mở quán cơm ở cổng', who: 'any', scheduled: true,
+    say: '{ai}: “Chị nghỉ xưởng rồi, giờ nấu cơm bán cho công nhân. Cho chị dựng quán nhỏ ngay cổng dãy, mỗi tháng chị gửi 1,5 triệu tiền mặt bằng. Cơm chị nấu thì cả dãy ăn khen hết á!”',
+    choices: [
+      { label: 'Cho mở (1,5tr/tháng)', effects: [{ sp: 'lua', op: 'quan' }, { happy: 8, to: 'who' }], result: 'Quán “Cơm Chị Lụa” mở ngay cổng, trưa nào công nhân cũng xếp hàng. Dãy mình có thêm tiền mặt bằng, người thuê có cơm ngon giá rẻ.' },
+      { label: 'Cho mở, miễn tiền 3 tháng đầu', effects: [{ sp: 'lua', op: 'quan', free: 3 }, { happy: 14, to: 'who' }], result: 'Quán “Cơm Chị Lụa” mở ngay cổng. Ba tháng đầu chị khỏi đóng mặt bằng, chị bới cơm cho chủ trọ đầy vun.' },
+      { label: 'Cổng chật, thôi chị', lazy: true, effects: [{ happy: -6, to: 'who' }], result: '{ai} dọn quán ra đầu đường, xa hơn chút. Gặp chủ trọ vẫn cười.' },
+    ],
+  },
+
+  // ----- Chương 4 · Anh Leo viết blog (Phố Trung Tâm) -----
+  {
+    id: 'sp-leo-cham', title: '{ai} chấm điểm phòng', who: 'any', scheduled: true,
+    say: '{ai} đưa tờ giấy chấm điểm: “Wifi 6/10. Nước nóng 4/10, tắm tới nửa thì lạnh. Cách âm 3/10, tôi nghe hàng xóm hát karaoke. Ổ điện 5/10. Chủ trọ 9/10, rất dễ thương!”',
+    choices: [
+      { label: 'Sửa hết theo góp ý', cost: 3000000, effects: [{ money: -3000000 }, { sp: 'leo', add: { diem: 2 } }, { happy: 12, to: 'who' }, { dur: 10 }], result: 'Thợ tới thay bình nóng lạnh, dán mút cách âm, đổi ổ điện. Anh Leo chấm lại: “Now 8/10. Excellent!”' },
+      { label: 'Sửa vài món nhỏ', cost: 800000, effects: [{ money: -800000 }, { sp: 'leo', add: { diem: 1 } }, { happy: 6, to: 'who' }], result: '“Better. Tôi cho thêm 1 điểm.”' },
+      { label: 'Dãy bình dân mà anh', lazy: true, effects: [{ sp: 'leo', add: { diem: -1 } }, { happy: -6, to: 'who' }], result: '{ai} nhún vai, ghi thêm gì đó vào sổ tay.' },
+    ],
+  },
+  {
+    id: 'sp-leo-tiec', title: '{ai} mời bạn bè tới chơi', who: 'any', scheduled: true,
+    say: '{ai}: “Tối thứ Bảy tôi mời mấy người bạn tới chơi, có đàn guitar, có nướng. Chủ trọ cho phép không? Chủ trọ tới luôn nha!”',
+    choices: [
+      { label: 'Cho, nhắc tắt nhạc 11 giờ', effects: [{ sp: 'leo', add: { diem: 1 } }, { happy: 6, to: 'who' }, { happy: -1, to: 'others' }], result: 'Tiệc vui mà đúng 11 giờ là im. Hàng xóm cũng được chia mấy xiên nướng.' },
+      { label: 'Cho quẩy thoải mái', effects: [{ sp: 'leo', add: { diem: 1 } }, { happy: 10, to: 'who' }, { happy: -4, to: 'others' }], result: 'Guitar, hát hò tới 2 giờ sáng. {ai} vui hết cỡ, hàng xóm thì không.' },
+      { label: 'Không cho tụ tập', lazy: true, effects: [{ sp: 'leo', add: { diem: -1 } }, { happy: -6, to: 'who' }], result: '“Okay… tôi ra quán bar vậy.”' },
+    ],
+  },
+  {
+    id: 'sp-leo-blog', title: '{ai} sắp đăng bài về dãy', who: 'any', scheduled: true,
+    say: '{ai}: “Tôi viết xong bài về dãy mình rồi, tối nay đăng lên blog “Phòng Đẹp Sài Gòn”. Mấy ngàn người nước ngoài đọc đó nha!”',
+    choices: [
+      { label: 'Mời anh bữa cơm Việt trước', cost: 300000, effects: [{ money: -300000 }, { happy: 6, to: 'who' }, { sp: 'leo', op: 'blog' }], result: '' },
+      { label: 'Để anh viết tự nhiên', lazy: true, effects: [{ sp: 'leo', op: 'blog' }], result: '' },
     ],
   },
 );

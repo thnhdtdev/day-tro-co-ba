@@ -12,18 +12,23 @@
     newGame(s) { s.construction = null; },
 
     init() {
-      DTC.on('month:start', () => this.monthStart());
+      // Công trình chỉ có ở hẻm 47: sang tháng lúc đang đứng dãy khác vẫn tính tiến độ cho hẻm 47
+      DTC.on('month:start', () => { const P = DTC.Props; if (P && P.ready && P.cur !== P.home) P.run(P.home, () => this.monthStart()); else this.monthStart(); });
     },
+
+    // Đang ở hẻm 47 (dãy thứ hai không xây thêm tầng: KICH-BAN-CHUONG-4.md, mục không làm)
+    get here() { const P = DTC.Props; return !P || !P.ready || P.cur === P.home; },
 
     // Hạng mục kế tiếp chưa xây (theo thứ tự trong builds): tầng 2 rồi tầng 3
     next() {
       const s = DTC.state;
+      if (!this.here) return null;
       for (const key of Object.keys(B())) if (!s.built[key]) return key;
       return null;
     },
     // Chương đã mở hạng mục này chưa (không truyền key: hạng mục kế tiếp)
     unlocked(key) {
-      const b = B()[key || this.next()];
+      const b = this.here && B()[key || this.next()];
       return !!b && DTC.Chapters.has(b.unlock || 'xayTang') && (!b.needs || !!DTC.state.built[b.needs]);
     },
     // Uy tín khu phố cần để chú Bảy ký giấy hạng mục này

@@ -408,8 +408,8 @@
   // Bảng "CÒN PHÒNG" treo trên song cổng (có phòng trống). Metro chạy: thêm dòng "GẦN GA 5 PHÚT"
   function sign(g) {
     if (!DTC.Ads || !DTC.Ads.signUp) return;
-    const D = DTC.data.house, G = D.gate, ga = DTC.Ads.signGa;
-    const x = G.x + 4, y = D.ceilY + 18, w = G.w - 8, h = ga ? 14 : 9;
+    const D = DTC.data.house, G = DTC.Scene && DTC.Scene.gateBox ? DTC.Scene.gateBox() : D.gate, ga = DTC.Ads.signGa;
+    const w = Math.max(G.w - 8, 26), x = Math.round(G.x + G.w / 2 - w / 2), y = D.ceilY + 18, h = ga ? 14 : 9;   // cổng hẹp (mở rộng đường): bảng vẫn đủ chữ
     R(g, x + 3, y - 3, 1, 3, '#4b4f5a'); R(g, x + w - 4, y - 3, 1, 3, '#4b4f5a');           // dây treo
     R(g, x, y, w, h, '#f4f1ea'); R(g, x, y, w, 1, '#ffffff'); R(g, x, y + h - 1, w, 1, '#c9c2b0');
     R(g, x, y, 1, h, '#c8362b'); R(g, x + w - 1, y, 1, h, '#c8362b');

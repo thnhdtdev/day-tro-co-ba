@@ -20,7 +20,9 @@
 
   // ----- Đi thu tiền -----
   function rentStage(card, me) {
-    card.appendChild(el('h2', null, 'Cuối tháng ' + DTC.Clock.month + ' · Đi thu tiền'));
+    card.appendChild(el('h2', null, 'Cuối tháng ' + DTC.Clock.month + ' · Đi thu tiền' + (DTC.Props.many ? ' ' + DTC.Props.title() : '')));
+    const others = DTC.Away.ids();                     // Chương 4: dãy vắng chủ thu gọn lúc tổng kết
+    if (others.length) card.appendChild(el('p', 'me-note', 'Gõ cửa ở dãy đang đứng. ' + others.map(id => DTC.Props.title(id)).join(', ') + ': ' + (others.length > 1 ? 'mỗi dãy' : 'dãy đó') + ' thu gọn khi tổng kết.'));
     const rooms = DTC.Rent.rooms();
     if (!rooms.length) card.appendChild(el('p', 'me-note', 'Dãy trọ không có ai ở, không thu được đồng nào.'));
     const list = el('div', 'me-rows');
@@ -100,6 +102,8 @@
     row('Tiền trong túi', U.money(s.money), 'sum' + (s.money < 0 ? ' bad' : ''));
     row('Nợ còn lại', U.money(s.debt), 'sum');
     card.appendChild(tb);
+    if (me.away && me.away.length) card.appendChild(el('p', 'me-info', 'Các dòng trên đã gồm cả ' + me.away.map(b => b.name).join(', ') + '.'));
+    for (const b of me.away || []) awayBlock(card, b);
 
     report(card, me.report);
     if (me.quest) card.appendChild(el('p', 'me-good', 'Xong nhiệm vụ Cô Ba: ' + me.quest.title.toLowerCase() + '. Bấm Nhận 500k ở khung Cô Ba giao nha.'));
@@ -159,6 +163,31 @@
   }
 
   const stars = n => n.toFixed(1).replace('.', ',') + '★';
+
+  // Chương 4: khối "Quản lý thu" của dãy vắng chủ (js/systems/away.js month)
+  function awayBlock(card, b) {
+    const box = el('div', 'me-away');
+    const head = el('div', 'me-away-h');
+    if (b.mgrLook) head.appendChild(DTC.UI.pixelImage(DTC.Sprites.portrait(b.mgrLook, 'vui'), 0.3));
+    head.appendChild(el('b', null, b.name + ' · ' + (b.near ? 'mình chạy qua thu (cùng hẻm)' : b.mgr ? cap(b.mgr) + ' quản lý thu' : 'không ai quản lý')));
+    box.appendChild(head);
+    const lines = [
+      b.full + '/' + b.rooms + ' phòng có người · thu ' + U.moneyShort(b.got) + (b.owed ? ' · khất ' + U.moneyShort(b.owed) : '') + ' · ' + stars(b.repFrom) + (Math.abs(b.repTo - b.repFrom) >= 0.05 ? ' → ' + stars(b.repTo) : ''),
+    ];
+    if (b.newIn.length) lines.push('Dọn vào: ' + b.newIn.map(x => cap(x.call) + ' (' + x.room + ', ' + U.moneyShort(x.rent) + ')').join(', '));
+    if (b.notices.length) lines.push('Báo dọn đi: ' + b.notices.map(cap).join(', '));
+    if (b.stays.length) lines.push('Đổi ý ở lại: ' + b.stays.map(cap).join(', '));
+    if (b.left.length) lines.push('Đã dọn đi: ' + b.left.map(cap).join(', '));
+    const costs = [];
+    if (b.fix) costs.push('thợ sửa ' + U.moneyShort(b.fix));
+    if (b.wage) costs.push('lương người làm ' + U.moneyShort(b.wage));
+    if (b.bills) costs.push((b.bills > 0 ? 'thu thêm ' : 'wifi, máy giặt ') + U.moneyShort(Math.abs(b.bills)));
+    if (costs.length) lines.push('Chi: ' + costs.join(' · '));
+    if (b.broke) lines.push('⚠ Còn ' + b.broke + ' món hư chưa sửa' + (b.mgr ? '' : ' (không ai coi, để đó)') + '.');
+    if (!b.mgr && !b.near) lines.push('Không ai quản lý: chỉ thu được 60%, ít người thuê mới, người thuê buồn "chủ trọ bỏ bê".');
+    for (const x of lines) box.appendChild(el('div', 'me-away-r', x));
+    card.appendChild(box);
+  }
 
   // Ai vui ai buồn, nét riêng lộ ra, ai báo đi / ở lại / đã đi, danh tiếng
   function report(card, rp) {

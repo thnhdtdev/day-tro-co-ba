@@ -149,7 +149,8 @@
       $('support').addEventListener('click', e => { if (e.target.id === 'support') close(); });
       // Sau cuộc gọi hết chương của Cô Ba (coba.js hẹn 400 ms; hộp xếp hàng nên hiện sau khi đóng cuộc gọi)
       DTC.on('game:ending', () => setTimeout(() => ask(1), 500));
-      DTC.on('chapter:end', ({ chapter }) => setTimeout(() => ask(chapter.n), 500));
+      DTC.on('chapter:end', ({ chapter }) => { if (!(chapter.n === 4 && DTC.Milestone && DTC.Milestone.mark && DTC.MilestoneCut)) setTimeout(() => ask(chapter.n), 500); });
+      DTC.on('milestone:done', () => setTimeout(() => ask(4), 500));   // Chương 4: hỏi sau cắt cảnh Cô Ba về + lời Cô Ba
       // Danh sách Mạnh thường quân: bản nhớ trong máy trước (có liền), rồi tải bản mới nhất trên web
       try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c) useList(c, 'cache'); } catch (e) { /* bỏ qua */ }
       loadDonors(true);

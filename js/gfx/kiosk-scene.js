@@ -203,11 +203,12 @@
   }
 
   DTC.module('KioskScene', {
+    hem: true,                // chỉ bấm được khi đứng dãy hẻm 47 (main.js; Chương 4 nhiều dãy)
     init() {
-      DTC.Render.layer('ki-ot', 10.3, drawKiosk);
-      DTC.Render.layer('ki-ot-nguoi', 20.4, drawPeople);
-      DTC.Render.layer('ki-ot-den', 45.5, glow);
-      DTC.Render.layer('ki-ot-noi', 50, drawTop);
+      DTC.Render.layer('ki-ot', 10.3, drawKiosk, 'hem');
+      DTC.Render.layer('ki-ot-nguoi', 20.4, drawPeople, 'hem');
+      DTC.Render.layer('ki-ot-den', 45.5, glow, 'hem');
+      DTC.Render.layer('ki-ot-noi', 50, drawTop, 'hem');
       DTC.on('kiosk:leave', () => { buyers.length = 0; });
     },
     newGame() { buyers.length = 0; },

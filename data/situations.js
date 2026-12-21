@@ -60,6 +60,10 @@
 //   { staff: 'raise' | 'noRaise' | 'napWarn' | 'napCut' | 'phatPlus' | 'tetHalf' | 'tetSmall' | 'tetNone' }  người làm dãy trọ
 //                                        (Chương 3, data/staff.js). Chữ: {nl:ten|thang|moi|khach|phong|gia|ds|tet|bv|Bv|ql|Ql}
 //   { tn: 'up' | 'noUp' | 'hoc' | 'noHoc' | 'giu' | 'noiChuyen' | 'thaDi' | 'nhanChau' | 'xemDa' }  tìm người / lên tay nghề (data/hire.js). Chữ: {tn:…}
+//   { area: 'nhapHoc' | 'ghep' | 'quiet' | 'heGiu' | 'heTra' | 'ktx' | 'khat' | 'doi' | 'keys' | 'gate' | 'veQue' | 'tienXe' | 'catGiam' | 'catKhat' | 'catDi'
+//            | 'pccc' | 'pcccPhat' | 'park' | 'parkGrief' | 'congTy' | 'nganNgay' }  tình huống khu (Chương 4 Bước 4B, js/systems/areas.js)
+//   area / cal / must / dayFrom          tình huống khu: chỉ dãy đó · tháng lịch · hẹn chắc mỗi năm { months, day, unless } · bốc từ ngày
+//   needEmpty: n                         cần từ n phòng trống (true = 1)
 //   { chance: p, yes: [...], no: [...] } ngẫu nhiên
 DTC.data.situations = [
   {
@@ -535,10 +539,10 @@ DTC.data.situations = [
     id: 'ev-mo-duong', face: 'chuBay', title: 'Phường mở rộng đường', who: 'none', scheduled: true,
     say: 'Phường cắm mốc mở rộng đường: cổng dãy trọ bị cắt vô 1 mét. Phường đưa bồi thường 20 triệu.',
     choices: [
-      { label: 'Nhận bồi thường 20 triệu', effects: [{ money: 20000000 }, { event: 'moDuong' }], result: 'Cổng nhỏ lại chút, mà có 20 triệu trong tay.' },
+      { label: 'Nhận bồi thường 20 triệu', effects: [{ money: 20000000 }, { event: 'moDuong' }], result: 'Thợ phường đập trụ cổng xây lùi vô 1 mét, bảng tên dời vô theo. Cổng nhỏ lại chút, mà có 20 triệu trong tay.' },
       { label: 'Làm đơn khiếu nại, nhờ cả hẻm ký tên', effects: [{ ifHood: 60,
         yes: [{ money: 5000000 }, { hood: 3 }, { result: 'Cả hẻm ký đơn ủng hộ. Phường dời mốc, cổng giữ nguyên, còn hỗ trợ 5 triệu sửa vỉa hè.' }],
-        no: [{ money: 15000000 }, { event: 'moDuong' }, { result: 'Ít người ký đơn, khiếu nại không thành. Vẫn bị cắt, còn nhận bồi thường trễ, ít hơn. (Cần uy tín khu phố từ 60)' }] }] },
+        no: [{ money: 15000000 }, { event: 'moDuong' }, { result: 'Ít người ký đơn, khiếu nại không thành. Cổng vẫn bị cắt vô 1 mét, còn nhận bồi thường trễ, ít hơn. (Cần uy tín khu phố từ 60)' }] }] },
     ],
   },
   {
@@ -722,4 +726,305 @@ DTC.data.situations = [
     id: 'hui-be-hot', face: 'coTu', title: 'Dây hụi bể', who: 'none', scheduled: true, auto: true, effects: [],
     say: 'Cô Tư buồn rầu: “Dây hụi bể rồi con. Mà may con đã hốt rồi, khỏi góp tiếp.” Coi như lời được một khoản.',
   },
+  // ----- Chương 4: dãy thứ hai (js/systems/branch.js). Bàn giao: chủ cũ dặn dò lúc mình tới dãy vừa sang tên -----
+  {
+    id: 'c4-vay', face: 'chiHang', title: 'Chị Hằng ngân hàng ghé', who: 'none', scheduled: true,
+    say: 'Chị Hằng ghé ngồi uống ly cà phê: “Em nghe Cô Ba nói chuyện sang thêm dãy trọ. Bên chị cho vay tới 150 triệu, mỗi tháng trả 7,5 triệu thôi. Em ưng dãy nào thì bấm vay ở thẻ sang lại, chị lo hồ sơ liền.”',
+    choices: [
+      { label: 'Dạ, em đi xem dãy rồi tính', lazy: true, effects: [{ flag: 'c4Vay', value: 'ok' }], result: 'Chị Hằng cười: “Ừ, xem kỹ nha em. Rẻ quá thì coi chừng có chuyện, mắc quá thì coi chừng lỗ.”' },
+      { label: 'Em ráng tự bỏ tiền, đỡ nợ', effects: [{ flag: 'c4Vay', value: 'tu' }], result: 'Chị Hằng gật gù: “Vậy cũng hay. Mà kẹt thì cứ gọi chị, hồ sơ chị để sẵn đó.”' },
+    ],
+  },
+  {
+    id: 'c4-ban-giao-dh', face: 'coLien', title: 'Cô Liên bàn giao Làng Đại Học', who: 'none', scheduled: true,
+    say: 'Cô Liên đưa chùm chìa khoá, dặn nhỏ: “Có hai đứa sinh viên nghèo cô cho ở rẻ mấy năm nay. Học giỏi mà nhà khó. Con thương tụi nó giùm cô nha.”',
+    choices: [
+      { label: 'Dạ, con giữ giá rẻ cho hai bạn', effects: [{ c4: 'giuRe' }], result: 'Hai bạn mừng rơi nước mắt. Cô Liên nắm tay: “Cô yên tâm đi Úc rồi.” Tiếng lành đồn trong xóm trọ sinh viên.' },
+      { label: 'Con lên giá từ từ trong 3 tháng', lazy: true, effects: [{ c4: 'lenDan' }], result: 'Cô Liên gật đầu: “Vậy cũng được, từ từ cho tụi nó xoay.” Mỗi tháng giá nhích lên một chút tới giá thường.' },
+      { label: 'Con lên giá thường luôn', effects: [{ c4: 'lenLien' }], result: 'Cô Liên thở dài. Hai bạn buồn hẳn, ngồi tính lại tiền ăn cả tối.' },
+    ],
+  },
+  {
+    id: 'c4-ban-giao-kcn', face: 'chuTam', title: 'Chú Tâm bàn giao Khu Công Nghiệp', who: 'none', scheduled: true,
+    say: 'Chú Tâm giao sổ sách, gãi đầu: “Phòng K3 nợ hai tháng rồi con. Nó bị nhà máy cho nghỉ, đang kiếm việc. Con tính sao tính, chú không nỡ đuổi.”',
+    choices: [
+      { label: 'Xoá nợ cho người ta làm lại', effects: [{ c4: 'xoaNo' }], result: 'Người phòng K3 cúi đầu cảm ơn mãi. Cả dãy công nhân nhìn chủ mới bằng con mắt khác hẳn.' },
+      { label: 'Cho trả góp trong 3 tháng', lazy: true, effects: [{ c4: 'traGop' }], result: 'Phòng K3 hứa mỗi tháng góp một phần. Chú Tâm cười: “Vậy là phải đạo.”' },
+      { label: 'Mời dọn đi, con cần người trả đủ', effects: [{ c4: 'doiDon' }], result: 'Phòng K3 lẳng lặng gom đồ. Công nhân trong dãy xì xào chủ mới khó quá.' },
+    ],
+  },
+  {
+    id: 'c4-ban-giao-tt', face: 'anhVinh', title: 'Anh Vinh bàn giao Phố Trung Tâm', who: 'none', scheduled: true,
+    say: 'Anh Vinh lướt điện thoại: “Dãy này anh cho thuê qua app, review trên mạng hơi tệ. Ống nước rỉ, sơn tróc, máy lạnh kêu. Em lo sửa nha, khách phố khó lắm.”',
+    choices: [
+      { label: 'Sửa ngay một lượt (15 triệu)', effects: [{ c4: 'suaNgay' }], result: 'Thợ vô làm ba ngày liền. Phòng sáng sủa hẳn, người thuê chụp hình khoe lên mạng.' },
+      { label: 'Sửa từ từ, hư đâu sửa đó', lazy: true, effects: [{ c4: 'suaTuTu' }], result: 'Mình hứa với người thuê sẽ sửa dần. Họ gật gù, chờ coi.' },
+      { label: 'Kệ, còn ở được mà', effects: [{ c4: 'ke' }], result: 'Vài hôm sau có bài chê trên mạng: “Chủ mới cũng y chang chủ cũ.”' },
+    ],
+  },
+  // Trọ Xanh (Bước 2C): chú Hai bàn giao, vài ngày sau cả hẻm tiễn chú về quê
+  {
+    id: 'c4-ban-giao-tx', face: 'chuHai', title: 'Chú Hai bàn giao Trọ Xanh', who: 'none', scheduled: true,
+    say: 'Chú Hai đưa chùm chìa khoá, vỗ vai: “Sáu phòng này chú xây bằng tiền dành dụm cả đời. Chú đi rồi con giữ giùm cái tên Trọ Xanh nha.”',
+    choices: [
+      { label: 'Dạ, con giữ tên Trọ Xanh', lazy: true, effects: [{ c4: 'giuTen' }], result: 'Chú Hai cười híp mắt: “Vậy là chú yên tâm rồi.” Người thuê cũ nghe vậy cũng mừng, khỏi đổi địa chỉ.' },
+      { label: 'Con đổi tên "Dãy Trọ Cô Ba 2"', effects: [{ c4: 'doiTen' }], result: 'Chú Hai hơi buồn mà gật đầu: “Ừ, dãy của con mà.” Bảng mới treo lên. Khách nhìn tên là biết của chủ dãy đầu hẻm.' },
+    ],
+  },
+  {
+    id: 'tx-tien-chu-hai', face: 'chuHai', title: 'Tiễn chú Hai về quê', who: 'none', scheduled: true,
+    say: 'Sáng nay chú Hai xách giỏ đồ ra đầu hẻm đón xe về quê. Cô Tư, chú Bảy, anh Sơn ra đứng tiễn. Chú Hai nhìn qua mình: “Hồi đó giành khách với con, giờ nghĩ lại thấy vui. Ráng làm ăn nha con.”',
+    choices: [
+      { label: 'Tặng chú món quà', cost: 2000000, effects: [{ money: -2000000 }, { hood: 3 }, { c4: 'tien' }], result: 'Chú Hai cầm hộp quà, mắt đỏ hoe: “Bày đặt quá con.” Cả hẻm khen chủ trọ biết điều.' },
+      { label: 'Đãi bữa cơm chia tay', cost: 5000000, effects: [{ money: -5000000 }, { hood: 5 }, { c4: 'tien', all: 3 }], result: 'Tối đó cả hẻm ngồi kín vỉa hè, người thuê hai dãy góp thêm món. Chú Hai hát một bài cải lương, ai cũng vỗ tay.' },
+      { label: 'Bắt tay chào chú', lazy: true, effects: [{ c4: 'tien' }], result: 'Chú Hai nắm chặt tay: “Có dịp về quê chú chơi nha.” Xe chạy, đầu hẻm vắng hẳn.' },
+    ],
+  },
+  // ----- Chương 4 Bước 3B: người quen lên quản lý dãy thứ hai (js/systems/away.js offerCheck) -----
+  {
+    id: 'c4-ngan-quan-ly', face: 'ql', title: 'Bé Ngân xin lên quản lý', who: 'none', scheduled: true,
+    say: 'Tối dọn quầy xong, bé Ngân đứng xoắn vạt áo: “Anh chủ ơi, {ql:day} chưa có ai coi hén? Em trông tiệm {ql:thang} rồi, sổ sách em rành. Em muốn thử sức!”',
+    choices: [
+      { label: 'Cho bé qua quản lý {ql:short}', effects: [{ away: 'nganLen' }], result: 'Bé Ngân nhảy cẫng lên: “Em hứa không làm anh chủ thất vọng!” Tiệm tạp hoá giờ cần người trông mới (Tìm người làm).' },
+      { label: 'Giữ bé ở tiệm', lazy: true, effects: [{ away: 'nganO' }], result: 'Bé Ngân cười: “Dạ, vậy em trông tiệm tiếp. Khi nào anh chủ cần thì kêu em nha.”' },
+    ],
+  },
+  {
+    id: 'c4-phat-qua', face: 'ql', title: 'Anh Phát xin qua dãy mới', who: 'none', scheduled: true,
+    say: 'Anh Phát gãi đầu: “Bên {ql:day} không có ai coi, để em qua đó cho. Hẻm 47 giờ quen nếp rồi, anh chủ kiếm người mới coi cũng dễ.”',
+    choices: [
+      { label: 'Cho anh Phát qua {ql:short}', effects: [{ away: 'phatQua' }], result: 'Anh Phát xách cặp đi liền: “Có gì em gọi anh chủ nha.” Hẻm 47 giờ cần quản lý mới (Tìm người làm).' },
+      { label: 'Giữ anh Phát ở hẻm 47', lazy: true, effects: [{ away: 'phatO' }], result: 'Anh Phát gật đầu: “Dạ. Vậy anh chủ nhớ kiếm người coi bên đó nha, bỏ không lâu là khách than.”' },
+    ],
+  },
+  // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
+  {
+    id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,
+    say: 'Anh Quân môi giới quay lại, lần này cầm sẵn hợp đồng: “{mg:lanTruoc}Metro chạy rồi, dãy {mg:tang} trong hẻm 47 bên em trả {mg:gia}, chuyển khoản liền trong tuần. Tiền tỷ đó chủ trọ, đâu phải tiền triệu đâu. Chốt kèo không?”',
+    choices: [
+      { label: 'Không bán, giữ cho Cô Ba', effects: [{ mg: 'giu' }], result: 'Anh Quân lắc đầu cười, cất hợp đồng. Chiều đó cô Tư kể khắp hẻm: “Chủ trọ không bán đó nghen, giữ cho bả Ba!” Hàng xóm gật gù, người thuê mừng ra mặt.' },
+      { label: 'Bán!', effects: [{ mg: 'ban' }], result: 'Anh Quân bắt tay thiệt chặt: “Chốt! Mai em đem giấy qua ký nha chủ trọ.” Tối đó điện thoại reo…' },
+      { label: 'Để em suy nghĩ', lazy: true, effects: [{ mg: 'cho' }], result: 'Anh Quân để lại danh thiếp: “Ừ, ba tháng nữa em ghé hỏi lần cuối. Giá này hiếm lắm đó nha.”' },
+    ],
+  },
+  {
+    id: 'c4-moi-gioi-2', face: 'anhQuan', title: 'Anh Quân hỏi lần cuối', who: 'none', scheduled: true,
+    say: 'Anh Quân ghé lần cuối: “Bên mua chịu thêm nè, {mg:gia2}. Giá này qua tháng là không còn đâu chủ trọ. Bán hay giữ, chủ nói một tiếng thôi.”',
+    choices: [
+      { label: 'Không bán, giữ cho Cô Ba', effects: [{ mg: 'giu' }], result: 'Anh Quân thở dài: “Thôi được, chủ trọ có tâm ghê.” Cô Tư nghe được, chiều đó cả hẻm biết. Người thuê mừng ra mặt.' },
+      { label: 'Bán!', effects: [{ mg: 'ban' }], result: 'Anh Quân mừng rỡ: “Chốt! Mai em đem giấy qua ký.” Tối đó điện thoại reo…' },
+      { label: 'Ậm ừ cho qua', lazy: true, effects: [{ mg: 'im' }], result: 'Anh Quân chờ hoài không thấy trả lời, nhắn: “Vậy thôi nha, bên mua lấy chỗ khác rồi.” Dãy trọ vẫn là của mình.' },
+    ],
+  },
+  {
+    id: 'c4-ban-hut-coba', face: 'coBa', faceOver: true, title: 'Cô Ba gọi video', who: 'none', scheduled: true,
+    say: 'Tối, Cô Ba gọi video, mặt buồn hiu: “Cô Tư nói con tính bán dãy trọ hả con? Cô không cấm… Mà dãy đó cô gầy dựng từ hồi còn con gái. Người ta ở đó như người nhà. Con bán thiệt hả, cô buồn lắm nghen…”',
+    choices: [
+      { label: 'Dạ… để con nghĩ lại', effects: [{ mg: 'coba' }], result: 'Cô Ba không nói gì thêm, chỉ “ừ” một tiếng rồi cúp máy. Một lúc sau có tiếng gõ cửa…' },
+    ],
+  },
+  {
+    id: 'c4-ban-hut-nguoi', title: '{ai} gõ cửa', who: 'any', scheduled: true,
+    say: '{ai} đứng ngoài cửa, mắt đỏ hoe: “{mg:nanni}”{mg:dacBiet}',
+    choices: [
+      { label: 'Thôi, con giữ', effects: [{ mg: 'thoi' }], result: 'Chủ trọ nhắn anh Quân: “Thôi, em giữ.” Anh Quân nhắn lại: “Tiếc ghê, có gì gọi anh.” Sáng hôm sau cả dãy thở phào, Cô Ba gửi cái sticker trái tim.' },
+    ],
+  },
+
+  // ----- Chương 4 Bước 4B: tình huống theo khu (js/systems/areas.js sitEffect). area = id dãy (chỉ bốc khi tính cho dãy đó, vắng chủ thì quản lý gọi),
+  //   cal = tháng lịch, must = { months, day, unless } hẹn chắc mỗi năm (scheduled), dayFrom = bốc từ ngày đó (chuyện cuối tháng) -----
+  {
+    id: 'dh-nhap-hoc', area: 'dh', cal: [8, 9], title: 'Phụ huynh xin bớt giá', who: 'none', needEmpty: true, weight: 4, deadline: 2,
+    say: 'Một chị dắt con gái tới xem phòng, tay cầm giấy báo nhập học: “Con tui đậu rồi nè! Ở đây cả 4 năm luôn, chủ trọ bớt chút đỉnh cho sinh viên nha. Học là để đổi đời mà!”',
+    choices: [
+      { label: 'Giảm 5%, ký hợp đồng 12 tháng', effects: [{ area: 'nhapHoc' }], result: '{nguoiMoi} dọn vào {phongMoi}, hợp đồng 12 tháng. Chị phụ huynh dúi thêm bịch cam: “Gửi chủ trọ nha!”' },
+      { label: 'Giữ giá', lazy: true, effects: [{ area: 'nhapHocGia' }], result: 'Phụ huynh lắc đầu: “Để tui dắt con đi coi thêm vài chỗ.”' },
+    ],
+  },
+  {
+    id: 'dh-o-ghep', area: 'dh', title: 'Ba đứa ở ghép phòng {phong}', who: 'type:sinh-vien', oncePer: 'who', weight: 3, deadline: 3,
+    say: '{ai} rủ thêm hai đứa bạn: “Chủ trọ ơi, cho ba đứa tụi em ở chung {phong} nha, tụi em góp thêm tiền phòng. Sinh viên mà, ăn mì gói cũng là một loại trải nghiệm!”',
+    choices: [
+      { label: 'Cho ở ba người (tiền phòng +30%)', effects: [{ area: 'ghep' }, { happy: 4, to: 'who' }], result: 'Ba đứa dọn vô, chen chúc mà vui. Phòng hao nhanh gấp đôi, hàng xóm sát vách hơi khó chịu.' },
+      { label: 'Chỉ cho hai người (tiền phòng +15%)', lazy: true, effects: [{ area: 'ghep2' }, { happy: 1, to: 'who' }], result: '“Dạ, vậy một đứa ở chỗ khác.” Phòng {phong} giờ hai người.' },
+    ],
+  },
+  {
+    id: 'dh-thi', area: 'dh', cal: [12, 6], title: 'Xin giờ yên lặng mùa thi', who: 'none', minPeople: 3, cooldown: 3, weight: 4, deadline: 3,
+    say: 'Mùa thi tới, mấy bạn sinh viên gõ cửa: “Chủ trọ ơi, sau 10 giờ tối cho cả dãy giữ yên lặng được không? Qua môn là được, không cần điểm cao, mà ồn vầy là rớt thiệt á!”',
+    choices: [
+      { label: 'Treo bảng nội quy giờ yên lặng', effects: [{ area: 'quiet' }], result: 'Bảng treo ở cầu thang. Mấy người ồn ào làu bàu, còn lại cảm ơn rối rít. Mùa thi này hết ai than ồn.' },
+      { label: 'Kệ', lazy: true, effects: [], result: 'Tối nào cũng ồn. Sinh viên ôm sách ra quán cà phê ngồi.' },
+    ],
+  },
+  {
+    id: 'dh-he', area: 'dh', must: { months: [6], day: 5 }, scheduled: true, title: 'Hè về quê, xin giữ phòng', who: 'type:sinh-vien', deadline: 4,
+    say: 'Hè rồi, {ai} với mấy bạn sinh viên ôm balo: “Tụi em về quê hai tháng. Chủ trọ cho giữ phòng, trả nửa giá được hông? Tháng 8 tụi em lên lại liền!”',
+    choices: [
+      { label: 'Cho giữ phòng nửa giá 2 tháng', lazy: true, effects: [{ area: 'heGiu' }, { happy: 4, to: 'type:sinh-vien' }], result: 'Sinh viên gửi đồ lại, khoá cửa về quê. Hai tháng ít tiền mà tháng 8 khỏi tìm người.' },
+      { label: 'Không cho, trả phòng', effects: [{ area: 'heTra' }], result: 'Cuối tháng sinh viên dọn đồ về quê. Tháng 8 mùa nhập học tìm người mới.' },
+    ],
+  },
+  {
+    id: 'dh-ktx', area: 'dh', title: 'Trường mở ký túc xá mới', who: 'none', once: true, minM: 2, weight: 2, deadline: 3,
+    say: 'Tin trên nhóm sinh viên: trường mở thêm ký túc xá mới, giá rẻ bèo, có máy lạnh. Hai tháng tới người xem phòng chắc thưa hẳn.',
+    choices: [
+      { label: 'Giảm giá tháng đầu các phòng trống', effects: [{ area: 'ktxGiam' }], result: 'Bảng GIẢM GIÁ THÁNG ĐẦU dán khắp cổng. Ký túc xá rẻ thật mà 10 giờ đóng cổng, vẫn có người ghé.' },
+      { label: 'Kệ', lazy: true, effects: [{ area: 'ktx' }], result: 'Hai tháng tới người xem thưa thớt.' },
+    ],
+  },
+  {
+    id: 'kcn-khat', area: 'kcn', title: 'Xin khất tới ngày lương', who: 'none', minPeople: 3, dayFrom: 23, cooldown: 2, weight: 3, deadline: 2,
+    say: 'Gần cuối tháng, mấy anh chị công nhân rủ nhau qua: “Chủ trọ ơi, ngày 10 lương mới về. Cho tụi em khất tới ngày 10 nha, lương về là trả liền, không thiếu một đồng!”',
+    choices: [
+      { label: 'Cho khất tới ngày 10', lazy: true, effects: [{ area: 'khat' }], result: 'Mấy người cảm ơn rối rít. Ngày 10 lương về thì trả (có người lỡ tiêu mất).' },
+      { label: 'Đòi đủ cuối tháng', effects: [{ area: 'doi' }], result: 'Mấy người chạy vay mượn khắp nơi, mặt buồn hiu.' },
+    ],
+  },
+  {
+    id: 'kcn-tang-ca', area: 'kcn', title: 'Tăng ca về khuya gõ cổng', who: 'type:cong-nhan', nightGate: true, once: true, weight: 2, deadline: 3,
+    say: '{ai} gãi đầu: “Xưởng bắt tăng ca tới 11 giờ đêm, về tới cổng khoá rồi, đêm nào cũng phải gõ. Tăng ca thì mệt, mà không tăng ca thì… mệt hơn, vì nghèo!”',
+    choices: [
+      { label: 'Làm thêm chìa khoá cổng', cost: 300000, effects: [{ money: -300000 }, { area: 'keys' }, { happy: 3, to: 'type:cong-nhan' },
+        { chance: 0.15, yes: [{ money: -500000 }, { result: 'Mỗi người một chìa, hết gõ cổng. Mà có đêm ai quên khoá, mất cái xe đạp để ở sân, chủ trọ đền 500k.' }], no: [] }],
+        result: 'Mỗi người một chìa, về khuya tự mở. Hết gõ cổng.' },
+      { label: 'Thuê bảo vệ đêm', effects: [{ area: 'gate' }, { happy: 1, to: 'type:cong-nhan' }], result: 'Vô Tìm người làm, tuyển Bảo vệ đêm cho dãy này. Có người trực rồi thì hết gõ cổng.' },
+      { label: 'Kệ', lazy: true, effects: [{ area: 'gate' }, { happy: -2, to: 'type:cong-nhan' }], result: 'Đêm nào cũng có tiếng gõ cổng. Mỗi tháng công nhân lại bực thêm.' },
+    ],
+  },
+  {
+    id: 'kcn-ve-que', area: 'kcn', must: { months: [1], day: 4 }, scheduled: true, title: 'Về quê ăn Tết', who: 'none', minPeople: 1, deadline: 5,
+    say: 'Gần Tết, cả dãy xách giỏ về quê: “Chủ trọ giữ phòng giùm nha, ra Giêng tụi em lên lại!” Mà năm nào cũng có người ở quê luôn, kiếm việc gần nhà.',
+    choices: [
+      { label: 'Giữ phòng, có cọc là được', lazy: true, effects: [{ area: 'veQue' }], result: 'Ai cũng gửi chìa. Ra Giêng chắc vài người không lên lại (mất cọc).' },
+      { label: 'Tặng mỗi người 200k tiền xe', effects: [{ area: 'tienXe' }], result: 'Ai cũng cảm động: “Chủ trọ tâm lý quá!” Ra Giêng chắc ai cũng lên lại.' },
+    ],
+  },
+  {
+    id: 'kcn-cat-giam', area: 'kcn', title: 'Xưởng cắt giảm người', who: 'type:cong-nhan', once: true, minPeople: 3, minM: 1, weight: 2, deadline: 3,
+    say: '{ai} buồn so: “Xưởng cắt giảm rồi chủ trọ ơi, em với mấy người nữa mất việc. Đang chạy đi xin chỗ khác…” Ai cũng lo, có người tính về quê.',
+    choices: [
+      { label: 'Giảm 30% tiền phòng 2 tháng', effects: [{ area: 'catGiam' }], result: 'Mấy người rơm rớm: “Ơn này em nhớ.” Hai tháng ít tiền mà giữ được người.' },
+      { label: 'Cho khất tháng này', lazy: true, effects: [{ area: 'catKhat' }], result: 'Ghi sổ nợ. Có việc mới, ngày 10 có lương thì trả.' },
+      { label: 'Để họ đi', effects: [{ area: 'catDi' }], result: 'Cuối tháng mấy người dọn đi. Cả dãy buồn.' },
+    ],
+  },
+  {
+    id: 'kcn-xe-dua-don', area: 'kcn', title: 'Xe đưa đón bóp kèn lúc 5 giờ sáng', who: 'none', cooldown: 6, weight: 2, deadline: 3,
+    say: 'Xe đưa đón công nhân đậu ngay trước cổng từ 5 giờ sáng, nổ máy, bóp kèn. Mấy người làm ca đêm than: “Vừa chợp mắt là nghe tin tin! Ngủ chưa đủ 3 tiếng nữa.”',
+    choices: [
+      { label: 'Nhờ chú Lâm nói nhà xe dời chỗ', effects: [{ ifClose: ['chuLam', 30],
+        yes: [{ happy: 3, to: 'all' }, { result: 'Chú Lâm quen tài xế, nói một câu là xe dời ra đầu đường. Cả dãy ngủ ngon.' }],
+        no: [{ happy: -1, to: 'all' }, { result: 'Chú Lâm chưa thân mình mấy, nói qua loa cho có. Xe vẫn đậu đó.' }] }], result: '' },
+      { label: 'Kệ', lazy: true, effects: [{ happy: -2, to: 'all' }], result: 'Sáng nào cũng tin tin. Cả dãy ngáp dài.' },
+    ],
+  },
+  {
+    id: 'tt-pccc', area: 'tt', must: { months: [3], day: 8, unless: 'pccc' }, scheduled: true, title: 'Kiểm tra phòng cháy', who: 'none', deadline: 3,
+    say: 'Đoàn kiểm tra phòng cháy chữa cháy tới: “Phố trung tâm mà chưa có bình chữa cháy, đèn thoát hiểm, đầu báo khói? Lắp đủ đi, không là phạt.”',
+    choices: [
+      { label: 'Lắp đủ bình, đèn thoát hiểm', cost: 12000000, effects: [{ money: -12000000 }, { area: 'pccc' }, { happy: 2, to: 'all' }], result: 'Bình đỏ, đèn EXIT xanh sáng choang. Người thuê thấy yên tâm hẳn.' },
+      { label: 'Chịu phạt 5tr, lắp sau', lazy: true, effects: [{ money: -5000000 }, { rep: -0.2 }, { area: 'pcccPhat' }], result: 'Biên bản phạt dán ngay cổng, ai đi ngang cũng thấy. Ba tháng nữa đoàn quay lại.' },
+    ],
+  },
+  {
+    id: 'tt-gui-xe', area: 'tt', title: 'Bãi giữ xe tăng giá', who: 'none', once: true, minPeople: 2, weight: 3, deadline: 3,
+    say: 'Bãi giữ xe đầu phố tăng giá, người thuê than trong nhóm chat: “Tiền gửi xe sắp bằng tiền phòng rồi! Lương thì không tăng, chỉ có giá là tăng.”',
+    choices: [
+      { label: 'Bù một nửa (1,5tr/tháng, 6 tháng)', effects: [{ area: 'park' }], result: 'Người thuê thả tim tin nhắn. Sáu tháng tới mỗi tháng chủ trọ bù 1,5tr tiền gửi xe.' },
+      { label: 'Kệ', lazy: true, effects: [{ area: 'parkGrief' }], result: 'Người thuê than hoài. Sáu tháng tới ai cũng bực tiền gửi xe.' },
+    ],
+  },
+  {
+    id: 'tt-cong-ty', area: 'tt', title: 'Công ty xin thuê mấy phòng', who: 'none', once: true, needEmpty: 2, weight: 3, deadline: 3,
+    say: 'Chị nhân sự một công ty gần đó gọi: “Bên em cần chỗ ở cho nhân viên mới. Thuê luôn mấy phòng trống, trả trước 6 tháng, chủ trọ để giá 95% được không ạ?”',
+    choices: [
+      { label: 'Nhận (giá 95%, trả trước 6 tháng)', effects: [{ area: 'congTy' }], result: 'Ký liền {soPhong} phòng, nhận trước {tien}. Nhân viên mới dọn vào trong tuần.' },
+      { label: 'Không', lazy: true, effects: [], result: 'Chị nhân sự cảm ơn rồi gọi chỗ khác.' },
+    ],
+  },
+  {
+    id: 'tt-ngan-ngay', area: 'tt', title: 'Khách du lịch hỏi thuê một tuần', who: 'none', needEmpty: true, cooldown: 3, weight: 2, deadline: 2,
+    say: 'Hai bạn khách du lịch kéo vali hỏi: “Có phòng thuê một tuần không anh? Tụi em trả cao, chỉ cần chỗ ngủ gần phố đi bộ.”',
+    choices: [
+      { label: 'Cho thuê 7 đêm (gấp 1,5 giá ngày)', effects: [{ area: 'nganNgay' }], result: 'Khách trả {tien}. Đêm nào cũng về khuya, kéo vali lộc cộc, hàng xóm phòng bên khó chịu.' },
+      { label: 'Không', lazy: true, effects: [], result: 'Khách kéo vali đi tìm homestay.' },
+    ],
+  },
+  {
+    id: 'tt-review', area: 'tt', title: 'Review chê… thang máy', who: 'none', cooldown: 6, weight: 2, deadline: 3,
+    say: 'Trên nhóm review có bài một sao: “Thang máy hư hoài, chờ muốn xỉu!” …mà dãy trọ làm gì có thang máy. Bình luận bên dưới cười rần rần.',
+    choices: [
+      { label: 'Trả lời nhẹ nhàng', effects: [{ rep: 0.1 }], result: 'Chủ trọ trả lời: “Dãy mình chưa có thang máy, chỉ có cầu thang giúp bạn khoẻ mỗi ngày nha.” Ai đọc cũng khen chủ trọ có duyên.' },
+      { label: 'Im lặng', lazy: true, effects: [{ rep: -0.1 }], result: 'Bài nằm đó, người lạ đọc tưởng thật.' },
+    ],
+  },
+  // ----- Chương 4 Bước 4C: hàng xóm chính khu mới nhờ việc ({ local: { người: n } } thân, js/systems/locals.js) -----
+  {
+    id: 'dh-hoa-gui-xe', area: 'dh', face: 'coHoa', title: 'Cô Hoa xin gửi xe cơm qua đêm', who: 'none', cooldown: 8, weight: 2, deadline: 3,
+    say: 'Cô Hoa đẩy xe cơm tấm tới cổng: “Con ơi, chỗ cô hay để xe bị dẹp rồi. Cho cô gửi xe cơm trong sân dãy con qua đêm ít bữa được hông? Sáng 5 giờ cô lấy, không làm phiền ai đâu.”',
+    choices: [
+      { label: 'Cho gửi', effects: [{ local: { coHoa: 6 } }, { happy: -1, to: 'all' }], result: 'Sân hơi chật, sáng sớm có tiếng lạch cạch. Cô Hoa cảm ơn rối rít, bữa nào cũng dúi cho tụi nhỏ thêm miếng chả.' },
+      { label: 'Cho gửi, dặn nhẹ tay', effects: [{ local: { coHoa: 4 } }], result: '“Cô biết rồi, cô đẩy nhẹ hều.” Sáng ra cô dắt xe đi êm re.' },
+      { label: 'Sân chật, không cho', lazy: true, effects: [{ local: { coHoa: -3 } }], result: 'Cô Hoa gật đầu, đẩy xe đi gửi chỗ khác. Mấy bữa sau cô chào hơi nhạt.' },
+    ],
+  },
+  {
+    id: 'dh-hoa-no', area: 'dh', face: 'coHoa', faceOver: true, title: 'Sinh viên ăn thiếu cô Hoa', who: 'type:sinh-vien', cooldown: 8, weight: 2, deadline: 3,
+    say: 'Cô Hoa ghé cổng, giở cuốn sổ: “{ai} bên con ăn thiếu cô 400 ngàn hai tháng rồi. Cô không đòi gắt, mà con nói giùm cô một tiếng nghen.”',
+    choices: [
+      { label: 'Trả giùm một nửa', cost: 200000, effects: [{ money: -200000 }, { local: { coHoa: 5 } }, { happy: 4, to: 'who' }], result: 'Cô Hoa gạch sổ một nửa. {ai} đỏ mặt cảm ơn chủ trọ, hứa có lương làm thêm là trả nốt.' },
+      { label: 'Nhắc {ai} trả', effects: [{ local: { coHoa: 2 } }, { happy: -2, to: 'who' }], result: '{ai} hơi quê nhưng cuối tuần cũng ra trả cô Hoa. Cô cười: “Vậy là được rồi.”' },
+      { label: 'Chuyện riêng, kệ', lazy: true, effects: [{ local: { coHoa: -3 } }], result: 'Cô Hoa thở dài, gấp sổ lại. Từ đó cô bớt ghi sổ cho sinh viên dãy mình.' },
+    ],
+  },
+  {
+    id: 'kcn-lam-xe', area: 'kcn', face: 'chuLam', title: 'Chú Lâm xin đậu xe ôm trước cổng', who: 'none', cooldown: 8, weight: 2, deadline: 3,
+    say: 'Chú Lâm dắt xe tới: “Bến cũ bị dẹp rồi con. Cho chú đậu xe ôm trước cổng dãy con, chú ngồi chờ khách. Có chú ngồi đây, trộm nó cũng ngán.”',
+    choices: [
+      { label: 'Cho đậu, mời ly trà', effects: [{ local: { chuLam: 6 } }], result: 'Chú Lâm kê cái ghế nhựa trước cổng. Tối có chú ngồi, cả dãy thấy yên tâm.' },
+      { label: 'Cho đậu, nhớ chừa lối đi', effects: [{ local: { chuLam: 4 } }], result: '“Chú biết mà, chú đậu sát vách.” Lối đi vẫn rộng.' },
+      { label: 'Không cho', lazy: true, effects: [{ local: { chuLam: -3 } }], result: 'Chú Lâm dắt xe ra đầu đường. Gặp mình chú gật đầu, không nói gì.' },
+    ],
+  },
+  {
+    id: 'kcn-lam-om', area: 'kcn', face: 'chuLam', title: 'Chú Lâm đau lưng nghỉ chạy', who: 'none', cooldown: 10, weight: 2, deadline: 3,
+    say: 'Mấy bữa nay không thấy chú Lâm. Công nhân trong dãy kể: “Chú đau lưng nằm nhà, không chạy xe được. Chú sống một mình à chủ trọ.”',
+    choices: [
+      { label: 'Mua thuốc, gửi tiền', cost: 500000, effects: [{ money: -500000 }, { local: { chuLam: 10 } }, { happy: 2, to: 'type:cong-nhan' }], result: 'Chú Lâm cầm bịch thuốc, mắt đỏ hoe: “Chú chạy xe hai chục năm, chưa chủ trọ nào ghé thăm chú.” Công nhân trong dãy kể nhau nghe.' },
+      { label: 'Ghé hỏi thăm', effects: [{ local: { chuLam: 4 } }], result: 'Ngồi nói chuyện một lúc, chú Lâm vui hẳn. Tuần sau chú chạy lại.' },
+      { label: 'Bận, để sau', lazy: true, effects: [{ local: { chuLam: -2 } }], result: 'Tuần sau chú Lâm chạy lại, lưng còn khòm khòm.' },
+    ],
+  },
+  {
+    id: 'tt-tram-su-kien', area: 'tt', face: 'chiTram', title: 'Chị Trâm nhờ dán bảng sự kiện', who: 'none', cooldown: 8, weight: 2, deadline: 3,
+    say: 'Chị Trâm cầm tấm bảng: “Toà chị cuối tuần có ngày hội tuyển dụng. Cho chị dựng bảng trước cổng dãy em ba ngày nha. Người thuê bên em ai muốn đổi việc thì ghé luôn.”',
+    choices: [
+      { label: 'Cho dựng, báo người thuê', effects: [{ local: { chiTram: 6 } }, { happy: 2, to: 'type:van-phong' }], result: 'Mấy bạn văn phòng trong dãy ghé ngày hội, có bạn được mời phỏng vấn. Chị Trâm nháy mắt: “Nhờ em đó.”' },
+      { label: 'Cho dựng', effects: [{ local: { chiTram: 4 } }], result: 'Bảng dựng ba ngày, người qua lại tấp nập. Chị Trâm cảm ơn.' },
+      { label: 'Cổng hẹp, không cho', lazy: true, effects: [{ local: { chiTram: -3 } }], result: 'Chị Trâm dựng bảng chỗ khác, gặp mình chỉ cười xã giao.' },
+    ],
+  },
+  {
+    id: 'tt-tram-mua', area: 'tt', face: 'chiTram', title: 'Mưa lớn, nhân viên toà bên trú nhờ', who: 'none', season: ['mua'], cooldown: 6, weight: 2, deadline: 2,
+    say: 'Mưa như trút lúc tan ca. Chị Trâm dẫn mấy bạn nhân viên chạy qua: “Em ơi cho tụi chị trú nhờ dưới mái hiên dãy em chút, xe để ngoài ướt hết rồi.”',
+    choices: [
+      { label: 'Mở cổng, pha trà nóng', cost: 100000, effects: [{ money: -100000 }, { local: { chiTram: 6 } }], result: 'Mấy bạn ngồi uống trà, ngó quanh: “Ở đây cũng được ghê ta.” Chị Trâm nói nhỏ: “Bữa nào chị giới thiệu tụi nó qua.”' },
+      { label: 'Cho trú dưới mái hiên', effects: [{ local: { chiTram: 3 } }], result: 'Mưa tạnh, mọi người cảm ơn rồi về.' },
+      { label: 'Đóng cổng (giờ này ai cũng mệt)', lazy: true, effects: [{ local: { chiTram: -3 } }], result: 'Chị Trâm dẫn mọi người chạy qua mái hiên tiệm bên cạnh.' },
+    ],
+  },
 ];
+
+// Số liệu tình huống khu (Chương 4 Bước 4B, js/systems/areas.js)
+DTC.data.areaSits = {
+  nhapHocCut: 0.05, nhapHocTake: 0.5,   // dh-nhap-hoc: giảm 5% ký 12 tháng · giữ giá thì 50% vẫn thuê
+  ghepRaise: 0.3,                       // dh-o-ghep: ba người +30% (hai người +15%)
+  ktxViewers: 0.6,                      // dh-ktx: người xem ×0,6 trong 2 tháng
+  veQue: 0.25, veQueGift: 0.1, tienXe: 200000,   // kcn-ve-que: ai không lên lại (giữ phòng / tặng tiền xe)
+  catCut: 0.3,                          // kcn-cat-giam: giảm 30% tiền phòng 2 tháng
+  pcccAgain: 3,                         // tt-pccc: chịu phạt thì mấy tháng sau đoàn quay lại
+  park: 1500000, parkMonths: 6,         // tt-gui-xe: bù 1,5tr mỗi tháng, 6 tháng
+  congTyPrice: 0.95,                    // tt-cong-ty: giá 95%, trả trước 6 tháng
+  nganNgayMul: 1.5,                     // tt-ngan-ngay: gấp 1,5 giá ngày
+};

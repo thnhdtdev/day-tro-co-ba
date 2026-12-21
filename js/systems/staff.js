@@ -151,7 +151,7 @@
       const m = DTC.state.time.m;
       for (const id of this.ids()) {
         const x = S().list[id], a = this.wageFor(id, x.days);
-        if (a > 0) DTC.Economy.add(-a, 'Lương ' + this.callOf(id) + ' (' + x.days + ' ngày)', 'nguoiLam');
+        if (a > 0) DTC.Economy.add(-a, 'Lương ' + this.callOf(id) + ' (' + x.days + ' ngày' + (DTC.Props && DTC.Props.many ? ', ' + DTC.Props.short() : '') + ')', 'nguoiLam');   // Chương 4: ghi rõ dãy nào
         x.days = 0;
         if (x.quitAt != null && x.quitAt <= m) { x.days = 0; this.fire(id, 'nghi'); }
       }
@@ -188,8 +188,9 @@
     },
 
     // Treo máy: chuyện nhỏ (chỉ một người thuê, tiền ≤ 1tr) quản lý chọn lựa chọn tốt nhất. Trả số thứ tự hoặc null.
-    bestChoice(x, inst) {
-      if (!this.here('quanly') || !inst || !inst.who || !x.choices || x.who === 'none' || inst.other) return null;
+    //   anyTime (Chương 4, dãy vắng chủ): quản lý có làm là được, khỏi xét giờ có mặt
+    bestChoice(x, inst, anyTime) {
+      if (!(anyTime ? this.has('quanly') : this.here('quanly')) || !inst || !inst.who || !x.choices || x.who === 'none' || inst.other) return null;
       const small = D().quanly.small, n = DTC.Tenants.list().length;
       const out = effs => (effs || []).reduce((a, e) => a + Math.max(0, -(e.money || 0)), 0);
       if (x.choices.some(c => (c.cost || 0) > small || out(c.effects) > small)) return null;

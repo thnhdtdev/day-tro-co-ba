@@ -61,6 +61,7 @@ button { font: inherit; cursor: pointer; background: none; color: inherit; borde
 .px-icon.hood   { width: calc(var(--u) * 7.15px); height: calc(var(--u) * 5.85px); background-image: var(--px-hood); }
 .px-icon.tim    { width: calc(var(--u) * 4.55px); height: calc(var(--u) * 4.55px); background-image: var(--px-tim); }
 .px-icon.xe     { width: calc(var(--u) * 6.5px); height: calc(var(--u) * 5.2px); background-image: var(--px-xe); }
+.px-icon.map    { width: calc(var(--u) * 7.8px); height: calc(var(--u) * 6px); background-image: var(--px-map); }
 .px-icon.lam    { width: calc(var(--u) * 5.2px); height: calc(var(--u) * 6.5px); background-image: var(--px-lam); }
 
 /* ---------- Ô chỉ số và nút ---------- */
@@ -1279,3 +1280,102 @@ button.sd-card:hover { border-color: #b98a4f; }
 .iv-trait { color: #6a4fb0; }
 .iv-old { margin-top: calc(var(--u) * 1.5px); color: #a8362f; }
 .iv-later { display: block; margin: calc(var(--u) * 1.5px) auto 0; }
+
+/* ---------- Bản đồ: đi giữa các dãy trọ (Chương 4, js/ui/map.js): bản đồ pixel + tên từng nơi đè lên + ô thông tin ---------- */
+#map { z-index: 24; }
+.map-card { width: min(94vw, 560px); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.map-board { position: relative; width: 100%; aspect-ratio: 200 / 120; border: 3px solid #3a2a22; border-radius: 8px; overflow: hidden; background: #d9cfbd; }
+.map-board canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.map-pin { position: absolute; transform: translateX(-50%); padding: 1px 6px; border: 2px solid #3a2a22; border-radius: 6px;
+  background: #fffaf0; color: #3a2a22; font-size: 12px; font-weight: 800; line-height: 1.25; white-space: nowrap; box-shadow: 0 2px 0 rgba(58,42,34,0.35); }
+.map-pin.sel { background: #ffd166; }
+.map-pin.right { transform: translateY(-50%); }
+.map-pin.here::before { content: '📍'; margin-right: 2px; }
+.map-pin:disabled { opacity: 1; cursor: default; }
+.map-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 2px solid #d9c3a3; border-radius: 10px; background: #fffaf0; }
+.map-row.here { border-color: #d9a441; background: #fff1cf; }
+.map-words { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.map-words b { font-size: 16px; color: #3a2a22; }
+.map-words span { font-size: 13px; color: #8a6d55; }
+.map-row .big-btn { flex: none; }
+.map-here { flex: none; font-size: 13px; font-weight: 800; color: #b07a1f; }
+.map-note { margin: 0; font-size: 13px; color: #b0503a; }
+.map-hint { margin: 0; font-size: 12px; color: #8a6d55; }
+.map-foot { display: flex; justify-content: flex-end; }
+.map-pin.sale { background: #efe7da; color: #6b5545; border-style: dashed; }
+.map-pin.sale.sel { background: #ffd166; color: #3a2a22; }
+.map-pin.alert::after { content: ' !'; color: #e5534b; }
+
+/* ---------- Thẻ dãy bán lại (Chương 4, js/ui/branch-card.js) ---------- */
+#branch { z-index: 25; }
+.branch-card { width: min(94vw, 520px); max-height: 92vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.bc-head { display: flex; align-items: center; gap: 10px; }
+.bc-head img, .bc-head canvas { flex: none; }
+.bc-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bc-title h2 { margin: 0; }
+.bc-title span { font-size: 13px; color: #8a6d55; }
+.bc-scene { display: block; width: 100%; max-width: 360px; aspect-ratio: 200 / 106; margin: 0 auto; image-rendering: pixelated; border-radius: 8px; border: 2px solid #d9c4a0; }
+.bc-say { margin: 0; padding: 8px 10px; border-radius: 10px; background: #fff1cf; color: #5a4636; font-style: italic; font-size: 14px; }
+.bc-list { display: flex; flex-direction: column; gap: 4px; }
+.bc-row { display: flex; gap: 10px; font-size: 14px; line-height: 1.35; }
+.bc-k { flex: none; width: 112px; color: #8a6d55; }
+.bc-v { flex: 1; font-weight: 700; color: #3a2a22; }
+.bc-price { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 10px; border: 2px solid #d9a441; border-radius: 10px; background: #fffaf0; }
+.bc-price b { font-size: 20px; color: #b0444f; }
+.bc-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.bc-foot .big-btn { flex: 1 1 auto; min-width: 0; padding: 0 calc(var(--u) * 3px); }
+.bc-foot .big-btn.alt { flex: 0 0 auto; min-width: calc(var(--u) * 20px); }
+.bc-note { margin: 0; font-size: 13px; color: #b0503a; }
+.bc-hint { margin: 0; font-size: 13px; color: #8a6d55; }
+.hud-prop { margin-left: 4px; font-size: 0.75em; opacity: 0.8; }
+
+/* Chương 4: khối "Quản lý thu" của dãy vắng chủ trong bảng tổng kết tháng (js/ui/month-end.js) */
+.me-away { margin: calc(var(--u) * 6px) 0; padding: calc(var(--u) * 5px) calc(var(--u) * 7px); border: 2px solid #c9b48f; border-radius: 8px; background: #fbf3e2; }
+.me-away-h { display: flex; align-items: center; gap: calc(var(--u) * 5px); margin-bottom: calc(var(--u) * 3px); }
+.me-away-h img, .me-away-h canvas { flex: none; border-radius: 6px; }
+.me-away-r { font-size: 0.92em; line-height: 1.35; color: #5b4636; }
+
+/* Chương 4 Bước 3B: quản lý gọi điện từ dãy vắng chủ (js/ui/situation-ui.js, ui.js cls 'call') — khung điện thoại */
+#modal.call .modal-card {
+  border: calc(var(--u) * 2.5px) solid #262632;
+  border-radius: calc(var(--u) * 7px);
+  box-shadow: 0 0 0 calc(var(--u) * 0.8px) #5a5a6e, 0 calc(var(--u) * 2px) 0 rgba(0, 0, 0, 0.35);
+  padding-top: calc(var(--u) * 8px);
+  position: relative;
+}
+#modal.call .modal-card::before {
+  content: ''; position: absolute; top: calc(var(--u) * 2.6px); left: 50%; transform: translateX(-50%);
+  width: calc(var(--u) * 18px); height: calc(var(--u) * 2px); border-radius: calc(var(--u) * 1px); background: #262632;
+}
+#modal.call .modal-face { border-radius: 50%; box-shadow: 0 0 0 calc(var(--u) * 1px) #5fbf7a; animation: call-ring 1.2s ease-in-out infinite; }
+#modal.call #modal-title { color: #2f7d4a; }
+@keyframes call-ring { 0%, 100% { box-shadow: 0 0 0 calc(var(--u) * 1px) #5fbf7a; } 50% { box-shadow: 0 0 0 calc(var(--u) * 2.2px) rgba(95, 191, 122, 0.35); } }
+
+/* Chương 4 Bước 3C: xem nhanh dãy vắng chủ trên Bản đồ (js/ui/map.js quick) */
+.map-quick { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 2px dashed #d9c3a3; border-radius: 10px; background: #fffdf7; }
+.mq-h { margin-top: 4px; font-size: 13px; font-weight: 900; color: #3a2a22; }
+.mq-line { display: flex; gap: 6px; font-size: 13px; line-height: 1.35; color: #5a4535; }
+.mq-ic { flex: none; width: 18px; text-align: center; }
+.mq-line.warn { color: #b0503a; }
+.mq-line.alert { color: #c0392b; font-weight: 700; }
+.map-quick .big-btn.small { align-self: flex-start; }
+.mq-keep { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 24px; }
+.mq-keep .btn { font-size: 13px; padding: 3px 10px; }
+
+/* Chương 4 Bước 7A: Quản lý / Album theo dãy */
+.mg-days { margin: calc(var(--u) * 2px) 0 calc(var(--u) * 1px); flex-wrap: wrap; }
+.mg-days-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(var(--u) * 2px); margin-top: calc(var(--u) * 2px); }
+.mg-day.here { border-color: #2f8f6f; box-shadow: inset 0 0 0 calc(var(--u) * 0.5px) #2f8f6f; }
+.mg-day-head { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 2px); }
+.mg-day-head b { font-size: 1.05em; }
+.mg-day-head span { font-size: 0.8em; color: #7a6a52; text-align: right; }
+.mg-day-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 1px); margin: calc(var(--u) * 1.5px) 0; }
+.mg-day-n { display: flex; flex-direction: column; align-items: center; padding: calc(var(--u) * 1px) 0; border-radius: calc(var(--u) * 1.5px); background: #f6ecd9; }
+.mg-day-n b { font-size: 1.05em; }
+.mg-day-n span { font-size: 0.72em; color: #7a6a52; }
+.mg-day-n.good b { color: #2f8f6f; }
+.mg-day-n.bad b { color: #c0392b; }
+.mg-tsub.bad { color: #c0392b; }
+.ts-room.off { cursor: default; opacity: 0.85; }
+.ts-room.off:hover { border-color: #ead9b8; }
+@media (max-width: 600px) { .mg-days-grid { grid-template-columns: 1fr; } }

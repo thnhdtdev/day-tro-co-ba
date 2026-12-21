@@ -71,7 +71,7 @@
 
     // ----- Sửa -----
     // Giá sửa hư vặt (V2: ông Năm dạy sửa đồ thì rẻ hơn)
-    breakCost(kind) { return kind ? Math.round(kind.cost * DTC.Specials.repairMul * DTC.Hood.repairMul / 10000) * 10000 : 0; },   // ông Năm dạy sửa · thân cô Tư
+    breakCost(kind) { return kind ? Math.round(kind.cost * DTC.Specials.repairMul * DTC.Hood.repairMul * DTC.Areas.fixMul / 10000) * 10000 : 0; },   // Chương 4: Phố Trung Tâm ×1,3   // ông Năm dạy sửa · thân cô Tư
     fixBreak(roomId, kindId) {
       const r = DTC.House.get(roomId), kind = UP.breakdowns.find(b => b.id === kindId);
       const cost = this.breakCost(kind);
@@ -93,7 +93,7 @@
     },
     // Sửa chữa làm lại được nhiều lần (sửa chữa cơ bản: độ bền lên 80)
     // Giá sửa chữa lớn (chú Bốn thợ sửa: rẻ hơn 20%)
-    repairPrice(x) { return Math.round(x.price * DTC.Staff.repairMul / 10000) * 10000; },
+    repairPrice(x) { return Math.round(x.price * DTC.Staff.repairMul * DTC.Areas.fixMul / 10000) * 10000; },
     repair(roomId, id) {
       const r = DTC.House.get(roomId), x = UP.repairs.find(p => p.id === id), price = x && this.repairPrice(x);
       if (!r || !x || DTC.state.money < price || (x.setDur && r.durability >= x.setDur)) return false;
@@ -175,7 +175,7 @@
         const t = r.tenant && DTC.Tenants.get(r.tenant);
         let w = t ? (DTC.Tenants.typeOf(t).wear || 4) + U.int(CD.wearRand[0], CD.wearRand[1]) : CD.emptyWear;
         if (t && t.traits.includes('sach-se')) w = Math.ceil(w / 2);
-        w = Math.round(w * DTC.Staff.wearMul);                 // chị Út dọn vệ sinh: hao chậm 30%
+        w = Math.round(w * DTC.Staff.wearMul * DTC.Areas.wearMul(t));   // chị Út dọn vệ sinh: hao chậm 30% · ở ghép 3 người hao ×2
         const from = r.durability;
         r.durability = Math.max(0, r.durability - w);
         rep.wear.push({ room: r.id, from, to: r.durability });

@@ -3,7 +3,7 @@
 //             · kiểu sự kiện { on, match } (đạt khi sự kiện khớp, không xét lại được: ván cũ chưa có thì thôi).
 //   3 giây đầu sau khi vào ván (vừa tải bản lưu / ván mới / tham số thử) thì ghi lặng lẽ, không hiện khung (vẫn có chữ "Mới" trong bảng).
 //   Không thưởng tiền.
-// state.ach = { got: { id: tháng đạt }, fresh: [id chưa xem], n: { cuoi (số đám cưới), sach (số tháng liền không ai nợ tiền phòng) } }
+// state.ach = { got: { id: tháng đạt }, fresh: [id chưa xem], n: { cuoi (số đám cưới), sach (số tháng liền không ai nợ tiền phòng), trip (chuyến đi giữa các dãy, Chương 4) } }
 (function () {
   const D = () => DTC.data.achieve;
   const H = () => DTC.state.home;
@@ -26,6 +26,9 @@
   const stay = t => t.to != null ? t.to - t.from : S().time.m - (t.since || 0);
   const full = n => { const built = DTC.House.builtLayouts().length; return built >= n && S().rooms.filter(r => r.tenant).length + DTC.Kiosk.fillCount >= built; };
   const lifeEv = id => ({ on: 'life:change', match: e => e.change && e.change.id === id });
+  const own2 = () => { const b = S().branch; return b && b.own && DTC.Props.has(b.own) ? b.own : null; };   // Chương 4: dãy thứ hai
+  const mark = () => { const m = S().milestone; return m && m.mark ? m.mark.id : null; };
+  const broker = () => { const m = S().milestone; return m && m.broker ? m.broker.answer : null; };
   const DAY = {
     'd-mo-hang': { ok: () => everyone().some(t => !FIRST.includes(t.id)), on: 'viewer:accepted' },
     'd-kin-phong': { ok: () => full(4) },
@@ -75,6 +78,21 @@
     'd-gan-ga': { ok: () => DTC.Chapters.n >= 3 && DTC.BigEvents.metroRunning },
     'd-giu-nghia': { ok: () => !!(S().flags && S().flags.giuNghia) },
     'd-chuong-3': { ok: () => !!(S().chapter && S().chapter.done[3] && S().chapter.done[3].ok) },
+    // Hai dãy (Chương 4, Bước 7C)
+    'd-hai-day': { ok: () => !!own2() },
+    'd-sinh-vien': { ok: () => own2() === 'dh' && !!S().branch.full },
+    'd-cong-nhan': sit('c4-ban-giao-kcn', 0),
+    'd-pho-sang': { ok: () => own2() === 'tt' && DTC.Props.of('tt').rep >= 4.5 },
+    'd-tx-minh': { ok: () => !!(S().rival && S().rival.sold) },
+    'd-quan-ly': { val: () => { const id = own2(); if (!id) return 0; const q = DTC.Props.run(id, () => DTC.Staff.get('quanly')); return q ? S().time.m - q.since : 0; } },
+    'd-di-ve': { val: () => N('trip') },
+    'd-chuong-4': { ok: () => !!(S().chapter && S().chapter.done[4] && S().chapter.done[4].ok) },
+    // Cột mốc (Chương 4 Bước 6)
+    'd-ong-trum': { ok: () => mark() === 'trum' },
+    'd-co-tam': { ok: () => mark() === 'tam' || (mark() === 'trum' && !!S().milestone.mark.both) },
+    'd-nam-4': { ok: () => !!mark() },
+    'd-giu-nha': { ok: () => broker() === 'giu' },
+    'd-suyt-ban': { ok: () => broker() === 'hut' },
   };
   const RULE = {
     ...DAY,
@@ -117,8 +135,9 @@
   const CHECK = ['day:start', 'month:start', 'tenant:in', 'tenant:out', 'rep:change', 'hood:change', 'rival:mode', 'shop:open', 'shop:upgrade',
     'kiosk:rent', 'build:done', 'chapter:start', 'chapter:end', 'life:change', 'life:merge', 'spot:rent', 'home:buy', 'home:tier', 'home:rank', 'home:xom', 'home:owned', 'home:paint', 'place:change', 'home:met', 'pet:new', 'pet:bond',
     'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title',
-    'staff:change', 'furnish:change', 'apt:ready', 'shared:upgrade', 'metro:stage',
-    'hire:take', 'hire:up', 'shop:hire'];                                                              // Tìm người làm                   // Chương 3
+    'staff:change', 'furnish:change', 'apt:ready', 'shared:upgrade', 'metro:stage',             // Chương 3
+    'hire:take', 'hire:up', 'shop:hire',                                                         // Tìm người làm
+    'branch:own', 'prop:change', 'rival:sold', 'milestone:mark', 'milestone:broker'];             // Chương 4
 
   const QUIET = 3000;
   let quietUntil = 0;          // vào ván chưa được 3 giây: ghi lặng lẽ
@@ -143,6 +162,7 @@
       // Bộ đếm (đăng ký trước CHECK để xét lại thấy số mới): đám cưới; số tháng liền không ai nợ tiền phòng (xét đầu tháng, sau khi thu tiền)
       const bump = (k, v) => { if (this.ready) { const n = DTC.state.ach.n || (DTC.state.ach.n = {}); n[k] = v == null ? (n[k] || 0) + 1 : v; } };
       DTC.on('life:change', e => { if (e.change && e.change.id === 'cuoi') bump('cuoi'); });
+      DTC.on('prop:travel', () => bump('trip'));                                // Chương 4: số chuyến đi qua lại giữa các dãy
       DTC.on('month:start', () => { const L = ten(); if (this.ready) bump('sach', L.length && L.every(t => !t.owedMonths) ? N('sach') + 1 : 0); });
       for (const ev of CHECK) DTC.on(ev, () => this.check());
       // Vừa vào ván: ghi lặng lẽ những gì đã đạt sẵn (ván cũ, tham số thử). Xét lại sau 1,5 giây (tham số thử đã dựng xong).

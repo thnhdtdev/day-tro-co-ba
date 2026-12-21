@@ -10,6 +10,8 @@ DTC.data.achieve = {
       { id: 'doi', name: 'Cuộc đời trong dãy' },
       { id: 'pho', name: 'Hẻm 47, làm ăn' },
       { id: 'ga', name: 'Metro về hẻm' },
+      { id: 'hai', name: 'Hai dãy' },
+      { id: 'moc', name: 'Cột mốc' },
     ] },
     { id: 'nha', name: 'Nhà mình', secs: [
       { id: 'nha', name: 'Nhà cửa' },
@@ -79,6 +81,21 @@ DTC.data.achieve = {
     { id: 'd-gan-ga', group: 'day', sec: 'ga', name: 'Gần ga 5 phút', text: 'Metro chạy thật.' },
     { id: 'd-giu-nghia', group: 'day', sec: 'ga', name: 'Giữ nghĩa', text: 'Metro chạy mà vẫn giữ giá cho người cũ.' },
     { id: 'd-chuong-3', group: 'day', sec: 'ga', name: 'Chương 3 trọn vẹn', text: 'Đạt hết mục tiêu Chương 3.' },
+    // Hai dãy (Chương 4, Bước 7C). Ba cái theo khu chỉ đạt được với khu đã chọn: chơi ván khác để gom đủ
+    { id: 'd-hai-day', group: 'day', sec: 'hai', name: 'Chủ hai dãy', text: 'Sang lại dãy trọ thứ hai.' },
+    { id: 'd-sinh-vien', group: 'day', sec: 'hai', name: 'Sinh viên cả dãy', text: 'Dãy Làng Đại Học kín phòng.' },
+    { id: 'd-cong-nhan', group: 'day', sec: 'hai', name: 'Công nhân tình nghĩa', text: 'Xoá nợ cho người công nhân còn nợ từ thời chú Tâm.' },
+    { id: 'd-pho-sang', group: 'day', sec: 'hai', name: 'Phố sang', text: 'Dãy Phố Trung Tâm lên 4,5 sao.' },
+    { id: 'd-tx-minh', group: 'day', sec: 'hai', name: 'Trọ Xanh của mình', text: 'Sang lại Trọ Xanh của chú Hai.' },
+    { id: 'd-quan-ly', group: 'day', sec: 'hai', name: 'Quản lý tin cậy', text: 'Quản lý ở dãy thứ hai làm đủ 6 tháng.', need: 6 },
+    { id: 'd-di-ve', group: 'day', sec: 'hai', name: 'Đi đi về về', text: 'Chạy qua lại giữa các dãy 30 chuyến.', need: 30 },
+    { id: 'd-chuong-4', group: 'day', sec: 'hai', name: 'Chương 4 trọn vẹn', text: 'Đạt hết mục tiêu Chương 4.' },
+    // Cột mốc năm thứ tư (Chương 4 Bước 6, data/milestone.js)
+    { id: 'd-ong-trum', group: 'day', sec: 'moc', name: 'Ông trùm hẻm 47', text: 'Hết Chương 4: có hai dãy, hết nợ ngân hàng trước khi Cô Ba về 2 tháng, cả hai dãy từ 4 sao.' },
+    { id: 'd-co-tam', group: 'day', sec: 'moc', name: 'Chủ trọ có tâm', text: 'Hết Chương 4: hẻm 47 từ 4,5 sao, có người ở với mình từ 3 năm.' },
+    { id: 'd-nam-4', group: 'day', sec: 'moc', name: 'Năm thứ tư', text: 'Làm chủ trọ tròn bốn năm, Cô Ba về thăm.' },
+    { id: 'd-giu-nha', group: 'day', sec: 'moc', name: 'Giữ nhà cho Cô Ba', text: 'Anh Quân trả giá cao mà vẫn không bán hẻm 47.' },
+    { id: 'd-suyt-ban', group: 'day', sec: 'moc', name: 'Suýt bán', text: 'Bấm Bán hẻm 47 rồi được cả xóm can lại.', secret: true },
 
     // ===== Nhà mình
     // Nhà cửa

@@ -21,6 +21,9 @@
 //   Cô Ba:     chao, meo (mẹo), chuyenCu (kể chuyện cũ), nhanXetTot / nhanXetVua / nhanXetXau (cuối tháng)
 DTC.data.lines = {
   chung: {
+    // Chương 4 Bước 6A: sau vụ anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js talkKind, people.js ngoiCua)
+    khongBan: ['Nghe nói chủ không bán, mừng ghê!', 'Chủ trọ giữ dãy cho Cô Ba, có tâm thiệt.', 'Tưởng phải dọn đi rồi chớ.', 'Tiền tỷ mà chủ không ham, nể ghê.', 'Ở đây tiếp, khỏi kiếm chỗ mới!'],
+    huTuong: ['Hú hồn, tưởng chủ bán thiệt.', 'Bữa đó tui lo mất ngủ luôn đó.', 'May mà chủ nghĩ lại.', 'Hôm trước tưởng phải ôm đồ đi rồi.', 'Thôi giờ yên tâm ở rồi.'],
     // Chương 3: tối ngồi sân thượng tầng 3 (js/systems/people.js sanThuong)
     sanThuong: ['Gió trên này mát ghê.', 'Ngồi đây coi đèn thành phố đã mắt.', 'Lên đây hóng gió là hết mệt.', 'Ước gì có ly trà đá.', 'Nhìn xuống hẻm thấy nhỏ xíu.', 'Ngồi đây nói chuyện xíu đi.'],
     chao: ['Chào chủ trọ!', 'Ăn cơm chưa đó?', 'Hôm nay nóng ghê ha.', 'Đi đâu đó?', 'Chủ trọ khoẻ hông?', 'Nay rảnh hả chủ trọ?'],
@@ -232,6 +235,12 @@ DTC.data.lines = {
     chao: ['Chủ trọ khoẻ hông?', 'Làm ly cà phê hông?', 'Bên chú hết phòng rồi.', 'Hai dãy mình hên ghê.'],
     motMinh: ['Phòng mới tinh nè!', 'Giá rẻ nhất hẻm nè!', 'Khách ơi, ghé coi phòng!', 'Mới sơn lại, đẹp chưa?'],
     khoe: ['Bên chú mới lắp máy lạnh hết.', 'Tháng này bên chú kín phòng.', 'Làm ăn mà, ai rẻ người ta ở.', 'Chú làm trọ ba chục năm rồi.'],
+  },
+  // Chương 4 Bước 5B: chị Diễm quản lý Ổ Mây (hood-scene.js đứng trước Ổ Mây thay chú Hai)
+  chiDiem: {
+    chao: ['Hi anh chị chủ trọ!', 'Ghé Ổ Mây uống trà nha!', 'Cuối tuần bên em có workshop.', 'Hàng xóm mình dễ thương ghê.'],
+    motMinh: ['Live tour phòng nè mọi người!', 'Khoá vân tay, quẹt là vô!', 'Phòng trắng tinh, lên hình xịn lắm.', 'Thả tim cho Ổ Mây nha!'],
+    khoe: ['Tuần này Ổ Mây full phòng rồi.', 'Bên em đóng tiền bằng app luôn.', 'Cư dân Ổ Mây toàn creator đó.', 'Clip tour phòng mới lên xu hướng.'],
   },
   // Chương 3: mùa metro thi công (viewing.js: người xem than đường đào)
   metro: {

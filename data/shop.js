@@ -60,7 +60,7 @@ DTC.data.shop = {
     { id: 'trungta', name: 'Trứng gà ta', unit: 'quả', buy: 0, sell: 6000, cap: 30, pack: 1, pop: 1.5, qty: [2, 6], life: 8, home: 'v-ga', color: '#e8c89a', dark: '#b08a5a' },
   ],
   lines: [1, 3],             // khách mua mấy món khác nhau
-  customers: { base: 5, perTenant: 0.5, emptyMul: 0.35, kioskMul: 0.7 },
+  customers: { base: 5, perTenant: 0.5, emptyMul: 0.35, kioskMul: 0.7, awayMul: 0.8 },   // awayMul: Chương 4 chủ đứng dãy xa, người trông bán một mình
   patience: 8,
   queue: 4,
   tenantChance: 0.35,

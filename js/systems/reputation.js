@@ -34,7 +34,8 @@
       const s = DTC.state, recent = s.reviews.slice(-C.window);
       const w = recent.reduce((a, r) => a + r.weight, 0) || 1;
       const bonus = DTC.Upkeep && s.shared ? DTC.Upkeep.repBonus() : 0;        // cây xanh + đèn: +0,2 sao
-      s.rep = DTC.util.clamp(recent.reduce((a, r) => a + r.stars * r.weight, 0) / w + bonus + (s.repMod || 0), 1, 5);
+      const raw = recent.reduce((a, r) => a + r.stars * r.weight, 0) / w + (s.repMod || 0);
+      s.rep = DTC.util.clamp((DTC.Areas ? DTC.Areas.swing(raw) : raw) + bonus, 1, 5);   // Chương 4: Phố Trung Tâm sao lên xuống mạnh
     },
 
     // Đánh giá có chữ (người dọn đi để lại) — cho bảng tổng kết, sổ người thuê, nhóm review (Bước 6)

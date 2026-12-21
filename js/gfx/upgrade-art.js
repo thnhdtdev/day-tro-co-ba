@@ -142,7 +142,7 @@
   // ================= Vẽ lên cảnh: nâng cấp chung =================
   function shared(g, now) {
     const H = D(), U = DTC.Upkeep, top = H.ceilY, fc = H.feet.corridor;
-    const X0 = H.rooms[0].x, last = H.rooms[H.rooms.length - 1], X1 = last.x + last.w, G = H.gate, Y = H.yard;
+    const X0 = H.rooms[0].x, last = H.rooms[H.rooms.length - 1], X1 = last.x + last.w, G = DTC.Scene && DTC.Scene.gateBox ? DTC.Scene.gateBox() : H.gate, Y = H.yard;
     const lv = id => U.sharedLevel(id);
     const blink = (a, b, sp = 3) => (Math.floor(now * sp) % 2 ? a : b);
 

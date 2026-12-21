@@ -6,7 +6,12 @@
 //                    mural (tranh tường), suaRe (ông Năm dạy sửa đồ), viralUntil (clip Vy – Vân), runaway: [id] (bỏ trốn sáng mai) }
 // Người thuê thêm: special = { id, step (bước kế), at (tháng tới bước kế), tries, f: { cờ riêng }, done },
 //                 specialOf (người đi kèm: em Bin của anh Đạt, Vân), kin (người nhà: không ghép đôi), people (số người ở), leaveReason
-// Sự kiện: special:arrive { viewer } · special:runaway { tenants }
+// Chương 4 Bước 5A: người đặc biệt theo khu (data `area` = id dãy: Bảo dh, chị Lụa kcn, anh Leo tt). Tới xem 2–4 tháng sau khi có dãy đó
+//   (areaAt), chỉ khi mình đứng ở dãy đó (vắng thì hàng xóm chính nhắn, Bản đồ có dấu !). Chuỗi chuyện chạy ở mọi dãy (Props.run),
+//   tình huống ở dãy vắng chủ chờ mình tới (Away.big). Người đặc biệt hẻm 47 (chapter, không area) cũng chỉ ghé khi mình đứng hẻm 47.
+//   state.specials thêm: areaAt { dãy: tháng }, told { id: true }, refs [{ prop, type, n, season, intro }] (đàn em Bảo),
+//   stalls [{ id, prop, who, from, free }] (quán cơm chị Lụa: mặt bằng cuối tháng, cả dãy +1), fans [{ prop, type, mul, until }] (blog anh Leo)
+// Sự kiện: special:arrive { viewer } · special:runaway { tenants } · special:waiting { id, prop } (người khu mới chờ mình tới)
 (function () {
   const U = DTC.util, C = () => DTC.CONFIG.specials;
   const D = () => DTC.data.specials;
@@ -207,12 +212,99 @@
         ctx.result = fill('Ghép trật! {ai} với {nguoiKia} cãi nhau ngay bữa tối, giờ gặp nhau là quay mặt đi.', who, other);
       }
     },
+
+    // ----- Chương 4 · Bảo -----
+    'bao.raTruong': ({ t, ctx }) => {
+      if (!t) return;
+      const m = DTC.state.time.m, f = t.special.f;
+      t.happy = U.clamp(t.happy + 10, 0, 100);
+      t.leavingAt = m + 1; t.sudden = true; t.leaveReason = 'raTruong';
+      DTC.Reputation.shift(0.2);
+      DTC.Reviews.post(t, 'tot', 'Thủ khoa nghèo ở đây 4 năm, chủ trọ với cả dãy lo cho từng bữa. Đàn em nào lên thành phố học thì cứ tới đây!');
+      S().refs.push({ prop: DTC.Props.cur, type: 'sinh-vien', n: C().baoRefer, season: 'nhapHoc', intro: 'Em là đàn em của anh Bảo. Anh Bảo dặn lên thành phố là tới đây, chủ trọ tốt lắm.' });
+      if (f.tin) DTC.Economy.add(C().baoGift, 'Bảo gửi quà cảm ơn', 'khac');
+      note(t, 'Tốt nghiệp loại giỏi, đi làm kỹ sư');
+      ctx.result = fill('{ai} dọn đi cuối tháng sau, hứa mùa nhập học tới dẫn đàn em tới thuê.' + (f.tin ? ' Ba má {ai} còn gửi lên bao gạo, thùng xoài và phong bì ' + U.moneyShort(C().baoGift) + ' cảm ơn chủ trọ.' : ''), t);
+    },
+    'bao.veQue': ({ t }) => {
+      if (!t) return;
+      t.leavingAt = DTC.state.time.m; t.sudden = true; t.leaveReason = 'boHoc';
+      note(t, 'Bỏ học về quê');
+    },
+
+    // ----- Chương 4 · chị Lụa -----
+    'lua.to': ({ e, t, ctx }) => {
+      if (!t) return;
+      const mul = e.full ? 1 : 1 - C().luaCut, f = t.special.f, team = [];
+      for (const src of C().luaTeam) {
+        const room = emptyNear(t);
+        if (!room) break;
+        const x = addCompanion(t, Object.assign({ type: 'cong-nhan', traits: [], look: {} }, src), room, mul);
+        DTC.Neighbors.addRel(t.id, x.id, 5);
+        team.push(x);
+      }
+      for (const a of team) for (const b of team) if (a.id < b.id) DTC.Neighbors.addRel(a.id, b.id, 4);
+      f.to = team.map(x => x.id); f.tin = true;
+      if (!e.full) {
+        t.rent = Math.round(t.rent * mul / 10000) * 10000;
+        for (const x of [t].concat(team)) DTC.Contracts.sign(x, 12);
+      }
+      note(t, 'Dẫn ' + team.length + ' người trong tổ tới thuê');
+      ctx.result = !team.length ? 'Phòng trống vừa có người thuê mất. Chị Lụa hẹn khi nào trống dẫn tụi nhỏ tới.'
+        : team.map(x => x.call + ' (' + x.room + ')').join(', ').replace(/^./, c => c.toUpperCase()) + ' dọn vào trong tuần' + (e.full ? '.' : ', cả ba ký hợp đồng 12 tháng, bớt 10%.') + ' Hành lang rộn tiếng cười, tối nào cũng có nồi cơm chung.';
+    },
+    'lua.khat': ({ t }) => { for (const x of luaTeam(t)) { x.deal = { m: DTC.state.time.m, kind: 'khat' }; x.happy = U.clamp(x.happy + 8, 0, 100); } },
+    'lua.tien': ({ t, ctx }) => {
+      const team = luaTeam(t), total = team.length * C().luaMarket;
+      if (total) DTC.Economy.add(-total, 'Gửi tổ chị Lụa tiền đi chợ', 'khac');
+      for (const x of team) x.happy = U.clamp(x.happy + 10, 0, 100);
+      ctx.result = 'Mỗi người cầm ' + U.moneyShort(C().luaMarket) + ' (tổng ' + U.moneyShort(total) + '), đi chợ nấu nồi cá kho ăn cả tuần. Cuối tháng cả tổ vẫn ráng đóng đủ tiền phòng.';
+    },
+    'lua.khong': ({ t }) => { for (const x of luaTeam(t)) x.happy = U.clamp(x.happy - 6, 0, 100); },
+    'lua.quan': ({ e, t }) => {
+      if (!t) return;
+      S().stalls.push({ id: 'luaCom', prop: DTC.Props.cur, who: t.id, from: DTC.state.time.m, free: e.free || 0 });
+      note(t, 'Mở quán Cơm Chị Lụa ở cổng');
+    },
+
+    // ----- Chương 4 · anh Leo: bài blog, điểm theo hài lòng + những gì chủ trọ đã làm -----
+    'leo.blog': ({ t, ctx }) => {
+      if (!t) return;
+      const L = C().leo, score = t.happy + L.perPoint * (t.special.f.diem || 0), m = DTC.state.time.m;
+      if (score >= L.good) {
+        DTC.Reputation.shift(L.goodRep);
+        S().fans.push({ prop: DTC.Props.cur, type: 'nuoc-ngoai', mul: L.fanMul, until: m + L.fanMonths - 1 });
+        DTC.Reviews.post(t, 'tot', 'Phòng Đẹp Sài Gòn: 9/10. Owner rất dễ thương, hàng xóm thân thiện. Highly recommended!');
+        note(t, 'Blog chấm 9/10');
+        ctx.result = 'Bài “9/10 – trọ Việt đúng nghĩa” lan khắp nhóm người nước ngoài. Ba tháng tới khách tây hỏi phòng gấp đôi, nhóm review cũng khen.';
+      } else if (score >= L.ok) {
+        DTC.Reputation.shift(0.1);
+        note(t, 'Blog chấm 7/10');
+        ctx.result = 'Bài chấm 7/10: “Ổn, giá hợp lý, chủ trọ nice.” Không nổi lắm, nhưng cũng có người hỏi thăm.';
+      } else {
+        DTC.Reputation.shift(L.badRep);
+        DTC.Reviews.post(t, 'xau', 'Phòng Đẹp Sài Gòn: 4/10. Nước nóng yếu, cách âm kém. Only for budget travelers.');
+        note(t, 'Blog chấm 4/10');
+        ctx.result = 'Bài chấm 4/10, kể đủ nước nóng yếu, cách âm kém. Mấy người nước ngoài đang hỏi phòng im luôn.';
+      }
+    },
   };
+
+  // Chị Lụa và người trong tổ còn ở dãy
+  function luaTeam(t) {
+    if (!t) return [];
+    return [t].concat((t.special.f.to || []).map(id => DTC.Tenants.get(id)).filter(Boolean));
+  }
 
   DTC.module('Specials', {
     fast: false,                                // ?dacbiet (debug.js): mỗi bước cách nhau 1 tháng
 
-    newGame(s) { s.specials = { seen: {}, nextM: null, paintings: 0, mural: false, suaRe: false, viralUntil: -1, runaway: [] }; },
+    newGame(s) { s.specials = { seen: {}, nextM: null, paintings: 0, mural: false, suaRe: false, viralUntil: -1, runaway: [], areaAt: {}, told: {}, refs: [], stalls: [], fans: [] }; },
+    afterLoad(s) {
+      const sp = s.specials;
+      for (const k of ['areaAt', 'told']) if (!sp[k]) sp[k] = {};
+      for (const k of ['refs', 'stalls', 'fans']) if (!sp[k]) sp[k] = [];
+    },
 
     get on() { return DTC.Chapters.has('dacBiet'); },
 
@@ -222,7 +314,19 @@
       DTC.on('viewer:accepted', ({ viewer, tenant }) => { if (viewer.special) this.start(tenant, viewer.special); });
       DTC.on('month:start', () => this.monthStart());
       DTC.on('day:start', () => this.dayStart());
+      DTC.on('month:end', () => this.monthEnd());
+      DTC.on('prop:add', ({ id }) => { if (this.ofArea(id)) S().areaAt[id] = DTC.state.time.m + U.int(C().areaAfter[0], C().areaAfter[1]); });
+      DTC.on('prop:change', () => { this.homeArrive(); this.dayArrive(); });
     },
+    // Người đặc biệt của khu (dãy) id
+    ofArea(id) { return D().find(x => x.area === id) || null; },
+    // Người khu id tới hạn ghé mà chưa gặp (mình chưa đứng ở dãy đó)
+    areaDue(id) {
+      const d = this.ofArea(id), at = DTC.state.specials.areaAt[id];
+      return !!d && this.on && DTC.Props.has(id) && S().seen[d.id] == null && at != null && DTC.state.time.m >= at;
+    },
+    // Bản đồ (Away.alerts): dãy vắng chủ có người đặc biệt đang chờ gặp
+    waitingAt(id) { return !!DTC.state && !!DTC.state.specials && id !== DTC.Props.cur && this.areaDue(id); },
 
     gap(after) { return this.fast ? 1 : after; },
     data: byId,
@@ -246,15 +350,17 @@
     monthStart() {
       const s = DTC.state, m = s.time.m, sp = S();
       if (!this.on) return;
-      // 1. Người đặc biệt ghé (chương đang chơi, chưa ghé)
-      if (sp.nextM != null && m >= sp.nextM) {
-        const pool = D().filter(x => x.chapter === DTC.Chapters.n && sp.seen[x.id] == null);
-        if (!pool.length) sp.nextM = null;
-        else if (this.arrive(U.pick(pool))) sp.nextM = m + C().every;
-        else sp.nextM = m + 1;                                     // chưa có phòng trống: tháng sau ghé
+      // 1. Người đặc biệt ghé (chương đang chơi, chưa ghé). Chương 4: chỉ khi mình đứng hẻm 47 (không thì ghé ngày mình về)
+      this.homeArrive();
+      // 2. Chuỗi chuyện tới bước kế (mọi dãy: dãy vắng chủ thì tình huống chờ mình tới)
+      for (const id of DTC.Props.owned) DTC.Props.run(id, () => { for (const t of DTC.Tenants.list()) this.advance(t, m); });
+      // Chương 4: người khu mới tới hạn mà mình đang ở dãy khác → hàng xóm chính nhắn
+      for (const id of DTC.Props.owned) {
+        const d = this.ofArea(id);
+        if (!d) continue;
+        if (sp.areaAt[id] == null) sp.areaAt[id] = m + C().areaAfter[0];          // ván cũ / có dãy trước bản này
+        if (this.waitingAt(id) && !sp.told[d.id]) { sp.told[d.id] = true; DTC.emit('special:waiting', { id: d.id, prop: id }); }
       }
-      // 2. Chuỗi chuyện tới bước kế
-      for (const t of DTC.Tenants.list()) this.advance(t, m);
       // 3. Giới thiệu khách (anh Đạt thành công, phụ huynh cô Hạnh)
       for (const t of DTC.Tenants.list()) {
         const f = t.special && t.special.f;
@@ -296,7 +402,58 @@
     cond(st, sp) { return !(st.if && !sp.f[st.if]) && !(st.unless && sp.f[st.unless]); },
 
     // Sáng hôm sau gọi vốn thất bại: anh Đạt và em Bin bỏ trốn (để lại cọc)
+    // Người đặc biệt hẻm 47 (theo chương) ghé: chỉ khi mình đứng hẻm 47
+    homeArrive() {
+      const sp = S(), m = DTC.state.time.m;
+      if (!this.on || sp.nextM == null || m < sp.nextM || (DTC.Props.ready && !DTC.Props.atHome)) return;
+      const pool = D().filter(x => x.chapter === DTC.Chapters.n && !x.area && sp.seen[x.id] == null);
+      if (!pool.length) sp.nextM = null;
+      else if (this.arrive(U.pick(pool))) sp.nextM = m + C().every;
+      else sp.nextM = m + 1;                                     // chưa có phòng trống: tháng sau ghé
+    },
+    // Đứng ở dãy nào thì người đặc biệt của dãy đó (tới hạn) ghé; đàn em Bảo mùa nhập học
+    dayArrive() {
+      if (!this.on || !DTC.Props.ready || DTC.Props.sim) return;
+      const id = DTC.Props.cur, sp = S();
+      if (this.areaDue(id)) this.arrive(this.ofArea(id));
+      for (const r of sp.refs) {
+        if (r.prop !== id || r.n <= 0 || (r.season && !DTC.Areas.seasons().some(z => z.id === r.season))) continue;
+        const empty = DTC.Viewing.emptyRooms('one');
+        if (!empty.length || DTC.state.viewing.list.length >= DTC.CONFIG.viewing.maxWaiting) continue;
+        const v = DTC.Viewing.seed(U.pick(empty), r.type), d = U.rand(0.2, 1.2);
+        v.arrive += d; v.leave += d; v.intro = r.intro;
+        DTC.state.viewing.list.push(v);
+        r.n--;
+      }
+      sp.refs = sp.refs.filter(r => r.n > 0);
+    },
+
+    // Cuối tháng: mặt bằng quán chị Lụa (mọi dãy), quán dẹp khi chị dọn đi; hết hạn bài blog
+    monthEnd() {
+      const sp = S(), m = DTC.state.time.m;
+      sp.stalls = sp.stalls.filter(x => DTC.Props.run(x.prop, () => !!DTC.Tenants.get(x.who)));
+      for (const x of sp.stalls) if (m >= x.from + x.free) DTC.Economy.add(C().luaRent, 'Mặt bằng quán cơm chị Lụa (' + DTC.Props.short(x.prop) + ')', 'matbang');
+      sp.fans = sp.fans.filter(f => f.until > m);
+    },
+    // Hài lòng: quán cơm ngay cổng dãy đang tính
+    parts(t) {
+      const sp = DTC.state.specials;
+      if (!sp || !sp.stalls || !DTC.Props.ready) return [];
+      return sp.stalls.some(x => x.prop === DTC.Props.cur) ? [{ v: 1, why: 'quán cơm chị Lụa ngay cổng' }] : [];
+    },
+    // Người xem kiểu typeId đông hơn ở dãy đang tính (blog anh Leo) — viewing.js pickType
+    typeMul(typeId) {
+      const sp = DTC.state && DTC.state.specials;
+      if (!sp || !sp.fans || !DTC.Props.ready) return 1;
+      const f = sp.fans.find(x => x.prop === DTC.Props.cur && x.type === typeId && x.until >= DTC.state.time.m);
+      return f ? f.mul : 1;
+    },
+    // Quán của dãy đang đứng (branch-scene vẽ)
+    stallHere() { const sp = DTC.state && DTC.state.specials; return sp && sp.stalls && DTC.Props.ready ? sp.stalls.find(x => x.prop === DTC.Props.cur) || null : null; },
+
     dayStart() {
+      this.homeArrive();
+      this.dayArrive();
       const sp = S();
       if (!sp.runaway || !sp.runaway.length) return;
       const gone = [];

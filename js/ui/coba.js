@@ -54,10 +54,14 @@
       DTC.on('chapter:end', ({ chapter, ok, goals, reward, next }) => setTimeout(() => {
         DTC.Sound.play(ok ? 'party' : 'summary');
         const list = goals.map(g => (g.ok ? '✓ ' : '✗ ') + g.title + ' (' + g.text + ')').join(' · ');
+        if (chapter.n === 4 && DTC.Milestone.mark) return;          // Chương 4: cắt cảnh Cô Ba về (js/ui/milestone-cut.js) rồi mới nói (milestoneCall)
         this.call('Hết Chương ' + chapter.n + ': ' + chapter.name, (ok ? chapter.outroGood : chapter.outroBad).concat([list],
           next && next.soon ? ['Chương ' + next.n + ' (' + next.name + ') sẽ có ở bản sau. Giờ con cứ làm chủ trọ tiếp, không giới hạn nha!'] : []),
         ok ? 'Cảm ơn cô!' : 'Dạ, con sẽ cố');
       }, 400));
+
+      // Chương 4 Bước 6B: hai tháng trước khi về, Cô Ba gọi nhắc
+      DTC.on('milestone:nhac', ({ lines }) => setTimeout(() => this.call('Cô Ba gọi', lines, 'Dạ, con chờ cô về'), 400));
 
       // Xây dựng
       DTC.on('build:start', ({ key, loan }) => DTC.UI.toast('Đã nộp hồ sơ xin phép xây ' + DTC.data.house.builds[key].name.toLowerCase() + (loan ? '. Khoản vay cộng vào nợ.' : '.'), 4500));
@@ -94,6 +98,21 @@
           'Con tăng giá bác hả? Bác ở với cô mười năm, chưa trễ tiền ngày nào đó con.',
           'Thôi con tính sao thì tính, mà nhớ giữ tình làng nghĩa xóm nha.',
         ], 'Dạ, con biết rồi'), 900);
+      });
+    },
+
+    // Hết Chương 4: sau cắt cảnh + Tổng kết 4 năm, Cô Ba nói theo cột mốc (end = dữ liệu chapter:end). Xong thì 'milestone:done'
+    milestoneCall(end) {
+      const { goals, ok, reward, next } = end, mk = DTC.Milestone.mark, x = DTC.data.milestone.marks.find(z => z.id === mk.id);
+      const list = goals.map(g => (g.ok ? '✓ ' : '✗ ') + g.title + ' (' + g.text + ')').join(' · ');
+      DTC.Sound.play(ok ? 'party' : 'summary');
+      DTC.UI.modal({
+        face: DTC.Sprites.portrait(DTC.Looks.fixed('coBa'), 'vui'),
+        title: 'Cột mốc năm thứ 4: ' + x.name,
+        text: DTC.Milestone.outro().concat([list + (ok ? ' · Cô thưởng ' + DTC.util.moneyShort(reward) + '!' : '')],
+          mk.paper ? ['📜 Giấy tờ dãy trọ hẻm 47 giờ đứng tên con.'] : [], x.title ? ['🏅 Danh hiệu mới: ' + x.title + '.'] : [],
+          next && next.soon ? ['Chương ' + next.n + ' (' + next.name + ') sẽ có ở bản sau. Giờ con cứ làm chủ trọ tiếp, không giới hạn nha!'] : []),
+        buttons: [{ label: 'Cảm ơn cô!', onClick: () => DTC.emit('milestone:done', { mark: mk }) }],
       });
     },
 

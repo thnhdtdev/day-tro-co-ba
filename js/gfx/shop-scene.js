@@ -161,7 +161,7 @@
   function spawn() {
     const busy = new Set(customers.map(c => c.tenant).filter(Boolean));
     let look = null, tenant = null;
-    if (rnd() < SD().tenantChance) {
+    if (rnd() < SD().tenantChance && (!DTC.Props || DTC.Props.atHome)) {   // người thuê đi ngoài ghé mua: chỉ khi đứng hẻm 47 (người trong cảnh là người hẻm 47)
       const outs = DTC.People.actors.filter(a => a.out && !a.visitor && !a.leaving && !busy.has(a.id) && DTC.Tenants.get(a.id));
       if (outs.length) { const a = pick(outs); tenant = a.id; look = DTC.Tenants.get(a.id).look; a.wait = 1e6; }   // giữ chân: chưa cho về phòng
     }
@@ -465,9 +465,9 @@
       return { sum, n };
     },
     init() {
-      DTC.Render.layer('tiem-khach', 20, drawPeople);
-      DTC.Render.layer('tiem-den', 45, glow);
-      DTC.Render.layer('tiem-tren', 50, drawTop);
+      DTC.Render.layer('tiem-khach', 20, drawPeople, 'hem');
+      DTC.Render.layer('tiem-den', 45, glow, 'hem');
+      DTC.Render.layer('tiem-tren', 50, drawTop, 'hem');
       DTC.on('shop:tap', tap);
       DTC.on('shop:deliver', () => {
         shipper = { look: DTC.Looks.random('shipper', rnd), x: H.outX, y: Y + 6, to: lot().x + 16, wait: 1.2, box: true, back: false, dir: 'right', frame: 0, walkT: 0 };

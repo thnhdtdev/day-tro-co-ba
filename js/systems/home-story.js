@@ -72,7 +72,7 @@
       if (talker && (Hm().level('pk-tv') >= 1 || Hm().level('pk-loa') >= 1) && m - (st.vetM ?? -99) >= V.cooldown && U.chance(V.chance) && sched('nha-vet-noi', at(4, 24))) st.vetM = m;
       // Chú Hai Trọ Xanh ganh
       const C = D().chuHai;
-      if (DTC.Rival.open && rank >= C.rank && m - (st.chuHaiM ?? -99) >= C.cooldown && U.chance(C.chance) && sched('nha-chu-hai', at(5, 24))) st.chuHaiM = m;
+      if (DTC.Rival.open && !DTC.Rival.om && rank >= C.rank && m - (st.chuHaiM ?? -99) >= C.cooldown && U.chance(C.chance) && sched('nha-chu-hai', at(5, 24))) st.chuHaiM = m;
       // Người thuê nhắc nhà mình
       st.talkDay = rank >= 2 && U.chance(D().talk.chance) ? U.int(3, 26) : null;
     },

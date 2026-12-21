@@ -121,7 +121,37 @@ DTC.data.looks = {
       skin: '#d9a072', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['ca-vat'],
     },
+    // Chương 4: chủ cũ ba dãy bán lại (data/props.js sale.owner)
+    coLien: {      // cô Liên, giáo viên về hưu, tóc bạc búi, áo len
+      skin: '#efc39f', hair: 'bui', hairColor: '#cfcad6', top: 'len', topColor: '#7fa36b',
+      bottom: 'dai', bottomColor: '#4a3f4f', shoes: '#5a4636', gear: ['kinh-lao'],
+    },
+    chuTam: {      // chú Tâm, gầy, áo sơ mi bạc màu
+      skin: '#c48a5e', hair: 'hoi', hairColor: '#8a8290', top: 'so-mi', topColor: '#a8b8a0',
+      bottom: 'dai', bottomColor: '#4a4a52', shoes: '#3a2a22', gear: [],
+    },
+    anhVinh: {     // anh Vinh, nhà đầu tư trẻ, áo khoác, điện thoại
+      skin: '#e2ad84', hair: 'ngan', hairColor: '#2a2226', top: 'khoac', topColor: '#2f3a4f',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#f0efe9', gear: ['dien-thoai'], acc: '#c8643a',
+    },
     // Anh Quân môi giới đất (Chương 3, mt-moi-gioi): sơ mi trắng, kính, điện thoại
+    // Chương 4 Bước 2B: hàng xóm chính ba khu (data/props.js scene.neighbor)
+    coHoa: {       // cô Hoa bán cơm tấm đầu ngõ Làng Đại Học
+      skin: '#cf9668', hair: 'bui', hairColor: '#3a2a2a', top: 'ba-ba', topColor: '#f2a65a',
+      bottom: 'dai', bottomColor: '#3a3340', shoes: '#c8443a', gear: [],
+    },
+    chuLam: {      // chú Lâm xe ôm KCN Bến Lúa, áo khoác, mũ bảo hiểm
+      skin: '#b57a52', hair: 'ngan', hairColor: '#5a5058', top: 'khoac', topColor: '#3f6b9b',
+      bottom: 'dai', bottomColor: '#4a4a52', shoes: '#3a2a22', gear: ['mu-bao-hiem'], acc: '#e5534b',
+    },
+    chiTram: {     // chị Trâm quản lý toà văn phòng Phố Trung Tâm
+      skin: '#efc39f', hair: 'dai', hairColor: '#2a2226', top: 'khoac', topColor: '#2f3a4f',
+      bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['dien-thoai'],
+    },
+    chiDiem: {     // chị Diễm quản lý Ổ Mây Co-living (Chương 4 Bước 5B): áo sơ mi trắng, chân váy, cầm điện thoại livestream
+      skin: '#f6d5b8', hair: 'dai', hairColor: '#8a5a3b', top: 'so-mi', topColor: '#f4f1ea',
+      bottom: 'vay', bottomColor: '#b79fd8', shoes: '#f0efe9', gear: ['dien-thoai'],
+    },
     anhQuan: {
       skin: '#e2ad84', hair: 'ngan', hairColor: '#1f1a22', top: 'so-mi', topColor: '#f4f1ea',
       bottom: 'dai', bottomColor: '#2a2a33', shoes: '#1f1a22', gear: ['kinh-lao', 'dien-thoai'],

@@ -10,7 +10,7 @@
   let current = null;
   let shownAt = 0;                 // lúc hộp đang hiện được mở (chặn bấm đúp)
   let timer = null;          // hẹn giờ tự chọn (người treo máy)
-  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'hire', 'handbook', 'support', 'home-item', 'home-shop', 'pets', 'pet-card', 'xe', 'interview'];
+  const PANELS = ['viewer-card', 'tenant-card', 'room-panel', 'shared', 'book', 'reviews', 'settings', 'manage', 'hood', 'kiosk', 'shop', 'hire', 'handbook', 'support', 'home-item', 'home-shop', 'pets', 'pet-card', 'xe', 'interview', 'map', 'branch', 'locals'];
   const lives = [];
   let pressing = false;
   document.addEventListener('pointerdown', () => { pressing = true; }, true);
@@ -82,6 +82,7 @@
     current = opts;
     shownAt = performance.now();
     $('modal-title').textContent = opts.title || '';
+    $('modal').classList.toggle('call', opts.cls === 'call');   // Chương 4: quản lý gọi điện (khung điện thoại)
     const face = $('modal-face');
     face.innerHTML = '';
     face.hidden = !opts.face;

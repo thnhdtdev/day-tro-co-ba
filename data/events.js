@@ -13,13 +13,16 @@ DTC.data.events = {
     { id: 'metro-moi-gioi', chapter: 3, at: 9, day: 10, sit: 'mt-moi-gioi' },      // Chương 3: môi giới hỏi mua dãy trọ (chưa bán được)
     { id: 'metro-chay', chapter: 3, at: 11, day: 5, sit: 'ev-metro-chay' },        // cuối Chương 3: metro chạy
     { id: 'metro-tang-gia', chapter: 3, at: 11, day: 8, sit: 'mt-tang-gia' },      // Cô Ba hỏi tăng giá người cũ (chỉ khi có người trả thấp)
+    { id: 'c4-vay', chapter: 4, at: 0, day: 3, sit: 'c4-vay' },                     // Chương 4: chị Hằng mời vay sang lại dãy thứ hai
     { id: 'mo-duong', chapter: 4, at: 3, day: 8, sit: 'ev-mo-duong' },             // Chương 4: mở rộng đường
+    { id: 'c4-moi-gioi', chapter: 4, at: 6, day: 10, sit: 'c4-moi-gioi' },          // Chương 4: anh Quân trả giá thật (data/milestone.js)
     { id: 'ngap', random: true, season: 'mua', chance: 0.25, from: 2, sit: 'ev-ngap' },          // ngập lịch sử
     { id: 'mat-dien', random: true, season: 'nong', chance: 0.3, from: 2, sit: 'ev-mat-dien' },  // mất điện cả tuần
   ],
   // Giá hợp lý nhân thêm theo tin metro (House.fairPrice)
   priceMul: { metroTin: 1.05, metroChay: 1.2 },
   budgetMul: { metroChay: 1.1 },       // metro chạy: người có tiền tới xem đông hơn (người xem chịu chi hơn)
+  moDuong: { cut: 8 },     // Chương 4 ev-mo-duong: nhận bồi thường thì cổng cắt vô 8px (1 mét), trụ trái dời vô, chỗ cũ thành vỉa hè mới
   flood: { days: 3, dur: -8, breakChance: 0.7 },   // ngập: nước ngập mấy ngày (vẽ), phòng tầng trệt mất độ bền, có thể hư đồ
   // Chữ cho bảng Khu phố (mục "Chuyện lớn trong hẻm")
   news: {
@@ -28,7 +31,7 @@ DTC.data.events = {
     metroXong: 'Metro xong phần đào, đường mới trải nhựa, chờ ngày chạy',
     metroThu: 'Metro đang chạy thử, chưa chở khách',
     metroChay: 'Metro đã chạy: giá hợp lý +20%, người có tiền tới xem nhiều hơn',
-    moDuong: 'Đường mở rộng',
+    moDuong: 'Đường mở rộng: cổng dãy trọ cắt vô 1 mét, bảng tên dời vô theo',
   },
   // ----- Chương 3: mùa metro thi công (js/systems/events.js, KICH-BAN-CHUONG-3.md mục Metro) -----
   //   Bắt đầu khi chọn ở ev-metro-thi-cong (news 'metroThiCong'), hết khi mt-xong (news 'metroXong').

@@ -5,7 +5,7 @@
   const C = DTC.CONFIG.save;
 
   DTC.Save = {
-    VERSION: 24,
+    VERSION: 25,
     enabled: true,      // tắt khi chơi thử bằng tham số (?test...) để khỏi đè bản lưu thật
     lastSaved: 0,
     lastJson: '',
@@ -180,6 +180,11 @@
       // Nhà mình (home.js): ván cũ ở nhà cũ của Cô Ba, đồ cấp 0
       23: s => {
         s.home = DTC.Home.blank();
+        return s;
+      },
+      // Chương 4: nhiều dãy trọ (js/systems/props.js). Ván cũ thành dãy 'hem47', đang đứng ở đó
+      24: s => {
+        s.props = { cur: 'hem47', list: {}, owned: ['hem47'], travel: null };
         return s;
       },
     },

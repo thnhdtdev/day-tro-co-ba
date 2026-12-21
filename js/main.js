@@ -68,6 +68,7 @@
       let taken = false;
       for (let i = DTC.modules.length - 1; i >= 0 && !taken; i--) {
         const m = DTC.modules[i];
+        if (m.hem && !(DTC.Props && DTC.Props.atHome)) continue;     // đồ của hẻm 47 (hàng xóm, ki-ốt, chỗ cho thuê, bảng cảm ơn): ở dãy khác thì không có
         if (typeof m.tap === 'function' && (typeof m.place === 'string' ? m.place : 'day') === R.where) taken = m.tap(w.x, w.y);
       }
       if (!taken) DTC.emit(R.where === 'day' ? 'scene:tap' : R.where + ':tap', { x: w.x, y: w.y });

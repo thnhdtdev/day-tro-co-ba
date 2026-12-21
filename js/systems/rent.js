@@ -21,11 +21,13 @@
     if (t.id === 'tuan' && t.owedAmount > 0) return 1;       // anh Tuấn: chuyện riêng, giải quyết ở Bước 6
     let p = (DTC.Tenants.typeOf(t).askChance || 0.05) + DTC.Life.askBonus(t);
     for (const x of traits) p += x.askChance || 0;
+    p += DTC.Areas.askBonus;                                // Chương 4: Khu Công Nghiệp hay khất (lương về ngày 10)
     if (t.happy < 40) p += 0.15;
     return Math.min(0.9, p);
   }
 
   DTC.module('Rent', {
+    askChance,
     newGame(s) { s.monthEnd = null; },
 
     init() {
@@ -46,7 +48,7 @@
     due(t) {
       const s = DTC.state, days = DTC.CONFIG.time.daysPerMonth;
       const stayed = t.since === s.time.m && t.sinceDay ? days - t.sinceDay + 1 : days;
-      return Math.round(t.rent * stayed / days * DTC.Ads.dueMul(t) / 10000) * 10000;   // Chương 3: giảm giá tháng đầu trả 70%
+      return Math.round(t.rent * stayed / days * DTC.Ads.dueMul(t) * DTC.Areas.dueMul(t) / 10000) * 10000;   // Chương 3: giảm giá tháng đầu trả 70% · Chương 4: giữ phòng nửa giá, giảm vì mất việc
     },
 
     // Ghi tiền thu được: phần điện nước vào nhóm 'diennuoc', còn lại là tiền phòng
@@ -128,6 +130,7 @@
       me.upkeep = DTC.Upkeep.monthEnd();                 // hao độ bền tháng này (ảnh hưởng tháng sau), wifi, máy giặt
       me.extra = DTC.Story.monthEnd();                   // thu thêm từ tình huống (góc kho...)
       me.utility = DTC.Utility.monthEnd(me);             // V2: trả công ty điện nước
+      me.away = DTC.Away.month();                        // Chương 4: dãy vắng chủ, quản lý thu gọn (js/systems/away.js)
       me.debtPaid = DTC.Economy.payDebt(DTC.Chapters.debtPerMonth);
       me.quest = DTC.Quests.check(true);                 // nhiệm vụ Cô Ba chấm cuối tháng
       me.stage = 'summary';

@@ -28,11 +28,14 @@
     out.push(...DTC.Kiosk.parts(t));                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
     out.push(...DTC.Apts.parts(t));                            // Chương 3: căn hộ rộng rãi / thiếu máy lạnh, nước nóng · đục tường gộp phòng ồn
     out.push(...DTC.Staff.parts(t));                           // Chương 3: chị Út dọn sạch (người sạch sẽ)
+    out.push(...DTC.Areas.parts(t));                           // Chương 4: mùa thi ở cạnh người ồn · Phố Trung Tâm thiếu máy lạnh / nước nóng / wifi
     out.push(...DTC.Spots.parts(t));                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten
     out.push(...DTC.BigEvents.parts(t));                       // Chương 3: mùa metro thi công, nét riêng than bụi / ồn
     out.push(...DTC.Shop.parts(t));                            // tiệm tạp hoá: hay mua thì tiện, bán rẻ / mắc, hay hết hàng
     out.push(...DTC.Furnish.parts(t));                         // Chương 3: bộ nội thất hợp gu, phòng gaming chớp đèn
     out.push(...DTC.Ads.parts(t));                             // Chương 3: giảm giá tháng đầu, tháng hai than "tưởng rẻ"
+    out.push(...DTC.Away.parts(t));
+    out.push(...DTC.Specials.parts(t));                         // Chương 4: quán cơm chị Lụa ngay cổng                            // Chương 4: dãy vắng chủ không ai coi: chủ trọ bỏ bê
     // Quen dần: đang rất vui thì mỗi tháng tụt nhẹ (cái tốt thành bình thường), để không ai mãi 100
     const settle = Math.round((t.happy - H.settleAbove) * H.settleRate);
     if (settle > 0) out.push({ v: -settle, why: 'quen dần' });
@@ -104,8 +107,8 @@
         } else if (t.leavingAt == null && !bound && DTC.Rival.poach(t)) {
           // V2 Bước 6: không vui mà bên Trọ Xanh rẻ hơn → nhảy trọ (vui lại từ 40 trước hạn thì ở lại)
           t.leavingAt = m + 1;
-          t.leaveReason = 'troXanh';
-          rep.notices.push({ id: t.id, call: t.call, text: 'Bên Trọ Xanh rẻ hơn 15%, chắc em qua bển.', rival: true });
+          t.leaveReason = DTC.Rival.om ? 'oMay' : 'troXanh';   // Chương 4 Bước 5B: Ổ Mây hút người kiểu văn phòng, nước ngoài, streamer
+          rep.notices.push({ id: t.id, call: t.call, text: DTC.Rival.om ? 'Bên Ổ Mây phòng trắng tinh, khoá vân tay, em qua bển thử.' : 'Bên Trọ Xanh rẻ hơn 15%, chắc em qua bển.', rival: true });
         } else if (t.leavingAt == null && type.leaveChance && U.chance(type.leaveChance)) {
           // Người nước ngoài: về nước bất ngờ, vui cũng phải đi
           t.leavingAt = m + 1;
@@ -116,7 +119,7 @@
           // Báo đi vì buồn (kể cả tháng cuối, ngay trước khi dọn ở bước 5): vui lại từ stayAbove thì ở lại
           t.leavingAt = null;
           t.breaking = false;
-          if (t.leaveReason === 'troXanh') t.leaveReason = null;
+          if (t.leaveReason === 'troXanh' || t.leaveReason === 'oMay') t.leaveReason = null;
           rep.stays.push({ id: t.id, call: t.call, text: DTC.Lines.pick([t.id, t.type], 'oLai') });
         }
       }
@@ -129,7 +132,7 @@
         DTC.Reputation.addReview(review);
         const bye = DTC.Lines.pick([t.id, t.type], t.happy >= 50 ? 'donDiVui' : 'donDiBuon');
         const room = t.room, deposit = t.deposit, owed = t.owedAmount, broke = t.breaking;
-        if (t.leaveReason === 'troXanh' && !t.evicted) DTC.Rival.poached(t);
+        if ((t.leaveReason === 'troXanh' || t.leaveReason === 'oMay') && !t.evicted) DTC.Rival.poached(t);
         DTC.Tenants.remove(t.id, t.evicted ? 'biMoiDi' : t.leaveReason || 'khongHaiLong', review);
         rep.left.push({ id: t.id, call: t.call, room, stars, text: review.text, bye, refund: broke ? 0 : Math.max(0, deposit - owed),
           unpaid: Math.max(0, owed - deposit), kept: broke ? deposit : 0 });
