@@ -1108,6 +1108,16 @@ b.down { color: var(--bad); }
 .pt-move { display: flex; flex-direction: column; gap: calc(var(--u) * 1px); align-items: flex-start; }
 .pt-move .big-btn.small { height: auto; min-height: calc(var(--u) * 8px); white-space: normal; line-height: 1.15; padding: calc(var(--u) * 0.8px) calc(var(--u) * 2.5px); }
 .pt-give { background: none; border: 0; padding: calc(var(--u) * 1px) 0; font: inherit; font-size: calc(var(--u) * 3.4px); color: #a07a5a; text-decoration: underline; cursor: pointer; }
+/* Sổ thú cưng (Bước B1): nhóm loài, sao, loài chưa nuôi mờ */
+.pt-booklist { display: flex; flex-direction: column; gap: calc(var(--u) * 1.5px); min-width: 0; }
+.pt-group { font-weight: 900; font-size: calc(var(--u) * 3.6px); color: #8a6d55; margin-top: calc(var(--u) * 1px); }
+.pt-book { padding-top: calc(var(--u) * 1.5px); }
+.pt-book .pt-tface { height: auto; }
+.pt-book.unknown { background: #f4ecdc; }
+.pt-book.unknown .pt-tname { color: #9a8670; }
+.pt-stars { font-size: calc(var(--u) * 3.4px); color: #e0a020; letter-spacing: calc(var(--u) * 0.2px); line-height: 1; }
+.pt-stars.off { color: #c8b89c; }
+.pt-stars.big { font-size: calc(var(--u) * 4px); margin: calc(var(--u) * 0.8px) 0; font-weight: 800; }
 @media (max-width: 600px) { .pt-wrap { grid-template-columns: 1fr; } .pt-grid { grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 26px), 1fr)); } }
 
 /* Nhà mình: chọn màu sơn nhà, mục Nhà trong Mua sắm (Bước 3) */

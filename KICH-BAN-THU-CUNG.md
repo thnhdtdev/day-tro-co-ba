@@ -10,7 +10,7 @@ Học ý từ Tiệm Nét Cỏ (không chép hình, chữ, bố cục của họ
 
 Game mình kể theo kiểu đời sống, nên "cất đi" thành **gửi bà Chín nuôi giùm**: bà thương thú vật (bà từng cho con rùa), nhà ở cùng xóm Hoa Sứ.
 
-Bước B (làm sau, chưa viết kỹ): Sổ thú cưng (bộ sưu tập 19 loài, con chưa nuôi hiện bóng "???"), đồ đeo theo mùa vẽ lên con vật, con nhỏ lớn lên.
+Bước B (cuối file): Sổ thú cưng (B1), đồ đeo theo mùa (B2), con nhỏ lớn lên (B3).
 
 ## Điều cần chốt (mình đề xuất, bạn sửa nếu muốn)
 
@@ -96,3 +96,38 @@ Người dùng duyệt hết 7 điều. **Bước A xong.**
 - Bán thú cưng lấy tiền.
 - Sổ thú cưng, đồ đeo theo mùa, lớn lên (Bước B).
 - Thú cưng ra dãy trọ (vẫn chỉ ở Nhà mình).
+
+---
+
+# Bước B: Sổ thú cưng, đồ đeo theo mùa, con nhỏ lớn lên
+
+Người dùng bảo "làm bước B" (21/12/2026). Chia ba bước nhỏ như các bước trước. Mỗi bước chơi thử được, xong thì chờ bảo làm tiếp. Các con số dưới đây mình tự chọn, bạn sửa nếu muốn.
+
+## B1. Sổ thú cưng
+
+Vì sao: có gửi nuôi / cho đi rồi thì người chơi đổi con được. Sổ cho họ một mục tiêu: nuôi thử đủ loài, nuôi thân từng loài.
+
+- Bảng Thú cưng thêm tab thứ ba **"Sổ (n/23)"**.
+- Lưới 23 loài (7 mèo, 8 chó, 4 chim, thỏ, rùa, cá koi, cá rồng), chia nhóm Mèo / Chó / Chim / Thỏ, rùa / Cá.
+  - Loài **đã từng nuôi**: chân dung, tên loài, sao.
+  - Loài **chưa nuôi**: bóng đen, tên "???", một dòng gợi ý cách có (giá ở tab Nuôi thêm, cần nhà cấp mấy, mèo cam chờ theo về, rùa bà Chín cho khi Thân xóm từ 60, cá cần hồ / bể).
+- **Sao mỗi loài** (tính theo con thân nhất từng nuôi của loài đó, kể cả con đã cho đi): ★ đã nuôi · ★★ thân 50 · ★★★ thân 100.
+- Bấm một loài: khung chi tiết. Đã nuôi thì có lời giới thiệu, kỹ năng (đã mở / chưa), tên các con từng nuôi (tối đa 4 tên gần nhất), lần đầu nuôi (tháng · năm). Chưa nuôi thì chỉ có gợi ý.
+- Dòng trên cùng: "Đã nuôi 7/23 loài · 12/69 sao".
+- **Không thưởng tiền.** Thêm 3 thành tựu nhóm Nhà mình, mục thú cưng: **Sổ dày dần** (5 loài), **Nhà thú cưng** (10 loài), **Đủ cả sổ** (23 loài). Tổng 98 → 101.
+- Lưu: `state.home.petBook = { loài: { m: tháng đầu nuôi, top: thân cao nhất, names: [...] } }`. Ván cũ: ghi sổ từ những con đang có (ở nhà + đang gửi). Con đã mất trước bản này thì không có trong sổ.
+
+**B1 xong (21/12/2026).** `Pets.note / book / bookCount / stars / starsTotal / bookHint`, tab Sổ trong pet-panel.js, `data/pets.js` book (gợi ý mèo cam, rùa), 3 thành tựu so-5 / so-10 / so-du. Thử `?sothu` (7 loài đủ mức sao), `?sothu=du` (đủ 23 loài), `?sothu=0` (sổ trống). Scratchpad pw/gn5.js.
+
+## B2. Đồ đeo theo mùa (để sau, chưa làm)
+
+- Mỗi mùa một món rẻ (100–300k) mua cho từng con. Có món thì con vật mặc món đó trên cảnh và trên chân dung, nhưng chỉ trong mùa đó. Mua một lần, năm sau tới mùa tự mặc lại.
+- Mùa theo tháng ngoài đời: Tết (tháng 1–2: áo dài đỏ / khăn đỏ), mùa mưa (6–10: áo mưa vàng), Trung thu (9: lồng đèn ngậm / đeo), Noel (12: mũ ông già Noel).
+- Trong mùa mà đang mặc: Sang +1 mỗi con, thân +1 mỗi ngày đầu mùa. Sổ thú cưng có mục "Tủ đồ" ghi món đã có.
+
+## B3. Con nhỏ lớn lên (để sau, chưa làm)
+
+- Mua / nhận nuôi thì là **con nhỏ** 2 tháng đầu: hình nhỏ hơn, chạy lăng xăng, thân lên nhanh hơn (×1,5), chưa mở kỹ năng thân 50.
+- Mèo cam, chó con anh Lộc, mèo con (mèo đẻ) luôn bắt đầu là con nhỏ.
+- Lớn rồi: bà Chín / người thuê khen một câu, sổ ghi "lớn lên tháng …".
+- Chim, cá, rùa không có con nhỏ (mua về là lớn).

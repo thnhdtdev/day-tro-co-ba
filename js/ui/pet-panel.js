@@ -1,6 +1,7 @@
 // Giao diện thú cưng ở Nhà mình (logic js/systems/pets.js, cảnh js/gfx/pet-scene.js).
 //   Nút "Thú cưng" ở thanh dưới khi đang ở nhà → bảng #pets hai tab: Của nhà (lưới thẻ con ở nhà + đang gửi bà Chín, bên phải khung
-//     chi tiết con đang chọn: Gửi bà Chín / Đón về / Cho đi) · Nuôi thêm (Mèo / Chó / Chim…, rẻ tới đắt; mua, hoặc chờ mèo cam). Sáo, vẹt biết nói: bấm vào lồng thì nói một câu ('pet:say').
+//     chi tiết con đang chọn: Gửi bà Chín / Đón về / Cho đi) · Nuôi thêm (Mèo / Chó / Chim…, rẻ tới đắt; mua, hoặc chờ mèo cam)
+//     · Sổ (Bước B1: 19 loài, loài chưa nuôi là bóng đen "???" + gợi ý, sao theo thân cao nhất từng có). Sáo, vẹt biết nói: bấm vào lồng thì nói một câu ('pet:say').
 //   Thẻ #pet-card (bấm vào con vật trong cảnh hoặc trong bảng): chân dung, tên (đổi được), thân, Vuốt, kỹ năng, đồ dùng 3 cấp,
 //     thức ăn, triệt sản (mèo cái), tiền ăn, Sang. Bấm con vật trong cảnh = vuốt luôn (mỗi ngày một lần) + mở thẻ.
 //   Bảng không dừng game (DTC.UI.live).
@@ -11,7 +12,7 @@
   const D = () => DTC.data.pets;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
-  let cardId = null, naming = false, tab = 'meo', view = 'nha', sel = null;   // naming: id con đang đổi tên
+  let cardId = null, naming = false, tab = 'meo', view = 'nha', sel = null, bookSel = null;   // naming: id con đang đổi tên · bookSel: loài đang xem trong Sổ
   const PET_WORD = { meo: 'Vuốt ve', cho: 'Gãi bụng', chim: 'Cho ăn chuối', nho: 'Vuốt lưng', rua: 'Cho ăn rau', ca: 'Cho cá ăn' };
   const BED_HINT = { meo: 'Chưa có chỗ ngủ đàng hoàng nên chưa chịu thân. Mua cái nệm đi.', cho: 'Còn nằm đất nên chưa chịu thân. Mua cái ổ nệm đi.', chim: 'Chưa có lồng.', nho: 'Còn ở thùng giấy nên chưa chịu thân. Mua cái chuồng đi.', rua: 'Còn ở thau nhựa nên chưa chịu thân. Mua cái bể đi.', ca: 'Chưa có lọc nước.' };
 
@@ -267,6 +268,79 @@
       card.appendChild(r);
     }
   }
+  // ---------- Sổ thú cưng (Bước B1) ----------
+  const BG = ['#e9dcc0', '#d6c4a0'].map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  function shadow(kind) {                       // bóng đen của loài chưa nuôi: tô sẫm mọi điểm ảnh không phải nền chân dung
+    const c = DTC.PetArt.portrait({ kind, bond: 0, gear: { bed: 1, toy: 0, wear: 0, food: 0 } }), g = c.getContext('2d');
+    const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+    const isBg = i => BG.some(b => b[0] === d[i] && b[1] === d[i + 1] && b[2] === d[i + 2]);
+    let fg = 0;
+    for (let i = 0; i < d.length; i += 4) if (!isBg(i)) fg++;
+    const full = fg > d.length / 4 * 0.7;        // cá: chân dung vẽ kín nền nước → không tô đặc mà làm tối cả hình (vẫn thấy dáng)
+    for (let i = 0; i < d.length; i += 4) {
+      if (full) { const v = (d[i] + d[i + 1] + d[i + 2]) / 3 * 0.45; d[i] = v + 30; d[i + 1] = v + 22; d[i + 2] = v + 18; continue; }
+      if (isBg(i)) continue;
+      d[i] = 92; d[i + 1] = 78; d[i + 2] = 70;
+    }
+    g.putImageData(im, 0, 0);
+    return c;
+  }
+  const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  function bookTile(id) {
+    const k = D().kinds[id], n = P().stars(id);
+    const c = btn('pt-tile pt-book' + (id === bookSel ? ' on' : '') + (n ? '' : ' unknown'), '', () => { if (bookSel !== id) { bookSel = id; DTC.Sound.play('click'); renderList(); } });
+    const f = el('div', 'pt-tface');
+    f.appendChild(DTC.UI.pixelImage(n ? DTC.PetArt.portrait({ kind: id, bond: 100, gear: { bed: 1, toy: 0, wear: 0, food: 0 } }) : shadow(id), 0.7));
+    c.appendChild(f);
+    c.appendChild(el('div', 'pt-tname', n ? k.name : '???'));
+    c.appendChild(el('div', 'pt-stars' + (n ? '' : ' off'), starText(n)));
+    return c;
+  }
+  function bookDetail(box, id) {
+    const k = D().kinds[id], b = P().book[id], n = P().stars(id);
+    const head = el('div', 'vc-head');
+    const f = el('div', 'vc-face');
+    f.appendChild(DTC.UI.pixelImage(n ? DTC.PetArt.portrait({ kind: id, bond: 100, gear: { bed: 1, toy: 0, wear: 0, food: 0 } }) : shadow(id), 0.9));
+    head.appendChild(f);
+    const info = el('div', 'vc-info');
+    info.appendChild(el('h2', null, n ? k.name : '???'));
+    info.appendChild(el('div', 'pt-stars big' + (n ? '' : ' off'), starText(n) + ' ' + D().book.stars[n]));
+    if (b) info.appendChild(el('div', 'rp-note', 'Nuôi lần đầu ' + DTC.Clock.label(b.m) + ' · thân cao nhất ' + b.top));
+    head.appendChild(info);
+    box.appendChild(head);
+    if (!n) {
+      box.appendChild(el('p', 'hd-quote', P().bookHint(id)));
+      box.appendChild(el('p', 'rp-note', 'Nuôi một con là sổ có hình. Thân 50 được ★★, thân 100 được ★★★.'));
+      return;
+    }
+    box.appendChild(el('p', 'rp-note', k.note));
+    box.appendChild(el('div', 'rp-name', 'Kỹ năng'));
+    for (const sk of k.skills) {
+      const open = b.top >= sk.at;
+      box.appendChild(el('div', 'rp-note' + (open ? '' : ' next'), (open ? '✓ ' : '🔒 ') + 'Thân ' + sk.at + ': ' + sk.name + '. ' + sk.text));
+    }
+    box.appendChild(el('div', 'rp-note', 'Từng nuôi: ' + b.names.join(', ') + '.'));
+    const now = P().all.filter(p => p.kind === id);
+    if (now.length) box.appendChild(el('div', 'rp-note', 'Đang nuôi: ' + now.map(p => p.name + (P().isAway(p) ? ' (gửi bà Chín)' : '')).join(', ') + '.'));
+  }
+  function book(card) {
+    const cnt = P().bookCount, max = P().bookMax;
+    card.appendChild(el('p', 'rp-note', 'Đã nuôi ' + cnt + '/' + max + ' loài · ' + P().starsTotal + '/' + max * 3 + ' sao. Sao tính theo con thân nhất từng nuôi, cho đi rồi vẫn giữ.'));
+    if (!bookSel || !D().kinds[bookSel]) bookSel = Object.keys(D().kinds).find(id => P().stars(id)) || Object.keys(D().kinds)[0];
+    const wrap = el('div', 'pt-wrap'), left = el('div', 'pt-booklist'), box = el('div', 'pt-detail');
+    for (const t of D().types) {
+      const ids = Object.keys(D().kinds).filter(id => D().kinds[id].kind === t.id).sort((a, b) => D().kinds[a].price - D().kinds[b].price);
+      left.appendChild(el('div', 'pt-group', t.name + ' · ' + ids.filter(id => P().stars(id)).length + '/' + ids.length));
+      const grid = el('div', 'pt-grid');
+      for (const id of ids) grid.appendChild(bookTile(id));
+      left.appendChild(grid);
+    }
+    wrap.appendChild(left);
+    bookDetail(box, bookSel);
+    wrap.appendChild(box);
+    card.appendChild(wrap);
+  }
+
   function renderList() {
     const card = $('pets-card');
     card.innerHTML = '';
@@ -275,11 +349,11 @@
     h.appendChild(btn('pill btn mg-close', '✕', closeList));
     card.appendChild(h);
     const tabs = el('div', 'mg-tabs pt-view');
-    for (const [id, name] of [['nha', 'Của nhà (' + P().all.length + ')'], ['mua', 'Nuôi thêm']]) {
+    for (const [id, name] of [['nha', 'Của nhà (' + P().all.length + ')'], ['mua', 'Nuôi thêm'], ['so', 'Sổ (' + P().bookCount + '/' + P().bookMax + ')']]) {
       tabs.appendChild(btn('mg-tab' + (view === id ? ' on' : ''), name, () => { if (view !== id) { view = id; naming = false; DTC.Sound.play('click'); renderList(); } }));
     }
     card.appendChild(tabs);
-    if (view === 'nha') mine(card); else shop(card);
+    if (view === 'nha') mine(card); else if (view === 'so') book(card); else shop(card);
     const foot = el('div', 'me-foot');
     foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); closeList(); }));
     card.appendChild(foot);

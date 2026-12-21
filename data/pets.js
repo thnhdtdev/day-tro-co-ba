@@ -269,6 +269,15 @@ DTC.data.pets = {
     remind: 'Bà Chín nhắn: “{ten} nhớ con lắm, rảnh ghé thăm nó nghen.”',
   },
 
+  // Sổ thú cưng (Bước B1): gợi ý cách có loài chưa nuôi (không ghi thì tự ghép giá + cấp nhà + đồ cần), sao theo thân cao nhất từng có
+  book: {
+    hint: {
+      'meo-cam': 'Không bán. Bé mèo hoang hay nằm trên yên xe trong xóm, một bữa nó theo về.',
+      'rua': 'Không bán. Thân xóm từ 60 thì bà Chín có quà cho.',
+    },
+    stars: ['Chưa nuôi', 'Đã nuôi', 'Thân 50', 'Thân 100'],
+  },
+
   // Lời khi vuốt / chơi (bấm vào thú cưng trong cảnh), {ten} = tên
   petLines: {
     meo: ['{ten} rên rừ rừ, lăn ra cho gãi bụng.', '{ten} cọ đầu vô tay, đuôi dựng đứng.', '{ten} vờn cần câu tới mệt.', '{ten} nằm ngửa, chân co chân duỗi.', '{ten} cắn yêu một cái rồi bỏ chạy.'],

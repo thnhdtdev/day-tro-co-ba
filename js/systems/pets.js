@@ -12,6 +12,8 @@
 //   Gửi nuôi (KICH-BAN-THU-CUNG.md Bước A): state.home.petAway = [con đang gửi bà Chín, thêm at (tháng gửi), seen (tháng ghé gần nhất)].
 //     Pets.list chỉ là con ở nhà (Sang, kỹ năng, cảnh, tình huống không thấy con đang gửi); Pets.away, Pets.all, Pets.find(id).
 //     foster / bring / give / visit; cuối tháng trả phí gửi (tiền ăn + data foster.fee), tụt thân. Sự kiện pet:foster, pet:bring, pet:give, pet:visit.
+//   Sổ thú cưng (Bước B1): state.home.petBook = { loài: { m: tháng đầu nuôi, top: thân cao nhất từng có, names: [tên gần nhất] } }.
+//     Ghi khi có con mới (add), thân lên (addBond), đổi tên. Pets.book / bookCount / stars(loài) / starsTotal / bookHint(loài).
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.pets;
@@ -27,6 +29,30 @@
       if (!h.petAway) h.petAway = [];
       if (!h.petDay) h.petDay = {};
       if (!h.cat) h.cat = { next: 1, trap: -1, last: -1 };
+      if (!h.petBook) { h.petBook = {}; for (const p of h.pets.concat(h.petAway)) this.note(p, h); }   // ván cũ: ghi từ con đang có
+    },
+
+    // ----- Sổ thú cưng (KICH-BAN-THU-CUNG.md Bước B1) -----
+    note(p, h) {
+      h = h || H();
+      if (!h || !h.petBook || !p) return;
+      const b = h.petBook[p.kind] || (h.petBook[p.kind] = { m: p.since ?? DTC.state.time.m, top: 0, names: [] });
+      b.top = Math.max(b.top, Math.floor(p.bond));
+      if (!b.names.includes(p.name)) { b.names.push(p.name); if (b.names.length > 4) b.names.shift(); }
+    },
+    get book() { return (H() && H().petBook) || {}; },
+    get bookCount() { return Object.keys(this.book).filter(k => D().kinds[k]).length; },
+    get bookMax() { return Object.keys(D().kinds).length; },
+    // sao một loài: 0 chưa nuôi · 1 đã nuôi · 2 từng thân 50 · 3 từng thân 100
+    stars(kind) { const b = this.book[kind]; return !b ? 0 : b.top >= 100 ? 3 : b.top >= 50 ? 2 : 1; },
+    get starsTotal() { return Object.keys(D().kinds).reduce((n, k) => n + this.stars(k), 0); },
+    // gợi ý cách có một loài (sổ, loài chưa nuôi)
+    bookHint(kind) {
+      const k = this.kind(kind), B = D().book;
+      if (B.hint[kind]) return B.hint[kind];
+      let t = 'Bán ở tab Nuôi thêm, ' + U.moneyShort(k.price) + '.';
+      const need = [k.tier && DTC.data.home.tiers[k.tier].name.toLowerCase(), k.need && k.need.name].filter(Boolean);
+      return need.length ? t + ' Cần ' + need.join(' và ') + '.' : t;
     },
 
     init() {
@@ -168,6 +194,7 @@
       const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: !!k.female || (k.kind !== 'chim' && k.kind !== 'ca' && p0 !== 'rua' && U.chance(0.5)), fixed: false,
         gear: { bed: k.kind === 'chim' || k.kind === 'ca' ? 1 : 0, toy: 0, wear: 0, food: 0 }, since: DTC.state.time.m };
       h.pets.push(p);
+      this.note(p);
       DTC.emit('pet:new', { pet: p });
       DTC.Home.checkRank();
       return p;
@@ -175,6 +202,8 @@
     rename(p, name) {
       name = String(name || '').trim().slice(0, 14);
       if (!name) return false;
+      const b = this.book[p.kind], i = b ? b.names.indexOf(p.name) : -1;
+      if (i >= 0 && !b.names.includes(name)) b.names[i] = name;
       p.name = name;
       DTC.emit('pet:change', { pet: p });
       return true;
@@ -225,7 +254,7 @@
       const was = p.bond;
       p.bond = U.clamp(Math.round((p.bond + v) * 10) / 10, 0, D().bond.max);
       this.kind(p).skills.forEach((k, i) => { if (was < k.at && p.bond >= k.at) DTC.emit('pet:skill', { pet: p, skill: k, index: i }); });
-      if (Math.floor(was) !== Math.floor(p.bond)) DTC.emit('pet:bond', { pet: p, value: p.bond });
+      if (Math.floor(was) !== Math.floor(p.bond)) { this.note(p); DTC.emit('pet:bond', { pet: p, value: p.bond }); }
       if (was < 100 && p.bond >= 100) DTC.Home.checkRank();
     },
     canPet(p) { return H().petDay[p.id] !== stamp(); },
