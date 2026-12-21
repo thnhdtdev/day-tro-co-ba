@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.6.3', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.7.0', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -3422,6 +3422,11 @@ DTC.data.tips = {
       'Thân cao là có tài: mèo bắt chuột, chó giữ nhà (bắt trộm), chim hót thi với ông Tám, vẹt nói.',
       'Mèo cái có thể đẻ (cho bớt hay nuôi hết); triệt sản thì khỏi lo. Thú biếng ăn thì đem đi thú y.',
       'Tiền ăn trừ cuối tháng. Mỗi con +Sang.',
+      'Nhà hết chỗ mà muốn nuôi con khác: gửi bà Chín nuôi giùm (tối đa 6 con, phí = tiền ăn + 100k/tháng). Con đang gửi không tính Sang, tạm nghỉ kỹ năng, thân tụt chậm; ghé vuốt mỗi ngày được. Có chỗ thì Đón về.',
+      'Cho đi: mèo, thỏ, rùa cho bà Chín; chó cho anh Lộc; chim cho ông Tám; cá thả hồ chùa. Không lấy tiền, Thân xóm +1, cho rồi không lấy lại được.',
+      'Mèo, chó, thỏ mới về là con nhỏ 2 tháng: thân lên nhanh gấp rưỡi nhưng chưa có kỹ năng, lớn rồi mới bắt chuột, giữ nhà… Chim, cá, rùa về là lớn.',
+      'Đồ theo mùa (khăn đỏ Tết, lồng đèn Trung thu, mũ Noel, áo mưa vàng): mua một lần cho từng con, năm nào tới mùa cũng tự mặc. Đang mặc +1 Sang, đầu mùa thân +3. Chim thì trang trí lồng; rùa, cá không mặc.',
+      'Sổ thú cưng (tab Sổ trong bảng Thú cưng) ghi mọi loài từng nuôi, cho đi rồi vẫn còn. Mỗi loài 3 sao: đã nuôi, thân 50, thân 100. Loài chưa nuôi có gợi ý cách có.',
     ] },
     { id: 'nha-xe', title: 'Xe', icon: 'key', lockHome: true, lines: [
       'Xe số cũ chạy từ hồi văn phòng. Đổi xe thì xe cũ bán lại 30%. Từ xe tay ga thì chạy đi lấy hàng liền được (2 giờ có hàng).',
@@ -5734,6 +5739,67 @@ DTC.data.pets = {
   mouse: { chance: 0.15 },             // mỗi tháng nhà cũ bị chuột cắn dây điện (chưa có mèo thân ≥ 50)
   contest: { every: 3, cost: 50000, base: 0.2, perBond: 0.006, win: 4, lose: 1 },   // thi chim với ông Tám: mỗi quý
 
+  // Gửi bà Chín nuôi giùm (KICH-BAN-THU-CUNG.md Bước A): tối đa max con, phí mỗi tháng = tiền ăn + fee, thân tụt bondDrop / tháng
+  //   (không dưới bondFloor), vuốt từ xa +visit mỗi ngày, gửi remindAfter tháng chưa ghé thì bà nhắn. Cá không gửi được.
+  foster: { max: 6, fee: 100000, bondDrop: 2, bondFloor: 20, visit: 3, remindAfter: 3, no: ['ca'] },
+  // Cho đi: người nhận theo loài (không lấy tiền; Thân xóm +xom; đồ dùng bán ve chai như đồ nhà)
+  give: {
+    xom: 1,
+    to: { meo: 'baChin', nho: 'baChin', cho: 'anhLoc', chim: 'ongTam', ca: 'chua' },
+    who: { baChin: 'bà Chín', anhLoc: 'anh Lộc', ongTam: 'ông Tám', chua: 'chùa đầu xóm' },
+    ask: 'Cho {ten} cho {ai}? Cho rồi là không lấy lại được.',
+    askCa: 'Đem {ten} lên thả hồ ở chùa đầu xóm? Thả rồi là không lấy lại được.',
+    askClose: '{ten} quen hơi con rồi đó, thân tới {than}. Cho {ai} thiệt hả?',
+    askCam: 'Bé mèo cam tự theo về nhà mình đó con. Cho {ai} rồi là nó không về nữa đâu. Chắc chưa?',
+    done: '{Ai} nhận nuôi {ten}. Thỉnh thoảng con ghé thăm nó nghen. (Thân xóm +1)',
+    doneCa: 'Thả {ten} xuống hồ chùa, sư thầy cảm ơn. (Thân xóm +1)',
+  },
+  fosterLines: {
+    send: 'Bà Chín ôm {ten} qua nhà: “Để bà nuôi cho, lúc nào rảnh qua thăm nó nghen.”',
+    bring: 'Bà Chín dắt {ten} trả về: “Nó nhớ nhà quá trời!”',
+    visit: ['{ten} nghe tiếng mình là chạy ra liền.', '{ten} nằm phơi nắng trước hiên nhà bà Chín, thấy mình là dụi đầu.', 'Bà Chín khoe: “{ten} ăn khoẻ lắm!”'],
+    remind: 'Bà Chín nhắn: “{ten} nhớ con lắm, rảnh ghé thăm nó nghen.”',
+  },
+
+  // Sổ thú cưng (Bước B1): gợi ý cách có loài chưa nuôi (không ghi thì tự ghép giá + cấp nhà + đồ cần), sao theo thân cao nhất từng có
+  book: {
+    hint: {
+      'meo-cam': 'Không bán. Bé mèo hoang hay nằm trên yên xe trong xóm, một bữa nó theo về.',
+      'rua': 'Không bán. Thân xóm từ 60 thì bà Chín có quà cho.',
+    },
+    stars: ['Chưa nuôi', 'Đã nuôi', 'Thân 50', 'Thân 100'],
+  },
+
+  // Con nhỏ (Bước B3): mèo, chó, thỏ mới về là con nhỏ months tháng: hình nhỏ, chạy lăng xăng (busy: nhân thời gian đứng một chỗ),
+  //   thân mỗi ngày × gain, chưa có kỹ năng (lớn rồi mới mở). Đủ tháng thì lớn (đầu tháng), có câu khen. Chim, cá, rùa mua về là lớn.
+  baby: { months: 2, gain: 1.5, busy: 0.5, types: ['meo', 'cho'], kinds: ['tho'],
+    grow: {
+      meo: ['{ten} lớn bộn rồi, bà Chín đi ngang khen: “Bữa mới đem về bé xíu à!”', '{ten} hết là mèo con rồi, giờ nhảy lên nóc tủ ngon ơ.'],
+      cho: ['{ten} lớn phổng, sủa ra dáng chó giữ nhà rồi nha.', 'Anh Lộc đi ngang: “Ủa con chó nhỏ xíu bữa hổm đó hả? Lớn dữ!”'],
+      nho: ['{ten} lớn rồi, tai dài thòng, nhảy tưng tưng cả sân.'],
+    },
+    away: 'Bà Chín nhắn: “{ten} lớn rồi nghen con, ghé coi nó nè!”',
+  },
+
+  // Đồ theo mùa (Bước B2): mua một lần cho từng con, tới mùa thì tự mặc (năm sau cũng vậy). months: tháng ngoài đời (Clock.month).
+  //   Mèo, chó, thỏ mặc trên người; chim thì trang trí lồng (bird). Rùa, cá không có.
+  //   Đang mặc trong mùa: Sang +sang mỗi con; đầu mùa mặc lên thì thân +bond (một lần mỗi mùa).
+  //   Tháng trùng mùa (Trung thu tháng 9 nằm trong mùa mưa): con có cả hai thì mặc món đứng trước trong danh sách.
+  seasonWear: {
+    sang: 1, bond: 3,
+    no: ['rua', 'ca'],
+    list: [
+      { id: 'tet', name: 'Khăn đỏ Tết', bird: 'Câu đối đỏ treo lồng', months: [1, 2], price: 200000, season: 'Tết',
+        on: '{ten} quàng khăn đỏ đón Tết, ai đi ngang cũng lì xì một câu khen.' },
+      { id: 'trungthu', name: 'Lồng đèn Trung thu', bird: 'Lồng đèn nhỏ treo cạnh lồng', months: [9], price: 100000, season: 'Trung thu',
+        on: '{ten} ngậm cái lồng đèn ông sao, con nít trong xóm chạy theo coi.' },
+      { id: 'noel', name: 'Mũ Noel', bird: 'Nơ đỏ trên nóc lồng', months: [12], price: 150000, season: 'Noel',
+        on: '{ten} đội mũ Noel, chụp hình đăng lên ai cũng thả tim.' },
+      { id: 'mua', name: 'Áo mưa vàng', bird: 'Áo lồng ni lông', months: [6, 7, 8, 9, 10], price: 150000, season: 'mùa mưa',
+        on: '{ten} mặc áo mưa vàng đi lon ton ngoài mưa, khỏi ướt lông.' },
+    ],
+  },
+
   // Lời khi vuốt / chơi (bấm vào thú cưng trong cảnh), {ten} = tên
   petLines: {
     meo: ['{ten} rên rừ rừ, lăn ra cho gãi bụng.', '{ten} cọ đầu vô tay, đuôi dựng đứng.', '{ten} vờn cần câu tới mệt.', '{ten} nằm ngửa, chân co chân duỗi.', '{ten} cắn yêu một cái rồi bỏ chạy.'],
@@ -6568,6 +6634,11 @@ DTC.data.achieve = {
     { id: 'du-bo', group: 'nha', sec: 'thu', name: 'Chó mèo chim đủ cả', text: 'Nuôi cùng lúc mèo, chó và chim.' },
     { id: 'thi-chim', group: 'nha', sec: 'thu', name: 'Chim nhà lửa ghê', text: 'Thắng giải hội thi chim với ông Tám.' },
     { id: 'meo-de', group: 'nha', sec: 'thu', name: 'Nhà toàn mèo', text: 'Mèo đẻ, giữ lại nuôi hết mấy bé.' },
+    { id: 'ba-chin', group: 'nha', sec: 'thu', name: 'Bà Chín giữ giùm', text: 'Gửi một bé thú cưng cho bà Chín nuôi giùm.' },
+    { id: 'tu-do', group: 'nha', sec: 'thu', name: 'Bốn mùa thay đồ', text: 'Một bé thú cưng có đủ 4 món đồ theo mùa.' },
+    { id: 'so-5', group: 'nha', sec: 'thu', name: 'Sổ dày dần', text: 'Sổ thú cưng có 5 loài từng nuôi.', need: 5 },
+    { id: 'so-10', group: 'nha', sec: 'thu', name: 'Nhà thú cưng', text: 'Sổ thú cưng có 10 loài từng nuôi.', need: 10 },
+    { id: 'so-du', group: 'nha', sec: 'thu', name: 'Đủ cả sổ', text: 'Nuôi đủ hết 23 loài trong Sổ thú cưng.', need: 23 },
     { id: 'vet-hu', group: 'nha', sec: 'thu', name: 'Một hai ba dô!', text: 'Để con vẹt nói bậy cho vui.', secret: true },
 
     // Xe cộ
@@ -16937,6 +17008,15 @@ DTC.State = {
 //   Tình huống tự hẹn: nha-meo-cam (từ tháng thứ 2, đã về nhà), nha-chuot (chưa có con nào bắt chuột), nha-thi-chim (có chim, mỗi quý),
 //   nha-cho-con (Chương 2, anh Lộc cho chó ta, một lần), nha-rua (Thân xóm ≥ 60, bà Chín cho rùa; để sau thì hỏi lại 3 tháng).
 //   Loại 'nho' (thỏ, rùa): ở góc sân trước nhà (js/gfx/pet-scene.js). Rùa dùng bộ đồ dùng riêng (kinds.rua.gearSet).
+//   Gửi nuôi (KICH-BAN-THU-CUNG.md Bước A): state.home.petAway = [con đang gửi bà Chín, thêm at (tháng gửi), seen (tháng ghé gần nhất)].
+//     Pets.list chỉ là con ở nhà (Sang, kỹ năng, cảnh, tình huống không thấy con đang gửi); Pets.away, Pets.all, Pets.find(id).
+//     foster / bring / give / visit; cuối tháng trả phí gửi (tiền ăn + data foster.fee), tụt thân. Sự kiện pet:foster, pet:bring, pet:give, pet:visit.
+//   Sổ thú cưng (Bước B1): state.home.petBook = { loài: { m: tháng đầu nuôi, top: thân cao nhất từng có, names: [tên gần nhất] } }.
+//     Ghi khi có con mới (add), thân lên (addBond), đổi tên. Pets.book / bookCount / stars(loài) / starsTotal / bookHint(loài).
+//   Con nhỏ (Bước B3, data/pets.js baby): p.baby khi mới về (mèo, chó, thỏ). Con nhỏ: thân mỗi ngày × 1,5, chưa có kỹ năng
+//     (skillOn / fx / sangOf / addBond đều xét), hình nhỏ (pet-art.js). Đầu tháng đủ 2 tháng thì lớn (growCheck, p.grewM, 'pet:grow').
+//   Đồ theo mùa (Bước B2, data/pets.js seasonWear): p.outfit = [mã mùa đã mua]. Pets.wearing(p) = món đang mặc (đúng tháng ngoài đời).
+//     Mặc trong mùa: Sang +1; đầu mùa (month:start) hoặc mua giữa mùa thì thân +3 một lần (p.wornId / p.wornM). Sổ ghi wore.
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.pets;
@@ -16949,8 +17029,34 @@ DTC.State = {
     fix(h) {
       if (!h) return;
       if (!h.pets) h.pets = [];
+      if (!h.petAway) h.petAway = [];
       if (!h.petDay) h.petDay = {};
       if (!h.cat) h.cat = { next: 1, trap: -1, last: -1 };
+      if (!h.petBook) { h.petBook = {}; for (const p of h.pets.concat(h.petAway)) this.note(p, h); }   // ván cũ: ghi từ con đang có
+    },
+
+    // ----- Sổ thú cưng (KICH-BAN-THU-CUNG.md Bước B1) -----
+    note(p, h) {
+      h = h || H();
+      if (!h || !h.petBook || !p) return;
+      const b = h.petBook[p.kind] || (h.petBook[p.kind] = { m: p.since ?? DTC.state.time.m, top: 0, names: [] });
+      b.top = Math.max(b.top, Math.floor(p.bond));
+      if (!b.names.includes(p.name)) { b.names.push(p.name); if (b.names.length > 4) b.names.shift(); }
+      if (p.outfit && p.outfit.length) b.wore = [...new Set((b.wore || []).concat(p.outfit))];
+    },
+    get book() { return (H() && H().petBook) || {}; },
+    get bookCount() { return Object.keys(this.book).filter(k => D().kinds[k]).length; },
+    get bookMax() { return Object.keys(D().kinds).length; },
+    // sao một loài: 0 chưa nuôi · 1 đã nuôi · 2 từng thân 50 · 3 từng thân 100
+    stars(kind) { const b = this.book[kind]; return !b ? 0 : b.top >= 100 ? 3 : b.top >= 50 ? 2 : 1; },
+    get starsTotal() { return Object.keys(D().kinds).reduce((n, k) => n + this.stars(k), 0); },
+    // gợi ý cách có một loài (sổ, loài chưa nuôi)
+    bookHint(kind) {
+      const k = this.kind(kind), B = D().book;
+      if (B.hint[kind]) return B.hint[kind];
+      let t = 'Bán ở tab Nuôi thêm, ' + U.moneyShort(k.price) + '.';
+      const need = [k.tier && DTC.data.home.tiers[k.tier].name.toLowerCase(), k.need && k.need.name].filter(Boolean);
+      return need.length ? t + ' Cần ' + need.join(' và ') + '.' : t;
     },
 
     init() {
@@ -16959,26 +17065,149 @@ DTC.State = {
       DTC.on('month:end', () => {
         const n = this.food;
         if (n > 0) DTC.Economy.add(-n, 'Nhà mình: tiền ăn thú cưng', 'nha.thu');
+        const f = this.fee;
+        if (f > 0) DTC.Economy.add(-f, 'Nhà mình: gửi bà Chín nuôi ' + this.away.length + ' con', 'nha.thu');
       });
     },
 
     // ----- Tra cứu -----
     get list() { return (H() && H().pets) || []; },
     get(id) { return this.list.find(p => p.id === id); },
+    // ----- Gửi bà Chín nuôi giùm -----
+    get away() { return (H() && H().petAway) || []; },
+    get all() { return this.list.concat(this.away); },
+    find(id) { return this.all.find(p => p.id === id); },
+    isAway(p) { return this.away.includes(p); },
+    get fosterMax() { return D().foster.max; },
+    feeOf(p) { return this.foodOf(p) + D().foster.fee; },
+    get fee() { return this.away.reduce((n, p) => n + this.feeOf(p), 0); },
+    canFoster(p) {
+      if (!p || !this.list.includes(p)) return { ok: false, why: 'Không ở nhà' };
+      if (D().foster.no.includes(this.typeOf(p))) return { ok: false, why: 'Bà Chín không có hồ nuôi cá, chỉ cho đi được' };
+      if (this.away.length >= this.fosterMax) return { ok: false, why: 'Bà Chín giữ đủ ' + this.fosterMax + ' con rồi' };
+      return { ok: true };
+    },
+    foster(p) {
+      const c = this.canFoster(p);
+      if (!c.ok) return c;
+      const h = H(), m = DTC.state.time.m;
+      h.pets = h.pets.filter(q => q !== p);
+      Object.assign(p, { at: m, seen: m, reminded: false });
+      h.petAway.push(p);
+      DTC.emit('pet:foster', { pet: p, text: D().fosterLines.send.replace('{ten}', p.name) });
+      DTC.Home.checkRank();
+      return { ok: true };
+    },
+    canBring(p) {
+      if (!p || !this.isAway(p)) return { ok: false, why: 'Đang ở nhà' };
+      const type = this.typeOf(p), slot = D().slots[type];
+      if (this.room <= 0) return { ok: false, why: 'Nhà hết chỗ (' + this.list.length + '/' + this.max + '): gửi bớt một con hoặc nâng cấp nhà', lock: true };
+      if (!this.freeFor(type)) return { ok: false, why: 'Nhà chỉ có chỗ cho ' + slot.n + ' ' + slot.word + ': gửi bớt một con trước', lock: true };
+      return { ok: true };
+    },
+    bring(p) {
+      const c = this.canBring(p);
+      if (!c.ok) return c;
+      const h = H();
+      h.petAway = h.petAway.filter(q => q !== p);
+      delete p.at; delete p.seen; delete p.reminded;
+      h.pets.push(p);
+      DTC.emit('pet:bring', { pet: p, text: D().fosterLines.bring.replace('{ten}', p.name) });
+      DTC.Home.checkRank();
+      return { ok: true };
+    },
+    // Vuốt từ xa (ghé bà Chín): mỗi con mỗi ngày một lần
+    visit(p) {
+      if (!this.isAway(p) || !this.canPet(p)) return false;
+      H().petDay[p.id] = stamp();
+      p.seen = DTC.state.time.m; p.reminded = false;
+      this.addBond(p, D().foster.visit);
+      DTC.emit('pet:visit', { pet: p, text: U.pick(D().fosterLines.visit).replace('{ten}', p.name) });
+      return true;
+    },
+    // ----- Cho đi -----
+    giveTo(p) { return D().give.to[p.kind === 'rua' ? 'nho' : this.typeOf(p)]; },
+    giveWho(p) { return D().give.who[this.giveTo(p)]; },
+    // Câu hỏi trước khi cho (mèo cam hỏi thêm một lần: giveAsk(p, 2))
+    giveAsk(p, step) {
+      const G = D().give, ai = this.giveWho(p), f = s => s.replace('{ten}', p.name).replace('{ai}', ai).replace('{than}', Math.floor(p.bond));
+      if (step === 2) return f(G.askCam);
+      if (this.typeOf(p) === 'ca') return f(G.askCa);
+      return f(p.bond >= 60 ? G.askClose : G.ask);
+    },
+    gearValue(p) { return ['bed', 'toy', 'wear'].reduce((n, s) => n + this.gearRefund(p, s), 0) + this.outfitRefund(p); },
+
+    // ----- Đồ theo mùa (KICH-BAN-THU-CUNG.md Bước B2) -----
+    get SW() { return D().seasonWear; },
+    outfitOk(p) { return !!p && !this.SW.no.includes(p.kind) && !this.SW.no.includes(this.typeOf(p)); },
+    outfitsOf(p) { return p.outfit || []; },
+    outfit(id) { return this.SW.list.find(w => w.id === id); },
+    // món đang mặc: món đã mua, đứng trước trong danh sách, có tháng ngoài đời hiện tại
+    wearing(p) {
+      if (!this.outfitOk(p) || !p.outfit || !p.outfit.length || !DTC.state) return null;
+      const mo = DTC.Clock.month;
+      return this.SW.list.find(w => p.outfit.includes(w.id) && w.months.includes(mo)) || null;
+    },
+    outfitName(p, w) { return this.typeOf(p) === 'chim' ? w.bird : w.name; },
+    monthsText(w) { return w.months.length > 2 ? 'tháng ' + w.months[0] + '–' + w.months[w.months.length - 1] : 'tháng ' + w.months.join(', '); },
+    canBuyOutfit(p, id) {
+      const w = this.outfit(id);
+      if (!w || !this.outfitOk(p)) return { ok: false, why: 'Không mặc được' };
+      if (this.outfitsOf(p).includes(id)) return { ok: false, why: 'Có rồi' };
+      if (DTC.state.money < w.price) return { ok: false, why: 'Không đủ tiền' };
+      return { ok: true };
+    },
+    buyOutfit(p, id) {
+      const c = this.canBuyOutfit(p, id);
+      if (!c.ok) return c;
+      const w = this.outfit(id);
+      DTC.Economy.add(-w.price, 'Nhà mình: ' + this.outfitName(p, w).toLowerCase() + ' cho ' + p.name, 'nha.thu');
+      p.outfit = this.outfitsOf(p).concat(id);
+      const b = this.book[p.kind];
+      if (b) { b.wore = b.wore || []; if (!b.wore.includes(id)) b.wore.push(id); }
+      const now = this.wearing(p) === w && this.dress(p);
+      DTC.emit('pet:change', { pet: p, outfit: id });
+      DTC.Home.checkRank();
+      return { ok: true, now };
+    },
+    // mặc lên đầu mùa: thân +bond một lần mỗi mùa (cùng món mà cách ≥ 6 tháng là mùa năm sau)
+    dress(p) {
+      const w = this.wearing(p), m = DTC.state.time.m;
+      if (!w || (p.wornId === w.id && m - (p.wornM ?? -99) < 6)) return false;
+      p.wornId = w.id; p.wornM = m;
+      this.addBond(p, this.SW.bond);
+      return true;
+    },
+    outfitRefund(p) { return Math.round(this.outfitsOf(p).reduce((n, id) => n + (this.outfit(id) ? this.outfit(id).price : 0), 0) * 0.1); },
+    give(p) {
+      if (!p || !this.find(p.id)) return { ok: false };
+      const h = H(), G = D().give, ai = this.giveWho(p), back = this.gearValue(p), ca = this.typeOf(p) === 'ca';
+      h.pets = h.pets.filter(q => q !== p);
+      h.petAway = h.petAway.filter(q => q !== p);
+      delete h.petDay[p.id];
+      if (p.kind === 'meo-cam') { h.cat.gone = true; h.cat.next = 999; }   // cho rồi thì không quay lại (kịch bản điều 6)
+      if (back) DTC.Economy.add(back, 'Bán ve chai đồ dùng của ' + p.name, 'nha.thu');
+      DTC.Home.addXom(G.xom);
+      const text = (ca ? G.doneCa : G.done).replace('{ten}', p.name).replace('{Ai}', ai.charAt(0).toUpperCase() + ai.slice(1));
+      DTC.emit('pet:give', { pet: p, to: this.giveTo(p), back, text });
+      DTC.Home.checkRank();
+      return { ok: true, back, text };
+    },
     kind(p) { return D().kinds[p.kind || p]; },
     gearOf(p) { const k = this.kind(p); return D().gear[k.gearSet || k.kind]; },
     get max() { return DTC.data.home.tiers[H().tier].pets; },
     get room() { return this.max - this.list.length; },
     has(kind) { return this.list.some(p => p.kind === kind); },
+    owns(kind) { return this.all.some(p => p.kind === kind); },     // tính cả con đang gửi bà Chín
     typeOf(p) { return this.kind(p).kind; },
     get cats() { return this.list.filter(p => this.typeOf(p) === 'meo'); },
     get dogs() { return this.list.filter(p => this.typeOf(p) === 'cho'); },
     get birds() { return this.list.filter(p => this.typeOf(p) === 'chim'); },
     // chim đem đi thi: con thân nhất
     get bird() { return this.birds.sort((a, b) => b.bond - a.bond)[0]; },
-    skillOn(p, i) { const k = this.kind(p).skills[i]; return !!k && p.bond >= k.at; },
+    skillOn(p, i) { const k = this.kind(p).skills[i]; return !!k && !p.baby && p.bond >= k.at; },
     // kỹ năng đang mở có fx này (trả về kỹ năng đầu tiên)
-    fx(p, fx) { return this.kind(p).skills.find(k => k.fx === fx && p.bond >= k.at); },
+    fx(p, fx) { return p.baby ? undefined : this.kind(p).skills.find(k => k.fx === fx && p.bond >= k.at); },
     // còn chỗ cho loại này (góc mèo, chuồng chó, lồng chim) và còn chỗ trong nhà
     freeFor(type) { return this.room > 0 && this.list.filter(p => this.typeOf(p) === type).length < D().slots[type].n; },
     get mouser() { return this.list.some(p => this.fx(p, 'mouse')); },
@@ -17007,11 +17236,12 @@ DTC.State = {
     },
     add(kind) {
       const k = this.kind(kind), h = H(), p0 = kind;
-      const used = this.list.map(p => p.name);
+      const used = this.all.map(p => p.name);
       const name = k.names.find(n => !used.includes(n)) || k.names[0];
-      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, female: !!k.female || (k.kind !== 'chim' && k.kind !== 'ca' && p0 !== 'rua' && U.chance(0.5)), fixed: false,
+      const p = { id: 'pet' + (h.petNext = (h.petNext || 0) + 1), kind, name, bond: k.bond, baby: this.babyOk(kind), female: !!k.female || (k.kind !== 'chim' && k.kind !== 'ca' && p0 !== 'rua' && U.chance(0.5)), fixed: false,
         gear: { bed: k.kind === 'chim' || k.kind === 'ca' ? 1 : 0, toy: 0, wear: 0, food: 0 }, since: DTC.state.time.m };
       h.pets.push(p);
+      this.note(p);
       DTC.emit('pet:new', { pet: p });
       DTC.Home.checkRank();
       return p;
@@ -17019,6 +17249,8 @@ DTC.State = {
     rename(p, name) {
       name = String(name || '').trim().slice(0, 14);
       if (!name) return false;
+      const b = this.book[p.kind], i = b ? b.names.indexOf(p.name) : -1;
+      if (i >= 0 && !b.names.includes(name)) b.names[i] = name;
       p.name = name;
       DTC.emit('pet:change', { pet: p });
       return true;
@@ -17063,13 +17295,29 @@ DTC.State = {
     dailyGain(p) {
       const B = D().bond, g = p.gear;
       if (!g.bed) return 0;
-      return B.base + B.perGear * (g.bed + g.toy + g.wear) + (g.food ? B.premium : 0);
+      const v = B.base + B.perGear * (g.bed + g.toy + g.wear) + (g.food ? B.premium : 0);
+      return p.baby ? Math.round(v * D().baby.gain * 10) / 10 : v;
     },
+
+    // ----- Con nhỏ (KICH-BAN-THU-CUNG.md Bước B3) -----
+    babyOk(kind) { const B = D().baby; return B.types.includes(this.kind(kind).kind) || B.kinds.includes(kind); },
+    growIn(p) { return p.baby ? Math.max(0, p.since + D().baby.months - DTC.state.time.m) : 0; },   // còn mấy tháng nữa lớn
+    grow(p) {
+      if (!p.baby) return false;
+      p.baby = false; p.grewM = DTC.state.time.m;
+      const B = D().baby, lines = B.grow[this.typeOf(p)] || B.grow.meo;
+      const text = (this.isAway(p) ? B.away : U.pick(lines)).replace('{ten}', p.name);
+      DTC.emit('pet:grow', { pet: p, text });
+      this.kind(p).skills.forEach((k, i) => { if (p.bond >= k.at) DTC.emit('pet:skill', { pet: p, skill: k, index: i }); });
+      DTC.Home.checkRank();
+      return true;
+    },
+    growCheck() { for (const p of this.all.slice()) if (p.baby && this.growIn(p) <= 0) this.grow(p); },
     addBond(p, v) {
       const was = p.bond;
       p.bond = U.clamp(Math.round((p.bond + v) * 10) / 10, 0, D().bond.max);
-      this.kind(p).skills.forEach((k, i) => { if (was < k.at && p.bond >= k.at) DTC.emit('pet:skill', { pet: p, skill: k, index: i }); });
-      if (Math.floor(was) !== Math.floor(p.bond)) DTC.emit('pet:bond', { pet: p, value: p.bond });
+      if (!p.baby) this.kind(p).skills.forEach((k, i) => { if (was < k.at && p.bond >= k.at) DTC.emit('pet:skill', { pet: p, skill: k, index: i }); });
+      if (Math.floor(was) !== Math.floor(p.bond)) { this.note(p); DTC.emit('pet:bond', { pet: p, value: p.bond }); }
       if (was < 100 && p.bond >= 100) DTC.Home.checkRank();
     },
     canPet(p) { return H().petDay[p.id] !== stamp(); },
@@ -17087,8 +17335,8 @@ DTC.State = {
     get food() { return this.list.reduce((n, p) => n + this.foodOf(p), 0); },
     sangOf(p) {
       const g = p.gear, S = D().sang;
-      const fx = this.kind(p).skills.reduce((n, k) => n + (k.fx === 'sang' && p.bond >= k.at ? k.v || 0 : 0), 0);
-      return S.each + g.bed + g.toy + g.wear + (g.food ? 1 : 0) + fx;
+      const fx = p.baby ? 0 : this.kind(p).skills.reduce((n, k) => n + (k.fx === 'sang' && p.bond >= k.at ? k.v || 0 : 0), 0);
+      return S.each + g.bed + g.toy + g.wear + (g.food ? 1 : 0) + fx + (this.wearing(p) ? this.SW.sang : 0);
     },
     get sang() { return this.list.reduce((n, p) => n + this.sangOf(p), 0); },
 
@@ -17099,7 +17347,7 @@ DTC.State = {
       for (const p of this.list) { const v = this.dailyGain(p) + maid; if (v) this.addBond(p, v); }
       const h = H(), m = DTC.state.time.m, S = DTC.Situations;
       // Mèo cam theo về: đã về nhà mình, từ tháng thứ 2, chưa có mèo cam, còn chỗ
-      if (h.met && m >= 1 && h.cat.next <= m && !this.has('meo-cam') && this.freeFor('meo') && !S.waiting('nha-meo-cam') && DTC.state.time.day >= 3) {
+      if (h.met && m >= 1 && h.cat.next <= m && !this.owns('meo-cam') && !h.cat.gone && this.freeFor('meo') && !S.waiting('nha-meo-cam') && DTC.state.time.day >= 3) {
         h.cat.next = 999;
         S.schedule('nha-meo-cam', null, null, DTC.state.time.day + U.rand(0.3, 0.6));
       }
@@ -17107,6 +17355,21 @@ DTC.State = {
     month() {
       if (!H()) return;
       const h = H(), m = DTC.state.time.m, S = DTC.Situations, t0 = () => U.int(4, 24) + U.rand(0.2, 0.6);
+      // Con nhỏ đủ tháng thì lớn
+      this.growCheck();
+      // Đồ theo mùa: vào mùa thì con ở nhà mặc lên, thân +3 (một thông báo chung)
+      const dressed = this.list.filter(p => this.dress(p));
+      if (dressed.length) {
+        const w = this.wearing(dressed[0]);
+        DTC.emit('pet:dress', { pets: dressed, text: w.on.replace('{ten}', dressed[0].name) + (dressed.length > 1 ? ' (cả ' + dressed.length + ' bé đều có đồ ' + w.season + ', thân +' + this.SW.bond + ')' : ' (thân +' + this.SW.bond + ')') });
+        DTC.Home.checkRank();
+      }
+      // Đang gửi bà Chín: thân tụt (không dưới bondFloor); lâu chưa ghé thì bà nhắn
+      const F = D().foster;
+      for (const p of this.away) {
+        if (m > p.at && p.bond > F.bondFloor) { p.bond = Math.max(F.bondFloor, Math.round((p.bond - F.bondDrop) * 10) / 10); DTC.emit('pet:bond', { pet: p, value: p.bond }); }
+        if (!p.reminded && m - (p.seen ?? p.at) >= F.remindAfter) { p.reminded = true; DTC.emit('pet:remind', { pet: p, text: D().fosterLines.remind.replace('{ten}', p.name) }); }
+      }
       // Chuột: nhà cũ, chưa có mèo bắt chuột. Tháng trước đặt bẫy thì chắc chắn lại bị
       if (h.met && !this.mouser && (h.cat.trap === m || U.chance(D().mouse.chance)) && !S.waiting('nha-chuot')) S.schedule('nha-chuot', null, null, t0());
       else if (this.mouser && U.chance(0.4)) h.cat.mouseNews = m;          // mèo bắt chuột đem khoe (chỉ là chữ ở thẻ thú cưng)
@@ -17137,7 +17400,7 @@ DTC.State = {
       const h = H(), m = DTC.state.time.m;
       if (e.pet === 'adopt') {
         const type = this.typeOf(e.kind);
-        if (this.freeFor(type) && (type === 'cho' || !this.has(e.kind))) {
+        if (this.freeFor(type) && (type === 'cho' || !this.owns(e.kind))) {
           const p = this.add(e.kind); h.lastNew = p.id;
           ctx.result = e.ok ? e.ok.replace('{pet:moi}', p.name)
             : 'Bé mèo được đặt tên ' + p.name + ' (đổi tên trong thẻ thú cưng). Bà Chín mừng: “Có chủ rồi nha mèo!” (Thân xóm +2) Mua cho nó cái nệm thì nó mới chịu thân.';
@@ -17146,7 +17409,7 @@ DTC.State = {
       } else if (e.pet === 'ruaLater') h.cat.rua = m + 3;
       else if (e.pet === 'later') h.cat.next = m + 2;
       else if (e.pet === 'trap') h.cat.trap = m + 1;
-      else if (e.pet === 'wantCat') { if (!this.has('meo-cam') && h.cat.next > m + 1) h.cat.next = m + 1; }
+      else if (e.pet === 'wantCat') { if (!this.owns('meo-cam') && !h.cat.gone && h.cat.next > m + 1) h.cat.next = m + 1; }
       else if (e.pet === 'contest') {
         const b = this.bird, C = D().contest;
         if (!b) { ctx.result = 'Ủa, con chim đâu rồi? Thôi ngồi uống cà phê với ông Tám.'; return true; }
@@ -17678,7 +17941,7 @@ DTC.State = {
       }
       // Mèo đẻ: mèo cái chưa triệt sản, mỗi con một lần
       for (const p of P.cats) {
-        if (!p.female || p.fixed || p.litter || m - p.since < D().meoDe.months || !U.chance(D().meoDe.chance)) continue;
+        if (!p.female || p.fixed || p.litter || p.baby || m - p.since < D().meoDe.months || !U.chance(D().meoDe.chance)) continue;
         if (sched('nha-meo-de', at(4, 24))) { st.mom = p.id; p.litter = true; }
         break;
       }
@@ -17962,7 +18225,12 @@ DTC.State = {
     'tiktok': sit('nha-tiktok', 0, 1),
     'xem-bong': sit('nha-xem-bong', 0, 1),
     'thu-1': { ok: () => DTC.Pets.list.length > 0 },
-    'than-100': { val: () => DTC.Pets.list.reduce((a, p) => Math.max(a, Math.floor(p.bond)), 0) },
+    'ba-chin': { on: 'pet:foster' },
+    'tu-do': { on: 'pet:change', match: e => !!e.outfit && DTC.Pets.outfitsOf(e.pet).length >= DTC.data.pets.seasonWear.list.length },
+    'so-5': { val: () => DTC.Pets.bookCount },
+    'so-10': { val: () => DTC.Pets.bookCount },
+    'so-du': { val: () => DTC.Pets.bookCount },
+    'than-100': { val: () => DTC.Pets.all.reduce((a, p) => Math.max(a, Math.floor(p.bond)), 0) },
     'du-bo': { ok: () => DTC.Pets.cats.length > 0 && DTC.Pets.dogs.length > 0 && DTC.Pets.birds.length > 0 },
     'thi-chim': { on: 'pet:contest', match: e => !!e.win },
     'meo-de': sit('nha-meo-de', 1),
@@ -25858,6 +26126,7 @@ DTC.State = {
       DTC.Sprites.draw(g, bc, B + 53, G.floorY + 8, 'down', 0, 'binh');
     }
     drawOngTam(g, t);
+    fostered(g, t);
     const gs = gardenerAt();
     if (gs) {                                                                         // chú Sáu làm vườn tưới cây ngoài sân (Bước 5C)
       DTC.Sprites.draw(g, DTC.Looks.fixed('chuSau'), gs.x, gs.y, 'left', 0, 'vui');
@@ -25932,6 +26201,24 @@ DTC.State = {
     if (h >= 18.5 && h < 19.5) return { x: -254 + (h - 18.5) * SPAN, dir: 'right' };
     return null;
   };
+  // Thú cưng đang gửi bà Chín nuôi (Pets.away, tối đa 3 con cho đỡ rối): chim treo lồng dưới mái hiên, mèo nằm hiên, chó / thỏ / rùa trước cửa
+  function fostered(g, t) {
+    const A = DTC.Pets && DTC.Pets.away;
+    if (!A || !A.length) return;
+    const B = 328, ground = [[B + 66, 'loaf', -1], [B + 78, 'sit', -1], [B + 20, 'sit', 1]];
+    let gi = 0, birds = 0;
+    for (const p of A.slice(0, 3)) {
+      const type = DTC.Pets.typeOf(p);
+      if (type === 'chim') {
+        const x = B + 4 + birds * 16; birds++;
+        R(g, x + 6, 104, 1, 5, '#5b5866');
+        DTC.PetArt.cage(g, p, x, 109, t + birds * 1.3, false);
+      } else if (type !== 'ca') {
+        const [x, pose, dir] = ground[gi++];
+        DTC.PetArt.pet(g, p, x, G.floorY + 10, type === 'meo' ? pose : 'sit', dir, t);
+      }
+    }
+  }
   function drawOngTam(g, t) {
     const o = ongTamAt();
     if (!o) return;
@@ -26100,10 +26387,33 @@ DTC.State = {
 //   DTC.PetArt.bed(g, L, x, y) / toy(g, L, x, y, small)          ổ mèo / đồ chơi mèo, góc dưới trái (x, y = mặt sàn)
 //   DTC.PetArt.kennel(g, L, x, y) / dogToy(g, L, x, y)           chỗ ngủ chó (16 rộng) / đồ chơi chó, góc dưới trái
 //   DTC.PetArt.portrait(p) → canvas cho thẻ thú cưng
+// Con nhỏ (Bước B3, p.baby): mèo con / chó con giữ đầu to, thân nhỏ, chân ngắn; thỏ con thân nhỏ, tai ngắn.
+// Đồ theo mùa (Bước B2, Pets.wearing(p)): mèo / chó vẽ thêm lên lưới (mũ Noel trên đầu, khăn đỏ Tết ở cổ, lồng đèn Trung thu ngậm
+//   dưới mũi, áo mưa vàng tô vùng áo); thỏ vẽ khối riêng; chim trang trí lồng (câu đối đỏ, nơ, lồng đèn, áo ni lông).
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const NOSE = '#e57f95', PINK = '#f2a7b5', BLUSH = '#f4a3a3', TONGUE = '#e86a86';
   const KIND = (p) => DTC.data.pets.kinds[p.kind];
+  // món theo mùa đang mặc ('' = không): hỏi Pets (đúng tháng ngoài đời), con giả trong bảng mua thì không có
+  const SEASON = (p) => (p && p.outfit && p.outfit.length && DTC.Pets && DTC.state) ? ((DTC.Pets.wearing(p) || {}).id || '') : '';
+  const DRESS = { R: '#d9443c', r: '#a8302a', w: '#f6f3ea', Y: '#f2c230', y: '#c89a1a', L: '#ffd866', k: '#6a4a2a' };
+  // màu vòng cổ / áo theo món mùa (đè lên đồ đeo thường)
+  const DRESS_W = { tet: { c: '#d9443c', g: '#f2c94c' }, mua: { c: '#f2c230', g: '#c89a1a', S: '#f2c230', s: '#f8dc6a', SD: '#c89a1a' } };
+  // thêm phần vẽ món mùa vào dáng P (lưới nhìn sang phải): tìm đầu (tag 'h') để đặt mũ, khăn, lồng đèn
+  function dress(P, id) {
+    const hp = P.parts.find(x => x && x[2] === 'h');
+    if (!hp) return;
+    const hx = hp[0], hy = hp[1], rows = hp.slice(3);
+    if (id === 'noel') P.parts.push([hx + 1, hy - 3, 'x', '...w.', '..RR.', '.RRR.', 'wwwww']);
+    if (id === 'tet') {
+      const last = rows[rows.length - 1], ci = last.indexOf('c');
+      if (ci >= 0) P.parts.push([hx + ci, hy + rows.length - 1, 'x', 'R', 'R', 'r']);
+    }
+    if (id === 'trungthu') {
+      const nr = rows.findIndex(r => r.includes('N')), nc = nr >= 0 ? rows[nr].indexOf('N') : 3;
+      P.parts.push([hx + nc, hy + Math.max(0, nr) + 1, 'x', 'k.', 'RR', 'LL', 'RR']);
+    }
+  }
   // đồ đeo theo cấp: c vòng cổ, g chuông / thẻ; S, s, SD áo (cấp 2) màu áo, sọc, áo tối
   const WEAR = {
     meo: [null, { c: '#d9443c', g: '#f5cf3f' }, { c: '#c8443a', g: '#c8443a', S: '#d9534f', s: '#f4f1ea', SD: '#a8362f' }, { c: '#6c2f86', g: '#f0c03e' }],
@@ -26149,6 +26459,7 @@ DTC.State = {
   function colorOf(c, L, type, W, seed) {
     let ch = c.ch;
     if (ch === 'o') return L.line;
+    if (c.tag === 'x' && DRESS[ch]) return DRESS[ch];
     if ((ch === 'c' || ch === 'g') && !W) ch = type === 'cho' ? 'F' : 'B';
     if (W && W.S && c.sw && 'HFDMBb'.includes(ch)) return c.sw === 2 ? W.s : ch === 'D' ? W.SD : W.S;
     const base = {
@@ -26201,13 +26512,18 @@ DTC.State = {
   const cache = new Map();
   function sprite(p, type, poseName, wag, dir) {
     const K = KIND(p), L = K.look, wear = (p.gear && p.gear.wear) || 0;
-    const fat = type === 'meo' && (L.fluffy || (L.fat100 && p.bond >= 100)) ? 1 : 0;
+    const baby = p.baby ? 1 : 0;
+    const fat = !baby && type === 'meo' && (L.fluffy || (L.fat100 && p.bond >= 100)) ? 1 : 0;
     const seed = L.pattern === 'calico' ? seedOf(p.name) : 0;
-    const key = [p.kind, wear, fat, poseName, wag ? 1 : 0, dir, seed].join('|');
+    const sw = SEASON(p);
+    const key = [p.kind, wear, fat, poseName, wag ? 1 : 0, dir, seed, sw, baby].join('|');
     let s = cache.get(key);
     if (s) return s;
-    const P = type === 'cho' ? dogPose(L, poseName, wag) : catPose(poseName, wag);
-    const G = build(P, fat), W = WEAR[type][wear];
+    const P = type === 'cho' ? dogPose(L, poseName, wag, baby) : catPose(poseName, wag, baby);
+    if (sw) dress(P, sw);
+    let W = WEAR[type][wear];
+    if (DRESS_W[sw]) W = Object.assign({}, W || {}, DRESS_W[sw]);
+    const G = build(P, fat);
     const cv = document.createElement('canvas');
     cv.width = G.w; cv.height = G.h;
     const g = cv.getContext('2d');
@@ -26228,7 +26544,43 @@ DTC.State = {
   // chân: [x chân xa (tối), x chân gần (sáng)] cho chân sau và chân trước; đứng thì hai chân sát nhau như một chân dày có bóng
   const LEGS = { stand: [[1, 2], [7, 8]], walk0: [[0, 3], [9, 6]], walk1: [[2, 1], [7, 8]] };
   // Thân, đuôi, chân từng dáng (vẽ trước, đầu vẽ đè lên); sweater: vùng áo [x, y, w, h]; fat: [cột, hàng] nhân đôi khi béo
-  function catPose(name, tail) {
+  // Mèo con (Bước B3): đầu giữ nguyên, thân nhỏ 3–4 hàng, chân một hàng, không béo
+  const KLEGS = { stand: [[1, 2], [4, 5]], walk0: [[0, 3], [6, 4]], walk1: [[2, 1], [4, 5]] };
+  function kittenPose(name, tail) {
+    if (name === 'sit') return {
+      parts: [
+        [0, 5, 'b', '.HMHBB', 'HFMFBB', 'FFMFBB', 'DDDbFB'],
+        tail ? [-2, 6, 't', 'M.', '.F'] : [-2, 7, 't', 'MF'],
+        [0, 0, 'h', ...HEAD],
+      ],
+      sweater: [0, 6, 4, 2],
+    };
+    if (name === 'loaf' || name === 'lie') return {
+      parts: [
+        [0, 4, 'b', '.HHMHH..', 'FFMFFFF.', 'DDDDDBB.'],
+        tail ? [-2, 4, 't', 'M.', '.F'] : [-2, 5, 't', 'MF'],
+        [4, 1, 'h', ...HEAD],
+      ],
+      sweater: [1, 4, 3, 2],
+    };
+    if (name === 'sleep') return {
+      parts: [
+        [0, 3, 'b', '.HHMHH.', 'FFMFFFF', 'DDDDDDD'],
+        [1, 6, 't', 'MFMF'],
+        [3, 0, 'h', ...HEAD_SLEEP],
+      ],
+      sweater: [0, 3, 3, 2],
+    };
+    const parts = [
+      [0, 5, 'b', '.HHMHH.', 'FFMFFFF', '.DbBbD.'],
+      tail ? [-1, 3, 't', 'M', 'F'] : [-1, 4, 't', 'F', 'M'],
+    ];
+    for (const [far, near] of KLEGS[name] || KLEGS.stand) { parts.push([far, 8, 'l', 'D']); parts.push([near, 8, 'l', 'F']); }
+    parts.push([3, 0, 'h', ...HEAD]);
+    return { parts, sweater: [0, 5, 4, 2] };
+  }
+  function catPose(name, tail, baby) {
+    if (baby) return kittenPose(name, tail);
     if (name === 'sit') return {
       parts: [
         [0, 5, 'b', '..HHHHH.', '.HHMHHBB', 'HFMFFHBB', 'HFFMFFBB', 'FFMFFFBB', 'DFFFFFbB', 'DDDDDBFB'],
@@ -26312,8 +26664,8 @@ DTC.State = {
       pom: [-2, gy - 1, 't', 'HH', 'HF'],
     }[style];
   }
-  function dogPose(L, name, wag) {
-    const S = SIZE[L.size] || SIZE.m, w = L.w || S[0], h = S[1], lh = L.legs || S[2];
+  function dogPose(L, name, wag, baby) {
+    const S = baby ? [8, 3, 2] : SIZE[L.size] || SIZE.m, w = baby ? S[0] : L.w || S[0], h = S[1], lh = baby ? 2 : L.legs || S[2];   // chó con: thân 8 × 3, chân 2
     const HD = DOG_HEAD[L.ears] || DOG_HEAD.up, hr = HD.length, by = hr - 1, style = L.tail || 'curl';
     const parts = [];
     const add = (p) => { if (p) parts.push(p); };
@@ -26340,7 +26692,7 @@ DTC.State = {
       walk1: [[2, 1], [w - 4, w - 3]],
     }[name] || [[1, 2], [w - 4, w - 3]];
     for (const [far, near] of legs) { parts.push([far, by + h, 'l', ...Array(lh).fill('D')]); parts.push([near, by + h, 'l', ...Array(lh).fill('F')]); }
-    parts.push([w - 5, 0, 'h', ...HD]);
+    parts.push([w - (baby ? 4 : 5), 0, 'h', ...HD]);              // chó con: đầu nhô ra trước cho thấy thân
     return { parts, sweater: [1, by, w - 4, h - 1] };
   }
 
@@ -26367,20 +26719,29 @@ DTC.State = {
     const hop = pose === 'walk1' ? 2 : 0, low = pose === 'loaf' || pose === 'sleep' || pose === 'lie';
     y -= hop;
     const twitch = Math.floor((t || 0) * 3) % 5 === 0;
+    const b = p.baby ? 1 : 0, bx = -5 + 2 * b, bw = 8 - 2 * b, bh = 5 - b;   // thỏ con (Bước B3): thân nhỏ, đầu thấp xuống 1, tai ngắn
     const parts = [
-      [-6, -5, 2, 2, L.light, 1],                                     // đuôi bông
-      [-5, -5, 8, 5, L.fur, 1], [-5, -1, 8, 1, L.dark],               // thân
-      [-5, -4, 3, 4, L.light],                                        // đùi sau
-      [2, -8 + (low ? 2 : 0), 4, 4, L.fur, 1],                        // đầu
+      [bx - 1, -bh, 2, 2, L.light, 1],                                // đuôi bông
+      [bx, -bh, bw, bh, L.fur, 1], [bx, -1, bw, 1, L.dark],           // thân
+      [bx, -bh + 1, 3 - b, bh - 1, L.light],                          // đùi sau
+      [2, -8 + b + (low ? 2 : 0), 4, 4, L.fur, 1],                    // đầu
     ];
-    if (low) parts.push([-1, -7, 4, 1, L.fur, 1], [-1, -7, 3, 1, L.ear]);   // tai cụp ra sau
-    else parts.push([2, -13, 1, 5, L.fur, 1], [4, -13 + (twitch ? 1 : 0), 1, 5, L.fur, 1], [2, -12, 1, 3, L.ear], [4, -12 + (twitch ? 1 : 0), 1, 3, L.ear]);
-    const hy = low ? 2 : 0;
+    if (low) parts.push([-1, -7 + b, 4, 1, L.fur, 1], [-1, -7 + b, 3, 1, L.ear]);   // tai cụp ra sau
+    else {
+      const ey = -13 + 3 * b, el = 5 - 2 * b, tw = twitch ? 1 : 0;
+      parts.push([2, ey, 1, el, L.fur, 1], [4, ey + tw, 1, el, L.fur, 1], [2, ey + 1, 1, el - 2, L.ear], [4, ey + 1 + tw, 1, el - 2, L.ear]);
+    }
+    const hy = (low ? 2 : 0) + b;
     parts.push([pose === 'sleep' ? 4 : 4, -7 + hy, 1, 1, pose === 'sleep' ? L.line : L.eye], [5, -5 + hy, 1, 1, L.nose], [3, -5 + hy, 1, 1, L.light]);
-    if (!low) parts.push([2, -1 + hop, 1, 1 + 0, L.dark], [-3, 0 - (hop ? 0 : 0), 3, 1, L.dark]);
-    if (W && W.coat) parts.push([-4, -5, 6, 3, W.coat], [-4, -3, 6, 1, W.coatD]);
+    if (!low) parts.push([2, -1 + hop, 1, 1 + 0, L.dark], [-3 + b, 0, 3 - b, 1, L.dark]);
+    if (W && W.coat) parts.push([bx + 1, -bh, bw - 2, 3 - b, W.coat], [bx + 1, -bh + 2 - b, bw - 2, 1, W.coatD]);
     if (W && W.bow) parts.push([1, -4 + hy, 2, 1, W.bow], [0, -5 + hy, 1, 1, W.bow], [3, -5 + hy, 1, 1, W.bow]);
     if (W && W.tag) parts.push([1, -4 + hy, 2, 1, '#e5534b'], [1, -3 + hy, 1, 1, W.tag]);
+    const sw = SEASON(p);                                             // đồ theo mùa
+    if (sw === 'noel') parts.push([2, -9 + hy, 4, 1, DRESS.w, 1], [3, -11 + hy, 2, 2, DRESS.R, 1], [4, -12 + hy, 1, 1, DRESS.w]);
+    if (sw === 'tet') parts.push([1, -4 + hy, 3, 1, DRESS.R], [1, -3 + hy, 1, 2, DRESS.R]);
+    if (sw === 'trungthu') parts.push([6, -4 + hy, 1, 1, DRESS.k], [6, -3 + hy, 2, 2, DRESS.R, 1], [6, -2 + hy, 2, 1, DRESS.L]);
+    if (sw === 'mua') parts.push([bx + 1, -bh, bw - 2, 3 - b, DRESS.Y], [bx + 1, -bh + 2 - b, bw - 2, 1, DRESS.y], [2, -9 + hy, 4, 1, DRESS.Y]);
     shape(g, x, y, dir, parts, L.line);
   }
   function turtle(g, p, x, y, pose, dir, t) {
@@ -26449,6 +26810,17 @@ DTC.State = {
     R(g, x + 9, y + 12, 2, 2, '#e8c45a');                                    // cóng thức ăn
     const hop = Math.floor(t * 3) % 7 === 0;
     bird(g, p, x + 6, y + py, t, hop);
+    cageDress(g, SEASON(p), x, y);
+  }
+  // chim: món theo mùa là đồ trang trí lồng
+  function cageDress(g, sw, x, y) {
+    if (sw === 'tet') { R(g, x - 2, y + 4, 2, 8, DRESS.R); R(g, x - 2, y + 6, 2, 1, '#f2c94c'); R(g, x - 2, y + 9, 2, 1, '#f2c94c'); R(g, x - 1, y + 3, 1, 1, DRESS.k); }
+    if (sw === 'noel') { R(g, x + 3, y + 1, 3, 2, DRESS.R); R(g, x + 7, y + 1, 3, 2, DRESS.R); R(g, x + 6, y + 1, 1, 2, DRESS.r); R(g, x + 5, y + 3, 1, 2, DRESS.R); R(g, x + 7, y + 3, 1, 2, DRESS.R); }
+    if (sw === 'trungthu') { R(g, x + 13, y + 3, 1, 2, DRESS.k); R(g, x + 12, y + 5, 3, 3, DRESS.R); R(g, x + 13, y + 6, 1, 1, DRESS.L); R(g, x + 13, y + 8, 1, 1, '#f2c94c'); }
+    if (sw === 'mua') {
+      g.fillStyle = 'rgba(210, 235, 250, 0.38)'; g.fillRect(x, y + 2, 13, 14);
+      R(g, x, y + 2, 13, 1, 'rgba(240, 250, 255, 0.7)'); R(g, x + 2, y + 4, 1, 9, 'rgba(255, 255, 255, 0.55)');
+    }
   }
 
   // ---------- Ổ và đồ chơi của mèo ----------
@@ -27147,10 +27519,10 @@ DTC.State = {
       let a = actors[p.id];
       if (!a) {                                   // mới vào nhà / vừa mở ván: đặt ngay chỗ
         a = actors[p.id] = { x: 0, y: FLOOR, dir: 1, pose: 'sit', plan: null, until: 0, walk: 0, jump: null };
-        a.plan = pick(p, a); a.until = clock() + a.plan.dur; a.x = a.plan.x; a.y = a.plan.y; a.pose = a.plan.pose;
+        a.plan = pick(p, a); a.until = clock() + a.plan.dur * (p.baby ? DTC.data.pets.baby.busy : 1); a.x = a.plan.x; a.y = a.plan.y; a.pose = a.plan.pose;
         continue;
       }
-      if (clock() >= a.until || clock() < a.until - 30) { a.plan = pick(p, a); a.until = clock() + a.plan.dur; }
+      if (clock() >= a.until || clock() < a.until - 30) { a.plan = pick(p, a); a.until = clock() + a.plan.dur * (p.baby ? DTC.data.pets.baby.busy : 1); }
       if (dog) moveDog(a, dt, p.kind === 'rua' ? 0.25 : type === 'nho' ? 0.8 : 1); else move(a, dt);
     }
   }
@@ -34272,7 +34644,8 @@ DTC.State = {
     const G = DTC.Garage, cars = G.cars.length;
     tile('Xe', G.moto.name, (cars ? cars + ' ô tô · ' : '') + (h.xe.cargo ? G.cargo.name.toLowerCase() + ' · ' : '') + 'xăng ' + U.moneyShort(G.monthly) + '/tháng', () => DTC.XePanel.open());
     const P = DTC.Pets.list;
-    tile('Thú cưng', P.length ? P.length + ' con' : 'Chưa nuôi', P.length ? P.map(p => p.name).join(', ') + ' · ăn ' + U.moneyShort(DTC.Pets.food) + '/tháng' : 'Mua ở nút Thú cưng khi ở nhà', () => DTC.PetPanel.openList());
+    const A = DTC.Pets.away, fee = DTC.Pets.fee;
+    tile('Thú cưng', P.length || A.length ? P.length + ' con' + (A.length ? ' · gửi ' + A.length : '') : 'Chưa nuôi', P.length || A.length ? P.concat(A).map(p => p.name).join(', ') + ' · ăn ' + U.moneyShort(DTC.Pets.food + fee) + '/tháng' : 'Mua ở nút Thú cưng khi ở nhà', () => DTC.PetPanel.openList());
     const HL = Object.keys(h.helpers || {});
     tile('Người làm', HL.length ? HL.length + ' người' : 'Chưa thuê', HL.length ? HL.map(id => DTC.Helpers.info(id).call).join(', ') + ' · lương ' + U.moneyShort(DTC.Helpers.monthly) + '/tháng' : h.tier >= 2 ? 'Thuê ở nút Người làm' : 'Có từ nhà phố', h.tier >= 2 ? () => DTC.HelperPanel.open() : null);
     const parts = [['đồ dùng', Hm.itemsMonthly + Hm.care], ['xe', DTC.Garage.monthly], ['thú', DTC.Pets.food], ['người làm', DTC.Helpers.monthly]].filter(x => x[1] > 0);
@@ -37175,8 +37548,9 @@ DTC.State = {
 })();
 ;// ===== js/ui/pet-panel.js
 // Giao diện thú cưng ở Nhà mình (logic js/systems/pets.js, cảnh js/gfx/pet-scene.js).
-//   Nút "Thú cưng" ở thanh dưới khi đang ở nhà → bảng #pets: thú cưng đang nuôi (bấm để xem), nuôi thêm (tab Mèo / Chó / Chim,
-//     xếp từ rẻ tới đắt; mua, hoặc chờ mèo cam), số chỗ. Sáo, vẹt biết nói: bấm vào lồng thì nói một câu ('pet:say').
+//   Nút "Thú cưng" ở thanh dưới khi đang ở nhà → bảng #pets hai tab: Của nhà (lưới thẻ con ở nhà + đang gửi bà Chín, bên phải khung
+//     chi tiết con đang chọn: Gửi bà Chín / Đón về / Cho đi) · Nuôi thêm (Mèo / Chó / Chim…, rẻ tới đắt; mua, hoặc chờ mèo cam)
+//     · Sổ (Bước B1: 19 loài, loài chưa nuôi là bóng đen "???" + gợi ý, sao theo thân cao nhất từng có). Sáo, vẹt biết nói: bấm vào lồng thì nói một câu ('pet:say').
 //   Thẻ #pet-card (bấm vào con vật trong cảnh hoặc trong bảng): chân dung, tên (đổi được), thân, Vuốt, kỹ năng, đồ dùng 3 cấp,
 //     thức ăn, triệt sản (mèo cái), tiền ăn, Sang. Bấm con vật trong cảnh = vuốt luôn (mỗi ngày một lần) + mở thẻ.
 //   Bảng không dừng game (DTC.UI.live).
@@ -37187,7 +37561,7 @@ DTC.State = {
   const D = () => DTC.data.pets;
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
-  let cardId = null, naming = false, tab = 'meo';
+  let cardId = null, naming = false, tab = 'meo', view = 'nha', sel = null, bookSel = null;   // naming: id con đang đổi tên · bookSel: loài đang xem trong Sổ
   const PET_WORD = { meo: 'Vuốt ve', cho: 'Gãi bụng', chim: 'Cho ăn chuối', nho: 'Vuốt lưng', rua: 'Cho ăn rau', ca: 'Cho cá ăn' };
   const BED_HINT = { meo: 'Chưa có chỗ ngủ đàng hoàng nên chưa chịu thân. Mua cái nệm đi.', cho: 'Còn nằm đất nên chưa chịu thân. Mua cái ổ nệm đi.', chim: 'Chưa có lồng.', nho: 'Còn ở thùng giấy nên chưa chịu thân. Mua cái chuồng đi.', rua: 'Còn ở thau nhựa nên chưa chịu thân. Mua cái bể đi.', ca: 'Chưa có lọc nước.' };
 
@@ -37202,107 +37576,211 @@ DTC.State = {
     return db;
   }
 
-  // ---------- Thẻ một con ----------
-  function renderCard() {
-    const box = $('pet-card'), p = cardId && P().get(cardId);
-    if (!p) return closeCard();
-    const k = P().kind(p), G = P().gearOf(p);
-    box.innerHTML = '';
-    box.appendChild(btn('tcard-x', '✕', closeCard));
+  // ---------- Nội dung một con (dùng chung: thẻ #pet-card khi bấm trong cảnh, khung chi tiết trong bảng) ----------
+  //   redraw: vẽ lại chỗ đang chứa (thẻ hoặc bảng)
+  function detail(box, p, redraw) {
+    const k = P().kind(p), G = P().gearOf(p), away = P().isAway(p);
     const head = el('div', 'vc-head');
     const f = el('div', 'vc-face'); f.appendChild(face(p)); head.appendChild(f);
     const info = el('div', 'vc-info');
-    if (naming) {
+    if (naming === p.id) {
       const row = el('div', 'pt-name');
       const inp = el('input', 'pt-input'); inp.value = p.name; inp.maxLength = 14;
-      const ok = () => { if (P().rename(p, inp.value)) DTC.Sound.play('click'); naming = false; renderCard(); };
-      inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') { naming = false; renderCard(); } });
+      const ok = () => { if (P().rename(p, inp.value)) DTC.Sound.play('click'); naming = false; redraw(); };
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); if (e.key === 'Escape') { naming = false; redraw(); } });
       row.appendChild(inp);
       row.appendChild(btn('pill btn', 'Lưu', ok));
       info.appendChild(row);
       setTimeout(() => { inp.focus(); inp.select(); }, 0);
     } else {
       const h = el('h3', null, p.name);
-      h.appendChild(btn('pill btn pt-rename', 'Đổi tên', () => { naming = true; renderCard(); }));
+      h.appendChild(btn('pill btn pt-rename', 'Đổi tên', () => { naming = p.id; redraw(); }));
       info.appendChild(h);
     }
     const sex = k.kind !== 'chim' && k.kind !== 'ca' && p.kind !== 'rua' ? (p.female ? ' · cái' + (p.fixed ? ' (đã triệt sản)' : '') : ' · đực') : '';
-    info.appendChild(el('div', 'vc-sub', k.name + sex + ' · về nhà ' + DTC.Clock.label(p.since)));
+    info.appendChild(el('div', 'vc-sub', k.name + sex + ' · về nhà ' + DTC.Clock.label(p.since) + (p.grewM != null ? ' · lớn lên ' + DTC.Clock.label(p.grewM) : '')));
+    info.appendChild(el('span', 'pt-badge' + (away ? ' away' : ''), away ? 'Gửi bà Chín' : 'Ở nhà'));
+    if (p.baby) info.appendChild(el('span', 'pt-badge baby', 'Con nhỏ · còn ' + Math.max(1, P().growIn(p)) + ' tháng'));
     head.appendChild(info);
     box.appendChild(head);
     box.appendChild(bondBar(p));
-    const gain = P().dailyGain(p);
-    box.appendChild(el('p', 'rp-note', gain ? 'Mỗi ngày thân +' + gain.toString().replace('.', ',') + (P().canPet(p) ? '. Hôm nay chưa vuốt.' : '. Hôm nay vuốt rồi.')
-      : BED_HINT[p.kind] || BED_HINT[k.kind]));
-    const act = el('div', 'tcard-actions');
-    const pb = btn('big-btn small', (PET_WORD[p.kind] || PET_WORD[k.kind]) + ' (+' + D().bond.pet + ' thân)', () => doPet(p));
-    pb.disabled = !P().canPet(p);
-    act.appendChild(pb);
-    box.appendChild(act);
 
-    // kỹ năng
-    box.appendChild(el('div', 'tcard-h', 'Kỹ năng'));
-    for (const s of k.skills) {
-      const on = p.bond >= s.at;
-      box.appendChild(el('div', 'rp-note' + (on ? ' next' : ''), (on ? '✓ ' : 'Thân ' + s.at + ': ') + s.name + '. ' + s.text));
+    if (away) {
+      const F = D().foster;
+      box.appendChild(el('p', 'rp-note', 'Gửi bà Chín từ ' + DTC.Clock.label(p.at) + '. Phí gửi ' + U.moneyShort(P().feeOf(p)) + '/tháng (tiền ăn + công trông). Mỗi tháng thân −' + F.bondDrop + ' (không dưới ' + F.bondFloor + '), ghé vuốt thì đỡ nhớ.'));
+      const act = el('div', 'tcard-actions');
+      const vb = btn('big-btn small', 'Ghé bà Chín vuốt (+' + F.visit + ' thân)', () => { if (P().visit(p)) { DTC.Sound.play(P().typeOf(p) === 'meo' ? 'meo' : 'click'); redraw(); } });
+      vb.disabled = !P().canPet(p);
+      act.appendChild(vb);
+      box.appendChild(act);
+      box.appendChild(el('div', 'tcard-h', 'Kỹ năng'));
+      box.appendChild(el('div', 'rp-note', 'Đang ở nhà bà Chín nên kỹ năng tạm nghỉ, không tính Sang. Đón về là có lại.'));
+      const gear = ['bed', 'toy', 'wear'].map(s => p.gear[s] ? G[s].lv[p.gear[s]].name : null).filter(Boolean);
+      box.appendChild(el('div', 'tcard-h', 'Đồ dùng'));
+      const ow = P().outfitsOf(p).map(id => P().outfitName(p, P().outfit(id)));
+      gear.push(...ow);
+      box.appendChild(el('div', 'rp-note', gear.length ? 'Mang theo: ' + gear.join(', ') + '. Đón về là có lại.' : 'Chưa có đồ dùng.'));
+    } else {
+      const gain = P().dailyGain(p);
+      box.appendChild(el('p', 'rp-note', gain ? 'Mỗi ngày thân +' + gain.toString().replace('.', ',') + (P().canPet(p) ? '. Hôm nay chưa vuốt.' : '. Hôm nay vuốt rồi.')
+        : BED_HINT[p.kind] || BED_HINT[k.kind]));
+      const act = el('div', 'tcard-actions');
+      const pb = btn('big-btn small', (PET_WORD[p.kind] || PET_WORD[k.kind]) + ' (+' + D().bond.pet + ' thân)', () => doPet(p));
+      pb.disabled = !P().canPet(p);
+      act.appendChild(pb);
+      box.appendChild(act);
+
+      // kỹ năng
+      box.appendChild(el('div', 'tcard-h', 'Kỹ năng'));
+      if (p.baby) box.appendChild(el('div', 'rp-note', 'Còn nhỏ, chưa biết làm gì ngoài phá. Lớn rồi (còn ' + Math.max(1, P().growIn(p)) + ' tháng) mới có kỹ năng, bù lại thân lên nhanh gấp rưỡi.'));
+      k.skills.forEach((s, i) => {
+        const on = P().skillOn(p, i);
+        box.appendChild(el('div', 'rp-note' + (on ? ' next' : ''), (on ? '✓ ' : 'Thân ' + s.at + ': ') + s.name + '. ' + s.text));
+      });
+      if (P().fx(p, 'mouse') && DTC.state.home.cat.mouseNews === DTC.state.time.m) box.appendChild(el('div', 'rp-note', p.name + ' tháng này bắt được một con chuột, tha ra khoe trước cửa.'));
+
+      // đồ dùng
+      box.appendChild(el('div', 'tcard-h', 'Đồ dùng'));
+      for (const slot of ['bed', 'toy', 'wear']) {
+        const g = G[slot], cur = p.gear[slot] || 0;
+        const r = el('div', 'rp-row');
+        const mid = el('div', 'rp-mid');
+        mid.appendChild(el('div', 'rp-name', g.name + ': ' + g.lv[cur].name));
+        mid.appendChild(el('div', 'rp-note', 'Mỗi cấp: +1 Sang, thân +' + String(D().bond.perGear).replace('.', ',') + ' mỗi ngày' + (slot === 'bed' && k.kind !== 'chim' ? '. Cấp 1 là bắt buộc mới tăng thân.' : '')));
+        r.appendChild(mid);
+        const ups = el('div', 'pt-ups');
+        for (let L = cur + 1; L < g.lv.length; L++) {
+          const c = P().gearCheck(p, slot, L);
+          const b = btn('big-btn small' + (L > cur + 1 ? ' alt' : ''), g.lv[L].name + ' · ' + U.moneyShort(P().gearCost(p, slot, L)), () => {
+            if (P().gearBuy(p, slot, L).ok) { DTC.Sound.play('buy'); DTC.UI.toast(p.name + ' có ' + g.lv[L].name.toLowerCase() + '!'); redraw(); }
+          });
+          b.disabled = !c.ok;
+          if (!c.ok) b.title = c.why;
+          ups.appendChild(b);
+        }
+        if (cur + 1 >= g.lv.length) ups.appendChild(el('span', 'rp-note', 'Tốt nhất rồi'));
+        r.appendChild(ups);
+        box.appendChild(r);
+      }
+      outfits(box, p, redraw);
+      // thức ăn
+      const fd = G.food, fr = el('div', 'rp-row'), fm = el('div', 'rp-mid');
+      fm.appendChild(el('div', 'rp-name', 'Thức ăn: ' + fd.lv[p.gear.food].name));
+      fm.appendChild(el('div', 'rp-note', 'Tiền ăn ' + U.moneyShort(P().foodOf(p)) + '/tháng (trừ cuối tháng). ' + fd.lv[1].name + ': ' + fd.lv[1].note + ', +1 Sang.'));
+      fr.appendChild(fm);
+      const tg = el('div', 'pt-ups');
+      fd.lv.forEach((x, i) => { const b = btn('mg-tab' + (p.gear.food === i ? ' on' : ''), x.name, () => { if (p.gear.food !== i) { DTC.Sound.play('click'); P().setFood(p, i); redraw(); } }); tg.appendChild(b); });
+      fr.appendChild(tg);
+      box.appendChild(fr);
+      // triệt sản
+      if ((k.kind === 'meo' || k.kind === 'cho') && p.female && !p.fixed) {
+        const r = el('div', 'rp-row'), mid = el('div', 'rp-mid');
+        mid.appendChild(el('div', 'rp-name', 'Triệt sản'));
+        mid.appendChild(el('div', 'rp-note', (k.kind === 'cho' ? 'Chó' : 'Mèo') + ' cái chưa triệt sản thì có ngày đẻ một bầy. Triệt sản rồi Cô Ba khen nuôi có trách nhiệm.'));
+        r.appendChild(mid);
+        const b = btn('big-btn small', 'Triệt sản · ' + U.moneyShort(D().spay), () => {
+          if (P().spay(p)) {
+            DTC.Sound.play('buy');
+            DTC.UI.toast('Cô Ba nghe kể: “Vậy mới là nuôi có trách nhiệm nè con!”', 4000);
+            redraw();
+          }
+        });
+        b.disabled = DTC.state.money < D().spay;
+        r.appendChild(b);
+        box.appendChild(r);
+      }
+      box.appendChild(el('p', 'rp-note', 'Sang từ ' + p.name + ': ' + P().sangOf(p) + '.'));
     }
-    if (P().fx(p, 'mouse') && DTC.state.home.cat.mouseNews === DTC.state.time.m) box.appendChild(el('div', 'rp-note', p.name + ' tháng này bắt được một con chuột, tha ra khoe trước cửa.'));
 
-    // đồ dùng
-    box.appendChild(el('div', 'tcard-h', 'Đồ dùng'));
-    for (const slot of ['bed', 'toy', 'wear']) {
-      const g = G[slot], cur = p.gear[slot] || 0;
-      const r = el('div', 'rp-row');
-      const mid = el('div', 'rp-mid');
-      mid.appendChild(el('div', 'rp-name', g.name + ': ' + g.lv[cur].name));
-      mid.appendChild(el('div', 'rp-note', 'Mỗi cấp: +1 Sang, thân +' + String(D().bond.perGear).replace('.', ',') + ' mỗi ngày' + (slot === 'bed' && k.kind !== 'chim' ? '. Cấp 1 là bắt buộc mới tăng thân.' : '')));
-      r.appendChild(mid);
-      const ups = el('div', 'pt-ups');
-      for (let L = cur + 1; L < g.lv.length; L++) {
-        const c = P().gearCheck(p, slot, L);
-        const b = btn('big-btn small' + (L > cur + 1 ? ' alt' : ''), g.lv[L].name + ' · ' + U.moneyShort(P().gearCost(p, slot, L)), () => {
-          if (P().gearBuy(p, slot, L).ok) { DTC.Sound.play('buy'); DTC.UI.toast(p.name + ' có ' + g.lv[L].name.toLowerCase() + '!'); renderCard(); }
+    // Gửi bà Chín / Đón về · Cho đi
+    box.appendChild(el('div', 'tcard-h', away ? 'Đón về' : 'Gửi nuôi'));
+    const mv = el('div', 'pt-move');
+    if (away) {
+      const c = P().canBring(p);
+      const b = btn('big-btn small', 'Đón ' + p.name + ' về', () => { if (P().bring(p).ok) { DTC.Sound.play('party'); redraw(); } });
+      b.disabled = !c.ok;
+      mv.appendChild(b);
+      if (!c.ok) mv.appendChild(el('div', 'rp-note sv-warn', c.why));
+    } else {
+      const c = P().canFoster(p);
+      const b = btn('big-btn small alt', 'Gửi bà Chín nuôi giùm · ' + U.moneyShort(P().feeOf(p)) + '/tháng', () => {
+        if (P().foster(p).ok) { DTC.Sound.play('click'); if (cardId === p.id) closeCard(); redraw(); }
+      });
+      b.disabled = !c.ok;
+      mv.appendChild(b);
+      mv.appendChild(el('div', 'rp-note', c.ok ? 'Nhường chỗ trong nhà để nuôi con khác. Đồ dùng đi theo, lúc nào đón về cũng được.' : c.why));
+    }
+    mv.appendChild(btn('pt-give', P().typeOf(p) === 'ca' ? 'Thả hồ chùa…' : 'Cho ' + P().giveWho(p) + '…', () => askGive(p, 1)));
+    box.appendChild(mv);
+  }
+
+  // Hỏi trước khi cho đi (mèo cam hỏi hai lần)
+  function askGive(p, step) {
+    DTC.Sound.play('click');
+    const twice = p.kind === 'meo-cam' && step === 1;
+    DTC.UI.modal({
+      title: P().typeOf(p) === 'ca' ? 'Thả ' + p.name + '?' : 'Cho ' + p.name + '?',
+      face: DTC.PetArt.portrait(p),
+      text: P().giveAsk(p, step),
+      buttons: [
+        { label: twice ? 'Cho' : 'Cho luôn', kind: 'warn', onClick: () => {
+          if (twice) { askGive(p, 2); return; }
+          const r = P().give(p);
+          if (!r.ok) return;
+          if (cardId === p.id) closeCard();
+          if (sel === p.id) sel = null;
+          if (!$('pets').hidden) renderList();
+        } },
+        { label: 'Thôi', kind: 'alt' },
+      ],
+    });
+  }
+
+  // ---------- Đồ theo mùa (Bước B2): mua một lần, tới mùa tự mặc ----------
+  function outfits(box, p, redraw) {
+    if (!P().outfitOk(p)) return;
+    const SW = D().seasonWear, cur = P().wearing(p), mo = DTC.Clock.month;
+    box.appendChild(el('div', 'tcard-h', 'Đồ theo mùa'));
+    box.appendChild(el('div', 'rp-note', 'Mua một lần, năm nào tới mùa cũng tự ' + (P().typeOf(p) === 'chim' ? 'treo lên lồng' : 'mặc') + '. Đang mặc: +' + SW.sang + ' Sang; đầu mùa thân +' + SW.bond + '.'
+      + (cur ? ' Đang mặc: ' + P().outfitName(p, cur) + '.' : '')));
+    const wrap = el('div', 'pt-outfits');
+    for (const w of SW.list) {
+      const has = P().outfitsOf(p).includes(w.id), on = cur === w, inSeason = w.months.includes(mo);
+      const r = el('div', 'pt-outfit' + (on ? ' on' : '') + (has ? ' has' : ''));
+      r.appendChild(el('div', 'rp-name', P().outfitName(p, w)));
+      r.appendChild(el('div', 'rp-note', w.season.charAt(0).toUpperCase() + w.season.slice(1) + ' · ' + P().monthsText(w) + (inSeason ? ' · đang mùa' : '')));
+      if (has) r.appendChild(el('span', 'pt-badge' + (on ? '' : ' away'), on ? 'Đang mặc' : 'Đã có'));
+      else {
+        const c = P().canBuyOutfit(p, w.id);
+        const b = btn('big-btn small', 'Mua · ' + U.moneyShort(w.price), () => {
+          const res = P().buyOutfit(p, w.id);
+          if (!res.ok) return;
+          DTC.Sound.play('buy');
+          DTC.UI.toast(res.now ? w.on.replace('{ten}', p.name) + ' (thân +' + SW.bond + ')' : p.name + ' có ' + P().outfitName(p, w).toLowerCase() + ', tới ' + w.season + ' là ' + (P().typeOf(p) === 'chim' ? 'treo lên' : 'mặc') + '.', 4000);
+          redraw();
         });
         b.disabled = !c.ok;
         if (!c.ok) b.title = c.why;
-        ups.appendChild(b);
+        r.appendChild(b);
       }
-      if (cur + 1 >= g.lv.length) ups.appendChild(el('span', 'rp-note', 'Tốt nhất rồi'));
-      r.appendChild(ups);
-      box.appendChild(r);
+      wrap.appendChild(r);
     }
-    // thức ăn
-    const fd = G.food, fr = el('div', 'rp-row'), fm = el('div', 'rp-mid');
-    fm.appendChild(el('div', 'rp-name', 'Thức ăn: ' + fd.lv[p.gear.food].name));
-    fm.appendChild(el('div', 'rp-note', 'Tiền ăn ' + U.moneyShort(P().foodOf(p)) + '/tháng (trừ cuối tháng). ' + fd.lv[1].name + ': ' + fd.lv[1].note + ', +1 Sang.'));
-    fr.appendChild(fm);
-    const tg = el('div', 'pt-ups');
-    fd.lv.forEach((x, i) => { const b = btn('mg-tab' + (p.gear.food === i ? ' on' : ''), x.name, () => { if (p.gear.food !== i) { DTC.Sound.play('click'); P().setFood(p, i); renderCard(); } }); tg.appendChild(b); });
-    fr.appendChild(tg);
-    box.appendChild(fr);
-    // triệt sản
-    if ((k.kind === 'meo' || k.kind === 'cho') && p.female && !p.fixed) {
-      const r = el('div', 'rp-row'), mid = el('div', 'rp-mid');
-      mid.appendChild(el('div', 'rp-name', 'Triệt sản'));
-      mid.appendChild(el('div', 'rp-note', (k.kind === 'cho' ? 'Chó' : 'Mèo') + ' cái chưa triệt sản thì có ngày đẻ một bầy. Triệt sản rồi Cô Ba khen nuôi có trách nhiệm.'));
-      r.appendChild(mid);
-      const b = btn('big-btn small', 'Triệt sản · ' + U.moneyShort(D().spay), () => {
-        if (P().spay(p)) {
-          DTC.Sound.play('buy');
-          DTC.UI.toast('Cô Ba nghe kể: “Vậy mới là nuôi có trách nhiệm nè con!”', 4000);
-          renderCard();
-        }
-      });
-      b.disabled = DTC.state.money < D().spay;
-      r.appendChild(b);
-      box.appendChild(r);
-    }
-    box.appendChild(el('p', 'rp-note', 'Sang từ ' + p.name + ': ' + P().sangOf(p) + '.'));
+    box.appendChild(wrap);
+  }
+
+  // ---------- Thẻ một con (bấm con vật trong cảnh) ----------
+  function renderCard() {
+    const box = $('pet-card'), p = cardId && P().find(cardId);
+    if (!p) return closeCard();
+    box.innerHTML = '';
+    box.appendChild(btn('tcard-x', '✕', closeCard));
+    detail(box, p, renderCard);
   }
   function doPet(p) {
     if (!P().pet(p)) return;
     DTC.Sound.play(P().typeOf(p) === 'meo' ? 'meo' : 'click');
     if (cardId === p.id) renderCard();
+    if (!$('pets').hidden) renderList();
   }
   function openCard(id) {
     cardId = id; naming = false;
@@ -37313,31 +37791,40 @@ DTC.State = {
   }
   function closeCard() { cardId = null; naming = false; $('pet-card').hidden = true; }
 
-  // ---------- Bảng Thú cưng ----------
-  function renderList() {
-    const card = $('pets-card');
-    card.innerHTML = '';
-    const h = el('div', 'mg-head');
-    h.appendChild(el('h2', null, 'Thú cưng'));
-    h.appendChild(btn('pill btn mg-close', '✕', closeList));
-    card.appendChild(h);
-    card.appendChild(el('p', 'rp-note', 'Nhà đang nuôi ' + P().list.length + '/' + P().max + ' con (nhà to hơn nuôi được nhiều hơn). Tiền ăn ' + U.moneyShort(P().food) + '/tháng. Bấm vào con vật trong nhà để vuốt, mỗi ngày một lần (cá thì bấm Xem rồi Cho cá ăn).'));
-    if (P().list.length) {
-      const list = el('div', 'hd-people');
-      for (const p of P().list) {
-        const c = el('div', 'hd-person pt-row');
-        const f = el('div', 'mg-face'); f.appendChild(face(p, 0.8)); c.appendChild(f);
-        const info = el('div', 'mg-info');
-        info.appendChild(el('div', 'hd-name', p.name));
-        info.appendChild(el('div', 'mg-role', P().kind(p).name + ' · thân ' + Math.floor(p.bond) + (P().canPet(p) ? ' · chưa vuốt hôm nay' : '')));
-        info.appendChild(btn('big-btn small alt mg-btn', 'Xem', () => { DTC.Sound.play('click'); openCard(p.id); }));
-        c.appendChild(info);
-        list.appendChild(c);
-      }
-      card.appendChild(list);
-    } else card.appendChild(el('p', 'hd-quote', 'Nhà chưa nuôi con gì. Mua một bé ở dưới, hay chờ bé mèo cam trong xóm (hay nằm trên yên xe) một bữa theo về.'));
-
-    card.appendChild(el('div', 'tcard-h', 'Nuôi thêm'));
+  // ---------- Bảng Thú cưng: tab Của nhà (lưới + chi tiết) · Nuôi thêm ----------
+  function tile(p) {
+    const away = P().isAway(p);
+    const c = btn('pt-tile' + (p.id === sel ? ' on' : '') + (away ? ' away' : ''), '', () => { if (sel !== p.id) { sel = p.id; naming = false; DTC.Sound.play('click'); renderList(); } });
+    c.appendChild(el('span', 'pt-mood', p.bond >= 50 ? '😊' : '😐'));
+    const f = el('div', 'pt-tface'); f.appendChild(face(p, 0.7)); c.appendChild(f);
+    c.appendChild(el('div', 'pt-tname', p.name));
+    c.appendChild(el('div', 'pt-tkind', P().kind(p).name + (p.baby ? ' · con nhỏ' : '')));
+    const bar = el('span', 'pt-tbar'), fill = el('span', p.bond >= 50 ? 'good' : '');
+    fill.style.width = p.bond + '%'; bar.appendChild(fill); c.appendChild(bar);
+    c.appendChild(el('span', 'pt-badge' + (away ? ' away' : ''), away ? 'Gửi bà Chín' : 'Ở nhà'));
+    return c;
+  }
+  function mine(card) {
+    const all = P().all;
+    const fee = P().fee;
+    card.appendChild(el('p', 'rp-note', 'Ở nhà ' + P().list.length + '/' + P().max + ' chỗ (nhà to hơn nuôi được nhiều hơn) · Gửi bà Chín ' + P().away.length + '/' + P().fosterMax
+      + ' · Tiền ăn ' + U.moneyShort(P().food) + (fee ? ' + phí gửi ' + U.moneyShort(fee) : '') + '/tháng.'));
+    if (!all.length) {
+      card.appendChild(el('p', 'hd-quote', 'Nhà chưa nuôi con gì. Mua một bé ở tab Nuôi thêm, hay chờ bé mèo cam trong xóm (hay nằm trên yên xe) một bữa theo về.'));
+      card.appendChild(btn('big-btn small', 'Sang Nuôi thêm', () => { view = 'mua'; DTC.Sound.play('click'); renderList(); }));
+      return;
+    }
+    if (!all.some(p => p.id === sel)) sel = all[0].id;
+    const wrap = el('div', 'pt-wrap'), grid = el('div', 'pt-grid'), box = el('div', 'pt-detail');
+    for (const p of all) grid.appendChild(tile(p));
+    wrap.appendChild(grid);
+    detail(box, P().find(sel), renderList);
+    wrap.appendChild(box);
+    card.appendChild(wrap);
+    card.appendChild(el('p', 'rp-note', 'Bấm vào con vật trong nhà để vuốt, mỗi ngày một lần (cá thì bấm Xem rồi Cho cá ăn).'));
+  }
+  function shop(card) {
+    if (P().room <= 0) card.appendChild(el('p', 'rp-note sv-warn', 'Nhà hết chỗ (' + P().list.length + '/' + P().max + '). Gửi bớt một con cho bà Chín (tab Của nhà) là có chỗ nuôi con khác.'));
     const tabs = el('div', 'mg-tabs pt-tabs');
     for (const t of D().types) {
       const b = btn('mg-tab' + (tab === t.id ? ' on' : ''), t.name, () => { if (tab !== t.id) { tab = t.id; DTC.Sound.play('click'); renderList(); } });
@@ -37351,7 +37838,7 @@ DTC.State = {
       r.appendChild(pic);
       const mid = el('div', 'rp-mid');
       mid.appendChild(el('div', 'rp-name', k.name + (k.price ? ' · ' + U.moneyShort(k.price) : '')));
-      mid.appendChild(el('div', 'rp-note', k.note + ' Tiền ăn ' + U.moneyShort(k.food) + '/tháng.'));
+      mid.appendChild(el('div', 'rp-note', k.note + ' Tiền ăn ' + U.moneyShort(k.food) + '/tháng.' + (P().babyOk(id) ? ' Mua về là con nhỏ, ' + D().baby.months + ' tháng sau mới lớn.' : '')));
       mid.appendChild(el('div', 'rp-note next', k.skills.map(s => 'Thân ' + s.at + ': ' + s.name).join(' · ')));
       r.appendChild(mid);
       if (k.price) {
@@ -37363,22 +37850,114 @@ DTC.State = {
         b.disabled = !c.ok;
         if (!c.ok) { b.title = c.why; if (c.lock) mid.appendChild(el('div', 'rp-note sv-warn', c.why)); }
         r.appendChild(b);
-      } else r.appendChild(el('span', 'rp-note pt-wait', P().has(id) ? 'Đang nuôi' : id === 'rua' ? 'Bà Chín cho' : 'Chờ nó theo về'));
+      } else r.appendChild(el('span', 'rp-note pt-wait', P().all.some(p => p.kind === id) ? 'Đang nuôi' : id === 'rua' ? 'Bà Chín cho' : 'Chờ nó theo về'));
       card.appendChild(r);
     }
+  }
+  // ---------- Sổ thú cưng (Bước B1) ----------
+  const BG = ['#e9dcc0', '#d6c4a0'].map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+  function shadow(kind) {                       // bóng đen của loài chưa nuôi: tô sẫm mọi điểm ảnh không phải nền chân dung
+    const c = DTC.PetArt.portrait({ kind, bond: 0, gear: { bed: 1, toy: 0, wear: 0, food: 0 } }), g = c.getContext('2d');
+    const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
+    const isBg = i => BG.some(b => b[0] === d[i] && b[1] === d[i + 1] && b[2] === d[i + 2]);
+    let fg = 0;
+    for (let i = 0; i < d.length; i += 4) if (!isBg(i)) fg++;
+    const full = fg > d.length / 4 * 0.7;        // cá: chân dung vẽ kín nền nước → không tô đặc mà làm tối cả hình (vẫn thấy dáng)
+    for (let i = 0; i < d.length; i += 4) {
+      if (full) { const v = (d[i] + d[i + 1] + d[i + 2]) / 3 * 0.45; d[i] = v + 30; d[i + 1] = v + 22; d[i + 2] = v + 18; continue; }
+      if (isBg(i)) continue;
+      d[i] = 92; d[i + 1] = 78; d[i + 2] = 70;
+    }
+    g.putImageData(im, 0, 0);
+    return c;
+  }
+  const starText = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+  function bookTile(id) {
+    const k = D().kinds[id], n = P().stars(id);
+    const c = btn('pt-tile pt-book' + (id === bookSel ? ' on' : '') + (n ? '' : ' unknown'), '', () => { if (bookSel !== id) { bookSel = id; DTC.Sound.play('click'); renderList(); } });
+    const f = el('div', 'pt-tface');
+    f.appendChild(DTC.UI.pixelImage(n ? DTC.PetArt.portrait({ kind: id, bond: 100, gear: { bed: 1, toy: 0, wear: 0, food: 0 } }) : shadow(id), 0.7));
+    c.appendChild(f);
+    c.appendChild(el('div', 'pt-tname', n ? k.name : '???'));
+    c.appendChild(el('div', 'pt-stars' + (n ? '' : ' off'), starText(n)));
+    return c;
+  }
+  function bookDetail(box, id) {
+    const k = D().kinds[id], b = P().book[id], n = P().stars(id);
+    const head = el('div', 'vc-head');
+    const f = el('div', 'vc-face');
+    f.appendChild(DTC.UI.pixelImage(n ? DTC.PetArt.portrait({ kind: id, bond: 100, gear: { bed: 1, toy: 0, wear: 0, food: 0 } }) : shadow(id), 0.9));
+    head.appendChild(f);
+    const info = el('div', 'vc-info');
+    info.appendChild(el('h2', null, n ? k.name : '???'));
+    info.appendChild(el('div', 'pt-stars big' + (n ? '' : ' off'), starText(n) + ' ' + D().book.stars[n]));
+    if (b) info.appendChild(el('div', 'rp-note', 'Nuôi lần đầu ' + DTC.Clock.label(b.m) + ' · thân cao nhất ' + b.top));
+    head.appendChild(info);
+    box.appendChild(head);
+    if (!n) {
+      box.appendChild(el('p', 'hd-quote', P().bookHint(id)));
+      box.appendChild(el('p', 'rp-note', 'Nuôi một con là sổ có hình. Thân 50 được ★★, thân 100 được ★★★.'));
+      return;
+    }
+    box.appendChild(el('p', 'rp-note', k.note));
+    box.appendChild(el('div', 'rp-name', 'Kỹ năng'));
+    for (const sk of k.skills) {
+      const open = b.top >= sk.at;
+      box.appendChild(el('div', 'rp-note' + (open ? '' : ' next'), (open ? '✓ ' : '🔒 ') + 'Thân ' + sk.at + ': ' + sk.name + '. ' + sk.text));
+    }
+    box.appendChild(el('div', 'rp-note', 'Từng nuôi: ' + b.names.join(', ') + '.'));
+    if (b.wore && b.wore.length) box.appendChild(el('div', 'rp-note', 'Tủ đồ mùa: ' + b.wore.map(w => P().outfitName({ kind: id }, P().outfit(w))).join(', ') + '.'));
+    const now = P().all.filter(p => p.kind === id);
+    if (now.length) box.appendChild(el('div', 'rp-note', 'Đang nuôi: ' + now.map(p => p.name + (P().isAway(p) ? ' (gửi bà Chín)' : '')).join(', ') + '.'));
+  }
+  function book(card) {
+    const cnt = P().bookCount, max = P().bookMax;
+    card.appendChild(el('p', 'rp-note', 'Đã nuôi ' + cnt + '/' + max + ' loài · ' + P().starsTotal + '/' + max * 3 + ' sao. Sao tính theo con thân nhất từng nuôi, cho đi rồi vẫn giữ.'));
+    if (!bookSel || !D().kinds[bookSel]) bookSel = Object.keys(D().kinds).find(id => P().stars(id)) || Object.keys(D().kinds)[0];
+    const wrap = el('div', 'pt-wrap'), left = el('div', 'pt-booklist'), box = el('div', 'pt-detail');
+    for (const t of D().types) {
+      const ids = Object.keys(D().kinds).filter(id => D().kinds[id].kind === t.id).sort((a, b) => D().kinds[a].price - D().kinds[b].price);
+      left.appendChild(el('div', 'pt-group', t.name + ' · ' + ids.filter(id => P().stars(id)).length + '/' + ids.length));
+      const grid = el('div', 'pt-grid');
+      for (const id of ids) grid.appendChild(bookTile(id));
+      left.appendChild(grid);
+    }
+    wrap.appendChild(left);
+    bookDetail(box, bookSel);
+    wrap.appendChild(box);
+    card.appendChild(wrap);
+  }
+
+  function renderList() {
+    const card = $('pets-card');
+    card.innerHTML = '';
+    const h = el('div', 'mg-head');
+    h.appendChild(el('h2', null, 'Thú cưng'));
+    h.appendChild(btn('pill btn mg-close', '✕', closeList));
+    card.appendChild(h);
+    const tabs = el('div', 'mg-tabs pt-view');
+    for (const [id, name] of [['nha', 'Của nhà (' + P().all.length + ')'], ['mua', 'Nuôi thêm'], ['so', 'Sổ (' + P().bookCount + '/' + P().bookMax + ')']]) {
+      tabs.appendChild(btn('mg-tab' + (view === id ? ' on' : ''), name, () => { if (view !== id) { view = id; naming = false; DTC.Sound.play('click'); renderList(); } }));
+    }
+    card.appendChild(tabs);
+    if (view === 'nha') mine(card); else if (view === 'so') book(card); else shop(card);
     const foot = el('div', 'me-foot');
     foot.appendChild(btn('big-btn', 'Đóng', () => { DTC.Sound.play('click'); closeList(); }));
     card.appendChild(foot);
   }
-  function openList() { closeCard(); if (DTC.HomePanel) DTC.HomePanel.closeAll(); renderList(); $('pets').hidden = false; }
-  function closeList() { $('pets').hidden = true; }
+  function openList(which) {
+    closeCard(); if (DTC.HomePanel) DTC.HomePanel.closeAll();
+    view = which || (P().all.length ? 'nha' : 'mua');
+    renderList(); $('pets').hidden = false;
+  }
+  function closeList() { $('pets').hidden = true; naming = false; }
 
   DTC.module('PetPanel', {
     init() {
       $('btn-pets').addEventListener('click', () => { DTC.Sound.play('click'); if ($('pets').hidden) openList(); else closeList(); });
       $('pets').addEventListener('click', e => { if (e.target.id === 'pets') closeList(); });
-      DTC.UI.live('pets', renderList, ['day:start', 'money:change', 'pet:new', 'pet:change', 'pet:bond']);
-      DTC.UI.live('pet-card', () => { if (cardId && !naming) renderCard(); }, ['day:start', 'money:change', 'pet:change', 'pet:bond']);
+      DTC.UI.live('pets', () => { if (!naming) renderList(); }, ['day:start', 'money:change', 'pet:new', 'pet:change', 'pet:bond', 'pet:foster', 'pet:bring', 'pet:give', 'pet:gone', 'pet:dress', 'pet:grow']);
+      DTC.UI.live('pet-card', () => { if (cardId && !naming) renderCard(); }, ['day:start', 'money:change', 'pet:change', 'pet:bond', 'pet:foster', 'pet:bring', 'pet:dress', 'pet:grow']);
       DTC.on('pet:tap', ({ id }) => {
         const p = P().get(id);
         if (!p) return;
@@ -37389,6 +37968,10 @@ DTC.State = {
       });
       DTC.on('pet:pet', ({ text }) => DTC.UI.toast(text, 2500));
       DTC.on('pet:gone', ({ text }) => DTC.UI.toast(text, 5000));
+      for (const ev of ['pet:foster', 'pet:bring', 'pet:give', 'pet:visit']) DTC.on(ev, ({ text }) => DTC.UI.toast(text, 4000));
+      DTC.on('pet:remind', ({ text }) => DTC.UI.toast(text, 6000));
+      DTC.on('pet:dress', ({ text }) => DTC.UI.toast(text, 5000));
+      DTC.on('pet:grow', ({ text }) => { DTC.Sound.play('levelup'); DTC.UI.toast(text, 5000); });
       DTC.on('pet:xom', ({ pet }) => DTC.UI.toast(pet.name + ' làm thân với xóm: Thân xóm +1.', 3500));
       DTC.on('pet:skill', ({ pet, skill }) => { DTC.Sound.play('levelup'); DTC.UI.toast(pet.name + ' thân ' + skill.at + ': mở “' + skill.name + '”! ' + skill.text, 5000); });
       DTC.on('pet:new', ({ pet }) => { if (DTC.Render.where === 'home') setTimeout(() => { if (!DTC.UI.modalOpen) openCard(pet.id); }, 300); });
@@ -40377,6 +40960,13 @@ DTC.State = {
 //                        ?tiem=cap3: tiệm cấp 3 (cap1–cap5) · ?tiem=nguoi: cấp 4, bé Ngân trông tiệm, tự nhập hàng
 //                        hàng mùa: ?tiem&thang=2 (Trung thu) · thang=6 (Tết) · thang=8 (mùa nóng) · ?tiem&thang=1&ngay=27 (đặt trước)
 //   ?nha                 về Nhà mình ngay, có 50 triệu (bà Chín qua chào lần đầu) · ?nha=2: đồ trong nhà sẵn cấp 2 (0–4, cấp nhà chưa cho thì giữ cấp cao nhất được), không chào
+//   ?sothu              Thú cưng Bước B1: Sổ thú cưng ghi sẵn 7 loài đủ mức sao (về Nhà mình, mở bảng tab Sổ) · =du đủ 23 loài ★★★ · =0 sổ trống
+//   ?connho             Thú cưng Bước B3: con trong ?thu= là con nhỏ (mặc định ?thu cho con lớn) · =lon đủ 2 tháng, lớn liền (có câu khen)
+//                        ví dụ ?thu=meo,cho,tho,corgi&connho · ?thu=meo:60,cho&connho=lon · thêm &trong xem trong nhà
+//   ?dothu=tet          Thú cưng Bước B2: nhảy tới tháng của mùa đó, mọi con đang có mặc món mùa đó (tet / trungthu / noel / mua; về Nhà mình)
+//                        ví dụ ?thu=meo,cho,tho,chim&dothu=noel · =mua&gio=10 · thêm &trong xem trong nhà
+//   ?guinuoi=anh        Thú cưng Bước A: gửi bà Chín sẵn (mã như ?thu, nhiều con cách dấu phẩy; về Nhà mình) · =nhac gửi mèo cam 3 tháng chưa ghé, sang tháng bà nhắn
+//                       · =day nhà cũ hết chỗ (mèo cam + chó ta ở nhà), bà đang giữ mèo Anh + chào mào
 //   ?thu=meo,anh,chim    có sẵn thú cưng (mèo cam, mèo Anh, chào mào), về Nhà mình · ?thu=meo:60 đặt thân · ?thu=hoi: mèo cam theo về ngay
 //                        tên tắt cho (chó ta), corgi, vet (vẹt xám), hoặc mã loài trong data/pets.js: ?thu=cho-husky,meo-xiem,sao-noi:60
 //   ?xe=3                xe máy loại 3 (0–5, data/garage.js), về Nhà mình · thêm ,bagac / ,tai (xe chở hàng) · ,do (đủ phụ kiện)
@@ -40428,7 +41018,7 @@ DTC.State = {
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -40471,6 +41061,10 @@ DTC.State = {
       ksbiz: q.get('ksbiz'),
       nha: q.has('nha') ? q.get('nha') || '' : null,
       thu: q.has('thu') ? (q.get('thu') || 'meo').split(',').filter(Boolean) : null,
+      connho: q.has('connho') ? q.get('connho') || '' : null,
+      dothu: q.has('dothu') ? q.get('dothu') || 'tet' : null,
+      sothu: q.has('sothu') ? q.get('sothu') || '7' : null,
+      guinuoi: q.has('guinuoi') ? (q.get('guinuoi') || 'meo').split(',').filter(Boolean) : null,
       xe: q.has('xe') ? (q.get('xe') || '2').split(',').filter(Boolean) : null,
       suanha: q.has('suanha') ? q.get('suanha') || '' : null,
       trong: q.has('trong'),
@@ -40821,13 +41415,48 @@ DTC.State = {
         for (const x of p.thu) {
           const [k, b] = x.split(':');
           const id = ids[k] || (DTC.data.pets.kinds[k] ? k : null);
-          if (id && !P.has(id)) { const pet = P.add(id); if (b) pet.bond = Number(b); if (pet.gear.bed === 0) pet.gear.bed = 1; }
+          if (id && !P.has(id)) { const pet = P.add(id); if (b) pet.bond = Number(b); if (pet.gear.bed === 0) pet.gear.bed = 1; if (p.connho === null) pet.baby = false; }
           if (k === 'hoi') { h.cat.next = 999; DTC.Situations.schedule('nha-meo-cam', null, null, t0); }
           if (k === 'chuot') DTC.Situations.schedule('nha-chuot', null, null, t0);
           if (k === 'chocon') { h.cat.puppy = s.time.m; DTC.Situations.schedule('nha-cho-con', null, null, t0); }
           if (k === 'ruahoi') { h.cat.rua = 999; DTC.Situations.schedule('nha-rua', null, null, t0); }
           if (k === 'thichim') { if (!P.bird) P.add('chao-mao'); P.bird.since = -1; if (b) P.bird.bond = Number(b); DTC.Situations.schedule('nha-thi-chim', null, null, t0); }
         }
+      }
+      if (p.guinuoi) {                                // Thú cưng Bước A: gửi bà Chín nuôi sẵn
+        const P = DTC.Pets, h = s.home, ids = { meo: 'meo-cam', anh: 'meo-anh', chim: 'chao-mao', cho: 'cho-ta', corgi: 'cho-corgi', vet: 'vet-xam', tho: 'tho' };
+        h.met = true;
+        if (p.nha === null) p.nha = '';
+        const v = p.guinuoi[0], send = (id, back) => { const pet = P.list.find(x => x.kind === id) || P.add(id); pet.baby = false; if (pet.gear.bed === 0) pet.gear.bed = 1; pet.bond = 55; P.foster(pet); if (back) { pet.at = s.time.m - back; pet.seen = pet.at; } return pet; };
+        if (v === 'nhac') send('meo-cam', 3);
+        else if (v === 'day') { for (const id of ['meo-anh', 'chao-mao']) send(id); for (const id of ['meo-cam', 'cho-ta']) if (!P.has(id)) { const x = P.add(id); x.gear.bed = 1; } }
+        else for (const k of p.guinuoi) { const id = ids[k] || (DTC.data.pets.kinds[k] ? k : null); if (id) send(id); }
+      }
+      if (p.connho === 'lon') {                       // Thú cưng Bước B3: con nhỏ tới tháng lớn
+        const P = DTC.Pets;
+        for (const q of P.all) if (q.baby) q.since = s.time.m - DTC.data.pets.baby.months;
+        setTimeout(() => P.growCheck(), 1500);
+      }
+      if (p.dothu !== null) {                         // Thú cưng Bước B2: mặc đồ theo mùa
+        const P = DTC.Pets, h = s.home, w = P.outfit(p.dothu) || P.outfit('tet');
+        h.met = true;
+        if (p.nha === null) p.nha = '';
+        s.time.m = (w.months[0] - DTC.CONFIG.time.startMonth + 12) % 12;
+        for (const q of P.all) if (P.outfitOk(q) && !P.outfitsOf(q).includes(w.id)) { q.outfit = P.outfitsOf(q).concat(w.id); P.note(q, h); }
+      }
+      if (p.sothu !== null) {                         // Thú cưng Bước B1: Sổ thú cưng ghi sẵn
+        const P = DTC.Pets, h = s.home, ids = Object.keys(DTC.data.pets.kinds);
+        h.met = true;
+        if (p.nha === null) p.nha = '';
+        h.petBook = {};
+        for (const q of h.pets.concat(h.petAway)) P.note(q, h);
+        const pick = p.sothu === 'du' ? ids.map(id => [id, 100]) : p.sothu === '0' ? []
+          : [['meo-cam', 100], ['meo-ta', 55], ['cho-ta', 30], ['cho-corgi', 100], ['yen-phung', 60], ['tho', 20], ['ca-koi', 100]];
+        for (const [id, top] of pick) {
+          const k = DTC.data.pets.kinds[id];
+          h.petBook[id] = { m: Math.max(0, s.time.m - 5), top, names: k.names.slice(0, 2) };
+        }
+        setTimeout(() => DTC.PetPanel && DTC.PetPanel.openList('so'), 600);
       }
       if (p.suanha !== null) {                        // sang tên, sửa nhà
         const h = s.home, t0 = s.time.day + s.time.t + 0.05, v = p.suanha;
