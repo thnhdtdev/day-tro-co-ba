@@ -105,11 +105,15 @@
   };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
+  // Dọn đi theo lịch, không phải vì chán: công nhân metro hết hạn, sinh viên thi xong (cùng người đi vì chuyện riêng t.sudden)
+  const PLANNED = ['hetHan', 'thiXong'];
+  // Sổ người đã dọn đi: tháng mm có ai bỏ đi (không tính đi theo lịch / chuyện riêng)
+  const leftIn = mm => (DTC.state.book || []).some(b => b.to === mm && (b.reason === 'biMoiDi' || !(b.sudden || PLANNED.includes(b.reason))));
   const BAD = { khat: 1, khongCo: 1, coc: 1, neMat: 1, xinKhat: 1 };
   const END = {
     noOwe: me => !Object.values(me.results || {}).some(r => BAD[r.status]),
     nhaNuoc: () => DTC.Utility.on && DTC.Utility.rate === 'nhaNuoc',
-    nobodyLeft: me => !(me.report && me.report.left.length),
+    nobodyLeft: me => !(me.report && me.report.left.some(x => !x.planned)),   // người đi theo lịch / chuyện riêng không tính (PLANNED)
     rep35: () => DTC.state.rep >= 3.5,
     fullHouse: () => rooms().every(r => r.tenant),
     happy70: () => NOW.happyAvg() >= 70,
@@ -154,6 +158,7 @@
   const fillText = g => g.text.replace('{n}', g.now === 'money' || g.now === 'bestNet' ? U.moneyShort(g.n) : g.n);
 
   DTC.module('Tasks', {
+    PLANNED,
     newGame(s) { s.tasks = { ch: 0, g: 0, c: {}, st: {}, ok: {}, log: [], month: null, side: { cur: null, done: [], k: 0, last: null, skip: [] } }; },
 
     get on() { return DTC.Chapters.n >= 2; },
@@ -170,9 +175,22 @@
 
     // Bản lưu cũ đang ở Chương 2 (chưa có việc tháng này): bốc luôn
     afterLoad(s) {
+      this.fixLeftStreak(s);
       if (this.on && this.group && s.tasks.side.cur && s.tasks.side.cur.ready) this.claimSide();   // chương vừa có nhóm nhiệm vụ: việc giao thêm chờ nhận thì Cô Ba gửi luôn
       if (this.on && s.tasks.ch !== DTC.Chapters.n) this.startChapter();
       else if (this.on && (!s.tasks.month || s.tasks.month.m !== s.time.m)) this.newMonth();
+    },
+
+    // Bản 0.6.1: trước đây người đi theo lịch (công nhân metro hết hạn, thi xong…) cũng làm chuỗi "Không ai dọn đi" về 0.
+    //   Ván cũ: đếm lại chuỗi từ sổ người đã dọn đi, tính từ lúc bắt đầu nhóm đang làm (chỉ tăng, không giảm)
+    fixLeftStreak(s) {
+      const grp = this.on && this.group, t = s.tasks;
+      if (!grp || t.ready || s.monthEnd || !grp.goals.some(g => g.streak === 'nobodyLeft')) return;
+      const last = t.log[t.log.length - 1], from = t.g > 0 && last ? last.m : s.chapter.startM;
+      let n = 0;
+      for (let mm = s.time.m - 1; mm >= from && !leftIn(mm); mm--) n++;
+      if (n > (t.st.nobodyLeft || 0)) t.st.nobodyLeft = n;
+      this.check();
     },
 
     startChapter() {

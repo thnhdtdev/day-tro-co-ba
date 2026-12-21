@@ -212,6 +212,7 @@ DTC.data.tips = {
       'Xong việc thì khung sáng lên, có nút xanh "Nhận": bấm vào mới nhận thưởng, rồi Cô Ba giao việc mới.',
       'Việc khó làm lúc đó thì bấm Đổi việc (mỗi ngày 1 lần). 30 ngày chưa làm được thì Cô Ba tự đổi.',
       'Từ Chương 2: nhóm nhiệm vụ làm lần lượt, thêm 3 việc nhỏ mỗi tháng. Đang làm nhóm thì việc giao thêm tạm nghỉ, xong hết nhóm mới giao tiếp.',
+      'Việc "Không ai chán bỏ đi": người dọn đi theo lịch (công nhân metro hết hạn, sinh viên thi xong, ra trường, cưới, chuyện riêng) không tính. Người bỏ đi vì chán, bị giành, bị mời đi thì tính lại từ đầu.',
       'Về Nhà mình rồi thì Cô Ba giao cả việc ở nhà: sắm đồ, lên Sang, Thân xóm, vuốt thú cưng, sắm xe.',
       'Chương 4: 7 nhóm từ đi xem chỗ bán lại tới nhẹ nợ. Có dãy thứ hai thì Cô Ba giao cả việc ở dãy đó (ghé, sửa đồ, kê bộ, cho thuê, nghe quản lý gọi).',
     ] },
