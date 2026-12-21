@@ -249,6 +249,7 @@ DTC.data.tips = {
       'Tiền ăn trừ cuối tháng. Mỗi con +Sang.',
       'Nhà hết chỗ mà muốn nuôi con khác: gửi bà Chín nuôi giùm (tối đa 6 con, phí = tiền ăn + 100k/tháng). Con đang gửi không tính Sang, tạm nghỉ kỹ năng, thân tụt chậm; ghé vuốt mỗi ngày được. Có chỗ thì Đón về.',
       'Cho đi: mèo, thỏ, rùa cho bà Chín; chó cho anh Lộc; chim cho ông Tám; cá thả hồ chùa. Không lấy tiền, Thân xóm +1, cho rồi không lấy lại được.',
+      'Đồ theo mùa (khăn đỏ Tết, lồng đèn Trung thu, mũ Noel, áo mưa vàng): mua một lần cho từng con, năm nào tới mùa cũng tự mặc. Đang mặc +1 Sang, đầu mùa thân +3. Chim thì trang trí lồng; rùa, cá không mặc.',
       'Sổ thú cưng (tab Sổ trong bảng Thú cưng) ghi mọi loài từng nuôi, cho đi rồi vẫn còn. Mỗi loài 3 sao: đã nuôi, thân 50, thân 100. Loài chưa nuôi có gợi ý cách có.',
     ] },
     { id: 'nha-xe', title: 'Xe', icon: 'key', lockHome: true, lines: [

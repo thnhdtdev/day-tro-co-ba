@@ -1118,6 +1118,12 @@ b.down { color: var(--bad); }
 .pt-stars { font-size: calc(var(--u) * 3.4px); color: #e0a020; letter-spacing: calc(var(--u) * 0.2px); line-height: 1; }
 .pt-stars.off { color: #c8b89c; }
 .pt-stars.big { font-size: calc(var(--u) * 4px); margin: calc(var(--u) * 0.8px) 0; font-weight: 800; }
+/* Đồ theo mùa (Bước B2): 4 ô nhỏ hai cột */
+.pt-outfits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 1.5px); margin: calc(var(--u) * 1px) 0 calc(var(--u) * 2px); }
+.pt-outfit { display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 0.6px); padding: calc(var(--u) * 1.5px) calc(var(--u) * 2px);
+  border: calc(var(--u) * 0.5px) solid #e6d4b2; border-radius: calc(var(--u) * 2px); background: #fffaf0; min-width: 0; }
+.pt-outfit.on { border-color: #8fc38a; background: #f2f9ec; }
+.pt-outfit .big-btn.small { height: auto; min-height: calc(var(--u) * 7px); padding: calc(var(--u) * 0.6px) calc(var(--u) * 2px); }
 @media (max-width: 600px) { .pt-wrap { grid-template-columns: 1fr; } .pt-grid { grid-template-columns: repeat(auto-fill, minmax(calc(var(--u) * 26px), 1fr)); } }
 
 /* Nhà mình: chọn màu sơn nhà, mục Nhà trong Mua sắm (Bước 3) */

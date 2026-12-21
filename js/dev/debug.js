@@ -72,6 +72,8 @@
 //                        hàng mùa: ?tiem&thang=2 (Trung thu) · thang=6 (Tết) · thang=8 (mùa nóng) · ?tiem&thang=1&ngay=27 (đặt trước)
 //   ?nha                 về Nhà mình ngay, có 50 triệu (bà Chín qua chào lần đầu) · ?nha=2: đồ trong nhà sẵn cấp 2 (0–4, cấp nhà chưa cho thì giữ cấp cao nhất được), không chào
 //   ?sothu              Thú cưng Bước B1: Sổ thú cưng ghi sẵn 7 loài đủ mức sao (về Nhà mình, mở bảng tab Sổ) · =du đủ 23 loài ★★★ · =0 sổ trống
+//   ?dothu=tet          Thú cưng Bước B2: nhảy tới tháng của mùa đó, mọi con đang có mặc món mùa đó (tet / trungthu / noel / mua; về Nhà mình)
+//                        ví dụ ?thu=meo,cho,tho,chim&dothu=noel · =mua&gio=10 · thêm &trong xem trong nhà
 //   ?guinuoi=anh        Thú cưng Bước A: gửi bà Chín sẵn (mã như ?thu, nhiều con cách dấu phẩy; về Nhà mình) · =nhac gửi mèo cam 3 tháng chưa ghé, sang tháng bà nhắn
 //                       · =day nhà cũ hết chỗ (mèo cam + chó ta ở nhà), bà đang giữ mèo Anh + chào mào
 //   ?thu=meo,anh,chim    có sẵn thú cưng (mèo cam, mèo Anh, chào mào), về Nhà mình · ?thu=meo:60 đặt thân · ?thu=hoi: mèo cam theo về ngay
@@ -125,7 +127,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -168,6 +170,7 @@
       ksbiz: q.get('ksbiz'),
       nha: q.has('nha') ? q.get('nha') || '' : null,
       thu: q.has('thu') ? (q.get('thu') || 'meo').split(',').filter(Boolean) : null,
+      dothu: q.has('dothu') ? q.get('dothu') || 'tet' : null,
       sothu: q.has('sothu') ? q.get('sothu') || '7' : null,
       guinuoi: q.has('guinuoi') ? (q.get('guinuoi') || 'meo').split(',').filter(Boolean) : null,
       xe: q.has('xe') ? (q.get('xe') || '2').split(',').filter(Boolean) : null,
@@ -536,6 +539,13 @@
         if (v === 'nhac') send('meo-cam', 3);
         else if (v === 'day') { for (const id of ['meo-anh', 'chao-mao']) send(id); for (const id of ['meo-cam', 'cho-ta']) if (!P.has(id)) { const x = P.add(id); x.gear.bed = 1; } }
         else for (const k of p.guinuoi) { const id = ids[k] || (DTC.data.pets.kinds[k] ? k : null); if (id) send(id); }
+      }
+      if (p.dothu !== null) {                         // Thú cưng Bước B2: mặc đồ theo mùa
+        const P = DTC.Pets, h = s.home, w = P.outfit(p.dothu) || P.outfit('tet');
+        h.met = true;
+        if (p.nha === null) p.nha = '';
+        s.time.m = (w.months[0] - DTC.CONFIG.time.startMonth + 12) % 12;
+        for (const q of P.all) if (P.outfitOk(q) && !P.outfitsOf(q).includes(w.id)) { q.outfit = P.outfitsOf(q).concat(w.id); P.note(q, h); }
       }
       if (p.sothu !== null) {                         // Thú cưng Bước B1: Sổ thú cưng ghi sẵn
         const P = DTC.Pets, h = s.home, ids = Object.keys(DTC.data.pets.kinds);

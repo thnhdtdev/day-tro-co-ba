@@ -120,6 +120,7 @@
     'xem-bong': sit('nha-xem-bong', 0, 1),
     'thu-1': { ok: () => DTC.Pets.list.length > 0 },
     'ba-chin': { on: 'pet:foster' },
+    'tu-do': { on: 'pet:change', match: e => !!e.outfit && DTC.Pets.outfitsOf(e.pet).length >= DTC.data.pets.seasonWear.list.length },
     'so-5': { val: () => DTC.Pets.bookCount },
     'so-10': { val: () => DTC.Pets.bookCount },
     'so-du': { val: () => DTC.Pets.bookCount },

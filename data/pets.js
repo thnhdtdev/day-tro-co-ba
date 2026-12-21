@@ -278,6 +278,25 @@ DTC.data.pets = {
     stars: ['Chưa nuôi', 'Đã nuôi', 'Thân 50', 'Thân 100'],
   },
 
+  // Đồ theo mùa (Bước B2): mua một lần cho từng con, tới mùa thì tự mặc (năm sau cũng vậy). months: tháng ngoài đời (Clock.month).
+  //   Mèo, chó, thỏ mặc trên người; chim thì trang trí lồng (bird). Rùa, cá không có.
+  //   Đang mặc trong mùa: Sang +sang mỗi con; đầu mùa mặc lên thì thân +bond (một lần mỗi mùa).
+  //   Tháng trùng mùa (Trung thu tháng 9 nằm trong mùa mưa): con có cả hai thì mặc món đứng trước trong danh sách.
+  seasonWear: {
+    sang: 1, bond: 3,
+    no: ['rua', 'ca'],
+    list: [
+      { id: 'tet', name: 'Khăn đỏ Tết', bird: 'Câu đối đỏ treo lồng', months: [1, 2], price: 200000, season: 'Tết',
+        on: '{ten} quàng khăn đỏ đón Tết, ai đi ngang cũng lì xì một câu khen.' },
+      { id: 'trungthu', name: 'Lồng đèn Trung thu', bird: 'Lồng đèn nhỏ treo cạnh lồng', months: [9], price: 100000, season: 'Trung thu',
+        on: '{ten} ngậm cái lồng đèn ông sao, con nít trong xóm chạy theo coi.' },
+      { id: 'noel', name: 'Mũ Noel', bird: 'Nơ đỏ trên nóc lồng', months: [12], price: 150000, season: 'Noel',
+        on: '{ten} đội mũ Noel, chụp hình đăng lên ai cũng thả tim.' },
+      { id: 'mua', name: 'Áo mưa vàng', bird: 'Áo lồng ni lông', months: [6, 7, 8, 9, 10], price: 150000, season: 'mùa mưa',
+        on: '{ten} mặc áo mưa vàng đi lon ton ngoài mưa, khỏi ướt lông.' },
+    ],
+  },
+
   // Lời khi vuốt / chơi (bấm vào thú cưng trong cảnh), {ten} = tên
   petLines: {
     meo: ['{ten} rên rừ rừ, lăn ra cho gãi bụng.', '{ten} cọ đầu vô tay, đuôi dựng đứng.', '{ten} vờn cần câu tới mệt.', '{ten} nằm ngửa, chân co chân duỗi.', '{ten} cắn yêu một cái rồi bỏ chạy.'],

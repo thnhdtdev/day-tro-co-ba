@@ -125,6 +125,14 @@ Vì sao: có gửi nuôi / cho đi rồi thì người chơi đổi con được
 - Mùa theo tháng ngoài đời: Tết (tháng 1–2: áo dài đỏ / khăn đỏ), mùa mưa (6–10: áo mưa vàng), Trung thu (9: lồng đèn ngậm / đeo), Noel (12: mũ ông già Noel).
 - Trong mùa mà đang mặc: Sang +1 mỗi con, thân +1 mỗi ngày đầu mùa. Sổ thú cưng có mục "Tủ đồ" ghi món đã có.
 
+**B2 xong (21/12/2026).** Giữ đúng ý trên, chốt thêm:
+- Áo mưa tháng 6–10 (gồm cả tháng 9). Con có cả lồng đèn lẫn áo mưa thì tháng 9 ngậm lồng đèn; con chỉ có áo mưa thì vẫn mặc áo mưa.
+- Đầu mùa thân +3 một lần mỗi mùa (vào mùa lúc đầu tháng, hoặc mua giữa mùa thì mặc liền).
+- Chim: Câu đối đỏ treo lồng / Lồng đèn nhỏ treo cạnh lồng / Nơ đỏ trên nóc lồng / Áo lồng ni lông.
+- Cho đi thì đồ mùa trả 10% như đồ dùng. Con đang gửi bà Chín vẫn mặc (thấy ở sân bà Chín) nhưng không tính Sang.
+- Thêm thành tựu **Bốn mùa thay đồ** (một con có đủ 4 món). Tổng 101 → 102.
+- Thử: `?thu=meo,cho,tho,chim&dothu=noel` (=tet / trungthu / mua; thêm &trong xem trong nhà). Scratchpad pw/gn6.js, gn7.js.
+
 ## B3. Con nhỏ lớn lên (để sau, chưa làm)
 
 - Mua / nhận nuôi thì là **con nhỏ** 2 tháng đầu: hình nhỏ hơn, chạy lăng xăng, thân lên nhanh hơn (×1,5), chưa mở kỹ năng thân 50.

@@ -14,6 +14,8 @@
 //     foster / bring / give / visit; cuối tháng trả phí gửi (tiền ăn + data foster.fee), tụt thân. Sự kiện pet:foster, pet:bring, pet:give, pet:visit.
 //   Sổ thú cưng (Bước B1): state.home.petBook = { loài: { m: tháng đầu nuôi, top: thân cao nhất từng có, names: [tên gần nhất] } }.
 //     Ghi khi có con mới (add), thân lên (addBond), đổi tên. Pets.book / bookCount / stars(loài) / starsTotal / bookHint(loài).
+//   Đồ theo mùa (Bước B2, data/pets.js seasonWear): p.outfit = [mã mùa đã mua]. Pets.wearing(p) = món đang mặc (đúng tháng ngoài đời).
+//     Mặc trong mùa: Sang +1; đầu mùa (month:start) hoặc mua giữa mùa thì thân +3 một lần (p.wornId / p.wornM). Sổ ghi wore.
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.pets;
@@ -39,6 +41,7 @@
       const b = h.petBook[p.kind] || (h.petBook[p.kind] = { m: p.since ?? DTC.state.time.m, top: 0, names: [] });
       b.top = Math.max(b.top, Math.floor(p.bond));
       if (!b.names.includes(p.name)) { b.names.push(p.name); if (b.names.length > 4) b.names.shift(); }
+      if (p.outfit && p.outfit.length) b.wore = [...new Set((b.wore || []).concat(p.outfit))];
     },
     get book() { return (H() && H().petBook) || {}; },
     get bookCount() { return Object.keys(this.book).filter(k => D().kinds[k]).length; },
@@ -131,7 +134,50 @@
       if (this.typeOf(p) === 'ca') return f(G.askCa);
       return f(p.bond >= 60 ? G.askClose : G.ask);
     },
-    gearValue(p) { return ['bed', 'toy', 'wear'].reduce((n, s) => n + this.gearRefund(p, s), 0); },
+    gearValue(p) { return ['bed', 'toy', 'wear'].reduce((n, s) => n + this.gearRefund(p, s), 0) + this.outfitRefund(p); },
+
+    // ----- Đồ theo mùa (KICH-BAN-THU-CUNG.md Bước B2) -----
+    get SW() { return D().seasonWear; },
+    outfitOk(p) { return !!p && !this.SW.no.includes(p.kind) && !this.SW.no.includes(this.typeOf(p)); },
+    outfitsOf(p) { return p.outfit || []; },
+    outfit(id) { return this.SW.list.find(w => w.id === id); },
+    // món đang mặc: món đã mua, đứng trước trong danh sách, có tháng ngoài đời hiện tại
+    wearing(p) {
+      if (!this.outfitOk(p) || !p.outfit || !p.outfit.length || !DTC.state) return null;
+      const mo = DTC.Clock.month;
+      return this.SW.list.find(w => p.outfit.includes(w.id) && w.months.includes(mo)) || null;
+    },
+    outfitName(p, w) { return this.typeOf(p) === 'chim' ? w.bird : w.name; },
+    monthsText(w) { return w.months.length > 2 ? 'tháng ' + w.months[0] + '–' + w.months[w.months.length - 1] : 'tháng ' + w.months.join(', '); },
+    canBuyOutfit(p, id) {
+      const w = this.outfit(id);
+      if (!w || !this.outfitOk(p)) return { ok: false, why: 'Không mặc được' };
+      if (this.outfitsOf(p).includes(id)) return { ok: false, why: 'Có rồi' };
+      if (DTC.state.money < w.price) return { ok: false, why: 'Không đủ tiền' };
+      return { ok: true };
+    },
+    buyOutfit(p, id) {
+      const c = this.canBuyOutfit(p, id);
+      if (!c.ok) return c;
+      const w = this.outfit(id);
+      DTC.Economy.add(-w.price, 'Nhà mình: ' + this.outfitName(p, w).toLowerCase() + ' cho ' + p.name, 'nha.thu');
+      p.outfit = this.outfitsOf(p).concat(id);
+      const b = this.book[p.kind];
+      if (b) { b.wore = b.wore || []; if (!b.wore.includes(id)) b.wore.push(id); }
+      const now = this.wearing(p) === w && this.dress(p);
+      DTC.emit('pet:change', { pet: p, outfit: id });
+      DTC.Home.checkRank();
+      return { ok: true, now };
+    },
+    // mặc lên đầu mùa: thân +bond một lần mỗi mùa (cùng món mà cách ≥ 6 tháng là mùa năm sau)
+    dress(p) {
+      const w = this.wearing(p), m = DTC.state.time.m;
+      if (!w || (p.wornId === w.id && m - (p.wornM ?? -99) < 6)) return false;
+      p.wornId = w.id; p.wornM = m;
+      this.addBond(p, this.SW.bond);
+      return true;
+    },
+    outfitRefund(p) { return Math.round(this.outfitsOf(p).reduce((n, id) => n + (this.outfit(id) ? this.outfit(id).price : 0), 0) * 0.1); },
     give(p) {
       if (!p || !this.find(p.id)) return { ok: false };
       const h = H(), G = D().give, ai = this.giveWho(p), back = this.gearValue(p), ca = this.typeOf(p) === 'ca';
@@ -273,7 +319,7 @@
     sangOf(p) {
       const g = p.gear, S = D().sang;
       const fx = this.kind(p).skills.reduce((n, k) => n + (k.fx === 'sang' && p.bond >= k.at ? k.v || 0 : 0), 0);
-      return S.each + g.bed + g.toy + g.wear + (g.food ? 1 : 0) + fx;
+      return S.each + g.bed + g.toy + g.wear + (g.food ? 1 : 0) + fx + (this.wearing(p) ? this.SW.sang : 0);
     },
     get sang() { return this.list.reduce((n, p) => n + this.sangOf(p), 0); },
 
@@ -292,6 +338,13 @@
     month() {
       if (!H()) return;
       const h = H(), m = DTC.state.time.m, S = DTC.Situations, t0 = () => U.int(4, 24) + U.rand(0.2, 0.6);
+      // Đồ theo mùa: vào mùa thì con ở nhà mặc lên, thân +3 (một thông báo chung)
+      const dressed = this.list.filter(p => this.dress(p));
+      if (dressed.length) {
+        const w = this.wearing(dressed[0]);
+        DTC.emit('pet:dress', { pets: dressed, text: w.on.replace('{ten}', dressed[0].name) + (dressed.length > 1 ? ' (cả ' + dressed.length + ' bé đều có đồ ' + w.season + ', thân +' + this.SW.bond + ')' : ' (thân +' + this.SW.bond + ')') });
+        DTC.Home.checkRank();
+      }
       // Đang gửi bà Chín: thân tụt (không dưới bondFloor); lâu chưa ghé thì bà nhắn
       const F = D().foster;
       for (const p of this.away) {
