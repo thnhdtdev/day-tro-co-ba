@@ -20,7 +20,7 @@
   const ST = () => DTC.Quan.data.stock;
 
   DTC.module('Quan', {
-    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false, up: {} }; },
+    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false, up: {}, layout: null }; },
     afterLoad(s) { if (!s.quan) this.newGame(s); if (!s.quan.stock) s.quan.stock = {}; if (!s.quan.up) s.quan.up = {}; },
 
     init() {
@@ -43,8 +43,43 @@
       const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
       const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = part ? Object.keys(part.tenants || {}).length : 0;
-      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100);
+      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare);
     },
+
+    // ----- Bố trí (Bước 1C): chỗ bàn, chỗ quạt trần, ghế nào mát -----
+    // state.quan.layout = { t: [[x, y] × 8], f: [[x, y] × 4] } (null: như mặc định data/quan.js layout)
+    get tables() { const L = S().layout, d = this.data.layout.tables; return d.map((p, i) => (L && L.t && L.t[i]) || p); },
+    get fans() { const L = S().layout, d = this.data.layout.fans; return d.map((p, i) => (L && L.f && L.f[i]) || p); },
+    get activeFans() { return this.fx.cold ? [] : this.fans.slice(0, this.fx.fans); },   // máy lạnh thì cất quạt đứng
+    get fanR() { return this.fx.fanR || this.data.layout.fanR; },
+    get activeTables() { return this.tables.slice(0, this.fx.tables); },
+    seatsOf(x, y) { return this.data.layout.seats.map(([dx, dy, dir]) => ({ x: x + dx, y: y + dy, dir })); },
+    // Chỗ trên sàn có mát không (máy lạnh: mát hết; quạt đứng: trong tầm từng cây)
+    cool(x, y, fans = this.activeFans) {
+      if (this.fx.cold) return true;
+      const r = this.fanR;
+      return fans.some(([fx, fy]) => Math.hypot(fx - x, fy - y) <= r);
+    },
+    get hotMonth() { return this.data.layout.hot.includes(DTC.Clock.month); },
+    // Ghế: { n tổng, cool mát }
+    get seatCool() {
+      let n = 0, c = 0;
+      for (const [x, y] of this.activeTables) for (const s of this.seatsOf(x, y)) { n++; if (this.cool(s.x, s.y)) c++; }
+      return { n, cool: c };
+    },
+    // Phần ghế nóng lúc này (chỉ tính tháng nóng)
+    get hotShare() {
+      if (!DTC.state || !this.hotMonth || this.fx.cold) return 0;
+      const c = this.seatCool; return c.n ? (c.n - c.cool) / c.n : 0;
+    },
+    setLayout(kind, i, x, y) {
+      const p = S(), L = p.layout || (p.layout = {});
+      const key = kind === 'fan' ? 'f' : 't';
+      L[key] = (kind === 'fan' ? this.fans : this.tables).map(q => q.slice());
+      L[key][i] = [Math.round(x), Math.round(y)];
+      DTC.emit('quan:layout', { kind, i });
+    },
+    resetLayout() { S().layout = null; DTC.emit('quan:layout', {}); },
 
     // ----- Nâng cấp từng món (Bước 1B, data/quan.js up) -----
     get ups() { return this.data.up; },
@@ -53,7 +88,7 @@
     level(id, n = this.lv(id)) { return this.upItem(id).levels[n]; },
     // Tác dụng gộp của mọi món ở cấp hiện tại
     get fx() {
-      const out = { fame: 0, patience: 0, payWait: 0, tables: 4, scoop: 1, autoPay: 0, autoClean: 0, cook: 0, store: 1, life: 0, openFrom: 0, openTo: 0 };
+      const out = { fame: 0, patience: 0, payWait: 0, tables: 4, scoop: 1, autoPay: 0, autoClean: 0, cook: 0, store: 1, life: 0, openFrom: 0, openTo: 0, fans: 0, fanR: 0, cold: 0 };
       if (!DTC.state) return out;
       for (const it of this.ups) {
         const f = (it.levels[this.lv(it.id)] || {}).fx || {};

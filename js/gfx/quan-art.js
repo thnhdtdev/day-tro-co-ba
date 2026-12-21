@@ -222,13 +222,8 @@
     }
   }
   // ---------- Quạt (tĩnh: chân quạt đứng, máy hơi nước, máy lạnh; cánh quạt động ở wallAnim / fans) ----------
+  // Quạt, máy lạnh: quạt đứng đặt trên sàn, kéo được (vẽ ở standFan, js/gfx/quan-scene.js); phòng chỉ vẽ máy lạnh trên tường
   function quat(g, lv) {
-    if (lv === 1) { R(g, 248, 150, 10, 3, '#3a3a40'); R(g, 252, 136, 2, 14, '#6d747c'); }
-    if (lv === 3) {
-      R(g, 244, 120, 14, 32, '#4f9ac8'); R(g, 244, 120, 14, 1, '#8ac4e6'); R(g, 246, 123, 10, 14, '#2f5a8a');
-      for (let y = 124; y < 136; y += 2) R(g, 247, y, 8, 1, '#5aa0d0');
-      R(g, 246, 140, 10, 8, '#bfe2ea'); R(g, 246, 143, 10, 5, '#7ac0e0'); R(g, 245, 152, 3, 2, '#3a3a40'); R(g, 254, 152, 3, 2, '#3a3a40');
-    }
     if (lv === 4) { R(g, 60, 5, 26, 9, '#f4f6f8'); R(g, 60, 5, 26, 1, '#ffffff'); R(g, 62, 11, 22, 1, '#b8bec5'); R(g, 62, 12, 22, 1, '#d5dade'); R(g, 82, 7, 2, 1, '#7fd08f'); }
   }
   // ---------- Trang trí ----------
@@ -303,32 +298,39 @@
       for (let i = 0; i < 3; i++) { const fy = 120 + i * 8, fx = 5 + Math.round((Math.sin(t * (0.7 + i * 0.3) + i) + 1) * 4); R(g, fx, fy, 3, 2, ['#f28a2a', '#e5534b', '#f2d36b'][i]); R(g, fx - 1, fy, 1, 2, ['#f28a2a', '#e5534b', '#f2d36b'][i]); }
       if (Math.floor(t * 2) % 3 === 0) R(g, 12, 118 - Math.round((t * 6) % 4), 1, 1, '#ffffff');
     }
-    if (lv.quat === 1) { R(g, 247, 128, 12, 10, '#5a5a62'); R(g, 248, 129, 10, 8, '#9aa3ad'); fanBlades(g, 253, 133, 4, t * 14, '#3a3a40'); R(g, 252, 132, 2, 2, '#c8443a'); }
-    if (lv.quat === 3 && open) for (let i = 0; i < 4; i++) { const p = (t * 0.7 + i / 4) % 1; g.globalAlpha = 0.45 * (1 - p); R(g, 243 - p * 18, 126 + i * 3, 3, 1, '#ffffff'); g.globalAlpha = 1; }
     if (lv.quat === 4) for (let i = 0; i < 3; i++) { const p = (t * 0.5 + i / 3) % 1; g.globalAlpha = 0.35 * (1 - p); R(g, 63 + i * 7, 14 + p * 10, 4, 1, '#bfe2ea'); g.globalAlpha = 1; }
     if (lv.kho === 3) { const p = (t * 0.4) % 1; g.globalAlpha = 0.4 * (1 - p); R(g, 106, 48 + p * 4, 3 + p * 4, 2, '#eaf6fa'); g.globalAlpha = 1; }
   }
-  // Quạt trần (cấp 2 trở lên): bốn cái trên lối đi giữa các bàn
-  const FANS = [[55, 111], [101, 111], [55, 149], [101, 149]];
-  // Quạt trần nhìn từ dưới lên: đĩa mờ cánh quay, 3 cánh gỗ dày, bầu quạt, cần treo. Máy lạnh (cấp 4) thì tháo quạt trần
-  function fans(g, lv) {
-    if (lv.quat < 2 || lv.quat > 3) return;
-    const f = Math.floor(now() * 12) % 2, W = '#9a7452', H = '#c49a6c';
-    for (const [x, fy] of FANS) {
-      const y = fy - 26;
-      g.globalAlpha = 0.22; g.fillStyle = '#fff4dc';
-      g.beginPath(); g.ellipse(x + 0.5, y + 0.5, 11, 6.5, 0, 0, Math.PI * 2); g.fill();
-      g.globalAlpha = 0.85;
-      if (f === 0) {                                                          // cánh + ngang dọc
-        R(g, x - 10, y, 8, 2, W); R(g, x + 3, y, 8, 2, W); R(g, x - 10, y, 8, 1, H); R(g, x + 3, y, 8, 1, H);
-        R(g, x, y - 6, 2, 5, W); R(g, x, y + 3, 2, 4, W);
-      } else {                                                                // cánh chéo
-        for (let d = 0; d < 4; d++) { R(g, x - 3 - d * 2, y - 2 - d, 2, 2, W); R(g, x + 3 + d * 2, y + 2 + d, 2, 2, W); R(g, x + 3 + d * 2, y - 2 - d, 2, 2, W); R(g, x - 3 - d * 2, y + 2 + d, 2, 2, W); }
-      }
-      g.globalAlpha = 1;
-      R(g, x - 2, y - 1, 6, 4, '#4a3a30'); R(g, x - 1, y - 1, 4, 1, '#8a7a6a');
-      R(g, x, y - 9, 2, 8, '#4a3a30');
+  // Quạt đứng trên sàn, chân ở (x, y), mặt quạt nhìn ra phía trước. kind 'dung' (quạt đứng) | 'hoi' (quạt hơi nước, có bình nước, phun sương)
+  function grill(g, cx, cy, r, t) {
+    for (let dy = -r; dy <= r; dy++) {
+      const w = Math.round(Math.sqrt(r * r - dy * dy));
+      R(g, cx - w, cy + dy, w * 2 + 1, 1, '#6d747c');
+      if (w > 1 && Math.abs(dy) < r) R(g, cx - w + 1, cy + dy, w * 2 - 1, 1, '#dfe5ea');
     }
+    for (let b = 0; b < 3; b++) {                                            // 3 cánh xanh quay
+      const a = t * 14 + b * Math.PI * 2 / 3;
+      for (let d = 1; d < r - 1; d++) R(g, Math.round(cx + Math.cos(a) * d), Math.round(cy + Math.sin(a) * d), 1, 1, '#5a9ad0');
+    }
+    R(g, cx - 1, cy - 1, 3, 3, '#3d6fa8'); R(g, cx, cy, 1, 1, '#8ac4e6');
+    for (let dy = -r + 2; dy <= r - 2; dy += 3) R(g, cx - 1, cy + dy, 3, 1, 'rgba(109,116,124,0.35)');   // nan lồng
+  }
+  function standFan(g, x, y, kind, t = now(), mist = true) {
+    g.globalAlpha = 0.25; R(g, x - 6, y - 1, 13, 2, '#3a2a22'); g.globalAlpha = 1;   // bóng
+    if (kind === 'hoi') {
+      R(g, x - 5, y - 13, 11, 13, '#4f9ac8'); R(g, x - 5, y - 13, 11, 1, '#8ac4e6'); R(g, x - 5, y - 1, 11, 1, '#2f5a8a');
+      R(g, x - 4, y - 7, 9, 5, '#bfe2ea'); R(g, x - 4, y - 5, 9, 3, '#7ac0e0');                 // bình nước
+      R(g, x - 4, y, 2, 1, '#3a3a40'); R(g, x + 3, y, 2, 1, '#3a3a40');                          // bánh xe
+      R(g, x - 1, y - 16, 3, 3, '#2f5a8a');
+      grill(g, x, y - 21, 6, t);
+      if (mist) for (let i = 0; i < 4; i++) { const p = (t * 0.8 + i / 4) % 1; g.globalAlpha = 0.5 * (1 - p); R(g, x - 3 + i * 2 + Math.round(Math.sin(t * 3 + i) * 2), y - 16 + p * 12, 2, 1, '#ffffff'); g.globalAlpha = 1; }
+      return;
+    }
+    R(g, x - 5, y - 2, 11, 2, '#3a3a40'); R(g, x - 4, y - 2, 9, 1, '#5a5a62');                   // đế tròn
+    R(g, x, y - 14, 1, 12, '#8a929b'); R(g, x + 1, y - 14, 1, 12, '#6d747c');                      // cây quạt
+    R(g, x - 1, y - 5, 3, 2, '#c8443a');                                                         // nút bấm
+    R(g, x - 1, y - 17, 3, 3, '#5a5a62');                                                        // mô-tơ
+    grill(g, x, y - 21, 6, t);
   }
 
   // ---------- Bàn, ghế ----------
@@ -394,13 +396,13 @@
       return c;
     }
     if (id === 'quat') {
-      const [c, g] = blank(30, 36);
-      R(g, 0, 0, 30, 36, '#f3e9d2');
-      if (lv === 0) { R(g, 9, 17, 12, 2, '#c9bca4'); return c; }
-      if (lv === 1) { g.translate(-238, -124); quat(g, 1); R(g, 247, 128, 12, 10, '#5a5a62'); R(g, 248, 129, 10, 8, '#9aa3ad'); fanBlades(g, 253, 133, 4, 0.5, '#3a3a40'); R(g, 252, 132, 2, 2, '#c8443a'); return c; }
-      if (lv === 2) { fanBlades(g, 15, 18, 11, 0.4, '#6d4c35'); R(g, 14, 17, 3, 3, '#3a2a22'); R(g, 15, 4, 1, 13, '#3a2a22'); return c; }
-      if (lv === 3) { g.translate(-237, -120); quat(g, 3); return c; }
-      g.translate(-58, 8); quat(g, 4); return c;
+      const [c, g] = blank(36, 30);
+      R(g, 0, 0, 36, 30, '#e2d6bf');
+      if (lv === 0) { R(g, 12, 24, 12, 2, '#c9bca4'); return c; }
+      if (lv === 1) { standFan(g, 18, 28, 'dung', 0.3); return c; }
+      if (lv === 2) { standFan(g, 8, 26, 'dung', 0.1); standFan(g, 28, 26, 'dung', 0.5); standFan(g, 18, 29, 'dung', 0.3); return c; }
+      if (lv === 3) { standFan(g, 11, 28, 'hoi', 0.2, false); standFan(g, 25, 28, 'hoi', 0.6, false); return c; }
+      R(g, 0, 0, 36, 30, '#f3e9d2'); g.translate(-53, 3); quat(g, 4); g.translate(53, -3); return c;
     }
     if (id === 'trangtri') {
       const [c, g] = blank(34, 40);
@@ -416,11 +418,11 @@
   }
   // Khung món trên cảnh để bấm (mở bảng Nâng cấp): [x, y, w, h]
   function rect(id, lv) {
-    if (id === 'quat') return lv.quat === 4 ? [60, 4, 26, 11] : lv.quat >= 1 ? [243, 118, 16, 36] : null;
+    if (id === 'quat') return lv.quat === 4 ? [60, 4, 26, 11] : null;   // quạt đứng: bấm ở cảnh (js/gfx/quan-scene.js)
     if (id === 'trangtri') return lv.trangtri >= 2 ? [196, 8, 30, 18] : null;
     if (id === 'tu') { const t = TU(lv.tu); return [t.x, 46, t.w, 28]; }
     return RECT[id] || null;
   }
 
-  DTC.QuanArt = { W, H, FLOOR_Y, BOT, room, wallAnim, fans, trays, tableTop, chair, preview, rect, FANS };
+  DTC.QuanArt = { W, H, FLOOR_Y, BOT, room, wallAnim, standFan, trays, tableTop, chair, preview, rect };
 })();

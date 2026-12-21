@@ -85,12 +85,12 @@ DTC.data.quan = {
         { name: 'Tủ đông 2 cánh', price: 7000000, need: 100, fx: { store: 2, life: 2 } },
         { name: 'Kho lạnh nhỏ', price: 15000000, need: 300, fx: { store: 3, life: 4 } },
       ] },
-      { id: 'quat', name: 'Quạt, máy lạnh', desc: 'Mát thì khách chịu chờ, quán đông hơn.', levels: [
+      { id: 'quat', name: 'Quạt, máy lạnh', desc: 'Quạt đứng đặt trên sàn, bấm Bố trí để kéo tới chỗ khách ngồi. Mát thì khách chịu chờ, quán đông hơn.', levels: [
         { name: 'Chưa có quạt' },
-        { name: 'Quạt đứng', price: 600000, fx: { patience: 1, fame: 2 } },
-        { name: 'Quạt trần', price: 2500000, fx: { patience: 2, fame: 4 } },
-        { name: 'Quạt hơi nước', price: 5500000, need: 150, fx: { patience: 3, fame: 7 } },
-        { name: 'Máy lạnh', price: 15000000, need: 400, fx: { patience: 5, fame: 12 } },
+        { name: 'Một quạt đứng', price: 600000, fx: { patience: 1, fame: 2, fans: 1 } },
+        { name: 'Ba quạt đứng', price: 2500000, fx: { patience: 2, fame: 4, fans: 3 } },
+        { name: 'Bốn quạt hơi nước (mát xa hơn)', price: 5500000, need: 150, fx: { patience: 3, fame: 7, fans: 4, fanR: 40 } },
+        { name: 'Máy lạnh', price: 15000000, need: 400, fx: { patience: 5, fame: 12, cold: 1 } },
       ] },
       { id: 'tra', name: 'Trà đá', desc: 'Trà đá miễn phí: khách vừa uống vừa chờ.', levels: [
         { name: 'Bình nhựa' },
@@ -122,6 +122,22 @@ DTC.data.quan = {
         { name: 'Bể cá cảnh', price: 8000000, need: 250, fx: { fame: 8, patience: 1 } },
       ] },
     ],
+    // Bố trí (Bước 1C, js/gfx/quan-scene.js): kéo bàn (cả 4 ghế) và quạt trần. Toạ độ trong quán (rộng 264)
+    layout: {
+      tables: [[32, 124], [78, 124], [32, 162], [78, 162], [124, 124], [124, 162], [32, 86], [78, 86]],   // chỗ mặc định, theo thứ tự mở (Số bàn)
+      fans: [[55, 132], [101, 132], [55, 172], [101, 172]],   // quạt đứng (chân quạt), theo thứ tự mở (Quạt: 1 / 3 / 4 cây)
+      fanBox: [-6, -4, 13, 6],         // chân quạt chiếm chỗ trên sàn (chắn lối, không đặt chồng bàn)
+      seats: [[-6, -4, 'down'], [6, -4, 'down'], [-6, 17, 'up'], [6, 17, 'up']],   // ghế quanh bàn
+      foot: [-16, -14, 32, 36],        // chỗ một bàn chiếm (cả ghế): hai bàn không được chồng nhau
+      block: [-14, 0, 28, 11],         // mặt bàn chắn lối đi
+      zone: [14, 72, 168, 120],        // khu đặt bàn (x, y, rộng, cao)
+      reserve: [[126, 72, 64, 36]],    // chừa trước tủ cơm: khách xếp hàng, đi ra quầy
+      fanZone: [18, 92, 228, 96],      // chân quạt đặt được trong khung này (x, y, rộng, cao)
+      fanR: 34,                        // quạt đứng mát tới bấy nhiêu điểm (quạt hơi nước: fx.fanR)
+      hot: [4, 5, 6, 7],               // tháng nóng: ghế không có quạt thì khách chê
+      hotLoss: 0.2,                    // tất cả ghế đều nóng thì −20% khách
+      hotEat: 0.75,                    // ngồi chỗ nóng ăn vội
+    },
     takeaway: 0.2,                   // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi
@@ -136,6 +152,7 @@ DTC.data.quan = {
       doiMon: ['Hết món đó rồi hả? Lấy món khác vậy.', 'Ủa hết rồi à, thôi lấy cái này.'],
       het: ['Hết cơm rồi hả trời…', 'Không còn món gì luôn à?', 'Tủ trống trơn vậy.'],
       khongRau: ['Không có rau hả chủ?', 'Cơm mà không có canh…'],
+      nong: ['Nóng quá trời!', 'Ngồi đây đổ mồ hôi luôn.', 'Quạt đâu chủ ơi…'],
     },
   },
 };

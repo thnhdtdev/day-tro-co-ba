@@ -1,6 +1,8 @@
 // Cảnh trong quán cơm (KICH-BAN-QUAN.md mục A3), nhìn từ trên xuống (xéo 3/4 như cảnh Vào nhà). Place 'quan' (js/gfx/render.js).
 //   Tường sau: bếp + nồi cơm bên trái, tủ đông, tủ cơm kính giữa, trà đá, quầy thu ngân bên phải; chỗ rửa chén tường trái; cửa góc phải dưới.
-//   Bàn ở 8 chỗ (B1 B2 C1 C2 có sẵn, nâng Số bàn mở B3 C3 A1 A2), mỗi bàn 4 ghế. Hình từng món theo cấp: js/gfx/quan-art.js.
+//   Tối đa 8 bàn (nâng Số bàn mở thêm), mỗi bàn 4 ghế. Hình từng món theo cấp: js/gfx/quan-art.js.
+//   Bố trí (Bước 1C): kéo bàn (cả ghế) và quạt đứng (Quan.tables / activeFans, state.quan.layout). Chân quạt chắn lối như bàn. Bàn không chồng nhau, không lấn khu trước tủ cơm,
+//   mọi ghế phải có lối đi tới (lưới 4 điểm, BFS từ HUB); khách đi theo lối đó. Ghế ngoài tầm quạt: tháng 4–7 khách ăn vội, chê, quán bớt khách.
 //   Khách (cách B: giây thật, không lưu): vào cửa → xếp hàng trước tủ cơm → mình múc (bấm khách / tủ, hoặc nút Múc cơm) → ngồi bàn ăn 4–6 giây
 //   (mang về / hết chỗ thì đi thẳng ra quầy) → đứng quầy chờ trả tiền (bong bóng đồng xu, bấm thu) → ra cửa. Ăn xong chỗ ngồi dơ, bấm bàn để dọn.
 //   Chờ múc lâu quá thì bỏ đi; chờ trả tiền lâu thì để tiền lại trên quầy rồi đi, bực.
@@ -8,7 +10,7 @@
 //   bàn dơ tự dọn (autoClean), số bàn (tables). Bấm một món (bếp, tủ, quầy…) khi không có việc thì mở bảng Nâng cấp món đó.
 //   Múc: lấy gạo + món + rau trong kho (js/systems/quan.js). Tủ trống / hết cơm nấu thì khách ghé cửa nhìn rồi đi.
 //   Chỉ chạy khi mình đứng trong quán (chưa có người làm). Ra ngoài thì khách đang có biến mất.
-// Lớp vẽ (place 'quan'): 10 phòng (vẽ sẵn theo cấp) + khay + thứ động trên tường · 20 bàn, ghế, người (xếp theo y) · 48 quạt trần · 50 bong bóng, tiền bay
+// Lớp vẽ (place 'quan'): 10 phòng (vẽ sẵn theo cấp) + khay + thứ động trên tường · 20 bàn, ghế, người (xếp theo y) (cả quạt đứng) · 49 bố trí · 50 bong bóng, tiền bay
 (function () {
   const PLACE = 'quan';
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -28,18 +30,123 @@
   const OWNER = { x: 141, y: 50 };                 // mình đứng sau tủ cơm
   const QUEUE = [[141, 84], [156, 86], [171, 88], [184, 98], [184, 110], [184, 122], [184, 134], [184, 146]];
   const PAY = [[212, 84], [227, 86], [240, 96], [240, 108], [240, 120]];
-  const HUB = [150, 111];                          // ngã tư giữa quán: từ tủ cơm đi xuống bàn, từ bàn ra quầy
-  const ROW_Y = 111;                               // lối đi ngang giữa hàng A và B
-  // 8 chỗ đặt bàn, theo thứ tự mở; ax = lối đi dọc gần bàn đó
-  const SLOTS = [[32, 124, 55], [78, 124, 101], [32, 162, 55], [78, 162, 101], [124, 124, 150], [124, 162, 150], [32, 86, 55], [78, 86, 101]];
-  const TABLES = SLOTS.map(([x, y, ax], i) => ({
-    i, x, y, ax,
-    seats: [{ x: x - 6, y: y - 4, dir: 'down' }, { x: x + 6, y: y - 4, dir: 'down' }, { x: x - 6, y: y + 17, dir: 'up' }, { x: x + 6, y: y + 17, dir: 'up' }]
-      .map(s => Object.assign(s, { who: null, dirty: false, dirtyT: 0 })),
-  }));
+  const HUB = [150, 100];                          // trước tủ cơm (khu chừa sẵn, không đặt bàn): từ đây tìm lối xuống bàn, từ bàn về đây rồi ra quầy
+  // 8 bàn, theo thứ tự mở (Số bàn). Chỗ bàn theo bố trí của mình (Quan.tables, Bước 1C); ghế giữ trạng thái khách / dơ
+  const TABLES = Array.from({ length: 8 }, (_, i) => ({ i, x: 0, y: 0, seats: Array.from({ length: 4 }, () => ({ x: 0, y: 0, dir: 'down', who: null, dirty: false, dirtyT: 0 })) }));
+  function placeTable(t, x, y) {
+    t.x = x; t.y = y;
+    DTC.Quan.seatsOf(x, y).forEach((p, k) => Object.assign(t.seats[k], p));
+  }
+  function sync() { DTC.Quan.tables.forEach(([x, y], i) => placeTable(TABLES[i], x, y)); field = null; }
   const active = () => TABLES.slice(0, DTC.Quan.fx.tables);
   const seats = () => active().flatMap(t => t.seats);
   const tableOf = s => TABLES.find(t => t.seats.includes(s));
+
+  // ----- Lối đi: lưới 4 điểm, mặt bàn chắn; tính khoảng cách từ HUB (BFS), khách lần theo đó -----
+  const G = 4, GY0 = 72, GC = Math.ceil(W / G), GR = Math.ceil((200 - GY0) / G), WALK = [14, 248];
+  let field = null;
+  const cellOf = (x, y) => [Math.max(0, Math.min(GC - 1, Math.floor(x / G))), Math.max(0, Math.min(GR - 1, Math.floor((y - GY0) / G)))];
+  // list: chỗ bàn [[x, y]…], fans: chân quạt đứng [[x, y]…] (đều chắn lối)
+  function blockedGrid(list, fans) {
+    const b = new Uint8Array(GC * GR), L = Q().layout, [bx, by, bw, bh] = L.block, [fx, fy, fw, fh] = L.fanBox;
+    for (let r = 0; r < GR; r++) for (let c = 0; c < GC; c++) {
+      const x = c * G + 2, y = GY0 + r * G + 2;
+      if (x < WALK[0] || x > WALK[1]) { b[r * GC + c] = 1; continue; }
+      if (list.some(([tx, ty]) => x >= tx + bx && x < tx + bx + bw && y >= ty + by && y < ty + by + bh)) b[r * GC + c] = 1;
+      else if (fans.some(([qx, qy]) => x >= qx + fx && x < qx + fx + fw && y >= qy + fy && y < qy + fy + fh)) b[r * GC + c] = 1;
+    }
+    return b;
+  }
+  function bfs(list, fans) {
+    const b = blockedGrid(list, fans), d = new Int16Array(GC * GR).fill(-1), [hc, hr] = cellOf(HUB[0], HUB[1]), q = [hr * GC + hc];
+    d[q[0]] = 0;
+    for (let i = 0; i < q.length; i++) {
+      const k = q[i], c = k % GC, r = (k / GC) | 0;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nc = c + dc, nr = r + dr, n = nr * GC + nc;
+        if (nc < 0 || nr < 0 || nc >= GC || nr >= GR || b[n] || d[n] >= 0) continue;
+        d[n] = d[k] + 1; q.push(n);
+      }
+    }
+    return d;
+  }
+  const tableList = () => active().map(t => [t.x, t.y]);
+  const getField = () => field || (field = bfs(tableList(), DTC.Quan.activeFans));
+  // Lối từ một chỗ (ghế) về HUB: lần theo ô gần HUB hơn, ưu tiên đi thẳng; chỉ giữ chỗ rẽ
+  function pathHome(x, y, d = getField()) {
+    let [c, r] = cellOf(x, y);
+    if (d[r * GC + c] < 0) return [[HUB[0], HUB[1]]];
+    const pts = [], dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    let last = null;
+    while (d[r * GC + c] > 0) {
+      const cur = d[r * GC + c];
+      let step = null;
+      for (const v of last ? [last, ...dirs] : dirs) {
+        const nc = c + v[0], nr = r + v[1];
+        if (nc >= 0 && nr >= 0 && nc < GC && nr < GR && d[nr * GC + nc] === cur - 1) { step = v; break; }
+      }
+      if (!step) break;
+      if (last && step !== last) pts.push([c * G + 2, GY0 + r * G + 2]);
+      last = step; c += step[0]; r += step[1];
+    }
+    pts.push([HUB[0], HUB[1]]);
+    return pts;
+  }
+  const reach = (x, y, d) => { const [c, r] = cellOf(x, y); return d[r * GC + c] >= 0; };
+
+  // ----- Bố trí: chỗ đặt bàn / quạt có hợp lệ không -----
+  const inRect = (x, y, w, h, R2) => x < R2[0] + R2[2] && x + w > R2[0] && y < R2[1] + R2[3] && y + h > R2[1];
+  const fanRect = ([x, y]) => { const f = Q().layout.fanBox; return [x + f[0], y + f[1], f[2], f[3]]; };
+  // Mọi ghế còn lối đi tới không
+  function stuck(list, fans) {
+    const d = bfs(list, fans);
+    for (const [tx, ty] of list) for (const st of DTC.Quan.seatsOf(tx, ty)) if (!reach(st.x, st.y, d)) return true;
+    return false;
+  }
+  function tableOk(i, x, y) {
+    const L = Q().layout, [fx, fy, fw, fh] = L.foot, X = x + fx, Y = y + fy, z = L.zone, fans = DTC.Quan.activeFans;
+    if (X < z[0] || Y < z[1] || X + fw > z[0] + z[2] || Y + fh > z[1] + z[3]) return 'zone';
+    if (L.reserve.some(r => inRect(X, Y, fw, fh, r))) return 'reserve';
+    const list = active().map(t => (t.i === i ? [x, y] : [t.x, t.y]));
+    for (let j = 0; j < list.length; j++) if (j !== i && inRect(X, Y, fw, fh, [list[j][0] + fx, list[j][1] + fy, fw, fh])) return 'overlap';
+    if (fans.some(f => inRect(X, Y, fw, fh, fanRect(f)))) return 'fan';
+    return stuck(list, fans) ? 'stuck' : '';
+  }
+  function fanOk(i, x, y) {
+    const L = Q().layout, z = L.fanZone, [fx, fy, fw, fh] = L.foot, me = fanRect([x, y]);
+    if (x < z[0] || y < z[1] || x > z[0] + z[2] || y > z[1] + z[3]) return 'zone';
+    if (L.reserve.some(r => inRect(me[0], me[1], me[2], me[3], r))) return 'reserve';
+    const list = tableList();
+    if (list.some(([tx, ty]) => inRect(me[0], me[1], me[2], me[3], [tx + fx, ty + fy, fw, fh]))) return 'overlap';
+    const fans = DTC.Quan.activeFans.map((f, j) => (j === i ? [x, y] : f));
+    if (fans.some((f, j) => j !== i && Math.hypot(f[0] - x, f[1] - y) < 14)) return 'fan';
+    return stuck(list, fans) ? 'stuck' : '';
+  }
+  const WHY = { zone: 'Ra ngoài khu đặt được rồi.', reserve: 'Chừa chỗ trước tủ cơm cho khách xếp hàng, đi ra quầy.', overlap: 'Đụng bàn khác.', fan: 'Đụng quạt.', stuck: 'Kẹt lối đi: có ghế khách không đi tới được.' };
+  // Mở thêm bàn / quạt (nâng cấp) mà chỗ mặc định bị đồ mình đã dời chiếm: tìm chỗ trống gần đó
+  function nearest(kind, i, x0, y0) {
+    const L = Q().layout, spots = [];
+    if (kind === 'fan') { const z = L.fanZone; for (let y = z[1]; y <= z[1] + z[3]; y += 2) for (let x = z[0]; x <= z[0] + z[2]; x += 2) spots.push([x, y, Math.hypot(x - x0, y - y0)]); }
+    else { const z = L.zone, [fx, fy, fw, fh] = L.foot; for (let y = z[1] - fy; y + fy + fh <= z[1] + z[3]; y += 2) for (let x = z[0] - fx; x + fx + fw <= z[0] + z[2]; x += 2) spots.push([x, y, Math.hypot(x - x0, y - y0)]); }
+    spots.sort((a, b) => a[2] - b[2]);
+    return spots.find(([x, y]) => !(kind === 'fan' ? fanOk(i, x, y) : tableOk(i, x, y)));
+  }
+  function fixLayout() {
+    sync();
+    let moved = false;
+    for (const t of active().reverse()) {             // bàn mới mở (số lớn) né trước, bàn mình đã dời giữ nguyên
+      if (!tableOk(t.i, t.x, t.y)) continue;
+      const ok = nearest('table', t.i, t.x, t.y);
+      if (ok) { placeTable(t, ok[0], ok[1]); DTC.Quan.setLayout('table', t.i, ok[0], ok[1]); moved = true; }
+    }
+    DTC.Quan.activeFans.forEach(([x, y], i) => {
+      if (!fanOk(i, x, y)) return;
+      const ok = nearest('fan', i, x, y);
+      if (ok) { DTC.Quan.setLayout('fan', i, ok[0], ok[1]); moved = true; }
+    });
+    field = null;
+    return moved;
+  }
 
   const people = [];      // { look, x, y, path: [[x,y]…], state, t, max, seat, take, dir, frame, walkT, bubble, dish }
   const floats = [];      // { text, x, y, t, money, bad }
@@ -104,9 +211,8 @@
     else if (!r.rau && rnd() < 0.6) say(head, pick(Q().lines.khongRau));
     head.tray = true;
     if (seat) {
-      const t = tableOf(seat);
       head.state = 'toSeat'; seat.who = head; head.seat = seat;
-      head.path = [[head.x, ROW_Y - 8], HUB, [t.ax, ROW_Y], [t.ax, seat.y], [seat.x, seat.y]];
+      head.path = [[head.x, HUB[1]], HUB, ...pathHome(seat.x, seat.y).reverse().slice(1), [seat.x, seat.y]];
     } else toPay(head);
     float(DTC.Quan.item(r.dish).dish, head.x, head.y - 34, false, false);
     reslot(queued(), QUEUE);
@@ -122,7 +228,7 @@
     const n = paying().length + people.filter(x => x.state === 'toPay' && x !== p).length;
     p.state = 'toPay'; p.slot = Math.min(n, PAY.length - 1);
     const [px, py] = PAY[p.slot];
-    if (p.seat) { const t = tableOf(p.seat); p.path = [[t.ax, p.seat.y], [t.ax, ROW_Y], HUB, [206, ROW_Y], [px, py]]; }
+    if (p.seat) p.path = [...pathHome(p.seat.x, p.seat.y), [150, 96], [206, 96], [px, py]];
     else p.path = [[150, 96], [206, 96], [px, py]];
   }
   // Thu tiền một khách đang đứng quầy (auto: khách tự quét mã)
@@ -164,8 +270,12 @@
     return true;
   }
 
+  // Bố trí đổi / mở thêm bàn / tải ván: tính lại chỗ bàn, lối đi (bàn mới đụng bàn đã dời thì tìm chỗ trống)
+  let needSync = true;
+  function ensure() { if (needSync && DTC.state && DTC.Quan.own) { needSync = false; fixLayout(); } }
   function update(dt) {
     if (!DTC.state || !DTC.Quan.inside) { if (people.length) reset(); return; }
+    ensure();
     const Qd = Q(), h = DTC.Clock.hour, fx = DTC.Quan.fx;
     acc += DTC.Quan.rate(h) * HPS() * dt;
     while (acc >= 1) { acc -= 1; spawn(); }
@@ -186,7 +296,10 @@
           DTC.Quan.lost('wait'); say(p, pick(Qd.lines.lau)); float('−1 khách', p.x, p.y - 34, false, true);
           leave(p);
         }
-      } else if (p.state === 'toSeat' && at) { p.state = 'eat'; p.t = rr(Qd.eat[0], Qd.eat[1]); p.dir = p.seat.dir; }
+      } else if (p.state === 'toSeat' && at) {
+        p.state = 'eat'; p.t = rr(Qd.eat[0], Qd.eat[1]); p.dir = p.seat.dir;
+        if (DTC.Quan.hotMonth && !DTC.Quan.cool(p.seat.x, p.seat.y)) { p.t *= Qd.layout.hotEat; if (rnd() < 0.4) say(p, pick(Qd.lines.nong)); }   // chỗ nóng: ăn vội, chê
+      }
       else if (p.state === 'eat') {
         p.t -= dt;
         if (p.t <= 0) { p.seat.dirty = true; p.seat.dirtyT = 0; p.seat.who = null; p.tray = false; toPay(p); }
@@ -209,6 +322,7 @@
   function drawBase(g) {
     R(g, -400, -200, W + 800, 600, '#2b2228');
     if (!DTC.state || !DTC.Quan.own) return;
+    ensure();
     g.drawImage(roomFor(), 0, 0);
     const lv = levels();
     A().trays(g, lv.tu, id => DTC.Quan.have(id), id => DTC.Quan.item(id).color);
@@ -229,6 +343,13 @@
       DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, mood);
       if (p.tray && p.state !== 'eat') { R(g, p.x - 4, p.y - 14, 8, 4, '#eef1f4'); R(g, p.x - 3, p.y - 14, 3, 2, '#f4f1ea'); R(g, p.x + 1, p.y - 14, 2, 2, dishColor(p)); }   // khay cơm / hộp mang về
     } });
+    // Quạt đứng (đang kéo thì vẽ ở chỗ tay kéo, mờ ở chỗ cũ)
+    const kind = DTC.Quan.lv('quat') >= 3 ? 'hoi' : 'dung', on = DTC.Quan.open();
+    DTC.Quan.activeFans.forEach(([x, y], i) => {
+      const dragging = drag && drag.kind === 'fan' && drag.i === i && drag.moved;
+      list.push({ y, f: () => { if (dragging) g.globalAlpha = 0.35; A().standFan(g, x, y, kind, undefined, on); g.globalAlpha = 1; } });
+      if (dragging) list.push({ y: drag.y, f: () => A().standFan(g, drag.x, drag.y, kind, undefined, on) });
+    });
     list.push({ y: OWNER.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, OWNER.x, OWNER.y + (ownerT > 0 ? 1 : 0), 'down', 0, queued().length > 3 ? 'binh' : 'vui') });
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   }
@@ -241,7 +362,6 @@
       else if (s.dirty) { R(g, x + 1, t.y + dy, 5, 3, '#dfe3e8'); R(g, x + 2, t.y + dy, 3, 1, '#b8a888'); R(g, x + 5, t.y + dy - 2, 1, 4, '#8a5a3a'); }
     }
   }
-  function drawFans(g) { if (DTC.state && DTC.Quan.own) A().fans(g, levels()); }
   function drawTop(g, v) {
     if (!DTC.state || !DTC.Quan.own) return;
     const placed = [], zz = performance.now() / 1000, coin = DTC.ShopScene.coinBubble;
@@ -284,21 +404,121 @@
     }
   }
 
+  // ----- Bố trí: kéo bàn (cả ghế) và quạt trần -----
+  let arrange = false, drag = null;
+  function hitArrange(x, y) {
+    const i = DTC.Quan.activeFans.findIndex(([fx, fy]) => Math.abs(fx - x) <= 7 && y >= fy - 28 && y <= fy + 3);
+    if (i >= 0) return { kind: 'fan', i };
+    const t = active().find(t => Math.abs(t.x - x) <= 16 && y >= t.y - 12 && y <= t.y + 20);
+    return t ? { kind: 'table', i: t.i } : null;
+  }
+  function outline(g, x, y, w, h, c) { R(g, x, y, w, 1, c); R(g, x, y + h - 1, w, 1, c); R(g, x, y, 1, h, c); R(g, x + w - 1, y, 1, h, c); }
+  function overlay(g) {
+    if (!DTC.state || !DTC.Quan.own || !arrange) return;
+    const L = Q().layout, Qn = DTC.Quan, [fx, fy, fw, fh] = L.foot;
+    // Khu đặt bàn, khu chừa
+    g.fillStyle = 'rgba(255, 255, 255, 0.08)'; g.fillRect(L.zone[0], L.zone[1], L.zone[2], L.zone[3]);
+    g.fillStyle = 'rgba(240, 80, 70, 0.12)'; for (const r of L.reserve) g.fillRect(r[0], r[1], r[2], r[3]);
+    // Tầm mát của quạt (vòng xanh quanh chân quạt)
+    const fans = drag && drag.kind === 'fan' && drag.moved ? Qn.activeFans.map((f, i) => (i === drag.i ? [drag.x, drag.y] : f)) : Qn.activeFans;
+    const cold = Qn.fx.cold, R0 = Qn.fanR;
+    g.strokeStyle = 'rgba(120, 200, 255, 0.55)'; g.lineWidth = 1;
+    if (!cold) for (const [x, y] of fans) { g.fillStyle = 'rgba(120, 200, 255, 0.10)'; g.beginPath(); g.ellipse(x, y, R0, R0, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
+    // Bàn: khung vàng; ghế mát chấm xanh, nóng chấm đỏ (máy lạnh thì mát hết)
+    const coolAt = (x, y) => Qn.cool(x, y, fans);
+    for (const t of active()) {
+      const dragging = drag && drag.kind === 'table' && drag.i === t.i && drag.moved;
+      outline(g, t.x + fx, t.y + fy, fw, fh, dragging ? 'rgba(255, 244, 168, 0.25)' : 'rgba(255, 244, 168, 0.7)');
+      if (!dragging) for (const st of t.seats) { const c = coolAt(st.x, st.y); R(g, st.x - 1, st.y + 2, 3, 2, c ? '#7fd0ff' : '#e5534b'); }
+    }
+    Qn.activeFans.forEach(([x, y], i) => { if (!(drag && drag.kind === 'fan' && drag.i === i && drag.moved)) outline(g, x - 7, y - 28, 15, 31, 'rgba(140, 220, 255, 0.8)'); });
+    // Bàn đang kéo: bóng + ô xanh / đỏ
+    if (drag && drag.moved && drag.kind === 'table') {
+      const lb = Qn.lv('ban'), t = { x: drag.x, y: drag.y, i: drag.i }, ss = Qn.seatsOf(drag.x, drag.y);
+      g.globalAlpha = 0.8;
+      for (const st of ss) A().chair(g, st, lb, 'seat');
+      A().tableTop(g, t, lb);
+      for (const st of ss) A().chair(g, st, lb, 'back');
+      g.globalAlpha = 1;
+      g.fillStyle = drag.why ? 'rgba(240, 80, 70, 0.35)' : 'rgba(110, 220, 130, 0.3)';
+      g.fillRect(drag.x + fx, drag.y + fy, fw, fh);
+      for (const st of ss) { const c = coolAt(st.x, st.y); R(g, st.x - 1, st.y + 2, 3, 2, c ? '#7fd0ff' : '#e5534b'); }
+    }
+    if (drag && drag.moved && drag.kind === 'fan') { const r = fanRect([drag.x, drag.y]); g.fillStyle = drag.why ? 'rgba(240, 80, 70, 0.4)' : 'rgba(110, 220, 130, 0.35)'; g.fillRect(r[0], r[1], r[2], r[3]); }
+    // Chữ gợi ý trên cùng
+    const c = Qn.seatCool;
+    const msg = cold ? 'Máy lạnh: ghế nào cũng mát' : !fans.length ? 'Chưa có quạt: tháng 4–7 ghế nào cũng nóng' : 'Ghế mát ' + c.cool + '/' + c.n + ' (chấm xanh) · tháng 4–7 ghế nóng khách chê';
+    g.font = '7px ' + TEXT; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#3a2a22';
+    g.strokeText(msg, 132, 190); g.fillStyle = '#fff4d8'; g.fillText(msg, 132, 190);
+  }
+  function pointer(canvas) {
+    const world = e => DTC.Render.toWorld(canvas, e.clientX, e.clientY);
+    const on = () => DTC.Render.where === PLACE && arrange && !DTC.UI.modalOpen && DTC.state && DTC.Quan.own;
+    canvas.addEventListener('pointerdown', e => {
+      if (!on() || e.button > 0) return;
+      const w = world(e), h = hitArrange(w.x, w.y);
+      if (!h) return;
+      if (h.kind === 'table' && TABLES[h.i].seats.some(st => st.who)) { DTC.UI.toast('Bàn đang có khách ngồi, chờ khách ăn xong rồi dời.', 2500); e.stopImmediatePropagation(); e.preventDefault(); return; }
+      const [ox, oy] = h.kind === 'fan' ? DTC.Quan.fans[h.i] : [TABLES[h.i].x, TABLES[h.i].y];
+      drag = Object.assign(h, { gx: w.x - ox, gy: w.y - oy, sx: e.clientX, sy: e.clientY, moved: false, x: ox, y: oy, why: '' });
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
+      e.stopImmediatePropagation(); e.preventDefault();
+    }, true);
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      e.stopImmediatePropagation();
+      if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) drag.moved = true;
+      if (!drag.moved) return;
+      const w = world(e), x = Math.round((w.x - drag.gx) / 2) * 2, y = Math.round((w.y - drag.gy) / 2) * 2;
+      if (x === drag.x && y === drag.y) return;
+      drag.x = x; drag.y = y;
+      drag.why = drag.kind === 'fan' ? fanOk(drag.i, x, y) : tableOk(drag.i, x, y);
+    }, true);
+    const end = e => {
+      if (!drag) return;
+      e.stopImmediatePropagation();
+      const d = drag; drag = null;
+      if (!d.moved) return;
+      const [ox, oy] = d.kind === 'fan' ? DTC.Quan.fans[d.i] : [TABLES[d.i].x, TABLES[d.i].y];
+      if (d.x === ox && d.y === oy) return;
+      if (d.why) { DTC.UI.toast(WHY[d.why] || 'Chỗ đó đặt không được.', 2500); return; }
+      DTC.Quan.setLayout(d.kind, d.i, d.x, d.y);
+      DTC.Sound.play('buy');
+    };
+    canvas.addEventListener('pointerup', end, true);
+    canvas.addEventListener('pointercancel', e => { if (drag) { drag = null; e.stopImmediatePropagation(); } }, true);
+  }
+  function setArrange(on) {
+    on = !!on && !!DTC.state && DTC.Quan.own;
+    if (arrange === on) return;
+    arrange = on; drag = null;
+    DTC.emit('quan:arrange', { on });
+  }
+
   DTC.module('QuanScene', {
     place: PLACE,
     init() {
       DTC.Render.layer('quan-phong', 10, drawBase, PLACE);
       DTC.Render.layer('quan-nguoi', 20, drawMid, PLACE);
-      DTC.Render.layer('quan-quat', 48, drawFans, PLACE);
+      DTC.Render.layer('quan-bo-tri', 49, overlay, PLACE);
       DTC.Render.layer('quan-tren', 50, drawTop, PLACE);
-      DTC.on('place:change', ({ place }) => { if (place !== PLACE) reset(); });
-      // Bớt số bàn không có (ván cũ) / người đang ngồi ở bàn vừa mở thêm: không sao
+      DTC.on('place:change', ({ place }) => { if (place !== PLACE) { reset(); setArrange(false); } });
+      DTC.on('quan:layout', () => { needSync = true; });
+      DTC.on('quan:upgrade', ({ id }) => { if (id === 'soban' || id === 'quat') needSync = true; });
+      for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, () => { needSync = true; setArrange(false); });
+      pointer(document.getElementById('game'));
     },
+    get arrange() { return arrange; },
+    // Đặt bàn / quạt i ở (x, y) được không: '' được, không thì lý do ('zone' | 'reserve' | 'overlap' | 'stuck')
+    canPlace(kind, i, x, y) { ensure(); return kind === 'fan' ? fanOk(i, x, y) : tableOk(i, x, y); },
+    set arrange(on) { setArrange(on); },
     update,
     // Bấm trong quán: khách ở quầy → thu tiền · khách hàng chờ / tủ cơm → múc · bàn dơ → dọn ·
     // không có việc gì thì bấm một món (bàn, bếp, tủ, quầy…) mở bảng Nâng cấp món đó (js/ui/quan-panel.js)
     tap(x, y) {
       if (!DTC.Quan.inside) return false;
+      if (arrange) return true;                       // đang bố trí: bấm không múc / thu / dọn
+      ensure();
       const hit = p => Math.abs(p.x - x) <= 8 && y >= p.y - 46 && y <= p.y + 2;
       const pay = paying().find(hit);
       if (pay) { collect(pay); return true; }
