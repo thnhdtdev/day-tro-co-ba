@@ -1,6 +1,7 @@
 // Bảng gỗ "Mạnh thường quân hẻm 47" đứng ngoài hẻm, giữa sân phơi và nhà chú Bảy (js/ui/support.js).
 //   Bảng chữ A bằng gỗ: bảng tên xanh "CẢM ƠN", vài tờ giấy ghim (theo số người trên bảng, CONFIG.support.donors),
 //   ly cà phê bốc khói, thỉnh thoảng một trái tim bay lên cho người chơi để ý. Tối có đèn vàng nhỏ.
+//   Dưới mặt bảng có thanh quỹ làm chương mới (Support.fund) khi đang gây quỹ.
 //   Bấm vào: mở bảng Mạnh thường quân (Support.openWall). Ai cũng bấm được, không tốn gì, không dừng game.
 // Lớp vẽ: 20.5 (sau người thuê đi ngoài hành lang, trước người đi ngoài hẻm) · 45.7 đèn ban đêm
 (function () {
@@ -36,6 +37,14 @@
       R(g, px + 2, py - 1, 1, 1, '#d64545');                                              // ghim đỏ
       if (n) { R(g, px + 1, py + 2, 3, 1, '#8a6d55'); R(g, px + 1, py + 3, 2, 1, '#b8a48c'); }
       else { R(g, px + 2, py + 1, 1, 3, '#d9a441'); R(g, px + 1, py + 2, 3, 1, '#d9a441'); }
+    }
+    // Thanh quỹ làm chương mới dưới mặt bảng (Support.fund, data/fund.json): khung gỗ sẫm, ruột xanh theo phần trăm
+    const f = DTC.Support && DTC.Support.fund;
+    if (f) {
+      const bx = x + 2, by = y + B.h + 1, bw = w - 4;
+      R(g, bx, by, bw, 3, '#3a2216'); R(g, bx + 1, by + 1, bw - 2, 1, '#e8dcc4');
+      const fw = Math.round((bw - 2) * f.phanTram / 100);
+      if (fw > 0) R(g, bx + 1, by + 1, fw, 1, f.phanTram >= 100 ? '#ffd166' : '#4fa36d');
     }
     // Ly cà phê + khói
     const cx = x + w - 8, cy = y + 8;

@@ -2,7 +2,7 @@
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.7.0', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.7.1', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -18,8 +18,10 @@ DTC.CONFIG = {
   //   donors: bảng "Mạnh thường quân hẻm 47". Không tặng gì trong game. Danh sách THẬT ở data/donors.json (sửa thẳng trên GitHub,
   //     game tự tải, không cần phát hành bản mới; README mục Thêm người ủng hộ). Đây chỉ là bản dự phòng khi không tải được file đó
   //     (mở file://, mất mạng lần đầu). Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Xem thử bảng có tên mẫu: ?ungho=mau
+  //   fund: thanh "Quỹ làm Chương N" (chỉ hiện phần trăm). Số THẬT ở data/fund.json { hien, chuong, canCo, daCo } (đồng), sửa trên
+  //     GitHub như donors.json. Chỉ hiện khi hien và chương đó còn `soon` trong data/chapters.js. Thử: ?quy=35
   support: { qr: 'assets/ung-ho-qr-timo.png', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
-    donors: ['Đại', 'Hậu'] },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
+    donors: ['Đại', 'Hậu'], fund: { hien: true, chuong: 5, canCo: 2000000, daCo: 0 } },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
   // Cảnh cao H điểm, phóng theo số nguyên cho vừa màn hình. Màn hình hẹp hơn minW

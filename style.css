@@ -1421,3 +1421,24 @@ button.sd-card:hover { border-color: #b98a4f; }
 .ts-room.off { cursor: default; opacity: 0.85; }
 .ts-room.off:hover { border-color: #ead9b8; }
 @media (max-width: 600px) { .mg-days-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Quỹ làm chương mới (js/ui/support.js fundBar, data/fund.json) ---------- */
+.sp-fund { display: block; padding: 10px 12px 9px; border: 2px solid #d9a441; border-radius: 10px; background: #fff4dc; color: #3a2a22; text-align: left; }
+.sp-fund[hidden] { display: none; }
+.sp-fund-top { display: flex; align-items: baseline; gap: 8px; }
+.sp-fund-top b { font-size: 15px; font-weight: 900; }
+.sp-fund-pct { margin-left: auto; font-family: "VT323", monospace; font-size: 24px; line-height: 1; color: #2f6e5a; }
+.sp-fund-bar { position: relative; height: 14px; margin: 5px 0 6px; border: 2px solid #3a2a22; border-radius: 4px; background: #e8dcc4; overflow: hidden; }
+.sp-fund-bar i { position: absolute; left: 0; top: 0; bottom: 0; min-width: 0; background: repeating-linear-gradient(90deg, #4fa36d 0 8px, #3f8f5c 8px 10px); box-shadow: inset 0 3px 0 rgba(255,255,255,0.3); }
+.sp-fund-text { margin: 0; font-size: 13px; line-height: 1.4; font-weight: 600; color: #6b5545; }
+/* Màn hình đầu: nút gọn dưới chân, bấm mở bảng Ủng hộ */
+.sp-fund-title { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 250px; margin: 8px 0 0 auto; padding: 7px 10px 6px;
+  border: 2px solid #d9a441; border-radius: 10px; background: rgba(255, 244, 220, 0.95); color: #3a2a22; text-align: left; text-shadow: none; box-shadow: 0 2px 0 #8a5a12; }
+.sp-fund-title:hover { background: #fffaf0; }
+.sp-fund-title .sp-fund-top b { font-size: 13px; }
+.sp-fund-title .sp-fund-pct { font-size: 20px; }
+.sp-fund-title .sp-fund-bar { height: 10px; margin: 3px 0 4px; }
+.sp-fund-title .sp-fund-text { font-size: 11.5px; line-height: 1.3; }
+@media (max-width: 480px) { .sp-fund-title { margin: 8px auto 0; } }
+.sp-fund.full .sp-fund-bar i { background: repeating-linear-gradient(90deg, #ffd166 0 8px, #e9b445 8px 10px); }
+.sp-fund.full .sp-fund-pct { color: #b07a12; }
