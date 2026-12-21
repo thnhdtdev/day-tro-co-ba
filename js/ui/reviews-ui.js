@@ -1,6 +1,7 @@
 // Màn hình nhóm review: trông như một nhóm mạng xã hội (tên nhóm bịa, không dùng thương hiệu thật).
 // Mỗi bài: ảnh đại diện, tên, sao, nội dung, lượt thích, 2 bình luận. Bài tìm khách của chủ trọ (p.ad) không có sao.
 // Chương 3 Bước 6: phần "Tìm khách" trên đầu (js/systems/ads.js): bảng "Còn phòng", đăng nhóm, giảm giá tháng đầu.
+// Thanh tên nhóm dính trên cùng khi cuộn, có nút ✕ đóng (người chơi báo: nhiều bài thì phải lướt hết xuống mới tới nút Đóng).
 (function () {
   const $ = id => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -67,9 +68,13 @@
   function render() {
     const card = $('reviews-card'), s = DTC.state;
     card.innerHTML = '';
-    const head = el('div', 'rv-head');
-    head.appendChild(el('div', 'rv-group', 'Review Phòng Trọ Hẻm 47'));
-    head.appendChild(el('div', 'rv-meta', 'Nhóm công khai · 12,4K thành viên · Dãy Trọ Cô Ba: ' + s.rep.toFixed(1).replace('.', ',') + '★'));
+    const head = el('div', 'rv-head'), words = el('div', 'rv-words');
+    words.appendChild(el('div', 'rv-group', 'Review Phòng Trọ Hẻm 47'));
+    words.appendChild(el('div', 'rv-meta', 'Nhóm công khai · 12,4K thành viên · Dãy Trọ Cô Ba: ' + s.rep.toFixed(1).replace('.', ',') + '★'));
+    head.appendChild(words);
+    const x = btn('pill btn mg-close rv-x', '✕', close);
+    x.setAttribute('aria-label', 'Đóng');
+    head.appendChild(x);
     card.appendChild(head);
     ads(card);
     const list = DTC.Reviews.list();
@@ -100,11 +105,13 @@
     const foot = el('div', 'me-foot');
     const b = el('button', 'big-btn', 'Đóng');
     b.type = 'button';
-    b.addEventListener('click', () => { DTC.Sound.play('click'); $('reviews').hidden = true; });
+    b.addEventListener('click', close);
     foot.appendChild(b);
     card.appendChild(foot);
     if (jump) { jump = false; const a = $('rv-ads'); if (a) a.scrollIntoView({ block: 'start' }); }
   }
+
+  function close() { DTC.Sound.play('click'); $('reviews').hidden = true; }
 
   DTC.module('ReviewsUI', {
     init() {

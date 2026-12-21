@@ -470,7 +470,10 @@ b.down { color: var(--bad); }
 @keyframes pulse { to { transform: translateY(calc(var(--u) * -0.5px)); } }
 .big-btn.later { font-size: calc(var(--u) * 4px); height: calc(var(--u) * 9px); }
 .rv-card { background: #f0f2f5; }
-.rv-head { margin: calc(var(--u) * -5px) calc(var(--u) * -5px) calc(var(--u) * 2px); padding: calc(var(--u) * 4px); background: #3d6fa8; color: #fff; border-radius: calc(var(--u) * 3px) calc(var(--u) * 3px) 0 0; }
+.rv-head { position: sticky; top: calc(var(--u) * -5px); z-index: 2; display: flex; align-items: center; gap: calc(var(--u) * 2px);
+  margin: calc(var(--u) * -5px) calc(var(--u) * -5px) calc(var(--u) * 2px); padding: calc(var(--u) * 4px); background: #3d6fa8; color: #fff; border-radius: calc(var(--u) * 3px) calc(var(--u) * 3px) 0 0; }
+.rv-words { flex: 1; min-width: 0; }
+.rv-x { flex: none; }
 .rv-head .rv-meta { color: #dfe8f5; }
 .rv-group { font-weight: 900; font-size: calc(var(--u) * 6px); }
 .rv-post { background: #fff; border-radius: calc(var(--u) * 2px); padding: calc(var(--u) * 2.5px); margin-top: calc(var(--u) * 2px); border: calc(var(--u) * 0.3px) solid #dde1e7; }
