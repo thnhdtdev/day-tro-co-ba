@@ -470,7 +470,10 @@ b.down { color: var(--bad); }
 @keyframes pulse { to { transform: translateY(calc(var(--u) * -0.5px)); } }
 .big-btn.later { font-size: calc(var(--u) * 4px); height: calc(var(--u) * 9px); }
 .rv-card { background: #f0f2f5; }
-.rv-head { margin: calc(var(--u) * -5px) calc(var(--u) * -5px) calc(var(--u) * 2px); padding: calc(var(--u) * 4px); background: #3d6fa8; color: #fff; border-radius: calc(var(--u) * 3px) calc(var(--u) * 3px) 0 0; }
+.rv-head { position: sticky; top: calc(var(--u) * -5px); z-index: 2; display: flex; align-items: center; gap: calc(var(--u) * 2px);
+  margin: calc(var(--u) * -5px) calc(var(--u) * -5px) calc(var(--u) * 2px); padding: calc(var(--u) * 4px); background: #3d6fa8; color: #fff; border-radius: calc(var(--u) * 3px) calc(var(--u) * 3px) 0 0; }
+.rv-words { flex: 1; min-width: 0; }
+.rv-x { flex: none; }
 .rv-head .rv-meta { color: #dfe8f5; }
 .rv-group { font-weight: 900; font-size: calc(var(--u) * 6px); }
 .rv-post { background: #fff; border-radius: calc(var(--u) * 2px); padding: calc(var(--u) * 2.5px); margin-top: calc(var(--u) * 2px); border: calc(var(--u) * 0.3px) solid #dde1e7; }
@@ -1442,3 +1445,12 @@ button.sd-card:hover { border-color: #b98a4f; }
 @media (max-width: 480px) { .sp-fund-title { margin: 8px auto 0; } }
 .sp-fund.full .sp-fund-bar i { background: repeating-linear-gradient(90deg, #ffd166 0 8px, #e9b445 8px 10px); }
 .sp-fund.full .sp-fund-pct { color: #b07a12; }
+
+/* ---------- Nút ✕ luôn thấy khi cuộn (người chơi báo: điện thoại lướt xuống thì phải lướt lên lại mới đóng được) ----------
+   .mg-head (tiêu đề + ✕ của bảng Quản lý, Khu phố, Thú cưng, Xe, Người làm, Ki-ốt, Tiệm…) dính trên cùng khung cuộn, che nội dung trôi bên dưới.
+   Khung cuộn tính chỗ dính từ mép trong phần đệm (padding) nên top âm đúng bằng phần đệm, khỏi hở khe cho chữ lọt lên.
+   .tcard-x (thẻ người thuê, bảng phòng, thẻ thú cưng, món đồ trong nhà): dính góc trên phải, vẫn nằm đè lên nội dung như trước. */
+.mg-card .mg-head { position: sticky; top: calc(var(--u) * -5px); z-index: 3; margin-top: calc(var(--u) * -5px); padding: calc(var(--u) * 5px) 0 calc(var(--u) * 1.5px); margin-bottom: calc(var(--u) * 0.5px); background: inherit; }
+.tcard-x { position: sticky; z-index: 3; display: flex; align-items: center; justify-content: center; top: calc(var(--u) * -1.5px);
+  margin: calc(var(--u) * -1.5px) calc(var(--u) * -1px) calc(var(--u) * -6.5px) auto; border-radius: calc(var(--u) * 2px); background: var(--paper); }
+.vcard > .tcard-x { top: calc(var(--u) * -2.5px); margin: calc(var(--u) * -2.5px) calc(var(--u) * -2px) calc(var(--u) * -5.5px) auto; }
