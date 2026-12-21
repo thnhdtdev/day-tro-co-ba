@@ -12,7 +12,10 @@
 //   Chỉ chạy khi mình đứng trong quán (chưa có người làm). Ra ngoài thì khách đang có biến mất.
 //   Rác (state.quan.trash): khách ăn xong có khi xả rác cạnh ghế, khách mua về vứt bao ni lông ở lối ra. Bấm rác (hoặc nút Nhặt rác)
 //   thì mình rời tủ cơm đi nhặt theo lối đi; lúc đó không múc, không thu tiền được (bấm Múc cơm / thu tiền thì mình chạy về trước).
-//   Có người làm thì họ nhặt (bước sau). Rác càng nhiều quán càng bớt khách (Quan.trashLoss).
+//   Rác càng nhiều quán càng bớt khách (Quan.trashLoss).
+//   Người làm (Bước 2, js/systems/quan-staff.js, đứng làm trong giờ mở cửa): phụ bếp đứng tủ cơm tự múc, thu ngân đứng quầy tự thu tiền,
+//   dọn rửa đi dọn bàn dơ và nhặt rác (có người dọn thì mình khỏi đi nhặt: bấm rác là dặn người dọn nhặt chỗ đó trước).
+//   Người xin làm quán (Hire.quanCands) đứng đợi ngoài cửa quán, có cái cặp trên đầu; bấm vào là phỏng vấn (js/ui/hire-card.js).
 // Lớp vẽ (place 'quan'): 10 phòng (vẽ sẵn theo cấp) + khay + thứ động trên tường · 20 bàn, ghế, người, rác (xếp theo y) (cả quạt đứng) · 49 bố trí · 50 bong bóng, tiền bay
 (function () {
   const PLACE = 'quan';
@@ -181,6 +184,12 @@
     }
   }
 
+  // Người xin làm quán đứng đợi ngoài cửa (bên phải cửa, trên vỉa hè)
+  function candSpots() {
+    if (!DTC.Hire || !DTC.Hire.ready || !DTC.Quan.own) return [];
+    return DTC.Hire.quanCands.map((c, i) => ({ c, x: 254 + i * 13, y: 202 }));
+  }
+
   // ----- Mình (chủ quán): đứng sau tủ cơm; chưa có người làm thì tự đi nhặt rác -----
   const EXIT = [102, 80];                          // lối ra khỏi tủ cơm (khu chừa sẵn data/quan.js layout.reserve)
   const me = { x: OWNER.x, y: OWNER.y, path: [], state: 'home', jobs: [], cur: null, t: 0, dir: 'down', frame: 0, walkT: 0, after: [] };
@@ -204,6 +213,7 @@
     me.path = [...pathHome(me.x, me.y, bfs(tableList(), DTC.Quan.activeFans, EXIT), EXIT), ...tail];
   }
   function addJob(j) {
+    if (donHere()) { don.prio = j; return; }          // có người dọn: dặn người dọn nhặt chỗ đó trước, mình khỏi đi
     if (!me.jobs.includes(j)) me.jobs.push(j);
     if (me.state === 'back' && !me.after.length) { const n = nextJob(); if (n) goPick(n); }
   }
@@ -222,6 +232,73 @@
     float('Nhặt rác', j[0], j[1] - 10, false, false);
     DTC.emit('quan:trash', { n: T.length });
   }
+  // ----- Người làm trong quán (js/systems/quan-staff.js) -----
+  const QS = () => DTC.QuanStaff;
+  const spotOf = id => QS().info(id).spot;
+  const crew = { 'q-muc': { t: 0, bob: 0 }, 'q-thu': { t: 0, bob: 0 } };
+  const don = { x: 0, y: 0, path: [], state: 'idle', cur: null, kind: null, t: 0, dir: 'down', frame: 0, walkT: 0, prio: null, on: false };
+  // Người làm có mặt: giờ mở cửa, hoặc đóng cửa rồi mà còn khách / việc dở trong quán
+  const onDuty = id => !!DTC.state && QS().has(id) && (DTC.Quan.open() || people.length > 0 || (id === 'q-don' && don.on && don.state !== 'idle'));
+  const effOf = id => (onDuty(id) ? QS().eff(id) : 0);
+  const donHere = () => onDuty('q-don');
+  // Dọn rửa: chỗ việc gần nhất (rác dặn trước, bàn dơ, rác)
+  function donTarget() {
+    const T = trashList();
+    if (don.prio && T.includes(don.prio)) { const j = don.prio; return { kind: 'rac', ref: j, x: j[0], y: j[1] }; }
+    don.prio = null;
+    const jobs = [];
+    for (const t of active()) for (const st of t.seats) if (st.dirty && !st.who) { jobs.push({ kind: 'ban', ref: t, x: st.x, y: st.y }); break; }
+    for (const j of T) jobs.push({ kind: 'rac', ref: j, x: j[0], y: j[1] });
+    if (!jobs.length) return null;
+    jobs.sort((a, b) => Math.hypot(a.x - don.x, a.y - don.y) - Math.hypot(b.x - don.x, b.y - don.y));
+    return jobs[0];
+  }
+  const stillThere = c => (c.kind === 'rac' ? trashList().includes(c.ref) : c.ref.seats.some(st => st.dirty));
+  function donGo(c) {
+    don.cur = c; don.state = 'go';
+    don.path = pathHome(don.x, don.y, bfs(tableList(), DTC.Quan.activeFans, [c.x, c.y]), [c.x, c.y]);
+  }
+  function donHome() {
+    const sp = spotOf('q-don');
+    don.cur = null; don.state = 'back';
+    don.path = pathHome(don.x, don.y, bfs(tableList(), DTC.Quan.activeFans, sp), sp);
+  }
+  function updateDon(dt) {
+    if (!donHere()) { don.on = false; return; }
+    if (!don.on) { const sp = spotOf('q-don'); Object.assign(don, { on: true, x: sp[0], y: sp[1], path: [], state: 'idle', cur: null, dir: 'down', frame: 0 }); }
+    const mul = effOf('q-don'), R0 = QS().info('q-don');
+    if (don.state === 'idle' || don.state === 'back') {
+      const c = donTarget();
+      if (c) { donGo(c); return; }
+      if (don.state === 'back' && walk(don, dt)) { don.state = 'idle'; don.dir = 'down'; }
+      return;
+    }
+    if (don.state === 'go') {
+      if (!stillThere(don.cur)) { don.state = 'idle'; return; }
+      if (don.prio && don.cur.ref !== don.prio) { don.state = 'idle'; return; }   // vừa được dặn chỗ khác
+      if (walk(don, dt)) { don.state = 'work'; don.t = (don.cur.kind === 'rac' ? R0.pick : R0.clean) / Math.max(0.3, mul); don.dir = 'down'; }
+    } else if (don.state === 'work') {
+      if ((don.t -= dt) > 0) return;
+      const c = don.cur;
+      if (c.kind === 'rac') { pickUp(c.ref); if (don.prio === c.ref) don.prio = null; }
+      else if (clean(c.ref, true)) float('Dọn xong', c.ref.x, c.ref.y - 14, false, false);
+      const n = donTarget();
+      if (n) donGo(n); else donHome();
+    }
+  }
+  // Phụ bếp tự múc, thu ngân tự thu tiền: mỗi khách mất gap / hiệu quả giây
+  function updateCrew(dt) {
+    const m1 = effOf('q-muc'), m2 = effOf('q-thu'), c1 = crew['q-muc'], c2 = crew['q-thu'];
+    if (c1.bob > 0) c1.bob -= dt; if (c2.bob > 0) c2.bob -= dt;
+    if (m1 > 0 && queued().length && queued()[0].path.length === 0) {
+      if ((c1.t += dt * m1) >= QS().info('q-muc').gap) { c1.t = 0; serve('q-muc'); }
+    } else c1.t = 0;
+    const head = paying()[0];
+    if (m2 > 0 && head && head.path.length === 0) {
+      if ((c2.t += dt * m2) >= QS().info('q-thu').gap) { c2.t = 0; c2.bob = 0.35; collect(head); }
+    } else c2.t = 0;
+  }
+
   function updateMe(dt) {
     if (home()) { const j = nextJob(); if (j) goPick(j); return; }
     const at = walk(me, dt);
@@ -282,7 +359,7 @@
   }
 
   // Múc cơm cho người đầu hàng (lấy gạo + món + rau trong kho, js/systems/quan.js)
-  function serve() {
+  function serve(who) {
     const head = queued()[0];
     if (!head) return false;
     const r = DTC.Quan.serveOne();
@@ -292,7 +369,7 @@
       return true;
     }
     DTC.Sound.play('click');
-    ownerT = 0.35;
+    if (who && crew[who]) crew[who].bob = 0.35; else ownerT = 0.35;
     head.dish = r.dish;
     const seat = head.take ? null : freeSeat();
     if (!seat && !head.take) say(head, pick(Q().lines.ban));
@@ -371,6 +448,7 @@
     while (acc >= 1) { acc -= 1; spawn(); }
     if (acc < 0) acc = 0;
     updateMe(dt);
+    if (DTC.QuanStaff.ready) { updateCrew(dt); updateDon(dt); }
     if (serveQ > 0 && home()) { serveT -= dt; if (serveT <= 0) { serveQ--; serveT = Qd.serveGap / fx.scoop; if (!serve()) serveQ = 0; } }
     if (ownerT > 0) ownerT -= dt;
     // Chỗ rửa tốt: bàn dơ tự dọn sau fx.autoClean giây
@@ -411,6 +489,7 @@
   function reset() {
     people.length = 0; floats.length = 0; coins.length = 0; acc = 0; serveQ = 0;
     Object.assign(me, { x: OWNER.x, y: OWNER.y, path: [], state: 'home', jobs: [], cur: null, after: [], dir: 'down', frame: 0 });
+    don.on = false; don.prio = null; crew['q-muc'].t = crew['q-thu'].t = 0;
     for (const t of TABLES) for (const s of t.seats) s.who = null;
   }
 
@@ -447,6 +526,17 @@
       list.push({ y, f: () => { if (dragging) g.globalAlpha = 0.35; A().standFan(g, x, y, kind, undefined, on); g.globalAlpha = 1; } });
       if (dragging) list.push({ y: drag.y, f: () => A().standFan(g, drag.x, drag.y, kind, undefined, on) });
     });
+    // Người làm đang ở quán
+    if (DTC.QuanStaff.ready) {
+      for (const id of ['q-muc', 'q-thu']) {
+        if (!onDuty(id)) continue;
+        const x = DTC.QuanStaff.get(id), [sx, sy] = spotOf(id), c = crew[id];
+        list.push({ y: sy, f: () => DTC.Sprites.draw(g, x.look, sx, sy + (c.bob > 0 ? 1 : 0), 'down', 0, 'vui') });
+      }
+      if (don.on && DTC.QuanStaff.get('q-don')) { const x = DTC.QuanStaff.get('q-don'); list.push({ y: don.y, f: () => DTC.Sprites.draw(g, x.look, don.x, don.y + (don.state === 'work' ? 1 : 0), don.dir, don.frame, 'vui') }); }
+    }
+    // Người xin làm quán: đứng đợi ngoài cửa (vỉa hè), cặp trên đầu
+    candSpots().forEach(({ c, x, y }) => list.push({ y, f: () => { DTC.Sprites.draw(g, c.look, x, y, 'up', 0, 'binh'); DTC.HireScene.badge(g, x - 3, y - 38 + Math.round(Math.sin(performance.now() / 250 + x)), !!c.known); } }));
     list.push({ y: me.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, me.x, me.y + ((home() && ownerT > 0) || me.state === 'pick' ? 1 : 0), me.dir, me.frame, queued().length > (home() ? 3 : 0) ? 'binh' : 'vui') });
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
   }
@@ -619,6 +709,8 @@
       if (arrange) return true;                       // đang bố trí: bấm không múc / thu / dọn
       ensure();
       const hit = p => Math.abs(p.x - x) <= 8 && y >= p.y - 46 && y <= p.y + 2;
+      const cd = candSpots().find(o => Math.abs(o.x - x) <= 7 && y >= o.y - 30 && y <= o.y + 1);
+      if (cd) { DTC.Sound.play('click'); DTC.HireCard.open(cd.c.pid, cd.c.role); return true; }
       const pay = paying().find(hit);
       if (pay) { atHome(() => { if (pay.state === 'pay') collect(pay); }); return true; }
       const lv = levels(), inR = r => r && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
@@ -632,15 +724,18 @@
       return false;
     },
     // Nút trong khung góc trái dưới (js/ui/quan-panel.js)
-    get counts() { return { queue: queued().length, pay: paying().length, dirty: active().filter(t => t.seats.some(s => s.dirty)).length, trash: DTC.state ? trashList().length : 0, out: !home() }; },
+    get counts() { return { queue: queued().length, pay: paying().length, dirty: active().filter(t => t.seats.some(s => s.dirty)).length, trash: DTC.state ? trashList().length : 0, out: !home(), don: donHere() }; },
     serveAll() { atHome(() => { serveQ = queued().length; serveT = 0; }); },
     collectAll() { let n = paying().length; atHome(() => { for (const p of paying()) collect(p); }); return n; },
     // Nhặt hết rác: mình đi một vòng, gần trước xa sau
-    pickAll() { for (const j of trashList()) addJob(j); return me.jobs.length; },
+    pickAll() { if (donHere()) return trashList().length; for (const j of trashList()) addJob(j); return me.jobs.length; },
+    get donHere() { return donHere(); },
     get ownerOut() { return !home(); },
     // Thử nhanh: xả n miếng rác quanh các ghế
     litter(n) { ensure(); const S2 = seats(); let k = 0; for (let i = 0; i < n * 4 && k < n; i++) { const st = pick(S2); if (drop(st.x, st.y, [0, 1, 2, 3, 4], st.dir === 'down' ? [-8, 1] : [-2, 8])) k++; } return k; },
     cleanAll() { let n = 0; for (const t of active()) if (clean(t)) n++; return n; },
+    // Thử nhanh: trạng thái từng khách, người dọn
+    get debug() { const h = queued()[0]; return { people: people.map(p => p.state + (p.path.length ? '*' : '')), don: don.state, me: me.state, head: h && [Math.round(h.x), Math.round(h.y), h.slot, JSON.stringify(h.path)], c1: crew['q-muc'].t.toFixed(2), duty: onDuty('q-muc'), eff: effOf('q-muc') }; },
     // Thử nhanh: khách đông ngay
     rush(n) { for (let i = 0; i < n; i++) spawn(); },
   });

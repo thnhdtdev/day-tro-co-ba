@@ -1,6 +1,7 @@
 // Tìm người làm (KICH-BAN-TUYEN-NGUOI.md). Logic: js/systems/hire.js. Bảng: js/ui/hire-panel.js.
 //   Áp cho người trông tiệm tạp hoá (data/shop.js staff, từ tiệm cấp 2) và 4 người làm dãy trọ Chương 3 (data/staff.js roles).
-//   roles     vị trí: id, name, known (người quen ★ tới trước lần đầu tìm), ages [từ, tới], type (kiểu ngoại hình data/looks.js byType), gear
+//   roles     vị trí: id, name, known (người quen ★ tới trước lần đầu tìm; không có thì thôi), ages [từ, tới], type (kiểu ngoại hình data/looks.js byType), gear,
+//             quan: người làm quán theo khu (mã 'q-…', js/systems/quan-staff.js)
 //   tiers     bậc tay nghề: eff nhân tác dụng, wage nhân lương đòi, trait khả năng có nét riêng
 //   channels  kênh tìm: cost, n người tới, days [sớm, muộn] (ngày tới sau khi tìm), odds tỉ lệ bậc [Tập sự, Lành, Giỏi, Cao thủ], ch mở từ chương
 //             quenHood: uy tín khu phố từ chừng này thì nhờ người quen ra thêm 1 người · nhomRep: danh tiếng từ chừng này thì đăng nhóm dời 5 điểm Tập sự sang Giỏi
@@ -28,6 +29,10 @@ DTC.data.hire = {
     { id: 'tho', name: 'Thợ sửa', known: 'bon', ages: [24, 62], type: 'cong-nhan', gear: [] },
     { id: 'don', name: 'Dọn vệ sinh', known: 'ut', ages: [24, 60], type: 'gia-dinh', gear: [] },
     { id: 'baove', name: 'Bảo vệ đêm', known: 'khanh', ages: [22, 55], type: 'cong-nhan', gear: [] },
+    // Quán cơm KCN (KICH-BAN-QUAN.md Bước 2, js/systems/quan-staff.js): mã bắt đầu 'q-'. Lương, tác dụng ở data/quan.js staff.
+    { id: 'q-muc', name: 'Phụ bếp', ages: [20, 55], type: 'cong-nhan', gear: [], quan: true },
+    { id: 'q-thu', name: 'Thu ngân', ages: [18, 45], type: 'sinh-vien', gear: [], quan: true },
+    { id: 'q-don', name: 'Dọn rửa', ages: [22, 60], type: 'gia-dinh', gear: [], quan: true },
   ],
   tiers: [
     { name: 'Tập sự', star: 1, eff: 0.7, wage: 0.7, trait: 0 },
@@ -50,11 +55,12 @@ DTC.data.hire = {
   traits: [
     { id: 'tieng-anh', name: 'Nói tiếng Anh', roles: ['quanly'], text: 'Người xem nước ngoài chịu giá cao hơn chút' },
     { id: 'sua-dien', name: 'Biết sửa điện', roles: ['tho'], text: 'Bóng đèn, quạt hư tự sửa không tốn tiền' },
-    { id: 'quen-hem', name: 'Quen hẻm', roles: 'all', text: 'Người trong hẻm quý, nhận vô là khu phố khen' },
+    { id: 'quen-hem', name: 'Quen hẻm', roles: ['tiem', 'quanly', 'tho', 'don', 'baove'], text: 'Người trong hẻm quý, nhận vô là khu phố khen' },
     { id: 'kheo-mieng', name: 'Khéo miệng', roles: ['tiem'], text: 'Khách ít mặc cả hơn' },
     { id: 'xe-may', name: 'Có xe máy', roles: ['tiem'], text: 'Tự chạy đi lấy hàng, giao ngay trong đêm' },
     { id: 'sach-qua', name: 'Sạch sẽ quá mức', roles: ['don'], text: 'Người khó tính cũng ưng' },
     { id: 'thinh-ngu', name: 'Thính ngủ', roles: ['baove'], text: 'Không bao giờ ngủ gật' },
+    { id: 'tay-nhanh', name: 'Tay chân lanh lẹ', roles: ['q-muc', 'q-thu', 'q-don'], text: 'Làm nhanh hơn hẳn người khác' },
   ],
   vibes: {
     mo: 0.3,
@@ -72,6 +78,12 @@ DTC.data.hire = {
       '{Toi} làm thợ điện nước cho chung cư bên quận 7.', 'Cái gì hư {toi} nhìn là biết bệnh.'],
     don: ['Sáng {toi} tới sớm, quét dọn sạch bong.', '{Toi} dọn nhà cho mấy toà văn phòng rồi.', 'Siêng dọn lắm, thấy dơ là {toi} chịu không nổi.',
       '{Toi} làm tạp vụ trường học mười năm.', 'Lau chùi {toi} kỹ lắm, góc nào cũng tới.'],
+    'q-muc': ['{Toi} phụ bếp quán cơm tấm ba năm rồi.', 'Múc cơm, chiên trứng {toi} làm lẹ lắm.', '{Toi} từng nấu bếp ăn công nhân cho xưởng may.',
+      'Trưa đông cỡ nào {toi} cũng múc kịp.', '{Toi} theo mẹ bán cơm từ nhỏ.'],
+    'q-thu': ['{Toi} tính tiền nhanh, thối tiền không bao giờ lộn.', '{Toi} từng đứng quầy căn tin trường.', 'Quét mã, tiền mặt gì {toi} cũng rành.',
+      '{Toi} nhớ mặt khách quen giỏi lắm.', '{Toi} làm thu ngân siêu thị mini hai năm.'],
+    'q-don': ['Bàn dơ là {toi} dọn liền, không để khách chờ.', '{Toi} rửa chén cho quán nhậu mấy năm rồi.', 'Quét, lau, rửa gì {toi} cũng làm được.',
+      '{Toi} siêng lắm, thấy rác là nhặt liền.', '{Toi} làm tạp vụ bếp ăn công ty.'],
     baove: ['Đêm {toi} thức quen rồi, canh cổng kỹ lắm.', '{Toi} từng làm bảo vệ siêu thị.', 'Có {toi} ở cổng, trộm không dám ghé.',
       '{Toi} trực đêm bãi giữ xe ba năm.', '{Toi} ngủ ngày quen rồi, đêm tỉnh như sáo.'],
   },
@@ -81,6 +93,9 @@ DTC.data.hire = {
     tho: '“Hư gì cứ kêu {toi}. Khỏi gọi thợ ngoài.”',
     don: '“Mai {toi} tới sớm quét dọn, hành lang sạch bóng.”',
     baove: '“Ban đêm để {toi} canh. Anh chủ ngủ ngon.”',
+    'q-muc': '“Dạ {toi} vô tủ cơm liền. Khách tới {toi} múc cho.”',
+    'q-thu': '“Dạ {toi} đứng quầy. Khách ăn xong {toi} tính tiền.”',
+    'q-don': '“Bàn dơ, rác dưới sàn cứ để {toi} lo.”',
   },
   fire: {
     tiem: '“Dạ, cảm ơn anh chủ thời gian qua. Có cần cứ gọi {toi}.”',
@@ -88,6 +103,9 @@ DTC.data.hire = {
     tho: '“Có hư gì cứ gọi {toi} nghen.”',
     don: '“Nhớ quét hành lang thường xuyên nha.”',
     baove: '“Nhớ khoá cổng kỹ nha anh chủ.”',
+    'q-muc': '“Cảm ơn anh chủ. Nhớ nấu cơm sớm nha.”',
+    'q-thu': '“Tiền thối {toi} để trong hộc tủ. Cảm ơn anh chủ.”',
+    'q-don': '“Nhớ quét quán thường xuyên nha anh chủ.”',
   },
   leave: '{Ten} đợi không ai gặp, về rồi.',
 

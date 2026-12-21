@@ -47,7 +47,7 @@
     if (tr) box.appendChild(el('p', 'vc-trait iv-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
     const T = Hr.tier(c.tier);
     box.appendChild(el('p', 'vc-hint', 'Làm được ' + (T.eff === 1 ? 'như người thường' : T.eff < 1 ? 'ít hơn người thường (×' + String(T.eff).replace('.', ',') + ')' : 'nhiều hơn người thường (×' + String(T.eff).replace('.', ',') + ')')
-      + '. ' + (c.role === 'tiem' ? 'Tự tính tiền cho khách, ghi sổ / mặc cả theo lời dặn.' : DTC.Staff.info(c.role).fx[0] + '.')));
+      + '. ' + Hr.fxLines(c.role)[0] + '.'));
 
     box.appendChild(el('div', 'vc-label', 'Lương đòi'));
     const pr = el('div', 'vc-price');

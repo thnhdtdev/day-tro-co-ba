@@ -56,6 +56,7 @@
 //   ?quan                Quán theo khu: có dãy KCN, đã sang quán cơm, đứng trong quán gần trưa (=moi dì Năm hỏi sang · =ngoai đứng ngoài · =het kho trống)
 //                        &capquan=2: mọi món trong quán lên cấp 2 (=max hết cấp), bán sẵn 1500 phần · &capquan=0 cấp đầu
 //                        &rac=6: trong quán có sẵn 6 miếng rác dưới sàn (thử đi nhặt)
+//                        &quannguoi=muc,thu,don: nhận sẵn người làm quán (=1 cả ba · =gioi cả ba Cao thủ · =xin ba người xin làm đang đợi ngoài cửa)
 //   &than=60             Chương 4 Bước 4C: thân hàng xóm chính khu đó (cô Hoa / chú Lâm / chị Trâm), đi với ?day2= hoặc ?khu=
 //                        (ví dụ ?day2=tt&nguoi2=2&than=60 rồi bấm chị Trâm trước toà văn phòng; ?khu=kcn-lam-om; ?day2=dh&nguoi2=2&than=60&thang=1 mùa nhập học)
 //                        (&o=hem47: đứng hẻm 47 thì không quản lý báo tin, &ql: có quản lý bên đó gọi về · &nguoi2=n số người)
@@ -132,7 +133,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -194,6 +195,7 @@
       quan: q.has('quan') ? q.get('quan') || 'co' : null,
       capquan: q.has('capquan') ? q.get('capquan') || 'max' : null,
       rac: q.has('rac') ? q.get('rac') || '6' : null,
+      quannguoi: q.has('quannguoi') ? q.get('quannguoi') || '1' : null,
       o: q.get('o'),
       nguoi2: num('nguoi2'),
       bando: q.has('bando'),
@@ -777,6 +779,10 @@
           }
           if (p.quan !== 'ngoai') setTimeout(() => DTC.QuanPanel.go('quan', true), 300);
           if (p.rac) setTimeout(() => DTC.QuanScene.litter(+p.rac || 6), 900);   // &rac=6: sàn có sẵn 6 miếng rác
+          if (p.quannguoi) {                            // &quannguoi=muc,thu,don: nhận sẵn người làm (Lành nghề) · =xin: mỗi việc một người xin làm đang đợi · =gioi: Cao thủ
+            const H = DTC.Hire, v = p.quannguoi, ids = v === 'xin' || v === 'gioi' || v === '1' ? ['muc', 'thu', 'don'] : v.split(',');
+            for (const k of ids) { const c = H.debugAdd('q-' + k, v === 'gioi' ? 3 : 1); if (v !== 'xin') H.take(c.pid); }
+          }
         }
       }
       if (p.cotmoc) {                                 // Chương 4 Bước 6B: xét cột mốc năm thứ 4

@@ -1,6 +1,6 @@
 // Giao diện quán theo khu (KICH-BAN-QUAN.md). Logic: js/systems/quan.js, cảnh trong quán: js/gfx/quan-scene.js.
 //   Đứng ở KCN, quán đã sang: bấm mặt tiền quán cơm (lô comBinhDan) → tối dần rồi vào trong (place 'quan', #stage.at-quan).
-//   Trong quán: thanh dưới #quan-bar (Ra ngoài · Nhập hàng · Nâng cấp · Bố trí); nút nhỏ góc trái dưới (#quan-chip): Múc cơm · Thu tiền · Dọn bàn · Nhặt rác
+//   Trong quán: thanh dưới #quan-bar (Ra ngoài · Nhập hàng · Nâng cấp · Bố trí · Người làm (js/ui/hire-panel.js, chấm đỏ = người xin làm đang đợi)); nút nhỏ góc trái dưới (#quan-chip): Múc cơm · Thu tiền · Dọn bàn · Nhặt rác
 //   (đang Bố trí thì chỉ có Xếp như cũ). Bố trí: js/gfx/quan-scene.js (QuanScene.arrange).
 //   Bảng #quan, tab Nhập hàng: hôm nay bán bao nhiêu, kho từng món, nhập hàng (đặt sáng mai giao / chạy chợ mua liền đắt hơn), gợi ý "Đủ cho ngày mai".
 //   Tab Nâng cấp (Bước 1B): 13 món (data/quan.js up), mỗi món nhiều cấp, hình xem trước js/gfx/quan-art.js, cần bán đủ phần (total.n) + tiền.
@@ -241,8 +241,8 @@
       chip = el('div', 'shop-chip quan-chip'); chip.id = 'quan-chip'; chip.hidden = true;
       $('notices').appendChild(chip);
     }
-    const on = !!DTC.state && inside() && Qn().own, c = on ? DTC.QuanScene.counts : { queue: 0, pay: 0, dirty: 0, trash: 0, out: false }, bo = on && DTC.QuanScene.arrange;
-    const key = on + '|' + bo + '|' + c.queue + '|' + c.pay + '|' + c.dirty + '|' + c.trash + '|' + c.out;
+    const on = !!DTC.state && inside() && Qn().own, c = on ? DTC.QuanScene.counts : { queue: 0, pay: 0, dirty: 0, trash: 0, out: false, don: false }, bo = on && DTC.QuanScene.arrange;
+    const key = on + '|' + bo + '|' + c.queue + '|' + c.pay + '|' + c.dirty + '|' + c.trash + '|' + c.out + '|' + c.don;
     if (key === lastChip) return;
     lastChip = key;
     chip.hidden = !on;
@@ -262,12 +262,14 @@
     if (c.queue) chip.appendChild(btn('big-btn small mg-btn green', 'Múc cơm · ' + c.queue, () => { DTC.QuanScene.serveAll(); lastChip = ''; }));
     if (c.pay) chip.appendChild(btn('big-btn small mg-btn q-pay', 'Thu tiền · ' + c.pay, () => { DTC.QuanScene.collectAll(); lastChip = ''; }));
     if (c.dirty) chip.appendChild(btn('big-btn small mg-btn q-clean', 'Dọn bàn · ' + c.dirty, () => { DTC.QuanScene.cleanAll(); lastChip = ''; }));
-    if (c.trash) chip.appendChild(btn('big-btn small mg-btn q-trash', (c.out ? 'Đang nhặt rác · ' : 'Nhặt rác · ') + c.trash, () => { DTC.QuanScene.pickAll(); DTC.Sound.play('click'); lastChip = ''; }));
+    if (c.trash) chip.appendChild(btn('big-btn small mg-btn q-trash', (c.don ? 'Người dọn nhặt rác · ' : c.out ? 'Đang nhặt rác · ' : 'Nhặt rác · ') + c.trash, () => { DTC.QuanScene.pickAll(); DTC.Sound.play('click'); lastChip = ''; }));
   }
   function barDot() {
     const d = $('quan-dot'); if (!d) return;
     const n = DTC.state && Qn().own ? Qn().low.length : 0;
     d.hidden = !n; d.textContent = n;
+    const d2 = $('quan-nguoi-dot'), w = DTC.state && Qn().own && DTC.Hire.ready ? DTC.Hire.quanCands.length : 0;   // người xin làm đang đợi
+    if (d2) { d2.hidden = !w; d2.textContent = w; }
   }
 
   // Trên cảnh KCN: quán của mình đang giờ bán mà mình chưa vào thì có bảng "VÀO BÁN" nhấp nhô trên cửa cuốn
@@ -309,6 +311,7 @@
         lastChip = '';
         if (on) { close(); DTC.UI.toast('Kéo bàn (cả ghế) hoặc quạt đứng qua chỗ khác. Vòng xanh là tầm quạt: ghế chấm xanh mát, chấm đỏ nóng (tháng 4–7 khách chê). Chừa lối cho khách đi tới mọi ghế.', 6000); }
       });
+      $('btn-quan-nguoi').addEventListener('click', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open('quan'); });
       $('btn-quan-up').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'up') close(); else openUp(); });
       DTC.on('quan:itemTap', ({ id }) => { DTC.Sound.play('click'); openUp(id); });
       DTC.on('quan:buy', () => setTimeout(() => DTC.UI.toast('Quán cơm giờ là của mình! Bấm vào quán trên cảnh để vào bán. Mình đứng quán thì quán mới mở cửa.', 6000), 400));

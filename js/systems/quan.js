@@ -7,7 +7,7 @@
 //   đặt hôm nay sáng mai 6 giờ giao, hoặc chạy chợ mua liền đắt hơn 20%. Kho theo lô { n, d (ngày về) }, lấy lô cũ trước, quá hạn thì hư bỏ.
 // state.quan = { id: null | 'com', lvl, since (tháng sang quán), asks (số lần "để suy nghĩ"), askedM (tháng đã hỏi), gone,
 //                seenSince: { dãy: tháng đầu tiên thấy mình có dãy đó }, day: { n, rev, cost, lost, late, het, spoil }, total: { n, rev },
-//                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted, up, layout, trash: [[x, y, kiểu]] }
+//                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted, up, layout, trash: [[x, y, kiểu]], staff: { list: { vị trí: người } } (js/systems/quan-staff.js) }
 // Thao tác tình huống: { quan: 'sang' | 'cho' }
 // Sự kiện: quan:buy · quan:sale { price } · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
 //          quan:order { items, cost, rush } · quan:deliver { items } · quan:spoil { items: { món: n } } · quan:stock
@@ -20,8 +20,8 @@
   const ST = () => DTC.Quan.data.stock;
 
   DTC.module('Quan', {
-    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false, up: {}, layout: null, trash: [] }; },
-    afterLoad(s) { if (!s.quan) this.newGame(s); if (!s.quan.stock) s.quan.stock = {}; if (!s.quan.up) s.quan.up = {}; if (!s.quan.trash) s.quan.trash = []; },
+    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false, up: {}, layout: null, trash: [], staff: { list: {} } }; },
+    afterLoad(s) { if (!s.quan) this.newGame(s); if (!s.quan.stock) s.quan.stock = {}; if (!s.quan.up) s.quan.up = {}; if (!s.quan.trash) s.quan.trash = []; if (!s.quan.staff) s.quan.staff = { list: {} }; },
 
     init() {
       DTC.on('day:start', () => this.dayStart());

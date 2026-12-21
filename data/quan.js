@@ -151,6 +151,18 @@ DTC.data.quan = {
     //   Chưa có người làm thì mình phải rời tủ cơm đi nhặt (lúc đó không ai múc cơm, thu tiền); có người làm thì họ nhặt (bước sau).
     //   Rác nằm lại qua ngày (lưu trong state.quan.trash). Mỗi miếng rác bớt loss khách, tối đa max miếng.
     trash: { drop: 0.3, take: 0.12, loss: 0.02, max: 12, near: 22, say: 0.35, pick: 0.45 },
+    // Người làm (Bước 2, js/systems/quan-staff.js; tìm người bằng Tìm người làm: data/hire.js roles 'q-…'). Mỗi việc một người,
+    //   lương trả cuối tháng theo ngày làm (sổ nhóm 'quan'). Làm theo giờ mở cửa. Tác dụng × bậc tay nghề × tính cách (data/staff.js moods).
+    //   gap: mấy giây (thật) làm xong một khách (múc / thu), clean: dọn một bàn, pick: nhặt một miếng rác (người thường; chia cho hiệu quả).
+//   Giờ trưa khách vào gần một người mỗi giây. Đóng cửa mà còn khách trong quán thì làm cho xong rồi về. Không có ai thì mình tự làm như cũ.
+    staff: {
+      roles: [
+        { id: 'q-muc', name: 'Phụ bếp', wage: 3000000, gap: 0.8, spot: [163, 50], fx: ['Đứng tủ cơm múc cơm cho khách xếp hàng'] },
+        { id: 'q-thu', name: 'Thu ngân', wage: 2500000, gap: 0.7, spot: [222, 48], fx: ['Đứng quầy thu tiền khách ăn xong'] },
+        { id: 'q-don', name: 'Dọn rửa', wage: 2000000, clean: 1.0, pick: 0.5, spot: [196, 178], fx: ['Dọn bàn dơ, đi nhặt rác dưới sàn'] },
+      ],
+      fast: 1.25,                      // nét riêng Tay chân lanh lẹ: làm nhanh hơn chừng này
+    },
     takeaway: 0.2,                   // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi

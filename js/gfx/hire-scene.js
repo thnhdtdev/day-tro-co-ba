@@ -73,6 +73,7 @@
       }
       return false;
     },
+    badge,                                   // cái cặp trên đầu (quán theo khu cũng dùng: js/gfx/quan-scene.js)
     // Vị trí người đang đứng (để kéo khung nhìn tới)
     where(pid) { const w = walkers[pid]; return w ? { x: w.x, y: w.y } : null; },
   });
