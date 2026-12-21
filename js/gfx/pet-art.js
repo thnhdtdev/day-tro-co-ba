@@ -11,10 +11,33 @@
 //   DTC.PetArt.bed(g, L, x, y) / toy(g, L, x, y, small)          ổ mèo / đồ chơi mèo, góc dưới trái (x, y = mặt sàn)
 //   DTC.PetArt.kennel(g, L, x, y) / dogToy(g, L, x, y)           chỗ ngủ chó (16 rộng) / đồ chơi chó, góc dưới trái
 //   DTC.PetArt.portrait(p) → canvas cho thẻ thú cưng
+// Con nhỏ (Bước B3, p.baby): mèo con / chó con giữ đầu to, thân nhỏ, chân ngắn; thỏ con thân nhỏ, tai ngắn.
+// Đồ theo mùa (Bước B2, Pets.wearing(p)): mèo / chó vẽ thêm lên lưới (mũ Noel trên đầu, khăn đỏ Tết ở cổ, lồng đèn Trung thu ngậm
+//   dưới mũi, áo mưa vàng tô vùng áo); thỏ vẽ khối riêng; chim trang trí lồng (câu đối đỏ, nơ, lồng đèn, áo ni lông).
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const NOSE = '#e57f95', PINK = '#f2a7b5', BLUSH = '#f4a3a3', TONGUE = '#e86a86';
   const KIND = (p) => DTC.data.pets.kinds[p.kind];
+  // món theo mùa đang mặc ('' = không): hỏi Pets (đúng tháng ngoài đời), con giả trong bảng mua thì không có
+  const SEASON = (p) => (p && p.outfit && p.outfit.length && DTC.Pets && DTC.state) ? ((DTC.Pets.wearing(p) || {}).id || '') : '';
+  const DRESS = { R: '#d9443c', r: '#a8302a', w: '#f6f3ea', Y: '#f2c230', y: '#c89a1a', L: '#ffd866', k: '#6a4a2a' };
+  // màu vòng cổ / áo theo món mùa (đè lên đồ đeo thường)
+  const DRESS_W = { tet: { c: '#d9443c', g: '#f2c94c' }, mua: { c: '#f2c230', g: '#c89a1a', S: '#f2c230', s: '#f8dc6a', SD: '#c89a1a' } };
+  // thêm phần vẽ món mùa vào dáng P (lưới nhìn sang phải): tìm đầu (tag 'h') để đặt mũ, khăn, lồng đèn
+  function dress(P, id) {
+    const hp = P.parts.find(x => x && x[2] === 'h');
+    if (!hp) return;
+    const hx = hp[0], hy = hp[1], rows = hp.slice(3);
+    if (id === 'noel') P.parts.push([hx + 1, hy - 3, 'x', '...w.', '..RR.', '.RRR.', 'wwwww']);
+    if (id === 'tet') {
+      const last = rows[rows.length - 1], ci = last.indexOf('c');
+      if (ci >= 0) P.parts.push([hx + ci, hy + rows.length - 1, 'x', 'R', 'R', 'r']);
+    }
+    if (id === 'trungthu') {
+      const nr = rows.findIndex(r => r.includes('N')), nc = nr >= 0 ? rows[nr].indexOf('N') : 3;
+      P.parts.push([hx + nc, hy + Math.max(0, nr) + 1, 'x', 'k.', 'RR', 'LL', 'RR']);
+    }
+  }
   // đồ đeo theo cấp: c vòng cổ, g chuông / thẻ; S, s, SD áo (cấp 2) màu áo, sọc, áo tối
   const WEAR = {
     meo: [null, { c: '#d9443c', g: '#f5cf3f' }, { c: '#c8443a', g: '#c8443a', S: '#d9534f', s: '#f4f1ea', SD: '#a8362f' }, { c: '#6c2f86', g: '#f0c03e' }],
@@ -60,6 +83,7 @@
   function colorOf(c, L, type, W, seed) {
     let ch = c.ch;
     if (ch === 'o') return L.line;
+    if (c.tag === 'x' && DRESS[ch]) return DRESS[ch];
     if ((ch === 'c' || ch === 'g') && !W) ch = type === 'cho' ? 'F' : 'B';
     if (W && W.S && c.sw && 'HFDMBb'.includes(ch)) return c.sw === 2 ? W.s : ch === 'D' ? W.SD : W.S;
     const base = {
@@ -112,13 +136,18 @@
   const cache = new Map();
   function sprite(p, type, poseName, wag, dir) {
     const K = KIND(p), L = K.look, wear = (p.gear && p.gear.wear) || 0;
-    const fat = type === 'meo' && (L.fluffy || (L.fat100 && p.bond >= 100)) ? 1 : 0;
+    const baby = p.baby ? 1 : 0;
+    const fat = !baby && type === 'meo' && (L.fluffy || (L.fat100 && p.bond >= 100)) ? 1 : 0;
     const seed = L.pattern === 'calico' ? seedOf(p.name) : 0;
-    const key = [p.kind, wear, fat, poseName, wag ? 1 : 0, dir, seed].join('|');
+    const sw = SEASON(p);
+    const key = [p.kind, wear, fat, poseName, wag ? 1 : 0, dir, seed, sw, baby].join('|');
     let s = cache.get(key);
     if (s) return s;
-    const P = type === 'cho' ? dogPose(L, poseName, wag) : catPose(poseName, wag);
-    const G = build(P, fat), W = WEAR[type][wear];
+    const P = type === 'cho' ? dogPose(L, poseName, wag, baby) : catPose(poseName, wag, baby);
+    if (sw) dress(P, sw);
+    let W = WEAR[type][wear];
+    if (DRESS_W[sw]) W = Object.assign({}, W || {}, DRESS_W[sw]);
+    const G = build(P, fat);
     const cv = document.createElement('canvas');
     cv.width = G.w; cv.height = G.h;
     const g = cv.getContext('2d');
@@ -139,7 +168,43 @@
   // chân: [x chân xa (tối), x chân gần (sáng)] cho chân sau và chân trước; đứng thì hai chân sát nhau như một chân dày có bóng
   const LEGS = { stand: [[1, 2], [7, 8]], walk0: [[0, 3], [9, 6]], walk1: [[2, 1], [7, 8]] };
   // Thân, đuôi, chân từng dáng (vẽ trước, đầu vẽ đè lên); sweater: vùng áo [x, y, w, h]; fat: [cột, hàng] nhân đôi khi béo
-  function catPose(name, tail) {
+  // Mèo con (Bước B3): đầu giữ nguyên, thân nhỏ 3–4 hàng, chân một hàng, không béo
+  const KLEGS = { stand: [[1, 2], [4, 5]], walk0: [[0, 3], [6, 4]], walk1: [[2, 1], [4, 5]] };
+  function kittenPose(name, tail) {
+    if (name === 'sit') return {
+      parts: [
+        [0, 5, 'b', '.HMHBB', 'HFMFBB', 'FFMFBB', 'DDDbFB'],
+        tail ? [-2, 6, 't', 'M.', '.F'] : [-2, 7, 't', 'MF'],
+        [0, 0, 'h', ...HEAD],
+      ],
+      sweater: [0, 6, 4, 2],
+    };
+    if (name === 'loaf' || name === 'lie') return {
+      parts: [
+        [0, 4, 'b', '.HHMHH..', 'FFMFFFF.', 'DDDDDBB.'],
+        tail ? [-2, 4, 't', 'M.', '.F'] : [-2, 5, 't', 'MF'],
+        [4, 1, 'h', ...HEAD],
+      ],
+      sweater: [1, 4, 3, 2],
+    };
+    if (name === 'sleep') return {
+      parts: [
+        [0, 3, 'b', '.HHMHH.', 'FFMFFFF', 'DDDDDDD'],
+        [1, 6, 't', 'MFMF'],
+        [3, 0, 'h', ...HEAD_SLEEP],
+      ],
+      sweater: [0, 3, 3, 2],
+    };
+    const parts = [
+      [0, 5, 'b', '.HHMHH.', 'FFMFFFF', '.DbBbD.'],
+      tail ? [-1, 3, 't', 'M', 'F'] : [-1, 4, 't', 'F', 'M'],
+    ];
+    for (const [far, near] of KLEGS[name] || KLEGS.stand) { parts.push([far, 8, 'l', 'D']); parts.push([near, 8, 'l', 'F']); }
+    parts.push([3, 0, 'h', ...HEAD]);
+    return { parts, sweater: [0, 5, 4, 2] };
+  }
+  function catPose(name, tail, baby) {
+    if (baby) return kittenPose(name, tail);
     if (name === 'sit') return {
       parts: [
         [0, 5, 'b', '..HHHHH.', '.HHMHHBB', 'HFMFFHBB', 'HFFMFFBB', 'FFMFFFBB', 'DFFFFFbB', 'DDDDDBFB'],
@@ -223,8 +288,8 @@
       pom: [-2, gy - 1, 't', 'HH', 'HF'],
     }[style];
   }
-  function dogPose(L, name, wag) {
-    const S = SIZE[L.size] || SIZE.m, w = L.w || S[0], h = S[1], lh = L.legs || S[2];
+  function dogPose(L, name, wag, baby) {
+    const S = baby ? [8, 3, 2] : SIZE[L.size] || SIZE.m, w = baby ? S[0] : L.w || S[0], h = S[1], lh = baby ? 2 : L.legs || S[2];   // chó con: thân 8 × 3, chân 2
     const HD = DOG_HEAD[L.ears] || DOG_HEAD.up, hr = HD.length, by = hr - 1, style = L.tail || 'curl';
     const parts = [];
     const add = (p) => { if (p) parts.push(p); };
@@ -251,7 +316,7 @@
       walk1: [[2, 1], [w - 4, w - 3]],
     }[name] || [[1, 2], [w - 4, w - 3]];
     for (const [far, near] of legs) { parts.push([far, by + h, 'l', ...Array(lh).fill('D')]); parts.push([near, by + h, 'l', ...Array(lh).fill('F')]); }
-    parts.push([w - 5, 0, 'h', ...HD]);
+    parts.push([w - (baby ? 4 : 5), 0, 'h', ...HD]);              // chó con: đầu nhô ra trước cho thấy thân
     return { parts, sweater: [1, by, w - 4, h - 1] };
   }
 
@@ -278,20 +343,29 @@
     const hop = pose === 'walk1' ? 2 : 0, low = pose === 'loaf' || pose === 'sleep' || pose === 'lie';
     y -= hop;
     const twitch = Math.floor((t || 0) * 3) % 5 === 0;
+    const b = p.baby ? 1 : 0, bx = -5 + 2 * b, bw = 8 - 2 * b, bh = 5 - b;   // thỏ con (Bước B3): thân nhỏ, đầu thấp xuống 1, tai ngắn
     const parts = [
-      [-6, -5, 2, 2, L.light, 1],                                     // đuôi bông
-      [-5, -5, 8, 5, L.fur, 1], [-5, -1, 8, 1, L.dark],               // thân
-      [-5, -4, 3, 4, L.light],                                        // đùi sau
-      [2, -8 + (low ? 2 : 0), 4, 4, L.fur, 1],                        // đầu
+      [bx - 1, -bh, 2, 2, L.light, 1],                                // đuôi bông
+      [bx, -bh, bw, bh, L.fur, 1], [bx, -1, bw, 1, L.dark],           // thân
+      [bx, -bh + 1, 3 - b, bh - 1, L.light],                          // đùi sau
+      [2, -8 + b + (low ? 2 : 0), 4, 4, L.fur, 1],                    // đầu
     ];
-    if (low) parts.push([-1, -7, 4, 1, L.fur, 1], [-1, -7, 3, 1, L.ear]);   // tai cụp ra sau
-    else parts.push([2, -13, 1, 5, L.fur, 1], [4, -13 + (twitch ? 1 : 0), 1, 5, L.fur, 1], [2, -12, 1, 3, L.ear], [4, -12 + (twitch ? 1 : 0), 1, 3, L.ear]);
-    const hy = low ? 2 : 0;
+    if (low) parts.push([-1, -7 + b, 4, 1, L.fur, 1], [-1, -7 + b, 3, 1, L.ear]);   // tai cụp ra sau
+    else {
+      const ey = -13 + 3 * b, el = 5 - 2 * b, tw = twitch ? 1 : 0;
+      parts.push([2, ey, 1, el, L.fur, 1], [4, ey + tw, 1, el, L.fur, 1], [2, ey + 1, 1, el - 2, L.ear], [4, ey + 1 + tw, 1, el - 2, L.ear]);
+    }
+    const hy = (low ? 2 : 0) + b;
     parts.push([pose === 'sleep' ? 4 : 4, -7 + hy, 1, 1, pose === 'sleep' ? L.line : L.eye], [5, -5 + hy, 1, 1, L.nose], [3, -5 + hy, 1, 1, L.light]);
-    if (!low) parts.push([2, -1 + hop, 1, 1 + 0, L.dark], [-3, 0 - (hop ? 0 : 0), 3, 1, L.dark]);
-    if (W && W.coat) parts.push([-4, -5, 6, 3, W.coat], [-4, -3, 6, 1, W.coatD]);
+    if (!low) parts.push([2, -1 + hop, 1, 1 + 0, L.dark], [-3 + b, 0, 3 - b, 1, L.dark]);
+    if (W && W.coat) parts.push([bx + 1, -bh, bw - 2, 3 - b, W.coat], [bx + 1, -bh + 2 - b, bw - 2, 1, W.coatD]);
     if (W && W.bow) parts.push([1, -4 + hy, 2, 1, W.bow], [0, -5 + hy, 1, 1, W.bow], [3, -5 + hy, 1, 1, W.bow]);
     if (W && W.tag) parts.push([1, -4 + hy, 2, 1, '#e5534b'], [1, -3 + hy, 1, 1, W.tag]);
+    const sw = SEASON(p);                                             // đồ theo mùa
+    if (sw === 'noel') parts.push([2, -9 + hy, 4, 1, DRESS.w, 1], [3, -11 + hy, 2, 2, DRESS.R, 1], [4, -12 + hy, 1, 1, DRESS.w]);
+    if (sw === 'tet') parts.push([1, -4 + hy, 3, 1, DRESS.R], [1, -3 + hy, 1, 2, DRESS.R]);
+    if (sw === 'trungthu') parts.push([6, -4 + hy, 1, 1, DRESS.k], [6, -3 + hy, 2, 2, DRESS.R, 1], [6, -2 + hy, 2, 1, DRESS.L]);
+    if (sw === 'mua') parts.push([bx + 1, -bh, bw - 2, 3 - b, DRESS.Y], [bx + 1, -bh + 2 - b, bw - 2, 1, DRESS.y], [2, -9 + hy, 4, 1, DRESS.Y]);
     shape(g, x, y, dir, parts, L.line);
   }
   function turtle(g, p, x, y, pose, dir, t) {
@@ -360,6 +434,17 @@
     R(g, x + 9, y + 12, 2, 2, '#e8c45a');                                    // cóng thức ăn
     const hop = Math.floor(t * 3) % 7 === 0;
     bird(g, p, x + 6, y + py, t, hop);
+    cageDress(g, SEASON(p), x, y);
+  }
+  // chim: món theo mùa là đồ trang trí lồng
+  function cageDress(g, sw, x, y) {
+    if (sw === 'tet') { R(g, x - 2, y + 4, 2, 8, DRESS.R); R(g, x - 2, y + 6, 2, 1, '#f2c94c'); R(g, x - 2, y + 9, 2, 1, '#f2c94c'); R(g, x - 1, y + 3, 1, 1, DRESS.k); }
+    if (sw === 'noel') { R(g, x + 3, y + 1, 3, 2, DRESS.R); R(g, x + 7, y + 1, 3, 2, DRESS.R); R(g, x + 6, y + 1, 1, 2, DRESS.r); R(g, x + 5, y + 3, 1, 2, DRESS.R); R(g, x + 7, y + 3, 1, 2, DRESS.R); }
+    if (sw === 'trungthu') { R(g, x + 13, y + 3, 1, 2, DRESS.k); R(g, x + 12, y + 5, 3, 3, DRESS.R); R(g, x + 13, y + 6, 1, 1, DRESS.L); R(g, x + 13, y + 8, 1, 1, '#f2c94c'); }
+    if (sw === 'mua') {
+      g.fillStyle = 'rgba(210, 235, 250, 0.38)'; g.fillRect(x, y + 2, 13, 14);
+      R(g, x, y + 2, 13, 1, 'rgba(240, 250, 255, 0.7)'); R(g, x + 2, y + 4, 1, 9, 'rgba(255, 255, 255, 0.55)');
+    }
   }
 
   // ---------- Ổ và đồ chơi của mèo ----------

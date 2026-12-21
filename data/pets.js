@@ -247,6 +247,67 @@ DTC.data.pets = {
   mouse: { chance: 0.15 },             // mỗi tháng nhà cũ bị chuột cắn dây điện (chưa có mèo thân ≥ 50)
   contest: { every: 3, cost: 50000, base: 0.2, perBond: 0.006, win: 4, lose: 1 },   // thi chim với ông Tám: mỗi quý
 
+  // Gửi bà Chín nuôi giùm (KICH-BAN-THU-CUNG.md Bước A): tối đa max con, phí mỗi tháng = tiền ăn + fee, thân tụt bondDrop / tháng
+  //   (không dưới bondFloor), vuốt từ xa +visit mỗi ngày, gửi remindAfter tháng chưa ghé thì bà nhắn. Cá không gửi được.
+  foster: { max: 6, fee: 100000, bondDrop: 2, bondFloor: 20, visit: 3, remindAfter: 3, no: ['ca'] },
+  // Cho đi: người nhận theo loài (không lấy tiền; Thân xóm +xom; đồ dùng bán ve chai như đồ nhà)
+  give: {
+    xom: 1,
+    to: { meo: 'baChin', nho: 'baChin', cho: 'anhLoc', chim: 'ongTam', ca: 'chua' },
+    who: { baChin: 'bà Chín', anhLoc: 'anh Lộc', ongTam: 'ông Tám', chua: 'chùa đầu xóm' },
+    ask: 'Cho {ten} cho {ai}? Cho rồi là không lấy lại được.',
+    askCa: 'Đem {ten} lên thả hồ ở chùa đầu xóm? Thả rồi là không lấy lại được.',
+    askClose: '{ten} quen hơi con rồi đó, thân tới {than}. Cho {ai} thiệt hả?',
+    askCam: 'Bé mèo cam tự theo về nhà mình đó con. Cho {ai} rồi là nó không về nữa đâu. Chắc chưa?',
+    done: '{Ai} nhận nuôi {ten}. Thỉnh thoảng con ghé thăm nó nghen. (Thân xóm +1)',
+    doneCa: 'Thả {ten} xuống hồ chùa, sư thầy cảm ơn. (Thân xóm +1)',
+  },
+  fosterLines: {
+    send: 'Bà Chín ôm {ten} qua nhà: “Để bà nuôi cho, lúc nào rảnh qua thăm nó nghen.”',
+    bring: 'Bà Chín dắt {ten} trả về: “Nó nhớ nhà quá trời!”',
+    visit: ['{ten} nghe tiếng mình là chạy ra liền.', '{ten} nằm phơi nắng trước hiên nhà bà Chín, thấy mình là dụi đầu.', 'Bà Chín khoe: “{ten} ăn khoẻ lắm!”'],
+    remind: 'Bà Chín nhắn: “{ten} nhớ con lắm, rảnh ghé thăm nó nghen.”',
+  },
+
+  // Sổ thú cưng (Bước B1): gợi ý cách có loài chưa nuôi (không ghi thì tự ghép giá + cấp nhà + đồ cần), sao theo thân cao nhất từng có
+  book: {
+    hint: {
+      'meo-cam': 'Không bán. Bé mèo hoang hay nằm trên yên xe trong xóm, một bữa nó theo về.',
+      'rua': 'Không bán. Thân xóm từ 60 thì bà Chín có quà cho.',
+    },
+    stars: ['Chưa nuôi', 'Đã nuôi', 'Thân 50', 'Thân 100'],
+  },
+
+  // Con nhỏ (Bước B3): mèo, chó, thỏ mới về là con nhỏ months tháng: hình nhỏ, chạy lăng xăng (busy: nhân thời gian đứng một chỗ),
+  //   thân mỗi ngày × gain, chưa có kỹ năng (lớn rồi mới mở). Đủ tháng thì lớn (đầu tháng), có câu khen. Chim, cá, rùa mua về là lớn.
+  baby: { months: 2, gain: 1.5, busy: 0.5, types: ['meo', 'cho'], kinds: ['tho'],
+    grow: {
+      meo: ['{ten} lớn bộn rồi, bà Chín đi ngang khen: “Bữa mới đem về bé xíu à!”', '{ten} hết là mèo con rồi, giờ nhảy lên nóc tủ ngon ơ.'],
+      cho: ['{ten} lớn phổng, sủa ra dáng chó giữ nhà rồi nha.', 'Anh Lộc đi ngang: “Ủa con chó nhỏ xíu bữa hổm đó hả? Lớn dữ!”'],
+      nho: ['{ten} lớn rồi, tai dài thòng, nhảy tưng tưng cả sân.'],
+    },
+    away: 'Bà Chín nhắn: “{ten} lớn rồi nghen con, ghé coi nó nè!”',
+  },
+
+  // Đồ theo mùa (Bước B2): mua một lần cho từng con, tới mùa thì tự mặc (năm sau cũng vậy). months: tháng ngoài đời (Clock.month).
+  //   Mèo, chó, thỏ mặc trên người; chim thì trang trí lồng (bird). Rùa, cá không có.
+  //   Đang mặc trong mùa: Sang +sang mỗi con; đầu mùa mặc lên thì thân +bond (một lần mỗi mùa).
+  //   Tháng trùng mùa (Trung thu tháng 9 nằm trong mùa mưa): con có cả hai thì mặc món đứng trước trong danh sách.
+  seasonWear: {
+    sang: 1, bond: 3,
+    no: ['rua', 'ca'],
+    list: [
+      { id: 'tet', name: 'Khăn đỏ Tết', bird: 'Câu đối đỏ treo lồng', months: [1, 2], price: 200000, season: 'Tết',
+        on: '{ten} quàng khăn đỏ đón Tết, ai đi ngang cũng lì xì một câu khen.' },
+      { id: 'trungthu', name: 'Lồng đèn Trung thu', bird: 'Lồng đèn nhỏ treo cạnh lồng', months: [9], price: 100000, season: 'Trung thu',
+        on: '{ten} ngậm cái lồng đèn ông sao, con nít trong xóm chạy theo coi.' },
+      { id: 'noel', name: 'Mũ Noel', bird: 'Nơ đỏ trên nóc lồng', months: [12], price: 150000, season: 'Noel',
+        on: '{ten} đội mũ Noel, chụp hình đăng lên ai cũng thả tim.' },
+      { id: 'mua', name: 'Áo mưa vàng', bird: 'Áo lồng ni lông', months: [6, 7, 8, 9, 10], price: 150000, season: 'mùa mưa',
+        on: '{ten} mặc áo mưa vàng đi lon ton ngoài mưa, khỏi ướt lông.' },
+    ],
+  },
+
   // Lời khi vuốt / chơi (bấm vào thú cưng trong cảnh), {ten} = tên
   petLines: {
     meo: ['{ten} rên rừ rừ, lăn ra cho gãi bụng.', '{ten} cọ đầu vô tay, đuôi dựng đứng.', '{ten} vờn cần câu tới mệt.', '{ten} nằm ngửa, chân co chân duỗi.', '{ten} cắn yêu một cái rồi bỏ chạy.'],

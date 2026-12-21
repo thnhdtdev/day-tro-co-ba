@@ -63,7 +63,7 @@
       }
       // Mèo đẻ: mèo cái chưa triệt sản, mỗi con một lần
       for (const p of P.cats) {
-        if (!p.female || p.fixed || p.litter || m - p.since < D().meoDe.months || !U.chance(D().meoDe.chance)) continue;
+        if (!p.female || p.fixed || p.litter || p.baby || m - p.since < D().meoDe.months || !U.chance(D().meoDe.chance)) continue;
         if (sched('nha-meo-de', at(4, 24))) { st.mom = p.id; p.litter = true; }
         break;
       }

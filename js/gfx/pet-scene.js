@@ -137,10 +137,10 @@
       let a = actors[p.id];
       if (!a) {                                   // mới vào nhà / vừa mở ván: đặt ngay chỗ
         a = actors[p.id] = { x: 0, y: FLOOR, dir: 1, pose: 'sit', plan: null, until: 0, walk: 0, jump: null };
-        a.plan = pick(p, a); a.until = clock() + a.plan.dur; a.x = a.plan.x; a.y = a.plan.y; a.pose = a.plan.pose;
+        a.plan = pick(p, a); a.until = clock() + a.plan.dur * (p.baby ? DTC.data.pets.baby.busy : 1); a.x = a.plan.x; a.y = a.plan.y; a.pose = a.plan.pose;
         continue;
       }
-      if (clock() >= a.until || clock() < a.until - 30) { a.plan = pick(p, a); a.until = clock() + a.plan.dur; }
+      if (clock() >= a.until || clock() < a.until - 30) { a.plan = pick(p, a); a.until = clock() + a.plan.dur * (p.baby ? DTC.data.pets.baby.busy : 1); }
       if (dog) moveDog(a, dt, p.kind === 'rua' ? 0.25 : type === 'nho' ? 0.8 : 1); else move(a, dt);
     }
   }

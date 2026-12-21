@@ -138,6 +138,11 @@ DTC.data.achieve = {
     { id: 'du-bo', group: 'nha', sec: 'thu', name: 'Chó mèo chim đủ cả', text: 'Nuôi cùng lúc mèo, chó và chim.' },
     { id: 'thi-chim', group: 'nha', sec: 'thu', name: 'Chim nhà lửa ghê', text: 'Thắng giải hội thi chim với ông Tám.' },
     { id: 'meo-de', group: 'nha', sec: 'thu', name: 'Nhà toàn mèo', text: 'Mèo đẻ, giữ lại nuôi hết mấy bé.' },
+    { id: 'ba-chin', group: 'nha', sec: 'thu', name: 'Bà Chín giữ giùm', text: 'Gửi một bé thú cưng cho bà Chín nuôi giùm.' },
+    { id: 'tu-do', group: 'nha', sec: 'thu', name: 'Bốn mùa thay đồ', text: 'Một bé thú cưng có đủ 4 món đồ theo mùa.' },
+    { id: 'so-5', group: 'nha', sec: 'thu', name: 'Sổ dày dần', text: 'Sổ thú cưng có 5 loài từng nuôi.', need: 5 },
+    { id: 'so-10', group: 'nha', sec: 'thu', name: 'Nhà thú cưng', text: 'Sổ thú cưng có 10 loài từng nuôi.', need: 10 },
+    { id: 'so-du', group: 'nha', sec: 'thu', name: 'Đủ cả sổ', text: 'Nuôi đủ hết 23 loài trong Sổ thú cưng.', need: 23 },
     { id: 'vet-hu', group: 'nha', sec: 'thu', name: 'Một hai ba dô!', text: 'Để con vẹt nói bậy cho vui.', secret: true },
 
     // Xe cộ

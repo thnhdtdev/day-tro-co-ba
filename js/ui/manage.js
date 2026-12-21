@@ -478,7 +478,8 @@
     const G = DTC.Garage, cars = G.cars.length;
     tile('Xe', G.moto.name, (cars ? cars + ' ô tô · ' : '') + (h.xe.cargo ? G.cargo.name.toLowerCase() + ' · ' : '') + 'xăng ' + U.moneyShort(G.monthly) + '/tháng', () => DTC.XePanel.open());
     const P = DTC.Pets.list;
-    tile('Thú cưng', P.length ? P.length + ' con' : 'Chưa nuôi', P.length ? P.map(p => p.name).join(', ') + ' · ăn ' + U.moneyShort(DTC.Pets.food) + '/tháng' : 'Mua ở nút Thú cưng khi ở nhà', () => DTC.PetPanel.openList());
+    const A = DTC.Pets.away, fee = DTC.Pets.fee;
+    tile('Thú cưng', P.length || A.length ? P.length + ' con' + (A.length ? ' · gửi ' + A.length : '') : 'Chưa nuôi', P.length || A.length ? P.concat(A).map(p => p.name).join(', ') + ' · ăn ' + U.moneyShort(DTC.Pets.food + fee) + '/tháng' : 'Mua ở nút Thú cưng khi ở nhà', () => DTC.PetPanel.openList());
     const HL = Object.keys(h.helpers || {});
     tile('Người làm', HL.length ? HL.length + ' người' : 'Chưa thuê', HL.length ? HL.map(id => DTC.Helpers.info(id).call).join(', ') + ' · lương ' + U.moneyShort(DTC.Helpers.monthly) + '/tháng' : h.tier >= 2 ? 'Thuê ở nút Người làm' : 'Có từ nhà phố', h.tier >= 2 ? () => DTC.HelperPanel.open() : null);
     const parts = [['đồ dùng', Hm.itemsMonthly + Hm.care], ['xe', DTC.Garage.monthly], ['thú', DTC.Pets.food], ['người làm', DTC.Helpers.monthly]].filter(x => x[1] > 0);
