@@ -112,6 +112,7 @@
       h.pets = h.pets.filter(q => q !== p);
       h.petAway = h.petAway.filter(q => q !== p);
       delete h.petDay[p.id];
+      if (p.kind === 'meo-cam') { h.cat.gone = true; h.cat.next = 999; }   // cho rồi thì không quay lại (kịch bản điều 6)
       if (back) DTC.Economy.add(back, 'Bán ve chai đồ dùng của ' + p.name, 'nha.thu');
       DTC.Home.addXom(G.xom);
       const text = (ca ? G.doneCa : G.done).replace('{ten}', p.name).replace('{Ai}', ai.charAt(0).toUpperCase() + ai.slice(1));
@@ -124,6 +125,7 @@
     get max() { return DTC.data.home.tiers[H().tier].pets; },
     get room() { return this.max - this.list.length; },
     has(kind) { return this.list.some(p => p.kind === kind); },
+    owns(kind) { return this.all.some(p => p.kind === kind); },     // tính cả con đang gửi bà Chín
     typeOf(p) { return this.kind(p).kind; },
     get cats() { return this.list.filter(p => this.typeOf(p) === 'meo'); },
     get dogs() { return this.list.filter(p => this.typeOf(p) === 'cho'); },
@@ -253,7 +255,7 @@
       for (const p of this.list) { const v = this.dailyGain(p) + maid; if (v) this.addBond(p, v); }
       const h = H(), m = DTC.state.time.m, S = DTC.Situations;
       // Mèo cam theo về: đã về nhà mình, từ tháng thứ 2, chưa có mèo cam, còn chỗ
-      if (h.met && m >= 1 && h.cat.next <= m && !this.has('meo-cam') && this.freeFor('meo') && !S.waiting('nha-meo-cam') && DTC.state.time.day >= 3) {
+      if (h.met && m >= 1 && h.cat.next <= m && !this.owns('meo-cam') && !h.cat.gone && this.freeFor('meo') && !S.waiting('nha-meo-cam') && DTC.state.time.day >= 3) {
         h.cat.next = 999;
         S.schedule('nha-meo-cam', null, null, DTC.state.time.day + U.rand(0.3, 0.6));
       }
@@ -297,7 +299,7 @@
       const h = H(), m = DTC.state.time.m;
       if (e.pet === 'adopt') {
         const type = this.typeOf(e.kind);
-        if (this.freeFor(type) && (type === 'cho' || !this.has(e.kind))) {
+        if (this.freeFor(type) && (type === 'cho' || !this.owns(e.kind))) {
           const p = this.add(e.kind); h.lastNew = p.id;
           ctx.result = e.ok ? e.ok.replace('{pet:moi}', p.name)
             : 'Bé mèo được đặt tên ' + p.name + ' (đổi tên trong thẻ thú cưng). Bà Chín mừng: “Có chủ rồi nha mèo!” (Thân xóm +2) Mua cho nó cái nệm thì nó mới chịu thân.';
@@ -306,7 +308,7 @@
       } else if (e.pet === 'ruaLater') h.cat.rua = m + 3;
       else if (e.pet === 'later') h.cat.next = m + 2;
       else if (e.pet === 'trap') h.cat.trap = m + 1;
-      else if (e.pet === 'wantCat') { if (!this.has('meo-cam') && h.cat.next > m + 1) h.cat.next = m + 1; }
+      else if (e.pet === 'wantCat') { if (!this.owns('meo-cam') && !h.cat.gone && h.cat.next > m + 1) h.cat.next = m + 1; }
       else if (e.pet === 'contest') {
         const b = this.bird, C = D().contest;
         if (!b) { ctx.result = 'Ủa, con chim đâu rồi? Thôi ngồi uống cà phê với ông Tám.'; return true; }

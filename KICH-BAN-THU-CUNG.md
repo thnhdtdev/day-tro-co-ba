@@ -86,7 +86,9 @@ Người dùng duyệt hết 7 điều. **Bước A xong.**
 - Tab Thú cưng ở Quản lý tính cả con đang gửi và phí gửi.
 - Cảnh xóm Hoa Sứ: `fostered()` trong home-scene.js.
 - Thử nhanh: `?guinuoi=anh` (gửi sẵn mèo Anh), `=nhac`, `=day`, hoặc nhiều con một lúc như `?guinuoi=cho,tho,vet`.
-- Scratchpad: pw/gn1.js (luật), gn2.js (bấm bảng, chụp máy tính + điện thoại), gn3.js (chụp nhà bà Chín).
+- Scratchpad: pw/gn1.js (luật), gn2.js (bấm bảng, chụp máy tính + điện thoại), gn3.js (chụp nhà bà Chín), gn4.js (mèo cam không theo về lần hai).
+- Rà lại 21/12/2026: mèo cam đang gửi hoặc đã cho đi vẫn có thể theo về lần nữa (máy chỉ xét con ở nhà) → `Pets.owns(kind)` tính cả con đang gửi, cho mèo cam đi thì ghi `state.home.cat.gone`.
+- Khác kịch bản một chút: trên điện thoại lưới thẻ xuống dòng (không cuộn ngang), dễ bấm hơn.
 
 ## Không làm ở Bước A
 
