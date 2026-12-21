@@ -539,7 +539,9 @@
     },
     comBinhDan(g, L, gy) {
       const mine = DTC.Quan && DTC.Quan.own, P = parts(), open = mine ? DTC.Quan.open() && DTC.Quan.inside : isOpen([10, 20.5]), x0 = L.x + 4, w = L.w - 10, iy = gy + 9;   // quán của mình (KICH-BAN-QUAN.md): mình đứng trong mới mở
-      P.sign(g, x0, gy - 3, w, 7, '#c8443a', '#8a2f2a', '#fff4d8', mine ? 'CƠM BÌNH DÂN 30K' : 'CƠM BÌNH DÂN 25K');
+      const bl = mine ? DTC.Quan.lv('bang') : 0, SG = [['#c8443a', '#8a2f2a', '#fff4d8'], ['#e5534b', '#8a2f2a', '#ffd166'], ['#fff4d8', '#c8443a', '#c8443a'], ['#1f1a22', '#3a3a40', '#ff5a4a']][bl];   // bảng hiệu nâng cấp trong quán (js/systems/quan.js)
+      if (bl >= 2 && open) { g.globalAlpha = 0.25; R(g, x0 - 2, gy - 5, w + 4, 11, bl === 3 ? '#ff5a4a' : '#fff4c2'); g.globalAlpha = 1; }
+      P.sign(g, x0, gy - 3, w, 7, SG[0], SG[1], SG[2], mine ? (bl === 3 ? 'CƠM 30K · MỞ CỬA' : 'CƠM BÌNH DÂN 30K') : 'CƠM BÌNH DÂN 25K');
       P.awning(g, x0 - 1, gy + 4, w + 2, '#3d6fa8', '#f4f1ea');
       if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); return; }
       opening(g, L, gy, '#7a6a5a');

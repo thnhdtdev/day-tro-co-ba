@@ -1,7 +1,9 @@
 // Giao diện quán theo khu (KICH-BAN-QUAN.md). Logic: js/systems/quan.js, cảnh trong quán: js/gfx/quan-scene.js.
 //   Đứng ở KCN, quán đã sang: bấm mặt tiền quán cơm (lô comBinhDan) → tối dần rồi vào trong (place 'quan', #stage.at-quan).
 //   Trong quán: thanh dưới #quan-bar (Ra ngoài · Nhập hàng); nút nhỏ góc trái dưới (#quan-chip): Múc cơm · Thu tiền · Dọn bàn.
-//   Bảng #quan: hôm nay bán bao nhiêu, kho từng món, nhập hàng (đặt sáng mai giao / chạy chợ mua liền đắt hơn), gợi ý "Đủ cho ngày mai".
+//   Bảng #quan, tab Nhập hàng: hôm nay bán bao nhiêu, kho từng món, nhập hàng (đặt sáng mai giao / chạy chợ mua liền đắt hơn), gợi ý "Đủ cho ngày mai".
+//   Tab Nâng cấp (Bước 1B): 13 món (data/quan.js up), mỗi món nhiều cấp, hình xem trước js/gfx/quan-art.js, cần bán đủ phần (total.n) + tiền.
+//   Nút #btn-quan-up ở thanh dưới; bấm một món trong quán khi không có việc ('quan:itemTap') cũng mở tab này, cuộn tới món đó.
 //   Không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván, đổi dãy: tự ra ngoài.
 (function () {
   const $ = id => document.getElementById(id);
@@ -11,7 +13,7 @@
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const k = n => (Math.abs(n) < 100000 && n % 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : U.moneyShort(n));
   const hours = o => o[0] + 'h – ' + Math.floor(o[1]) + 'h' + (o[1] % 1 ? String(Math.round(o[1] % 1 * 60)).padStart(2, '0') : '');
-  let busy = false, cart = {}, note = null;
+  let busy = false, cart = {}, note = null, tab = 'kho', focus = null;
 
   // ----- Vào / ra quán -----
   const inside = () => DTC.Render.where === 'quan';
@@ -51,7 +53,7 @@
     else if (!Qn().open()) DTC.UI.toast('Quán mở ' + hours(Q.open) + '. Giờ này chưa có khách.', 3500);
   }
 
-  // ----- Bảng quán: kho + nhập hàng -----
+  // ----- Bảng quán: hai tab Nhập hàng · Nâng cấp -----
   function head(card, title) {
     const h = el('div', 'mg-head');
     h.appendChild(el('h2', null, title));
@@ -59,9 +61,24 @@
     card.appendChild(h);
   }
   function render() {
-    const card = $('quan-card'), p = DTC.state.quan, Q = Qn().data, ST = Q.stock;
+    const card = $('quan-card'), Q = Qn().data;
+    const keep = card.scrollTop;
     card.innerHTML = '';
     head(card, Q.name);
+    const tabs = el('div', 'mg-tabs');
+    for (const [id, name] of [['kho', 'Nhập hàng'], ['up', 'Nâng cấp · ' + Qn().upCount + '/' + Qn().upMax]]) {
+      tabs.appendChild(btn('mg-tab' + (tab === id ? ' on' : ''), name, () => { if (tab === id) return; DTC.Sound.play('click'); tab = id; note = null; focus = null; render(); $('quan-card').scrollTop = 0; }));
+    }
+    card.appendChild(tabs);
+    if (tab === 'up') renderUp(card); else renderKho(card);
+    if (note) card.appendChild(el('p', 'ks-note ' + (note.kind || ''), note.text));
+    const foot = el('div', 'me-foot sh-foot');
+    foot.appendChild(btn('big-btn small', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
+    card.appendChild(foot);
+    card.scrollTop = keep;
+  }
+  function renderKho(card) {
+    const p = DTC.state.quan, Q = Qn().data, ST = Q.stock;
     const top = el('div', 'build-box sh-top');
     const st = el('div', 'sh-status');
     const opened = Qn().open();
@@ -70,9 +87,10 @@
     top.appendChild(st);
     const d = p.day;
     top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '')));
-    top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Qn().perDay) + ' khách mỗi ngày nếu đứng bán cả ngày (trưa 11h – 12h30 đông nhất). Người thuê dãy KCN càng đông thì khách càng nhiều.'));
+    top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Qn().perDay) + ' khách mỗi ngày nếu đứng bán cả ngày (trưa 11h – 12h30 đông nhất). Bếp nấu tối đa ' + Qn().cookCap + ' phần một ngày' + (d.cooked ? ' (hôm nay đã nấu ' + d.cooked + ')' : '') + '. Người thuê dãy KCN càng đông, quán càng khang trang thì khách càng nhiều.'));
     const low = Qn().low;
-    if (!Qn().canServe) top.appendChild(el('div', 'hd-perk sv-warn', 'Hết gạo hoặc hết món mặn: khách tới nhìn tủ trống rồi đi.'));
+    if (!Qn().cookLeft) top.appendChild(el('div', 'hd-perk sv-warn', 'Hôm nay nấu hết ' + Qn().cookCap + ' phần rồi. Nâng bếp, nồi cơm để nấu được nhiều hơn.'));
+    else if (!Qn().canServe) top.appendChild(el('div', 'hd-perk sv-warn', 'Hết gạo hoặc hết món mặn: khách tới nhìn tủ trống rồi đi.'));
     else if (low.length) top.appendChild(el('div', 'hd-perk sv-warn', 'Sắp hết: ' + low.map(id => Qn().item(id).name.toLowerCase()).join(', ') + '.'));
     if (p.order) top.appendChild(el('div', 'hd-perk on', 'Chợ đầu mối giao sáng mai ' + ST.deliverAt + ' giờ: ' + Object.entries(p.order.items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + '.'));
     card.appendChild(top);
@@ -81,7 +99,7 @@
     card.appendChild(el('p', 'rp-note', 'Mỗi phần cơm: gạo + một món mặn (thịt, cá hoặc trứng) + rau. Khách thích món nào thì lấy món đó, hết thì đổi món; cuối tháng công nhân hết tiền, chọn trứng nhiều. Thiếu rau vẫn bán được mà khách chê.'));
     const list = el('div', 'sh-items');
     for (const id of Qn().items) {
-      const x = Qn().item(id), have = Qn().have(id), pend = Qn().pending(id), room = Qn().room(id);
+      const x = Qn().item(id), have = Qn().have(id), pend = Qn().pending(id), room = Qn().room(id), mx = Qn().max(id), life = Qn().life(id);
       const maxPk = Math.floor(room / x.n), n = Math.min(cart[id] || 0, maxPk);
       cart[id] = n;
       const row = el('div', 'sh-item');
@@ -89,12 +107,12 @@
       const info = el('div', 'sh-info');
       info.appendChild(el('b', null, x.name + (x.dish ? ' · ' + x.dish.toLowerCase() : '')));
       const bar = el('div', 'sh-bar' + (have <= 0 ? ' empty' : have < 5 ? ' low' : ''));
-      const fill = el('span'); fill.style.width = Math.round(100 * have / x.max) + '%'; bar.appendChild(fill);
-      if (pend) { const pe = el('span', 'pend'); pe.style.left = Math.round(100 * have / x.max) + '%'; pe.style.width = Math.round(100 * pend / x.max) + '%'; bar.appendChild(pe); }
+      const fill = el('span'); fill.style.width = Math.round(100 * have / mx) + '%'; bar.appendChild(fill);
+      if (pend) { const pe = el('span', 'pend'); pe.style.left = Math.round(100 * have / mx) + '%'; pe.style.width = Math.round(100 * pend / mx) + '%'; bar.appendChild(pe); }
       info.appendChild(bar);
       const stale = have - Qn().fresh(id);
-      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + x.max + ' phần' + (pend ? ' (+' + pend + ' sáng mai)' : '') + ' · ' + x.pack + ' = ' + x.n + ' phần, ' + k(x.price)));
-      info.appendChild(el('div', 'sh-sub' + (stale ? ' warn' : ''), x.life ? 'Để được ' + x.life + ' ngày' + (stale ? ' · ' + stale + ' phần mai hư' : '') : 'Không hư'));
+      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + mx + ' phần' + (pend ? ' (+' + pend + ' sáng mai)' : '') + ' · ' + x.pack + ' = ' + x.n + ' phần, ' + k(x.price)));
+      info.appendChild(el('div', 'sh-sub' + (stale ? ' warn' : ''), life ? 'Để được ' + life + ' ngày' + (stale ? ' · ' + stale + ' phần mai hư' : '') : 'Không hư'));
       row.appendChild(info);
       const step = el('div', 'sh-step');
       const minus = btn('pill btn', '−', () => { cart[id] = Math.max(0, n - 1); DTC.Sound.play('click'); render(); });
@@ -129,13 +147,82 @@
     }
     card.appendChild(acts);
     if (cost && money < cost) card.appendChild(el('p', 'ks-note bad', 'Đang có ' + k(money) + ', không đủ ' + k(cost) + '.'));
-    card.appendChild(el('p', 'rp-note', 'Thịt, cá, rau để được 2 ngày, trứng 7 ngày, gạo không hư. Sau này có người làm thì họ tự nhập giùm.'));
-    if (note) card.appendChild(el('p', 'ks-note ' + (note.kind || ''), note.text));
-    const foot = el('div', 'me-foot sh-foot');
-    foot.appendChild(btn('big-btn small', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
-    card.appendChild(foot);
+    card.appendChild(el('p', 'rp-note', 'Thịt, cá, rau để được ' + Qn().life('thit') + ' ngày, trứng ' + Qn().life('trung') + ' ngày, gạo không hư (tủ đông tốt thì để lâu hơn). Sau này có người làm thì họ tự nhập giùm.'));
   }
-  function open() { note = null; render(); $('quan').hidden = false; }
+
+  // ----- Tab Nâng cấp: từng món, nhiều cấp -----
+  // Tác dụng cấp kế so với cấp đang có (chỉ ghi phần đổi)
+  function fxText(it, n) {
+    const a = (it.levels[n] || {}).fx || {}, b = (it.levels[n + 1] || {}).fx || {}, out = [];
+    const d = key => (b[key] || 0) - (a[key] || 0);
+    if (d('fame') > 0) out.push('+' + d('fame') + '% khách');
+    if (b.tables && b.tables !== a.tables) out.push(b.tables + ' bàn');
+    if (b.scoop && b.scoop !== a.scoop) out.push('bấm một lần múc ' + b.scoop + ' phần');
+    if (d('cook') > 0) out.push('nấu thêm ' + d('cook') + ' phần/ngày');
+    if (d('patience') > 0) out.push('khách chịu chờ múc thêm ' + d('patience') + ' giây');
+    if (d('payWait') > 0) out.push('chịu chờ trả tiền thêm ' + d('payWait') + ' giây');
+    if (b.autoPay && b.autoPay !== a.autoPay) out.push(a.autoPay ? 'khách quét mã nhanh hơn' : 'khách tự quét mã trả tiền');
+    if (b.autoClean && b.autoClean !== a.autoClean) out.push('bàn dơ tự dọn sau ' + String(b.autoClean).replace('.', ',') + ' giây');
+    if (b.store && b.store !== a.store) out.push('kho chứa ×' + String(b.store).replace('.', ','));
+    if (d('life') > 0) out.push('thịt cá rau để thêm ' + d('life') + ' ngày');
+    if (b.openFrom && !a.openFrom) out.push('mở bán từ ' + b.openFrom + 'h sáng');
+    if (b.openTo && !a.openTo) out.push('bán tới ' + b.openTo + 'h đêm');
+    return out.join(' · ');
+  }
+  function dots(n, max) {
+    const w = el('span', 'qu-dots');
+    for (let i = 1; i <= max; i++) w.appendChild(el('i', i <= n ? 'on' : ''));
+    return w;
+  }
+  function renderUp(card) {
+    const p = DTC.state.quan, fx = Qn().fx, o = Qn().hours, money = DTC.state.money;
+    const top = el('div', 'build-box sh-top');
+    const st = el('div', 'sh-status');
+    st.appendChild(el('b', 'good', 'Khang trang +' + fx.fame + '% khách'));
+    st.appendChild(el('span', null, 'Đã bán ' + p.total.n + ' phần'));
+    top.appendChild(st);
+    top.appendChild(el('div', 'rp-note', fx.tables + ' bàn · nấu tối đa ' + fx.cook + ' phần/ngày · mở ' + hours(o) + ' · khách chờ múc ' + (Qn().data.waitQueue + fx.patience) + ' giây' + (fx.scoop > 1 ? ' · bấm một lần múc ' + fx.scoop + ' phần' : '') + (fx.autoPay ? ' · khách tự quét mã' : '') + (fx.autoClean ? ' · bàn tự dọn' : '') + '.'));
+    top.appendChild(el('div', 'rp-note', 'Bán càng nhiều phần thì mở được món xịn hơn. Bấm một món trong quán (bàn, bếp, tủ cơm, quầy…) cũng mở ra đây.'));
+    card.appendChild(top);
+    const list = el('div', 'sh-items qu-list');
+    let focusRow = null;
+    for (const it of Qn().ups) {
+      const n = Qn().lv(it.id), max = it.levels.length - 1, cur = it.levels[n], next = it.levels[n + 1], c = Qn().canUp(it.id);
+      const row = el('div', 'sh-item qu-item' + (focus === it.id ? ' on' : '') + (next ? '' : ' max'));
+      if (focus === it.id) focusRow = row;
+      const pic = el('div', 'qu-pic'), src = DTC.QuanArt.preview(it.id, next && c.ok ? n + 1 : n);
+      pic.appendChild(DTC.UI.pixelImage(src, Math.min(0.75, 26 / src.width, 20 / src.height)));
+      row.appendChild(pic);
+      const info = el('div', 'sh-info');
+      const nm = el('b', null, it.name + ' ');
+      nm.appendChild(dots(n, max));
+      info.appendChild(nm);
+      info.appendChild(el('div', 'sh-sub', 'Đang có: ' + cur.name + '.'));
+      if (next) {
+        info.appendChild(el('div', 'sh-sub qu-next', 'Lên: ' + next.name + (fxText(it, n) ? ' (' + fxText(it, n) + ')' : '') + '.'));
+        if (c.why === 'need') info.appendChild(el('div', 'sh-sub warn', 'Bán đủ ' + c.need + ' phần mới mở (còn ' + (c.need - p.total.n) + ').'));
+      } else info.appendChild(el('div', 'sh-sub qu-next', 'Đã nâng hết. ' + it.desc));
+      row.appendChild(info);
+      if (next) {
+        const b = btn('big-btn small mg-btn' + (c.ok ? ' green' : ''), c.why === 'need' ? '🔒 ' + k(next.price) : 'Nâng · ' + k(next.price), () => {
+          if (!Qn().upgrade(it.id)) return;
+          DTC.Sound.play('buy');
+          focus = it.id;
+          note = { text: it.name + ': ' + next.name.toLowerCase() + '. ' + (fxText(it, n) ? fxText(it, n).charAt(0).toUpperCase() + fxText(it, n).slice(1) + '.' : ''), kind: 'good' };
+          render();
+        });
+        b.disabled = !c.ok;
+        b.title = c.why === 'money' ? 'Đang có ' + k(money) + ', thiếu ' + k(next.price - money) : '';
+        row.appendChild(b);
+      } else row.appendChild(el('span', 'qu-max', 'Tối đa'));
+      list.appendChild(row);
+    }
+    card.appendChild(list);
+    if (focusRow && scrollTo) { const r = focusRow; scrollTo = false; requestAnimationFrame(() => r.scrollIntoView({ block: 'center' })); }
+  }
+  let scrollTo = false;
+  function open(t) { note = null; if (t) tab = t; render(); $('quan').hidden = false; }
+  function openUp(id) { note = null; tab = 'up'; focus = id || null; scrollTo = !!id; render(); $('quan').hidden = false; }
   function close() { $('quan').hidden = true; }
 
   // ----- Nút nhỏ góc trái dưới: Múc cơm · Thu tiền · Dọn bàn -----
@@ -192,10 +279,12 @@
     },
     init() {
       DTC.Render.layer('quan-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'place:change']);
+      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'place:change']);
       $('quan').addEventListener('click', e => { if (e.target.id === 'quan') close(); });
       $('btn-quan-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
-      $('btn-quan-kho').addEventListener('click', () => { DTC.Sound.play('click'); if ($('quan').hidden) open(); else close(); });
+      $('btn-quan-kho').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'kho') close(); else open('kho'); });
+      $('btn-quan-up').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'up') close(); else openUp(); });
+      DTC.on('quan:itemTap', ({ id }) => { DTC.Sound.play('click'); openUp(id); });
       DTC.on('quan:buy', () => setTimeout(() => DTC.UI.toast('Quán cơm giờ là của mình! Bấm vào quán trên cảnh để vào bán. Mình đứng quán thì quán mới mở cửa.', 6000), 400));
       DTC.on('quan:deliver', ({ items }) => DTC.UI.toast('Chợ đầu mối giao tới quán cơm: ' + Object.entries(items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + '.', 4000));
       DTC.on('quan:spoil', ({ items }) => DTC.UI.toast('Quán cơm: ' + Object.entries(items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + ' để lâu hư, phải bỏ.', 4500));
@@ -204,6 +293,7 @@
     },
     frame() { renderChip(); barDot(); },
     open,
+    openUp,
     go,
   });
 })();

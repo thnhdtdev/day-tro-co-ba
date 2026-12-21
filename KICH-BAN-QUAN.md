@@ -505,7 +505,7 @@ Lô **cà phê mới** (`caPheMoi`) trên cảnh Phố TT thành **chuỗi cà p
 **Quán cơm KCN (làm trước, dựng bộ máy chung):**
 1. Quán cơ bản: sang quán, cảnh trong quán, bàn ghế, thực đơn, dòng khách, thu tiền, giờ cao điểm.
    - **1A xong** (21/12/2026, nhánh `quan`): dì Năm hỏi sang quán (q-di-nam, 60tr), cảnh trong quán nhìn từ trên xuống, khách theo dòng giờ, mình múc / thu / dọn; **tự nhập nguyên liệu** (người dùng muốn: gạo, thịt, cá, trứng, rau; đặt hôm nay sáng mai 6 giờ giao hoặc chạy chợ mua liền +20%; thịt cá rau để 2 ngày, trứng 7, gạo không hư; có người làm thì họ nhập giùm). Chưa có người làm nên mình đứng quán quán mới mở.
-   - **1B**: nâng cấp từng món (bảng đề xuất ở A11).
+   - **1B xong** (21/12/2026): 13 món, 44 cấp (data/quan.js `up`: bàn ghế, số bàn 4 → 8, tủ cơm, quầy thu ngân, bếp, nồi cơm, tủ đông, quạt / máy lạnh, trà đá, chỗ rửa, bảng hiệu, tường sàn, trang trí), mỗi cấp cần bán đủ số phần + tiền. Tác dụng gộp ở `Quan.fx`: khang trang (+% khách), khách chịu chờ múc / chờ trả tiền lâu hơn, bấm một lần múc 2–3 phần, mã QR khách tự trả, bàn dơ tự dọn, bếp + nồi nấu tối đa bao nhiêu phần một ngày (30 → 175), kho chứa nhiều + để lâu, bếp lớn mở bán từ 6h và tới 23h. Hình từng món từng cấp: js/gfx/quan-art.js (cảnh vẽ sẵn theo cấp, đổi cấp thì vẽ lại). Bảng quán có tab Nâng cấp (nút Nâng cấp ở thanh dưới; bấm một món trong quán lúc rảnh cũng mở). Bảng hiệu ngoài mặt tiền đổi theo cấp. Tài sản tính quán = 80% giá sang + nửa tiền nâng cấp. Thử `?quan&capquan=2` (=max, =0).
    - **1C**: kéo bố trí.
 2. Người làm + vắng chủ.
 3. Ghi sổ tới ngày lương + gắn với người thuê.

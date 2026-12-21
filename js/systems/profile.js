@@ -67,6 +67,10 @@
         put(have, first ? 'nha' : 'nha-' + x.id, label, x.value, x.rooms + ' phòng' + (x.apts ? ' (có ' + x.apts + ' căn hộ)' : '') + bought + years + (first ? paper + quan : ''));
       }
       put(have, 'kiot', 'Ki-ốt mặt bằng', this.kioskValue(), 'Ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền mặt bằng hợp lý');
+      if (DTC.Quan && DTC.Quan.own) {                 // quán theo khu (KICH-BAN-QUAN.md): giá sang 80% + nửa tiền nâng cấp
+        const Qn = DTC.Quan, val = Math.round(Qn.data.buy.price * 0.8 + Qn.spent * 0.5);
+        put(have, 'quan', Qn.data.name, val, 'Sang lại 80% giá mua' + (Qn.spent ? ' + nửa tiền nâng cấp (' + Qn.upCount + '/' + Qn.upMax + ' cấp)' : ''));
+      }
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
         put(have, 'hang', 'Hàng trong tiệm tạp hoá', stock, 'Tính theo giá nhập');

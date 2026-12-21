@@ -15,13 +15,13 @@
   const U = DTC.util;
   const D = () => DTC.data.quan;
   const S = () => DTC.state.quan;
-  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0 });
+  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0 });
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const ST = () => DTC.Quan.data.stock;
 
   DTC.module('Quan', {
-    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false }; },
-    afterLoad(s) { if (!s.quan) this.newGame(s); if (!s.quan.stock) s.quan.stock = {}; },
+    newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false, up: {} }; },
+    afterLoad(s) { if (!s.quan) this.newGame(s); if (!s.quan.stock) s.quan.stock = {}; if (!s.quan.up) s.quan.up = {}; },
 
     init() {
       DTC.on('day:start', () => this.dayStart());
@@ -35,14 +35,62 @@
     get inside() { return this.own && DTC.Render.where === 'quan'; },
     // Mặt tiền trên cảnh khu: dì Năm còn bán (chưa sang) thì mở theo giờ; của mình mà mình không đứng trong thì đóng
     get frontOpen() { return !this.own || this.inside; },
-    open(h = DTC.Clock.hour) { const o = this.data.open; return h >= o[0] && h < o[1]; },
-    // Khách mỗi giờ game lúc h (cách B: dòng khách theo giờ)
+    // Giờ mở cửa (bếp nâng cấp thì mở sáng, ca đêm)
+    get hours() { const o = this.data.open, f = this.fx; return [Math.min(o[0], f.openFrom || 99), Math.max(o[1], f.openTo || 0)]; },
+    open(h = DTC.Clock.hour) { const o = this.hours; return h >= o[0] && h < o[1]; },
+    // Khách mỗi giờ game lúc h (cách B: dòng khách theo giờ). Quán càng khang trang (fame) càng đông
     rate(h = DTC.Clock.hour) {
       const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
       const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = part ? Object.keys(part.tenants || {}).length : 0;
-      return f[2] * (1 + Q.tenantMul * n);
+      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100);
     },
+
+    // ----- Nâng cấp từng món (Bước 1B, data/quan.js up) -----
+    get ups() { return this.data.up; },
+    upItem(id) { return this.ups.find(x => x.id === id); },
+    lv(id) { return (DTC.state && S().up[id]) || 0; },
+    level(id, n = this.lv(id)) { return this.upItem(id).levels[n]; },
+    // Tác dụng gộp của mọi món ở cấp hiện tại
+    get fx() {
+      const out = { fame: 0, patience: 0, payWait: 0, tables: 4, scoop: 1, autoPay: 0, autoClean: 0, cook: 0, store: 1, life: 0, openFrom: 0, openTo: 0 };
+      if (!DTC.state) return out;
+      for (const it of this.ups) {
+        const f = (it.levels[this.lv(it.id)] || {}).fx || {};
+        for (const [k, v] of Object.entries(f)) {
+          if (k === 'fame' || k === 'patience' || k === 'payWait' || k === 'cook') out[k] += v;
+          else if (k === 'autoPay' || k === 'autoClean' || k === 'openFrom') out[k] = out[k] ? Math.min(out[k], v) : v;
+          else out[k] = Math.max(out[k], v);
+        }
+      }
+      return out;
+    },
+    // Lên cấp kế được không: { ok, why, next, price }
+    canUp(id) {
+      const it = this.upItem(id), n = this.lv(id), next = it && it.levels[n + 1];
+      if (!next) return { ok: false, why: 'max' };
+      const p = S();
+      if ((next.need || 0) > p.total.n) return { ok: false, why: 'need', next, need: next.need };
+      if (DTC.state.money < next.price) return { ok: false, why: 'money', next };
+      return { ok: true, next };
+    },
+    upgrade(id) {
+      const c = this.canUp(id);
+      if (!c.ok) return false;
+      const Q = this.data, it = this.upItem(id);
+      DTC.Economy.add(-c.next.price, Q.short + ': ' + it.name.toLowerCase() + ' → ' + c.next.name.toLowerCase(), 'quan', false, Q.prop);
+      S().up[id] = this.lv(id) + 1;
+      DTC.emit('quan:upgrade', { id, lv: this.lv(id) });
+      DTC.emit('quan:stock');
+      return true;
+    },
+    // Tiền đã bỏ vào nâng cấp (Tài sản tính một nửa)
+    get spent() { return this.ups.reduce((a, it) => a + it.levels.slice(1, this.lv(it.id) + 1).reduce((b, l) => b + (l.price || 0), 0), 0); },
+    get upCount() { return this.ups.reduce((a, it) => a + this.lv(it.id), 0); },
+    get upMax() { return this.ups.reduce((a, it) => a + it.levels.length - 1, 0); },
+    // Nấu tối đa mấy phần hôm nay, còn mấy phần
+    get cookCap() { return this.fx.cook; },
+    get cookLeft() { return Math.max(0, this.cookCap - S().day.cooked); },
 
     // ----- Tiền -----
     sell(price) {
@@ -59,7 +107,9 @@
     get dishes() { return this.items.filter(id => this.item(id).dish); },
     have(id) { return (S().stock[id] || []).reduce((a, l) => a + l.n, 0); },
     pending(id) { const o = S().order; return (o && o.items[id]) || 0; },
-    room(id) { return Math.max(0, this.item(id).max - this.have(id) - this.pending(id)); },
+    max(id) { return Math.round(this.item(id).max * this.fx.store); },
+    life(id) { const l = this.item(id).life; return l ? l + this.fx.life : 0; },
+    room(id) { return Math.max(0, this.max(id) - this.have(id) - this.pending(id)); },
     // Một gói (pack) = n phần; giá theo gói
     packs(id, n) { return Math.ceil(n / this.item(id).n); },
     cost(items, rush) {
@@ -81,7 +131,7 @@
       return true;
     },
     // Còn món gì để múc (có gạo và ít nhất một món mặn)
-    get canServe() { return this.have('gao') > 0 && this.dishes.some(id => this.have(id) > 0); },
+    get canServe() { return this.have('gao') > 0 && this.dishes.some(id => this.have(id) > 0) && this.cookLeft > 0; },
     // Múc một phần: khách thích món nào (cuối tháng thích trứng), hết thì lấy món khác
     serveOne(rnd = Math.random) {
       if (!this.canServe) return { ok: false };
@@ -92,6 +142,7 @@
       let dish = want;
       if (!this.have(want)) { const left = this.dishes.filter(id => this.have(id) > 0); dish = left[Math.floor(rnd() * left.length)]; }
       this.take('gao'); this.take(dish);
+      S().day.cooked++;
       const rau = this.items.filter(id => this.item(id).side).every(id => this.take(id));
       DTC.emit('quan:stock');
       return { ok: true, dish, swap: dish !== want, rau };
@@ -143,7 +194,7 @@
     spoil() {
       const p = S(), now = dayNo(), lost = {};
       for (const id of this.items) {
-        const life = this.item(id).life;
+        const life = this.life(id);
         if (!life || !p.stock[id]) continue;
         let n = 0;
         p.stock[id] = p.stock[id].filter(l => { if (now - l.d >= life) { n += l.n; return false; } return true; });
@@ -153,12 +204,12 @@
     },
     // Khách ước mỗi ngày nếu mình đứng bán từ lúc mở tới lúc đóng
     get perDay() {
-      const Q = this.data;
-      return Q.flow.reduce((a, f) => a + (Math.min(f[1], Q.open[1]) - Math.max(f[0], Q.open[0])) * this.rate((f[0] + f[1]) / 2), 0);
+      const Q = this.data, o = this.hours;
+      return Math.min(this.cookCap, Q.flow.reduce((a, f) => a + Math.max(0, Math.min(f[1], o[1]) - Math.max(f[0], o[0])) * this.rate((f[0] + f[1]) / 2), 0));
     },
     // Phần còn dùng được ngày mai (bỏ lô mai hư)
     fresh(id) {
-      const life = this.item(id).life, now = dayNo();
+      const life = this.life(id), now = dayNo();
       return (S().stock[id] || []).reduce((a, l) => a + (!life || now + 1 - l.d < life ? l.n : 0), 0);
     },
     // Gợi ý số gói cần nhập cho ngày mai (đủ khách ước thêm 10%)

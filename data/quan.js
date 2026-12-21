@@ -4,16 +4,16 @@
 //   chờ, ăn, trả tiền tính bằng giây thật.
 DTC.data.quan = {
   // Cảnh trong quán nhìn từ trên xuống (js/gfx/quan-scene.js, place 'quan'). Toạ độ cảnh, đơn vị điểm game.
-  bounds: { x0: 0, x1: 232, top: -18, bottom: 214 },   // quán vẽ 0–196; dư trên dưới cho thanh trên, thanh nút (vừa khít thấy hết quán)
-  center: 116,                       // khung nhìn mặc định canh giữa quán
+  bounds: { x0: 0, x1: 264, top: -18, bottom: 226 },   // quán vẽ 0–206; dư trên dưới cho thanh trên, thanh nút (vừa khít thấy hết quán)
+  center: 132,                       // khung nhìn mặc định canh giữa quán
 
   com: {
     name: 'Quán Cơm Bình Dân', short: 'Quán cơm', prop: 'kcn', lotKind: 'comBinhDan',
     // Sang quán (tình huống q-di-nam): đã có dãy KCN đủ afterMonths tháng, đứng ở KCN từ ngày day; "Để suy nghĩ" quá maxAsk lần thì dì sang cho người khác
     buy: { price: 60000000, afterMonths: 1, day: 4, maxAsk: 2 },
-    open: [10, 20.5],                // giờ mở cửa cấp 1 (cấp 3 mở sáng, cấp 4 mở đêm: Bước 5)
-    // Dòng khách: mỗi giờ game bao nhiêu khách [từ giờ, tới giờ, khách / giờ]. Một giờ game ≈ 1,1 giây thật
-    flow: [[10, 11, 0.6], [11, 12.5, 4], [12.5, 13.5, 1.6], [13.5, 17, 0.4], [17, 18.5, 2.2], [18.5, 20.5, 0.8]],
+    open: [10, 20.5],                // giờ mở cửa lúc đầu (bếp nâng cấp thì mở sáng từ 6h, ca đêm tới 23h: up.bep openFrom / openTo)
+    // Dòng khách: mỗi giờ game bao nhiêu khách [từ giờ, tới giờ, khách / giờ]. Một giờ game ≈ 1,1 giây thật. Ngoài giờ mở cửa thì không tính
+    flow: [[6, 7.5, 1.0], [7.5, 10, 0.3], [10, 11, 0.6], [11, 12.5, 4], [12.5, 13.5, 1.6], [13.5, 17, 0.4], [17, 18.5, 2.2], [18.5, 20.5, 0.8], [20.5, 22, 0.5], [22, 23, 0.9]],
     tenantMul: 0.04,                 // mỗi người thuê dãy KCN thêm 4% khách (người thuê cũng ra quán ăn)
     price: 30000,                    // giá một phần (sau: chọn 25k / 30k / 35k)
     // Nguyên liệu (người dùng muốn tự nhập lúc đầu, có người làm thì họ lo). Đơn vị kho = phần cơm.
@@ -31,6 +31,97 @@ DTC.data.quan = {
       },
       start: { gao: 50, trung: 10, rau: 20 },   // dì Năm để lại khi sang quán
     },
+    // Nâng cấp từng món (Bước 1B, người dùng muốn nhiều nâng cấp: quầy, bàn ghế…). Cấp 0 là đồ dì Năm để lại.
+    //   Mỗi cấp: name, price, need (đã bán đủ bao nhiêu phần mới mở), fx (tác dụng, js/systems/quan.js Quan.fx gộp lại):
+    //   fame = độ khang trang (mỗi điểm +1% khách) · patience / payWait = khách chịu chờ múc / chờ trả tiền thêm mấy giây ·
+    //   tables = số bàn · scoop = mỗi lần bấm múc mấy phần · autoPay = khách tự quét mã trả sau mấy giây · autoClean = bàn dơ tự dọn sau mấy giây ·
+    //   cook = nấu tối đa mấy phần một ngày (bếp + nồi cơm cộng lại) · store = kho chứa gấp mấy · life = thịt cá rau để thêm mấy ngày ·
+    //   openFrom / openTo = mở cửa từ / tới giờ. Hình từng cấp: js/gfx/quan-art.js.
+    up: [
+      { id: 'ban', name: 'Bàn ghế', desc: 'Ngồi êm, quán đẹp, khách chịu chờ hơn.', levels: [
+        { name: 'Bàn inox cũ, ghế nhựa xanh' },
+        { name: 'Khăn bàn caro, ghế nhựa đỏ mới', price: 1500000, fx: { fame: 3 } },
+        { name: 'Bàn inox sáng bóng, ghế đẩu inox', price: 4000000, need: 60, fx: { fame: 6, patience: 1 } },
+        { name: 'Bàn gỗ, ghế đẩu gỗ', price: 9000000, need: 200, fx: { fame: 10, patience: 1 } },
+        { name: 'Bàn gỗ sẫm, ghế tựa có nệm', price: 16000000, need: 500, fx: { fame: 15, patience: 2 } },
+      ] },
+      { id: 'soban', name: 'Số bàn', desc: 'Thêm bàn: giờ trưa đông không ai phải mua về vì hết chỗ.', levels: [
+        { name: '4 bàn', fx: { tables: 4 } },
+        { name: '5 bàn', price: 2000000, fx: { tables: 5 } },
+        { name: '6 bàn', price: 3500000, need: 40, fx: { tables: 6 } },
+        { name: '7 bàn', price: 5500000, need: 150, fx: { tables: 7 } },
+        { name: '8 bàn', price: 8000000, need: 350, fx: { tables: 8 } },
+      ] },
+      { id: 'tu', name: 'Tủ cơm', desc: 'Tủ tốt múc nhanh: một lần bấm múc được nhiều phần.', levels: [
+        { name: 'Tủ kính cũ' },
+        { name: 'Tủ kính mới, khung nhôm sáng', price: 2000000, fx: { fame: 3 } },
+        { name: 'Tủ giữ nóng có đèn sưởi', price: 6000000, need: 80, fx: { fame: 5, scoop: 2 } },
+        { name: 'Tủ inox dài 12 khay', price: 12000000, need: 250, fx: { fame: 8, scoop: 2, patience: 1 } },
+        { name: 'Quầy buffet inox có đèn', price: 22000000, need: 600, fx: { fame: 12, scoop: 3, patience: 1 } },
+      ] },
+      { id: 'quay', name: 'Quầy thu ngân', desc: 'Thu tiền gọn: khách chịu đứng chờ lâu hơn, có mã QR thì khách tự trả.', levels: [
+        { name: 'Bàn gỗ, hộp tiền' },
+        { name: 'Két sắt nhỏ, máy tính bỏ túi', price: 1500000, fx: { payWait: 3 } },
+        { name: 'Máy tính tiền in hoá đơn', price: 4000000, need: 60, fx: { payWait: 5, fame: 2 } },
+        { name: 'Mã QR chuyển khoản', price: 9000000, need: 200, fx: { payWait: 5, fame: 3, autoPay: 3 } },
+        { name: 'Quầy mới, màn hình gọi số', price: 18000000, need: 500, fx: { payWait: 6, fame: 6, autoPay: 1.2 } },
+      ] },
+      { id: 'bep', name: 'Bếp', desc: 'Bếp lớn nấu được nhiều phần mỗi ngày, mở thêm giờ bán sáng và ca đêm.', levels: [
+        { name: 'Bếp gas 2 lò', fx: { cook: 30 } },
+        { name: 'Bếp gas 3 lò', price: 3000000, fx: { cook: 45 } },
+        { name: 'Bếp 4 lò, máy hút khói', price: 8000000, need: 100, fx: { cook: 60, fame: 3, openFrom: 6 } },
+        { name: 'Bếp công nghiệp', price: 18000000, need: 300, fx: { cook: 90, fame: 3, openFrom: 6, openTo: 23 } },
+        { name: 'Bếp inox lớn, tủ hấp', price: 30000000, need: 700, fx: { cook: 130, fame: 6, openFrom: 6, openTo: 23 } },
+      ] },
+      { id: 'noi', name: 'Nồi cơm', desc: 'Nồi to nấu thêm cơm mỗi ngày.', levels: [
+        { name: 'Nồi cơm điện 5 lít' },
+        { name: 'Nồi cơm điện 10 lít', price: 1000000, fx: { cook: 10 } },
+        { name: 'Nồi cơm công nghiệp', price: 4000000, need: 80, fx: { cook: 25, fame: 1 } },
+        { name: 'Tủ nấu cơm 12 khay', price: 10000000, need: 250, fx: { cook: 45, fame: 2 } },
+      ] },
+      { id: 'kho', name: 'Tủ đông, kho', desc: 'Chứa nhiều nguyên liệu hơn, thịt cá rau để lâu hơn.', levels: [
+        { name: 'Thùng xốp ướp đá' },
+        { name: 'Tủ mát', price: 3000000, fx: { store: 1.5, life: 1 } },
+        { name: 'Tủ đông 2 cánh', price: 7000000, need: 100, fx: { store: 2, life: 2 } },
+        { name: 'Kho lạnh nhỏ', price: 15000000, need: 300, fx: { store: 3, life: 4 } },
+      ] },
+      { id: 'quat', name: 'Quạt, máy lạnh', desc: 'Mát thì khách chịu chờ, quán đông hơn.', levels: [
+        { name: 'Chưa có quạt' },
+        { name: 'Quạt đứng', price: 600000, fx: { patience: 1, fame: 2 } },
+        { name: 'Quạt trần', price: 2500000, fx: { patience: 2, fame: 4 } },
+        { name: 'Quạt hơi nước', price: 5500000, need: 150, fx: { patience: 3, fame: 7 } },
+        { name: 'Máy lạnh', price: 15000000, need: 400, fx: { patience: 5, fame: 12 } },
+      ] },
+      { id: 'tra', name: 'Trà đá', desc: 'Trà đá miễn phí: khách vừa uống vừa chờ.', levels: [
+        { name: 'Bình nhựa' },
+        { name: 'Thùng inox có vòi', price: 500000, fx: { patience: 1, fame: 2 } },
+        { name: 'Tủ nước mát miễn phí', price: 3000000, need: 80, fx: { patience: 2, fame: 4 } },
+      ] },
+      { id: 'rua', name: 'Chỗ rửa chén', desc: 'Rửa nhanh thì bàn dơ tự được dọn, đỡ phải bấm.', levels: [
+        { name: 'Thau nhôm' },
+        { name: 'Bồn rửa inox', price: 1500000, fx: { autoClean: 10 } },
+        { name: 'Bồn 2 ngăn, kệ úp chén', price: 4000000, need: 80, fx: { autoClean: 6 } },
+        { name: 'Máy rửa chén', price: 12000000, need: 300, fx: { autoClean: 2.5, fame: 3 } },
+      ] },
+      { id: 'bang', name: 'Bảng hiệu, thực đơn', desc: 'Bảng đẹp thì người đi ngang ghé vô (trong quán lẫn ngoài mặt tiền).', levels: [
+        { name: 'Bảng phấn viết tay' },
+        { name: 'Bảng in có hình món', price: 1500000, fx: { fame: 4 } },
+        { name: 'Hộp đèn sáng', price: 5000000, need: 60, fx: { fame: 8 } },
+        { name: 'Bảng LED chạy chữ', price: 12000000, need: 250, fx: { fame: 14 } },
+      ] },
+      { id: 'san', name: 'Tường, sàn', desc: 'Quán sạch sáng thì khách quý.', levels: [
+        { name: 'Gạch bông cũ, tường ố' },
+        { name: 'Sơn lại tường', price: 1500000, fx: { fame: 3 } },
+        { name: 'Lát gạch men trắng', price: 5000000, need: 100, fx: { fame: 6 } },
+        { name: 'Ốp gạch, đèn LED', price: 12000000, need: 300, fx: { fame: 10 } },
+      ] },
+      { id: 'trangtri', name: 'Trang trí', desc: 'Cây xanh, tivi xem bóng đá, bể cá: khách ngồi vui.', levels: [
+        { name: 'Chưa trang trí' },
+        { name: 'Chậu cây xanh', price: 400000, fx: { fame: 2 } },
+        { name: 'Tivi xem bóng đá', price: 4000000, need: 100, fx: { fame: 5, patience: 1 } },
+        { name: 'Bể cá cảnh', price: 8000000, need: 250, fx: { fame: 8, patience: 1 } },
+      ] },
+    ],
     takeaway: 0.2,                   // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi
