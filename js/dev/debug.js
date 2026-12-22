@@ -58,6 +58,7 @@
 //                        &capcantin=2: mọi món nâng cấp lên cấp 2 (=max hết cấp), đã bán đủ món để mở (Bước 7B)
 //                        &cantinnguoi=thu,bar,bep,don: nhận sẵn người làm căn tin (=1 cả bốn · =gioi cả bốn Cao thủ · =tap cả bốn Tập sự · =xin người xin làm đợi ngoài cửa kính);
 //                          có bếp thì tự nâng bếp cấp 1 · &cantinmet=80: mệt sẵn (Bước 7C)
+//                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
 //                        &capcafe=2: mọi món nâng cấp lên cấp 2 (=max hết cấp), đã bán đủ món để mở (Bước 6B) · &gacxep: có gác xép 1 phòng, nhóm đồ án tới liền
@@ -156,7 +157,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'gacxep', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'cantinmet'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'gacxep', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'cantinmet'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -228,6 +229,7 @@
       cafenguoi: q.has('cafenguoi') ? q.get('cafenguoi') || '1' : null,
       cantinnguoi: q.has('cantinnguoi') ? q.get('cantinnguoi') || '1' : null,
       cantinmet: q.has('cantinmet') ? +(q.get('cantinmet') || 80) : null,
+      tinhcantin: q.get('tinhcantin'),
       cafemet: q.has('cafemet') ? +(q.get('cafemet') || 80) : null,
       cafeluat: q.get('cafeluat'),
       tinhcafe: q.get('tinhcafe'),
@@ -851,6 +853,16 @@
             for (const id of ids) { const c = H.debugAdd('v-' + id, v === 'gioi' ? 3 : v === 'tap' ? 0 : 1); if (c && v !== 'xin') H.take(c.pid); }
           }
           if (p.cantinmet != null) for (const w of Object.values(x.staff.list)) w.tired = p.cantinmet;
+          if (p.tinhcantin) {                         // &tinhcantin=tiec: tình huống căn tin hiện liền (Bước 7E1) · =hd đang có hợp đồng cơm trưa
+            x.since = Math.min(x.since, s.time.m - 3);
+            x.total.rv = Math.max(x.total.rv, 12);
+            if (p.tinhcantin === 'latte' && !C.lv('may')) { x.up.may = 1; x.total.n = Math.max(x.total.n, C.upItem('may').levels[1].need || 0); }
+            if (p.tinhcantin === 'hd') C.sitOwn({ cantin: 'dealKy' }, null, null);
+            else {
+              const id = { tiec: 'qv-tiec-hop', hopdong: 'qv-hop-dong', review: 'qv-review-1sao', mui: 'qv-mui', latte: 'qv-latte', matdien: 'qv-mat-dien-toa' }[p.tinhcantin] || p.tinhcantin;
+              setTimeout(() => DTC.Situations.schedule(id, null, null, s.time.day + s.time.t + 0.03), 900);
+            }
+          }
           if (p.cantin !== 'ngoai') setTimeout(() => {
             DTC.CantinPanel.go('cantin', true);
             if (p.bandoi) setTimeout(() => DTC.CantinScene.dirtyAll(), 200);

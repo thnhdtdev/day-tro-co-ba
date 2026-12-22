@@ -93,6 +93,17 @@
     top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.guests + ' khách ngồi' + (d.take ? ' · ' + d.take + ' mang đi' : '') + ' · bán ' + d.n + ' món · thu ' + k(d.rev) + ' · vốn ' + k(d.cost)
       + (d.them ? ' (' + d.them + ' món gọi thêm)' : '') + ' · review: ' + (d.khen || 0) + ' khen' + (d.view ? ' (' + d.view + ' khen view)' : '') + ', ' + ((d.che || 0) + (d.bo || 0) + (d.do || 0)) + ' chê' + (d.on ? ' (' + d.on + ' chê ồn)' : '') + (why.length ? ' · ' + why.join(', ') : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' lượt khách gặp cửa đóng' : '') + '.'));
     top.appendChild(el('div', 'rp-note', 'Ngày thường khoảng ' + Math.round(Ct().perDay) + ' lượt khách nếu đứng quán cả ngày (sáng 7h–8h30 và trưa 11h30–12h30 đông nhất). Thứ Bảy, Chủ nhật toà vắng. Người thuê dãy Phố TT càng đông, căn tin càng đông.'));
+    // Bước 7E1: chuyện đang có, hợp đồng cơm trưa, máy hút mùi
+    const mods = Ct().mods, dn = DTC.state.time.m * DTC.CONFIG.time.daysPerMonth + DTC.state.time.day;
+    if (mods.length) top.appendChild(el('div', 'hd-perk', '📌 Đang có chuyện: ' + mods.map(x => x.name + (x.shut ? ' (đóng cửa hôm nay)' : x.menu ? ' (chỉ bán phin, bánh, khách ' + Math.round(x.rate * 100) + '%)' : x.rate ? ' (khách ' + (x.rate >= 1 ? '+' : '−') + Math.round(Math.abs(x.rate - 1) * 100) + '%)' : '') + ', còn ' + Math.max(1, x.until - dn + 1) + ' ngày').join(' · ') + '.'));
+    const later = (p.mods || []).filter(x => x.from != null && x.from > dn);
+    if (later.length) top.appendChild(el('div', 'hd-perk on', '📈 Sắp tới: ' + later.map(x => x.name + (x.rate ? ' (khách +' + Math.round((x.rate - 1) * 100) + '%)' : '') + ', ' + 'còn ' + (x.from - dn) + ' ngày nữa').join(' · ') + '.'));
+    if (p.deal) {
+      const dl = p.deal, X = Q.sits.deal;
+      top.appendChild(el('div', 'hd-perk' + (dl.miss ? ' sv-warn' : ' on'), '🍱 Hợp đồng cơm trưa ' + X.firm + ': ' + dl.n + ' suất × ' + k(dl.price) + ' mỗi ngày thường lúc ' + X.at + 'h, còn ' + (dl.until - DTC.state.time.m + 1) + ' tháng tính cả tháng này'
+        + ' · tháng này đã giao ' + dl.got + ' suất, công ty nợ ' + k(dl.owed) + ' (trả cuối tháng)' + (dl.miss ? ' · đã lỡ ' + dl.miss + '/' + X.missMax + ' bữa, lỡ đủ là bị huỷ' : '') + '. Bếp phải có người: mình đứng quán, Barista hoặc Bếp.'));
+    }
+    if (p.noFry && !Ct().hoodOk) top.appendChild(el('div', 'rp-note', '🍳 Đang ngưng bán bánh mì ốp la (ban quản lý nhắc mùi). Nâng cấp Bếp (có máy hút mùi) thì bán lại.'));
     staffBox(top);
     top.appendChild(el('div', 'hd-perk', '🏢 Thuê mặt bằng ' + k(Q.rent.monthly) + '/tháng (trừ cuối tháng, đứng bán hay không cũng trả) · cọc ' + k(Q.rent.deposit) + ' (tính vào Tài sản).'));
     card.appendChild(top);
@@ -270,7 +281,7 @@
     },
     init() {
       DTC.Render.layer('cantin-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('cantin', render, ['day:start', 'money:change', 'cantin:sale', 'cantin:lost', 'cantin:review', 'place:change', 'cantin:upgrade', 'cantin:layout', 'cantinStaff:change', 'hire:change']);
+      DTC.UI.live('cantin', render, ['day:start', 'money:change', 'cantin:sale', 'cantin:lost', 'cantin:review', 'place:change', 'cantin:upgrade', 'cantin:layout', 'cantinStaff:change', 'hire:change', 'cantin:mod', 'cantin:deal', 'cantin:sit']);
       $('btn-cantin-nguoi').addEventListener('click', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open('cantin'); });
       const nm = id => { const x = DTC.CantinStaff.get(id); return x ? x.call.charAt(0).toUpperCase() + x.call.slice(1) + ' (' + DTC.CantinStaff.info(id).name.toLowerCase() + ' căn tin)' : ''; };
       DTC.on('cantinStaff:sick', ({ id }) => { if (near()) DTC.UI.toast('🤒 ' + nm(id) + ' mệt quá, xin nghỉ hôm nay.' + (id === 'v-thu' || id === 'v-bar' ? ' Mình không đứng quán thì căn tin đóng.' : ''), 4500); });
@@ -291,6 +302,14 @@
       DTC.on('cantin:itemTap', ({ id }) => { DTC.Sound.play('click'); openUp(id); });
       DTC.on('cantin:rent', () => setTimeout(() => DTC.UI.toast('Căn tin sảnh Toà nhà Sao Mai giờ mình thuê! Bấm bảng CĂN TIN bên trái sảnh để vào bán. Chưa có người làm thì mình phải đứng quán, quán mới mở cửa.', 6500), 400));
       DTC.on('cantin:hint', ({ close: c, need }) => { if (near()) DTC.UI.toast('Chị Trâm nhắn: “Căn tin sảnh toà chị đang trống nè. Để chị hỏi ban quản lý thử.” (Thân chị Trâm ' + Math.round(c) + '/' + need + ': ghé chị thường hơn thì chị giới thiệu.)', 6000); });
+      // Bước 7E1: hợp đồng cơm trưa
+      DTC.on('cantin:deal', e => {
+        const X = Ct().data.sits.deal;
+        if (e.kind === 'miss' && near()) DTC.UI.toast('🍱 11 giờ mà bếp căn tin không ai nấu: lỡ bữa cơm ' + X.firm + '. Lỡ thêm ' + e.left + ' bữa trong tháng là công ty huỷ hợp đồng.', 5500);
+        else if (e.kind === 'cancel') DTC.UI.toast('🍱 ' + X.firm + ' huỷ hợp đồng cơm trưa vì căn tin giao bữa có bữa không. Công ty trả nốt số suất đã giao, chê trên nhóm toà.', 6500);
+        else if (e.kind === 'pay') DTC.UI.toast('🍱 ' + X.firm + ' chuyển khoản tiền cơm trưa tháng này: ' + k(e.sum) + '.', 4000);
+        else if (e.kind === 'end') DTC.UI.toast('🍱 Hết ba tháng hợp đồng cơm trưa với ' + X.firm + '. Vài tháng nữa có khi họ hỏi ký tiếp.', 5000);
+      });
       DTC.on('cantin:monthly', ({ cost }) => DTC.UI.toast('🏢 Căn tin: trả tiền thuê mặt bằng ' + k(cost) + '.', 3500));
       DTC.on('month:end', () => { if (inside()) go('day', true); });
       for (const ev of ['game:new', 'game:loaded', 'prop:change']) DTC.on(ev, () => { if (inside()) go('day', true); });

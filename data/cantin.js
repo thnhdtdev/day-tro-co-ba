@@ -6,6 +6,7 @@
 //   Bước 7B: nâng cấp từng món (up), bàn rời kéo giữa 9 ô (slots / pieces / types): sát kính khách ngồi lâu hay khen view, sát lối ra vào thì hay chê ồn;
 //   bàn 2 người, sofa ngồi lâu mà gọi thêm (more).
 //   Bước 7C: người làm (staff) + vắng chủ bán giùm (away). Chưa có app giao hàng (7D).
+//   Bước 7E1: tình huống căn tin qv-… (data/situations.js, số ở sits).
 //   Không tự nhập hàng: vốn mỗi món trừ lúc bán.
 DTC.data.cantin = {
   name: 'Căn tin Sao Mai', short: 'Căn tin', prop: 'tt', lotKind: 'toaVP',
@@ -49,7 +50,7 @@ DTC.data.cantin = {
   menu: {
     phin:     { name: 'Cà phê phin', price: 29000, cost: 8000, parts: ['sang', 'trua', 'chieu'], like: { di: 0.4, an: 0.15, tra: 0.25, tay: 0.1 }, look: 'ly', color: '#5a3a2a' },
     bacXiu:   { name: 'Bạc xỉu', price: 35000, cost: 10000, parts: ['sang', 'chieu'], like: { di: 0.3, an: 0.1, tra: 0.2, tay: 0.15 }, look: 'ly', color: '#d8b48a' },
-    banhMi:   { name: 'Bánh mì ốp la', price: 35000, cost: 13000, parts: ['sang'], like: { di: 0.3, an: 0.5, tay: 0.3 }, look: 'dia', color: '#d8a05a' },
+    banhMi:   { name: 'Bánh mì ốp la', price: 35000, cost: 13000, parts: ['sang'], fry: true, like: { di: 0.3, an: 0.5, tay: 0.3 }, look: 'dia', color: '#d8a05a' },
     com:      { name: 'Cơm văn phòng', price: 65000, cost: 26000, parts: ['trua'], like: { an: 0.5, di: 0.4, tay: 0.15 }, look: 'hop', color: '#e8a05a' },
     gaoLut:   { name: 'Cơm gạo lứt', price: 70000, cost: 28000, parts: ['trua'], like: { an: 0.2, di: 0.15, tay: 0.3 }, look: 'hop', color: '#8a5a3a' },
     salad:    { name: 'Salad gà', price: 55000, cost: 20000, parts: ['trua'], like: { an: 0.15, di: 0.2, tay: 0.4 }, look: 'dia', color: '#7fbf6a' },
@@ -176,6 +177,27 @@ DTC.data.cantin = {
   //   noDon: không có người dọn thì khách thấy bàn dơ ngại vào (× khách). noBep: không có Bếp thì buổi trưa khách ăn trưa chỉ còn phần này (cơm trong tủ, không nấu mới).
   //   Chưa có app giao hàng (7D) thì để người làm bán cả tháng thường lỗ nhẹ sau tiền thuê (vẫn đỡ hơn đóng cửa mà vẫn trả thuê).
   away: { mul: 0.9, bar: 0.35, thu: 0.15, noDon: 0.9, noBep: 0.8, seat: { don: 1, none: 0.6 }, rv: { good: 1.15, bad: 0.85, khen: 0.2, che: 0.45, do: 0.3 }, more: 0.8 },
+
+  // ----- Tình huống căn tin (Bước 7E1, data/situations.js qv-…, js/systems/cantin.js sitOwn). Chỉ rơi vào ngày thường (cuối tuần toà vắng). -----
+  //   Hiệu ứng tạm (Cantin.mod): rate × khách, shut đóng cửa hôm nay, menu chỉ bán mấy món này (mất điện), names = tên hiện ở bảng quán.
+  sits: {
+    names: { tiecBan: 'Cả quán lo tiệc tầng 7', tiecQuen: 'Công ty tầng 7 ghé thường', rv1: 'Bài 1 sao lan trong nhóm toà', giaiThich: 'Cãi khách trên mạng',
+      muiPhat: 'Ban quản lý dán thông báo mùi', latte: 'Ảnh latte nổi trên mạng', latteNhe: 'Có người hỏi quán có latte', matDien: 'Toà cúp điện bảo trì', matDienNghi: 'Toà cúp điện, căn tin nghỉ' },
+    // qv-tiec-hop: 30 phần trà + bánh. Đủ tay (mình đứng quán tính 1, mỗi người làm đi làm 1, thuê người tạm +temp) thì êm, khen;
+    //   thiếu tay thì có khi trễ (failP theo số tay): công ty trả failPay, chê. Cả quán chạy: khách thường chiều nay × busy.
+    tiec: { n: 30, price: 55000, cost: 18000, temp: 600000, tempHands: 2, hands: 3, failP: [1, 0.85, 0.55], failPay: 0.7, busy: 0.7, quen: 1.1, quenDays: 7 },
+    // qv-hop-dong: giao n suất cơm trưa mỗi ngày thường lúc at giờ (giá ép price, vốn như cơm văn phòng), months tháng, công ty trả cuối tháng.
+    //   Bếp phải có người (mình đứng quán / Barista / Bếp); thiếu missMax ngày trong tháng thì công ty huỷ, chê. Trưa khách thường thấy chậm hơn slow giây.
+    deal: { firm: 'Công ty Bảo hiểm Toàn Tâm', floor: 12, n: 20, price: 40000, at: 11, months: 3, missMax: 3, slow: 1 },
+    // qv-review-1sao: phiếu xin lỗi voucher, khách sửa thành fix sao · giải thích: explainOk khách hiểu (3 sao), không thì cãi nhau · kệ: 1 sao, khách × ke vài ngày
+    rv1: { voucher: 150000, fix: 4, explainOk: 0.5, explainS: 3, ke: 0.92, keDays: 5, fight: 0.95, fightDays: 5, needRv: 10 },
+    // qv-mui: máy hút mùi hood (từ giờ hết bị nhắc) · bỏ món chiên (bánh mì ốp la nghỉ tới khi có máy hút mùi hoặc Bếp) · cãi: phạt fine, khách × fineRate
+    mui: { hood: 15000000, fine: 3000000, fineRate: 0.9, fineDays: 5 },
+    // qv-latte: mời ly sau (gift): nổi trên mạng phần base + perLv × (cấp máy pha + trang trí), tối đa max; kệ: phần ke. Nổi: tháng sau khách × rate days ngày.
+    latte: { gift: 100000, base: 0.35, perLv: 0.06, max: 0.8, ke: 0.12, rate: 1.3, days: 20, soft: 1.1, softDays: 7 },
+    // qv-mat-dien-toa: bán phin, bánh mì nguội (khách × rate, chỉ menu) · nghỉ (người làm không tính công hôm nay)
+    matDien: { rate: 0.55, menu: ['phin', 'bacXiu', 'banhMi', 'banhNgot'] },
+  },
 
   lines: {
     lau: ['Lâu quá, trễ họp mất.', 'Thôi, xuống tiệm tiện lợi mua đỡ.', 'Hàng dài quá, thôi.'],

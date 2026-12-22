@@ -56,7 +56,8 @@
     if (sit.area && !(DTC.Props.ready && DTC.Props.cur === sit.area)) return false;   // Chương 4 Bước 4B: tình huống riêng khu (dãy đó)
     if (sit.cal && !sit.cal.includes(DTC.Clock.month)) return false;                  // tháng lịch (1–12)
     if (sit.quan && !(DTC.Quan && DTC.Quan.sitOk(sit))) return false;
-    if (sit.cafe && !(DTC.Cafe && DTC.Cafe.sitOk(sit))) return false;   // cà phê sách Làng ĐH (Bước 6D2): đã sang quán, mùa thi, còn giữ kệ…   // quán theo khu (KICH-BAN-QUAN.md): đã sang quán đủ quanMonths tháng, chuyện chị Lụa…
+    if (sit.cafe && !(DTC.Cafe && DTC.Cafe.sitOk(sit))) return false;
+    if (sit.cantin && !(DTC.Cantin && DTC.Cantin.sitOk(sit))) return false;   // căn tin Phố TT (Bước 7E1): đã thuê, máy pha, chưa có hợp đồng…   // cà phê sách Làng ĐH (Bước 6D2): đã sang quán, mùa thi, còn giữ kệ…   // quán theo khu (KICH-BAN-QUAN.md): đã sang quán đủ quanMonths tháng, chuyện chị Lụa…
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
     if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
@@ -243,6 +244,7 @@
         let day;
         const lo = Math.min(27, Math.max(from, pick.dayFrom || 0));   // dayFrom: chuyện cuối tháng (kcn-khat)
         for (let k = 0; k < 10; k++) { day = U.int(lo, 27); if (!days.some(d => Math.abs(d - day) < 3)) break; }
+        if (pick.cantin && DTC.Cantin) while (DTC.Cantin.weekend(day)) day = day >= 26 ? day - 1 : day + 1;   // căn tin: cuối tuần toà vắng, dời qua ngày thường
         days.push(day);
         sit.queue.push(tag({ key: newKey(), id: pick.id, at: day + U.rand(0.15, 0.6) }, prop));
       }

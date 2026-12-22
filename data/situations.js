@@ -1079,6 +1079,60 @@ DTC.data.situations = [
       { label: 'Thôi cô, giữ quán sạch mùi', lazy: true, effects: [{ local: { coHoa: -3 } }], result: 'Cô Hoa cười: “Ừ, quán sách mà, cô hiểu.” Mà mấy bữa sau cô chào mình hơi nhạt.' },
     ],
   },
+  // Căn tin văn phòng Bước 7E1: chuyện của căn tin (KICH-BAN-QUAN.md C, chưa có app giao hàng). area 'tt' + cantin: true = đã thuê căn tin
+  //   (đủ cantinMonths tháng; may: cấp máy pha; noDeal: chưa có hợp đồng cơm; needRv: đủ bài review; mui: chưa có máy hút mùi, còn bán món chiên).
+  //   Chỉ rơi vào ngày thường. Tiệc gấp, cúp điện không có Để sau (chuyện trong ngày). Vắng chủ thì quản lý dãy Phố TT gọi. Hệ quả { cantin: … } ở js/systems/cantin.js sitOwn, số ở data/cantin.js sits.
+  {
+    id: 'qv-tiec-hop', area: 'tt', cantin: true, cantinMonths: 1, cooldown: 3, title: 'Tầng 7 đặt tiệc trà gấp', who: 'none',
+    say: 'Chị thư ký công ty tầng 7 chạy xuống quầy, tay cầm điện thoại: “Em ơi, 3 giờ chiều nay sếp chị họp với đối tác, đặt giùm chị 30 phần trà với bánh nha. Còn đúng 2 tiếng, kịp không em?” {cantin:tay}',
+    choices: [
+      { label: 'Nhận, cả quán chạy ({cantin:tiecTien})', effects: [{ cantin: 'tiecBan' }], result: '' },
+      { label: 'Nhận, gọi thêm người phụ tạm', cost: 600000, effects: [{ cantin: 'tiecTam' }], result: '' },
+      { label: 'Xin lỗi chị, gấp quá', lazy: true, effects: [], result: 'Chị thư ký hơi tiếc: “Ừ, vậy chị gọi bên ngoài.” Chiều đó thấy shipper tiệm bánh khác ôm hộp lên tầng 7.' },
+    ],
+  },
+  {
+    id: 'qv-hop-dong', area: 'tt', cantin: true, cantinMonths: 1, noDeal: true, cooldown: 6, title: 'Công ty muốn đặt cơm trưa cả tháng', who: 'none', deadline: 3,
+    say: 'Chị trưởng phòng hành chính {cantin:firm} tầng {cantin:tang} xuống quầy: “Công ty chị muốn đặt cơm trưa {cantin:dealN} suất mỗi ngày thường, 11 giờ giao lên. Đặt đều ba tháng nên giá {cantin:dealGia} một suất thôi nha em. Cuối tháng công ty chuyển khoản.”',
+    choices: [
+      { label: 'Ký ba tháng', effects: [{ cantin: 'dealKy' }], result: 'Chị trưởng phòng bắt tay: “Mai 11 giờ nha em, thiếu bữa nào là nhân viên chị đói đó.” Lời mỗi suất mỏng, trưa bếp bận hơn, mà ngày thường nào cũng có tiền. Bếp phải có người: mình đứng quán, Barista hoặc Bếp.' },
+      { label: 'Không ký, bếp nhỏ ôm không nổi', lazy: true, effects: [], result: 'Chị trưởng phòng gật đầu: “Ừ, để chị hỏi bên suất ăn công nghiệp.” Bếp căn tin vẫn nhẹ nhàng như cũ.' },
+    ],
+  },
+  {
+    id: 'qv-review-1sao', area: 'tt', cantin: true, needRv: true, cooldown: 4, title: 'Bài 1 sao trên nhóm toà', who: 'none', deadline: 2,
+    say: 'Trên nhóm “Hội nhân viên Toà Sao Mai” có bài mới: “Căn tin dưới sảnh order ly cà phê mà đứng chờ 10 phút, trễ họp. 1 sao.” Bài có mấy chục lượt thả mặt giận, ai cũng vào hỏi “căn tin nào vậy”.',
+    choices: [
+      { label: 'Nhắn xin lỗi, tặng phiếu 5 ly', cost: 150000, effects: [{ cantin: 'rvXinLoi' }], result: 'Bạn kia bất ngờ, sửa bài thành 4 sao: “Chủ quán nhắn xin lỗi đàng hoàng, tặng phiếu luôn.” Bình luận đổi giọng hết, có người hẹn trưa xuống thử.' },
+      { label: 'Vào giải thích giờ trưa đông', effects: [{ cantin: 'rvGiaiThich' }], result: '' },
+      { label: 'Kệ, mai người ta quên', lazy: true, effects: [{ cantin: 'rvKe' }], result: 'Bài trôi xuống sau hai hôm, mà ai đọc cũng nhớ. Mấy hôm nay căn tin vắng hơn chút.' },
+    ],
+  },
+  {
+    id: 'qv-mui', area: 'tt', cantin: true, mui: true, cooldown: 4, title: 'Ban quản lý nhắc mùi đồ ăn', who: 'none', deadline: 2,
+    say: 'Chị bên ban quản lý toà đi ngang quầy, khẽ che mũi: “Em ơi, mùi chiên trứng bay ra tận sảnh, công ty tầng 3 phàn nàn rồi. Toà cấm mùi đồ ăn ở sảnh nha, lần sau là chị lập biên bản.”',
+    choices: [
+      { label: 'Lắp máy hút mùi', cost: 15000000, effects: [{ cantin: 'muiMay' }], result: 'Thợ tới lắp máy hút mùi ngay trên chỗ chiên trứng. Sảnh thơm mùi cà phê, chị ban quản lý ghé ngửi thử, gật gù. Từ giờ hết bị nhắc.' },
+      { label: 'Thôi bán bánh mì ốp la', lazy: true, effects: [{ cantin: 'muiBo' }], result: 'Dẹp chảo chiên. Buổi sáng mất món bánh mì ốp la, có khách quen hỏi hoài. Có máy hút mùi hoặc nâng cấp Bếp thì bán lại được.' },
+      { label: 'Cãi: căn tin mà không mùi sao được', effects: [{ cantin: 'muiCai' }], result: '' },
+    ],
+  },
+  {
+    id: 'qv-latte', area: 'tt', cantin: true, cantinMonths: 1, may: 1, cooldown: 6, title: 'Reviewer chụp ly latte', who: 'none', deadline: 2,
+    say: 'Một chị ăn mặc sành điệu ngồi bàn sát kính, chụp ly latte hình chiếc lá từ mọi góc. Có khách quen thì thầm: “Chị đó review đồ uống, trăm nghìn người theo dõi đó.”',
+    choices: [
+      { label: 'Mời chị ly sau, thêm cái bánh', cost: 100000, effects: [{ cantin: 'latteMoi' }], result: '' },
+      { label: 'Kệ, phục vụ như mọi khách', lazy: true, effects: [{ cantin: 'latteKe' }], result: '' },
+    ],
+  },
+  {
+    id: 'qv-mat-dien-toa', area: 'tt', cantin: true, cooldown: 5, title: 'Toà bảo trì điện cả ngày', who: 'none',
+    say: 'Ban quản lý dán thông báo: hôm nay bảo trì hệ thống điện cả toà tới 7 giờ tối. Thang máy chạy máy phát, còn sảnh tắt đèn, máy pha, tủ mát, bếp điện nghỉ hết.',
+    choices: [
+      { label: 'Bán phin, bánh mì nguội', effects: [{ cantin: 'dienBan' }], result: 'Bếp ga mini đun nước pha phin, bánh mì nguội xếp lên quầy. Khách ít hơn nửa, mà ai xuống cũng cảm ơn: “May còn chỗ có cà phê.”' },
+      { label: 'Nghỉ một bữa', lazy: true, effects: [{ cantin: 'dienNghi' }], result: 'Kéo rèm, dán giấy “Toà cúp điện, mai mở lại”. Người làm được nghỉ, hôm nay không tính công.' },
+    ],
+  },
   // ----- Cà phê sách Bước 6D3: người thuê dãy Làng ĐH (js/systems/cafe.js tenantCheck / baoCheck / artCheck, { cafe: … }) -----
   {
     id: 'qs-lam-them', title: 'Xin làm thêm ở quán', who: 'none', scheduled: true, deadline: 3,

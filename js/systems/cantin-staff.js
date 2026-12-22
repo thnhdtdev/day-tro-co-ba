@@ -40,17 +40,18 @@
     get(id) { return this.ready ? S().list[id] || null : null; },
     ids() { return this.ready ? Object.keys(S().list) : []; },
     offOn(x, d = today()) { return DTC.Cantin.weekend(d); },
-    // Hôm nay không tới: 'off' cuối tuần · 'rest' mình cho về nghỉ · 'skip' nghỉ ngang · 'sick' mệt xin nghỉ · null đi làm · 'none' chưa có người
+    // Hôm nay không tới: 'dong' căn tin nghỉ · 'off' cuối tuần · 'rest' mình cho về nghỉ · 'skip' nghỉ ngang · 'sick' mệt xin nghỉ · null đi làm · 'none' chưa có người
     away(id, d = today()) {
       const x = this.get(id);
       if (!x) return 'none';
+      if (d === today() && DTC.Cantin.shut) return 'dong';   // căn tin nghỉ hôm nay (toà cúp điện): người làm ở nhà, không tính công
       if (x.restDay === d) return 'rest';
       if (x.sickDay === d) return 'sick';
       if (x.skipDay === d) return 'skip';
       if (this.offOn(x, d)) return 'off';
       return null;
     },
-    awayText(id) { return { off: 'nghỉ cuối tuần', rest: 'mình cho về nghỉ', sick: 'mệt xin nghỉ', skip: 'nghỉ ngang' }[this.away(id)] || 'nghỉ'; },
+    awayText(id) { return { off: 'nghỉ cuối tuần', rest: 'mình cho về nghỉ', sick: 'mệt xin nghỉ', skip: 'nghỉ ngang', dong: 'căn tin nghỉ hôm nay' }[this.away(id)] || 'nghỉ'; },
     has(id) { return !!this.get(id) && !this.away(id); },
     here(id) { return this.has(id) && DTC.Cantin.open(); },
     moodData(id) { const x = this.get(id), M = DTC.data.staff.moods; return (x && M.find(m => m.id === x.mood)) || M[1]; },
@@ -89,6 +90,12 @@
       if (x.wasOn) { x.wasOn = false; x.days = Math.max(0, x.days - 1); }
       DTC.emit('cantinStaff:change', { id, on: true });
       return true;
+    },
+    // Căn tin nghỉ giữa ngày (tình huống): ai đã tính công hôm nay thì bỏ ngày đó
+    closeToday() {
+      if (!this.ready) return;
+      for (const id of this.ids()) { const x = S().list[id]; if (x.wasOn) { x.wasOn = false; x.days = Math.max(0, x.days - 1); } }
+      DTC.emit('cantinStaff:change', { id: null, on: true });
     },
     fire(id, why) {
       const x = this.get(id);
