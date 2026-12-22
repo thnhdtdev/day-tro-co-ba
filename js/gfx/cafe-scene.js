@@ -13,6 +13,8 @@
 //   Gác xép (cầu thang tường phải): nhóm thuê phòng thì lên gác (ẩn), ngồi xong xuống trả tiền phòng theo giờ ở chân cầu thang.
 //   Wifi yếu mà đông laptop: khách học mới vào ngồi ngắn lại. Trời nóng tháng 4–7 chưa có máy lạnh: khách ngồi ngắn lại.
 //   Bước 6C: người làm (Pha chế đứng quầy tự pha · Phục vụ mang món gọi thêm, nhắc khéo nếu bật · Dọn bàn dọn ly dơ), người xin làm đứng vỉa hè.
+//   Bước 6D3: khách học / đọc một mình có khi là người thuê dãy Làng ĐH (mặt quen, p.tid, chào chủ trọ). Nghệ sĩ treo tranh: ba khung tranh trên tường
+//   sau quầy (đổi tranh mỗi lần bán được). Tối thứ Bảy có người hát: ngồi ghế đẩu cạnh quầy ôm đàn, nốt nhạc bay, khách nhóm khen.
 // Lớp vẽ (place 'cafe'): 10 phòng vẽ sẵn · 20 bàn, ghế, đồ trên bàn, người (xếp theo y) · 49 bố trí · 50 bong bóng, dấu, tiền bay
 (function () {
   const PLACE = 'cafe';
@@ -145,6 +147,7 @@
     lead.slot = Math.min(queued().length + people.filter(x => x.state === 'in').length, QUEUE.length - 1);
     lead.path = [[DOOR.x, 182], HUB, QUEUE[lead.slot]];
     lead.max = Qd.waitQueue + DTC.Cafe.fx.patience;
+    if ((kind === 'hoc' || kind === 'doc') && lead.n === 1) visitTenant(lead);
     people.push(lead);
     if (lead.n > 1) {                                    // mấy người kia trong nhóm đứng đợi gần cửa
       lead.grp = [lead];
@@ -157,6 +160,15 @@
         people.push(m);
       }
     }
+  }
+  // Người thuê dãy Làng ĐH ra quán học / đọc (Bước 6D3): mặt quen, chào chủ trọ lúc ngồi
+  function visitTenant(p) {
+    const St = Q().tenant.study, sing = DTC.Cafe.singing() && DTC.Cafe.artOf('hat');
+    if (rnd() >= St.visit || !DTC.Cafe.here) return;
+    const L = DTC.Tenants.list().filter(t => St.types.includes(t.type) && !people.some(o => o.tid === t.id) && !(CS() && CS().tenantWorking(t.id)) && !(sing && sing.tid === t.id));
+    if (!L.length) return;
+    const t = pick(L);
+    p.look = JSON.parse(JSON.stringify(t.look)); p.tid = t.id;
   }
   function reslot() { queued().forEach((p, i) => { p.slot = i; p.path = [QUEUE[Math.min(i, QUEUE.length - 1)]]; }); }
   const members = p => p.grp || [p];
@@ -175,20 +187,35 @@
     if (line) say(p, line);
     reslot();
   }
-  // Pha nước cho người đầu hàng (cả nhóm), tìm chỗ
-  function serve(who) {
+  // Thu tiền một người trong hàng (cả nhóm): chọn món, tính tiền. Đã trả thì đứng chờ nước, không bỏ về.
+  function pay(p, who) {
+    if (!p || p.paid) return false;
+    DTC.Sound.play('click');
+    if (who) thu.bob = 0.35; else ownerT = 0.35;
+    const grp = members(p);
+    let sum = 0;
+    for (const m of grp) { m.item = DTC.Cafe.pickDrink(p.kind === 'mua' ? 'mua' : p.kind); sum += DTC.Cafe.sell(m.item); }
+    float('+' + DTC.util.money(sum), p.x, p.y - 34, true, false);
+    DTC.Sound.play('coin');
+    for (let i = 0; i < 3; i++) coins.push({ x: p.x, y: p.y - 30, vx: rr(-30, 30), vy: rr(-50, -20), t: 0.7 });
+    p.paid = true;
+    return true;
+  }
+  // Mình bấm: thu tiền người đầu hàng (nếu chưa) rồi pha luôn
+  function serve() {
     const head = queued()[0];
     if (!head) return false;
-    DTC.Sound.play('click');
+    pay(head);
+    return make();
+  }
+  // Pha nước cho người đầu hàng đã trả tiền (cả nhóm), tìm chỗ
+  function make(who) {
+    const head = queued()[0];
+    if (!head || !head.paid) return false;
     if (who) pha.bob = 0.35; else ownerT = 0.35;
     const Qd = Q(), grp = members(head), C = DTC.Cafe;
     let kind = head.kind, spots = kind === 'mua' ? null : placeFor(kind, grp.length, wantsGac(kind));
     if (kind !== 'mua' && !spots) { kind = 'mua'; say(head, pick(Qd.lines.mang)); DTC.Cafe.note('take', grp.length); }
-    let sum = 0;
-    for (const m of grp) { m.item = DTC.Cafe.pickDrink(head.kind === 'mua' ? 'mua' : head.kind); sum += DTC.Cafe.sell(m.item); }
-    float('+' + DTC.util.money(sum), head.x, head.y - 34, true, false);
-    DTC.Sound.play('coin');
-    for (let i = 0; i < 3; i++) coins.push({ x: head.x, y: head.y - 30, vx: rr(-30, 30), vy: rr(-50, -20), t: 0.7 });
     if (kind === 'mua') {
       if (head.kind === 'mua') DTC.Cafe.note('take');
       for (const m of grp) { m.state = 'out'; m.path = [HUB, [DOOR.x, 182], [DOOR.x, DOOR.y + 12]]; }
@@ -294,9 +321,12 @@
   //   Người đi làm thì đứng ở mép bàn (điểm cuối lối đi trước ghế), xong việc về chỗ đứng (data/cafe.js staff.roles spot).
   const CS = () => DTC.CafeStaff;
   const spotOf = id => CS().info(id).spot;
-  const onDuty = id => !!DTC.state && !!CS() && CS().ready && CS().has(id) && (DTC.Cafe.open() || people.length > 0);
+  // Đi làm hôm nay, quán mở hoặc còn khách; đóng cửa rồi mà còn ly dơ thì người dọn dọn nốt mới về
+  const onDuty = id => !!DTC.state && !!CS() && CS().ready && CS().has(id) && (DTC.Cafe.open() || people.length > 0 || (id === 'c-don' && crew['c-don'].on && seats.some(s => s.dirty)));
   const effOf = id => (onDuty(id) ? CS().eff(id) : 0);
-  const pha = { t: 0, bob: 0 };
+  const pha = { t: 0, bob: 0 }, thu = { t: 0, bob: 0 };
+  // Thu ngân thu tiền người tới trước nhất trong mấy chỗ đầu hàng (đứng yên rồi, chưa trả)
+  const payNext = () => queued().slice(0, 3).find(p => !p.paid && p.path.length === 0);
   const walker = () => ({ x: 0, y: 0, path: [], back: [], state: 'idle', cur: null, t: 0, dir: 'down', frame: 0, walkT: 0, on: false });
   const crew = { 'c-phuc': walker(), 'c-don': walker() };
   // Việc của phục vụ: món gọi thêm (sắp hết kiên nhẫn trước) · nhắc khéo khách ngồi lâu (bật ở bảng quán)
@@ -355,8 +385,12 @@
   }
   function updateCrew(dt) {
     if (pha.bob > 0) pha.bob -= dt;
+    if (thu.bob > 0) thu.bob -= dt;
+    const et = effOf('c-thu'), np = payNext();
+    if (et > 0 && np) { if ((thu.t += dt * et) >= CS().info('c-thu').gap) { thu.t = 0; pay(np, 'c-thu'); } }
+    else thu.t = 0;
     const e = effOf('c-pha'), head = queued()[0];
-    if (e > 0 && head && head.path.length === 0) { if ((pha.t += dt * e) >= CS().info('c-pha').gap) { pha.t = 0; serve('c-pha'); } }
+    if (e > 0 && head && head.paid && head.path.length === 0) { if ((pha.t += dt * e) >= CS().info('c-pha').gap) { pha.t = 0; make('c-pha'); } }
     else pha.t = 0;
     const R0 = n => CS().info(n);
     updateWalker('c-phuc', dt, phucJob, R0('c-phuc').work, j => { if (j.kind === 'more') serveMore(j.p); else nhac(j.p, true); });
@@ -368,15 +402,23 @@
     return DTC.Hire.cafeCands.map((c, i) => ({ c, x: 192 + i * 13, y: 204 }));
   }
 
+  let lastDay = null;
   function update(dt) {
     if (!DTC.state || !DTC.Cafe.inside) { if (people.length) reset(); return; }
     ensure();
+    // Qua ngày mới: hôm qua có người dọn đi làm thì ly dơ còn lại họ dọn trước khi về (đêm trôi nhanh, không kịp đi từng bàn)
+    const dayNow = DTC.state.time.m * 100 + DTC.state.time.day;
+    if (lastDay != null && dayNow !== lastDay && crew['c-don'].on) for (const st of seats) if (!st.who) st.dirty = false;
+    lastDay = dayNow;
     const Qd = Q(), open = DTC.Cafe.open();
     acc += DTC.Cafe.rate() * HPS() * dt;
     while (acc >= 1) { acc -= 1; spawn(); }
     updateCrew(dt);
     if (serveQ > 0) { serveT -= dt; if (serveT <= 0) { serveQ--; serveT = 0.3; if (!serve()) serveQ = 0; } }
     if (ownerT > 0) ownerT -= dt;
+    if (DTC.Cafe.singing()) { sing.t -= dt; if (sing.t <= 0) { sing.t = rr(3, 6); sing.bubble = { text: pick(Qd.lines.hat), t: 2.4 }; } }
+    else sing.bubble = null;
+    if (sing.bubble && (sing.bubble.t -= dt) <= 0) sing.bubble = null;
     if (!open && Qd.closeLeave) for (const p of people) {
       if (p.lead && ['queue', 'sit', 'toSeat', 'in'].includes(p.state)) out(p, p.state === 'sit' ? pick(Qd.lines.dong) : null);
       else if (p.lead && p.state === 'gac') p.sit = Math.min(p.sit, p.sat);   // trên gác: xuống trả tiền rồi về
@@ -389,10 +431,12 @@
       else if (p.state === 'wait' && at) p.dir = 'up';
       else if (p.state === 'queue') {
         if (at) p.dir = p.slot === 0 ? 'up' : 'left';
-        p.t += dt;
+        if (!p.paid) p.t += dt;                         // đã trả tiền thì đứng chờ nước
         if (p.t > p.max) { DTC.Cafe.note('wait', p.n); float('−' + p.n + ' khách', p.x, p.y - 34, false, true); out(p, pick(Qd.lines.lau)); }
       } else if (p.state === 'toSeat' && at) {
         p.state = 'sit'; p.dir = p.seat.dir;
+        if (p.tid && rnd() < 0.7) say(p, pick(DTC.Cafe.thiNow ? Qd.lines.nguoiThueThi : Qd.lines.nguoiThue), 2.6);
+        else if (p.lead && p.kind === 'nhom' && DTC.Cafe.singing() && rnd() < 0.35) say(p, pick(Qd.lines.nghe));
         if (p.lead && p.kind === 'doc') {                // mượn sách (luật quán): mất một cuốn / mua sách cũ
           const b = DTC.Cafe.bookSit(rnd);
           if (b === 'ban') { say(p, pick(Qd.lines.sachMua)); float('+' + DTC.util.money(DTC.Cafe.ruleOpt('sach').price) + ' sách', p.x, p.y - 34, true, false); }
@@ -439,6 +483,7 @@
     for (const f of floats.slice()) { f.t -= dt; f.y -= 12 * dt; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
     for (const k of coins.slice()) { k.t -= dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vy += 160 * dt; if (k.t <= 0) coins.splice(coins.indexOf(k), 1); }
   }
+  const sing = { t: 1, bubble: null };            // người hát tối thứ Bảy (Bước 6D3)
   function reset() {
     people.length = 0; floats.length = 0; coins.length = 0; acc = 0; serveQ = 0; rooms.length = 0;
     pha.t = 0; for (const w of Object.values(crew)) w.on = false;
@@ -452,6 +497,23 @@
     ensure();
     g.drawImage(roomFor(), 0, 0);
     for (const t of DTC.Cafe.tables) if (t.shape === 'round') A().rug(g, t);   // thảm dưới bàn tròn (theo ô)
+    const art = DTC.Cafe.artOf('tranh');
+    if (art) paintings(g, art.sold);
+  }
+  // Tranh người thuê nghệ sĩ treo bán trên tường sau quầy (thay kệ ly); bán được một bức thì treo bức mới (màu theo số đã bán)
+  const PAINT = ['#e5734b', '#4f8ac9', '#f2c14e', '#6aa65a', '#b5523b', '#8a6fc0', '#e8a0b8', '#3f6b4f', '#d9a35a'];
+  function paintings(g, sold) {
+    R(g, 62, 6, 40, 20, '#efe0c2');
+    const F = [[64, 8, 11, 14], [77, 7, 12, 16], [91, 8, 10, 13]];
+    F.forEach(([x, y, w, h], i) => {
+      const c = k => PAINT[(sold * 3 + i * 2 + k) % PAINT.length];
+      R(g, x - 1, y - 1, w + 2, h + 2, '#6d4c35'); R(g, x, y, w, h, c(0));
+      R(g, x, y + Math.round(h * 0.6), w, h - Math.round(h * 0.6), c(1));                 // nền dưới (đồi, biển…)
+      R(g, x + 2 + (i % 2) * 3, y + 2, 3, 3, c(2));                                         // mặt trời, bông hoa
+      R(g, x + 1, y + Math.round(h * 0.6) - 1, w - 2, 1, c(4));
+      R(g, x + w / 2 - 1, y - 3, 2, 2, '#5a4636');                                          // đinh treo
+      R(g, x + 1, y + h + 2, 6, 3, '#fff4d8'); R(g, x + 2, y + h + 3, 4, 1, '#b0444f');   // thẻ giá
+    });
   }
   function drawMid(g) {
     if (!DTC.state || !DTC.Cafe.own) return;
@@ -466,19 +528,32 @@
     for (const p of people) if (p.state !== 'gac') list.push({ y: p.y, f: () => {
       const mood = p.state === 'queue' && p.t > p.max * 0.6 ? 'gian' : p.noisy ? 'binh' : 'vui';
       DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, mood);
+      if (p.state === 'queue' && p.paid && p.lead) { const bx = p.x + 4, by = p.y - 31; R(g, bx, by, 5, 6, '#f4efe2'); R(g, bx + 1, by + 1, 3, 1, '#9aa3ad'); R(g, bx + 1, by + 3, 3, 1, '#4fae6f'); }   // phiếu order: đã trả tiền, chờ nước
       if ((p.state === 'toSeat' || p.state === 'out') && p.item) A().cup(g, p.x + 3, p.y - 14, DTC.Cafe.item(p.item).color);
     } });
     list.push({ y: OWNER.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, OWNER.x, OWNER.y + (ownerT > 0 ? 1 : 0), 'down', 0, queued().length > 3 ? 'binh' : 'vui') });
     // Người làm đang ở quán · người xin làm đứng đợi ngoài cửa
     if (CS() && CS().ready) {
-      if (onDuty('c-pha')) { const x = CS().get('c-pha'), [sx, sy] = spotOf('c-pha'); list.push({ y: sy, f: () => DTC.Sprites.draw(g, x.look, sx, sy + (pha.bob > 0 ? 1 : 0), 'down', 0, 'vui') }); }
+      for (const [id, o] of [['c-pha', pha], ['c-thu', thu]]) if (onDuty(id)) { const x = CS().get(id), [sx, sy] = spotOf(id); list.push({ y: sy, f: () => DTC.Sprites.draw(g, x.look, sx, sy + (o.bob > 0 ? 1 : 0), 'down', 0, 'vui') }); }
       for (const id of ['c-phuc', 'c-don']) {
         const w = crew[id], x = CS().get(id);
         if (w.on && x) list.push({ y: w.y, f: () => DTC.Sprites.draw(g, x.look, w.x, w.y + (w.state === 'work' ? 1 : 0), w.dir, w.frame, 'vui') });
       }
     }
+    const hat = DTC.Cafe.singing() && DTC.Cafe.artOf('hat');
+    if (hat) { const [sx, sy] = Q().tenant.art.spot; list.push({ y: sy, f: () => singer(g, hat, sx, sy) }); }
     candSpots().forEach(({ c, x, y }) => list.push({ y, f: () => { DTC.Sprites.draw(g, c.look, x, y, 'up', 0, 'binh'); DTC.HireScene.badge(g, x - 3, y - 38 + Math.round(Math.sin(performance.now() / 250 + x)), !!c.known); } }));
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  }
+  // Người hát tối thứ Bảy: ghế đẩu, ôm đàn (thùng đàn trước bụng, cần đàn chéo), nhún theo nhịp
+  function singer(g, a, x, y) {
+    const zz = performance.now() / 1000, bob = Math.floor(zz * 3) % 2;
+    R(g, x - 5, y - 4, 10, 2, '#8a5a3a'); R(g, x - 4, y - 2, 1, 4, '#6d4c35'); R(g, x + 3, y - 2, 1, 4, '#6d4c35');   // ghế đẩu
+    DTC.Sprites.draw(g, a.look, x, y - 2 + bob, 'down', 0, 'vui');
+    const gx = x - 4, gy = y - 12 + bob;
+    R(g, gx, gy, 8, 6, '#c9853f'); R(g, gx + 1, gy + 1, 6, 4, '#e0a35a'); R(g, gx + 3, gy + 2, 2, 2, '#3a2418');        // thùng đàn
+    for (let i = 0; i < 6; i++) R(g, gx + 7 + i, gy - 1 - i, 1, 1, '#6d4c35');                                          // cần đàn
+    R(g, gx + 12, gy - 7, 2, 2, '#3a2418');
   }
   // Mặt bàn + đồ trên bàn (ly, laptop, sách, ly dơ)
   function drawTable(g, t) {
@@ -518,6 +593,14 @@
         if (Q().kinds[p.kind].noisy && Math.floor(zz * 2 + p.x) % 3 === 0) { g.font = '7px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#ffd166'; g.fillText('♪', p.x + 6, p.y - 30 - (zz * 6 % 4)); }
       }
       if (p.bubble) DTC.People.drawBubble(g, p.bubble.text, p.x, p.y - 30, v, placed);
+    }
+    const hat = DTC.Cafe.singing() && DTC.Cafe.artOf('hat');
+    if (hat) {
+      const [sx, sy] = Q().tenant.art.spot;
+      g.font = '7px ' + TEXT; g.textAlign = 'center';
+      for (let i = 0; i < 2; i++) { const k = (zz * 0.6 + i * 0.5) % 1; g.globalAlpha = 1 - k; g.fillStyle = i ? '#ffd166' : '#f2a6c0'; g.fillText(i ? '♫' : '♪', sx + 8 + i * 4 + Math.sin(zz * 3 + i) * 2, sy - 30 - k * 14); }
+      g.globalAlpha = 1;
+      if (sing.bubble) DTC.People.drawBubble(g, sing.bubble.text, sx, sy - 32, v, placed);
     }
     // Bàn dơ: dấu DỌN
     for (const t of DTC.Cafe.tables) {
@@ -711,9 +794,10 @@
       return false;
     },
     // Nút góc trái dưới (js/ui/cafe-panel.js)
-    get counts() { return { pha: onDuty('c-pha'), phuc: onDuty('c-phuc'), don: onDuty('c-don'), queue: queued().length, want: wanting().length, dirty: DTC.Cafe.tables.filter(t => seats.some(s => s.t === t && s.dirty)).length, nhac: sitters().filter(nhacOk).length, sit: people.filter(p => p.state === 'sit').length, seats: seats.length, gac: rooms.filter(Boolean).length }; },
+    get counts() { return { thu: onDuty('c-thu'), unpaid: queued().filter(p => !p.paid).length, pha: onDuty('c-pha'), phuc: onDuty('c-phuc'), don: onDuty('c-don'), queue: queued().length, want: wanting().length, dirty: DTC.Cafe.tables.filter(t => seats.some(s => s.t === t && s.dirty)).length, nhac: sitters().filter(nhacOk).length, sit: people.filter(p => p.state === 'sit').length, seats: seats.length, gac: rooms.filter(Boolean).length }; },
     quietMap() { ensure(); return quietMap(DTC.Cafe.slotOf); },
     serveAll() { serveQ = queued().length; serveT = 0; },
+    payAll() { let n = 0; for (const p of queued()) if (pay(p)) n++; return n; },
     moreAll() { let n = 0; for (const p of wanting()) if (serveMore(p)) n++; return n; },
     cleanAll() { let n = 0; for (const t of DTC.Cafe.tables) if (clean(t)) n++; return n; },
     // Thử nhanh

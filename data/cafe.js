@@ -236,7 +236,8 @@ DTC.data.cafe = {
   //   Dọn bàn đi dọn ly dơ (clean giây một bàn). Mệt, ngày nghỉ tuần, cho về nghỉ: như người làm quán cơm (tired).
   staff: {
     roles: [
-      { id: 'c-pha', name: 'Pha chế', wage: 2800000, gap: 0.45, spot: [80, 46], fx: ['Đứng quầy pha nước, thu tiền khách xếp hàng'] },
+      { id: 'c-thu', name: 'Thu ngân', wage: 2200000, gap: 0.4, spot: [92, 46], fx: ['Đứng máy tính tiền, nhận gọi món và thu tiền khách xếp hàng', 'Khách trả tiền rồi thì đứng chờ nước, không bỏ về'] },
+      { id: 'c-pha', name: 'Pha chế', wage: 2800000, gap: 0.45, spot: [72, 46], fx: ['Đứng quầy pha nước cho khách đã trả tiền'] },
       { id: 'c-phuc', name: 'Phục vụ', wage: 2200000, work: 0.6, spot: [112, 76], fx: ['Mang món gọi thêm ra bàn', 'Bật nhắc khéo ở bảng quán thì đi nhắc khách ngồi lâu'] },
       { id: 'c-don', name: 'Dọn bàn', wage: 1800000, clean: 1.0, spot: [126, 80], fx: ['Dọn ly dơ trên bàn cho khách mới ngồi'] },
     ],
@@ -245,12 +246,33 @@ DTC.data.cafe = {
     nhacOk: 0.2,                       // Phục vụ dễ thương nhắc khéo: khách chịu gọi thêm nhiều hơn chừng này
     tired: { day: 8, busy: 60, busyMul: 0.5, rest: 70, mood: { cham: 0.85, thuong: 1, bieng: 1.3 }, slow: 50, slowMax: 0.35, sick: 75, sickP: 0.2, quit: 90, quitP: 0.35, week: 7 },
   },
-  // ----- Vắng chủ (Bước 6C): mình không đứng trong quán mà Pha chế đi làm thì người làm bán giùm (không vẽ cảnh, tính theo lượt) -----
-  //   mul: khách so với lúc mình đứng · pha: phần khách ăn theo tay nghề pha chế (× (1 − pha + pha × hiệu quả)).
+  // ----- Vắng chủ (Bước 6C): mình không đứng trong quán mà Thu ngân + Pha chế đi làm thì người làm bán giùm (không vẽ cảnh, tính theo lượt) -----
+  //   mul: khách so với lúc mình đứng · pha / thu: phần khách ăn theo tay nghề pha chế / thu ngân (× (1 − pha + pha × hiệu quả)).
   //   Chỗ ngồi tính theo giờ game: lượt khách ngồi giữ ghế sit × giờ; ghế dơ không ai dọn thì bớt ghế dùng được: seat (đủ người dọn 1 · chỉ có phục vụ
   //   tranh thủ dọn · không ai). more: khách gọi thêm được mang ra (có phục vụ × hiệu quả · không có thì tự lên quầy gọi).
   //   Bật nhắc khéo + có phục vụ: khách ngồi lâu chưa gọi thêm bị nhắc như lúc mình đứng (gọi thêm, hoặc bực về sớm trả ghế).
-  away: { mul: 0.55, pha: 0.3, seat: { don: 1, phuc: 0.85, none: 0.6 }, more: { none: 0.35 } },
+  away: { mul: 0.55, pha: 0.3, thu: 0.15, seat: { don: 1, phuc: 0.85, none: 0.6 }, more: { none: 0.35 } },
+
+  // ----- Gắn với người thuê dãy Làng ĐH (Bước 6D3, js/systems/cafe.js + cafe-staff.js) -----
+  //   study: người thuê kiểu types ra quán học. Mùa thi mà phòng sát vách có người ồn thì phần buồn (data/props.js dh seasons thi quiet) × quiet.
+  //     Chỉ khi tháng này quán có bán (monN + hôm nay ≥ minN lượt). Trong quán: khách học / đọc một mình có visit phần là người thuê mình (mặt quen).
+  //   view: mùa nhập học, quán càng nâng cấp nhiều thì người xem phòng dãy Làng ĐH thêm tới view (× số cấp đã nâng / tối đa).
+  //   work: sinh viên dãy Làng ĐH xin làm thêm (qs-lam-them): đứng ở Làng ĐH từ ngày day, quán còn thiếu việc, mỗi tháng ask khả năng,
+  //     hài lòng từ minHappy, không phải tháng nghỉ. Lương × wageMul trừ vào tiền phòng, vui +happy mỗi tháng, mệt × tired.
+  //     Nghỉ mùa thi (thi) và hè về quê (he): không tới làm, không tính công (quán thiếu người).
+  //   bao: em Bảo (người đặc biệt, data/specials.js) đã được giúp (cờ tin hoặc hoc) thì xin làm (qs-bao): Tập sự, chăm, lương × wageMul,
+  //     hè ở lại làm (chỉ nghỉ mùa thi). Ra trường dọn đi thì thôi làm.
+  //   art: người thuê kiểu types (nghệ sĩ) xin treo tranh hoặc hát tối thứ Bảy (qs-nghe-si), mỗi tháng ask khả năng từ ngày day.
+  //     tranh: quán +fame% khách; cuối tháng sell khả năng bán một bức giá price [thấp, cao], quán lấy cut; người đó +happy mỗi tháng, bán được +sold.
+  //     hat: ngày thứ Bảy (ngày trong tháng chia 7 dư satDay) từ giờ hours[0] tới hours[1]: khách × rate, nhóm × nhom, học bài × hoc; người đó +happy.
+  tenant: {
+    study: { types: ['sinh-vien', 'nghe-si'], quiet: 0.5, minN: 30, visit: 0.18 },
+    view: 0.4,
+    work: { types: ['sinh-vien'], wageMul: 0.6, happy: 3, tired: 1.1, ask: 0.45, day: 5, minHappy: 30, thi: [12, 6], he: [6, 7] },
+    bao: { wageMul: 0.5, tier: 0, mood: 'cham', day: 3 },
+    art: { types: ['nghe-si'], ask: 0.5, day: 6, fame: 2, sell: 0.45, price: [1500000, 3000000], cut: 0.2, happy: 3, sold: 4,
+      satDay: 6, hours: [18, 22], rate: 1.3, nhom: 1.4, hoc: 0.75, spot: [28, 80] },
+  },
 
   lines: {
     lau: ['Lâu quá, thôi đi chỗ khác.', 'Chờ hoài chưa tới lượt…', 'Thôi mai ghé.'],
@@ -269,6 +291,11 @@ DTC.data.cafe = {
     nong: ['Nóng quá, ngồi không nổi.', 'Quán hầm ghê.'],
     gac: ['Lên gác cho yên nha mấy bà.', 'Thuê phòng học nhóm nha chị.', 'Có phòng trên gác hả, tiện ghê.'],
     gacXong: ['Xong đồ án rồi!', 'Phòng gác xịn ghê.', 'Tuần sau thuê tiếp nha chị.'],
+    // Bước 6D3: người thuê dãy Làng ĐH ra quán ngồi (mặt quen), nghệ sĩ hát tối thứ Bảy
+    nguoiThue: ['Chủ trọ cũng ở đây hả!', 'Ở phòng ồn quá, em ra đây học.', 'Ra quán học mới vô chủ trọ ơi.', 'Quán của chủ trọ hả? Em ghé hoài nè.'],
+    nguoiThueThi: ['Mùa thi ra quán học cho yên.', 'Phòng bên ồn quá, em trốn ra đây.', 'Ôn thi ở đây vô đầu hơn.'],
+    hat: ['♪ Đêm nay em ngồi đây…', '♪ Phố đêm lên đèn…', '♪ Tình ca sinh viên…', '♪ La la la…'],
+    nghe: ['Hát hay ghê!', 'Tối thứ Bảy nào cũng ghé nghe.', 'Bài nữa đi anh!'],
     luatOk: ['Dạ, cho em thêm ly nữa.', 'À đủ 2 tiếng rồi hả, em gọi thêm nè.', 'Cho em cái bánh mì que luôn.'],
     luatBuc: ['Mới ngồi chút mà bắt gọi…', 'Thôi em về học.', 'Quán gì tính toán ghê.'],
     gio: ['Tính giờ thì về sớm cho rẻ.', 'Ngồi vừa đủ thôi.'],

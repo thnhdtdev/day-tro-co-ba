@@ -361,7 +361,9 @@
       $('notices').appendChild(chip);
     }
     const on = !!DTC.state && inside() && Qn().own, c = on ? DTC.QuanScene.counts : { queue: 0, pay: 0, dirty: 0, trash: 0, out: false, don: false }, bo = on && DTC.QuanScene.arrange;
-    const key = on + '|' + bo + '|' + c.queue + '|' + c.pay + '|' + c.dirty + '|' + c.trash + '|' + c.out + '|' + c.don;
+    // Việc đã có người làm đang đứng quán lo thì thôi hiện (vẫn bấm thẳng trên cảnh được)
+    const nq = c.muc ? 0 : c.queue, np = c.thu ? 0 : c.pay, nd = c.don ? 0 : c.dirty, nt = c.don ? 0 : c.trash;
+    const key = on + '|' + bo + '|' + nq + '|' + np + '|' + nd + '|' + nt + '|' + c.out;
     if (key === lastChip) return;
     lastChip = key;
     chip.hidden = !on;
@@ -373,15 +375,15 @@
       }));
       return;
     }
-    const any = c.queue || c.pay || c.dirty || c.trash;
+    const any = nq || np || nd || nt;
     chip.classList.toggle('empty', !any);
     chip.innerHTML = '';
     if (!any) { chip.appendChild(btn('big-btn small mg-btn green', 'Múc cơm', () => {})); chip.setAttribute('aria-hidden', 'true'); return; }
     chip.removeAttribute('aria-hidden');
-    if (c.queue) chip.appendChild(btn('big-btn small mg-btn green', 'Múc cơm · ' + c.queue, () => { DTC.QuanScene.serveAll(); lastChip = ''; }));
-    if (c.pay) chip.appendChild(btn('big-btn small mg-btn q-pay', 'Thu tiền · ' + c.pay, () => { DTC.QuanScene.collectAll(); lastChip = ''; }));
-    if (c.dirty) chip.appendChild(btn('big-btn small mg-btn q-clean', 'Dọn bàn · ' + c.dirty, () => { DTC.QuanScene.cleanAll(); lastChip = ''; }));
-    if (c.trash) chip.appendChild(btn('big-btn small mg-btn q-trash', (c.don ? 'Người dọn nhặt rác · ' : c.out ? 'Đang nhặt rác · ' : 'Nhặt rác · ') + c.trash, () => { DTC.QuanScene.pickAll(); DTC.Sound.play('click'); lastChip = ''; }));
+    if (nq) chip.appendChild(btn('big-btn small mg-btn green', 'Múc cơm · ' + nq, () => { DTC.QuanScene.serveAll(); lastChip = ''; }));
+    if (np) chip.appendChild(btn('big-btn small mg-btn q-pay', 'Thu tiền · ' + np, () => { DTC.QuanScene.collectAll(); lastChip = ''; }));
+    if (nd) chip.appendChild(btn('big-btn small mg-btn q-clean', 'Dọn bàn · ' + nd, () => { DTC.QuanScene.cleanAll(); lastChip = ''; }));
+    if (nt) chip.appendChild(btn('big-btn small mg-btn q-trash', (c.out ? 'Đang nhặt rác · ' : 'Nhặt rác · ') + nt, () => { DTC.QuanScene.pickAll(); DTC.Sound.play('click'); lastChip = ''; }));
   }
   function barDot() {
     const d = $('quan-dot'); if (!d) return;

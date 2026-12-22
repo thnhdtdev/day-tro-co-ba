@@ -1070,6 +1070,32 @@ DTC.data.situations = [
       { label: 'Thôi cô, giữ quán sạch mùi', lazy: true, effects: [{ local: { coHoa: -3 } }], result: 'Cô Hoa cười: “Ừ, quán sách mà, cô hiểu.” Mà mấy bữa sau cô chào mình hơi nhạt.' },
     ],
   },
+  // ----- Cà phê sách Bước 6D3: người thuê dãy Làng ĐH (js/systems/cafe.js tenantCheck / baoCheck / artCheck, { cafe: … }) -----
+  {
+    id: 'qs-lam-them', title: 'Xin làm thêm ở quán', who: 'none', scheduled: true, deadline: 3,
+    say: '{ai} ghé quán, cầm cuốn giáo trình: “Chủ trọ ơi, em học buổi sáng, chiều tối rảnh. Quán mình đang thiếu người {cafe:viec}, cho em làm thêm nha? Trừ vô tiền phòng giùm em, chừng {cafe:tien} một tháng. Có điều mùa thi em phải ôn, hè em về quê.”',
+    choices: [
+      { label: 'Nhận, trừ vào tiền phòng', effects: [{ cafe: 'lamThem' }], result: '{ai} mừng rỡ: “Mai em mặc tạp dề vô liền!” Rẻ hơn thuê người ngoài, mà ở ngay dãy. Mùa thi, mùa hè thì phải lo người thay.' },
+      { label: 'Thôi, em lo học đi', lazy: true, effects: [{ cafe: 'khongLamThem' }], result: '{ai} gãi đầu: “Dạ, vậy em ráng học.” Hơi buồn chút.' },
+    ],
+  },
+  {
+    id: 'qs-bao', title: '{ai} xin phụ quán', who: 'none', scheduled: true, deadline: 4,
+    say: '{ai} đứng ngoài cửa quán, áo sơ mi trắng ủi thẳng: “Chủ trọ ơi, chủ trọ giúp em nhiều quá, em không biết lấy gì trả. Cho em phụ quán buổi tối nha? Lương bao nhiêu cũng được, {cafe:baoTien} thôi cũng được. Hè em không về quê, em ở lại làm.”',
+    choices: [
+      { label: 'Nhận em', effects: [{ cafe: 'baoNhan' }], result: '{ai} cúi đầu cảm ơn, mai tới sớm nhất quán: lau bàn, xếp sách, học thuộc thực đơn trong một buổi. Chăm thấy thương.' },
+      { label: 'Quán đủ người rồi em', lazy: true, effects: [{ cafe: 'baoKhong' }], result: '{ai} cười: “Dạ, khi nào cần người chủ trọ nhớ gọi em nha.”' },
+    ],
+  },
+  {
+    id: 'qs-nghe-si', title: '{ai} muốn góp chút nghệ thuật', who: 'none', scheduled: true, deadline: 4,
+    say: '{ai} ghé quán, ôm một xấp tranh và cây đàn: “Chủ trọ ơi, quán đẹp mà tường còn trống. Cho em treo mấy bức tranh bán thử, bán được quán lấy {cafe:tranhCat}. Hay em ôm đàn hát mỗi tối thứ Bảy cũng được, khỏi trả tiền, em chỉ cần có chỗ hát.”',
+    choices: [
+      { label: 'Treo tranh bán ở quán', effects: [{ cafe: 'tranh' }], result: 'Ba bức tranh treo trên tường sau quầy, có gắn giá. Khách vô ai cũng ngước nhìn, quán có gu hẳn.' },
+      { label: 'Hát mỗi tối thứ Bảy', effects: [{ cafe: 'hat' }], result: 'Tối thứ Bảy, {ai} kê ghế đẩu ở góc cạnh quầy, ôm đàn hát. Khách nhóm kéo tới nghe, khách học bài thì hơi khó tập trung.' },
+      { label: 'Quán học bài, để yên tĩnh', lazy: true, effects: [{ cafe: 'ngheKhong' }], result: '{ai} gật đầu: “Dạ, em hiểu.” Mà mặt hơi xìu.' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,

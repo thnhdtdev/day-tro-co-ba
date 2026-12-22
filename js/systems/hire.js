@@ -17,7 +17,7 @@
 //   Người quen ★ đang làm ở dãy nào cũng tính là bận (employed), khỏi tới xin hai chỗ.
 // Quán theo khu (KICH-BAN-QUAN.md Bước 2): vị trí 'q-muc' / 'q-thu' / 'q-don' (isQ) giữ ở state.quan.staff (js/systems/quan-staff.js),
 //   người xin việc tới đợi trong quán (vẽ ở js/gfx/quan-scene.js, không đứng ở cổng dãy), bảng Người làm mở từ quán chỉ hiện ba việc này.
-// Cà phê sách (Bước 6C): vị trí 'c-pha' / 'c-phuc' / 'c-don' giữ ở state.cafe.staff (js/systems/cafe-staff.js), người xin việc đứng đợi trước quán
+// Cà phê sách (Bước 6C): vị trí 'c-thu' / 'c-pha' / 'c-phuc' / 'c-don' giữ ở state.cafe.staff (js/systems/cafe-staff.js), người xin việc đứng đợi trước quán
 //   (js/gfx/cafe-scene.js). shopOf(role) gom quán theo tiền tố mã ('q-' / 'c-'); isQ = mọi vị trí quán theo khu.
 // Sự kiện: hire:change · hire:arrive { cand } · hire:leave { cand } · hire:take { cand, role, sour } · hire:up { role, person }
 (function () {

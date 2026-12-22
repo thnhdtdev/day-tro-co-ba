@@ -78,7 +78,9 @@
       const out = [], r = R(), a = A(), m = M();
       const thi = this.seasons().find(s => s.quiet);
       if (thi && !(a.quiet >= m - 1) && !this.noisy(t) && DTC.Tenants.list().some(o => o.id !== t.id && this.noisy(o) && DTC.Neighbors.adjacent(t.room, o.room)))
-        out.push({ v: thi.quiet, why: thi.name.toLowerCase() + ', hàng xóm ồn' });
+        out.push(DTC.Cafe && DTC.Cafe.studyHere(t)   // Cà phê sách (Bước 6D3): ra quán học thì bớt buồn một nửa
+          ? { v: Math.round(thi.quiet * DTC.data.cafe.tenant.study.quiet), why: thi.name.toLowerCase() + ', hàng xóm ồn (ra quán cà phê sách học đỡ)' }
+          : { v: thi.quiet, why: thi.name.toLowerCase() + ', hàng xóm ồn' });
       if (r.needs) {
         const miss = r.needs.filter(n => (n.shared ? DTC.Upkeep.sharedLevel(n.shared) : DTC.Upkeep.level(t.room, n.line)) < n.lv).map(n => n.why);
         if (miss.length) out.push({ v: -r.needGrief, why: 'phố sang mà thiếu ' + miss.join(', ') });

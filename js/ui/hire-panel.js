@@ -35,7 +35,7 @@
       + '. Bậc cao làm được nhiều hơn, lương cũng cao hơn. Tính cách thật phải nhận làm rồi mới biết.'));
     // Chương 4: mỗi dãy người làm riêng, tìm người thì người ta tới dãy đang đứng (trông tiệm: tiệm ở hẻm 47)
     if (group === 'quan') card.appendChild(el('p', 'rp-note hr-prop', '🍚 Chưa có ai thì mình tự múc, tự thu, tự dọn. Người xin việc tới đợi trong quán.'));
-    else if (group === 'cafe') card.appendChild(el('p', 'rp-note hr-prop', '☕ Chưa có ai thì mình tự pha, tự mang, tự dọn. Có Pha chế thì mình đi vắng quán vẫn mở. Người xin việc đứng đợi trước quán.'));
+    else if (group === 'cafe') card.appendChild(el('p', 'rp-note hr-prop', '☕ Chưa có ai thì mình tự thu tiền, tự pha, tự mang, tự dọn. Có đủ Thu ngân + Pha chế thì mình đi vắng quán vẫn mở. Người xin việc đứng đợi trước quán.'));
     else if (DTC.Props.many) card.appendChild(el('p', 'rp-note hr-prop', '🏠 Người làm dãy trọ của ' + DTC.Props.title() + '. Muốn tìm người cho dãy khác thì qua dãy đó (Bản đồ) rồi mở bảng này.'));
     let lockedDay = false;
     for (const r of DTC.data.hire.roles) {
@@ -85,6 +85,8 @@
     mid.appendChild(line);
     const off = QS.offDays(id), bits = [];
     if (w.lua) bits.push(DTC.Quan.lua && DTC.Quan.lua.path === 'hun' ? 'chị Lụa hùn quán: không lương, cuối tháng chia đôi lời lỗ, khách quen của chị theo qua' : 'chị Lụa về làm bếp trưởng: khách quen của chị theo qua');
+    else if (w.bao) bits.push('em Bảo phụ quán: chăm, hè ở lại làm, chỉ nghỉ mùa thi');
+    else if (w.tenant && QS === DTC.CafeStaff) bits.push('sinh viên dãy Làng ĐH làm thêm, nghỉ mùa thi (tháng 12, 6) và hè về quê (tháng 6–7)');
     else if (w.tenant) bits.push('người thuê dãy KCN làm thêm, có bữa xưởng tăng ca không tới');
     bits.push(off.length ? 'nghỉ tuần các ngày ' + off.join(', ') : 'không có ngày nghỉ, làm cả tháng');
     if (why) bits.push('hôm nay ' + QS.awayText(id));

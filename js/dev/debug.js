@@ -56,9 +56,11 @@
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
 //                        &capcafe=2: mọi món nâng cấp lên cấp 2 (=max hết cấp), đã bán đủ món để mở (Bước 6B) · &gacxep: có gác xép 1 phòng, nhóm đồ án tới liền
-//                        &cafenguoi=pha,phuc,don: nhận sẵn người làm cà phê sách (=1 cả ba · =gioi cả ba Cao thủ · =xin ba người xin làm đợi trước quán) · &cafemet=80: mệt sẵn (Bước 6C)
+//                        &cafenguoi=thu,pha,phuc,don: nhận sẵn người làm cà phê sách (=1 cả bốn · =gioi cả bốn Cao thủ · =xin bốn người xin làm đợi trước quán) · &cafemet=80: mệt sẵn (Bước 6C)
 //                        &cafeluat=ngoi:gio,sac:phi,sach:ban,khuya:thi: đặt sẵn luật quán (Bước 6D1; khuya:thi tự cho đủ món). Mùa: &thang=1 (tháng 8 nhập học), =5 (12 thi), =11 (6 thi + hè), =6 (Tết)
 //                        &tinhcafe=motly | cupdien | mic | laptop | totinh | sachquy | tiktok | thixong | cohoa: tình huống quán hiện liền (Bước 6D2; cupdien tự về tháng 12)
+//                        &cafethue=lamthem (sinh viên xin làm thêm liền) | sv (sinh viên đang làm dọn bàn) | bao (em Bảo xin phụ quán) | baolam (Bảo đang làm)
+//                        | nghesi (nghệ sĩ hỏi treo tranh / hát) | tranh (đã treo tranh) | hat (đã có người hát; tự về ngày 6, 18 giờ) (Bước 6D3)
 //   ?quan                Quán theo khu: có dãy KCN, đã sang quán cơm, đứng trong quán gần trưa (=moi dì Năm hỏi sang · =ngoai đứng ngoài · =het kho trống)
 //                        &capquan=2: mọi món trong quán lên cấp 2 (=max hết cấp), bán sẵn 1500 phần · &capquan=0 cấp đầu
 //                        &daban=3000: quán đã bán chừng đó phần (hạng quán, Bước 5A: ?quan&capquan=max&daban=3000 là hạng 5)
@@ -149,7 +151,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'gacxep', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'gacxep', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -217,6 +219,7 @@
       cafemet: q.has('cafemet') ? +(q.get('cafemet') || 80) : null,
       cafeluat: q.get('cafeluat'),
       tinhcafe: q.get('tinhcafe'),
+      cafethue: q.get('cafethue'),
       ngoilau: q.has('ngoilau'),
       capquan: q.has('capquan') ? q.get('capquan') || 'max' : null,
       rac: q.has('rac') ? q.get('rac') || '6' : null,
@@ -275,6 +278,8 @@
         p.day2 = 'dh'; if (!p.nguoi2) p.nguoi2 = 5; p.chuong = 4;
         if (p.gio === null) p.gio = p.cafe === 'moi' ? 9 : 14;
         if (p.ngay === null && p.cafe === 'moi') p.ngay = 5;
+        if (p.cafethue === 'hat') { if (p.ngay === null) p.ngay = 6; if (p.gio === null || p.gio === 14) p.gio = 18.3; }
+        if (p.cafethue && p.ngay === null) p.ngay = 7;
       }
       if (p.cotmoc) { if (!p.day2) p.day2 = 'dh'; if (!p.nguoi2) p.nguoi2 = 4; if (!p.o) p.o = 'hem47'; p.chuong = 4; }
       const spArea = (p.dacbiet || []).map(id => DTC.Specials.data(id)).filter(d => d && d.area);   // Chương 4 Bước 5A: người đặc biệt theo khu
@@ -820,7 +825,7 @@
           }
           if (p.gacxep) { x.up.gac = Math.max(x.up.gac || 0, 1); x.total.n = Math.max(x.total.n, 400); }
           if (p.cafenguoi) {                          // &cafenguoi=pha,phuc,don: nhận sẵn người làm (Lành nghề) · =1 cả ba · =xin ba người xin làm đợi trước quán · =gioi Cao thủ
-            const H = DTC.Hire, v = p.cafenguoi, ids = v === 'xin' || v === 'gioi' || v === '1' ? ['pha', 'phuc', 'don'] : v.split(',');
+            const H = DTC.Hire, v = p.cafenguoi, ids = v === 'xin' || v === 'gioi' || v === '1' ? ['thu', 'pha', 'phuc', 'don'] : v.split(',');
             for (const id of ids) { const c = H.debugAdd('c-' + id, v === 'gioi' ? 3 : 1); if (v !== 'xin') H.take(c.pid); }
           }
           if (p.cafemet != null) for (const w of Object.values(x.staff.list)) w.tired = p.cafemet;   // &cafemet=80: người làm quán mệt sẵn
@@ -835,6 +840,32 @@
             const id = { motly: 'qs-mot-ly', cupdien: 'qs-cup-dien', mic: 'qs-open-mic', laptop: 'qs-quen-laptop', totinh: 'qs-to-tinh', sachquy: 'qs-sach-quy', tiktok: 'qs-review-tiktok', thixong: 'qs-thi-xong', cohoa: 'qs-co-hoa' }[p.tinhcafe] || p.tinhcafe;
             x.since = Math.min(x.since, s.time.m - 3);
             setTimeout(() => DTC.Situations.schedule(id, null, null, s.time.day + s.time.t + 0.03), 900);
+          }
+          if (p.cafethue) {                             // &cafethue=…: người thuê dãy Làng ĐH với quán (Bước 6D3)
+            const v = p.cafethue, CS = DTC.CafeStaff, P = DTC.Props;
+            const addT = (type, extra) => P.run('dh', () => {
+              const room = DTC.Viewing.emptyRooms('one')[0];
+              if (!room) return null;
+              const vw = DTC.Viewing.seed(room, type); s.viewing.list.push(vw);
+              const t = DTC.Viewing.accept(vw, room, DTC.House.fairPrice(room), 0, 0);
+              if (t && extra) Object.assign(t, extra);
+              return t;
+            });
+            if (v === 'lamthem' || v === 'sv') {
+              const t = addT('sinh-vien', { happy: 70 });
+              if (t && v === 'sv') P.run('dh', () => CS.hire('c-don', CS.tenantPerson(t, 'c-don', 1)));
+              else if (t) setTimeout(() => { x.staff.ask = { tid: t.id, role: CS.emptyRole || 'c-don', tier: 1 }; DTC.Situations.schedule('qs-lam-them', t.id, null, s.time.day + s.time.t + 0.03); }, 900);
+            } else if (v === 'bao' || v === 'baolam') {
+              const B = DTC.Specials.data('bao');
+              const t = addT('sinh-vien', { name: B.name, call: B.call, gender: B.gender, age: B.age, happy: 75, look: Object.assign({}, B.look),
+                special: { id: 'bao', step: 2, at: s.time.m + 2, tries: 0, f: { tin: true }, done: false } });
+              if (t && v === 'baolam') { P.run('dh', () => CS.hire('c-don', CS.tenantPerson(t, 'c-don', C.data.tenant.bao.tier, true))); x.staff.bao = 'lam'; }
+              else if (t) setTimeout(() => CS.askCheck(), 900);
+            } else {
+              const t = addT('nghe-si', { happy: 70 });
+              if (t && (v === 'tranh' || v === 'hat')) x.art.push({ tid: t.id, kind: v, call: t.call, look: JSON.parse(JSON.stringify(t.look)), from: s.time.m, sold: v === 'tranh' ? 1 : 0, got: v === 'tranh' ? 400000 : 0 });
+              else if (t) setTimeout(() => { x.artM = null; x.artAsked = {}; x.artAsk = t.id; DTC.Situations.schedule('qs-nghe-si', t.id, null, s.time.day + s.time.t + 0.03); }, 900);
+            }
           }
           if (p.cafe !== 'ngoai') setTimeout(() => {
             DTC.CafePanel.go('cafe', true);

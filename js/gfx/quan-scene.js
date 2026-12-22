@@ -748,7 +748,7 @@
       return false;
     },
     // Nút trong khung góc trái dưới (js/ui/quan-panel.js)
-    get counts() { return { queue: queued().length, pay: paying().length, dirty: active().filter(t => t.seats.some(s => s.dirty)).length, trash: DTC.state ? trashList().length : 0, out: !home(), don: donHere() }; },
+    get counts() { return { muc: onDuty('q-muc'), thu: onDuty('q-thu'), queue: queued().length, pay: paying().length, dirty: active().filter(t => t.seats.some(s => s.dirty)).length, trash: DTC.state ? trashList().length : 0, out: !home(), don: donHere() }; },
     serveAll() { atHome(() => { serveQ = queued().length; serveT = 0; }); },
     collectAll() { let n = paying().length; atHome(() => { for (const p of paying()) collect(p); }); return n; },
     // Nhặt hết rác: mình đi một vòng, gần trước xa sau
