@@ -7,7 +7,9 @@
 //   chưa tới lượt thì bỏ về (có khi 1 sao). Hết chỗ mà có bàn dơ: có khi chê bàn dơ. Sao căn tin: js/systems/cantin.js review().
 //   Mình bấm khách / quầy (hoặc nút Bán): thu tiền rồi làm luôn. Bước 7C: thu ngân thu, barista / bếp làm.
 //   Chỉ chạy khi mình đứng trong quán. Ra ngoài thì khách đang có biến mất.
-// Lớp vẽ (place 'cantin'): 10 phòng vẽ sẵn · 20 bàn, ghế, món, người (xếp theo y) · 50 bong bóng, sao, tiền bay
+//   Bước 7B: bàn rời trong 9 ô (DTC.Cantin.tables), Bố trí kéo bàn qua ô khác (CantinScene.arrange). Khách ngồi bàn 2 người / sofa
+//   ngồi nửa buổi có khi gọi thêm (tự trả tiền). Lúc về: ngồi ô sát kính có khi khen view, ô sát cửa có khi chê ồn (data/cantin.js place).
+// Lớp vẽ (place 'cantin'): 10 phòng vẽ sẵn · 20 bàn, ghế, món, người (xếp theo y) · 49 bố trí · 50 bong bóng, sao, tiền bay
 (function () {
   const PLACE = 'cantin';
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -29,13 +31,22 @@
   const HUB = [150, 108];
   const LANE = { top: 92, mid: 126, bot: 180 };
 
-  let seats = [], seatKey = '';
+  let seats = [], tablesRef = null;
+  // Dựng ghế theo bàn đang có; đổi bố trí / thêm bàn thì giữ người đang ngồi và bàn dơ (bàn có khách không cho dời)
   function ensure() {
     if (!DTC.state || !DTC.Cantin.own) return;
-    const T = DTC.Cantin.tables, key = T.map(t => t.id).join(',');
-    if (key === seatKey) return;
-    seatKey = key;
-    seats = T.flatMap(t => t.seats.map(([dx, dy, dir, lane]) => ({ t, x: t.x + dx, y: t.y + dy, dir, lane, who: null, dirty: false })));
+    const T = DTC.Cantin.tables;
+    if (T === tablesRef) return;
+    tablesRef = T;
+    const old = new Map(seats.map(s => [s.t.id + '#' + s.i, s]));
+    seats = T.flatMap(t => t.seats.map(([dx, dy, dir, lane], i) => ({ t, i, x: t.x + dx, y: t.y + dy, dir, lane, who: null, dirty: false })));
+    for (const s of seats) {
+      const o = old.get(s.t.id + '#' + s.i);
+      if (!o) continue;
+      s.dirty = o.dirty;
+      if (o.who && o.x === s.x && o.y === s.y) { s.who = o.who; o.who.seat = s; }
+      else if (o.who) { const p = o.who; p.seat = null; if (p.lead) out(p); }
+    }
   }
   function route(s) {
     const ly = LANE[s.lane] || LANE.mid;
@@ -65,8 +76,13 @@
   const queued = () => people.filter(p => p.state === 'queue').sort((a, b) => a.slot - b.slot);
 
   // ----- Phòng vẽ sẵn -----
-  let roomCv = null;
-  const roomFor = () => roomCv || (roomCv = A().room());
+  let roomCv = null, roomKey = '';
+  function roomFor() {
+    const C = DTC.Cantin, lv = {}; for (const it of C.ups) lv[it.id] = C.lv(it.id);
+    const key = JSON.stringify(lv);
+    if (key !== roomKey || !roomCv) { roomKey = key; roomCv = A().room(lv); }
+    return roomCv;
+  }
 
   // ----- Khách -----
   function say(p, text, t = 2.2) { p.bubble = { text, t }; }
@@ -86,12 +102,12 @@
     p.state = 'peek'; p.path = [[DOOR.x, 176]]; p.why = why;
     people.push(p);
   }
-  // Viết review (theo kiểu khách); trả true nếu có viết
-  function review(p, kind, chance) {
+  // Viết review (theo kiểu khách); trả true nếu có viết. lines: câu riêng [việt, tây] (khen view, chê ồn)
+  function review(p, kind, chance, lines) {
     if (p.rv || rnd() >= chance) return false;
     p.rv = true;
     const L = Q().lines, tay = p.kind === 'tay';
-    const text = pick(kind === 'khen' ? (tay ? L.khenTay : L.khen) : kind === 'che' ? (tay ? L.cheTay : L.che) : kind === 'bo' ? L.bo : L.do);
+    const text = lines ? pick(tay && lines[1] ? lines[1] : lines[0]) : pick(kind === 'khen' ? (tay ? L.khenTay : L.khen) : kind === 'che' ? (tay ? L.cheTay : L.che) : kind === 'bo' ? L.bo : L.do);
     const s = DTC.Cantin.review(kind, text, tay);
     float(s + '★', p.x, p.y - 44, false, s < 3, true);
     say(p, text, 2.6);
@@ -107,7 +123,7 @@
     lead.take = take; lead.n = n;
     lead.slot = Math.min(queued().length + people.filter(x => x.state === 'in').length, QUEUE.length - 1);
     lead.path = [[DOOR.x, 182], HUB, QUEUE[lead.slot]];
-    lead.max = Qd.waitQueue;
+    lead.max = DTC.Cantin.waitQueue;
     people.push(lead);
     if (n > 1) {
       lead.grp = [lead];
@@ -146,9 +162,27 @@
   }
   // Khách nhận món: chờ bao lâu thì khen / chê
   function judge(p) {
-    const K = Q().kinds[p.kind], Rv = Q().review;
-    if (p.w <= K.fast) review(p, 'khen', Rv.khenP);
-    else if (p.w > K.slow) review(p, 'che', Rv.cheP);
+    const C = DTC.Cantin, Rv = Q().review;
+    if (p.w <= C.fastOf(p.kind)) review(p, 'khen', C.khenP);
+    else if (p.w > C.slowOf(p.kind)) review(p, 'che', Rv.cheP);
+  }
+  // Khách ngồi nửa buổi: gọi thêm (tự ra quầy trả tiền) · đứng dậy: chỗ sát kính khen view, sát cửa chê ồn
+  function moreCheck(p) {
+    const t = p.seat && p.seat.t;
+    if (!t || p.moreDone) return;
+    p.moreDone = true;
+    let sum = 0;
+    for (const m of members(p)) if (m.seat && rnd() < DTC.Cantin.moreP(m.seat.t)) { const id = DTC.Cantin.pickItem(p.kind === 'an' ? 'tra' : p.kind, rnd); m.item = id; sum += DTC.Cantin.sell(id); DTC.Cantin.note('them'); }
+    if (!sum) return;
+    say(p, pick(Q().lines.them));
+    float('+' + DTC.util.money(sum) + ' gọi thêm', p.x, p.y - 34, true, false);
+    DTC.Sound.play('coin');
+  }
+  function placeReview(p) {
+    const t = p.seat && p.seat.t, P = Q().place, L = Q().lines, k = t && (t.kind === 'cao' ? 'cao' : 'doi');
+    if (!t) return;
+    if (t.view && review(p, 'khen', P.viewP[k], [L.view, L.viewTay])) DTC.Cantin.note('view');
+    else if (t.noisy && review(p, 'che', P.noisyP[k], [L.on, L.onTay])) DTC.Cantin.note('on');
   }
   // Làm món cho người đầu hàng đã trả tiền: mang đi thì đi; ngồi thì tìm chỗ
   function make() {
@@ -171,7 +205,7 @@
       return true;
     }
     DTC.Cantin.guest(grp.length);
-    const K = Qd.kinds[head.kind], sit = rr(K.sit[0], K.sit[1]) * (Qd.sitMul[spots[0].t.kind] || 1);
+    const K = Qd.kinds[head.kind], t0 = spots[0].t, sit = rr(K.sit[0], K.sit[1]) * (Qd.sitMul[t0.sofa ? 'sofa' : t0.kind] || 1);
     grp.forEach((m, i) => {
       const s = spots[i];
       s.who = m; m.seat = s; m.state = 'toSeat'; m.sit = sit; m.sat = 0;
@@ -232,8 +266,7 @@
         if (at) p.dir = p.slot === 0 ? 'up' : 'left';
         p.w += dt;
         if (!p.paid) p.t += dt;
-        const K = Qd.kinds[p.kind];
-        if (!p.gapSaid && p.w > K.slow * 0.7) { p.gapSaid = true; say(p, pick(p.kind === 'tay' ? Qd.lines.gapTay : Qd.lines.gap)); }
+        if (!p.gapSaid && p.w > DTC.Cantin.slowOf(p.kind) * 0.7) { p.gapSaid = true; say(p, pick(p.kind === 'tay' ? Qd.lines.gapTay : Qd.lines.gap)); }
         if (p.t > p.max) {
           DTC.Cantin.note('wait', p.n);
           float('−' + p.n + ' khách', p.x, p.y - 34, false, true);
@@ -242,7 +275,8 @@
       } else if (p.state === 'toSeat' && at) { p.state = 'sit'; p.dir = p.seat.dir; }
       else if (p.state === 'sit' && p.lead) {
         p.sat += dt;
-        if (p.sat >= p.sit) { if (rnd() < 0.2) say(p, pick(Qd.lines.vui)); out(p); }
+        if (p.sat >= p.sit / 2) moreCheck(p);
+        if (p.sat >= p.sit) { placeReview(p); if (!p.bubble && rnd() < 0.2) say(p, pick(Qd.lines.vui)); out(p); }
       } else if (p.state === 'out' && at) people.splice(people.indexOf(p), 1);
     }
     for (const f of floats.slice()) { f.t -= dt; f.y -= 12 * dt; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
@@ -262,14 +296,15 @@
   }
   function drawMid(g) {
     if (!DTC.state || !DTC.Cantin.own) return;
-    const list = [];
-    for (const t of DTC.Cantin.tables) list.push({ y: t.y + 8, f: () => drawTable(g, t) });
+    const list = [], dragId = drag && drag.moved ? drag.id : null;
+    for (const t of DTC.Cantin.tables) if (t.piece !== dragId) list.push({ y: t.shape === 'sofa' ? t.y - 12 : t.y + 8, f: () => drawTable(g, t) });   // sofa: thảm + bàn trà thấp nằm dưới ghế
     for (const s of seats) {
+      if (dragId && s.t.piece === dragId) continue;
       list.push({ y: s.y - 0.5, f: () => A().chair(g, s, s.t) });
-      if (s.dir === 'up') list.push({ y: s.y + 0.5, f: () => A().chairBack(g, s, s.t) });
+      list.push({ y: s.y + 0.5, f: () => A().chairBack(g, s, s.t) });
     }
     for (const p of people) list.push({ y: p.y, f: () => {
-      const K = Q().kinds[p.kind], mood = p.state === 'queue' && p.w > K.slow * 0.7 ? 'gian' : 'vui';
+      const mood = p.state === 'queue' && p.w > DTC.Cantin.slowOf(p.kind) * 0.7 ? 'gian' : 'vui';
       DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, mood);
       if ((p.state === 'toSeat' || p.state === 'out') && p.item) A().food(g, p.x + 3, p.y - 14, DTC.Cantin.item(p.item));
       if (p.state === 'queue' && p.paid && p.lead) { const bx = p.x + 4, by = p.y - 31; R(g, bx, by, 5, 6, '#f4efe2'); R(g, bx + 1, by + 1, 3, 1, '#9aa3ad'); R(g, bx + 1, by + 3, 3, 1, '#4fae6f'); }   // phiếu order
@@ -291,8 +326,8 @@
     const placed = [], zz = performance.now() / 1000;
     for (const p of people) {
       if (p.state === 'queue') {                         // thanh chờ: xanh → vàng (sắp chê) → đỏ (chê)
-        const K = Q().kinds[p.kind], k = Math.max(0, 1 - p.w / K.slow), bx = Math.round(p.x) - 4, by = Math.round(p.y) - 28;
-        R(g, bx - 1, by, 10, 2, '#3a2a22'); R(g, bx, by + 0.5, Math.max(1, Math.round(8 * k)), 1, p.w <= K.fast ? '#7fd08f' : k > 0 ? '#ffd166' : '#e5534b');
+        const C = DTC.Cantin, sl = C.slowOf(p.kind), k = Math.max(0, 1 - p.w / sl), bx = Math.round(p.x) - 4, by = Math.round(p.y) - 28;
+        R(g, bx - 1, by, 10, 2, '#3a2a22'); R(g, bx, by + 0.5, Math.max(1, Math.round(8 * k)), 1, p.w <= C.fastOf(p.kind) ? '#7fd08f' : k > 0 ? '#ffd166' : '#e5534b');
         if (p.n > 1) { g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#fff4d8'; g.fillText('×' + p.n, p.x + 8, p.y - 24); }
       }
       if (p.bubble) DTC.People.drawBubble(g, p.bubble.text, p.x, p.y - 30, v, placed);
@@ -323,26 +358,141 @@
     }
   }
 
+  // ----- Bố trí (Bước 7B): kéo bàn rời giữa 9 ô; ô có bàn thì hai bàn đổi chỗ -----
+  let arrange = false, drag = null;
+  const SLOT_BOX = [-22, -9, 44, 30];             // khung một ô quanh tâm (x, y): bàn + ghế
+  const slotAt = (x, y) => Q().slots.find(o => x >= o.x + SLOT_BOX[0] && x <= o.x + SLOT_BOX[0] + SLOT_BOX[2] && y >= o.y + SLOT_BOX[1] && y <= o.y + SLOT_BOX[1] + SLOT_BOX[3]);
+  const nearSlot = (x, y) => { let b = null, bd = 34; for (const o of Q().slots) { const d = Math.hypot(o.x - x, o.y + 4 - y); if (d < bd) { bd = d; b = o; } } return b; };
+  const pieceBusy = id => seats.some(s => s.t.piece === id && s.who);
+  function proposed() {
+    const cur = DTC.Cantin.slotOf;
+    if (!drag || !drag.moved || !drag.to || drag.to.id === cur[drag.id]) return cur;
+    const L = Object.assign({}, cur), other = Object.keys(cur).find(k => cur[k] === drag.to.id);
+    L[drag.id] = drag.to.id; if (other) L[other] = cur[drag.id];
+    return L;
+  }
+  // Ghế theo bố trí lay: [{ x, y, kind, view, noisy }]
+  function seatsFor(lay) {
+    const Qd = Q(), out = [];
+    for (const pc of DTC.Cantin.pieces) {
+      const sl = Qd.slots.find(o => o.id === lay[pc.id]), ty = Qd.types[pc.type];
+      if (!sl) continue;
+      for (const [dx, dy] of ty.seats) out.push({ x: sl.x + dx, y: sl.y + dy, kind: ty.kind, view: !!sl.view, noisy: !!sl.noisy });
+    }
+    return out;
+  }
+  // Đếm ghế bàn 2 người / sofa ở chỗ đẹp (sát kính) và chỗ ồn (sát cửa)
+  function placeMap(lay) {
+    const all = seatsFor(lay), long = all.filter(o => o.kind !== 'cao');
+    return { all, view: long.filter(o => o.view).length, noisy: long.filter(o => o.noisy).length, long: long.length };
+  }
+  function outline(g, x, y, w, h, c, dash) {
+    g.fillStyle = c;
+    for (let i = 0; i < w; i += dash ? 3 : 1) { g.fillRect(x + i, y, 1, 1); g.fillRect(x + i, y + h - 1, 1, 1); }
+    for (let i = 0; i < h; i += dash ? 3 : 1) { g.fillRect(x, y + i, 1, 1); g.fillRect(x + w - 1, y + i, 1, 1); }
+  }
+  function ghostPiece(g, type, x, y) {
+    const ty = Q().types[type], t = { x, y, shape: ty.shape, kind: ty.kind, sofa: !!ty.sofa };
+    const ss = ty.seats.map(([dx, dy, dir]) => ({ x: x + dx, y: y + dy, dir }));
+    if (t.shape === 'sofa') A().table(g, t);
+    for (const st of ss) A().chair(g, st, t);
+    if (t.shape !== 'sofa') A().table(g, t);
+    for (const st of ss) A().chairBack(g, st, t);
+  }
+  function overlay(g) {
+    if (!DTC.state || !DTC.Cantin.own || !arrange) return;
+    const C = DTC.Cantin, cur = C.slotOf, lay = proposed(), byslot = {};
+    for (const k in cur) byslot[cur[k]] = k;
+    for (const o of Q().slots) {
+      const on = drag && drag.moved && drag.to && drag.to.id === o.id, bx = o.x + SLOT_BOX[0], by = o.y + SLOT_BOX[1];
+      if (on) { g.fillStyle = 'rgba(110, 220, 130, 0.25)'; g.fillRect(bx, by, SLOT_BOX[2], SLOT_BOX[3]); }
+      outline(g, bx, by, SLOT_BOX[2], SLOT_BOX[3], byslot[o.id] ? 'rgba(255, 244, 168, 0.85)' : 'rgba(255, 255, 255, 0.5)', !byslot[o.id]);
+      if (o.view || o.noisy) {                         // nhãn ô: sát kính / sát cửa
+        const tx = o.view ? 'SÁT KÍNH' : 'SÁT CỬA', w = tx.length * 4 + 4;
+        R(g, bx + 1, by + 1, w, 7, o.view ? '#2f6a45' : '#8a2f2a');
+        g.font = '6px ' + TEXT; g.textAlign = 'left'; g.fillStyle = '#fff4d8'; g.fillText(tx, bx + 3, by + 6);
+      }
+    }
+    if (drag && drag.moved) {
+      const pc = C.pieces.find(x => x.id === drag.id);
+      g.globalAlpha = 0.75; ghostPiece(g, pc.type, drag.x, drag.y); g.globalAlpha = 1;
+    }
+    // Ghế ngồi lâu (bàn 2 người, sofa): xanh sát kính (hay khen view), đỏ sát cửa (hay chê ồn)
+    const pm = placeMap(lay);
+    for (const o of pm.all) if (o.kind !== 'cao' && (o.view || o.noisy)) { R(g, o.x - 2, o.y + 3, 5, 3, '#3a2a22'); R(g, o.x - 1, o.y + 4, 3, 1, o.view ? '#7fd08f' : '#e5534b'); }
+    const msg = 'Ghế ngồi lâu sát kính ' + pm.view + ' (hay khen view) · sát cửa ' + pm.noisy + ' (hay chê ồn) · kéo bàn qua ô khác';
+    g.font = '7px ' + TEXT; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#3a2a22';
+    g.strokeText(msg, W / 2, 202); g.fillStyle = '#fff4d8'; g.fillText(msg, W / 2, 202);
+  }
+  function pointer(canvas) {
+    const world = e => DTC.Render.toWorld(canvas, e.clientX, e.clientY);
+    const on = () => DTC.Render.where === PLACE && arrange && !DTC.UI.modalOpen && DTC.state && DTC.Cantin.own;
+    canvas.addEventListener('pointerdown', e => {
+      if (!on() || e.button > 0) return;
+      const w = world(e), sl = slotAt(w.x, w.y), cur = DTC.Cantin.slotOf;
+      const id = sl && Object.keys(cur).find(k => cur[k] === sl.id);
+      if (!id) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (pieceBusy(id)) { DTC.UI.toast('Bàn đang có khách ngồi, chờ khách về rồi dời.', 2500); return; }
+      drag = { id, sx: e.clientX, sy: e.clientY, gx: w.x - sl.x, gy: w.y - sl.y, x: sl.x, y: sl.y, moved: false, to: null };
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
+    }, true);
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      e.stopImmediatePropagation();
+      if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) drag.moved = true;
+      if (!drag.moved) return;
+      const w = world(e);
+      drag.x = Math.round(w.x - drag.gx); drag.y = Math.round(w.y - drag.gy);
+      drag.to = nearSlot(drag.x, drag.y);
+    }, true);
+    const end = e => {
+      if (!drag) return;
+      e.stopImmediatePropagation();
+      const d = drag; drag = null;
+      if (!d.moved || !d.to) return;
+      const cur = DTC.Cantin.slotOf, other = Object.keys(cur).find(k => cur[k] === d.to.id);
+      if (other && other !== d.id && pieceBusy(other)) { DTC.UI.toast('Bàn ở ô đó đang có khách ngồi, chưa đổi chỗ được.', 2500); return; }
+      if (DTC.Cantin.move(d.id, d.to.id)) DTC.Sound.play('buy');
+    };
+    canvas.addEventListener('pointerup', end, true);
+    canvas.addEventListener('pointercancel', e => { if (drag) { drag = null; e.stopImmediatePropagation(); } }, true);
+  }
+  function setArrange(v) {
+    v = !!v && !!DTC.state && DTC.Cantin.own;
+    if (arrange === v) return;
+    arrange = v; drag = null;
+    DTC.emit('cantin:arrange', { on: v });
+  }
+
   DTC.module('CantinScene', {
     place: PLACE,
     init() {
       DTC.Render.layer('cantin-phong', 10, drawBase, PLACE);
       DTC.Render.layer('cantin-nguoi', 20, drawMid, PLACE);
       DTC.Render.layer('cantin-tren', 50, drawTop, PLACE);
-      DTC.on('place:change', ({ place }) => { if (place !== PLACE) reset(); });
-      for (const ev of ['game:new', 'game:loaded', 'cantin:rent']) DTC.on(ev, () => { seatKey = ''; reset(); });
+      DTC.Render.layer('cantin-bo-tri', 49, overlay, PLACE);
+      DTC.on('place:change', ({ place }) => { if (place !== PLACE) { reset(); setArrange(false); } });
+      for (const ev of ['game:new', 'game:loaded', 'cantin:rent']) DTC.on(ev, () => { tablesRef = null; seats = []; roomKey = ''; reset(); setArrange(false); });
+      pointer(document.getElementById('game'));
     },
     update,
+    get arrange() { return arrange; },
+    set arrange(v) { setArrange(v); },
+    placeMap() { ensure(); return placeMap(DTC.Cantin.slotOf); },
     // Bấm trong quán: hàng chờ / quầy → thu tiền + làm món · bàn dơ → dọn
     tap(x, y) {
       if (!DTC.Cantin.inside) return false;
+      if (arrange) return true;                       // đang bố trí: bấm không bán / dọn
       ensure();
       const hit = p => Math.abs(p.x - x) <= 8 && y >= p.y - 46 && y <= p.y + 2;
       const inR = r => r && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
       if (queued().length && (queued().some(hit) || inR(A().rect('quay')) || inR(A().rect('tu')))) return serve() || true;
-      const t = DTC.Cantin.tables.find(t => Math.abs(t.x - x) <= (t.shape === 'bar' ? 22 : 12) && y >= t.y - 16 && y <= t.y + 22);
+      const t = DTC.Cantin.tables.find(t => Math.abs(t.x - x) <= (t.shape === 'bar' ? 22 : 20) && y >= t.y - 16 && y <= t.y + 22);
       if (t && clean(t)) return true;
       if (people.some(p => p.state === 'sit' && hit(p))) { DTC.UI.toast('Khách đang ăn. Ăn xong để hộp, ly lại trên bàn: bấm bàn để dọn.', 2500); return true; }
+      // Lúc rảnh bấm máy pha, bếp, tủ, quầy: mở món đó ở tab Nâng cấp
+      for (const id of ['may', 'bep', 'tu', 'quay']) if (inR(A().rect(id))) { DTC.emit('cantin:itemTap', { id }); return true; }
       return false;
     },
     // Nút góc trái dưới (js/ui/cantin-panel.js)

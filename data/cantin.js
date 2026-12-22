@@ -2,7 +2,9 @@
 //   Nét chơi riêng: CHẤT LƯỢNG VÀ TIẾNG TĂM. Khách văn phòng trả cao mà khó tính: chậm là chê, chê là sao rớt mạnh.
 //   Cách B (như hai quán kia): giờ game giữ nguyên, khách theo dòng; chờ, ngồi tính bằng giây thật.
 //   Bước 7A: chị Trâm giới thiệu thuê căn tin sảnh Toà nhà Sao Mai (qv-chi-tram), cảnh trong quán (place 'cantin'), ba buổi đổi thực đơn,
-//   thu tiền → làm món, khách đếm giây chờ rồi khen / chê, sao căn tin, cuối tuần toà vắng. Chưa có nâng cấp, người làm, app (7B–7D).
+//   thu tiền → làm món, khách đếm giây chờ rồi khen / chê, sao căn tin, cuối tuần toà vắng.
+//   Bước 7B: nâng cấp từng món (up), bàn rời kéo giữa 9 ô (slots / pieces / types): sát kính khách ngồi lâu hay khen view, sát lối ra vào thì hay chê ồn;
+//   bàn 2 người, sofa ngồi lâu mà gọi thêm (more). Chưa có người làm, app (7C–7D).
 //   Không tự nhập hàng: vốn mỗi món trừ lúc bán.
 DTC.data.cantin = {
   name: 'Căn tin Sao Mai', short: 'Căn tin', prop: 'tt', lotKind: 'toaVP',
@@ -40,7 +42,8 @@ DTC.data.cantin = {
     tay: { name: 'Khách nước ngoài', n: [1, 1], sit: [5, 8], want: ['doi', 'cao'], takeP: 0.5, fast: 3, slow: 6, picky: 1.5, looks: ['nuoc-ngoai'] },
   },
   fullTake: 0.5,                     // hết chỗ: phần này mua mang đi, còn lại ngó rồi đi
-  // Thực đơn: price giá bán, cost vốn, parts (buổi nào có bán), like theo kiểu khách, look 'ly' | 'hop' | 'dia' (vẽ), color
+  // Thực đơn: price giá bán, cost vốn, parts (buổi nào có bán), like theo kiểu khách, look 'ly' | 'hop' | 'dia' (vẽ), color.
+  //   need [món nâng cấp, cấp]: có máy / bếp mới bán · more { up, lv, parts }: tới cấp đó thì bán thêm các buổi này (tủ mát: cơm hộp, bánh ngọt cả ngày)
   menu: {
     phin:     { name: 'Cà phê phin', price: 29000, cost: 8000, parts: ['sang', 'trua', 'chieu'], like: { di: 0.4, an: 0.15, tra: 0.25, tay: 0.1 }, look: 'ly', color: '#5a3a2a' },
     bacXiu:   { name: 'Bạc xỉu', price: 35000, cost: 10000, parts: ['sang', 'chieu'], like: { di: 0.3, an: 0.1, tra: 0.2, tay: 0.15 }, look: 'ly', color: '#d8b48a' },
@@ -49,9 +52,13 @@ DTC.data.cantin = {
     gaoLut:   { name: 'Cơm gạo lứt', price: 70000, cost: 28000, parts: ['trua'], like: { an: 0.2, di: 0.15, tay: 0.3 }, look: 'hop', color: '#8a5a3a' },
     salad:    { name: 'Salad gà', price: 55000, cost: 20000, parts: ['trua'], like: { an: 0.15, di: 0.2, tay: 0.4 }, look: 'dia', color: '#7fbf6a' },
     traDao:   { name: 'Trà đào cam sả', price: 45000, cost: 12000, parts: ['trua', 'chieu', 'toi'], like: { di: 0.2, an: 0.1, tra: 0.2, tay: 0.2 }, look: 'ly', color: '#f2a65a' },
+    latte:    { name: 'Latte', price: 55000, cost: 14000, parts: ['sang', 'trua', 'chieu'], need: ['may', 1], like: { di: 0.25, an: 0.1, tra: 0.2, tay: 0.4 }, look: 'ly', color: '#c8a07a' },
+    capu:     { name: 'Cappuccino', price: 55000, cost: 14000, parts: ['sang', 'chieu'], need: ['may', 1], like: { di: 0.15, tra: 0.2, tay: 0.35 }, look: 'ly', color: '#b8906a' },
+    daXay:    { name: 'Cà phê đá xay', price: 59000, cost: 15000, parts: ['trua', 'chieu'], need: ['may', 2], like: { di: 0.2, tra: 0.25, tay: 0.15 }, look: 'ly', color: '#a87a5a' },
+    miY:      { name: 'Mì Ý sốt bò', price: 85000, cost: 32000, parts: ['trua'], need: ['bep', 1], like: { an: 0.25, di: 0.05, tay: 0.35 }, look: 'dia', color: '#d0603a' },
     traOlong: { name: 'Trà ô long', price: 39000, cost: 9000, parts: ['chieu'], like: { tra: 0.4, di: 0.2, tay: 0.25 }, look: 'ly', color: '#c9a04a' },
-    banhNgot: { name: 'Bánh ngọt', price: 45000, cost: 16000, parts: ['chieu'], like: { tra: 0.35, di: 0.15, tay: 0.3 }, look: 'dia', color: '#f2c8d0' },
-    comHop:   { name: 'Cơm hộp mang về', price: 55000, cost: 22000, parts: ['toi'], like: { di: 0.6, tay: 0.2 }, look: 'hop', color: '#e8a05a' },
+    banhNgot: { name: 'Bánh ngọt', price: 45000, cost: 16000, parts: ['chieu'], more: { up: 'tu', lv: 2, parts: ['sang', 'trua', 'toi'] }, like: { tra: 0.35, di: 0.15, tay: 0.3 }, look: 'dia', color: '#f2c8d0' },
+    comHop:   { name: 'Cơm hộp mang về', price: 55000, cost: 22000, parts: ['toi'], more: { up: 'tu', lv: 1, parts: ['trua', 'chieu'] }, like: { di: 0.6, tay: 0.2 }, look: 'hop', color: '#e8a05a' },
   },
   // Sao căn tin: bắt đầu start, mỗi bài review kéo sao về điểm bài đó một chút (k × swing: Phố TT review lên xuống mạnh gấp 1,5).
   //   Nhận món nhanh hơn fast: khen phần khenP (5 sao). Chậm hơn slow: chê phần cheP (2 sao). Bỏ về vì chờ lâu: phần boP viết 1 sao.
@@ -59,17 +66,83 @@ DTC.data.cantin = {
   review: { start: 3.5, k: 0.035, swing: 1.5, khenP: 0.3, cheP: 0.65, boP: 0.5, doP: 0.5, score: { khen: 5, che: 2, bo: 1, do: 2 }, rateK: 0.3, rateMin: 0.45, rateMax: 1.45, keep: 8 },
   closeLeave: true,                  // tới giờ đóng cửa thì ai cũng về
 
-  // Chỗ ngồi (bố trí cố định ở 7A; 7B kéo bố trí). kind 'cao' bàn cao sát kính (mỗi ghế một khách, ăn nhanh: ngồi × fast) · 'doi' bàn 2 người (một nhóm, ngồi lâu × slow).
-  //   seats [[dx, dy, hướng, lối]]; lối: 'top' (đi ngang y 92) · 'mid' (y 126) · 'bot' (y 180)
-  sitMul: { cao: 0.75, doi: 1.2 },
-  tables: [
-    { id: 'C1', kind: 'cao', shape: 'bar', x: 186, y: 56, seats: [[-9, 14, 'up', 'top'], [9, 14, 'up', 'top']] },
-    { id: 'C2', kind: 'cao', shape: 'bar', x: 230, y: 56, seats: [[-9, 14, 'up', 'top'], [9, 14, 'up', 'top']] },
-    { id: 'C3', kind: 'cao', shape: 'bar', x: 274, y: 56, seats: [[-9, 14, 'up', 'top'], [9, 14, 'up', 'top']] },
-    { id: 'P1', kind: 'doi', shape: 'pair', x: 40, y: 150, seats: [[0, -7, 'down', 'mid'], [0, 17, 'up', 'bot']] },
-    { id: 'P2', kind: 'doi', shape: 'pair', x: 92, y: 150, seats: [[0, -7, 'down', 'mid'], [0, 17, 'up', 'bot']] },
-    { id: 'P3', kind: 'doi', shape: 'pair', x: 214, y: 150, seats: [[0, -7, 'down', 'mid'], [0, 17, 'up', 'bot']] },
-    { id: 'P4', kind: 'doi', shape: 'pair', x: 266, y: 150, seats: [[0, -7, 'down', 'mid'], [0, 17, 'up', 'bot']] },
+  // ----- Chỗ ngồi (Bước 7B: bàn rời kéo giữa 9 ô, như cà phê sách). Bấm Bố trí, kéo bàn qua ô khác (ô có bàn thì hai bàn đổi chỗ). -----
+  //   kind 'cao' bàn cao (mỗi ghế một khách, ăn nhanh: ngồi × sitMul.cao) · 'doi' bàn 2 người / sofa (một nhóm, ngồi lâu × sitMul.doi, sofa × sofa).
+  //   row: 0 hàng sát kính (lối đi dưới: top y 92) · 1 giữa (mid y 126) · 2 dưới (bot y 180). Hàng chờ chiếm góc trái trên nên bên trái chỉ có hàng 2.
+  //   view: ô sát kính nhìn ra sảnh · noisy: ô sát lối ra vào cửa kính.
+  sitMul: { cao: 0.75, doi: 1.2, sofa: 1.35 },
+  slots: [
+    { id: 'A', x: 186, y: 56, row: 0, view: true }, { id: 'B', x: 230, y: 56, row: 0, view: true }, { id: 'C', x: 274, y: 56, row: 0, view: true },
+    { id: 'D', x: 214, y: 108, row: 1 }, { id: 'E', x: 266, y: 108, row: 1 },
+    { id: 'F', x: 40, y: 150, row: 2 }, { id: 'G', x: 92, y: 150, row: 2, noisy: true },
+    { id: 'H', x: 214, y: 150, row: 2, noisy: true }, { id: 'I', x: 266, y: 150, row: 2 },
+  ],
+  // Bàn rời: type (types), slot mặc định, from: cần cấp Bàn ghế này (up 'ban'). Mở thêm mà ô mặc định có bàn thì đặt vào ô trống đầu tiên.
+  pieces: [
+    { id: 'B1', type: 'cao', slot: 'A' },
+    { id: 'B2', type: 'cao', slot: 'B' },
+    { id: 'B3', type: 'doi', slot: 'F' },
+    { id: 'B4', type: 'doi', slot: 'I' },
+    { id: 'B5', type: 'doi', slot: 'H', from: 1 },
+    { id: 'B6', type: 'cao', slot: 'C', from: 2 },
+    { id: 'B7', type: 'sofa', slot: 'D', from: 3 },
+    { id: 'B8', type: 'sofa', slot: 'E', from: 4 },
+    { id: 'B9', type: 'doi', slot: 'G', from: 4 },
+  ],
+  // Kiểu bàn: seats [[dx, dy, hướng]] (ghế bàn cao dưới mặt bàn, ghế bàn đôi / sofa hai bên), đi tới ghế bằng lối dưới hàng của ô
+  types: {
+    cao:  { name: 'Bàn cao 2 ghế đẩu', kind: 'cao', shape: 'bar', seats: [[-9, 14, 'up'], [9, 14, 'up']] },
+    doi:  { name: 'Bàn 2 người', kind: 'doi', shape: 'pair', seats: [[-14, 3, 'right'], [14, 3, 'left']] },
+    sofa: { name: 'Sofa đôi, bàn trà', kind: 'doi', sofa: true, shape: 'sofa', seats: [[-17, 3, 'right'], [17, 3, 'left']] },
+  },
+  // Chỗ ngồi theo ô: khách ngồi bàn đôi / sofa (cao: phần nhỏ hơn) lúc về có khi viết review: sát kính khen view, sát cửa chê ồn
+  place: { viewP: { doi: 0.3, cao: 0.1 }, noisyP: { doi: 0.18, cao: 0 } },
+  // Gọi thêm: khách ngồi bàn đôi / sofa ngồi được nửa buổi thì có khi ra quầy gọi thêm một món (tự trả tiền, mình khỏi làm)
+  more: { doi: 0.25, sofa: 0.45, cao: 0 },
+  box: { cost: 2000 },               // hộp giấy, ly giấy: mỗi món tốn thêm
+
+  // ----- Nâng cấp từng món (Bước 7B, như cà phê sách): mỗi cấp cần bán đủ `need` món và tiền. fx (Cantin.fx gộp):
+  //   fame +% khách · patience khách thấy nhanh hơn (cộng giây vào fast / slow) · waitQ khách chịu đứng hàng thêm giây · more cộng tỉ lệ gọi thêm ·
+  //   khen cộng tỉ lệ khen · pieces mở bàn rời · may / bep / tu: cấp máy pha, bếp, tủ (mở món theo menu need / more) · box hộp giấy.
+  //   Căn tin thuê nên đồ nâng cấp là của mình; thôi thuê thì bán lại nửa giá (Tài sản).
+  up: [
+    { id: 'ban', name: 'Bàn ghế', desc: 'Thêm bàn rời (bấm Bố trí để kéo qua ô khác). Bàn cao: ăn nhanh, quay vòng. Bàn 2 người, sofa: ngồi lâu mà hay gọi thêm.', levels: [
+      { name: '2 bàn cao + 2 bàn 2 người', fx: { pieces: 0 } },
+      { name: 'Thêm bàn 2 người', price: 3000000, fx: { pieces: 1 } },
+      { name: 'Thêm bàn cao sát kính', price: 5000000, need: 150, fx: { pieces: 2 } },
+      { name: 'Sofa đôi, bàn trà', price: 12000000, need: 400, fx: { pieces: 3, fame: 3 } },
+      { name: 'Sofa thứ hai + bàn 2 người', price: 20000000, need: 900, fx: { pieces: 4, fame: 5 } },
+    ] },
+    { id: 'may', name: 'Máy pha cà phê', desc: 'Phin thì chậm, khách Việt thích. Máy espresso nhanh, đều, thêm latte, cappuccino khách nước ngoài mê.', levels: [
+      { name: 'Phin nhôm, bình đun' },
+      { name: 'Máy espresso một vòi (thêm latte, cappuccino 55k)', price: 18000000, need: 100, fx: { may: 1, patience: 0.5, fame: 3 } },
+      { name: 'Máy hai vòi + máy xay (thêm đá xay 59k)', price: 15000000, need: 500, fx: { may: 2, patience: 1, fame: 6 } },
+    ] },
+    { id: 'tu', name: 'Tủ cơm hộp', desc: 'Tủ mát giữ cơm hộp, bánh ngọt tươi: bán được cả ngày, không chỉ một buổi.', levels: [
+      { name: 'Tủ kính thường' },
+      { name: 'Tủ mát (cơm hộp bán từ trưa)', price: 8000000, need: 80, fx: { tu: 1, fame: 2 } },
+      { name: 'Tủ mát hai cánh có đèn (bánh ngọt cả ngày)', price: 12000000, need: 400, fx: { tu: 2, fame: 4, more: 0.05 } },
+    ] },
+    { id: 'bep', name: 'Bếp nhỏ', desc: 'Bếp điện có máy hút mùi (ban quản lý toà cấm mùi bay ra sảnh): cơm trưa nóng, thêm mì Ý.', levels: [
+      { name: 'Chưa có bếp (cơm đặt bếp ngoài)' },
+      { name: 'Bếp điện + máy hút mùi (thêm mì Ý 85k)', price: 15000000, need: 250, fx: { bep: 1, patience: 0.5, fame: 4 } },
+      { name: 'Bếp đôi, nồi cơm lớn', price: 10000000, need: 700, fx: { bep: 2, patience: 1, fame: 7 } },
+    ] },
+    { id: 'quay', name: 'Quầy order', desc: 'Thu tiền nhanh, có số gọi thì khách đứng hàng đỡ sốt ruột.', levels: [
+      { name: 'Máy tính tiền cũ' },
+      { name: 'Máy POS quẹt thẻ, mã QR', price: 4000000, fx: { patience: 0.5, fame: 1 } },
+      { name: 'Màn hình gọi số', price: 8000000, need: 300, fx: { patience: 1, waitQ: 3, fame: 2 } },
+    ] },
+    { id: 'hop', name: 'Hộp đựng', desc: 'Hộp nhựa rẻ. Hộp giấy, ly giấy đắt hơn mà dân văn phòng, khách nước ngoài hay khen.', levels: [
+      { name: 'Hộp nhựa, ly nhựa' },
+      { name: 'Hộp giấy, ly giấy (mỗi món tốn thêm 2k)', price: 2000000, fx: { box: 1, khen: 0.1 } },
+    ] },
+    { id: 'trangtri', name: 'Trang trí', desc: 'Căn tin sáng sủa, xanh mát thì dân văn phòng ghé nhiều.', levels: [
+      { name: 'Vài chậu cây' },
+      { name: 'Đèn thả, cây để bàn', price: 3000000, fx: { fame: 3 } },
+      { name: 'Ốp gỗ, logo phát sáng', price: 8000000, need: 300, fx: { fame: 6 } },
+      { name: 'Tường cây xanh, nhạc nhẹ', price: 14000000, need: 700, fx: { fame: 9 } },
+    ] },
   ],
 
   lines: {
@@ -84,6 +157,11 @@ DTC.data.cantin = {
     cheTay: ['Way too slow…', 'Waited forever for a coffee.'],
     bo: ['Xếp hàng mãi không tới lượt. 1 sao.', 'Không ai bán, bỏ về. Tệ.'],
     do: ['Bàn dơ không ai dọn, chán.', 'Toàn ly dơ trên bàn, không có chỗ ngồi.'],
+    view: ['Ngồi sát kính ngắm sảnh, chill ghê. 5 sao.', 'View sảnh đẹp, ngồi làm việc thích.', 'Chỗ ngồi sát kính sáng sủa, thích.'],
+    viewTay: ['Lovely seat by the window!', 'Nice view of the lobby, cozy.'],
+    on: ['Ngồi sát cửa, người ra vào ồn quá.', 'Gió lùa với ồn, ngồi không yên.'],
+    onTay: ['Too noisy by the door.'],
+    them: ['Cho em thêm ly nữa.', 'Gọi thêm món nha.', 'Thêm cái bánh nữa.'],
     vui: ['Ngon nha.', 'Ăn xong lên làm tiếp.', 'Mai ghé tiếp.'],
     dong: ['Căn tin đóng cửa rồi.', 'Về thôi.'],
   },
