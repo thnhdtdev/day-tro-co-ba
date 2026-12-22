@@ -49,6 +49,7 @@
     away(id, d = today()) {
       const x = this.get(id);
       if (!x) return 'none';
+      if (d === today() && DTC.Quan.shut) return 'dong';   // quán nghỉ hẳn (Tết, ngập): người làm ở nhà, không tính công
       if (x.restDay === d) return 'rest';
       if (x.sickDay === d) return 'sick';
       if (x.tcDay === d) return 'tangCa';
@@ -56,7 +57,7 @@
       if (this.offOn(x, d)) return 'off';
       return null;
     },
-    awayText(id) { return { off: 'nghỉ tuần', rest: 'mình cho về nghỉ', sick: 'mệt xin nghỉ', tangCa: 'xưởng tăng ca', skip: 'nghỉ ngang' }[this.away(id)] || 'nghỉ'; },
+    awayText(id) { return { off: 'nghỉ tuần', rest: 'mình cho về nghỉ', sick: 'mệt xin nghỉ', tangCa: 'xưởng tăng ca', skip: 'nghỉ ngang', dong: 'quán nghỉ' }[this.away(id)] || 'nghỉ'; },
     // Đang làm hôm nay
     has(id) { return !!this.get(id) && !this.away(id); },
     // Đang đứng làm trong quán (giờ mở cửa)

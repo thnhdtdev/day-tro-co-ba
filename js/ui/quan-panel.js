@@ -107,7 +107,7 @@
     const names = {};
     for (const t of Qn().kcnTenants()) names[t.id] = t.call;
     const L = Object.entries(pl.list).filter(([id]) => names[id]);
-    const per = Math.round(Q.price * P.price / 1000) * 1000;
+    const per = Math.round(Qn().price * P.price / 1000) * 1000;
     let text = 'Bao cơm tháng cho người thuê dãy KCN: ' + k(per) + ' một bữa trưa (rẻ ' + Math.round((1 - P.price) * 100) + '%), thu chung tiền phòng cuối tháng. Người bao cơm vui hơn; quán đóng giờ trưa (' + Math.floor(P.lunch) + 'h' + (P.lunch % 1 ? String(Math.round(P.lunch % 1 * 60)).padStart(2, '0') : '') + ') thì họ nhịn, hụt nhiều bữa là buồn. ';
     if (!pl.on) text += 'Đang tắt.';
     else if (!L.length) text += 'Đang bật, chưa ai đăng ký (đầu tháng hỏi lại).';
@@ -121,14 +121,27 @@
     box.appendChild(el('span', 'q-rule-note', 'Quán đông thì dãy đông: tuần qua bán trung bình ' + avg + ' phần một ngày' + (DTC.Props.cur === Q.prop ? (vm > 1.005 ? ', người hỏi thuê dãy KCN thêm ' + Math.round((vm - 1) * 100) + '%' : '') : '') + ' (bán đủ ' + Q.viewFull + ' phần một ngày thì thêm tới ' + Math.round(Q.view * 100) + '%).'));
     return box;
   }
+  // Chuyện đang ảnh hưởng quán (tình huống Bước 4A, state.quan.mods): tên, khách ±%, còn mấy ngày
+  function modsText() {
+    const N = Qn().data.sits.names, d = DTC.state.time.m * 30 + DTC.state.time.day;
+    const L = Qn().mods.map(x => {
+      const nm = N[x.id] ? N[x.id][x.shut ? 2 : (x.rate || 1) >= 1 ? 0 : 1] || N[x.id][0] : x.id;
+      const eff = x.shut ? 'đóng cửa' : [x.rate && Math.abs(x.rate - 1) > 0.001 ? 'khách ' + (x.rate > 1 ? '+' : '−') + Math.round(Math.abs(x.rate - 1) * 100) + '%' : '', x.price ? 'giá +' + k(x.price) : '', x.meat ? 'thịt nhập ×' + String(x.meat).replace('.', ',') : '', x.crew ? 'có người phụ tạm' : ''].filter(Boolean).join(', ');
+      const left = x.until - d + 1;
+      return nm + ' (' + [eff, left < 300 ? 'còn ' + left + ' ngày' : 'tới khi sửa xong'].filter(Boolean).join('; ') + ')';
+    });
+    return L.length ? 'Đang có chuyện: ' + L.join(' · ') : '';
+  }
   function renderKho(card) {
     const p = DTC.state.quan, Q = Qn().data, ST = Q.stock;
     const top = el('div', 'build-box sh-top');
     const st = el('div', 'sh-status');
     const opened = Qn().open();
-    st.appendChild(el('b', opened && (inside() || Qn().crewOk) ? 'good' : '', opened ? (inside() ? '● Đang bán' : Qn().crewOk ? '● Người làm đang bán giùm' : '● Đóng cửa (mình không đứng quán)') : '● Ngoài giờ (mở ' + hours(Q.open) + ')'));
-    st.appendChild(el('span', null, 'Giá ' + k(Q.price) + ' một phần'));
+    st.appendChild(el('b', opened && (inside() || Qn().crewOk) ? 'good' : '', opened ? (inside() ? '● Đang bán' : Qn().crewOk ? '● Người làm đang bán giùm' : '● Đóng cửa (mình không đứng quán)') : Qn().shut ? '● Quán đang nghỉ' : '● Ngoài giờ (mở ' + hours(Q.open) + ')'));
+    st.appendChild(el('span', null, 'Giá ' + k(Qn().price) + ' một phần'));
     top.appendChild(st);
+    const mods = modsText();
+    if (mods) top.appendChild(el('div', 'hd-perk', mods));
     const d = p.day;
     top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần' + (d.away ? ' (người làm bán giùm ' + d.away + ')' : '') + ' · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '') + (d.tab ? ' · ghi sổ ' + d.tab + ' phần' : '') + (d.so ? ' · ' + d.so + ' khách không được ghi sổ nên bỏ đi' : '') + (d.plan ? ' · bao cơm ' + d.plan + ' phần' : '')));
     top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Qn().perDay) + ' khách mỗi ngày nếu đứng bán cả ngày (trưa 11h – 12h30 đông nhất). Bếp nấu tối đa ' + Qn().cookCap + ' phần một ngày' + (d.cooked ? ' (hôm nay đã nấu ' + d.cooked + ')' : '') + '. Người thuê dãy KCN càng đông, quán càng khang trang thì khách càng nhiều.'));
@@ -172,7 +185,7 @@
       if (pend) { const pe = el('span', 'pend'); pe.style.left = Math.round(100 * have / mx) + '%'; pe.style.width = Math.round(100 * pend / mx) + '%'; bar.appendChild(pe); }
       info.appendChild(bar);
       const stale = have - Qn().fresh(id);
-      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + mx + ' phần' + (pend ? ' (+' + pend + ' sáng mai)' : '') + ' · ' + x.pack + ' = ' + x.n + ' phần, ' + k(x.price)));
+      info.appendChild(el('div', 'sh-sub', 'Còn ' + have + '/' + mx + ' phần' + (pend ? ' (+' + pend + ' sáng mai)' : '') + ' · ' + x.pack + ' = ' + x.n + ' phần, ' + k(Qn().itemPrice(id)) + (Qn().itemPrice(id) > x.price ? ' (lên giá)' : '')));
       info.appendChild(el('div', 'sh-sub' + (stale ? ' warn' : ''), life ? 'Để được ' + life + ' ngày' + (stale ? ' · ' + stale + ' phần mai hư' : '') : 'Không hư'));
       row.appendChild(info);
       const step = el('div', 'sh-step');
@@ -357,7 +370,7 @@
     },
     init() {
       DTC.Render.layer('quan-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday', 'quan:plan', 'quan:lunch']);
+      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday', 'quan:plan', 'quan:lunch', 'quan:mod']);
       $('quan').addEventListener('click', e => { if (e.target.id === 'quan') close(); });
       $('btn-quan-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-quan-kho').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'kho') close(); else open('kho'); });
@@ -385,6 +398,7 @@
       DTC.on('quan:payday', o => {               // ngày lương thu sổ (xoá sổ / đòi trong tình huống q-so-no thì tình huống tự kể)
         if (o.how === 'pay') DTC.UI.toast('📒 Ngày lương: quán cơm thu sổ nợ. ' + Qn().settleText(o), 6000);
       });
+      DTC.on('quan:vs', ({ text }) => DTC.UI.toast('🧾 ' + text, 6500));
       DTC.on('quan:plan', ({ on, joined }) => { if (on) DTC.UI.toast(joined ? '🍱 ' + joined + ' người thuê dãy KCN đăng ký bao cơm tháng ở quán.' : 'Đang nhận bao cơm tháng. Chưa ai đăng ký, đầu tháng sau hỏi lại.', 4500); });
       DTC.on('quan:lunch', ({ miss, shut }) => { if (miss) DTC.UI.toast('🍱 Trưa nay ' + miss + ' người bao cơm phải nhịn: ' + (shut ? 'quán đóng cửa (mình không đứng quán, thiếu người làm).' : 'hết món.'), 5000); });
       DTC.on('month:end', () => { if (inside()) go('day', true); });

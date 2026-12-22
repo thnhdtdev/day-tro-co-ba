@@ -52,8 +52,8 @@
     // ----- Vắng chủ (Bước 2B, data/quan.js away) -----
     // Người làm bán giùm được không: Phụ bếp hôm nay đi làm + (Thu ngân hoặc mã QR khách tự trả)
     get crewOk() {
-      const QS = DTC.QuanStaff;
-      return this.own && !!QS && QS.ready && QS.has('q-muc') && (QS.has('q-thu') || this.fx.autoPay > 0);
+      const QS = DTC.QuanStaff, ok = id => !!QS && QS.ready && QS.has(id), t = this.tempCrew;   // tempCrew: người phụ tạm sau Tết (q-sau-tet)
+      return this.own && (ok('q-muc') || t) && (ok('q-thu') || this.fx.autoPay > 0 || t);
     },
     // Thiếu gì để bán giùm (bảng quán): [] = đủ
     get crewMissing() {
@@ -69,19 +69,19 @@
     get awayMul() {
       const A = this.data.away, QS = DTC.QuanStaff;
       if (!this.crewOk) return 0;
-      const cook = 1 - A.cook + A.cook * QS.eff('q-muc');
+      const cook = 1 - A.cook + A.cook * (QS.ready && QS.has('q-muc') ? QS.eff('q-muc') : 1);
       const don = QS.has('q-don') || this.fx.autoClean > 0 ? 1 : A.noDon;
       return A.mul * cook * don;
     },
     // Tiền nguyên liệu trung bình một phần (gạo + món mặn theo khách thích + rau)
     get unitCost() {
-      const it = id => this.item(id).price / this.item(id).n;
+      const it = id => this.itemPrice(id) / this.item(id).n;
       return this.items.reduce((a, id) => a + (this.item(id).dish ? this.item(id).like * it(id) : it(id)), 0);
     },
     // Ước một tháng (30 ngày, trừ ngày người làm nghỉ tuần) nếu để người làm bán giùm cả tháng: { n phần, gain lời trước lương, wages lương }
     get awayMonth() {
       const n = Math.round(Math.min(this.cookCap, this.perDay * this.awayMul) * DTC.CONFIG.time.daysPerMonth * (DTC.QuanStaff ? DTC.QuanStaff.crewShare : 1));   // trừ ngày nghỉ tuần
-      return { n, gain: Math.round(n * (this.data.price - this.unitCost) / 10000) * 10000, wages: DTC.QuanStaff ? DTC.QuanStaff.monthlyWork : 0 };
+      return { n, gain: Math.round(n * (this.price - this.unitCost) / 10000) * 10000, wages: DTC.QuanStaff ? DTC.QuanStaff.monthlyWork : 0 };
     },
     // Một khách lúc vắng chủ: múc, thu tiền liền; rác người dọn nhặt hoặc nằm lại
     awaySell() {
@@ -90,7 +90,7 @@
       if (tc.kind === 'no') { this.lost('so'); return; }
       const r = this.serveOne();
       if (!r.ok) { this.lost('het'); return; }
-      if (tc.kind === 'tab') this.sellTab(this.data.price, tc.quen); else this.sell(this.data.price);
+      if (tc.kind === 'tab') this.sellTab(this.price, tc.quen); else this.sell(this.price);
       p.day.away++;
       if (QS.has('q-don')) { if (p.trash.length && U.chance(Math.min(1, A.pick * QS.eff('q-don')))) { p.trash.shift(); DTC.emit('quan:trash', { n: p.trash.length }); } }
       else if (DTC.QuanScene && U.chance(this.data.trash.drop * this.fx.litter * A.litter)) DTC.QuanScene.litter(1);
@@ -110,13 +110,13 @@
     },
     // Giờ mở cửa (bếp nâng cấp thì mở sáng, ca đêm)
     get hours() { const o = this.data.open, f = this.fx; return [Math.min(o[0], f.openFrom || 99), Math.max(o[1], f.openTo || 0)]; },
-    open(h = DTC.Clock.hour) { const o = this.hours; return h >= o[0] && h < o[1]; },
+    open(h = DTC.Clock.hour) { const o = this.hours; return !this.shut && h >= o[0] && h < o[1]; },
     // Khách mỗi giờ game lúc h (cách B: dòng khách theo giờ). Quán càng khang trang (fame) càng đông
     rate(h = DTC.Clock.hour) {
       const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
       const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = Math.max(0, (part ? Object.keys(part.tenants || {}).length : 0) - this.planCount);   // người bao cơm tháng đã có phần riêng
-      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss) * this.tabMood;
+      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss) * this.tabMood * this.modMul;
     },
 
     // ----- Rác dưới sàn: state.quan.trash = [[x, y, kiểu]] (js/gfx/quan-scene.js xả, nhặt) -----
@@ -302,7 +302,7 @@
     packs(id, n) { return Math.ceil(n / this.item(id).n); },
     cost(items, rush) {
       let c = 0;
-      for (const [id, k] of Object.entries(items)) c += k * this.item(id).price;
+      for (const [id, k] of Object.entries(items)) c += k * this.itemPrice(id);
       return Math.round(c * (rush ? ST().rushMul : 1) / 1000) * 1000;
     },
     add(id, n) {
@@ -324,7 +324,7 @@
     serveOne(rnd = Math.random) {
       if (!this.canServe) return { ok: false };
       const cheap = DTC.state.time.day >= ST().cheapEnd;
-      const w = this.dishes.map(id => this.item(id).like * (cheap && id === 'trung' ? 2 : 1));
+      const less = this.modLess, w = this.dishes.map(id => this.item(id).like * (cheap && id === 'trung' ? 2 : 1) * (id === 'thit' ? less : 1));
       let r = rnd() * w.reduce((a, b) => a + b, 0), want = this.dishes[0];
       for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) { want = this.dishes[i]; break; } }
       let dish = want;
@@ -473,11 +473,12 @@
     lunch() {
       const p = S(), Q = this.data, P = Q.plan, pl = p.plan;
       pl.lunchDay = dayNo();
+      if (this.shut) return;                          // quán nghỉ hẳn (Tết, ngập): không tính hụt bữa
       const here = new Set(this.kcnTenants().map(t => t.id)), served = this.inside || this.crewOk;
       let meals = 0, miss = 0;
       for (const [id, x] of Object.entries(pl.list)) {
         if (!here.has(id)) { delete pl.list[id]; continue; }
-        if (served && this.open() && this.serveOne().ok) { x.meals++; meals++; pl.owed += Math.round(Q.price * P.price / 1000) * 1000; p.day.plan = (p.day.plan || 0) + 1; p.total.n++; }
+        if (served && this.open() && this.serveOne().ok) { x.meals++; meals++; pl.owed += Math.round(this.price * P.price / 1000) * 1000; p.day.plan = (p.day.plan || 0) + 1; p.total.n++; }
         else { x.miss++; miss++; }
       }
       if (meals || miss) DTC.emit('quan:lunch', { meals, miss, shut: !served });
@@ -528,6 +529,113 @@
       DTC.Situations.schedule(id, who.id, other.id, s.time.day + s.time.t + U.rand(0.1, 0.5));
     },
 
+    // ----- Tình huống của quán (Bước 4A, data/quan.js sits) -----
+    // Hiệu ứng tạm: state.quan.mods = [{ id, from, until (ngày tuyệt đối), rate, price, meat, less, shut, crew }], cùng id thì thay
+    get mods() { const p = DTC.state && DTC.state.quan, d = dayNo(); return ((p && p.mods) || []).filter(x => (x.from == null || x.from <= d) && x.until >= d); },
+    mod(id, o, days, from) {
+      const p = S(), d = dayNo();
+      p.mods = (p.mods || []).filter(x => x.id !== id).concat(Object.assign({ id, from: from != null ? d + from : null, until: d + (from || 0) + days - 1 }, o));
+      DTC.emit('quan:mod', { id });
+    },
+    unmod(id) { const p = S(); p.mods = (p.mods || []).filter(x => x.id !== id); DTC.emit('quan:mod', { id }); },
+    modsPrune() { const p = S(), d = dayNo(); if (p.mods) p.mods = p.mods.filter(x => x.until >= d); },
+    get modMul() { return this.mods.reduce((a, x) => a * (x.rate || 1), 1); },
+    get modLess() { return this.mods.reduce((a, x) => a * (x.less || 1), 1); },
+    get shut() { return this.mods.some(x => x.shut); },
+    get tempCrew() { return this.mods.some(x => x.crew); },
+    // Giá một phần (giá gốc + tăng giá tạm) · giá nhập một gói (thịt lên giá)
+    get price() { return this.data.price + this.mods.reduce((a, x) => a + (x.price || 0), 0); },
+    itemPrice(id) { const b = this.item(id).price; return id === 'thit' ? Math.round(b * this.mods.reduce((a, x) => a * (x.meat || 1), 1) / 1000) * 1000 : b; },
+    // Bán một lố n phần (xưởng đặt suất, đưa cơm tận xưởng): múc từ kho, ghi sổ một dòng. Trả số phần múc được
+    sellBatch(n, label) {
+      const p = S(), pr = this.price;
+      let k = 0;
+      while (k < n && this.serveOne().ok) k++;
+      if (k) {
+        DTC.Economy.add(k * pr, this.data.short + ': ' + label + ' (' + k + ' phần)', 'quan', false, this.data.prop);
+        p.day.n += k; p.day.rev += k * pr; p.total.n += k; p.total.rev += k * pr;
+        DTC.emit('quan:sale', { price: k * pr });
+      }
+      return k;
+    },
+    // Vệ sinh an toàn thực phẩm: còn thiếu món nào (tên) · sàn còn bao nhiêu rác
+    vsMissing() { const V = this.data.sits.veSinh; return Object.entries(V.need).filter(([id, n]) => this.lv(id) < n).map(([id, n]) => this.level(id, n).name.toLowerCase()); },
+    vsPass(withTrash) { return !this.vsMissing().length && (!withTrash || this.trash.length <= this.data.sits.veSinh.trash); },
+    // Đoàn kiểm tra: qua thì dán giấy chứng nhận (khách ×good), rớt thì phạt và hẹn sửa trong fix ngày (khách ×bad tới khi sửa xong)
+    vsInspect() {
+      const V = this.data.sits.veSinh, p = S(), miss = this.vsMissing(), dirty = this.trash.length > V.trash;
+      p.vsHoan = null;
+      if (!miss.length && !dirty) { this.mod('vsOk', { rate: V.good }, V.goodDays); return 'Đoàn đi một vòng, gật gù: “Chỗ rửa, thùng rác, tủ lạnh đủ hết. Sàn sạch.” Dán giấy chứng nhận ngay cửa, khách nhìn thấy yên tâm, tháng này quán đông hơn.'; }
+      DTC.Economy.add(-V.fine, this.data.short + ': phạt vệ sinh an toàn thực phẩm', 'quan', false, this.data.prop);
+      if (miss.length) { p.vs = { due: dayNo() + V.fix }; this.mod('vsBad', { rate: V.bad }, 999); }
+      return 'Đoàn lập biên bản, phạt ' + U.moneyShort(V.fine) + '. ' + (miss.length ? 'Còn thiếu: ' + miss.join(', ') + '. Hẹn ' + V.fix + ' ngày nữa quay lại, chưa sửa là phạt thêm ' + U.moneyShort(V.again) + '. Tin lan ra, khách ngại ghé tới khi sửa xong (vô bảng quán → Nâng cấp).' : 'Sàn đầy rác, nhớ nhặt cho sạch (có người dọn rửa thì đỡ).');
+    },
+    // Mỗi sáng: sửa xong thì hết bị đồn · tới hạn chưa sửa thì phạt thêm · hoãn kiểm tra tới ngày thì đoàn tự tới
+    vsCheck() {
+      const p = S(), V = this.data.sits.veSinh;
+      if (p.vsHoan && dayNo() >= p.vsHoan) DTC.emit('quan:vs', { text: this.vsInspect() });
+      if (!p.vs) return;
+      if (this.vsPass()) { p.vs = null; this.unmod('vsBad'); DTC.emit('quan:vs', { ok: true, text: 'Đoàn vệ sinh quay lại, quán đủ chuẩn rồi. Hết bị đồn, khách ghé lại như thường.' }); return; }
+      if (dayNo() >= p.vs.due) {
+        DTC.Economy.add(-V.again, this.data.short + ': phạt vệ sinh lần nữa (chưa sửa)', 'quan', false, this.data.prop);
+        p.vs.due = dayNo() + V.fix;
+        DTC.emit('quan:vs', { text: 'Đoàn vệ sinh quay lại, quán vẫn thiếu ' + this.vsMissing().join(', ') + '. Phạt thêm ' + U.moneyShort(V.again) + ', ' + V.fix + ' ngày nữa lại tới.' });
+      }
+    },
+    sitOwn(e, who, ctx) {
+      const X = this.data.sits, k = e.quan, say = t => { if (ctx) ctx.result = t; };
+      if (k === 'tangCa' || k === 'tangCaNua') {
+        const T = X.tangCa, want = k === 'tangCa' ? T.full : T.half;
+        const solo = !(DTC.QuanStaff && DTC.QuanStaff.has('q-muc')) && !this.tempCrew, cap = solo ? Math.min(want, T.solo) : want;
+        const got = this.sellBatch(cap, 'xưởng đặt suất tăng ca');
+        if (got >= want) {
+          if (k === 'tangCa') this.mod('tangCa', { rate: T.good }, T.days);
+          say(k === 'tangCa' ? 'Cả bếp chạy hết công suất, ' + got + ' suất giao kịp giờ. Tổ trưởng khen: “Lần sau xưởng đặt chỗ em nữa.” Tuần này công nhân rủ nhau ra quán.' : 'Giao gọn ' + got + ' suất, nhẹ nhàng. Tổ trưởng gật đầu cảm ơn.');
+        } else {
+          this.mod('tangCa', { rate: T.bad }, T.days);
+          say('Chỉ kịp ' + got + '/' + want + ' suất' + (solo && got >= cap ? ' (một mình múc không xuể, cần Phụ bếp)' : ' (hết đồ, hết sức nấu)') + '. Ca tăng ca có người nhịn đói, tuần này công nhân chê quán.');
+        }
+      } else if (k === 'thitGia' || k === 'thitBot' || k === 'thitChiu') {
+        const T = X.thit;
+        const o = k === 'thitGia' ? { meat: T.meat, price: T.up, rate: T.upRate } : k === 'thitBot' ? { meat: T.meat, less: T.less, rate: T.lessRate } : { meat: T.meat, rate: T.keepRate };
+        this.mod('thit', o, T.days);
+      } else if (k === 'tocXin') {
+        DTC.Economy.add(-this.price, this.data.short + ': miễn tiền phần cơm có tóc', 'quan', false, this.data.prop);
+        this.mod('toc', { rate: X.toc.xinRate }, X.toc.days);
+      } else if (k === 'tocDoi') { this.serveOne(); this.mod('toc', { rate: X.toc.doiRate }, X.toc.days); }
+      else if (k === 'tocCai') this.mod('toc', { rate: X.toc.caiRate }, X.toc.caiDays);
+      else if (k === 'veSinh') say(this.vsInspect());
+      else if (k === 'veSinhHoan') {
+        if (S().vsHoan || S().vsHoanUsed === DTC.state.time.m) say('Đoàn không cho hoãn nữa: ' + this.vsInspect());
+        else { S().vsHoan = dayNo() + X.veSinh.fix; S().vsHoanUsed = DTC.state.time.m; say('Đoàn đồng ý: “' + X.veSinh.fix + ' ngày nữa tụi tui quay lại.”' + (this.vsMissing().length ? ' Lo sắm cho đủ: ' + this.vsMissing().join(', ') + ' (bảng quán → Nâng cấp).' : ' Nhớ giữ sàn sạch rác.')); }
+      } else if (k === 'ngatAn') {
+        DTC.Economy.add(-X.ngat.feed, this.data.short + ': nuôi cơm cậu công nhân tới cuối tháng', 'quan', false, this.data.prop);
+        this.mod('ngat', { rate: X.ngat.rate }, X.ngat.days);
+      } else if (k === 'ngatSo') {
+        const t = S().tab || (S().tab = { quen: 0, la: 0, n: 0 });
+        t.quen += X.ngat.tab * this.data.price; t.n += X.ngat.tab;
+        DTC.emit('quan:stock');
+      } else if (k === 'ngapGiao') {
+        const N = X.ngap;
+        DTC.Economy.add(-N.cart, this.data.short + ': thuê ba gác chở cơm vô xưởng', 'quan', false, this.data.prop);
+        const got = this.sellBatch(N.deliver, 'đưa cơm tận xưởng ngày ngập');
+        this.mod('ngapHom', { rate: N.rain }, 1);
+        this.mod('ngap', { rate: N.rate }, N.days, 1);
+        say(got ? 'Mình với ba gác lội nước chở ' + got + ' suất vô tận xưởng. Công nhân vỗ tay: “Quán này chịu chơi!” Tuần sau ai cũng nhắc.' : 'Kho trống trơn, chở ba gác vô xưởng mà không có cơm. Thôi về.');
+      } else if (k === 'ngapNghi') this.mod('ngapHom', { shut: true }, 1);
+      else if (k === 'ngapMo') this.mod('ngapHom', { rate: X.ngap.rain }, 1);
+      else if (k === 'tetDong') this.mod('tet', { shut: true }, X.tet.days);
+      else if (k === 'tetBan') { this.mod('tet', { rate: X.tet.sell }, X.tet.days); this.mod('sauTetQuen', { rate: X.tet.after }, X.tet.afterDays, X.tet.days); }
+      else if (k === 'sauTetBan') { DTC.Economy.add(-X.sauTet.ban, this.data.short + ': kê bàn vỉa hè mùa sau Tết', 'quan', false, this.data.prop); this.mod('sauTet', { rate: X.sauTet.banRate }, X.sauTet.days); }
+      else if (k === 'sauTetNguoi') { DTC.Economy.add(-X.sauTet.nguoi, this.data.short + ': thuê người phụ tạm sau Tết', 'quan', false, this.data.prop); this.mod('sauTet', { rate: X.sauTet.nguoiRate, crew: true }, X.sauTet.days); }
+      else if (k === 'sauTetKe') this.mod('sauTet', { rate: X.sauTet.keRate }, X.sauTet.keDays);
+      else if (k === 'diNamNau') { DTC.Economy.add(-X.diNam.cook, this.data.short + ': đi chợ cho dì Năm nấu một bữa', 'quan', false, this.data.prop); this.mod('diNam', { rate: X.diNam.rate }, X.diNam.days); }
+      else if (k === 'diNamQua') { DTC.Economy.add(-X.diNam.gift, this.data.short + ': quà biếu dì Năm về quê', 'quan', false, this.data.prop); this.mod('diNam', { rate: X.diNam.giftRate }, X.diNam.days); }
+      else return false;
+      DTC.emit('quan:stock');
+      return true;
+    },
+
     // ----- Sang quán -----
     // Có dãy KCN từ tháng nào (ghi lần đầu thấy), đủ tháng chưa
     offerReady() {
@@ -572,6 +680,7 @@
         }
         return true;
       }
+      if (this.own && this.sitOwn(e, who, ctx)) return true;   // Bước 4A
       const p = S(), Q = D().com;
       if (e.quan === 'sang') {
         if (!this.buy()) {
@@ -595,12 +704,23 @@
       if (p.id && (p.day.n || p.day.lost || p.day.late)) DTC.emit('quan:day', { day: Object.assign({}, p.day) });
       if (p.id) { p.week = (p.week || []).concat(p.day.n + (p.day.plan || 0)).slice(-7); }
       p.day = blankDay();
-      if (p.id) { this.spoil(); this.paydayCheck(); }
+      if (p.id) { this.spoil(); this.paydayCheck(); this.modsPrune(); this.vsCheck(); }
       this.offerCheck();
       this.storyCheck();
     },
 
     // Chữ trong tình huống: {quan:gia}
-    text(f) { return f === 'gia' ? U.moneyShort(D().com.buy.price) : f === 'so' ? U.moneyShort(this.tabTotal) : DTC.QuanStaff.text(f); },
+    text(f) {
+      if (f === 'vsThieu') { const m = this.vsMissing(); return m.length ? 'Nhìn quanh, quán còn thiếu ' + m.join(', ') + '.' : 'Nhìn quanh, chỗ rửa, thùng rác, tủ lạnh đủ cả' + (this.trash.length > this.data.sits.veSinh.trash ? ', mỗi tội sàn còn rác.' : '.'); }
+      if (f === 'giaMoi') return U.moneyShort(this.data.price + this.data.sits.thit.up);
+      if (f === 'tangCa') return this.data.sits.tangCa.full;
+      if (f === 'conNau') {                          // xưởng đặt suất: hôm nay còn múc được bao nhiêu phần (bếp, gạo, món mặn)
+        const n = Math.max(0, Math.min(this.cookLeft, this.have('gao'), this.dishes.reduce((a, id) => a + this.have(id), 0)));
+        const solo = !(DTC.QuanStaff && DTC.QuanStaff.has('q-muc')) && !this.tempCrew;
+        return 'Bếp với kho hôm nay còn đủ chừng ' + n + ' phần' + (solo ? ', mà chưa có Phụ bếp thì một mình múc tối đa ' + this.data.sits.tangCa.solo + ' suất' : '') + '.';
+      }
+      if (f === 'tangCaNua') return this.data.sits.tangCa.half;
+      return f === 'gia' ? U.moneyShort(D().com.buy.price) : f === 'so' ? U.moneyShort(this.tabTotal) : DTC.QuanStaff.text(f);
+    },
   });
 })();

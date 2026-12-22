@@ -195,7 +195,25 @@ DTC.data.quan = {
     view: 0.3, viewFull: 40,
     // Chuyện ở quán (q-gap-nhau, q-to-tinh, q-gianh-ban, data/situations.js): đứng ở KCN từ ngày storyDay, mỗi tháng story khả năng có một chuyện
     story: 0.5, storyDay: 6,
-    takeaway: 0.2,                   // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
+    // Tình huống của quán (Bước 4A, data/situations.js q-…, { quan: … }; js/systems/quan.js sitEffect). Hiệu ứng tạm state.quan.mods:
+    //   rate = khách × · price = giá phần + · meat = giá thịt × · less = khách ít chọn thịt · shut = đóng cửa (người làm nghỉ không tính công).
+    sits: {
+      tangCa: { full: 40, half: 20, solo: 25, good: 1.1, bad: 0.9, days: 7 },   // xưởng đặt suất: thiếu Phụ bếp thì một mình múc tối đa solo phần
+      thit: { meat: 1.4, days: 30, up: 3000, upRate: 0.9, less: 0.4, lessRate: 0.95, keepRate: 1.05 },
+      toc: { doiRate: 0.95, caiRate: 0.8, xinRate: 1.03, days: 7, caiDays: 14 },
+      veSinh: { need: { rua: 1, thungrac: 1, kho: 1 }, trash: 3, fine: 2000000, again: 3000000, fix: 7, bad: 0.85, good: 1.1, goodDays: 30 },
+      ngat: { feed: 400000, tab: 15, rate: 1.05, days: 14 },
+      ngap: { rain: 0.5, cart: 250000, deliver: 15, rate: 1.05, days: 7 },
+      tet: { days: 14, sell: 0.35, after: 1.1, afterDays: 14 },
+      sauTet: { ban: 800000, banRate: 1.35, nguoi: 1200000, nguoiRate: 1.3, keRate: 1.15, days: 14, keDays: 7 },
+      diNam: { cook: 300000, rate: 1.2, gift: 500000, giftRate: 1.05, days: 7 },
+      // Tên hiện trong bảng quán: [khách tăng, khách giảm, đóng cửa]
+      names: { tangCa: ['Xưởng khen vụ giao suất tăng ca', 'Công nhân chê vụ giao thiếu suất'], thit: ['Thịt heo lên giá', 'Thịt heo lên giá'],
+        toc: ['Khách khen chủ biết điều', 'Clip sợi tóc trong cơm'], vsOk: ['Giấy chứng nhận vệ sinh'], vsBad: ['Bị phạt vệ sinh', 'Bị phạt vệ sinh'],
+        ngat: ['Tiếng quán có tâm'], ngapHom: ['Mưa ngập', 'Mưa ngập', 'Nghỉ vì ngập'], ngap: ['Vụ chở cơm vô xưởng'],
+        tet: ['Tết', 'Tết vắng khách', 'Nghỉ Tết'], sauTetQuen: ['Khách nhớ quán bán Tết'], sauTet: ['Sau Tết người mới lên'], diNam: ['Dì Năm ghé quán'] },
+    },
+    takeaway: 0.2,                  // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi
     waitPay: 10,                     // đứng quầy chờ trả tiền quá lâu thì để tiền lại trên quầy rồi đi (vẫn thu, nhưng bực)

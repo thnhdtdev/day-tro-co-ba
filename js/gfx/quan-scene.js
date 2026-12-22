@@ -407,7 +407,7 @@
   }
   // Thu tiền một khách đang đứng quầy (auto: khách tự quét mã)
   function collect(p, late, auto) {
-    const price = Q().price;
+    const price = DTC.Quan.price;
     if (p.tab) {                                            // ghi sổ: không có tiền, hẹn ngày lương
       DTC.Quan.sellTab(price, p.tab.quen);
       DTC.Sound.play('click');

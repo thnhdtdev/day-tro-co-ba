@@ -852,6 +852,87 @@ DTC.data.situations = [
       { label: 'Kệ', lazy: true, effects: [{ rel: -2, to: 'other' }, { happy: -1 }, { happy: -1, to: 'other' }], result: 'Hai người cự nhau tới lúc bể cái chén. Về dãy trọ gặp nhau cũng không thèm chào.' },
     ],
   },
+  // Quán cơm Bước 4A: chuyện của quán (KICH-BAN-QUAN.md A10). area 'kcn' + quan: true = đã sang quán (đủ quanMonths tháng);
+  //   bốc như tình huống khu, vắng chủ thì quản lý dãy KCN gọi. Hệ quả { quan: … } ở js/systems/quan.js sitOwn, số ở data/quan.js sits.
+  {
+    id: 'q-tang-ca', area: 'kcn', quan: true, title: 'Xưởng đặt suất tăng ca', who: 'none', cooldown: 2, deadline: 2,
+    say: 'Tổ trưởng xưởng may chạy vô quán, mồ hôi nhễ nhại: “Chủ quán ơi, chiều nay xưởng tăng ca đột xuất, cần {quan:tangCa} suất cơm giao tận xưởng trước 5 giờ. Làm kịp không?” {quan:conNau}',
+    choices: [
+      { label: 'Nhận hết {quan:tangCa} suất', effects: [{ quan: 'tangCa' }], result: '' },
+      { label: 'Nhận {quan:tangCaNua} suất thôi', effects: [{ quan: 'tangCaNua' }], result: '' },
+      { label: 'Từ chối, bếp không kịp', lazy: true, effects: [], result: 'Tổ trưởng chép miệng đi tìm quán khác. Thôi, an toàn.' },
+    ],
+  },
+  {
+    id: 'q-gia-thit', area: 'kcn', quan: true, title: 'Giá thịt heo tăng vọt', who: 'none', cooldown: 8, deadline: 3,
+    say: 'Mối thịt ở chợ đầu mối nhắn: “Tháng này heo hơi lên giá, thịt tăng 40% nha chủ quán.” Thịt kho trứng là món bán chạy nhất. Làm sao đây?',
+    choices: [
+      { label: 'Tăng giá phần lên {quan:giaMoi}', effects: [{ quan: 'thitGia' }], result: 'Bảng giá sửa lại. Công nhân lầm bầm: “Lương không lên mà cơm lên.” Tháng này ít khách hơn chút, mà phần nào cũng lời.' },
+      { label: 'Bớt thịt, thêm trứng đậu', effects: [{ quan: 'thitBot' }], result: 'Thịt kho cắt miếng nhỏ lại, thêm trứng với đậu hũ. Khách ít chọn thịt hẳn, có người chê “thịt mỏng như lá lúa”.' },
+      { label: 'Giữ giá, chịu lời mỏng một tháng', lazy: true, effects: [{ quan: 'thitChiu' }], result: 'Giá cũ, phần cũ. Lời mỗi phần mỏng lại, mà công nhân biết chuyện: “Quán này không ép tụi mình.” Khách quen ghé đều hơn.' },
+    ],
+  },
+  {
+    id: 'q-toc', area: 'kcn', quan: true, title: 'Sợi tóc trong dĩa cơm', who: 'none', cooldown: 4, deadline: 2,
+    say: 'Một cô công nhân la lên: “Trời ơi có sợi tóc trong cơm nè!” Bàn bên cạnh rút điện thoại ra quay clip. Cả quán im phăng phắc nhìn về phía chủ quán.',
+    choices: [
+      { label: 'Xin lỗi, miễn tiền phần này', effects: [{ quan: 'tocXin' }], result: 'Mình cúi đầu xin lỗi, không lấy tiền, hứa đội mũ trùm tóc. Cô công nhân dịu lại, người quay clip cũng tắt máy. Có người còn khen chủ quán biết điều.' },
+      { label: 'Đổi phần mới', lazy: true, effects: [{ quan: 'tocDoi' }], result: 'Mình bưng phần mới ra. Cô ăn xong đi, nhưng clip vẫn lên nhóm “Công nhân KCN Bến Lúa”. Tuần này khách hơi ngại.' },
+      { label: 'Cãi: “Tóc của cô chớ đâu”', effects: [{ quan: 'tocCai' }, { local: { chuLam: -2 } }], result: 'Hai bên cãi tay đôi. Clip “chủ quán cãi khách” chia sẻ khắp xưởng, hai tuần liền quán vắng hoe. Chú Lâm lắc đầu.' },
+    ],
+  },
+  {
+    id: 'q-ve-sinh', area: 'kcn', quan: true, quanMonths: 1, title: 'Đoàn kiểm tra vệ sinh thực phẩm', who: 'none', cooldown: 6, deadline: 2,
+    say: 'Ba người mặc áo xanh, cầm bìa hồ sơ bước vô quán: “Đoàn kiểm tra vệ sinh an toàn thực phẩm phường. Cho tụi tui xem bếp, chỗ rửa chén, tủ đựng đồ tươi.” {quan:vsThieu}',
+    choices: [
+      { label: 'Mời đoàn vô kiểm tra', effects: [{ quan: 'veSinh' }], result: '' },
+      { label: 'Xin hoãn một tuần', lazy: true, effects: [{ quan: 'veSinhHoan' }], result: '' },
+    ],
+  },
+  {
+    id: 'q-ngat', area: 'kcn', quan: true, once: true, title: 'Cậu công nhân xỉu trước quán', who: 'none', deadline: 2,
+    say: 'Trưa nắng, một cậu công nhân trẻ đứng xếp hàng bỗng xỉu ngay cửa quán. Tỉnh lại, cậu lí nhí: “Em nhịn bữa trưa cả tuần nay, để dồn tiền gửi về quê cho má mổ mắt…”',
+    choices: [
+      { label: 'Cho ăn miễn phí tới cuối tháng', effects: [{ quan: 'ngatAn' }, { local: { chuLam: 3 } }, { happy: 2, to: 'all' }], result: 'Mình dặn cả quán: “Cậu này ăn khỏi trả tới cuối tháng.” Cậu khóc. Chuyện lan khắp xưởng, mấy tuần sau người ta rủ nhau ra quán “ủng hộ quán có tâm”.' },
+      { label: 'Cho ghi sổ dài, có tiền thì trả', effects: [{ quan: 'ngatSo' }, { local: { chuLam: 1 } }], result: 'Mình mở sổ: ăn trước, khi nào lương về rồi trả. Cậu cảm ơn rối rít. Sổ nợ quán dày thêm chút.' },
+      { label: 'Gọi tổ trưởng tới đón', lazy: true, effects: [], result: 'Tổ trưởng chở cậu về phòng trọ. Chuyện người ta, mình cũng không biết làm sao hơn.' },
+    ],
+  },
+  {
+    id: 'q-mua-ngap', area: 'kcn', quan: true, cal: [6, 7, 8, 9, 10], cooldown: 2, title: 'Mưa ngập trước quán', who: 'none', deadline: 1,
+    say: 'Mưa từ sáng tới trưa không dứt, nước ngập ngang bánh xe trước quán. Công nhân kẹt trong xưởng, không ai lội ra ăn trưa được. Nồi cơm vẫn bốc khói.',
+    choices: [
+      { label: 'Chở cơm vô xưởng bằng ba gác', effects: [{ quan: 'ngapGiao' }], result: '' },
+      { label: 'Vẫn mở, ai lội ra thì bán', lazy: true, effects: [{ quan: 'ngapMo' }], result: 'Quán mở mà lèo tèo vài người lội nước ra. Hôm nay bán được nửa ngày thường.' },
+      { label: 'Nghỉ một buổi', effects: [{ quan: 'ngapNghi' }], result: 'Kéo cửa cuốn, cho người làm về sớm. Đồ tươi còn trong tủ, mai bán tiếp.' },
+    ],
+  },
+  {
+    id: 'q-tet', area: 'kcn', quan: true, cal: [1], cooldown: 10, weight: 12, title: 'Tết, khu công nghiệp vắng hoe', who: 'none', deadline: 3,
+    say: 'Gần Tết, xưởng cho nghỉ, công nhân xách giỏ về quê. Đường trước quán vắng tanh, chỉ còn mấy người ở lại trực xưởng hoặc không đủ tiền vé xe về.',
+    choices: [
+      { label: 'Đóng quán 2 tuần ăn Tết', lazy: true, effects: [{ quan: 'tetDong' }], result: 'Kéo cửa cuốn, dán giấy “Nghỉ Tết, mùng 10 mở lại”. Người làm về quê, khỏi trả lương mấy ngày nghỉ.' },
+      { label: 'Mở bán cho người ở lại', effects: [{ quan: 'tetBan' }, { happy: 3, to: 'all' }, { local: { chuLam: 3 } }], result: 'Quán lèo tèo vài bàn, mà người ở lại ăn mà rưng rưng: “Tết xa nhà còn có chỗ ăn cơm nóng.” Ra Giêng họ kể cho cả xưởng nghe.' },
+    ],
+  },
+  {
+    id: 'q-sau-tet', area: 'kcn', quan: true, cal: [2], cooldown: 10, weight: 12, title: 'Sau Tết người mới lên đông', who: 'none', deadline: 3,
+    say: 'Ra Giêng, xưởng tuyển thêm người, công nhân mới từ quê lên đông nghẹt. Giờ trưa khách đứng tràn ra vỉa hè chờ chỗ ngồi, có người chờ không nổi bỏ đi.',
+    choices: [
+      { label: 'Kê thêm bàn vỉa hè', cost: 800000, effects: [{ quan: 'sauTetBan' }], result: 'Mấy bộ bàn nhựa kê dọc vỉa hè dưới tán cây. Hai tuần liền quán đông nghẹt mà ai cũng có chỗ.' },
+      { label: 'Thuê người phụ tạm 2 tuần', cost: 1200000, effects: [{ quan: 'sauTetNguoi' }], result: 'Cô em họ của dì Năm qua phụ hai tuần: múc nhanh, thu tiền giùm. Mình đi đâu thì cô vẫn đứng bán.' },
+      { label: 'Kệ, ai chờ được thì chờ', lazy: true, effects: [{ quan: 'sauTetKe' }], result: 'Quán đông hơn chút, mà nhiều người chờ không nổi bỏ qua quán khác.' },
+    ],
+  },
+  {
+    id: 'q-di-nam-ve', area: 'kcn', quan: true, quanMonths: 3, once: true, face: 'diNam', title: 'Dì Năm lên thăm quán cũ', who: 'none', deadline: 3,
+    say: 'Dì Năm từ quê lên, xách theo bịch xoài: “Dì nhớ quán quá con ơi! Để coi con bán sao rồi.” Dì đi một vòng, rờ cái nồi, ngó cái tủ cơm, mắt rưng rưng.',
+    choices: [
+      { label: 'Mời dì nấu một bữa', cost: 300000, effects: [{ quan: 'diNamNau' }, { happy: 1, to: 'all' }, { local: { chuLam: 2 } }], result: 'Dì nấu nồi cá kho tộ với canh chua y như hồi trước. Khách cũ nghe tin kéo tới, có người ăn mà khóc: “Đúng vị dì Năm rồi!” Cả tuần sau quán đông hẳn.' },
+      { label: 'Biếu dì ít quà về quê', cost: 500000, cost: 500000, effects: [{ quan: 'diNamQua' }], result: 'Dì cầm quà, nắm tay mình: “Con giữ quán vậy là dì yên tâm rồi.” Dì đi khoe khắp xóm cũ, khách quen ghé thăm quán nhiều hơn.' },
+      { label: 'Mời dì ly trà rồi lo bán', lazy: true, effects: [], result: 'Dì ngồi uống trà, kể chuyện quán hồi xưa một hồi rồi đón xe về.' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,
