@@ -55,7 +55,8 @@
     if (sit.needEmpty && DTC.Viewing.emptyRooms('one').length < (sit.needEmpty === true ? 1 : sit.needEmpty)) return false;
     if (sit.area && !(DTC.Props.ready && DTC.Props.cur === sit.area)) return false;   // Chương 4 Bước 4B: tình huống riêng khu (dãy đó)
     if (sit.cal && !sit.cal.includes(DTC.Clock.month)) return false;                  // tháng lịch (1–12)
-    if (sit.quan && !(DTC.Quan && DTC.Quan.sitOk(sit))) return false;   // quán theo khu (KICH-BAN-QUAN.md): đã sang quán đủ quanMonths tháng, chuyện chị Lụa…
+    if (sit.quan && !(DTC.Quan && DTC.Quan.sitOk(sit))) return false;
+    if (sit.cafe && !(DTC.Cafe && DTC.Cafe.sitOk(sit))) return false;   // cà phê sách Làng ĐH (Bước 6D2): đã sang quán, mùa thi, còn giữ kệ…   // quán theo khu (KICH-BAN-QUAN.md): đã sang quán đủ quanMonths tháng, chuyện chị Lụa…
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
     if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;

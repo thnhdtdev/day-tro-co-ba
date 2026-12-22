@@ -990,6 +990,86 @@ DTC.data.situations = [
       { label: 'Không ký', lazy: true, effects: [{ quan: 'dealKhong' }], result: '' },
     ],
   },
+  // Cà phê sách Bước 6D2: chuyện của quán (KICH-BAN-QUAN.md B8). area 'dh' + cafe: true = đã sang quán (đủ cafeMonths tháng; shelf: còn giữ kệ;
+  //   thi: đang mùa thi; noGen: chưa có máy phát; khaiOk: ông Khải còn ghé). Bốc như tình huống khu, vắng chủ thì quản lý dãy Làng ĐH gọi.
+  //   Hệ quả { cafe: … } ở js/systems/cafe.js sitOwn, số ở data/cafe.js sits.
+  {
+    id: 'qs-mot-ly', area: 'dh', cafe: true, cal: [3, 4, 5, 6, 8, 9, 10, 11, 12], cooldown: 3, title: 'Sáu người, hai ly trà đá', who: 'none', deadline: 2,
+    say: 'Một nhóm sáu bạn chiếm trọn bàn dài từ 8 giờ sáng, gọi đúng hai ly trà đá, cắm sạc đủ sáu cái laptop. Giờ đã xế chiều, khách khác tới đứng ngó rồi đi vì hết bàn.',
+    choices: [
+      { label: 'Nhắc khéo gọi thêm', effects: [{ cafe: 'motLyNhac' }], result: '' },
+      { label: 'Tính tiền giờ cho nhóm này ({cafe:motLyGio})', effects: [{ cafe: 'motLyGio' }], result: 'Nhóm trưởng móc ví trả, mặt hơi xị: “Dạ… tại tụi em ôn thi.” Mấy bạn dọn đồ về, bàn dài trống cho khách mới. Tối đó trên nhóm lớp có người than quán tính toán.' },
+      { label: 'Kệ, khách quen mà', lazy: true, effects: [{ cafe: 'motLyKe' }], result: 'Nhóm ngồi tới tối, bàn dài coi như mất cả ngày. Mà mấy bạn quý quán, tuần sau dắt thêm bạn tới.' },
+    ],
+  },
+  {
+    id: 'qs-cup-dien', area: 'dh', cafe: true, thi: true, noGen: true, cooldown: 4, title: 'Cúp điện đúng mùa thi', who: 'none', deadline: 1,
+    say: 'Sáng nay điện lực cắt điện cả khu tới tối để sửa đường dây. Đúng mùa thi, sinh viên ôm laptop đứng trước quán hỏi: “Quán còn chỗ có điện không chị?”',
+    choices: [
+      { label: 'Mua máy phát', cost: 8000000, effects: [{ cafe: 'cupMay' }], result: 'Máy phát nổ giòn sau quán. Cả khu tối om, chỉ quán mình sáng đèn, wifi chạy. Sinh viên kéo nhau tới kín chỗ, có bạn ngồi ké bậc thềm. Từ giờ cúp điện khỏi lo.' },
+      { label: 'Thắp nến, ai ngồi thì ngồi', lazy: true, effects: [{ cafe: 'cupNen' }], result: 'Nến cắm trong ly thuỷ tinh, nhìn cũng xinh, mà laptop hết pin là khách về. Hôm nay vắng hơn nửa.' },
+      { label: 'Đóng cửa hôm nay', effects: [{ cafe: 'cupDong' }], result: 'Kéo cửa cuốn, dán giấy “Cúp điện, mai mở”. Người làm được nghỉ một ngày.' },
+    ],
+  },
+  {
+    id: 'qs-open-mic', area: 'dh', cafe: true, cafeMonths: 1, cal: [3, 4, 5, 8, 9, 10, 11], cooldown: 5, title: 'Câu lạc bộ âm nhạc xin mượn quán', who: 'none', deadline: 3,
+    say: 'Mấy bạn câu lạc bộ guitar của trường ôm đàn ghé quán: “Tối thứ Bảy này cho tụi em làm đêm nhạc acoustic ở quán nha chị? Tụi em rủ cả khoa tới, ai hát cũng được.”',
+    choices: [
+      { label: 'Cho mượn quán miễn phí', effects: [{ cafe: 'micFree' }], result: '' },
+      { label: 'Cho mượn, thu phí {cafe:micPhi}', effects: [{ cafe: 'micPhi' }], result: '' },
+      { label: 'Không cho, quán để học', lazy: true, effects: [], result: 'Mấy bạn gật đầu, qua quán khác hỏi. Tối thứ Bảy quán vẫn yên tĩnh như thường.' },
+    ],
+  },
+  {
+    id: 'qs-quen-laptop', area: 'dh', cafe: true, cooldown: 8, title: 'Khách quên laptop', who: 'none', deadline: 2,
+    say: 'Dọn bàn cuối ngày thấy một cái laptop còn dán đầy sticker câu lạc bộ, chủ nó về mất rồi. Vừa cất vô quầy thì có một cậu tới: “Laptop của em đó chị, đưa em.” Cậu không nhớ mật khẩu máy, ấp úng không nói được hình nền.',
+    choices: [
+      { label: 'Giữ lại, chờ chủ thật', lazy: true, effects: [{ cafe: 'laptopGiu' }], result: '' },
+      { label: 'Chụp hình đăng nhóm trường tìm chủ', effects: [{ cafe: 'laptopDang' }], result: 'Bài đăng nổi trên nhóm “Sinh viên Làng Đại Học”. Chưa tới một tiếng, cô chủ thật chạy tới, đọc đúng mật khẩu. Ai cũng nhắc tên quán.' },
+      { label: 'Đưa cho cậu kia cho xong', effects: [{ cafe: 'laptopDua' }], result: '' },
+    ],
+  },
+  {
+    id: 'qs-to-tinh', area: 'dh', cafe: true, cafeMonths: 1, cal: [2, 3, 4, 5, 8, 9, 10, 11, 12], cooldown: 6, title: 'Nhờ quán giúp tỏ tình', who: 'none', deadline: 2,
+    say: 'Một cậu hay ngồi bàn đơn sát cửa sổ ghé quầy, nói nhỏ: “Chị ơi, bạn nữ hay ngồi bàn bên cạnh em đó… mai là sinh nhật bạn ấy. Chị giúp em tắt đèn, bật bài nhạc, em mang bánh ra được không?”',
+    choices: [
+      { label: 'Giúp, chuẩn bị nến với nhạc', cost: 200000, effects: [{ cafe: 'toTinh' }], result: 'Tối hôm sau đèn tắt, bài nhạc vang lên, cậu bưng bánh có nến ra. Bạn nữ che mặt rồi gật đầu, cả quán vỗ tay. Có người quay clip “quán cà phê se duyên”.' },
+      { label: 'Từ chối khéo, quán đông khách học', lazy: true, effects: [], result: 'Cậu gãi đầu: “Dạ, vậy em hẹn bạn ra công viên.” Quán vẫn yên.' },
+    ],
+  },
+  {
+    id: 'qs-sach-quy', area: 'dh', cafe: true, cafeMonths: 2, shelf: true, khaiOk: true, once: true, face: 'ongKhai', title: 'Ông Khải tặng sách quý', who: 'none', deadline: 3,
+    say: 'Ông Khải ghé quán, lấy trong túi vải ra một cuốn sách bìa da đã ngả vàng: “Bản in năm 1952, ông giữ mấy chục năm. Con giữ kệ sách cho ông, ông tặng con. Có người trả mấy triệu đó, mà ông mong con để đây cho tụi nhỏ ngắm.”',
+    choices: [
+      { label: 'Trưng ở quầy, có tủ kính', lazy: true, effects: [{ cafe: 'sachTrung' }], result: 'Cuốn sách nằm trong tủ kính nhỏ cạnh quầy, có tấm thiệp ông Khải viết tay. Sinh viên tới chụp hình, quán có tiếng là “quán có sách cổ”.' },
+      { label: 'Bán được giá ({cafe:sachGia})', effects: [{ cafe: 'sachBan' }], result: 'Một người sưu tầm trả tiền mặt ngay. Ông Khải nghe tin, im lặng lâu lắm. Từ đó ông không ghé quán nữa.' },
+    ],
+  },
+  {
+    id: 'qs-review-tiktok', area: 'dh', cafe: true, cafeMonths: 1, cal: [3, 4, 5, 8, 9, 10, 11, 12], cooldown: 10, title: 'Quay TikTok “quán học bài chill”', who: 'none', deadline: 2,
+    say: 'Một bạn mang theo đèn với chân máy, hỏi xin quay clip “Quán học bài chill ở Làng Đại Học”: quay quầy pha chế, góc sách, khách ngồi học. “Clip lên xu hướng là quán đông lắm á chị.”',
+    choices: [
+      { label: 'Cho quay', effects: [{ cafe: 'tiktok' }], result: '' },
+      { label: 'Không cho, sợ làm phiền khách', lazy: true, effects: [], result: 'Bạn TikToker hơi tiếc, quay mặt tiền rồi đi. Khách học bài thở phào.' },
+    ],
+  },
+  {
+    id: 'qs-thi-xong', area: 'dh', cafe: true, cal: [1, 7], cooldown: 5, title: 'Thi xong, cả lớp xin làm tiệc', who: 'none', deadline: 2,
+    say: 'Mùa thi vừa xong, lớp trưởng một lớp ghé quán: “Tối nay lớp em {cafe:thiXongN} đứa muốn làm tiệc xả hơi ở quán, ăn uống hát hò tới khuya. Chị cho tụi em thuê trọn quán được không?”',
+    choices: [
+      { label: 'Bao trọn quán ({cafe:thiXongBao})', effects: [{ cafe: 'thiBao' }], result: '' },
+      { label: 'Nhận, chừa khu yên lặng cho khách học', effects: [{ cafe: 'thiChua' }], result: '' },
+      { label: 'Không nhận', lazy: true, effects: [], result: 'Lớp trưởng gật đầu: “Dạ, tụi em đi karaoke vậy.” Tối đó quán vẫn yên.' },
+    ],
+  },
+  {
+    id: 'qs-co-hoa', area: 'dh', cafe: true, cafeMonths: 1, once: true, face: 'coHoa', title: 'Cô Hoa muốn gửi cơm hộp', who: 'none', deadline: 3,
+    say: 'Cô Hoa cơm tấm đầu ngõ ghé quán: “Con ơi, tụi sinh viên ngồi học cả ngày, trưa đói bụng toàn chạy ra quán cô. Hay cô gửi cơm hộp bán trong quán con, bán được hộp nào cô chia con phần đó?”',
+    choices: [
+      { label: 'Hợp tác, chia tiền mỗi hộp', effects: [{ cafe: 'coHoaCo' }, { local: { coHoa: 5 } }], result: 'Mỗi trưa cô Hoa mang một thùng cơm hộp còn nóng qua. Sinh viên khỏi phải bỏ chỗ đi ăn, mình có thêm chút tiền. Có điều quán hơi có mùi cơm, khách đọc sách ít hơn chút.' },
+      { label: 'Thôi cô, giữ quán sạch mùi', lazy: true, effects: [{ local: { coHoa: -3 } }], result: 'Cô Hoa cười: “Ừ, quán sách mà, cô hiểu.” Mà mấy bữa sau cô chào mình hơi nhạt.' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,

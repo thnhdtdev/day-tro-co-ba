@@ -145,6 +145,23 @@ DTC.data.cafe = {
     } },
   },
 
+  // ----- Tình huống quán (Bước 6D2, data/situations.js qs-…, hệ quả { cafe: … } ở js/systems/cafe.js sitOwn) -----
+  //   Hiệu ứng tạm state.cafe.mods [{ id, name, from, until (ngày liên tục), rate, sit, shut }]; days số ngày; rate khách ×.
+  sits: {
+    names: { motLy: 'Nhóm 6 người ngồi lì', motLyBuc: 'Nhóm bị nhắc lên mạng chê', motLyGio: 'Khách kể chuyện quán tính giờ', motLyQuen: 'Nhóm khách quen kéo bạn tới',
+      cupDien: 'Cúp điện', mayPhat: 'Cả khu tối om, quán có máy phát', nen: 'Ngồi học dưới ánh nến', openMic: 'Đêm nhạc vừa rồi, quán nổi', laptop: 'Được khen trả laptop', laptopNhom: 'Được nhắc tên trên nhóm trường',
+      laptopSai: 'Đưa nhầm laptop, bị chê', toTinh: 'Clip tỏ tình ở quán', tiktok: 'Clip TikTok nổi', tiktokNhe: 'Clip TikTok', thiXong: 'Lớp kể chuyện tiệc ở quán', thiXongBao: 'Bao quán làm tiệc', thiXongOn: 'Tiệc ồn, khách học về' },
+    motLy: { n: 6, nhacOk: 0.6, nhacMore: 4, buc: 0.92, bucDays: 7, gioH: 10, gioFee: 2000, gio: 0.96, gioDays: 7, ke: 0.85, quen: 1.05, quenDays: 20 },
+    cupDien: { gen: 8000000, genRate: 1.4, genDays: 2, nen: 0.6, nenSit: 0.6 },
+    openMic: { free: 30, freeRate: 1.08, freeDays: 14, fee: 300000, feeSell: 20, feeRate: 1.04, feeDays: 7 },
+    laptop: { keep: 1.05, keepDays: 14, tip: 200000, post: 1.08, postDays: 7, wrong: 3000000, wrongRate: 0.9, wrongDays: 10 },
+    toTinh: { cost: 200000, rate: 1.08, days: 14 },
+    sachQuy: { fame: 3, price: 6000000, afterMonths: 2 },
+    tiktok: { base: 0.35, perUp: 0.03, rate: 1.4, days: 30, soft: 1.08, softDays: 10 },
+    thiXong: { n: 25, sell: 2, bao: 800000, baoDays: 1, rate: 1.05, rateDays: 14, on: 0.8 },
+    coHoa: { share: 0.12, gain: 8000, doc: 0.9, than: 5, no: -3 },
+  },
+
   // ----- Nâng cấp từng món (Bước 6B). Như quán cơm: mỗi cấp cần bán đủ `need` món (ly + đồ ăn) và tiền. fx (Cafe.fx gộp):
   //   fame +% khách · patience khách chờ gọi món thêm mấy giây · more thêm tỉ lệ gọi thêm · pieces mở bàn rời (pieces.from) ·
   //   plug ổ điện tới cấp · wifi số laptop chạy êm · cool cấp mát (hot) · menu mở món (menu.from) · doc khách đọc sách ×doc ·
