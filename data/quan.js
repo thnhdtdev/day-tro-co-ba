@@ -147,6 +147,16 @@ DTC.data.quan = {
     ],
     // Xe giao cơm: giờ đi (at), giờ về (back); khách ở xưởng mỗi ngày bằng deliver × demand (ngẫu nhiên)
     cart: { at: 10.5, back: 12, demand: [0.8, 1] },
+    // Hợp đồng suất ăn với xưởng (Bước 5B, tình huống q-hop-dong-xuong). Từ hạng quán rank, mỗi hạng ký tối đa max[hạng] xưởng.
+    //   Đứng ở KCN từ ngày day thì quản đốc xưởng còn trống tới hỏi (mỗi tháng một lần). Ký: mỗi ngày giao n suất lúc at giờ (lấy kho, tính vào phần nấu),
+    //   giá price, cuối tháng xưởng trả một lần; ký months tháng. Mặc cả lên haggle: haggleP khả năng chịu, không thì họ đi (chờ cool tháng).
+    //   Bếp không có ai nấu (mình không đứng quán, không có Phụ bếp) hay thiếu đồ thì giao thiếu; một tháng thiếu missMax lần là xưởng huỷ (chờ cool tháng).
+    //   Quán nghỉ (Tết, ngập) thì xưởng cũng nghỉ, không tính thiếu.
+    deal: { rank: 4, max: { 4: 1, 5: 2 }, day: 3, at: 10, price: 22000, haggle: 25000, haggleP: 0.5, months: 3, missMax: 3, cool: 3,
+      firms: [
+        { id: 'may', name: 'Xưởng may Thành Công', boss: 'chị Hoa quản đốc', xung: 'chị', n: 30 },
+        { id: 'giay', name: 'Xưởng giày Phú Mỹ', boss: 'anh Tín quản đốc', xung: 'anh', n: 25 },
+      ] },
     // Bố trí (Bước 1C, js/gfx/quan-scene.js): kéo bàn (cả 4 ghế) và quạt đứng. Toạ độ trong quán (rộng 408, gian bên phải từ x 252)
     layout: {
       tables: [[32, 124], [78, 124], [32, 162], [78, 162], [124, 124], [124, 162], [32, 86], [78, 86], [270, 124], [316, 124], [270, 162], [316, 162], [362, 124], [362, 162]],   // chỗ mặc định, theo thứ tự mở (Số bàn); 9–14 ở gian bên phải

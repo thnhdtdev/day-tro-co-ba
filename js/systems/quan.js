@@ -25,7 +25,7 @@
   const U = DTC.util;
   const D = () => DTC.data.quan;
   const S = () => DTC.state.quan;
-  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0, tab: 0, so: 0, plan: 0, cart: 0 });
+  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0, tab: 0, so: 0, plan: 0, cart: 0, deal: 0 });
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const ST = () => DTC.Quan.data.stock;
   const r50k = n => Math.round(n / 50000) * 50000;
@@ -37,14 +37,14 @@
 
     init() {
       DTC.on('day:start', () => this.dayStart());
-      DTC.on('prop:change', () => { this.offerCheck(); this.storyCheck(); this.luaCheck(); });
-      DTC.on('month:start', () => { this.planMonth(); this.luaMonth(); });
+      DTC.on('prop:change', () => { this.offerCheck(); this.storyCheck(); this.luaCheck(); this.dealCheck(); });
+      DTC.on('month:start', () => { this.planMonth(); this.luaMonth(); this.dealMonth(); });
       DTC.on('money:change', ({ amount, cat, prop }) => {   // lời lỗ quán tháng này (hùn chị Lụa chia đôi)
         const p = DTC.state && DTC.state.quan;
         if (cat === 'quan' && p && p.id && !capital && prop === this.data.prop) (p.mon = p.mon || { net: 0 }).net += amount;
       });
       DTC.on('quan:buy', () => setTimeout(() => this.luaCheck(), 50));
-      DTC.on('month:end', () => this.planCollect());
+      DTC.on('month:end', () => { this.planCollect(); this.dealPay(); });
       DTC.on('tenant:out', ({ tenant }) => { if (DTC.state.quan && DTC.state.quan.plan && DTC.Props.cur === this.data.prop) delete DTC.state.quan.plan.list[tenant.id]; });
     },
 
@@ -237,6 +237,96 @@
       const got = this.sellBatch(want, 'xe giao cơm vô xưởng');
       p.day.cart = got;
       DTC.emit('quan:cart', { n: got, want, why: got < want ? 'het' : null });
+    },
+    // ----- Hợp đồng suất ăn với xưởng (Bước 5B, data/quan.js deal) -----
+    // state.quan.deals = [{ firm, n, price, from, until (tháng cuối), days, got, owed, miss, missM }] · dealCool { firm: tháng hết chờ } · dealAsk { firm } · dealAskM
+    get deals() { const p = DTC.state && DTC.state.quan; return (p && p.deals) || []; },
+    firm(id) { return this.data.deal.firms.find(f => f.id === id) || null; },
+    get dealMax() { return this.data.deal.max[this.rank] || 0; },
+    // Xưởng còn có thể tới hỏi: chưa ký, hết thời gian chờ
+    get dealFree() {
+      const p = S(), m = DTC.state.time.m, cool = p.dealCool || {};
+      return this.data.deal.firms.filter(f => !this.deals.some(d => d.firm === f.id) && !(cool[f.id] > m));
+    },
+    get dealOwed() { return this.deals.reduce((a, d) => a + d.owed, 0); },
+    // Quản đốc tới hỏi: hạng đủ, còn chỗ ký, đứng ở KCN từ ngày day, mỗi tháng một lần
+    dealCheck() {
+      const p = DTC.state && DTC.state.quan, s = DTC.state, D = this.data.deal;
+      if (!p || !p.id || !DTC.Props.ready || DTC.Props.cur !== this.data.prop || s.time.day < D.day || p.dealAskM === s.time.m) return;
+      if (this.deals.length >= this.dealMax || DTC.Situations.waiting('q-hop-dong-xuong')) return;
+      const f = this.dealFree[0];
+      if (!f) return;
+      p.dealAskM = s.time.m; p.dealAsk = { firm: f.id };
+      DTC.Situations.schedule('q-hop-dong-xuong', null, null, s.time.day + s.time.t + 0.05);
+    },
+    dealSign(firmId, price) {
+      const p = S(), D = this.data.deal, f = this.firm(firmId), m = DTC.state.time.m;
+      (p.deals = p.deals || []).push({ firm: f.id, n: f.n, price, from: m, until: m + D.months - 1, days: 0, got: 0, owed: 0, miss: 0, missM: m });
+      DTC.emit('quan:deal', { kind: 'sign', firm: f.id });
+    },
+    dealCoolDown(firmId) { const p = S(); (p.dealCool = p.dealCool || {})[firmId] = DTC.state.time.m + this.data.deal.cool; },
+    // Mỗi ngày lúc deal.at: nấu, giao n suất mỗi xưởng (bếp phải có người: mình đứng quán / Phụ bếp / người phụ tạm)
+    dealDeliver() {
+      const p = S(), D = this.data.deal, m = DTC.state.time.m;
+      p.dealDay = dayNo();
+      if (this.shut) return;
+      const QS = DTC.QuanStaff, cook = this.inside || (QS && QS.ready && QS.has('q-muc')) || this.tempCrew;
+      for (const d of p.deals.slice()) {
+        if (d.missM !== m) { d.missM = m; d.miss = 0; }
+        let got = 0;
+        if (cook) while (got < d.n && this.serveOne().ok) got++;
+        d.days++; d.got += got; d.owed += got * d.price;
+        p.day.n += got; p.day.deal = (p.day.deal || 0) + got; p.total.n += got;
+        const f = this.firm(d.firm);
+        if (got < d.n) {
+          d.miss++;
+          if (d.miss >= D.missMax) {
+            p.deals = p.deals.filter(x => x !== d);
+            this.dealPayOne(d, true);
+            this.dealCoolDown(d.firm);
+            DTC.emit('quan:deal', { kind: 'cancel', firm: d.firm, got, n: d.n, cook });
+            continue;
+          }
+          DTC.emit('quan:deal', { kind: 'miss', firm: d.firm, got, n: d.n, cook, left: D.missMax - d.miss });
+        }
+      }
+      DTC.emit('quan:stock');
+    },
+    // Xưởng trả tiền suất ăn đã giao (cuối tháng, hoặc lúc huỷ)
+    dealPayOne(d, cancel) {
+      if (d.owed <= 0) return 0;
+      const a = d.owed, f = this.firm(d.firm);
+      DTC.Economy.add(a, this.data.short + ': ' + f.name + ' trả tiền suất ăn' + (cancel ? ' (huỷ hợp đồng)' : '') + ' (' + d.got + ' phần)', 'quan', false, this.data.prop);
+      S().total.rev += a;
+      d.owed = 0; d.got = 0;
+      return a;
+    },
+    dealPay() {
+      const p = DTC.state && DTC.state.quan;
+      if (!p || !p.id || !p.deals) return;
+      let sum = 0;
+      for (const d of p.deals) sum += this.dealPayOne(d);
+      if (sum) DTC.emit('quan:deal', { kind: 'pay', sum });
+    },
+    // Đầu tháng: hợp đồng hết hạn thì xong (tháng sau quản đốc hỏi ký tiếp)
+    dealMonth() {
+      const p = DTC.state && DTC.state.quan, m = DTC.state.time.m;
+      if (!p || !p.deals) return;
+      for (const d of p.deals.filter(x => x.until < m)) { this.dealPayOne(d); DTC.emit('quan:deal', { kind: 'end', firm: d.firm }); }
+      p.deals = p.deals.filter(x => x.until >= m);
+    },
+    dealSit(k, ctx) {
+      const p = S(), D = this.data.deal, a = p.dealAsk, f = a && this.firm(a.firm), say = t => { if (ctx) ctx.result = t; };
+      if (!f) return true;
+      p.dealAsk = null;
+      if (this.deals.some(d => d.firm === f.id)) return true;
+      const cap = f.boss.replace(/^./, c => c.toUpperCase());
+      if (k === 'dealKy') { this.dealSign(f.id, D.price); say(cap + ' bắt tay: “Mai 10 giờ giao ' + f.n + ' suất nha, cuối tháng xưởng chuyển khoản.” Lời mỗi phần mỏng, mà ngày nào cũng có tiền.'); }
+      else if (k === 'dealGia') {
+        if (U.chance(D.haggleP)) { this.dealSign(f.id, D.haggle); say(cap + ' nhăn mặt, gọi điện về văn phòng một hồi: “Thôi được, ' + U.moneyShort(D.haggle) + ' nhưng phải đúng giờ, thiếu là xưởng cắt.”'); }
+        else { this.dealCoolDown(f.id); say(cap + ' lắc đầu: “' + U.moneyShort(D.haggle) + ' thì quán cơm tấm đầu đường làm rồi.” Rồi đi luôn. Vài tháng nữa may ra họ quay lại.'); }
+      } else { this.dealCoolDown(f.id); say('Mình lắc đầu: bếp nhỏ, ôm không nổi. ' + cap + ' gật đầu đi tìm quán khác.'); }
+      return true;
     },
     // Tiền đã bỏ vào nâng cấp (Tài sản tính một nửa)
     get spent() { return this.ups.reduce((a, it) => a + it.levels.slice(1, this.lv(it.id) + 1).reduce((b, l) => b + (l.price || 0), 0), 0); },
@@ -466,6 +556,8 @@
       }
       // Xe giao cơm vô xưởng trước giờ trưa
       if (this.fx.deliver && p.cartDay !== dayNo() && DTC.Clock.hour >= this.data.cart.at) this.cart();
+      // Hợp đồng suất ăn: giao cho xưởng lúc deal.at
+      if (p.deals && p.deals.length && p.dealDay !== dayNo() && DTC.Clock.hour >= this.data.deal.at) this.dealDeliver();
       // Bao cơm tháng: trưa múc sẵn phần cho người đăng ký
       if (p.plan && p.plan.on && p.plan.lunchDay !== dayNo() && DTC.Clock.hour >= this.data.plan.lunch) this.lunch();
       // Phụ bếp tự đặt hàng cho ngày mai
@@ -676,6 +768,7 @@
       else if (k === 'diNamNau') { DTC.Economy.add(-X.diNam.cook, this.data.short + ': đi chợ cho dì Năm nấu một bữa', 'quan', false, this.data.prop); this.mod('diNam', { rate: X.diNam.rate }, X.diNam.days); }
       else if (k === 'diNamQua') { DTC.Economy.add(-X.diNam.gift, this.data.short + ': quà biếu dì Năm về quê', 'quan', false, this.data.prop); this.mod('diNam', { rate: X.diNam.giftRate }, X.diNam.days); }
       else if (this.luaSit(k, who, ctx)) { /* Bước 4B */ }
+      else if (k === 'dealKy' || k === 'dealGia' || k === 'dealKhong') this.dealSit(k, ctx);   // Bước 5B
       else return false;
       DTC.emit('quan:stock');
       return true;
@@ -875,6 +968,7 @@
       this.offerCheck();
       this.storyCheck();
       this.luaCheck();
+      this.dealCheck();
     },
 
     // Chữ trong tình huống: {quan:gia}
@@ -883,6 +977,18 @@
       if (f === 'giaMoi') return U.moneyShort(this.data.price + this.data.sits.thit.up);
       if (f === 'tangCa') return this.data.sits.tangCa.full;
       if (f === 'luaLuong') return U.moneyShort(this.luaWage);
+      const fa = DTC.state.quan.dealAsk && this.firm(DTC.state.quan.dealAsk.firm), D = this.data.deal;
+      if (f === 'xuong') return fa ? fa.name : 'Xưởng';
+      if (f === 'quanDoc') return fa ? fa.boss : 'quản đốc';
+      if (f === 'dealN') return fa ? fa.n : '';
+      if (f === 'xung') return fa ? fa.xung : 'chị';
+      if (f === 'dealGia') return U.moneyShort(D.price);
+      if (f === 'dealMacCa') return U.moneyShort(D.haggle);
+      if (f === 'dealThang') return D.months;
+      if (f === 'dealSuc') {                        // bếp đủ sức không
+        const other = this.deals.reduce((a, d) => a + d.n, 0), n = fa ? fa.n : 0, avg = Math.round(this.avgDay);
+        return 'Bếp nấu tối đa ' + this.cookCap + ' phần một ngày' + (other ? ', đang giao ' + other + ' suất cho xưởng khác' : '') + '' + (avg ? ', tuần qua bán trung bình ' + avg + ' phần' : '') + '. Nhận thêm ' + n + ' suất thì còn chừng ' + Math.max(0, this.cookCap - other - n) + ' phần cho khách ăn tại quán.';
+      }
       if (f === 'luaThay') { const x = DTC.QuanStaff.get('q-muc'); return x && !x.lua ? ', ' + x.call + ' nhường chỗ' : ''; }
       if (f === 'muc') { const x = DTC.QuanStaff.get('q-muc'); return x ? x.call : 'phụ bếp'; }
       if (f === 'giaCat') return U.moneyShort(this.data.price - this.data.sits.lua.war.cut);

@@ -146,6 +146,24 @@
     const L = it.concat(more ? [more] : []);
     return L.length ? 'Mở: ' + L.join(', ') + '.' : '';
   }
+  // Hợp đồng suất ăn với xưởng (Bước 5B)
+  function dealsBox() {
+    const Q = Qn(), D = Q.data.deal, m = DTC.state.time.m, L = Q.deals;
+    if (!L.length) {
+      if (Q.rank < D.rank) return null;
+      const box = el('div', 'hd-perk');
+      box.textContent = 'Hợp đồng suất ăn: chưa ký xưởng nào. Quán hạng ' + D.rank + ' trở lên thì đầu tháng (từ ngày ' + D.day + ') quản đốc xưởng ghé hỏi, mình phải đứng ở khu công nghiệp.';
+      return box;
+    }
+    const box = el('div', 'hd-perk on q-deals');
+    box.appendChild(el('b', null, '🏭 Hợp đồng suất ăn'));
+    for (const d of L) {
+      const f = Q.firm(d.firm), left = d.until - m + 1;
+      box.appendChild(el('div', null, f.name + ': ' + d.n + ' suất mỗi ngày, ' + D.at + ' giờ giao, ' + k(d.price) + ' một suất · còn ' + left + ' tháng · tháng này giao ' + d.got + ' phần, xưởng nợ ' + k(d.owed) + ' (trả cuối tháng)' + (d.miss && d.missM === m ? ' · đã giao thiếu ' + d.miss + '/' + D.missMax + ' lần' : '') + '.'));
+    }
+    box.appendChild(el('div', 'rp-note', 'Tới giờ giao mà bếp không có người (mình không đứng quán, chưa có Phụ bếp) hoặc hết đồ là giao thiếu. Thiếu ' + D.missMax + ' lần trong một tháng thì xưởng cắt hợp đồng.'));
+    return box;
+  }
   // Chị Lụa (Bước 4B): đường đã chọn, tác dụng
   function luaText() {
     const L = Qn().lua, X = Qn().data.sits.lua, pc = v => Math.round(Math.abs(v - 1) * 100) + '%';
@@ -167,8 +185,10 @@
     if (mods) top.appendChild(el('div', 'hd-perk', mods));
     const lua = luaText();
     if (lua) top.appendChild(el('div', 'hd-perk' + (Qn().lua.path === 'comp' ? ' sv-warn' : ' on'), lua));
+    const deals = dealsBox();
+    if (deals) top.appendChild(deals);
     const d = p.day;
-    top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần' + (d.away ? ' (người làm bán giùm ' + d.away + ')' : '') + ' · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '') + (d.tab ? ' · ghi sổ ' + d.tab + ' phần' : '') + (d.so ? ' · ' + d.so + ' khách không được ghi sổ nên bỏ đi' : '') + (d.plan ? ' · bao cơm ' + d.plan + ' phần' : '') + (d.cart ? ' · xe giao ' + d.cart + ' phần vô xưởng' : d.cartNo ? ' · xe giao nằm nhà (không có người dọn rửa đẩy)' : '')));
+    top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần' + (d.away ? ' (người làm bán giùm ' + d.away + ')' : '') + ' · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '') + (d.tab ? ' · ghi sổ ' + d.tab + ' phần' : '') + (d.so ? ' · ' + d.so + ' khách không được ghi sổ nên bỏ đi' : '') + (d.plan ? ' · bao cơm ' + d.plan + ' phần' : '') + (d.cart ? ' · xe giao ' + d.cart + ' phần vô xưởng' : d.cartNo ? ' · xe giao nằm nhà (không có người dọn rửa đẩy)' : '') + (d.deal ? ' · giao hợp đồng xưởng ' + d.deal + ' suất' : '')));
     top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Qn().perDay) + ' khách mỗi ngày nếu đứng bán cả ngày (trưa 11h – 12h30 đông nhất). Bếp nấu tối đa ' + Qn().cookCap + ' phần một ngày' + (d.cooked ? ' (hôm nay đã nấu ' + d.cooked + ')' : '') + '. Người thuê dãy KCN càng đông, quán càng khang trang thì khách càng nhiều.'));
     const low = Qn().low;
     const A = Q.away, miss = Qn().crewMissing, muc = DTC.QuanStaff.get('q-muc');
@@ -398,7 +418,7 @@
     },
     init() {
       DTC.Render.layer('quan-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday', 'quan:plan', 'quan:lunch', 'quan:mod', 'quan:lua', 'quan:rank', 'quan:cart']);
+      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday', 'quan:plan', 'quan:lunch', 'quan:mod', 'quan:lua', 'quan:rank', 'quan:cart', 'quan:deal']);
       $('quan').addEventListener('click', e => { if (e.target.id === 'quan') close(); });
       $('btn-quan-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-quan-kho').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'kho') close(); else open('kho'); });
@@ -429,6 +449,13 @@
       DTC.on('quan:vs', ({ text }) => DTC.UI.toast('🧾 ' + text, 6500));
       DTC.on('quan:rank', ({ rank, name }) => { DTC.Sound.play('buy'); DTC.UI.toast('⭐ Quán cơm lên hạng ' + rank + ': ' + name + '! ' + rankOpens(rank), 6500); });
       DTC.on('quan:cart', ({ n, want, why }) => { if (!near()) return; DTC.UI.toast(why === 'nguoi' ? '🛒 Xe giao cơm nằm nhà: hôm nay không có người dọn rửa đẩy xe.' : '🛒 Xe giao cơm vô xưởng bán được ' + n + ' phần' + (why === 'het' ? ' (xưởng cần ' + want + ', hết đồ / hết sức nấu).' : '.'), 4500); });
+      DTC.on('quan:deal', o => {                  // hợp đồng suất ăn (Bước 5B)
+        const f = o.firm && Qn().firm(o.firm), why = o.cook ? 'hết đồ hoặc hết sức nấu' : 'bếp không có ai nấu: mình không đứng quán, chưa có Phụ bếp';
+        if (o.kind === 'miss' && near()) DTC.UI.toast('🏭 Giao ' + f.name + ' thiếu: ' + o.got + '/' + o.n + ' suất, ' + why + '. Thiếu thêm ' + o.left + ' lần nữa trong tháng là xưởng cắt.', 6000);
+        else if (o.kind === 'cancel') DTC.UI.toast('🏭 ' + f.name + ' cắt hợp đồng suất ăn: tháng này giao thiếu ' + Qn().data.deal.missMax + ' lần, lần cuối vì ' + why + '. Xưởng trả nốt tiền suất đã giao.', 7000);
+        else if (o.kind === 'pay') DTC.UI.toast('🏭 Xưởng chuyển khoản tiền suất ăn tháng này: ' + k(o.sum) + '.', 5000);
+        else if (o.kind === 'end') DTC.UI.toast('🏭 Hợp đồng suất ăn với ' + f.name + ' hết hạn. Tháng sau quản đốc ghé hỏi ký tiếp.', 6000);
+      });
       DTC.on('quan:luaSplit', ({ net, share }) => DTC.UI.toast(share > 0 ? '🍲 Quán cơm tháng này lời ' + k(net) + ', chia chị Lụa ' + k(share) + ' (hùn).' : '🍲 Quán cơm tháng này lỗ ' + k(-net) + ', chị Lụa góp bù ' + k(-share) + ' (hùn).', 6000));
       DTC.on('quan:plan', ({ on, joined }) => { if (on) DTC.UI.toast(joined ? '🍱 ' + joined + ' người thuê dãy KCN đăng ký bao cơm tháng ở quán.' : 'Đang nhận bao cơm tháng. Chưa ai đăng ký, đầu tháng sau hỏi lại.', 4500); });
       DTC.on('quan:lunch', ({ miss, shut }) => { if (miss) DTC.UI.toast('🍱 Trưa nay ' + miss + ' người bao cơm phải nhịn: ' + (shut ? 'quán đóng cửa (mình không đứng quán, thiếu người làm).' : 'hết món.'), 5000); });

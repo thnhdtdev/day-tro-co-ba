@@ -970,6 +970,16 @@ DTC.data.situations = [
       { label: 'Để đi, nhờ chị Lụa nấu tạm', effects: [{ quan: 'dauBepLua' }], result: '' },
     ],
   },
+  // Quán cơm Bước 5B: quản đốc xưởng hỏi ký suất ăn hằng ngày (js/systems/quan.js dealCheck hẹn khi quán từ hạng 4, mình đứng ở KCN)
+  {
+    id: 'q-hop-dong-xuong', title: '{quan:xuong} hỏi ký suất ăn', who: 'none', scheduled: true, deadline: 3,
+    say: '{quan:quanDoc} của {quan:xuong} ghé quán, đặt tờ hợp đồng lên bàn: “Quán em giờ có tiếng rồi. Xưởng {quan:xung} muốn đặt {quan:dealN} suất mỗi ngày, 10 giờ giao tận xưởng, {quan:dealGia} một suất, cuối tháng chuyển khoản. Ký {quan:dealThang} tháng. Giao thiếu ba lần trong tháng là xưởng cắt nha.” {quan:dealSuc}',
+    choices: [
+      { label: 'Ký, {quan:dealGia} một suất', effects: [{ quan: 'dealKy' }], result: '' },
+      { label: 'Mặc cả lên {quan:dealMacCa}', effects: [{ quan: 'dealGia' }], result: '' },
+      { label: 'Không ký', lazy: true, effects: [{ quan: 'dealKhong' }], result: '' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,

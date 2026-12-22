@@ -64,6 +64,7 @@
 //                        &baocom: bật bao cơm tháng, mọi người thuê dãy KCN đăng ký · &quantuan=40: tuần qua bán trung bình 40 phần / ngày
 //                        &chuyenquan=gap | totinh | gianh: chút nữa có chuyện ở quán (cần 2 người thuê, totinh cần một nam một nữ chưa vợ chồng)
 //                        &tinhquan=tangca | thit | toc | vesinh | ngat | ngap | tet | sautet | dinam: tình huống của quán hiện liền (Bước 4A)
+//                        &hopdong: Bước 5B, quán hạng 4 (nâng gần hết, bán 1300 phần), quản đốc xưởng hỏi ký liền (q-hop-dong-xuong) · =ky: đã ký Xưởng may 30 suất · =thieu: đã ký, kho trống (10 giờ giao thiếu) · =hai: hạng 5, ký sẵn một xưởng, xưởng thứ hai hỏi
 //                        &chilua: Bước 4B, người thuê đầu dãy KCN thành chị Lụa có quán cơm ở cổng, chị hỏi liền (q-lua) · =bep / =hun: chị đã về nấu
 //                        · =comp: đang cạnh tranh · =gia: cạnh tranh, chị giảm giá liền (q-chi-lua) · =daubep: quán khác rủ phụ bếp, nhờ chị nấu tạm được (cần &quannguoi)
 //   &than=60             Chương 4 Bước 4C: thân hàng xóm chính khu đó (cô Hoa / chú Lâm / chị Trâm), đi với ?day2= hoặc ?khu=
@@ -142,7 +143,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -216,6 +217,7 @@
       tinhquan: q.get('tinhquan'),
       chilua: q.has('chilua') ? q.get('chilua') || 'hoi' : null,
       daban: num('daban'),
+      hopdong: q.has('hopdong') ? q.get('hopdong') || 'hoi' : null,
       o: q.get('o'),
       nguoi2: num('nguoi2'),
       bando: q.has('bando'),
@@ -798,7 +800,19 @@
             x.total.n = Math.max(x.total.n, n ? 1500 : 0);
           }
           if (p.daban != null) x.total.n = p.daban;
+          if (p.hopdong) {                              // &hopdong: Bước 5B, quán đủ hạng (4, =hai thì 5)
+            const top = p.hopdong === 'hai';
+            for (const it of Q.ups) x.up[it.id] = Math.max(x.up[it.id] || 0, it.levels.length - (top ? 1 : 2));
+            x.total.n = Math.max(x.total.n, top ? 2600 : 1300);
+          }
           Q.rankCheck(true);
+          if (p.hopdong) {
+            const v = p.hopdong;
+            if (v === 'ky' || v === 'thieu' || v === 'hai') Q.dealSign('may', Q.data.deal.price);
+            if (v === 'thieu') x.stock = {};
+            x.dealAskM = null; s.time.day = Math.max(s.time.day, Q.data.deal.day);
+            if (v === 'hoi' || v === 'hai') setTimeout(() => Q.dealCheck(), 800);
+          }
           if (p.quan !== 'ngoai') setTimeout(() => DTC.QuanPanel.go('quan', true), 300);
           if (p.rac) setTimeout(() => DTC.QuanScene.litter(+p.rac || 6), 900);   // &rac=6: sàn có sẵn 6 miếng rác
           if (p.quannguoi) {                            // &quannguoi=muc,thu,don: nhận sẵn người làm (Lành nghề) · =xin: mỗi việc một người xin làm đang đợi · =gioi: Cao thủ
