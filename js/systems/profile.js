@@ -73,6 +73,7 @@
         put(have, 'soQuan', 'Sổ nợ quán cơm', Qn.tabTotal, 'Công nhân trả ngày ' + Qn.data.tab.payday + ' lương về (có người quỵt)' + (Qn.tab.n ? ' · ' + Qn.tab.n + ' phần' : ''));
         put(have, 'xuongNo', 'Xưởng còn nợ tiền suất ăn', Qn.dealOwed, 'Xưởng chuyển khoản cuối tháng' + (Qn.deals.length ? ' · ' + Qn.deals.map(d => Qn.firm(d.firm).name).join(', ') : ''));
       }
+      if (DTC.Cafe && DTC.Cafe.own) put(have, 'cafe', DTC.Cafe.data.name, Math.round(DTC.Cafe.data.buy.price * 0.8), 'Sang lại 80% giá mua');   // cà phê sách Làng ĐH (Bước 6A)
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
         put(have, 'hang', 'Hàng trong tiệm tạp hoá', stock, 'Tính theo giá nhập');

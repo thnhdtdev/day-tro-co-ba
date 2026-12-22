@@ -511,6 +511,7 @@
       stools(g, L.x + 50, 3);
     },
     sachCu(g, L, gy) {
+      if (DTC.Cafe && DTC.Cafe.own) { FRONTS.cafeSach(g, L, gy); return; }   // đã sang làm cà phê sách (js/systems/cafe.js)
       const P = parts(), open = isOpen([8, 21]), x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
       P.sign(g, x0, gy - 3, w, 7, '#4f7a5a', '#2f5a3c', '#f3e2c0', 'SÁCH CŨ - GIÁO TRÌNH');
       if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); return; }
@@ -520,6 +521,19 @@
         for (let rx = x0 + 3; rx < x0 + w - 3; rx += 2) R(g, rx, ry + 4 - (1 + Math.floor(hash(rx + ry) * 3)), 1, 1 + Math.floor(hash(rx + ry) * 3), ['#c8443a', '#3d6fa8', '#e8c48a', '#4f9a80', '#f4f1ea'][Math.floor(hash(rx * 7 + ry) * 5)]);
       }
       R(g, x0 + 8, D.floorY + 2, 16, 4, '#c8a878'); for (let i = 0; i < 5; i++) R(g, x0 + 9 + i * 3, D.floorY, 2, 2, ['#c8443a', '#3d6fa8', '#f2b705', '#4f9a80', '#f4f1ea'][i]);   // sạp sách vỉa hè
+    },
+    // Cà phê sách của mình (Bước 6A): mình đứng trong quán mới mở cửa; ô kính thấy bàn gỗ, đèn vàng, kệ sách (nếu giữ)
+    cafeSach(g, L, gy) {
+      const C = DTC.Cafe, P = parts(), open = C.open() && C.frontOpen, x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
+      P.sign(g, x0, gy - 3, w, 7, '#3a2a22', '#1f1612', '#f2d36b', 'CÀ PHÊ SÁCH');
+      P.awning(g, x0 - 1, gy + 4, w + 2, '#2f5a4a', '#e8dcc0');
+      if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); R(g, x0 + 6, D.floorY + 1, 10, 5, '#6d4c35'); R(g, x0 + 7, D.floorY + 2, 8, 2, '#2f3a35'); return; }
+      opening(g, L, gy, '#e8c98a');
+      R(g, x0 + 1, iy + 1, w - 2, 2, '#ffe6a8');
+      if (C.shelf) for (let rx = x0 + w - 18; rx < x0 + w - 2; rx += 2) for (let ry = iy + 4; ry < D.floorY - 4; ry += 5) R(g, rx, ry, 1, 3, ['#c8443a', '#3d6fa8', '#4f9a80', '#f4f1ea'][Math.floor(hash(rx * 3 + ry) * 4)]);
+      for (let i = 0; i < 2; i++) { const tx = x0 + 6 + i * 16; R(g, tx, D.floorY - 8, 12, 2, '#8a5a3a'); R(g, tx + 5, D.floorY - 6, 2, 6, '#6d4426'); R(g, tx + 2, D.floorY - 11, 3, 3, '#f4f1ea'); }
+      R(g, x0 + 3, iy + 2, 2, 3, '#f2d36b'); R(g, x0 + w / 2, iy + 2, 2, 3, '#f2d36b');               // đèn vàng
+      R(g, x0 + 2, D.floorY + 1, 10, 5, '#6d4c35'); R(g, x0 + 3, D.floorY + 2, 8, 3, '#2f3a35'); R(g, x0 + 4, D.floorY + 3, 5, 1, '#f4f1ea');   // bảng phấn vỉa hè
     },
     troKhac(g, L, gy) {                                                         // một dãy trọ khác: cổng sắt, xe đạp
       const P = parts(), x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
@@ -770,7 +784,7 @@
     const gy = D.floorY - 22;
     for (const L of D.lots) {                                                  // tiệm còn mở: trong tiệm sáng, hắt ra vỉa hè
       const lit = { tienLoi: [0, 24], caPheMoi: [7, 22], comTam: [6, 21], photo: [7, 22], comBinhDan: [10, 20.5], sachCu: [8, 21], tapHoa: [6, 22], tiemHoa: [7, 21], toaVP: [0, 24], nuocMia: [7, 21], nhaHem: [17, 21.5] }[L.kind];
-      if (!lit || !isOpen(lit) || (L.kind === 'comBinhDan' && DTC.Quan && DTC.Quan.own && !DTC.Quan.frontOpen)) continue;   // quán của mình đóng cửa: tắt đèn
+      if (!lit || !isOpen(lit) || (L.kind === 'comBinhDan' && DTC.Quan && DTC.Quan.own && !DTC.Quan.frontOpen) || (L.kind === 'sachCu' && DTC.Cafe && DTC.Cafe.own && !(DTC.Cafe.frontOpen && DTC.Cafe.open()))) continue;   // quán của mình đóng cửa: tắt đèn
       g.fillStyle = 'rgba(120, 85, 30, ' + (0.45 * d).toFixed(3) + ')';
       g.fillRect(L.x + 4, gy + 9, L.w - 10, D.floorY - gy - 9);
       g.fillStyle = 'rgba(90, 60, 20, ' + (0.3 * d).toFixed(3) + ')';

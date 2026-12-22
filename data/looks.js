@@ -139,6 +139,11 @@ DTC.data.looks = {
       skin: '#c48a5e', hair: 'bui', hairColor: '#9c96a4', top: 'ba-ba', topColor: '#6f8fb8',
       bottom: 'dai', bottomColor: '#3a3340', shoes: '#5a4636', gear: [],
     },
+    // Cà phê sách (Bước 6A): ông Khải tiệm sách cũ Làng ĐH 30 năm, sang lại cho mình (qs-ong-khai)
+    ongKhai: {
+      skin: '#d4a07a', hair: 'ngan', hairColor: '#e8e4dc', top: 'so-mi', topColor: '#c9b98a',
+      bottom: 'dai', bottomColor: '#5a4a3a', shoes: '#3a2a22', gear: ['kinh-lao'],
+    },
     // Anh Quân môi giới đất (Chương 3, mt-moi-gioi): sơ mi trắng, kính, điện thoại
     // Chương 4 Bước 2B: hàng xóm chính ba khu (data/props.js scene.neighbor)
     coHoa: {       // cô Hoa bán cơm tấm đầu ngõ Làng Đại Học

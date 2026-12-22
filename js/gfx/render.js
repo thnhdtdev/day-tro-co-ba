@@ -17,10 +17,12 @@
   const B = () => {
     if (DTC.Render.where === 'home') { const b = DTC.data.home.bounds; return DTC.HomeScene && DTC.HomePho && DTC.state && DTC.state.home ? DTC.HomeScene.bounds() : b; }   // nhà 3 tầng cao hơn, có ô tô rộng hơn
     if (DTC.Render.where === 'trong') return DTC.data.inside.bounds;
-    if (DTC.Render.where === 'quan') return DTC.data.quan.bounds;
+    if (ROOM()) return ROOM().bounds;
     const b = DTC.data.house.bounds; return DTC.House && DTC.state ? Object.assign({}, b, { top: Math.min(b.top, DTC.House.viewTop() - 36, DTC.Metro && (!DTC.Props || DTC.Props.inAlley) ? DTC.Metro.skyTop() : Infinity) }) : b;   // có cầu metro: kéo lên thấy được tàu
   };
   const house = () => DTC.data.house;
+  // Trong quán theo khu (nhìn từ trên xuống, vừa chiều cao): 'quan' quán cơm KCN · 'cafe' cà phê sách Làng ĐH (data/cafe.js)
+  const ROOM = () => (DTC.Render.where === 'quan' ? DTC.data.quan : DTC.Render.where === 'cafe' ? DTC.data.cafe : null);
 
   let canvasEl = null, stageEl = null;
 
@@ -61,14 +63,14 @@
       const pw = Math.floor(window.innerWidth * dpr), ph = Math.floor(window.innerHeight * dpr);
       // Vừa khít: cao đủ thấy từ mái / sân thượng (cả bồn nước, dây phơi) xuống tới hẻm, chừa chỗ thanh trên.
       // Nhà một tầng: đúng 200 điểm như V1; có thêm tầng thì tự lùi xa ra.
-      const need = this.where === 'day' && DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.viewTop() - 30) + 16) : this.where === 'quan' ? B().bottom - B().top : C.H;   // trong quán: thấy cả quán (chừa thanh trên, thanh nút)
+      const need = this.where === 'day' && DTC.House && DTC.state ? Math.max(C.H, B().bottom - (DTC.House.viewTop() - 30) + 16) : ROOM() ? B().bottom - B().top : C.H;   // trong quán: thấy cả quán (chừa thanh trên, thanh nút)
       let fit = Math.max(1, Math.floor(ph / need));
       if (pw / fit < C.minW) fit = Math.max(1, Math.floor(pw / C.minW));   // điện thoại dọc
       let uiFit = fit;                                    // cỡ nút HTML: trong quán vẫn như ngoài cảnh (quán phóng nhỏ hơn cho vừa)
-      if (this.where === 'quan') { uiFit = Math.max(1, Math.floor(ph / C.H)); if (pw / uiFit < C.minW) uiFit = Math.max(1, Math.floor(pw / C.minW)); }
+      if (ROOM()) { uiFit = Math.max(1, Math.floor(ph / C.H)); if (pw / uiFit < C.minW) uiFit = Math.max(1, Math.floor(pw / C.minW)); }
       let whole = 0;                                     // trong quán: mức thấy trọn bề ngang cả quán (thu nhỏ hết cỡ)
-      if (this.where === 'quan') {                       // trong quán: vừa chiều cao; màn hình đủ rộng thì thấy hết bề ngang, hẹp (điện thoại) thì kéo ngang xem gian phải
-        const rw = B().x1 - B().x0, narrow = DTC.data.quan.narrow || 264;
+      if (ROOM()) {                                      // trong quán: vừa chiều cao; màn hình đủ rộng thì thấy hết bề ngang, hẹp (điện thoại) thì kéo ngang xem gian phải
+        const rw = B().x1 - B().x0, narrow = ROOM().narrow || 264;
         whole = Math.max(1, Math.floor(pw / rw));
         fit = Math.max(1, Math.min(fit, Math.max(whole, Math.floor(pw / narrow))));
         whole = Math.min(whole, fit);
@@ -105,11 +107,11 @@
       if (this.cam) { left = this.cam.cx - v.W / 2; top = this.cam.cy - v.H / 2; }
       else if (this.where === 'home') { left = DTC.data.home.center - v.W / 2; top = bot - v.H; }
       else if (this.where === 'trong') { left = DTC.data.inside.center - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }
-      else if (this.where === 'quan') { const Qd = DTC.data.quan; left = (v.W < b.x1 - b.x0 ? Qd.focus : Qd.center) - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }   // trong quán: hẹp thì nhìn quanh tủ cơm, hàng chờ
+      else if (ROOM()) { const Qd = ROOM(); left = (v.W < b.x1 - b.x0 ? Qd.focus : Qd.center) - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }   // trong quán: hẹp thì nhìn quanh tủ cơm, hàng chờ
       else { left = D.gate.x + (D.yard.x + D.yard.w - D.gate.x) / 2 - v.W / 2; top = bot - v.H; }
       left = v.W >= b.x1 - b.x0 ? (b.x0 + b.x1 - v.W) / 2 : DTC.util.clamp(left, b.x0, b.x1 - v.W);
       top = DTC.util.clamp(top, Math.min(b.top, bot - v.H), bot - v.H);   // màn hình cao hơn cảnh: phần dư là trời
-      if (this.where === 'quan' && !this.cam && v.H >= b.bottom - b.top) top = (b.top + b.bottom - v.H) / 2;   // trong quán: dư chiều cao thì canh giữa
+      if (ROOM() && !this.cam && v.H >= b.bottom - b.top) top = (b.top + b.bottom - v.H) / 2;   // trong quán: dư chiều cao thì canh giữa
       left = Math.round(left); top = Math.round(top);
       Object.assign(v, { left, top, right: left + v.W, bottom: top + v.H, oy: -top });
       if (this.cam) this.cam = { cx: left + v.W / 2, cy: top + v.H / 2 };

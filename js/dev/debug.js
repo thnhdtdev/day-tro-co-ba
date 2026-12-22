@@ -53,6 +53,8 @@
 //   ?moigioi             Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 hiện liền (=ban: đã bấm Bán, Cô Ba gọi liền · =lai: đã "Để em suy nghĩ", hỏi lần cuối liền)
 //   ?omay                Chương 4 Bước 5B: Ổ Mây Co-living mở ở Trọ Xanh, chị Diễm đứng trước (=hoa đã hợp tác · =khai / live / hoptac tình huống chị Diễm hiện liền
 //                        · =cho: chú Hai giữ chờ mình, qua tháng sau là Ổ Mây mở · =goi: đã sang lại Trọ Xanh, chú Hai gọi từ quê)
+//   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
+//                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
 //   ?quan                Quán theo khu: có dãy KCN, đã sang quán cơm, đứng trong quán gần trưa (=moi dì Năm hỏi sang · =ngoai đứng ngoài · =het kho trống)
 //                        &capquan=2: mọi món trong quán lên cấp 2 (=max hết cấp), bán sẵn 1500 phần · &capquan=0 cấp đầu
 //                        &daban=3000: quán đã bán chừng đó phần (hạng quán, Bước 5A: ?quan&capquan=max&daban=3000 là hạng 5)
@@ -143,7 +145,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -203,6 +205,9 @@
       chuyen: q.has('chuyen') ? (q.get('chuyen') || 'trom').split(',').filter(Boolean) : null,
       day2: q.has('day2') ? q.get('day2') || 'dh' : null,
       quan: q.has('quan') ? q.get('quan') || 'co' : null,
+      cafe: q.has('cafe') ? q.get('cafe') || 'co' : null,
+      cafekhach: num('cafekhach'),
+      ngoilau: q.has('ngoilau'),
       capquan: q.has('capquan') ? q.get('capquan') || 'max' : null,
       rac: q.has('rac') ? q.get('rac') || '6' : null,
       quannguoi: q.has('quannguoi') ? q.get('quannguoi') || '1' : null,
@@ -255,6 +260,11 @@
         p.day2 = 'kcn'; if (!p.nguoi2) p.nguoi2 = 6; p.chuong = 4;
         if (p.gio === null) p.gio = p.quan === 'moi' ? 9 : 10.8;
         if (p.ngay === null && p.quan === 'moi') p.ngay = 5;
+      }
+      if (p.cafe) {                                   // cà phê sách (Bước 6A): có dãy Làng ĐH, đứng ở Làng ĐH
+        p.day2 = 'dh'; if (!p.nguoi2) p.nguoi2 = 5; p.chuong = 4;
+        if (p.gio === null) p.gio = p.cafe === 'moi' ? 9 : 14;
+        if (p.ngay === null && p.cafe === 'moi') p.ngay = 5;
       }
       if (p.cotmoc) { if (!p.day2) p.day2 = 'dh'; if (!p.nguoi2) p.nguoi2 = 4; if (!p.o) p.o = 'hem47'; p.chuong = 4; }
       const spArea = (p.dacbiet || []).map(id => DTC.Specials.data(id)).filter(d => d && d.area);   // Chương 4 Bước 5A: người đặc biệt theo khu
@@ -784,6 +794,30 @@
         if (p.o && p.o !== id) DTC.Props.go(p.o);
         DTC.People.rebuild();
         if (p.bando) setTimeout(() => DTC.Map.open(), 600);
+      }
+      if (p.cafe) {                                   // =moi ông Khải hỏi sang liền · =co đã sang, đứng trong quán · =ngoai đứng ngoài · =dep đã dẹp kệ
+        const C = DTC.Cafe, x = s.cafe;
+        x.seenSince.dh = s.time.m - 1;
+        if (p.cafe === 'moi') { if (s.money < 60000000) s.money = 60000000; x.askedM = null; setTimeout(() => C.offerCheck(), 500); }
+        else {
+          s.money = Math.max(s.money, 60000000);
+          C.buy(p.cafe !== 'dep');
+          x.hinted = true;
+          if (p.cafe !== 'ngoai') setTimeout(() => {
+            DTC.CafePanel.go('cafe', true);
+            if (p.cafekhach) setTimeout(() => DTC.CafeScene.rush(p.cafekhach), 200);
+            if (p.ngoilau) setTimeout(() => {
+              const S = DTC.CafeScene;
+              const a = S.forceSit('hoc', 'T1', { sit: 60, sat: 20 }); S.forceSit('hoc', 'L2', { sit: 60, sat: 4 });
+              const b = S.forceSit('doc', C.shelf ? 'D1' : 'K1', { sit: 60, sat: 10, moreAt: 10.2 });
+              S.forceSit('hoc', 'L4', { sit: 60, sat: 3 });
+              const g = [S.forceSit('nhom', 'N2', { sit: 60, sat: 2 }), S.forceSit('nhom', 'N2', { sit: 60, sat: 2, lead: false })];
+              g[0].grp = g; g[1].grp = g;
+              const s3 = S.people.find(o => o.seat && o.seat.t.id === 'T3'); if (!s3) { const q = S.forceSit('hoc', 'T3'); q.seat.who = null; q.seat.dirty = true; S.people.splice(S.people.indexOf(q), 1); }
+              if (a) a.item = 'traDa'; if (b) b.item = 'nuocSam';
+            }, 300);
+          }, 300);
+        }
       }
       if (p.quan) {                                   // =moi dì Năm hỏi sang quán liền · =co đã sang, đứng trong quán (gần trưa) · =ngoai đã sang, đứng ngoài · =het kho trống · =day kho đầy
         const Q = DTC.Quan, x = s.quan;

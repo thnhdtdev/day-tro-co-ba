@@ -806,6 +806,16 @@ DTC.data.situations = [
       { label: 'Để con suy nghĩ thêm', lazy: true, effects: [{ quan: 'cho' }], result: 'Dì Năm gật gù: “Ừ, không gấp. Tháng sau dì hỏi lại nha.”' },
     ],
   },
+  // Cà phê sách Bước 6A: ông Khải sang tiệm sách cũ ở Làng ĐH (js/systems/cafe.js offerCheck, mỗi tháng một lần khi mình đứng ở Làng ĐH)
+  {
+    id: 'qs-ong-khai', face: 'ongKhai', title: 'Ông Khải muốn sang tiệm sách', who: 'none', scheduled: true, fixed: true,
+    say: 'Ông Khải tiệm sách cũ đẩy gọng kính, phủi bụi cuốn giáo trình: “Tiệm này ông giữ 30 năm, giờ sinh viên đọc điện thoại hết rồi. Con làm chủ trọ ở đây, mở cà phê cho tụi nhỏ ngồi học thì hợp. Ông để lại {cafe:gia}, có sẵn mấy cái bàn gỗ. Mà con giữ giùm ông mấy kệ sách nha, đừng bán ve chai.”',
+    choices: [
+      { label: 'Sang lại, giữ kệ sách cho ông ({cafe:gia})', effects: [{ cafe: 'giu' }], result: 'Ông Khải cười, vỗ vai mình: “Vậy ông yên tâm. Có góc đọc sách, tụi nhỏ ngồi yên, đọc chậm, mà quán có hồn.” Ông hẹn bữa nào rảnh ghé đọc báo.' },
+      { label: 'Sang lại, dẹp kệ lấy chỗ ({cafe:gia})', effects: [{ cafe: 'dep' }], result: 'Ông Khải im một lúc rồi gật: “Ừ, buôn bán mà.” Ông chất sách lên xe ba gác chở đi. Chỗ kệ cũ kê thêm được hai bàn.' },
+      { label: 'Để con suy nghĩ thêm', lazy: true, effects: [{ cafe: 'cho' }], result: 'Ông Khải gật gù: “Ừ, không gấp. Tháng sau ông hỏi lại.”' },
+    ],
+  },
   // Quán Bước 2C: người thuê dãy KCN xin phụ quán, lương trừ vào tiền phòng (js/systems/quan-staff.js askCheck)
   {
     id: 'q-lam-them', title: 'Xin phụ quán cơm', who: 'none', scheduled: true, deadline: 3,
