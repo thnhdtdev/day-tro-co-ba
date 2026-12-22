@@ -40,6 +40,7 @@
     },
     get ready() { return !!(DTC.state && DTC.state.quan && DTC.state.quan.staff); },
     get roles() { return DTC.Quan.data.staff.roles; },
+    get tiredData() { return T(); },
     info(id) { return this.roles.find(r => r.id === id) || null; },
     get(id) { return this.ready ? S().list[id] || null : null; },
     ids() { return this.ready ? Object.keys(S().list) : []; },

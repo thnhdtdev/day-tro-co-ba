@@ -8,18 +8,22 @@
 // state.cafe = { id: null | 'sach', shelf (giữ kệ sách), since (tháng sang), asks, askedM, gone, seenSince, up { món: cấp }, layout { bàn rời: ô } | null,
 //                day: { n (ly / món), guests (lượt khách ngồi), rev, cost, full (bỏ đi vì kín chỗ), wait (chờ lâu bỏ đi), pin, on (bị ồn về sớm),
 //                       more, moreMiss, nhacOk, nhacBuc, take (mang đi), shut (khách gặp cửa đóng), wifi (than wifi chậm), gac (lượt thuê gác), gacRev },
-//                total: { n, rev, guests }, hinted }
+//                total: { n, rev, guests }, hinted, staff { list, yN } (js/systems/cafe-staff.js), nhacAuto (phục vụ tự nhắc khéo), awayAcc }
+//   Bước 6C: người làm (js/systems/cafe-staff.js); mình đi vắng mà Pha chế đi làm thì bán giùm (awaySell theo lượt, ghế tính theo giờ game).
 // Thao tác tình huống: { cafe: 'giu' | 'dep' | 'cho' } (qs-ong-khai). Chữ: {cafe:gia}
-// Sự kiện: cafe:buy { shelf } · cafe:sale { price, item } · cafe:lost { why } · cafe:day { day } · cafe:upgrade { id, lv } · cafe:layout · cafe:monthly { cost }
+// Sự kiện: cafe:buy { shelf } · cafe:sale { price, item } · cafe:lost { why } · cafe:day { day } · cafe:upgrade { id, lv } · cafe:layout · cafe:monthly { cost } · cafe:nhacAuto { on }
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.cafe;
   const S = () => DTC.state.cafe;
-  const blankDay = () => ({ n: 0, guests: 0, rev: 0, cost: 0, full: 0, wait: 0, pin: 0, on: 0, more: 0, moreMiss: 0, nhacOk: 0, nhacBuc: 0, take: 0, shut: 0, wifi: 0, gac: 0, gacRev: 0 });
+  const blankDay = () => ({ n: 0, guests: 0, rev: 0, cost: 0, full: 0, wait: 0, pin: 0, on: 0, more: 0, moreMiss: 0, nhacOk: 0, nhacBuc: 0, take: 0, shut: 0, wifi: 0, gac: 0, gacRev: 0, away: 0 });
   let tablesKey = '', tablesMemo = [];
+  // Vắng chủ (Bước 6C): ghế đang có khách ngồi (giờ game tuyệt đối lúc về) và phòng gác đang thuê. Không lưu: tải ván thì quán trống lại.
+  const absH = () => DTC.state.time.day * 24 + DTC.Clock.hour;
+  let awaySeats = [], awayRooms = [];
 
   DTC.module('Cafe', {
-    newGame(s) { s.cafe = { id: null, shelf: true, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, up: {}, layout: null, day: blankDay(), total: { n: 0, rev: 0, guests: 0 }, hinted: false }; tablesKey = ''; },
+    newGame(s) { s.cafe = { id: null, shelf: true, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, up: {}, layout: null, day: blankDay(), total: { n: 0, rev: 0, guests: 0 }, hinted: false, staff: { list: {}, yN: 0 }, nhacAuto: false, awayAcc: 0 }; tablesKey = ''; awaySeats = []; awayRooms = []; },
     afterLoad(s) {
       if (!s.cafe) this.newGame(s);
       const p = s.cafe;
@@ -27,7 +31,10 @@
       for (const [k, v] of Object.entries(blankDay())) if (p.day[k] == null) p.day[k] = v;
       if (!p.up) p.up = {};                          // ván 6A: chưa nâng cấp gì
       if (p.layout === undefined) p.layout = null;
-      tablesKey = '';
+      if (!p.staff) p.staff = { list: {}, yN: 0 };   // ván 6B: chưa có người làm
+      if (p.nhacAuto == null) p.nhacAuto = false;
+      for (const x of Object.values(p.staff.list)) { if (x.tired == null) x.tired = 0; if (x.off === undefined) x.off = null; }
+      tablesKey = ''; awaySeats = []; awayRooms = [];
     },
 
     init() {
@@ -40,8 +47,100 @@
     get own() { return !!DTC.state && !!DTC.state.cafe && !!S().id; },
     get shelf() { return this.own && S().shelf !== false; },
     get inside() { return this.own && DTC.Render.where === 'cafe'; },
-    // Mặt tiền trên cảnh Làng ĐH: chưa sang thì tiệm sách ông Khải mở theo giờ; của mình: mình đứng trong quán (6C: người làm bán giùm)
-    get frontOpen() { return !this.own || this.inside; },
+    // Mặt tiền trên cảnh Làng ĐH: chưa sang thì tiệm sách ông Khải mở theo giờ; của mình: mình đứng trong quán hoặc người làm bán giùm
+    get frontOpen() { return !this.own || this.inside || this.crewOk; },
+
+    // ----- Vắng chủ (Bước 6C, data/cafe.js away) -----
+    // Người làm bán giùm được không: Pha chế hôm nay đi làm
+    get crewOk() { const CS = DTC.CafeStaff; return this.own && !!CS && CS.ready && CS.has('c-pha'); },
+    get crewMissing() {
+      const CS = DTC.CafeStaff;
+      if (!CS || !CS.ready || !CS.get('c-pha')) return ['Pha chế'];
+      return CS.has('c-pha') ? [] : ['Pha chế (hôm nay ' + CS.awayText('c-pha') + ')'];
+    },
+    get running() { return this.crewOk && !this.inside && this.open(); },
+    // Khách so với lúc mình đứng quán (tay nghề pha chế ăn theo một phần)
+    get awayMul() {
+      if (!this.crewOk) return 0;
+      const A = D().away, e = DTC.CafeStaff.eff('c-pha');
+      return A.mul * (1 - A.pha + A.pha * e);
+    },
+    // Phần ghế dùng được lúc vắng chủ (ly dơ không ai dọn thì ghế bỏ trống) · phần gọi thêm được mang ra
+    get awaySeatMul() { const CS = DTC.CafeStaff, A = D().away.seat; return CS.has('c-don') ? A.don : CS.has('c-phuc') ? A.phuc : A.none; },
+    get awayMoreMul() { const CS = DTC.CafeStaff; return CS.has('c-phuc') ? Math.min(1, CS.eff('c-phuc')) : D().away.more.none; },
+    // Nhắc khéo tự động: Phục vụ đi nhắc khách ngồi lâu (bật ở bảng quán)
+    get nhacAuto() { return this.own && !!S().nhacAuto; },
+    setNhacAuto(on) { S().nhacAuto = !!on; DTC.emit('cafe:nhacAuto', { on: !!on }); },
+    get nhacOkP() { const N = D().nhac; return Math.min(0.95, N.ok + (DTC.Hire && DTC.Hire.traitOn('c-phuc', 'de-thuong') ? D().staff.nhacOk : 0)); },
+    // Một lượt khách lúc vắng chủ (người làm bán giùm, không vẽ cảnh): tìm ghế theo giờ game, bán ly, gọi thêm, nhắc khéo, thuê gác
+    awaySell() {
+      const Q = D(), p = S(), now = absH(), CS = DTC.CafeStaff, rnd = Math.random, fx = this.fx;
+      awaySeats = awaySeats.filter(x => x.until > now);
+      awayRooms = awayRooms.filter(x => x > now);
+      const ids = Object.keys(Q.kinds).filter(k => this.kindShare(k) > 0);
+      let r = rnd() * ids.reduce((a, k) => a + this.kindShare(k), 0), kind = ids[0];
+      for (const k of ids) { r -= this.kindShare(k); if (r <= 0) { kind = k; break; } }
+      const K = Q.kinds[kind], n = K.take ? 1 : Math.round(K.n[0] + rnd() * (K.n[1] - K.n[0] + 0.99) - 0.49);
+      const drinks = (who, m) => { for (let i = 0; i < m; i++) this.sell(this.pickDrink(who)); };
+      if (K.take) { drinks('mua', 1); this.note('take'); p.day.away++; return; }
+      const HP = DTC.CONFIG.time, hps = (HP.dayTo - HP.dayFrom) / HP.secPerDay;
+      const sitH = (Q.kinds[kind].sit[0] + rnd() * (K.sit[1] - K.sit[0])) * this.hotMul('sit') * hps;
+      // Thuê gác: nhóm đồ án luôn muốn, nhóm thường gacP; trả tiền phòng lúc đặt (giờ ngồi)
+      const wantGac = fx.rooms && (K.needGac || (K.gacP && rnd() < K.gacP * fx.gacMul));
+      if (wantGac && awayRooms.length < fx.rooms) {
+        const h = Q.gac.sit[0] + rnd() * (Q.gac.sit[1] - Q.gac.sit[0]);
+        awayRooms.push(now + h * hps);
+        drinks(kind, n); this.guest(n); this.gacPay(h * hps); p.day.away++;
+        return;
+      }
+      // Chỗ: khách một mình ngồi bàn đơn / ghế đọc sách (hết thì ngồi ké bàn nhóm), nhóm cần trọn một bàn nhóm đủ ghế.
+      //   Ly dơ không ai dọn: bớt ghế đơn và bàn nhóm dùng được (awaySeatMul).
+      const sm = this.awaySeatMul, T = this.tables, solo = Math.floor(T.filter(t => t.kind !== 'nhom').reduce((a, t) => a + t.seats.length, 0) * sm);
+      const groupT = T.filter(t => t.kind === 'nhom').sort((a, b) => a.seats.length - b.seats.length).slice(0, Math.round(T.filter(t => t.kind === 'nhom').length * sm));
+      const usedSolo = awaySeats.filter(x => x.pool === 'solo').reduce((a, x) => a + x.n, 0), busyT = new Set(awaySeats.filter(x => x.pool !== 'solo').map(x => x.pool));
+      let pool = null;
+      if (n === 1 && usedSolo < solo) pool = 'solo';
+      else { const t = groupT.find(t => !busyT.has(t.id) && t.seats.length >= n); if (t) pool = t.id; }
+      if (!pool) {
+        if (rnd() < Q.fullTake) { drinks('mua', n); this.note('take', n); p.day.away++; }
+        else this.note('full', n);
+        return;
+      }
+      drinks(kind, n); this.guest(n); p.day.away++;
+      let hold = sitH;
+      if (rnd() < Math.min(0.95, K.more + fx.more)) {
+        if (rnd() < this.awayMoreMul) { this.sell(this.pickMore(kind)); this.note('more'); }
+        else this.note('moreMiss');
+      } else if (this.nhacAuto && CS.has('c-phuc')) {   // ngồi lâu chưa gọi thêm: phục vụ đi nhắc
+        if (rnd() < this.nhacOkP) { this.sell(this.pickMore(kind)); this.note('nhacOk'); hold *= Q.nhac.after + (1 - Q.nhac.after) * Q.nhac.stay; }
+        else { this.note('nhacBuc'); hold *= Q.nhac.after; }
+      }
+      awaySeats.push({ n, pool, until: now + hold });
+    },
+    // Ước một tháng nếu để người làm bán cả tháng: { n lượt, gain lời trước lương, wages lương }. Ước nhanh theo chỗ ngồi, không chạy cảnh.
+    get awayMonth() {
+      const Q = D(), fx = this.fx, M = Q.menu, o = this.hours, HP = DTC.CONFIG.time, hps = (HP.dayTo - HP.dayFrom) / HP.secPerDay;
+      const ids = Object.keys(Q.kinds).filter(k => this.kindShare(k) > 0), tot = ids.reduce((a, k) => a + this.kindShare(k), 0);
+      const avg = (kind, food) => { const L = this.menuIds.filter(id => !!M[id].food === food); const w = L.map(id => food ? 1 : (M[id].like[kind] != null ? M[id].like[kind] : M[id].like.nhom) || 0), sw = w.reduce((a, b) => a + b, 0) || 1; return L.reduce((a, id, i) => a + w[i] * (M[id].price - M[id].cost), 0) / sw; };
+      let gainPer = 0, sitPer = 0, nPer = 0, gacPer = 0;
+      const nhac = this.nhacAuto && DTC.CafeStaff && DTC.CafeStaff.get('c-phuc') ? this.nhacOkP : 0;
+      const gacH = Math.max(Q.gac.minH, Math.ceil((Q.gac.sit[0] + Q.gac.sit[1]) / 2 * hps));
+      for (const k of ids) {
+        const K = Q.kinds[k], sh = this.kindShare(k) / tot, n = K.take ? 1 : (K.n[0] + K.n[1]) / 2;
+        const mp = Math.min(0.95, K.more + fx.more), one = Q.moreFood * avg(k, true) + (1 - Q.moreFood) * avg(k, false);
+        const more = K.take ? 0 : (mp * this.awayMoreMul + (1 - mp) * nhac) * one;
+        const gp = fx.rooms ? (K.needGac ? 1 : K.gacP ? Math.min(1, K.gacP * fx.gacMul) : 0) : 0;
+        gainPer += sh * (n * avg(K.take ? 'mua' : k, false) + more);
+        gacPer += sh * gp;
+        if (!K.take) { sitPer += sh * n * (1 - gp) * (K.sit[0] + K.sit[1]) / 2 * this.hotMul('sit') * hps; nPer += sh * n; }
+      }
+      const want = this.perDay * this.awayMul, cap = sitPer > 0 ? Math.floor(this.seatCount * this.awaySeatMul) * (o[1] - o[0]) / sitPer * 0.75 : want;
+      const perDay = Math.min(want, cap), share = DTC.CafeStaff ? DTC.CafeStaff.crewShare : 1;
+      const n = Math.round(perDay * HP.daysPerMonth * share);
+      // Gác xép: lượt muốn thuê, mỗi phòng tối đa (giờ mở / giờ ngồi) lượt một ngày
+      const gacN = Math.min(perDay * gacPer, fx.rooms * (o[1] - o[0]) / gacH) * HP.daysPerMonth * share;
+      return { n, gain: Math.round((n * gainPer + gacN * gacH * fx.roomPrice) * 0.9 / 10000) * 10000, wages: DTC.CafeStaff ? DTC.CafeStaff.monthlyWork : 0 };
+    },
     get hours() { return D().open; },
     open(h = DTC.Clock.hour) { const o = this.hours; return h >= o[0] && h < o[1]; },
     // Lượt khách mỗi giờ game lúc h. Người thuê dãy Làng ĐH cũng ra quán
@@ -147,11 +246,13 @@
     update(dt) {
       const p = DTC.state && DTC.state.cafe;
       if (!p || !p.id) return;
-      // Mình không đứng quán giờ mở cửa: khách gặp cửa cuốn (Bước 6C: người làm bán giùm)
+      // Mình không đứng quán giờ mở cửa: Pha chế đi làm thì người làm bán giùm (khách × awayMul), không thì khách gặp cửa cuốn
       if (!this.inside && this.open()) {
-        const T = DTC.CONFIG.time;
-        p.day.shut = (p.day.shut || 0) + this.rate() * (T.dayTo - T.dayFrom) / T.secPerDay * dt;
-      }
+        const T = DTC.CONFIG.time, n = this.rate() * (T.dayTo - T.dayFrom) / T.secPerDay * dt;
+        if (this.crewOk) { p.awayAcc = (p.awayAcc || 0) + n * this.awayMul; while (p.awayAcc >= 1) { p.awayAcc--; this.awaySell(); } }
+        else p.day.shut = (p.day.shut || 0) + n;
+      } else if (!this.open() && (awaySeats.length || awayRooms.length)) { awaySeats = []; awayRooms = []; }   // đóng cửa: ai cũng về
+      if (this.inside && (awaySeats.length || awayRooms.length)) { awaySeats = []; awayRooms = []; }
     },
 
     // ----- Nâng cấp từng món (Bước 6B, data/cafe.js up) -----

@@ -17,6 +17,8 @@
 //   Người quen ★ đang làm ở dãy nào cũng tính là bận (employed), khỏi tới xin hai chỗ.
 // Quán theo khu (KICH-BAN-QUAN.md Bước 2): vị trí 'q-muc' / 'q-thu' / 'q-don' (isQ) giữ ở state.quan.staff (js/systems/quan-staff.js),
 //   người xin việc tới đợi trong quán (vẽ ở js/gfx/quan-scene.js, không đứng ở cổng dãy), bảng Người làm mở từ quán chỉ hiện ba việc này.
+// Cà phê sách (Bước 6C): vị trí 'c-pha' / 'c-phuc' / 'c-don' giữ ở state.cafe.staff (js/systems/cafe-staff.js), người xin việc đứng đợi trước quán
+//   (js/gfx/cafe-scene.js). shopOf(role) gom quán theo tiền tố mã ('q-' / 'c-'); isQ = mọi vị trí quán theo khu.
 // Sự kiện: hire:change · hire:arrive { cand } · hire:leave { cand } · hire:take { cand, role, sour } · hire:up { role, person }
 (function () {
   const U = DTC.util;
@@ -29,9 +31,17 @@
 
   const Pr = () => DTC.Props;
   const home = () => (Pr() ? Pr().home : 'hem47');
+  // Người làm quán theo khu: tiền tố mã vị trí → mô-đun người làm, mô-đun quán, tên quán, nhóm bảng Người làm
+  //   'q-' quán cơm KCN (js/systems/quan-staff.js) · 'c-' cà phê sách Làng ĐH (js/systems/cafe-staff.js, Bước 6C)
+  const SHOPS = {
+    'q-': () => ({ staff: DTC.QuanStaff, shop: DTC.Quan, label: 'quán cơm', group: 'quan' }),
+    'c-': () => ({ staff: DTC.CafeStaff, shop: DTC.Cafe, label: 'cà phê sách', group: 'cafe' }),
+  };
+  const shopOf = role => (typeof role === 'string' && SHOPS[role.slice(0, 2)] ? SHOPS[role.slice(0, 2)]() : null);
+  const isQ = role => !!shopOf(role);
+  const groupOf = role => (shopOf(role) ? shopOf(role).group : 'day');
   // Dãy của vị trí (trông tiệm: hẻm 47) và khoá hunts
-  const isQ = role => typeof role === 'string' && role.slice(0, 2) === 'q-';
-  const propOf = role => (isQ(role) ? (DTC.Quan.own ? DTC.Quan.data.prop : home()) : role === 'tiem' || !Pr() || !Pr().ready ? home() : Pr().cur);
+  const propOf = role => { const sh = shopOf(role); return sh ? (sh.shop.own ? sh.shop.data.prop : home()) : role === 'tiem' || !Pr() || !Pr().ready ? home() : Pr().cur; };
   const key = (role, prop = propOf(role)) => (prop === home() ? role : prop + ':' + role);
   const candProp = c => c.prop || home();
 
@@ -81,19 +91,23 @@
     // ----- Vị trí -----
     role(id) { return D().roles.find(r => r.id === id); },
     isQ,
+    shopOf,
+    groupOf,
+    staffOf(id) { const sh = shopOf(id); return sh ? sh.staff : null; },
     roleName(id) { return (this.role(id) || {}).name || id; },
     // Mở chưa: trông tiệm khi tiệm đủ cấp; dãy trọ từ Chương 3
-    open(id) { return isQ(id) ? DTC.Quan.own : id === 'tiem' ? !!DTC.Shop.canHire : DTC.Staff.on && !!DTC.Staff.info(id); },
-    get openRoles() { return D().roles.filter(r => !isQ(r.id) && this.open(r.id)).map(r => r.id); },   // tiệm + dãy trọ (quán: quanRoles)
-    get quanRoles() { return D().roles.filter(r => isQ(r.id) && this.open(r.id)).map(r => r.id); },
+    open(id) { const sh = shopOf(id); return sh ? sh.shop.own : id === 'tiem' ? !!DTC.Shop.canHire : DTC.Staff.on && !!DTC.Staff.info(id); },
+    get openRoles() { return D().roles.filter(r => !isQ(r.id) && this.open(r.id)).map(r => r.id); },   // tiệm + dãy trọ (quán: quanRoles / cafeRoles)
+    get quanRoles() { return D().roles.filter(r => groupOf(r.id) === 'quan' && this.open(r.id)).map(r => r.id); },
+    get cafeRoles() { return D().roles.filter(r => groupOf(r.id) === 'cafe' && this.open(r.id)).map(r => r.id); },
     // Người đang làm ở vị trí
-    worker(id) { return isQ(id) ? DTC.QuanStaff.get(id) : id === 'tiem' ? DTC.Shop.staff : DTC.Staff.get(id); },
-    baseWage(id) { return isQ(id) ? DTC.QuanStaff.info(id).wage : id === 'tiem' ? DTC.data.shop.staff.wage : DTC.Staff.info(id).wage; },
+    worker(id) { const sh = shopOf(id); return sh ? sh.staff.get(id) : id === 'tiem' ? DTC.Shop.staff : DTC.Staff.get(id); },
+    baseWage(id) { const sh = shopOf(id); return sh ? sh.staff.info(id).wage : id === 'tiem' ? DTC.data.shop.staff.wage : DTC.Staff.info(id).wage; },
     // Việc người đó làm (bảng, thẻ phỏng vấn) · ngoại hình người đang làm · lương những ngày đã làm · cho nghỉ
-    fxLines(id) { return isQ(id) ? DTC.QuanStaff.fx(id) : id === 'tiem' ? ['Tự tính tiền cho khách, ghi sổ / mặc cả theo lời dặn'] : DTC.Staff.info(id).fx; },
+    fxLines(id) { const sh = shopOf(id); return sh ? sh.staff.fx(id) : id === 'tiem' ? ['Tự tính tiền cho khách, ghi sổ / mặc cả theo lời dặn'] : DTC.Staff.info(id).fx; },
     lookOf(id) { const w = this.worker(id); return isQ(id) ? w && w.look : id === 'tiem' ? (w && w.look) || DTC.Looks.fixed(DTC.data.shop.staff.look) : DTC.Staff.lookOf(id); },
-    wageFor(id, n) { return isQ(id) ? DTC.QuanStaff.wageFor(id, n) : id === 'tiem' ? DTC.Shop.wageFor(n) : DTC.Staff.wageFor(id, n); },
-    fireWorker(id, why) { return isQ(id) ? DTC.QuanStaff.fire(id, why) : id === 'tiem' ? DTC.Shop.fire() : DTC.Staff.fire(id, why); },
+    wageFor(id, n) { const sh = shopOf(id); return sh ? sh.staff.wageFor(id, n) : id === 'tiem' ? DTC.Shop.wageFor(n) : DTC.Staff.wageFor(id, n); },
+    fireWorker(id, why) { const sh = shopOf(id); return sh ? sh.staff.fire(id, why) : id === 'tiem' ? DTC.Shop.fire() : DTC.Staff.fire(id, why); },
     tier(n) { return D().tiers[Math.max(0, Math.min(D().tiers.length - 1, n | 0))]; },
     eff(n) { return n == null ? 1 : this.tier(n).eff; },
     stars(n) { return '★'.repeat(this.tier(n).star); },
@@ -158,7 +172,8 @@
     cands(role) { return this.ready ? S().cands.filter(c => (!role || c.role === role) && (c.role === 'tiem' || isQ(c.role) || candProp(c) === propOf(c.role))) : []; },
     // Người đứng chờ trong cảnh đang đứng (trông tiệm chỉ khi đứng hẻm 47; người xin làm quán đợi trong quán, js/gfx/quan-scene.js)
     get present() { return this.cands().filter(c => !isQ(c.role) && (c.role !== 'tiem' || !Pr() || Pr().atHome)); },
-    get quanCands() { return this.cands().filter(c => isQ(c.role)); },
+    get quanCands() { return this.cands().filter(c => groupOf(c.role) === 'quan'); },
+    get cafeCands() { return this.cands().filter(c => groupOf(c.role) === 'cafe'); },
     // Người quen ★ đang làm ở đâu đó (tiệm, dãy nào cũng tính)
     employed(k) {
       if (!k) return false;
@@ -182,7 +197,7 @@
       const ok = this.huntCheck(role, ch);
       if (!ok.ok) return ok;
       const c = this.channel(ch), n0 = now(), at = [];
-      if (c.cost) DTC.Economy.add(-c.cost, 'Tìm người ' + this.roleName(role).toLowerCase() + (isQ(role) ? ' quán cơm' : '') + ': ' + c.name.toLowerCase(), this.roleCat(role), false, isQ(role) ? propOf(role) : null);
+      if (c.cost) DTC.Economy.add(-c.cost, 'Tìm người ' + this.roleName(role).toLowerCase() + (isQ(role) ? ' ' + shopOf(role).label : '') + ': ' + c.name.toLowerCase(), this.roleCat(role), false, isQ(role) ? propOf(role) : null);
       for (let i = 0; i < this.count(ch); i++) {
         // Tới ban ngày: ngày thứ mấy theo kênh, giờ trong khoảng sáng tới chiều
         let d = Math.floor(n0 + c.days[0] + U.random() * (c.days[1] - c.days[0])), t = d + 0.1 + U.random() * 0.5;
@@ -258,7 +273,7 @@
       const m = DTC.state.time.m;
       Object.assign(p, { lvM: m, hoc: false, poached: false, quitAt: null, sourUntil: sour ? m + D().sour.months : null });
       if (this.worker(c.role)) this.fireWorker(c.role);
-      const res = isQ(c.role) ? DTC.QuanStaff.hire(c.role, p) : c.role === 'tiem' ? { ok: DTC.Shop.hire(p) } : DTC.Staff.hire(c.role, p);
+      const res = isQ(c.role) ? shopOf(c.role).staff.hire(c.role, p) : c.role === 'tiem' ? { ok: DTC.Shop.hire(p) } : DTC.Staff.hire(c.role, p);
       if (!res.ok) return res;
       this.drop(pid);
       // Quen hẻm: nhận người hẻm quý thì khu phố khen
@@ -288,7 +303,7 @@
 
     // ----- Nét riêng có tác dụng (người đó đang làm hôm nay) -----
     traitOn(role, id) {
-      if (isQ(role)) { const x = DTC.QuanStaff.get(role); return !!x && x.trait === id; }
+      if (isQ(role)) { const x = shopOf(role).staff.get(role); return !!x && x.trait === id; }
       if (role === 'tiem') { const st = DTC.Shop.staff; return !!st && st.trait === id; }
       return DTC.Staff.has(role) && DTC.Staff.get(role).trait === id;
     },
@@ -409,7 +424,7 @@
         case 'Ten': return cap(x.call);
         case 'toi': return x.self;
         case 'viec': return this.roleName(sub.role).toLowerCase();
-        case 'lam': return sub.role === 'tiem' ? 'trông tiệm' : 'làm ' + this.roleName(sub.role).toLowerCase() + (isQ(sub.role) ? ' quán cơm' : '');
+        case 'lam': return sub.role === 'tiem' ? 'trông tiệm' : 'làm ' + this.roleName(sub.role).toLowerCase() + (isQ(sub.role) ? ' ' + shopOf(sub.role).label : '');
         case 'bac': return (sub.pid ? this.tier(x.tier) : upFor).name;
         case 'sao': return this.stars(up);
         case 'moi': return U.moneyShort(sub.pid ? x.wage : x.tier < D().tiers.length - 1 ? this.upWage(sub.role) : x.wage);

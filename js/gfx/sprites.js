@@ -370,6 +370,11 @@
       up: [{ layer: 'top', ring: false, px: [[5, 13, 'X'], [10, 13, 'X']] }],
       right: [{ layer: 'top', ring: false, px: [[9, 13, 'X'], [10, 14, 'X']] }, { layer: 'top', ring: false, x: 10, y: 15, rows: ['XX', 'xX'] }],
     },
+    'tap-de': {                                   // người làm quán cà phê: tạp dề (màu acc)
+      down: [{ layer: 'top', ring: false, x: 5, y: 13, rows: ['.AAAA.', 'AAAAAA', 'AAAAAA', 'AZaaZA', 'AAAAAA', 'aaaaaa'] }],
+      up: [{ layer: 'top', ring: false, px: [[6, 16, 'a'], [7, 16, 'A'], [8, 16, 'A'], [9, 16, 'a'], [7, 17, 'a'], [8, 17, 'a']] }],
+      right: [{ layer: 'top', ring: false, x: 10, y: 14, rows: ['A', 'A', 'A', 'A', 'a'] }],
+    },
     'mu-beret': {                                 // nghệ sĩ: mũ nồi lệch
       down: [{ layer: 'hat', ring: 'over', y: -1, rows: ['........Y.......', '....ZAAAAAAAA...', '...ZAAAAAAAAAAa.', '...aaaaaaaaaaa..'] }],
       up: [{ layer: 'hat', ring: 'over', y: -1, rows: ['.......Y........', '...AAAAAAAAZ....', '.aAAAAAAAAAAZ...', '..aaaaaaaaaaa...'] }],

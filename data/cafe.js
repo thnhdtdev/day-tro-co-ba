@@ -171,6 +171,30 @@ DTC.data.cafe = {
     ] },
   ],
 
+  // ----- Người làm (Bước 6C, js/systems/cafe-staff.js; tìm người bằng Tìm người làm: data/hire.js roles 'c-…') -----
+  //   Mỗi việc một người, lương trả cuối tháng theo ngày làm (sổ nhóm 'quan', dãy Làng ĐH). Làm theo giờ mở cửa.
+  //   Tác dụng × bậc tay nghề × tính cách (data/staff.js moods) × Tay chân lanh lẹ (fast) × mệt.
+  //   Pha chế đứng quầy cạnh mình: pha + thu tiền khách xếp hàng (khách trả tiền lúc gọi món nên không cần thu ngân riêng), gap giây một lượt.
+  //   Phục vụ đi mang món gọi thêm ra bàn (work giây mỗi lần); bật "nhắc khéo" ở bảng quán thì đi nhắc khách ngồi lâu (dễ thương: nhacOk thêm).
+  //   Dọn bàn đi dọn ly dơ (clean giây một bàn). Mệt, ngày nghỉ tuần, cho về nghỉ: như người làm quán cơm (tired).
+  staff: {
+    roles: [
+      { id: 'c-pha', name: 'Pha chế', wage: 2800000, gap: 0.45, spot: [80, 46], fx: ['Đứng quầy pha nước, thu tiền khách xếp hàng'] },
+      { id: 'c-phuc', name: 'Phục vụ', wage: 2200000, work: 0.6, spot: [112, 76], fx: ['Mang món gọi thêm ra bàn', 'Bật nhắc khéo ở bảng quán thì đi nhắc khách ngồi lâu'] },
+      { id: 'c-don', name: 'Dọn bàn', wage: 1800000, clean: 1.0, spot: [126, 80], fx: ['Dọn ly dơ trên bàn cho khách mới ngồi'] },
+    ],
+    fast: 1.25,
+    apron: '#3f6b4f',                  // màu tạp dề quán (người làm mặc khi nhận làm)
+    nhacOk: 0.2,                       // Phục vụ dễ thương nhắc khéo: khách chịu gọi thêm nhiều hơn chừng này
+    tired: { day: 8, busy: 60, busyMul: 0.5, rest: 70, mood: { cham: 0.85, thuong: 1, bieng: 1.3 }, slow: 50, slowMax: 0.35, sick: 75, sickP: 0.2, quit: 90, quitP: 0.35, week: 7 },
+  },
+  // ----- Vắng chủ (Bước 6C): mình không đứng trong quán mà Pha chế đi làm thì người làm bán giùm (không vẽ cảnh, tính theo lượt) -----
+  //   mul: khách so với lúc mình đứng · pha: phần khách ăn theo tay nghề pha chế (× (1 − pha + pha × hiệu quả)).
+  //   Chỗ ngồi tính theo giờ game: lượt khách ngồi giữ ghế sit × giờ; ghế dơ không ai dọn thì bớt ghế dùng được: seat (đủ người dọn 1 · chỉ có phục vụ
+  //   tranh thủ dọn · không ai). more: khách gọi thêm được mang ra (có phục vụ × hiệu quả · không có thì tự lên quầy gọi).
+  //   Bật nhắc khéo + có phục vụ: khách ngồi lâu chưa gọi thêm bị nhắc như lúc mình đứng (gọi thêm, hoặc bực về sớm trả ghế).
+  away: { mul: 0.55, pha: 0.3, seat: { don: 1, phuc: 0.85, none: 0.6 }, more: { none: 0.35 } },
+
   lines: {
     lau: ['Lâu quá, thôi đi chỗ khác.', 'Chờ hoài chưa tới lượt…', 'Thôi mai ghé.'],
     kin: ['Kín chỗ rồi hả…', 'Hết bàn rồi, thôi.', 'Đông quá, không có chỗ ngồi.'],
