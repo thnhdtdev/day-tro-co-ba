@@ -18,7 +18,9 @@
 // Quán theo khu (KICH-BAN-QUAN.md Bước 2): vị trí 'q-muc' / 'q-thu' / 'q-don' (isQ) giữ ở state.quan.staff (js/systems/quan-staff.js),
 //   người xin việc tới đợi trong quán (vẽ ở js/gfx/quan-scene.js, không đứng ở cổng dãy), bảng Người làm mở từ quán chỉ hiện ba việc này.
 // Cà phê sách (Bước 6C): vị trí 'c-thu' / 'c-pha' / 'c-phuc' / 'c-don' giữ ở state.cafe.staff (js/systems/cafe-staff.js), người xin việc đứng đợi trước quán
-//   (js/gfx/cafe-scene.js). shopOf(role) gom quán theo tiền tố mã ('q-' / 'c-'); isQ = mọi vị trí quán theo khu.
+//   (js/gfx/cafe-scene.js). shopOf(role) gom quán theo tiền tố mã ('q-' / 'c-' / 'v-'); isQ = mọi vị trí quán theo khu.
+// Căn tin văn phòng (Bước 7C): 'v-thu' / 'v-bar' / 'v-bep' / 'v-don' ở state.cantin.staff (js/systems/cantin-staff.js); Bếp mở khi có bếp (staff.roleOpen);
+//   kênh tìm ra người giỏi dễ hơn (rollTier dời data/cantin.js staff.hireShift điểm Tập sự sang Giỏi / Cao thủ).
 // Sự kiện: hire:change · hire:arrive { cand } · hire:leave { cand } · hire:take { cand, role, sour } · hire:up { role, person }
 (function () {
   const U = DTC.util;
@@ -36,6 +38,7 @@
   const SHOPS = {
     'q-': () => ({ staff: DTC.QuanStaff, shop: DTC.Quan, label: 'quán cơm', group: 'quan' }),
     'c-': () => ({ staff: DTC.CafeStaff, shop: DTC.Cafe, label: 'cà phê sách', group: 'cafe' }),
+    'v-': () => ({ staff: DTC.CantinStaff, shop: DTC.Cantin, label: 'căn tin', group: 'cantin' }),
   };
   const shopOf = role => (typeof role === 'string' && SHOPS[role.slice(0, 2)] ? SHOPS[role.slice(0, 2)]() : null);
   const isQ = role => !!shopOf(role);
@@ -96,10 +99,11 @@
     staffOf(id) { const sh = shopOf(id); return sh ? sh.staff : null; },
     roleName(id) { return (this.role(id) || {}).name || id; },
     // Mở chưa: trông tiệm khi tiệm đủ cấp; dãy trọ từ Chương 3
-    open(id) { const sh = shopOf(id); return sh ? sh.shop.own : id === 'tiem' ? !!DTC.Shop.canHire : DTC.Staff.on && !!DTC.Staff.info(id); },
+    open(id) { const sh = shopOf(id); return sh ? sh.shop.own && (!sh.staff.roleOpen || sh.staff.roleOpen(id)) : id === 'tiem' ? !!DTC.Shop.canHire : DTC.Staff.on && !!DTC.Staff.info(id); },
     get openRoles() { return D().roles.filter(r => !isQ(r.id) && this.open(r.id)).map(r => r.id); },   // tiệm + dãy trọ (quán: quanRoles / cafeRoles)
     get quanRoles() { return D().roles.filter(r => groupOf(r.id) === 'quan' && this.open(r.id)).map(r => r.id); },
     get cafeRoles() { return D().roles.filter(r => groupOf(r.id) === 'cafe' && this.open(r.id)).map(r => r.id); },
+    get cantinRoles() { return D().roles.filter(r => groupOf(r.id) === 'cantin' && this.open(r.id)).map(r => r.id); },
     // Người đang làm ở vị trí
     worker(id) { const sh = shopOf(id); return sh ? sh.staff.get(id) : id === 'tiem' ? DTC.Shop.staff : DTC.Staff.get(id); },
     baseWage(id) { const sh = shopOf(id); return sh ? sh.staff.info(id).wage : id === 'tiem' ? DTC.data.shop.staff.wage : DTC.Staff.info(id).wage; },
@@ -135,9 +139,10 @@
       };
     },
     rollMood() { const M = DTC.data.staff.moods; return pickW(M, M.map(m => m.w)).id; },
-    rollTier(ch) {
+    rollTier(ch, role) {
       const c = D().channels.find(x => x.id === ch) || D().channels[0], odds = c.odds.slice();
       if (c.nhomRep && DTC.state.rep >= c.nhomRep) { const m = Math.min(5, odds[0]); odds[0] -= m; odds[2] += m; }
+      if (groupOf(role) === 'cantin') { const m = Math.min(DTC.data.cantin.staff.hireShift, odds[0]), a = Math.round(m * 0.6); odds[0] -= m; odds[2] += a; odds[3] += m - a; }   // căn tin: người giỏi dễ tìm hơn
       return pickW([0, 1, 2, 3], odds);
     },
     // Người lạ: tên, tuổi, cách gọi theo tuổi, ngoại hình theo vị trí, bậc, tính cách, nét riêng, lương đòi
@@ -174,6 +179,7 @@
     get present() { return this.cands().filter(c => !isQ(c.role) && (c.role !== 'tiem' || !Pr() || Pr().atHome)); },
     get quanCands() { return this.cands().filter(c => groupOf(c.role) === 'quan'); },
     get cafeCands() { return this.cands().filter(c => groupOf(c.role) === 'cafe'); },
+    get cantinCands() { return this.cands().filter(c => groupOf(c.role) === 'cantin'); },
     // Người quen ★ đang làm ở đâu đó (tiệm, dãy nào cũng tính)
     employed(k) {
       if (!k) return false;
@@ -238,7 +244,7 @@
       if (role === 'tho' && DTC.Staff.namHere() && !st.met.nam && !busy('nam')) p = this.namPerson();
       else if (r.known && !st.met[r.known] && !busy(r.known)) p = this.knownPerson(role);
       else if (r.known && st.met[r.known] && !busy(r.known) && U.chance(0.2)) p = this.knownPerson(role);   // người quen thỉnh thoảng quay lại
-      else p = this.make(role, this.rollTier(ch));
+      else p = this.make(role, this.rollTier(ch, role));
       if (p.known) st.met[p.known] = true;
       // Nhờ người quen mà khu phố quý mình: chú Bảy dắt cháu tới (mỗi vị trí một lần), có tình huống riêng
       const RF = D().refer, refer = !p.known && !isQ(role) && ch === 'quen' && DTC.Hood.on && DTC.Hood.rep >= RF.hood && !st.refer[role] && !this.sitBusy && U.chance(RF.chance);

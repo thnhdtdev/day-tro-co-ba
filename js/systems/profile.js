@@ -111,6 +111,7 @@
       put(owe, 'luongDay', 'Lương người làm dãy trọ', sumOf('staff'), 'Trả cuối tháng theo ngày làm' + (many ? ' · cả ' + ids.length + ' dãy' : ''));
       if (DTC.QuanStaff && DTC.QuanStaff.ready && DTC.QuanStaff.ids().length) put(owe, 'luongQuan', 'Lương người làm ' + DTC.Quan.data.short.toLowerCase(), DTC.QuanStaff.owed, 'Trả cuối tháng theo ngày làm');
       if (DTC.CafeStaff && DTC.CafeStaff.ready && DTC.CafeStaff.ids().length) put(owe, 'luongCafe', 'Lương người làm ' + DTC.Cafe.data.short.toLowerCase(), DTC.CafeStaff.owed, 'Trả cuối tháng theo ngày làm');
+      if (DTC.CantinStaff && DTC.CantinStaff.ready && DTC.CantinStaff.ids().length) put(owe, 'luongCantin', 'Lương người làm ' + DTC.Cantin.data.short.toLowerCase(), DTC.CantinStaff.owed, 'Trả cuối tháng theo ngày làm');
       if (l && l.took != null) put(owe, 'huino', 'Hụi đã hốt, còn phải góp', (parts - l.paid) * l.size, 'Còn ' + (parts - l.paid) + ' tháng × ' + U.moneyShort(l.size));
 
       const sum = L => L.reduce((a, x) => a + x.value, 0);

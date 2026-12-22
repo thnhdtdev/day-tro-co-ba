@@ -4,7 +4,8 @@
 //   Bước 7A: chị Trâm giới thiệu thuê căn tin sảnh Toà nhà Sao Mai (qv-chi-tram), cảnh trong quán (place 'cantin'), ba buổi đổi thực đơn,
 //   thu tiền → làm món, khách đếm giây chờ rồi khen / chê, sao căn tin, cuối tuần toà vắng.
 //   Bước 7B: nâng cấp từng món (up), bàn rời kéo giữa 9 ô (slots / pieces / types): sát kính khách ngồi lâu hay khen view, sát lối ra vào thì hay chê ồn;
-//   bàn 2 người, sofa ngồi lâu mà gọi thêm (more). Chưa có người làm, app (7C–7D).
+//   bàn 2 người, sofa ngồi lâu mà gọi thêm (more).
+//   Bước 7C: người làm (staff) + vắng chủ bán giùm (away). Chưa có app giao hàng (7D).
 //   Không tự nhập hàng: vốn mỗi món trừ lúc bán.
 DTC.data.cantin = {
   name: 'Căn tin Sao Mai', short: 'Căn tin', prop: 'tt', lotKind: 'toaVP',
@@ -144,6 +145,36 @@ DTC.data.cantin = {
       { name: 'Tường cây xanh, nhạc nhẹ', price: 14000000, need: 700, fx: { fame: 9 } },
     ] },
   ],
+
+  // ----- Người làm (Bước 7C, js/systems/cantin-staff.js; tìm người bằng Tìm người làm: data/hire.js roles 'v-…') -----
+  //   Lương cao hơn hai quán kia ~1,3 lần (dân văn phòng khó tính, làm phải chuẩn); kênh tìm ra người giỏi dễ hơn (hireShift: dời điểm Tập sự sang Giỏi / Cao thủ).
+  //   Thứ Bảy, Chủ nhật toà vắng: người làm nghỉ theo toà, không tính công (mình vẫn vô bán được). Lương trả cuối tháng theo ngày làm (sổ 'quan', dãy Phố TT).
+  //   Thu ngân đứng máy tính tiền: thu tiền khách tới trước trong 3 chỗ đầu hàng (gap giây một lượt).
+  //   Barista đứng máy pha: làm món cho người đầu hàng đã trả tiền (gap giây một phần). Đơn có đồ ăn (hộp, đĩa) mà có Bếp thì Bếp làm cùng: nhanh hơn.
+  //   Bếp mở khi có Bếp (nâng cấp bếp cấp 1). Đi vắng mà không có Bếp thì không bán mì Ý.
+  //   Dọn + đóng gói: đi dọn bàn dơ (clean giây một bàn); Bước 7D đóng gói đơn app.
+  //   Tác dụng × bậc tay nghề × tính cách (data/staff.js moods) × Tay chân lanh lẹ (fast) × mệt (tired, như quán cơm; cuối tuần là ngày nghỉ).
+  staff: {
+    roles: [
+      { id: 'v-thu', name: 'Thu ngân', wage: 2900000, gap: 0.4, spot: [92, 47], fx: ['Đứng máy tính tiền, nhận order và thu tiền khách xếp hàng', 'Khách trả tiền rồi thì đứng chờ món, không bỏ về'] },
+      { id: 'v-bar', name: 'Barista', wage: 3600000, gap: 0.5, spot: [30, 47], fx: ['Đứng máy pha, làm món cho khách đã trả tiền', 'Tay nghề cao thì khách nhận món nhanh, hay khen'] },
+      { id: 'v-bep', name: 'Bếp', wage: 3600000, gap: 0.5, spot: [71, 47], needBep: 1, fx: ['Đứng bếp làm cơm, mì cùng barista: đơn có đồ ăn ra nhanh hơn', 'Mình đi vắng vẫn bán được mì Ý'] },
+      { id: 'v-don', name: 'Dọn + đóng gói', wage: 2300000, clean: 0.9, spot: [160, 72], fx: ['Đi dọn hộp, ly dơ trên bàn cho khách mới ngồi'] },
+    ],
+    fast: 1.25,
+    apron: '#2f4a6a',                  // tạp dề xanh đậm của căn tin
+    // Kênh tìm người cho căn tin: dời bấy nhiêu điểm Tập sự sang Giỏi (60%) và Cao thủ (40%)
+    hireShift: 15,
+    tired: { day: 8, busy: 40, busyMul: 0.5, rest: 70, mood: { cham: 0.85, thuong: 1, bieng: 1.3 }, slow: 50, slowMax: 0.35, sick: 75, sickP: 0.2, quit: 90, quitP: 0.35, week: 7 },
+  },
+  // ----- Vắng chủ (Bước 7C): Thu ngân + Barista đi làm thì bán giùm (không vẽ cảnh, tính theo lượt) -----
+  //   mul: khách so với lúc mình đứng · bar / thu: phần khách ăn theo tay nghề barista / thu ngân (× (1 − bar + bar × hiệu quả)).
+  //   Chỗ ngồi tính theo giờ game như cà phê sách; bàn dơ không ai dọn thì bớt ghế dùng được (seat.don / seat.none).
+  //   Review khi vắng chủ theo tay nghề người làm món (barista, đơn có đồ ăn thì trung bình barista + bếp): từ good trở lên có khi khen (khen),
+  //   dưới bad hay chê (che); hết chỗ mà bàn dơ có khi chê bàn dơ (do). more: khách ngồi bàn 2 người / sofa gọi thêm được (× phần này).
+  //   noDon: không có người dọn thì khách thấy bàn dơ ngại vào (× khách). noBep: không có Bếp thì buổi trưa khách ăn trưa chỉ còn phần này (cơm trong tủ, không nấu mới).
+  //   Chưa có app giao hàng (7D) thì để người làm bán cả tháng thường lỗ nhẹ sau tiền thuê (vẫn đỡ hơn đóng cửa mà vẫn trả thuê).
+  away: { mul: 0.9, bar: 0.35, thu: 0.15, noDon: 0.9, noBep: 0.8, seat: { don: 1, none: 0.6 }, rv: { good: 1.15, bad: 0.85, khen: 0.2, che: 0.45, do: 0.3 }, more: 0.8 },
 
   lines: {
     lau: ['Lâu quá, trễ họp mất.', 'Thôi, xuống tiệm tiện lợi mua đỡ.', 'Hàng dài quá, thôi.'],

@@ -2,6 +2,7 @@
 //   Áp cho người trông tiệm tạp hoá (data/shop.js staff, từ tiệm cấp 2) và 4 người làm dãy trọ Chương 3 (data/staff.js roles).
 //   roles     vị trí: id, name, known (người quen ★ tới trước lần đầu tìm; không có thì thôi), ages [từ, tới], type (kiểu ngoại hình data/looks.js byType), gear,
 //             quan: người làm quán theo khu (mã 'q-…', js/systems/quan-staff.js) · cafe: người làm cà phê sách (mã 'c-…', js/systems/cafe-staff.js)
+//             cantin: người làm căn tin văn phòng (mã 'v-…', js/systems/cantin-staff.js)
 //   tiers     bậc tay nghề: eff nhân tác dụng, wage nhân lương đòi, trait khả năng có nét riêng
 //   channels  kênh tìm: cost, n người tới, days [sớm, muộn] (ngày tới sau khi tìm), odds tỉ lệ bậc [Tập sự, Lành, Giỏi, Cao thủ], ch mở từ chương
 //             quenHood: uy tín khu phố từ chừng này thì nhờ người quen ra thêm 1 người · nhomRep: danh tiếng từ chừng này thì đăng nhóm dời 5 điểm Tập sự sang Giỏi
@@ -38,6 +39,11 @@ DTC.data.hire = {
     { id: 'c-pha', name: 'Pha chế', ages: [19, 32], type: 'sinh-vien', gear: [], cafe: true },
     { id: 'c-phuc', name: 'Phục vụ', ages: [18, 26], type: 'sinh-vien', gear: [], cafe: true },
     { id: 'c-don', name: 'Dọn bàn', ages: [20, 55], type: 'gia-dinh', gear: [], cafe: true },
+    // Căn tin văn phòng Phố TT (KICH-BAN-QUAN.md Bước 7C, js/systems/cantin-staff.js): mã bắt đầu 'v-'. Lương, tác dụng ở data/cantin.js staff.
+    { id: 'v-thu', name: 'Thu ngân', ages: [19, 32], type: 'van-phong', gear: [], cantin: true },
+    { id: 'v-bar', name: 'Barista', ages: [20, 34], type: 'sinh-vien', gear: [], cantin: true },
+    { id: 'v-bep', name: 'Bếp', ages: [24, 52], type: 'cong-nhan', gear: [], cantin: true },
+    { id: 'v-don', name: 'Dọn + đóng gói', ages: [20, 55], type: 'gia-dinh', gear: [], cantin: true },
   ],
   tiers: [
     { name: 'Tập sự', star: 1, eff: 0.7, wage: 0.7, trait: 0 },
@@ -65,7 +71,7 @@ DTC.data.hire = {
     { id: 'xe-may', name: 'Có xe máy', roles: ['tiem'], text: 'Tự chạy đi lấy hàng, giao ngay trong đêm' },
     { id: 'sach-qua', name: 'Sạch sẽ quá mức', roles: ['don'], text: 'Người khó tính cũng ưng' },
     { id: 'thinh-ngu', name: 'Thính ngủ', roles: ['baove'], text: 'Không bao giờ ngủ gật' },
-    { id: 'tay-nhanh', name: 'Tay chân lanh lẹ', roles: ['q-muc', 'q-thu', 'q-don', 'c-thu', 'c-pha', 'c-phuc', 'c-don'], text: 'Làm nhanh hơn hẳn người khác' },
+    { id: 'tay-nhanh', name: 'Tay chân lanh lẹ', roles: ['q-muc', 'q-thu', 'q-don', 'c-thu', 'c-pha', 'c-phuc', 'c-don', 'v-thu', 'v-bar', 'v-bep', 'v-don'], text: 'Làm nhanh hơn hẳn người khác' },
     { id: 'de-thuong', name: 'Dễ thương', roles: ['c-phuc'], text: 'Nhắc khéo khách ngồi lâu mà ít ai bực' },
   ],
   vibes: {
@@ -98,6 +104,14 @@ DTC.data.hire = {
       '{Toi} nói chuyện với khách vui vẻ lắm.', 'Bưng bê {toi} lẹ, không đổ ly nào.'],
     'c-don': ['Ly dơ là {toi} dọn liền, bàn lúc nào cũng sạch.', '{Toi} làm tạp vụ thư viện trường mấy năm.', 'Lau bàn, rửa ly {toi} làm quen tay rồi.',
       '{Toi} ở gần đây, sáng nào cũng tới sớm được.', '{Toi} siêng lắm, thấy bàn dơ là chịu không nổi.'],
+    'v-thu': ['{Toi} đứng quầy chuỗi cà phê văn phòng hai năm.', 'Order đông cỡ nào {toi} nhập máy cũng kịp, không lộn đơn.', 'Thẻ, quét mã, ví điện tử {toi} rành hết.',
+      '{Toi} nói tiếng Anh được, khách nước ngoài khỏi lo.', '{Toi} nhớ món quen của khách văn phòng giỏi lắm.'],
+    'v-bar': ['{Toi} có chứng chỉ barista, từng làm chuỗi cà phê lớn.', 'Latte, cappuccino, vẽ hình trên ly {toi} làm được hết.', 'Sáng đông khách {toi} pha liền tay không cần nghỉ.',
+      '{Toi} canh máy pha kỹ, ly nào cũng đều vị.', '{Toi} pha cho quán ở toà văn phòng bên quận 1 ba năm.'],
+    'v-bep': ['{Toi} nấu bếp ăn công ty năm năm rồi.', 'Cơm văn phòng, mì Ý, salad gì {toi} cũng làm được.', 'Trưa trăm phần {toi} vẫn ra món kịp.',
+      '{Toi} giữ bếp sạch lắm, kiểm tra vệ sinh là khỏi lo.', '{Toi} từng phụ bếp nhà hàng Ý.'],
+    'v-don': ['Hộp, ly dơ là {toi} dọn liền, bàn lúc nào cũng sạch.', '{Toi} làm tạp vụ toà văn phòng mấy năm.', 'Đóng gói đơn mang đi {toi} làm nhanh, kín, không đổ.',
+      '{Toi} ở gần đây, sáng nào cũng tới sớm được.', '{Toi} siêng lắm, thấy bàn dơ là chịu không nổi.'],
     baove: ['Đêm {toi} thức quen rồi, canh cổng kỹ lắm.', '{Toi} từng làm bảo vệ siêu thị.', 'Có {toi} ở cổng, trộm không dám ghé.',
       '{Toi} trực đêm bãi giữ xe ba năm.', '{Toi} ngủ ngày quen rồi, đêm tỉnh như sáo.'],
   },
@@ -114,6 +128,10 @@ DTC.data.hire = {
     'c-pha': '“Dạ {toi} vô quầy liền. Khách trả tiền rồi {toi} pha cho.”',
     'c-phuc': '“Khách gọi thêm cứ để {toi} bưng ra.”',
     'c-don': '“Ly dơ trên bàn cứ để {toi} dọn.”',
+    'v-thu': '“Dạ {toi} đứng máy tính tiền. Khách order cứ để {toi}.”',
+    'v-bar': '“Dạ {toi} vô máy pha liền. Khách trả tiền rồi {toi} làm món.”',
+    'v-bep': '“Dạ {toi} vô bếp. Đơn có cơm, mì cứ để {toi}.”',
+    'v-don': '“Bàn dơ, đóng gói mang đi cứ để {toi} lo.”',
   },
   fire: {
     tiem: '“Dạ, cảm ơn anh chủ thời gian qua. Có cần cứ gọi {toi}.”',
@@ -128,6 +146,10 @@ DTC.data.hire = {
     'c-pha': '“Công thức pha {toi} ghi trong sổ ở quầy. Cảm ơn anh chủ.”',
     'c-phuc': '“Cảm ơn anh chủ. Bữa nào {toi} ghé uống nước.”',
     'c-don': '“Nhớ dọn ly thường xuyên nha anh chủ.”',
+    'v-thu': '“Sổ ca {toi} để trong hộc máy tính tiền. Cảm ơn anh chủ.”',
+    'v-bar': '“Công thức pha {toi} dán trên máy. Cảm ơn anh chủ.”',
+    'v-bep': '“Nhớ chùi bếp thường xuyên nha anh chủ.”',
+    'v-don': '“Nhớ dọn bàn thường xuyên, khách văn phòng khó lắm.”',
   },
   leave: '{Ten} đợi không ai gặp, về rồi.',
 

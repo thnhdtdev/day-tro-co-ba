@@ -5,8 +5,11 @@
 //   Ba buổi đổi thực đơn (part). Cuối tuần toà vắng. Sao căn tin (state.cantin.star) lên xuống theo review khách, khách theo sao (starMul).
 //   Tiền: mỗi món bán vào sổ nhóm 'quan' (gộp dòng trong ngày), vốn trừ lúc bán (không tự nhập hàng).
 //   Bước 7B: nâng cấp từng món (up, fx gộp), bàn rời kéo giữa 9 ô (pieces / slotOf / move / resetLayout), món mở theo máy / bếp / tủ.
+//   Bước 7C: người làm (js/systems/cantin-staff.js); mình đi vắng mà Thu ngân + Barista đi làm thì bán giùm (awaySell theo lượt, ghế tính theo giờ game,
+//   review theo tay nghề người làm món). Cuối tuần người làm nghỉ theo toà: quán đóng nếu mình không đứng.
 // state.cantin = { id: null | 'sao', since, asks, askedM, hintM, gone, seenSince, star, reviews [{ s, text, tay, m, d }], up { món: cấp }, layout { bàn: ô } | null,
-//                  day: { n, guests, rev, cost, full, wait, take, shut, khen, che, bo, do }, total: { n, rev, guests, rv }, hinted }
+//                  day: { n, guests, rev, cost, full, wait, take, shut, khen, che, bo, do, them, view, on, away }, total: { n, rev, guests, rv }, hinted,
+//                  staff (js/systems/cantin-staff.js) }
 // Thao tác tình huống: { cantin: 'thue' | 'cho' } (qv-chi-tram). Chữ: {cantin:coc} {cantin:thue}
 // Sự kiện: cantin:rent · cantin:sale { price, item } · cantin:lost { why } · cantin:review { s, text } · cantin:day { day } · cantin:monthly { cost }
 //          cantin:upgrade { id, lv } · cantin:layout { id, slot, other }
@@ -14,13 +17,18 @@
   const U = DTC.util;
   const D = () => DTC.data.cantin;
   const S = () => DTC.state.cantin;
-  const blankDay = () => ({ n: 0, guests: 0, rev: 0, cost: 0, full: 0, wait: 0, take: 0, shut: 0, khen: 0, che: 0, bo: 0, do: 0, them: 0, view: 0, on: 0 });
+  const blankDay = () => ({ n: 0, guests: 0, rev: 0, cost: 0, full: 0, wait: 0, take: 0, shut: 0, khen: 0, che: 0, bo: 0, do: 0, them: 0, view: 0, on: 0, away: 0 });
   let tablesKey = '', tablesMemo = [];
+  const CREW = ['v-thu', 'v-bar'];                 // vắng chủ: cần đủ hai người đứng quầy
+  const HPS = () => { const T = DTC.CONFIG.time; return (T.dayTo - T.dayFrom) / T.secPerDay; };
+  const absH = () => { const t = DTC.state.time, T = DTC.CONFIG.time; return (t.m * T.daysPerMonth + t.day) * 24 + DTC.Clock.hour; };
+  let awaySeats = [];                              // vắng chủ: chỗ đang có khách ngồi { pool: 'cao' | mã bàn, n, until (giờ liên tục) }
 
   DTC.module('Cantin', {
     newGame(s) {
       s.cantin = { id: null, since: null, asks: 0, askedM: null, hintM: null, gone: false, seenSince: {}, star: D().review.start, reviews: [], up: {}, layout: null,
-        day: blankDay(), total: { n: 0, rev: 0, guests: 0, rv: 0 }, hinted: false };
+        day: blankDay(), total: { n: 0, rev: 0, guests: 0, rv: 0 }, hinted: false, staff: { list: {}, yN: 0 } };
+      awaySeats = [];
       tablesKey = '';
     },
     afterLoad(s) {
@@ -31,7 +39,7 @@
       if (!p.reviews) p.reviews = [];
       if (!p.up) p.up = {};
       if (p.layout === undefined) p.layout = null;
-      tablesKey = '';
+      tablesKey = ''; awaySeats = [];
     },
 
     init() {
@@ -44,8 +52,8 @@
     get ready() { return !!(DTC.state && DTC.state.cantin); },
     get own() { return this.ready && !!S().id; },
     get inside() { return this.own && DTC.Render.where === 'cantin'; },
-    // Mặt tiền trên cảnh Phố TT: của mình thì mình đứng trong quán mới mở (7C: người làm bán giùm)
-    get frontOpen() { return !this.own || this.inside; },
+    // Mặt tiền trên cảnh Phố TT: của mình thì mình đứng trong quán hoặc người làm bán giùm
+    get frontOpen() { return !this.own || this.inside || this.crewOk; },
     get hours() { return D().open; },
     open(h = DTC.Clock.hour) { const o = this.hours; return h >= o[0] && h < o[1]; },
     // Cuối tuần (thứ Bảy, Chủ nhật): toà vắng
@@ -108,9 +116,9 @@
     // Món đang bán buổi này
     menuNow(h) { const pt = this.part(h), M = D().menu; return Object.keys(M).filter(id => this.menuOn(id) && this.partsOf(id).includes(pt)); },
     // Khách kiểu kind chọn món buổi này
-    pickItem(kind, rnd = Math.random) {
-      const M = D().menu, ids = this.menuNow().filter(id => (M[id].like[kind] || 0) > 0);
-      if (!ids.length) return this.menuNow()[0];
+    pickItem(kind, rnd = Math.random, skip) {
+      const M = D().menu, now = this.menuNow().filter(id => !skip || !skip.includes(id)), ids = now.filter(id => (M[id].like[kind] || 0) > 0);
+      if (!ids.length) return now[0] || this.menuNow()[0];
       const w = ids.map(id => M[id].like[kind]);
       let r = rnd() * w.reduce((a, b) => a + b, 0);
       for (let i = 0; i < ids.length; i++) { r -= w[i]; if (r <= 0) return ids[i]; }
@@ -193,11 +201,118 @@
     update(dt) {
       const p = DTC.state && DTC.state.cantin;
       if (!p || !p.id) return;
-      // Mình không đứng quán giờ mở cửa: khách gặp cửa đóng (Bước 7C: người làm bán giùm)
+      // Mình không đứng quán giờ mở cửa: Thu ngân + Barista đi làm thì bán giùm (khách × awayMul), không thì khách gặp cửa đóng
       if (!this.inside && this.open()) {
-        const T = DTC.CONFIG.time;
-        p.day.shut = (p.day.shut || 0) + this.rate() * (T.dayTo - T.dayFrom) / T.secPerDay * dt;
+        const n = this.rate() * HPS() * dt;
+        if (this.crewOk) { p.awayAcc = (p.awayAcc || 0) + n * this.awayMul; while (p.awayAcc >= 1) { p.awayAcc--; this.awaySell(); } }
+        else p.day.shut = (p.day.shut || 0) + n;
+      } else if (awaySeats.length && (this.inside || !this.open())) awaySeats = [];   // mình vào quán / đóng cửa: chỗ ngồi tính lại
+    },
+
+    // ----- Vắng chủ (Bước 7C, data/cantin.js away) -----
+    // Người làm bán giùm được không: Thu ngân + Barista hôm nay đi làm
+    get crewOk() { const CS = DTC.CantinStaff; return this.own && !!CS && CS.ready && CREW.every(id => CS.has(id)); },
+    get crewMissing() {
+      const CS = DTC.CantinStaff, out = [];
+      for (const id of CREW) {
+        const name = D().staff.roles.find(r => r.id === id).name;
+        if (!CS || !CS.ready || !CS.get(id)) out.push(name);
+        else if (!CS.has(id)) out.push(name + ' (hôm nay ' + CS.awayText(id) + ')');
       }
+      return out;
+    },
+    get running() { return this.crewOk && !this.inside && this.open(); },
+    // Khách so với lúc mình đứng quán (tay nghề barista, thu ngân ăn theo một phần)
+    get awayMul() {
+      if (!this.crewOk) return 0;
+      const A = D().away, CS = DTC.CantinStaff, e = CS.eff('v-bar'), et = CS.eff('v-thu');
+      return A.mul * (1 - A.bar + A.bar * e) * (1 - A.thu + A.thu * Math.min(1.3, et)) * (CS.has('v-don') ? 1 : A.noDon);
+    },
+    // Không có Bếp: buổi trưa khách ăn trưa chỉ còn phần noBep
+    noBepMul(kind, part) { return kind === 'an' && part === 'trua' && !(DTC.CantinStaff && DTC.CantinStaff.has('v-bep')) ? D().away.noBep : 1; },
+    // Phần ghế dùng được lúc vắng chủ (bàn dơ không ai dọn thì bỏ trống)
+    get awaySeatMul() { const CS = DTC.CantinStaff, A = D().away.seat; return CS && CS.has('v-don') ? A.don : A.none; },
+    // Tay nghề làm món: barista; đơn có đồ ăn (hộp, đĩa) mà có Bếp thì barista + bếp cùng làm
+    cookEff(food) {
+      const CS = DTC.CantinStaff, e = CS.eff('v-bar');
+      return food && CS.has('v-bep') ? (e + CS.eff('v-bep')) / 2 + 0.15 : e;
+    },
+    // Món không bán được lúc vắng chủ: mì Ý cần Bếp
+    get awaySkip() { return DTC.CantinStaff && DTC.CantinStaff.has('v-bep') ? null : ['miY']; },
+    // Một lượt khách lúc vắng chủ (người làm bán giùm, không vẽ cảnh): chọn món, tìm chỗ theo giờ game, review theo tay nghề, gọi thêm
+    awaySell() {
+      const Q = D(), A = Q.away, p = S(), now = absH(), rnd = Math.random, L = Q.lines;
+      awaySeats = awaySeats.filter(x => x.until > now);
+      const sh = this.partInfo().share, ids = Object.keys(sh);
+      let r = rnd() * ids.reduce((a, k) => a + sh[k], 0), kind = ids[0];
+      for (const k of ids) { r -= sh[k]; if (r <= 0) { kind = k; break; } }
+      const K = Q.kinds[kind], tay = kind === 'tay';
+      if (rnd() >= this.noBepMul(kind, this.part())) { p.day.noBep = (p.day.noBep || 0) + 1; return; }   // không có bếp: trưa không nấu mới
+      let take = !!K.take || (K.takeP != null && rnd() < K.takeP);
+      const n = take ? 1 : Math.round(K.n[0] + rnd() * (K.n[1] - K.n[0] + 0.99) - 0.49);
+      const rv = (k, list) => this.review(k, U.pick(list), tay);
+      // Chỗ: một người theo want (bàn cao trước hay bàn 2 người trước), hai người cần trọn một bàn 2 người / sofa
+      let pool = null, table = null;
+      if (!take) {
+        const sm = this.awaySeatMul, T = this.tables;
+        const caoCap = Math.floor(T.filter(t => t.kind === 'cao').reduce((a, t) => a + t.seats.length, 0) * sm);
+        const doiT = T.filter(t => t.kind === 'doi').slice(0, Math.round(T.filter(t => t.kind === 'doi').length * sm));
+        const usedCao = awaySeats.filter(x => x.pool === 'cao').reduce((a, x) => a + x.n, 0), busyT = new Set(awaySeats.filter(x => x.pool !== 'cao').map(x => x.pool));
+        const want = n > 1 ? ['doi'] : K.want || ['cao'];
+        for (const w of want) {
+          if (w === 'cao' && usedCao + n <= caoCap) { pool = 'cao'; break; }
+          if (w === 'doi') { table = doiT.find(t => !busyT.has(t.id) && t.seats.length >= n); if (table) { pool = table.id; break; } }
+        }
+        if (!pool) {
+          if (sm < 1 && rnd() < A.rv.do) rv('do', L.do);
+          if (rnd() >= Q.fullTake) { this.note('full', n); return; }
+          this.note('full', n);
+          take = true;
+        }
+      }
+      let food = false;
+      for (let i = 0; i < n; i++) { const id = this.pickItem(kind, rnd, this.awaySkip); if (this.item(id).look !== 'ly') food = true; this.sell(id); }
+      p.day.away++;
+      const e = this.cookEff(food);
+      if (e >= A.rv.good) { if (rnd() < A.rv.khen * this.khenP / Q.review.khenP) rv('khen', tay ? L.khenTay : L.khen); }
+      else if (e < A.rv.bad && rnd() < A.rv.che) rv('che', tay ? L.cheTay : L.che);
+      if (take) { this.note('take', n); return; }
+      this.guest(n);
+      const sit = (K.sit[0] + rnd() * (K.sit[1] - K.sit[0])) * (Q.sitMul[table ? (table.sofa ? 'sofa' : 'doi') : 'cao'] || 1) * HPS();
+      awaySeats.push({ pool, n, until: now + sit });
+      if (table) {
+        for (let i = 0; i < n; i++) if (rnd() < this.moreP(table) * A.more) { this.sell(this.pickItem(kind === 'an' ? 'tra' : kind, rnd, this.awaySkip)); this.note('them'); }
+        const P = Q.place;
+        if (table.view && rnd() < P.viewP.doi && this.review('khen', U.pick(tay ? L.viewTay : L.view), tay)) this.note('view');
+        else if (table.noisy && rnd() < P.noisyP.doi && this.review('che', U.pick(tay ? L.onTay : L.on), tay)) this.note('on');
+      }
+    },
+    // Lời trung bình một món khách kiểu kind chọn buổi part (theo độ thích, bỏ món không bán được)
+    avgNet(kind, part, skip) {
+      const M = D().menu, box = this.fx.box ? D().box.cost : 0;
+      const ids = Object.keys(M).filter(id => this.menuOn(id) && this.partsOf(id).includes(part) && (!skip || !skip.includes(id)) && (M[id].like[kind] || 0) > 0);
+      const w = ids.reduce((a, id) => a + M[id].like[kind], 0) || 1;
+      return ids.reduce((a, id) => a + M[id].like[kind] * (M[id].price - M[id].cost - box), 0) / w;
+    },
+    // Ước một tháng nếu để người làm bán cả tháng (ngày thường): { n lượt, gain lời trước lương, wages lương }. Ước nhanh, không chạy cảnh.
+    get awayMonth() {
+      const Q = D(), o = this.hours, HP = DTC.CONFIG.time, hps = HPS(), skip = this.awaySkip, wk = this.weekend() ? Q.weekend : 1;
+      let visits = 0, gain = 0, sitH = 0;
+      for (const f of Q.flow) {
+        const lo = Math.max(f[0], o[0]), hi = Math.min(f[1], o[1]);
+        if (hi <= lo) continue;
+        const mid = (lo + hi) / 2, v = (hi - lo) * this.rate(mid) / wk, part = this.part(mid), sh = this.partInfo(mid).share, tot = Object.values(sh).reduce((a, b) => a + b, 0);
+        for (const [k, w] of Object.entries(sh)) {
+          const K = Q.kinds[k], c = v * w / tot * this.noBepMul(k, part), tk = K.take ? 1 : K.takeP || 0, n = (K.n[0] + K.n[1]) / 2, net = this.avgNet(k, part, skip);
+          visits += c;
+          gain += c * (tk * net + (1 - tk) * n * net * (1 + 0.1 * Q.away.more));
+          if (!K.take) sitH += c * (1 - tk) * n * (K.sit[0] + K.sit[1]) / 2 * hps;
+        }
+      }
+      const want = visits * this.awayMul, seats = Math.floor(this.seatCount * this.awaySeatMul) * (o[1] - o[0]) * 0.75;
+      const k = want > 0 && sitH > 0 ? Math.min(1, seats / (sitH * this.awayMul)) * 0.5 + 0.5 : 1;   // hết chỗ thì nửa số khách mua mang đi
+      const share = DTC.CantinStaff ? DTC.CantinStaff.crewShare : 1, days = HP.daysPerMonth * share;
+      return { n: Math.round(want * k * days), gain: Math.round(gain * this.awayMul * k * days * 0.95 / 10000) * 10000, wages: DTC.CantinStaff ? DTC.CantinStaff.monthlyWork : 0 };
     },
 
     // ----- Thuê căn tin -----
