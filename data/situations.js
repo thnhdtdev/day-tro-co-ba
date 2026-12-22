@@ -1133,6 +1133,24 @@ DTC.data.situations = [
       { label: 'Nghỉ một bữa', lazy: true, effects: [{ cantin: 'dienNghi' }], result: 'Kéo rèm, dán giấy “Toà cúp điện, mai mở lại”. Người làm được nghỉ, hôm nay không tính công.' },
     ],
   },
+  // Căn tin Bước 7E2: quán chuỗi Mây Coffee (chainMonths: chuỗi về đủ bấy nhiêu tháng; barista: có barista Giỏi / Cao thủ; mua: sao từ 3,8 hoặc nâng cấp từ 4 món)
+  {
+    id: 'qv-barista', area: 'tt', cantin: true, chainMonths: 1, barista: true, cooldown: 6, weight: 2, title: '{cantin:chuoi} rủ barista', who: 'none', deadline: 3,
+    say: 'Chị quản lý {cantin:chuoi} bên cạnh ghé quầy, đưa danh thiếp cho {cantin:bar}: “Em pha khéo quá, qua chị làm, lương {cantin:barGia} một tháng, có bảo hiểm đủ.” {cantin:Bar} ({cantin:barBac}) quay qua nhìn mình, chưa biết tính sao.',
+    choices: [
+      { label: 'Tăng lương lên {cantin:barGiu} để giữ', effects: [{ cantin: 'barGiu' }], result: '{cantin:Bar} cười: “Vậy em ở lại. Ở đây quen khách rồi, đi đâu cũng tiếc.”' },
+      { label: 'Hứa cho đi học pha chế', cost: 3000000, effects: [{ cantin: 'barHoc' }], result: '' },
+      { label: 'Để đi', lazy: true, effects: [{ cantin: 'barDi' }], result: '{cantin:Bar} cúi đầu cảm ơn rồi dọn tạp dề qua {cantin:chuoi}. Quầy pha trống, phải tìm barista mới.' },
+    ],
+  },
+  {
+    id: 'qv-chuoi-mua', area: 'tt', cantin: true, chainMonths: 3, mua: true, once: true, title: '{cantin:chuoi} hỏi mua lại căn tin', who: 'none', deadline: 3,
+    say: 'Anh giám đốc vùng của {cantin:chuoi} mời mình ly cà phê bên quán họ: “Căn tin của em làm tốt, khách văn phòng nhắc hoài. Chuỗi muốn có thêm điểm bán trong toà. Em sang lại cho anh {cantin:muaGia}, ban quản lý trả em cọc, người làm anh trả lương đủ.”',
+    choices: [
+      { label: 'Bán ({cantin:muaGia})', effects: [{ cantin: 'muaBan' }], result: '' },
+      { label: 'Không bán, căn tin là của em', lazy: true, effects: [{ cantin: 'muaKhong' }], result: 'Anh giám đốc nhún vai: “Tiếc ghê. Vậy mình cạnh tranh đàng hoàng nha.” Chiều đó bảng mua 1 tặng 1 bên kia treo to hơn thường lệ.' },
+    ],
+  },
   // ----- Cà phê sách Bước 6D3: người thuê dãy Làng ĐH (js/systems/cafe.js tenantCheck / baoCheck / artCheck, { cafe: … }) -----
   {
     id: 'qs-lam-them', title: 'Xin làm thêm ở quán', who: 'none', scheduled: true, deadline: 3,

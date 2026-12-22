@@ -197,7 +197,16 @@ DTC.data.cantin = {
     latte: { gift: 100000, base: 0.35, perLv: 0.06, max: 0.8, ke: 0.12, rate: 1.3, days: 20, soft: 1.1, softDays: 7 },
     // qv-mat-dien-toa: bán phin, bánh mì nguội (khách × rate, chỉ menu) · nghỉ (người làm không tính công hôm nay)
     matDien: { rate: 0.55, menu: ['phin', 'bacXiu', 'banhMi', 'banhNgot'] },
+    // qv-barista: Mây Coffee rủ barista Giỏi / Cao thủ. Tăng lương raise · hứa cho đi học course (Giỏi: ở lại stayHoc, tháng sau lên bậc; Cao thủ: ở lại stayTop) · để đi
+    barista: { minTier: 2, offer: 1.4, raise: 0.25, course: 3000000, stayHoc: 0.85, stayTop: 0.6 },
+    // qv-chuoi-mua: Mây Coffee hỏi mua lại căn tin: giá = base + nâng cấp đã làm × upShare + (sao − 3,5) × perStar (cọc ban quản lý trả lại riêng)
+    mua: { base: 40000000, upShare: 0.6, perStar: 20000000, minStar: 3.8, minUp: 4 },
   },
+
+  // ----- Quán chuỗi Mây Coffee (Bước 7E2): lô cà phê mới cạnh toà (caPheMoi) về tay chuỗi sau khi mình thuê căn tin `after` tháng.
+  //   Giá rẻ hơn 10% nên giành khách buổi sáng, chiều (mul theo buổi; trưa họ không có cơm). Sao căn tin từ starBeat thì khách ít bị giành hơn (beat: còn phần này).
+  //   Mỗi quý (tháng lịch promoMonths) promoDays ngày đầu tháng chạy mua 1 tặng 1: khách sáng, chiều × promo.
+  chain: { name: 'Mây Coffee', after: 1, mul: { sang: 0.86, chieu: 0.88, toi: 0.95 }, starBeat: 4.2, beat: 0.5, promoMonths: [1, 4, 7, 10], promoDays: 7, promo: { sang: 0.7, chieu: 0.75, toi: 0.9 } },
 
   lines: {
     lau: ['Lâu quá, trễ họp mất.', 'Thôi, xuống tiệm tiện lợi mua đỡ.', 'Hàng dài quá, thôi.'],

@@ -13,10 +13,15 @@
 //   Bước 7E1: tình huống căn tin (data/situations.js qv-…, `cantin: true`, chỉ ngày thường; số ở data/cantin.js sits). Hiệu ứng tạm state.cantin.mods
 //   [{ id, name, from, until (ngày liên tục), rate, shut, menu }] (mod / mods / modMul / shut / modMenu); hợp đồng cơm trưa state.cantin.deal
 //   { n, price, from, until (tháng), days, got, owed, miss, missM } giao lúc sits.deal.at (dealDeliver), trả cuối tháng; máy hút mùi hood, bỏ món chiên noFry.
+//   Bước 7E2: quán chuỗi Mây Coffee (data/cantin.js chain): state.cantin.chain = tháng chuỗi về (after tháng sau khi thuê); giành khách sáng, chiều
+//   (chainMul vào rate; sao từ starBeat thì bớt), mỗi quý mua 1 tặng 1 (promo). qv-barista rủ barista Giỏi / Cao thủ (học thêm: studyM, tháng sau lên bậc);
+//   qv-chuoi-mua hỏi mua lại căn tin (sellOut: cho người làm nghỉ, trả cọc + tiền bán, state.cantin.sold = tháng bán, gone).
 // Thao tác tình huống: { cantin: 'thue' | 'cho' } (qv-chi-tram) · Bước 7E1: tiecBan / tiecTam / dealKy / rvXinLoi / rvGiaiThich / rvKe / muiMay / muiBo / muiCai /
-//   latteMoi / latteKe / dienBan / dienNghi. Chữ: {cantin:coc} {cantin:thue} {cantin:tiecTien} {cantin:tay} {cantin:firm} {cantin:tang} {cantin:dealN} {cantin:dealGia}
+//   latteMoi / latteKe / dienBan / dienNghi · Bước 7E2: barGiu / barHoc / barDi / muaBan / muaKhong. Chữ: {cantin:coc} {cantin:thue} {cantin:tiecTien} {cantin:tay} {cantin:firm} {cantin:tang} {cantin:dealN} {cantin:dealGia}
+//   {cantin:chuoi} {cantin:bar} {cantin:Bar} {cantin:barBac} {cantin:barGia} {cantin:barGiu} {cantin:hoc} {cantin:muaGia}
 // Sự kiện: cantin:rent · cantin:sale { price, item } · cantin:lost { why } · cantin:review { s, text } · cantin:day { day } · cantin:monthly { cost }
 //          cantin:upgrade { id, lv } · cantin:layout { id, slot, other } · cantin:mod { id } · cantin:sit { k } · cantin:deal { kind 'sign' | 'miss' | 'cancel' | 'pay' | 'end', … }
+//          cantin:chain (chuỗi về) · cantin:promo (đầu đợt mua 1 tặng 1) · cantin:sold { price } · cantin:barStudy { call }
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.cantin;
@@ -33,7 +38,7 @@
   DTC.module('Cantin', {
     newGame(s) {
       s.cantin = { id: null, since: null, asks: 0, askedM: null, hintM: null, gone: false, seenSince: {}, star: D().review.start, reviews: [], up: {}, layout: null,
-        day: blankDay(), total: { n: 0, rev: 0, guests: 0, rv: 0 }, hinted: false, staff: { list: {}, yN: 0 }, mods: [], deal: null, hood: false, noFry: false };
+        day: blankDay(), total: { n: 0, rev: 0, guests: 0, rv: 0 }, hinted: false, staff: { list: {}, yN: 0 }, mods: [], deal: null, hood: false, noFry: false, chain: null, sold: null };
       awaySeats = [];
       tablesKey = '';
     },
@@ -47,6 +52,7 @@
       if (p.layout === undefined) p.layout = null;
       if (!p.mods) p.mods = [];
       if (p.deal === undefined) p.deal = null;
+      if (p.chain === undefined) p.chain = null;
       tablesKey = ''; awaySeats = [];
     },
 
@@ -54,7 +60,7 @@
       DTC.on('day:start', () => this.dayStart());
       DTC.on('prop:change', () => this.offerCheck());
       DTC.on('month:end', () => this.monthEnd());
-      DTC.on('month:start', () => this.dealMonth());
+      DTC.on('month:start', () => { this.dealMonth(); this.chainMonth(); });
     },
 
     get data() { return D(); },
@@ -78,7 +84,7 @@
       const Q = D(), f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
       const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = part ? Object.keys(part.tenants || {}).length : 0;
-      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * this.starMul * (this.weekend() ? Q.weekend : 1) * this.modMul('rate');
+      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * this.starMul * (this.weekend() ? Q.weekend : 1) * this.modMul('rate') * this.chainMul(h);
     },
     // Kiểu khách buổi này (tỉ lệ)
     kindShare(k, h) { return this.partInfo(h).share[k] || 0; },
@@ -419,6 +425,9 @@
       if (sit.noDeal && p.deal) return false;
       if (sit.needRv && p.total.rv < D().sits.rv1.needRv) return false;
       if (sit.mui && (this.hoodOk || p.noFry)) return false;
+      if (sit.chainMonths != null && !(this.chainOn && DTC.state.time.m - p.chain >= sit.chainMonths)) return false;
+      if (sit.barista && !this.barista) return false;
+      if (sit.mua) { const M = D().sits.mua; if (this.star < M.minStar && this.upCount < M.minUp) return false; }
       return true;
     },
     sitOwn(e, who, ctx) {
@@ -489,6 +498,26 @@
           this.mod('latteNhe', { rate: L.soft }, L.softDays, 1);
           say('Chị cảm ơn, đăng một tấm story. Không nổi lắm, mà mấy hôm sau có vài người xuống hỏi “quán có latte lá trong story phải không”.');
         } else say('Chị chụp mấy tấm, uống xong rồi về. Ảnh đăng lên chìm nghỉm giữa trăm quán khác.');
+      } else if (k === 'barGiu' || k === 'barHoc' || k === 'barDi') {
+        const B = X.barista, x = DTC.CantinStaff.get('v-bar'), CS = DTC.CantinStaff;
+        if (!x) { say('Lúc mình tính xong thì barista đã nghỉ từ trước rồi. Chuyện qua luôn.'); DTC.emit('cantin:sit', { k }); return true; }
+        const cap = U.cap ? U.cap(x.call) : x.call.charAt(0).toUpperCase() + x.call.slice(1);
+        if (k === 'barGiu') { x.wage = Math.round(x.wage * (1 + B.raise) / 50000) * 50000; DTC.emit('hire:change', { role: 'v-bar' }); }
+        else if (k === 'barHoc') {
+          this.pay(B.course, 'tiền khoá học pha chế cho ' + x.call);
+          const top = x.tier >= DTC.data.hire.tiers.length - 1;
+          if (Math.random() < (top ? B.stayTop : B.stayHoc)) {
+            if (!top) x.studyM = DTC.state.time.m + 1;
+            say(top ? cap + ' cảm động: “Khoá latte art nâng cao ở Sài Gòn đó hả anh chủ? Vậy ' + x.self + ' ở lại.” Từ giờ ly nào ra cũng đẹp như tranh.'
+              : cap + ' sáng mắt: “Học xong ' + x.self + ' về làm cho anh chủ tiếp.” Tháng sau học xong thì lên tay nghề, lương theo bậc mới.');
+          } else { CS.fire('v-bar'); say(cap + ' cầm tờ giấy khoá học, ngập ngừng: “' + x.self.charAt(0).toUpperCase() + x.self.slice(1) + ' cảm ơn, mà bên kia trả nhiều quá anh chủ ơi.” Rồi vẫn qua Mây Coffee. Tiền khoá học coi như mất.'); }
+        } else CS.fire('v-bar');
+      } else if (k === 'muaBan') {
+        const g = this.buyPrice;
+        this.sellOut(g);
+        say('Hai bên ký giấy ở phòng ban quản lý. Mây Coffee trả ' + m(g) + ', ban quản lý trả lại cọc ' + m(D().rent.deposit) + '. Tuần sau căn tin sảnh treo bảng xanh của chuỗi. Người làm được trả đủ lương ngày đã làm.');
+      } else if (k === 'muaKhong') {
+        // giữ căn tin: không có gì thêm
       } else if (k === 'dienBan') {
         const E = X.matDien;
         this.mod('matDien', { rate: E.rate, menu: E.menu.filter(id => D().menu[id]) }, 1);
@@ -498,6 +527,46 @@
       } else return false;
       DTC.emit('cantin:sit', { k });
       return true;
+    },
+
+
+    // ----- Quán chuỗi Mây Coffee (Bước 7E2, data/cantin.js chain) -----
+    get chainOn() { return this.own && S().chain != null; },
+    get promo() { const C = D().chain; return this.chainOn && C.promoMonths.includes(DTC.Clock.month) && DTC.state.time.day <= C.promoDays; },
+    // Phần khách còn lại sau khi chuỗi giành (buổi lúc h)
+    chainMul(h) {
+      if (!this.chainOn) return 1;
+      const C = D().chain, m = (this.promo ? C.promo : C.mul)[this.part(h)];
+      if (m == null) return 1;
+      return this.star >= C.starBeat ? 1 - (1 - m) * C.beat : m;
+    },
+    // Đầu tháng: chuỗi về sau `after` tháng thuê; đầu đợt mua 1 tặng 1; barista đi học về thì lên bậc
+    chainMonth() {
+      const p = DTC.state && DTC.state.cantin, m = DTC.state.time.m;
+      if (!p || !p.id) return;
+      if (p.chain == null) { if (m - (p.since || 0) >= D().chain.after) { p.chain = m; DTC.emit('cantin:chain', {}); } return; }
+      if (this.promo) DTC.emit('cantin:promo', {});
+      const x = DTC.CantinStaff && DTC.CantinStaff.get('v-bar');
+      if (x && x.studyM != null && m >= x.studyM) {
+        x.studyM = null;
+        if (x.tier < DTC.data.hire.tiers.length - 1) { x.wage = DTC.Hire.upWage('v-bar'); x.tier++; x.lvM = m; }
+        DTC.emit('cantin:barStudy', { call: x.call });
+        DTC.emit('hire:change', { role: 'v-bar' });
+      }
+    },
+    get barista() { const x = DTC.CantinStaff && DTC.CantinStaff.get('v-bar'); return x && x.tier >= D().sits.barista.minTier ? x : null; },
+    // Giá Mây Coffee trả mua lại căn tin (chưa tính cọc ban quản lý trả lại)
+    get buyPrice() { const M = D().sits.mua; return Math.round((M.base + this.spent * M.upShare + Math.max(0, this.star - 3.5) * M.perStar) / 1000000) * 1000000; },
+    // Bán căn tin cho chuỗi: người làm nghỉ (trả lương ngày đã làm), hợp đồng cơm trả nốt, ban quản lý trả cọc
+    sellOut(price) {
+      const p = S(), Q = D();
+      if (DTC.CantinStaff) for (const id of DTC.CantinStaff.ids()) DTC.CantinStaff.fire(id);
+      if (p.deal) { this.dealPayOne(p.deal, true); p.deal = null; }
+      DTC.Economy.add(Q.rent.deposit, Q.short + ': ban quản lý toà trả lại cọc', 'quan', false, Q.prop);
+      DTC.Economy.add(price, 'Bán lại căn tin sảnh cho ' + Q.chain.name, 'quan', false, Q.prop);
+      Object.assign(p, { id: null, gone: true, sold: DTC.state.time.m, mods: [], layout: null });
+      tablesKey = ''; awaySeats = [];
+      DTC.emit('cantin:sold', { price });
     },
 
     // ----- Hợp đồng cơm trưa (qv-hop-dong) -----
@@ -571,6 +640,14 @@
       if (f === 'tang') return String(X.deal.floor);
       if (f === 'dealN') return String(X.deal.n);
       if (f === 'dealGia') return U.moneyShort(X.deal.price);
+      if (f === 'chuoi') return D().chain.name;
+      const b = DTC.CantinStaff && DTC.CantinStaff.get('v-bar');
+      if (f === 'bar' || f === 'Bar') { const c = b ? b.call : 'barista'; return f === 'Bar' ? c.charAt(0).toUpperCase() + c.slice(1) : c; }
+      if (f === 'barBac') return b ? DTC.data.hire.tiers[b.tier].name.toLowerCase() : '';
+      if (f === 'barGia') return b ? U.moneyShort(Math.round(b.wage * X.barista.offer / 50000) * 50000) : '';
+      if (f === 'barGiu') return b ? U.moneyShort(Math.round(b.wage * (1 + X.barista.raise) / 50000) * 50000) : '';
+      if (f === 'hoc') return U.moneyShort(X.barista.course);
+      if (f === 'muaGia') return U.moneyShort(this.buyPrice);
       return '';
     },
   });

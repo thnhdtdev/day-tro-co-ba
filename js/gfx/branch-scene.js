@@ -614,6 +614,26 @@
       }
       for (let x = x0; x < x0 + w; x += 20) R(g, x, iy, 1, D.floorY - iy, '#2b2b33');
       R(g, x0 + w + 2, D.floorY - 9, 4, 9, '#4f8a4a'); R(g, x0 + w + 1, D.floorY - 3, 6, 3, '#6d6a78');   // chậu cây cửa
+      // Bước 7E2: về tay chuỗi (js/systems/cantin.js chain): logo đám mây xanh, đợt mua 1 tặng 1 treo băng rôn đỏ
+      const C = DTC.Cantin, chain = C && C.ready && (C.chainOn || DTC.state.cantin.sold != null);
+      if (chain) {
+        R(g, x0 + 2, gy - 2, 7, 5, '#3f8f7a'); R(g, x0 + 3, gy - 1, 5, 2, '#f4f1ea'); R(g, x0 + 4, gy - 2, 2, 1, '#f4f1ea');
+        if (C.promo && open) {
+          const bw = 30, bx = x0 + w - bw - 3, by = iy + 4;
+          R(g, bx, by, bw, 8, '#d23c3c'); R(g, bx, by, bw, 1, '#f06a5a'); R(g, bx + 1, by - 2, 1, 2, '#6d6a78'); R(g, bx + bw - 2, by - 2, 1, 2, '#6d6a78');
+          g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#fff3c4'; g.fillText('1 TẶNG 1', bx + bw / 2, by + 6);
+        }
+      }
+    },
+    // Căn tin sảnh đã bán cho chuỗi (Bước 7E2): quầy Mây Coffee nhỏ, bảng xanh
+    chuoiSanh(g, L, gy) {
+      const C = DTC.Cantin, F = C.data.front, x0 = L.x + F.x, w = F.w, iy = gy + 6, open = isOpen([7, 19]);
+      R(g, x0, gy - 3, w, 7, '#3f8f7a'); R(g, x0, gy - 3, w, 1, '#6ab8a0');
+      g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#f4f1ea'; g.fillText('MÂY', x0 + w / 2, gy + 3);
+      R(g, x0, iy, w, D.floorY - iy, open ? '#eaf2ea' : '#8a96a2');
+      R(g, x0, iy, w, 1, '#4d6a5a'); R(g, x0, iy, 1, D.floorY - iy, '#4d6a5a'); R(g, x0 + w - 1, iy, 1, D.floorY - iy, '#4d6a5a');
+      R(g, x0 + 2, D.floorY - 9, w - 4, 3, '#f4f1ea'); R(g, x0 + 2, D.floorY - 6, w - 4, 6, '#3f8f7a');
+      if (open) { R(g, x0 + 4, iy + 3, 5, 4, '#2b2b33'); R(g, x0 + w - 8, iy + 2, 2, 1, '#ffe6a0'); }
     },
     toaVP(g, L, gy) {                                                           // toà văn phòng kính (vẽ đè cả khối nhà)
       const d = dark(), top = D.floorY - L.floors * 24 - 4, x = L.x, w = L.w;
@@ -634,8 +654,10 @@
       R(g, x + w / 2, gy + 6, 1, D.floorY - gy - 6, '#8a929c'); R(g, x + 24, gy + 6, w - 48, 1, '#8a929c');
       if (d > 0.3) R(g, x + 25, gy + 7, w - 50, D.floorY - gy - 7, 'rgba(255,230,160,0.5)');
       const ct = DTC.Cantin && DTC.Cantin.own;
+      const soldCt = !ct && DTC.Cantin && DTC.Cantin.ready && DTC.state.cantin.sold != null;
       if (ct) FRONTS.cantin(g, L, gy);                                          // căn tin của mình ở sảnh trái (js/systems/cantin.js, Bước 7A)
-      for (const px of ct ? [x + w - 14] : [x + 8, x + w - 14]) { R(g, px, D.floorY - 4, 6, 4, '#6d6a78'); R(g, px + 1, D.floorY - 11, 4, 7, '#4f8a4a'); R(g, px, D.floorY - 9, 6, 3, '#6aa65a'); }   // chậu cây sảnh
+      else if (soldCt) FRONTS.chuoiSanh(g, L, gy);                             // đã bán cho chuỗi (Bước 7E2)
+      for (const px of ct || soldCt ? [x + w - 14] : [x + 8, x + w - 14]) { R(g, px, D.floorY - 4, 6, 4, '#6d6a78'); R(g, px + 1, D.floorY - 11, 4, 7, '#4f8a4a'); R(g, px, D.floorY - 9, 6, 3, '#6aa65a'); }   // chậu cây sảnh
     },
     // Căn tin của mình ở sảnh trái toà nhà: bảng CĂN TIN, ô kính thấy quầy, tủ cơm; mình đứng trong quán mới sáng đèn
     cantin(g, L, gy) {
@@ -766,7 +788,7 @@
     } else if (kind === 'tt') {
       for (const x of [-98, -190, 474, 588]) tree(g, x, t);
       for (const x of LAMPS) lamp(g, x);
-      if (!(DTC.Cantin && DTC.Cantin.own)) cart(g, 392);                       // có căn tin của mình thì xe cà phê đẩy dọn đi chỗ khác
+      if (!(DTC.Cantin && (DTC.Cantin.own || (DTC.Cantin.ready && DTC.state.cantin.sold != null)))) cart(g, 392);                       // có căn tin của mình thì xe cà phê đẩy dọn đi chỗ khác
     } else if (kind === 'tx') {
       backSign(g);
       if (DTC.Branch.chuHaiHere) {                                             // giỏ đồ chú Hai chuẩn bị về quê

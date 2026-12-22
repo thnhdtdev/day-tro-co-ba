@@ -103,6 +103,13 @@
       top.appendChild(el('div', 'hd-perk' + (dl.miss ? ' sv-warn' : ' on'), '🍱 Hợp đồng cơm trưa ' + X.firm + ': ' + dl.n + ' suất × ' + k(dl.price) + ' mỗi ngày thường lúc ' + X.at + 'h, còn ' + (dl.until - DTC.state.time.m + 1) + ' tháng tính cả tháng này'
         + ' · tháng này đã giao ' + dl.got + ' suất, công ty nợ ' + k(dl.owed) + ' (trả cuối tháng)' + (dl.miss ? ' · đã lỡ ' + dl.miss + '/' + X.missMax + ' bữa, lỡ đủ là bị huỷ' : '') + '. Bếp phải có người: mình đứng quán, Barista hoặc Bếp.'));
     }
+    // Bước 7E2: quán chuỗi bên cạnh
+    if (Ct().chainOn) {
+      const C = Q.chain, m = C.mul, pr = Ct().promo, beat = p.star >= C.starBeat, pc = v => Math.round((1 - (beat ? 1 - (1 - v) * C.beat : v)) * 100) + '%';
+      const src = pr ? C.promo : m;
+      top.appendChild(el('div', 'hd-perk' + (pr ? ' sv-warn' : ''), '☕ ' + C.name + ' (quán chuỗi) bên cạnh rẻ hơn 10%' + (pr ? ', đang mua 1 tặng 1' : '') + ': giành khách sáng ' + pc(src.sang) + ', chiều ' + pc(src.chieu) + ', tan làm ' + pc(src.toi) + '. Trưa họ không có cơm.'
+        + (beat ? ' Sao căn tin từ ' + String(C.starBeat).replace('.', ',') + ' nên khách ít bị giành hơn.' : ' Giữ sao từ ' + String(C.starBeat).replace('.', ',') + ' thì khách ít bị giành hơn.') + ' Mỗi quý (tháng 1, 4, 7, 10) họ chạy mua 1 tặng 1 tuần đầu tháng.'));
+    }
     if (p.noFry && !Ct().hoodOk) top.appendChild(el('div', 'rp-note', '🍳 Đang ngưng bán bánh mì ốp la (ban quản lý nhắc mùi). Nâng cấp Bếp (có máy hút mùi) thì bán lại.'));
     staffBox(top);
     top.appendChild(el('div', 'hd-perk', '🏢 Thuê mặt bằng ' + k(Q.rent.monthly) + '/tháng (trừ cuối tháng, đứng bán hay không cũng trả) · cọc ' + k(Q.rent.deposit) + ' (tính vào Tài sản).'));
@@ -281,7 +288,7 @@
     },
     init() {
       DTC.Render.layer('cantin-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('cantin', render, ['day:start', 'money:change', 'cantin:sale', 'cantin:lost', 'cantin:review', 'place:change', 'cantin:upgrade', 'cantin:layout', 'cantinStaff:change', 'hire:change', 'cantin:mod', 'cantin:deal', 'cantin:sit']);
+      DTC.UI.live('cantin', render, ['day:start', 'money:change', 'cantin:sale', 'cantin:lost', 'cantin:review', 'place:change', 'cantin:upgrade', 'cantin:layout', 'cantinStaff:change', 'hire:change', 'cantin:mod', 'cantin:deal', 'cantin:sit', 'cantin:chain', 'cantin:promo']);
       $('btn-cantin-nguoi').addEventListener('click', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open('cantin'); });
       const nm = id => { const x = DTC.CantinStaff.get(id); return x ? x.call.charAt(0).toUpperCase() + x.call.slice(1) + ' (' + DTC.CantinStaff.info(id).name.toLowerCase() + ' căn tin)' : ''; };
       DTC.on('cantinStaff:sick', ({ id }) => { if (near()) DTC.UI.toast('🤒 ' + nm(id) + ' mệt quá, xin nghỉ hôm nay.' + (id === 'v-thu' || id === 'v-bar' ? ' Mình không đứng quán thì căn tin đóng.' : ''), 4500); });
@@ -310,6 +317,11 @@
         else if (e.kind === 'pay') DTC.UI.toast('🍱 ' + X.firm + ' chuyển khoản tiền cơm trưa tháng này: ' + k(e.sum) + '.', 4000);
         else if (e.kind === 'end') DTC.UI.toast('🍱 Hết ba tháng hợp đồng cơm trưa với ' + X.firm + '. Vài tháng nữa có khi họ hỏi ký tiếp.', 5000);
       });
+      // Bước 7E2: quán chuỗi
+      DTC.on('cantin:chain', () => DTC.UI.toast('☕ ' + Ct().data.chain.name + ' cạnh toà Sao Mai vừa về tay một chuỗi cà phê: giá rẻ hơn 10%, mỗi quý mua 1 tặng 1. Sáng, chiều căn tin sẽ bớt khách. Giữ sao cao, bán cơm trưa (họ không có) thì không sợ.', 7000));
+      DTC.on('cantin:promo', () => { if (near()) DTC.UI.toast('☕ ' + Ct().data.chain.name + ' treo bảng MUA 1 TẶNG 1 cả tuần này. Sáng, chiều căn tin vắng hơn thường.', 5500); });
+      DTC.on('cantin:barStudy', ({ call }) => DTC.UI.toast('🎓 ' + call.charAt(0).toUpperCase() + call.slice(1) + ' học pha chế xong, về căn tin làm tiếp, lên tay nghề (lương theo bậc mới).', 5500));
+      DTC.on('cantin:sold', () => { if (inside()) go('day', true); close(); });
       DTC.on('cantin:monthly', ({ cost }) => DTC.UI.toast('🏢 Căn tin: trả tiền thuê mặt bằng ' + k(cost) + '.', 3500));
       DTC.on('month:end', () => { if (inside()) go('day', true); });
       for (const ev of ['game:new', 'game:loaded', 'prop:change']) DTC.on(ev, () => { if (inside()) go('day', true); });
