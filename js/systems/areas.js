@@ -10,7 +10,7 @@
 //   Bước 4B: 15 tình huống khu (data/situations.js, id dh- / kcn- / tt-, trường area = id dãy, cal = tháng lịch, must = hẹn chắc
 //   ngày đó mỗi năm). Hệ quả { area: '…' } ở sitEffect; dấu vết từng dãy ở state.areas[id] (không đổi chỗ theo Props, khoá theo id):
 //     quiet (tháng treo nội quy giờ yên lặng) · ktx (ký túc xá mở tới tháng) · gate / keys (tăng ca gõ cổng / làm chìa khoá) ·
-//     veQue { m, p } (Tết về quê, tháng m ai không lên lại thì dọn) · pccc (đã lắp) · again { id: m } (hẹn lại) · park / parkGrief (tới tháng) ·
+//     veQue { m, p } (Tết về quê, tháng m ai không lên lại thì dọn) · pccc (đã lắp) · again { id: m } (hẹn lại) · park / parkGrief (tới tháng) · cutM (tháng xưởng cắt giảm) ·
 //     done { id: m } (tình huống must đã hẹn tháng nào)
 //   Trên người thuê: areaDue { until, mul } (giữ phòng nửa giá, giảm giá khi mất việc: Rent.due) · crowd (ở ghép 3 người: hao ×2, hàng xóm −1)
 // Sự kiện: area:season { id, season } · area:payday { id, n, amount }
@@ -200,6 +200,7 @@
           break;
         }
         case 'catGiam': case 'catKhat': case 'catDi': {   // 3 người mất việc: người đó + tối đa 2 công nhân khác
+          a.cutM = m;                                     // xưởng cắt giảm tháng này: ngày lương quán cơm hỏi chuyện sổ nợ (js/systems/quan.js q-so-no)
           const L = [who].concat(pickN(T.filter(t => t !== who && t.type === 'cong-nhan'), 2)).filter(Boolean);
           for (const t of L) {
             if (e.area === 'catGiam') { t.areaDue = { until: m + 1, mul: 1 - D.catCut }; happy(t, 6); }

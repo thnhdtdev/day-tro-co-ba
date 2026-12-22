@@ -3,6 +3,7 @@
 //   Trong quán: thanh dưới #quan-bar (Ra ngoài · Nhập hàng · Nâng cấp · Bố trí · Người làm (js/ui/hire-panel.js, chấm đỏ = người xin làm đang đợi)); nút nhỏ góc trái dưới (#quan-chip): Múc cơm · Thu tiền · Dọn bàn · Nhặt rác
 //   (đang Bố trí thì chỉ có Xếp như cũ). Bố trí: js/gfx/quan-scene.js (QuanScene.arrange).
 //   Bảng #quan, tab Nhập hàng: hôm nay bán bao nhiêu, kho từng món, nhập hàng (đặt sáng mai giao / chạy chợ mua liền đắt hơn), gợi ý "Đủ cho ngày mai".
+//   Ô Ghi sổ (Bước 3A): luật cho ghi sổ (cho hết · chỉ khách quen · không), sổ đang nợ, ngày lương. Ngày lương thu sổ thì báo (ở đâu cũng báo).
 //   Tab Nâng cấp (Bước 1B): 13 món (data/quan.js up), mỗi món nhiều cấp, hình xem trước js/gfx/quan-art.js, cần bán đủ phần (total.n) + tiền.
 //   Nút #btn-quan-up ở thanh dưới; bấm một món trong quán khi không có việc ('quan:itemTap') cũng mở tab này, cuộn tới món đó.
 //   Không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván, đổi dãy: tự ra ngoài.
@@ -81,6 +82,24 @@
     card.appendChild(foot);
     card.scrollTop = keep;
   }
+  // Ghi sổ tới ngày lương (Bước 3A, data/quan.js tab)
+  const RULES = [
+    ['all', 'Cho ghi hết', 'Không mất khách cuối tháng, mà ngày lương có người quỵt, có người nghỉ việc biến mất.'],
+    ['quen', 'Chỉ khách quen', 'Khách quen ít quỵt. Khách lạ xin thì một nửa ráng trả tiền mặt, nửa bỏ đi.'],
+    ['khong', 'Không ghi sổ', 'Không lo quỵt, mà cuối tháng nhiều khách bỏ đi.'],
+  ];
+  function tabBox() {
+    const T = Qn().data.tab, t = Qn().tab, ask = Qn().tabAsk(), rule = Qn().tabRule;
+    const box = el('div', 'hd-perk q-tab');
+    box.appendChild(el('span', null, 'Ghi sổ tới ngày lương (ngày ' + T.payday + '). ' + (ask ? 'Hôm nay khoảng ' + Math.round(ask * 100) + '% khách xin ghi sổ. ' : 'Từ ngày ' + T.from + ' tới ngày ' + (T.payday - 1) + ' tháng sau công nhân hết tiền, hay xin ghi sổ. ')
+      + (t.n ? 'Sổ đang nợ ' + k(Qn().tabTotal) + ' (' + t.n + ' phần, khách quen ' + k(t.quen) + ')' + (Qn().cutNow ? '. Xưởng vừa cắt giảm người, ngày lương khó thu.' : '.') : 'Sổ trống.')
+      + (Qn().tabMood > 1 ? ' Vừa xoá sổ cho công nhân: quán đông hơn.' : Qn().tabMood < 1 ? ' Vừa đòi nợ gắt: tháng này quán vắng.' : '')));
+    const row = el('div', 'q-rules');
+    for (const [id, name] of RULES) row.appendChild(btn('pill btn' + (rule === id ? ' on' : ''), name, () => { if (rule === id) return; DTC.Sound.play('click'); Qn().setTabRule(id); }));
+    box.appendChild(row);
+    box.appendChild(el('span', 'q-rule-note', RULES.find(r => r[0] === rule)[2] + (DTC.QuanStaff.get('q-thu') ? ' Thu ngân làm theo luật này.' : '')));
+    return box;
+  }
   function renderKho(card) {
     const p = DTC.state.quan, Q = Qn().data, ST = Q.stock;
     const top = el('div', 'build-box sh-top');
@@ -90,7 +109,7 @@
     st.appendChild(el('span', null, 'Giá ' + k(Q.price) + ' một phần'));
     top.appendChild(st);
     const d = p.day;
-    top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần' + (d.away ? ' (người làm bán giùm ' + d.away + ')' : '') + ' · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '')));
+    top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần' + (d.away ? ' (người làm bán giùm ' + d.away + ')' : '') + ' · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '') + (d.tab ? ' · ghi sổ ' + d.tab + ' phần' : '') + (d.so ? ' · ' + d.so + ' khách không được ghi sổ nên bỏ đi' : '')));
     top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Qn().perDay) + ' khách mỗi ngày nếu đứng bán cả ngày (trưa 11h – 12h30 đông nhất). Bếp nấu tối đa ' + Qn().cookCap + ' phần một ngày' + (d.cooked ? ' (hôm nay đã nấu ' + d.cooked + ')' : '') + '. Người thuê dãy KCN càng đông, quán càng khang trang thì khách càng nhiều.'));
     const low = Qn().low;
     const A = Q.away, miss = Qn().crewMissing, muc = DTC.QuanStaff.get('q-muc');
@@ -106,6 +125,7 @@
       ao.appendChild(btn('pill btn', Qn().autoOrder ? 'Tắt' : 'Bật', () => { DTC.Sound.play('click'); Qn().setAutoOrder(!Qn().autoOrder); }));
       top.appendChild(ao);
     }
+    top.appendChild(tabBox());
     if (Qn().trash.length) top.appendChild(el('div', 'hd-perk sv-warn', 'Sàn có ' + Qn().trash.length + ' miếng rác: khách chê, bớt ' + Math.round(Qn().trashLoss * 100) + '% khách. Bấm rác (hoặc nút Nhặt rác) để đi nhặt; nâng Thùng rác thì khách ít xả rác.'));
     if (Qn().hotShare > 0) top.appendChild(el('div', 'hd-perk sv-warn', 'Trời nóng: ' + Math.round(Qn().hotShare * 100) + '% ghế không có quạt, khách chê, bớt ' + Math.round(Qn().hotShare * Q.layout.hotLoss * 100) + '% khách. Dời quạt bằng nút Bố trí, hoặc nâng Quạt.'));
     if (!Qn().cookLeft) top.appendChild(el('div', 'hd-perk sv-warn', 'Hôm nay nấu hết ' + Qn().cookCap + ' phần rồi. Nâng bếp, nồi cơm để nấu được nhiều hơn.'));
@@ -315,7 +335,7 @@
     },
     init() {
       DTC.Render.layer('quan-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change']);
+      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday']);
       $('quan').addEventListener('click', e => { if (e.target.id === 'quan') close(); });
       $('btn-quan-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-quan-kho').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'kho') close(); else open('kho'); });
@@ -340,6 +360,9 @@
       DTC.on('quanStaff:tangCa', ({ id }) => { if (near()) DTC.UI.toast(nm(id) + ': “Xưởng bắt tăng ca, hôm nay em không phụ quán được!”' + short(), 4500); });
       DTC.on('quanStaff:quitTired', ({ call }) => DTC.UI.toast(capf(call) + ' (quán cơm) làm cả tháng mệt rã rời, xin nghỉ việc luôn.', 6000));
       DTC.on('quanStaff:skip', ({ id }) => { const x = DTC.QuanStaff.get(id); if (x && near()) DTC.UI.toast(capf(x.call) + ' (' + DTC.QuanStaff.info(id).name.toLowerCase() + ') xin nghỉ hôm nay.' + (!Qn().crewOk ? ' Mình không đứng quán thì quán đóng cửa.' : ''), 4500); });
+      DTC.on('quan:payday', o => {               // ngày lương thu sổ (xoá sổ / đòi trong tình huống q-so-no thì tình huống tự kể)
+        if (o.how === 'pay') DTC.UI.toast('📒 Ngày lương: quán cơm thu sổ nợ. ' + Qn().settleText(o), 6000);
+      });
       DTC.on('month:end', () => { if (inside()) go('day', true); });
       for (const ev of ['game:new', 'game:loaded', 'prop:change']) DTC.on(ev, () => { if (inside()) go('day', true); cart = {}; });
     },

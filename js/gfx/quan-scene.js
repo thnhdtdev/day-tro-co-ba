@@ -16,6 +16,8 @@
 //   Người làm (Bước 2, js/systems/quan-staff.js, đứng làm trong giờ mở cửa): phụ bếp đứng tủ cơm tự múc, thu ngân đứng quầy tự thu tiền,
 //   dọn rửa đi dọn bàn dơ và nhặt rác (có người dọn thì mình khỏi đi nhặt: bấm rác là dặn người dọn nhặt chỗ đó trước).
 //   Người xin làm quán (Hire.quanCands) đứng đợi ngoài cửa quán, có cái cặp trên đầu; bấm vào là phỏng vấn (js/ui/hire-card.js).
+//   Ghi sổ (Bước 3A, Quan.tabCheck): cuối tháng có khách xin ghi sổ. Cho ghi thì khách ăn như thường, đứng quầy có cuốn sổ trên đầu (thay đồng xu),
+//   thu tiền thành "Ghi sổ"; không cho thì ghé cửa nói một câu rồi đi (có người ráng trả tiền mặt).
 // Lớp vẽ (place 'quan'): 10 phòng (vẽ sẵn theo cấp) + khay + thứ động trên tường · 20 bàn, ghế, người, rác (xếp theo y) (cả quạt đứng) · 49 bố trí · 50 bong bóng, tiền bay
 (function () {
   const PLACE = 'quan';
@@ -345,7 +347,13 @@
       people.push({ look, x: DOOR.x + rr(-6, 6), y: DOOR.y + 10, path: [[DOOR.x, BOT - 8]], state: 'peek', t: 0, max: 1, dir: 'up', frame: 0, walkT: 0, bubble: null, slot: 0 });
       return;
     }
-    const p = { look, x: DOOR.x + rr(-6, 6), y: DOOR.y + 10, path: [], state: 'in', t: 0, max: patience(), seat: null, take: rnd() < Qd.takeaway, dir: 'up', frame: 0, walkT: 0, bubble: null, slot: queued().length + people.filter(x => x.state === 'in').length };
+    const tc = DTC.Quan.tabCheck(rnd);                     // cuối tháng xin ghi sổ (luật mình đặt)
+    if (tc.kind === 'no') {                                 // không cho ghi sổ: ghé cửa rồi đi
+      DTC.Quan.lost('so');
+      people.push({ look, x: DOOR.x + rr(-6, 6), y: DOOR.y + 10, path: [[DOOR.x, BOT - 8]], state: 'peek', t: 0, max: 1, dir: 'up', frame: 0, walkT: 0, bubble: null, slot: 0, no: true });
+      return;
+    }
+    const p = { look, x: DOOR.x + rr(-6, 6), y: DOOR.y + 10, path: [], state: 'in', t: 0, max: patience(), seat: null, take: rnd() < Qd.takeaway, dir: 'up', frame: 0, walkT: 0, bubble: null, slot: queued().length + people.filter(x => x.state === 'in').length, tab: tc.kind === 'tab' ? { quen: tc.quen } : null, asked: !!tc.asked };
     p.slot = Math.min(p.slot, QUEUE.length - 1);
     const [qx, qy] = QUEUE[p.slot];
     p.path = [[DOOR.x, BOT - 4], [196, 160], [qx, qy]];
@@ -400,6 +408,15 @@
   // Thu tiền một khách đang đứng quầy (auto: khách tự quét mã)
   function collect(p, late, auto) {
     const price = Q().price;
+    if (p.tab) {                                            // ghi sổ: không có tiền, hẹn ngày lương
+      DTC.Quan.sellTab(price, p.tab.quen);
+      DTC.Sound.play('click');
+      float('Ghi sổ ' + DTC.util.money(price), p.x, p.y - 44, false, false);
+      if (rnd() < 0.6) say(p, pick(Q().lines.soGhi));
+      p.state = 'out'; p.path = [[DOOR.x, BOT - 4], [DOOR.x, DOOR.y + 12]];
+      reslot(paying(), PAY);
+      return;
+    }
     DTC.Quan.sell(price);
     if (late) { DTC.Quan.lost('late'); say(p, 'Tiền để trên quầy nha!'); float('+' + DTC.util.money(price), 219, 46, true, false); }
     else {
@@ -456,8 +473,8 @@
     for (const p of people.slice()) {
       if (p.bubble && (p.bubble.t -= dt) <= 0) p.bubble = null;
       const at = walk(p, dt);
-      if (p.state === 'in' && at) { p.state = 'queue'; p.t = 0; p.dir = 'up'; }
-      else if (p.state === 'peek' && at) { say(p, pick(Qd.lines.het)); p.state = 'out'; p.path = [[DOOR.x, DOOR.y + 12]]; }
+      if (p.state === 'in' && at) { p.state = 'queue'; p.t = 0; p.dir = 'up'; if (p.tab && rnd() < 0.5) say(p, pick(Qd.lines.so)); else if (p.asked && rnd() < 0.5) say(p, 'Thôi, trả tiền mặt vậy.'); }
+      else if (p.state === 'peek' && at) { say(p, pick(p.no ? Qd.lines.soKhong : Qd.lines.het)); p.state = 'out'; p.path = [[DOOR.x, DOOR.y + 12]]; }
       else if (p.state === 'queue') {
         if (at) p.dir = p.slot === 0 ? 'up' : 'left';
         p.t += dt;
@@ -549,13 +566,20 @@
       else if (s.dirty) { R(g, x + 1, t.y + dy, 5, 3, '#dfe3e8'); R(g, x + 2, t.y + dy, 3, 1, '#b8a888'); R(g, x + 5, t.y + dy - 2, 1, 4, '#8a5a3a'); }
     }
   }
+  // Cuốn sổ nợ nhỏ 9×10 (khách xin ghi sổ đứng quầy)
+  function book(g, x, y) {
+    R(g, x, y, 9, 10, '#3a2a22');
+    R(g, x + 1, y + 1, 7, 8, '#b5523b'); R(g, x + 1, y + 1, 1, 8, '#7e3426');
+    R(g, x + 3, y + 3, 4, 3, '#f4ead2'); R(g, x + 3, y + 4, 4, 1, '#8a7a66');
+  }
   function drawTop(g, v) {
     if (!DTC.state || !DTC.Quan.own) return;
     const placed = [], zz = performance.now() / 1000, coin = DTC.ShopScene.coinBubble;
     for (const p of people) {
       if (p.state === 'queue' || p.state === 'pay') {
         const k = Math.max(0, 1 - p.t / p.max), bx = Math.round(p.x) - 4, by = Math.round(p.y) - 28;
-        if (p.state === 'pay') g.drawImage(coin, Math.round(p.x) - (coin.width >> 1), Math.round(p.y) - 30 - coin.height + Math.round(Math.sin(zz * 4 + p.x)));
+        if (p.state === 'pay' && p.tab) book(g, Math.round(p.x) - 4, Math.round(p.y) - 41 + Math.round(Math.sin(zz * 4 + p.x)));   // xin ghi sổ: cuốn sổ thay đồng xu
+        else if (p.state === 'pay') g.drawImage(coin, Math.round(p.x) - (coin.width >> 1), Math.round(p.y) - 30 - coin.height + Math.round(Math.sin(zz * 4 + p.x)));
         R(g, bx - 1, by, 10, 2, '#3a2a22'); R(g, bx, by + 0.5, Math.max(1, Math.round(8 * k)), 1, k > 0.5 ? '#7fd08f' : k > 0.25 ? '#ffd166' : '#e5534b');
       }
       if (p.bubble) DTC.People.drawBubble(g, p.bubble.text, p.x, p.y - (p.state === 'pay' ? 50 : 30), v, placed);

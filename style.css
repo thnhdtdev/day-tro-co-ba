@@ -1473,6 +1473,11 @@ button.sd-card:hover { border-color: #b98a4f; }
   margin: calc(var(--u) * -1.5px) calc(var(--u) * -1px) calc(var(--u) * -6.5px) auto; border-radius: calc(var(--u) * 2px); background: var(--paper); }
 .vcard > .tcard-x { top: calc(var(--u) * -2.5px); margin: calc(var(--u) * -2.5px) calc(var(--u) * -2px) calc(var(--u) * -5.5px) auto; }
 #quan .hd-perk > .pill { margin-left: calc(var(--u) * 2px); padding: 0 calc(var(--u) * 2px); }
+/* Ô Ghi sổ quán cơm (js/ui/quan-panel.js tabBox): 3 nút luật, dòng giải thích */
+#quan .q-tab { margin-top: calc(var(--u) * 1.5px); padding: calc(var(--u) * 1.5px) calc(var(--u) * 2px); background: #fbf1dc; border: 1px dashed #d8c3a0; border-radius: calc(var(--u) * 1.5px); }
+#quan .q-rules { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1px); margin: calc(var(--u) * 1px) 0; }
+#quan .q-rules .pill { padding: 0 calc(var(--u) * 2px); }
+#quan .q-rule-note { display: block; font-size: calc(var(--u) * 3px); color: #8a6d55; }
 /* Người làm quán: thanh mệt, nút ngày nghỉ (js/ui/hire-panel.js quanBits) */
 #hire .hr-tired { display: inline-block; vertical-align: middle; width: calc(var(--u) * 18px); height: calc(var(--u) * 2px); margin: 0 calc(var(--u) * 1.5px); background: #e6dccb; border: 1px solid #b9a88f; }
 #hire .hr-tired span { display: block; height: 100%; background: #6aa65a; }

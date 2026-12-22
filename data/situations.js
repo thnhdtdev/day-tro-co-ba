@@ -815,6 +815,16 @@ DTC.data.situations = [
       { label: 'Thôi, để chủ tìm người ngoài', lazy: true, effects: [{ quan: 'khongLamThem' }], result: '{ai} cười gượng: “Dạ, vậy thôi.” Hơi buồn chút.' },
     ],
   },
+  // Quán cơm Bước 3A: ngày lương mà xưởng vừa cắt giảm người (js/systems/quan.js paydayCheck, { quan: 'xoaNo' | 'thuNo' | 'doiNo' })
+  {
+    id: 'q-so-no', title: 'Sổ nợ quán ngày lương', who: 'none', scheduled: true, deadline: 2,
+    say: 'Ngày 10 lương về, mà xưởng vừa cắt giảm người. Sổ nợ quán cơm còn {quan:so}. Mấy anh chị công nhân đứng lấp ló ngoài cửa quán, ai cũng ngại: “Chủ quán ơi, tháng này kẹt thiệt, có người mất việc rồi…”',
+    choices: [
+      { label: 'Xoá sổ cho anh em', effects: [{ quan: 'xoaNo' }, { happy: 3, to: 'all' }, { local: { chuLam: 4 } }], result: 'Mình xé trang sổ ngay trước mặt mọi người. Có người rưng rưng. Chuyện lan khắp xưởng: quán cơm này có tình. Hai tháng tới quán đông hẳn.' },
+      { label: 'Ai trả được thì trả', lazy: true, effects: [{ quan: 'thuNo' }], result: '' },
+      { label: 'Đòi cho đủ', effects: [{ quan: 'doiNo' }, { happy: -2, to: 'all' }], result: '' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,

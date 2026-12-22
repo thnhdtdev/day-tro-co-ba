@@ -175,6 +175,16 @@ DTC.data.quan = {
     //   pick: mỗi khách người dọn nhặt một miếng rác (× hiệu quả) · litter: không người dọn thì rác ×
     //   Phụ bếp tự đặt hàng mỗi tối orderAt giờ (đủ khách ước lúc vắng chủ + 10%), chừa reserve tiền; Tập sự đặt dư rookie (dễ hư)
     away: { mul: 0.8, cook: 0.3, noDon: 0.85, pick: 0.5, litter: 0.5, orderAt: 19, reserve: 1000000, rookie: 1.25 },
+    // Ghi sổ tới ngày lương (Bước 3A, KICH-BAN-QUAN.md A8): cuối tháng công nhân hết tiền, xin ghi sổ tới ngày payday lương về.
+    //   Khách xin ghi sổ: từ ngày from mỗi khách base + step × (ngày − from) (ngày 30: 21%); đầu tháng trước ngày lương: early. quen: phần là khách quen.
+    //   Luật mình đặt (state.quan.tabRule, thu ngân / người làm cũng theo): 'all' cho ghi hết · 'quen' chỉ khách quen · 'khong' không ghi sổ.
+    //   Bị từ chối: cash phần ráng trả tiền mặt, còn lại bỏ đi (mất khách).
+    //   Ngày lương: mỗi người (ăn 1–4 phần) [trả đủ, trả nửa], còn lại nghỉ việc biến mất. pay: thường · cut: xưởng vừa cắt giảm (kcn-cat-giam tháng đó
+    //   hoặc tháng trước) thì hỏi mình (tình huống q-so-no): xoá sổ (quán đông ×xoaMul tháng này và tháng sau) · ai trả được thì trả (cut) ·
+    //   đòi cho đủ (doi, quán mang tiếng ×doiMul tháng này)
+    tab: { payday: 10, from: 22, base: 0.05, step: 0.02, early: 0.18, quen: 0.45, cash: 0.5,
+      pay: { quen: [0.85, 0.1], la: [0.65, 0.15] }, cut: { quen: [0.45, 0.25], la: [0.25, 0.25] }, doi: { quen: [0.6, 0.25], la: [0.5, 0.25] },
+      xoaMul: 1.1, doiMul: 0.85 },
     takeaway: 0.2,                   // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi
@@ -191,6 +201,9 @@ DTC.data.quan = {
       khongRau: ['Không có rau hả chủ?', 'Cơm mà không có canh…'],
       nong: ['Nóng quá trời!', 'Ngồi đây đổ mồ hôi luôn.', 'Quạt đâu chủ ơi…'],
       rac: ['Quán gì rác dưới chân luôn…', 'Sàn dơ quá chủ ơi.', 'Ai xả rác bậy vậy trời.'],
+      so: ['Ghi sổ giùm em nha, ngày 10 lương về em trả.', 'Cuối tháng kẹt quá chủ ơi, ghi sổ nha.', 'Cho em thiếu bữa này nha chủ.'],
+      soGhi: ['Ngày 10 em trả liền nha!', 'Cảm ơn chủ nha, nhớ ơn.', 'Lương về em ghé trả liền.'],
+      soKhong: ['Không ghi sổ hả… thôi về nấu mì.', 'Kẹt tiền quá, bữa khác ghé.', 'Hết tiền rồi, thôi nhịn.'],
     },
   },
 };

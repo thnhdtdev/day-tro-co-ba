@@ -9,15 +9,19 @@
 // state.quan = { id: null | 'com', lvl, since (tháng sang quán), asks (số lần "để suy nghĩ"), askedM (tháng đã hỏi), gone,
 //                seenSince: { dãy: tháng đầu tiên thấy mình có dãy đó }, day: { n, rev, cost, lost, late, het, spoil }, total: { n, rev },
 //                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted, up, layout, trash: [[x, y, kiểu]], staff: { list: { vị trí: người } } (js/systems/quan-staff.js),
-//                autoOrder (false = phụ bếp không tự đặt hàng), autoDay / autoPoor (ngày đã đặt / thiếu tiền), awayAcc (phần khách lẻ lúc vắng chủ) }
-// Thao tác tình huống: { quan: 'sang' | 'cho' | 'lamThem' | 'khongLamThem' (js/systems/quan-staff.js) }
-// Sự kiện: quan:buy · quan:sale { price } · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
+//                autoOrder (false = phụ bếp không tự đặt hàng), autoDay / autoPoor (ngày đã đặt / thiếu tiền), awayAcc (phần khách lẻ lúc vắng chủ),
+//                tabRule ('all' | 'quen' | 'khong', mặc định 'quen'), tab: { quen, la (tiền khách quen / khách lạ đang nợ), n (phần) }, tabDay (ngày lương đã tính),
+//                tabMood: { until (tới tháng), mul } (xoá sổ: quán đông · đòi gắt: mang tiếng) }
+//   Bước 3A ghi sổ tới ngày lương (data/quan.js tab): khách xin ghi sổ theo ngày (tabAsk), làm theo luật mình đặt (tabCheck); ngày lương thu sổ
+//   (settle), xưởng vừa cắt giảm (state.areas.kcn.cutM, js/systems/areas.js) thì hỏi mình (q-so-no).
+// Thao tác tình huống: { quan: 'sang' | 'cho' | 'lamThem' | 'khongLamThem' (js/systems/quan-staff.js) | 'xoaNo' | 'thuNo' | 'doiNo' (q-so-no) }
+// Sự kiện: quan:buy · quan:sale { price, tab (ghi sổ) } · quan:payday { got, lost, full, half, gone, how } (ngày lương thu sổ) · quan:tabRule · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
 //          quan:order { items, cost, rush } · quan:autoOrder { who, cost, items | poor } (phụ bếp tự đặt) · quan:deliver { items } · quan:spoil { items: { món: n } } · quan:stock
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.quan;
   const S = () => DTC.state.quan;
-  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0 });
+  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0, tab: 0, so: 0 });
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const ST = () => DTC.Quan.data.stock;
 
@@ -75,9 +79,11 @@
     // Một khách lúc vắng chủ: múc, thu tiền liền; rác người dọn nhặt hoặc nằm lại
     awaySell() {
       const p = S(), A = this.data.away, QS = DTC.QuanStaff;
+      const tc = this.tabCheck();                     // cuối tháng xin ghi sổ: người làm theo luật mình đặt
+      if (tc.kind === 'no') { this.lost('so'); return; }
       const r = this.serveOne();
       if (!r.ok) { this.lost('het'); return; }
-      this.sell(this.data.price);
+      if (tc.kind === 'tab') this.sellTab(this.data.price, tc.quen); else this.sell(this.data.price);
       p.day.away++;
       if (QS.has('q-don')) { if (p.trash.length && U.chance(Math.min(1, A.pick * QS.eff('q-don')))) { p.trash.shift(); DTC.emit('quan:trash', { n: p.trash.length }); } }
       else if (DTC.QuanScene && U.chance(this.data.trash.drop * this.fx.litter * A.litter)) DTC.QuanScene.litter(1);
@@ -103,7 +109,7 @@
       const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
       const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = part ? Object.keys(part.tenants || {}).length : 0;
-      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss);
+      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss) * this.tabMood;
     },
 
     // ----- Rác dưới sàn: state.quan.trash = [[x, y, kiểu]] (js/gfx/quan-scene.js xả, nhặt) -----
@@ -198,7 +204,83 @@
       p.day.n++; p.day.rev += price; p.total.n++; p.total.rev += price;
       DTC.emit('quan:sale', { price });
     },
-    lost(why) { const d = S().day; d[why === 'late' ? 'late' : 'lost']++; if (why === 'het') d.het++; DTC.emit('quan:lost', { why }); },
+    lost(why) { const d = S().day; d[why === 'late' ? 'late' : 'lost']++; if (why === 'het') d.het++; if (why === 'so') d.so = (d.so || 0) + 1; DTC.emit('quan:lost', { why }); },
+
+    // ----- Ghi sổ tới ngày lương (Bước 3A, data/quan.js tab) -----
+    get tabRule() { return (DTC.state && DTC.state.quan && S().tabRule) || 'quen'; },
+    setTabRule(r) { S().tabRule = r; DTC.emit('quan:tabRule', { rule: r }); },
+    get tab() { return (DTC.state && DTC.state.quan && S().tab) || { quen: 0, la: 0, n: 0 }; },
+    get tabTotal() { const t = this.tab; return t.quen + t.la; },
+    // Phần khách xin ghi sổ ngày d (cuối tháng tăng dần, đầu tháng trước ngày lương: early, từ ngày lương: không ai xin)
+    tabAsk(d = DTC.state.time.day) {
+      const T = this.data.tab;
+      if (d < T.payday) return T.early;
+      return d >= T.from ? T.base + T.step * (d - T.from) : 0;
+    },
+    // Một khách tới: { kind: 'cash' (trả tiền như thường, asked: có xin mà bị từ chối nên ráng trả) · 'tab' (cho ghi sổ) · 'no' (không cho, bỏ đi), quen }
+    tabCheck(rnd = () => U.rand(0, 1)) {
+      if (!this.own) return { kind: 'cash' };
+      const T = this.data.tab;
+      if (!(rnd() < this.tabAsk())) return { kind: 'cash' };
+      const quen = rnd() < T.quen, r = this.tabRule;
+      if (r === 'all' || (r === 'quen' && quen)) return { kind: 'tab', quen };
+      return rnd() < T.cash ? { kind: 'cash', asked: true, quen } : { kind: 'no', quen };
+    },
+    // Ghi sổ một phần (thay cho sell): tiền về ngày lương
+    sellTab(price, quen) {
+      const p = S(), t = p.tab || (p.tab = { quen: 0, la: 0, n: 0 });
+      t[quen ? 'quen' : 'la'] += price; t.n++;
+      p.day.n++; p.day.tab = (p.day.tab || 0) + 1; p.total.n++;
+      DTC.emit('quan:sale', { price: 0, tab: price });
+    },
+    // Quán đông / vắng vì chuyện sổ nợ (xoá sổ · đòi gắt)
+    get tabMood() { const x = DTC.state && DTC.state.quan && S().tabMood; return x && x.until >= DTC.state.time.m ? x.mul : 1; },
+    // Xưởng vừa cắt giảm người (kcn-cat-giam tháng này hoặc tháng trước)
+    get cutNow() {
+      const a = DTC.state.areas && DTC.state.areas[this.data.prop], m = DTC.state.time.m;
+      return !!a && a.cutM != null && m >= a.cutM && m - a.cutM <= 1;
+    },
+    // Ngày lương: thu sổ. Mỗi người ăn 1–4 phần; trả đủ / trả nửa / biến mất theo rates { quen: [đủ, nửa], la: […] }
+    settle(rates, how = 'pay') {
+      const p = S(), Q = this.data, t = this.tab, out = { got: 0, lost: 0, full: 0, half: 0, gone: 0, how };
+      for (const k of ['quen', 'la']) {
+        let units = Math.round(t[k] / Q.price);
+        const per = t[k] / Math.max(1, units), [f, h] = rates[k];
+        while (units > 0) {
+          const c = Math.min(units, U.int(1, 4)), amt = c * per, r = U.rand(0, 1);
+          units -= c;
+          if (r < f) { out.got += amt; out.full++; }
+          else if (r < f + h) { const half = Math.round(amt / 2 / 1000) * 1000; out.got += half; out.lost += amt - half; out.half++; }
+          else { out.lost += amt; out.gone++; }
+        }
+      }
+      out.got = Math.round(out.got); out.lost = Math.round(out.lost);
+      p.tab = { quen: 0, la: 0, n: 0 };
+      if (out.got > 0) { DTC.Economy.add(out.got, Q.short + ': thu sổ nợ ngày lương', 'quan', false, Q.prop); p.total.rev += out.got; }
+      DTC.emit('quan:payday', out);
+      DTC.emit('quan:stock');
+      return out;
+    },
+    paydayCheck() {
+      const p = S(), Q = this.data, T = Q.tab, s = DTC.state;
+      if (!p.id || s.time.day !== T.payday || p.tabDay === dayNo()) return;
+      p.tabDay = dayNo();
+      if (!this.tabTotal) return;
+      if (this.cutNow && DTC.Props.has(Q.prop) && !DTC.Situations.waiting('q-so-no')) {   // xưởng vừa cắt giảm: hỏi mình (vắng chủ thì quản lý gọi)
+        DTC.Props.run(Q.prop, () => DTC.Situations.schedule('q-so-no', null, null, s.time.day + 0.35));
+        return;
+      }
+      this.settle(T.pay);
+    },
+    // Kết quả thu sổ thành chữ (tình huống, thông báo)
+    settleText(o) {
+      if (!o.full && !o.half && !o.gone) return 'Sổ trống, không ai nợ.';
+      const bits = [];
+      if (o.full) bits.push(o.full + ' người trả đủ');
+      if (o.half) bits.push(o.half + ' người trả một nửa');
+      if (o.gone) bits.push(o.gone + ' người nghỉ việc biến mất');
+      return 'Thu được ' + U.moneyShort(o.got) + ': ' + bits.join(', ') + (o.lost ? '. Mất ' + U.moneyShort(o.lost) + '.' : '.');
+    },
 
     // ----- Kho nguyên liệu -----
     item(id) { return ST().items[id]; },
@@ -365,6 +447,22 @@
     sitEffect(e, who, ctx) {
       if (!e.quan) return false;
       if (e.quan === 'lamThem' || e.quan === 'khongLamThem') return DTC.QuanStaff.sitEffect(e, who, ctx);   // người thuê KCN xin phụ quán (Bước 2C)
+      if (e.quan === 'xoaNo' || e.quan === 'thuNo' || e.quan === 'doiNo') {   // q-so-no: ngày lương mà xưởng vừa cắt giảm
+        const T = this.data.tab, m = DTC.state.time.m;
+        if (e.quan === 'xoaNo') {
+          const lost = this.tabTotal;
+          S().tab = { quen: 0, la: 0, n: 0 };
+          S().tabMood = { until: m + 1, mul: T.xoaMul };
+          DTC.emit('quan:payday', { got: 0, lost, full: 0, half: 0, gone: 0, how: 'xoa' });
+          DTC.emit('quan:stock');
+        } else {
+          const o = this.settle(e.quan === 'doiNo' ? T.doi : T.cut, e.quan === 'doiNo' ? 'doi' : 'cut');
+          if (e.quan === 'doiNo') S().tabMood = { until: m, mul: T.doiMul };
+          if (ctx) ctx.result = (e.quan === 'doiNo' ? 'Mình đứng ngay cổng xưởng giờ tan ca, đòi từng người. ' : 'Ai có thì trả, ai kẹt thì hẹn. ') + this.settleText(o)
+            + (e.quan === 'doiNo' ? ' Tiếng đồn quán đòi nợ gắt lan khắp xưởng, tháng này vắng khách hẳn.' : '');
+        }
+        return true;
+      }
       const p = S(), Q = D().com;
       if (e.quan === 'sang') {
         if (!this.buy()) {
@@ -387,11 +485,11 @@
       const p = S();
       if (p.id && (p.day.n || p.day.lost || p.day.late)) DTC.emit('quan:day', { day: Object.assign({}, p.day) });
       p.day = blankDay();
-      if (p.id) this.spoil();
+      if (p.id) { this.spoil(); this.paydayCheck(); }
       this.offerCheck();
     },
 
     // Chữ trong tình huống: {quan:gia}
-    text(f) { return f === 'gia' ? U.moneyShort(D().com.buy.price) : DTC.QuanStaff.text(f); },
+    text(f) { return f === 'gia' ? U.moneyShort(D().com.buy.price) : f === 'so' ? U.moneyShort(this.tabTotal) : DTC.QuanStaff.text(f); },
   });
 })();
