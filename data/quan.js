@@ -185,6 +185,16 @@ DTC.data.quan = {
     tab: { payday: 10, from: 22, base: 0.05, step: 0.02, early: 0.18, quen: 0.45, cash: 0.5,
       pay: { quen: [0.85, 0.1], la: [0.65, 0.15] }, cut: { quen: [0.45, 0.25], la: [0.25, 0.25] }, doi: { quen: [0.6, 0.25], la: [0.5, 0.25] },
       xoaMul: 1.1, doiMul: 0.85 },
+    // Gắn với người thuê (Bước 3B, KICH-BAN-QUAN.md A9).
+    //   Bao cơm tháng (state.quan.plan): bật trong bảng quán thì người thuê dãy KCN đăng ký (liền lúc bật và đầu mỗi tháng; join theo kiểu người,
+    //   hài lòng từ minHappy). Mỗi ngày lunch giờ quán múc sẵn phần cho họ (lấy kho, tính vào phần nấu), giá × price; quán đóng (mình không đứng,
+    //   thiếu người làm) hay hết món thì hụt bữa, không tính tiền. Cuối tháng thu chung với tiền phòng. Hài lòng +happy; hụt từ missBad bữa thì −1
+    //   mỗi missStep bữa (tới −3).
+    plan: { price: 0.85, lunch: 11.5, join: { 'cong-nhan': 0.6, other: 0.3 }, minHappy: 30, happy: 3, missBad: 3, missStep: 2 },
+    // Quán đông thì dãy đông: trung bình 7 ngày bán đủ viewFull phần thì người hỏi thuê dãy KCN × (1 + view)
+    view: 0.3, viewFull: 40,
+    // Chuyện ở quán (q-gap-nhau, q-to-tinh, q-gianh-ban, data/situations.js): đứng ở KCN từ ngày storyDay, mỗi tháng story khả năng có một chuyện
+    story: 0.5, storyDay: 6,
     takeaway: 0.2,                   // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi
@@ -204,6 +214,10 @@ DTC.data.quan = {
       so: ['Ghi sổ giùm em nha, ngày 10 lương về em trả.', 'Cuối tháng kẹt quá chủ ơi, ghi sổ nha.', 'Cho em thiếu bữa này nha chủ.'],
       soGhi: ['Ngày 10 em trả liền nha!', 'Cảm ơn chủ nha, nhớ ơn.', 'Lương về em ghé trả liền.'],
       soKhong: ['Không ghi sổ hả… thôi về nấu mì.', 'Kẹt tiền quá, bữa khác ghé.', 'Hết tiền rồi, thôi nhịn.'],
+      // Người thuê dãy KCN đi làm về nói về quán ({mon}: món còn nhiều nhất trong tủ)
+      monAn: ['{mon} quán dưới bữa nay ngon nha!', 'Trưa nay ăn {mon} ở quán, đã ghê.', 'Quán cơm hôm nay có {mon} đó.', 'Ăn {mon} xong tỉnh cả người.'],
+      baoCom: ['Bao cơm tháng tiện ghê, khỏi nghĩ trưa ăn gì.', 'Trưa nay quán múc sẵn phần cho mình rồi.', 'Bao cơm rẻ hơn ăn lẻ, sướng.'],
+      hutCom: ['Đăng ký bao cơm mà quán đóng hoài…', 'Trưa nay lại nhịn, quán đóng cửa.'],
     },
   },
 };

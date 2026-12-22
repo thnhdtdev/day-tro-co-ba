@@ -28,6 +28,7 @@
     out.push(...DTC.Kiosk.parts(t));                           // V2: tiệm ở ki-ốt P1 (hoặc đang đục tường làm ki-ốt)
     out.push(...DTC.Apts.parts(t));                            // Chương 3: căn hộ rộng rãi / thiếu máy lạnh, nước nóng · đục tường gộp phòng ồn
     out.push(...DTC.Staff.parts(t));
+    out.push(...DTC.Quan.parts(t));                            // quán cơm Bước 3B: bao cơm tháng (hụt bữa thì buồn)
     out.push(...DTC.QuanStaff.parts(t));                       // quán theo khu (Chương 4): người thuê KCN phụ quán cơm kiếm thêm                           // Chương 3: chị Út dọn sạch (người sạch sẽ)
     out.push(...DTC.Areas.parts(t));                           // Chương 4: mùa thi ở cạnh người ồn · Phố Trung Tâm thiếu máy lạnh / nước nóng / wifi
     out.push(...DTC.Spots.parts(t));                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten

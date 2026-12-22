@@ -11,17 +11,21 @@
 //                stock: { món: [{ n, d }] }, order: { items: { món: n }, cost, at (ngày đặt) } | null, hinted, up, layout, trash: [[x, y, kiểu]], staff: { list: { vị trí: người } } (js/systems/quan-staff.js),
 //                autoOrder (false = phụ bếp không tự đặt hàng), autoDay / autoPoor (ngày đã đặt / thiếu tiền), awayAcc (phần khách lẻ lúc vắng chủ),
 //                tabRule ('all' | 'quen' | 'khong', mặc định 'quen'), tab: { quen, la (tiền khách quen / khách lạ đang nợ), n (phần) }, tabDay (ngày lương đã tính),
-//                tabMood: { until (tới tháng), mul } (xoá sổ: quán đông · đòi gắt: mang tiếng) }
+//                tabMood: { until (tới tháng), mul } (xoá sổ: quán đông · đòi gắt: mang tiếng),
+//                plan: { on, list: { mã người thuê: { meals, miss } }, owed (tiền bao cơm tháng này), lunchDay } (bao cơm tháng, Bước 3B),
+//                week: [phần bán 7 ngày gần nhất], storyM (tháng đã bốc chuyện ở quán) }
+//   Bước 3B gắn với người thuê (data/quan.js plan / view / story): bao cơm tháng (lunch, parts), quán đông thì người hỏi thuê dãy KCN đông (viewMul,
+//   js/systems/viewing.js), chuyện ở quán hẹn với hai người thuê (storyCheck: q-gap-nhau, q-to-tinh, q-gianh-ban), câu nói về món (lineFor, js/systems/people.js).
 //   Bước 3A ghi sổ tới ngày lương (data/quan.js tab): khách xin ghi sổ theo ngày (tabAsk), làm theo luật mình đặt (tabCheck); ngày lương thu sổ
 //   (settle), xưởng vừa cắt giảm (state.areas.kcn.cutM, js/systems/areas.js) thì hỏi mình (q-so-no).
 // Thao tác tình huống: { quan: 'sang' | 'cho' | 'lamThem' | 'khongLamThem' (js/systems/quan-staff.js) | 'xoaNo' | 'thuNo' | 'doiNo' (q-so-no) }
-// Sự kiện: quan:buy · quan:sale { price, tab (ghi sổ) } · quan:payday { got, lost, full, half, gone, how } (ngày lương thu sổ) · quan:tabRule · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
+// Sự kiện: quan:buy · quan:sale { price, tab (ghi sổ) } · quan:payday { got, lost, full, half, gone, how } (ngày lương thu sổ) · quan:tabRule · quan:plan { joined, on } · quan:lunch { meals, miss } · quan:lost { why } · quan:day { day } (đầu ngày, số liệu hôm qua) ·
 //          quan:order { items, cost, rush } · quan:autoOrder { who, cost, items | poor } (phụ bếp tự đặt) · quan:deliver { items } · quan:spoil { items: { món: n } } · quan:stock
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.quan;
   const S = () => DTC.state.quan;
-  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0, tab: 0, so: 0 });
+  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0, tab: 0, so: 0, plan: 0 });
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const ST = () => DTC.Quan.data.stock;
 
@@ -31,7 +35,10 @@
 
     init() {
       DTC.on('day:start', () => this.dayStart());
-      DTC.on('prop:change', () => this.offerCheck());
+      DTC.on('prop:change', () => { this.offerCheck(); this.storyCheck(); });
+      DTC.on('month:start', () => this.planMonth());
+      DTC.on('month:end', () => this.planCollect());
+      DTC.on('tenant:out', ({ tenant }) => { if (DTC.state.quan && DTC.state.quan.plan && DTC.Props.cur === this.data.prop) delete DTC.state.quan.plan.list[tenant.id]; });
     },
 
     get own() { return !!DTC.state && !!DTC.state.quan && !!S().id; },
@@ -108,7 +115,7 @@
     rate(h = DTC.Clock.hour) {
       const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
-      const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = part ? Object.keys(part.tenants || {}).length : 0;
+      const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = Math.max(0, (part ? Object.keys(part.tenants || {}).length : 0) - this.planCount);   // người bao cơm tháng đã có phần riêng
       return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss) * this.tabMood;
     },
 
@@ -415,8 +422,110 @@
         if (this.crewOk) { p.awayAcc = (p.awayAcc || 0) + n * this.awayMul; while (p.awayAcc >= 1) { p.awayAcc--; this.awaySell(); } }
         else p.day.shut = (p.day.shut || 0) + n;
       }
+      // Bao cơm tháng: trưa múc sẵn phần cho người đăng ký
+      if (p.plan && p.plan.on && p.plan.lunchDay !== dayNo() && DTC.Clock.hour >= this.data.plan.lunch) this.lunch();
       // Phụ bếp tự đặt hàng cho ngày mai
       if (this.autoOrder && p.autoDay !== dayNo() && DTC.Clock.hour >= this.data.away.orderAt && DTC.QuanStaff && DTC.QuanStaff.has('q-muc')) this.staffOrder();
+    },
+
+    // ----- Gắn với người thuê (Bước 3B, data/quan.js plan / view / story) -----
+    get plan() { const p = DTC.state && DTC.state.quan; return (p && p.plan) || { on: false, list: {}, owed: 0 }; },
+    get planCount() { return Object.keys(this.plan.list).length; },
+    planOf(id) { return this.plan.list[id] || null; },
+    // Người thuê dãy KCN (đang đứng dãy khác thì đọc dãy đó)
+    kcnTenants() { const Q = this.data; return DTC.Props.has(Q.prop) ? DTC.Props.run(Q.prop, () => DTC.Tenants.list()) : []; },
+    setPlan(on) {
+      const p = S();
+      if (!p.plan) p.plan = { on: false, list: {}, owed: 0, lunchDay: null };
+      p.plan.on = !!on;
+      if (!on) p.plan.list = {};
+      const joined = on ? this.planSignup() : 0;
+      DTC.emit('quan:plan', { on: !!on, joined });
+    },
+    // Người thuê đăng ký bao cơm (chưa có, không sắp dọn đi, đủ vui): trả số người mới
+    planSignup() {
+      const P = this.data.plan, L = S().plan.list;
+      let n = 0;
+      for (const t of this.kcnTenants()) {
+        if (L[t.id] || t.leavingAt != null || t.evicted || t.happy < P.minHappy) continue;
+        if (U.chance(P.join[t.type] != null ? P.join[t.type] : P.join.other)) { L[t.id] = { meals: 0, miss: 0 }; n++; }
+      }
+      return n;
+    },
+    planMonth() {
+      const p = DTC.state && DTC.state.quan;
+      if (!p || !p.id || !p.plan || !p.plan.on) return;
+      const here = new Set(this.kcnTenants().map(t => t.id));
+      for (const id of Object.keys(p.plan.list)) { if (!here.has(id)) delete p.plan.list[id]; else p.plan.list[id] = { meals: 0, miss: 0 }; }
+      const joined = this.planSignup();
+      if (joined) DTC.emit('quan:plan', { on: true, joined });
+    },
+    // Cuối tháng: tiền bao cơm thu chung tiền phòng
+    planCollect() {
+      const p = DTC.state && DTC.state.quan;
+      if (!p || !p.id || !p.plan || !(p.plan.owed > 0)) return;
+      const Q = this.data, L = Object.values(p.plan.list), meals = L.reduce((a, x) => a + x.meals, 0);
+      DTC.Economy.add(p.plan.owed, Q.short + ': bao cơm tháng (' + L.length + ' người, ' + meals + ' bữa, thu chung tiền phòng)', 'quan', false, Q.prop);
+      p.total.rev += p.plan.owed;
+      p.plan.owed = 0;
+    },
+    // Trưa: múc sẵn phần cho người bao cơm. Quán đóng / hết món thì hụt bữa
+    lunch() {
+      const p = S(), Q = this.data, P = Q.plan, pl = p.plan;
+      pl.lunchDay = dayNo();
+      const here = new Set(this.kcnTenants().map(t => t.id)), served = this.inside || this.crewOk;
+      let meals = 0, miss = 0;
+      for (const [id, x] of Object.entries(pl.list)) {
+        if (!here.has(id)) { delete pl.list[id]; continue; }
+        if (served && this.open() && this.serveOne().ok) { x.meals++; meals++; pl.owed += Math.round(Q.price * P.price / 1000) * 1000; p.day.plan = (p.day.plan || 0) + 1; p.total.n++; }
+        else { x.miss++; miss++; }
+      }
+      if (meals || miss) DTC.emit('quan:lunch', { meals, miss, shut: !served });
+    },
+    // Hài lòng của người bao cơm (js/systems/happiness.js)
+    parts(t) {
+      if (!this.own || DTC.Props.cur !== this.data.prop) return [];
+      const x = this.planOf(t.id), P = this.data.plan;
+      if (!x) return [];
+      if (x.miss >= P.missBad) return [{ v: -Math.min(3, Math.floor((x.miss - P.missBad) / P.missStep) + 1), why: 'Bao cơm mà quán hay đóng, hụt ' + x.miss + ' bữa' }];
+      return [{ v: P.happy, why: 'Bao cơm tháng ở quán cơm' }];
+    },
+    // Quán đông thì dãy KCN đông người hỏi thuê (js/systems/viewing.js)
+    get avgDay() { const w = (DTC.state && DTC.state.quan && S().week) || []; return w.length ? w.reduce((a, b) => a + b, 0) / w.length : 0; },
+    get viewMul() {
+      if (!this.own || !DTC.Props.ready || DTC.Props.cur !== this.data.prop) return 1;
+      return 1 + this.data.view * Math.min(1, this.avgDay / this.data.viewFull);
+    },
+    // Món còn nhiều nhất trong tủ (người thuê nói "{mon} hôm nay ngon")
+    get topDish() { const d = this.dishes.filter(id => this.have(id) > 0).sort((a, b) => this.have(b) - this.have(a))[0]; return d ? this.item(d).dish : null; },
+    // Câu người thuê dãy KCN nói khi đi làm về (js/systems/people.js), null = không nói về quán
+    lineFor(t, rnd = Math.random) {
+      if (!this.own || DTC.Props.cur !== this.data.prop) return null;
+      const L = this.data.lines, x = this.planOf(t.id), pick = a => a[Math.floor(rnd() * a.length)];
+      if (x && x.miss >= this.data.plan.missBad) return pick(L.hutCom);
+      if (x && rnd() < 0.5) return pick(L.baoCom);
+      const mon = S().day.n || S().day.plan ? this.topDish : null;
+      return mon ? pick(L.monAn).replace('{mon}', mon.toLowerCase()).replace(/^./, c => c.toUpperCase()) : null;
+    },
+    // Chuyện ở quán: đứng ở KCN, mỗi tháng một lần bốc (story khả năng), hẹn với hai người thuê
+    storyCheck() {
+      const p = DTC.state && DTC.state.quan, Q = this.data, s = DTC.state;
+      if (!p || !p.id || p.storyM === s.time.m || s.time.day < Q.storyDay || !DTC.Props.ready || DTC.Props.cur !== Q.prop) return;
+      if (['q-gap-nhau', 'q-to-tinh', 'q-gianh-ban'].some(id => DTC.Situations.waiting(id))) return;
+      p.storyM = s.time.m;
+      if (!U.chance(Q.story)) return;
+      const T = DTC.Tenants.list().filter(t => t.leavingAt == null && !t.evicted), N = DTC.Neighbors;
+      const pairs = [];
+      for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) pairs.push([T[i], T[j]]);
+      const single = t => !t.married && !t.name.includes(' và ') && !['gia-dinh', 'huu-tri', 'cap-doi'].includes(t.type) && t.gender;
+      const opts = [
+        ['q-gap-nhau', pairs.filter(([a, b]) => Math.abs(N.rel(a.id, b.id)) <= 1)],
+        ['q-to-tinh', pairs.filter(([a, b]) => single(a) && single(b) && a.gender !== b.gender && N.rel(a.id, b.id) >= 0)],
+        ['q-gianh-ban', pairs.filter(([a, b]) => a.type === 'cong-nhan' && b.type === 'cong-nhan' && N.rel(a.id, b.id) <= 1)],
+      ].filter(o => o[1].length);
+      if (!opts.length) return;
+      const [id, list] = U.pick(opts), [a, b] = U.pick(list), [who, other] = U.chance(0.5) ? [a, b] : [b, a];
+      DTC.Situations.schedule(id, who.id, other.id, s.time.day + s.time.t + U.rand(0.1, 0.5));
     },
 
     // ----- Sang quán -----
@@ -484,9 +593,11 @@
       if (!DTC.state || !DTC.state.quan) return;
       const p = S();
       if (p.id && (p.day.n || p.day.lost || p.day.late)) DTC.emit('quan:day', { day: Object.assign({}, p.day) });
+      if (p.id) { p.week = (p.week || []).concat(p.day.n + (p.day.plan || 0)).slice(-7); }
       p.day = blankDay();
       if (p.id) { this.spoil(); this.paydayCheck(); }
       this.offerCheck();
+      this.storyCheck();
     },
 
     // Chữ trong tình huống: {quan:gia}

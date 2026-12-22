@@ -825,6 +825,33 @@ DTC.data.situations = [
       { label: 'Đòi cho đủ', effects: [{ quan: 'doiNo' }, { happy: -2, to: 'all' }], result: '' },
     ],
   },
+  // Quán cơm Bước 3B: chuyện nảy ra ở quán (js/systems/quan.js storyCheck hẹn với hai người thuê dãy KCN: {ai} và {nguoiKia})
+  {
+    id: 'q-gap-nhau', title: 'Ngồi chung bàn ở quán cơm', who: 'none', scheduled: true, deadline: 2,
+    say: 'Trưa đông, {ai} với {nguoiKia} phải ngồi chung bàn ở quán cơm. Nói chuyện một hồi mới biết hai người cùng quê, cùng ghiền cá kho quẹt. Cả bàn cười nói rôm rả.',
+    choices: [
+      { label: 'Mời hai người thêm ly trà đá', effects: [{ rel: 2, to: 'other' }, { happy: 2 }, { happy: 2, to: 'other' }], result: 'Hai người ngồi lì tới hết giờ nghỉ trưa, hẹn nhau cuối tuần về quê chung chuyến xe.' },
+      { label: 'Để hai người tự nói chuyện', lazy: true, effects: [{ rel: 1, to: 'other' }], result: 'Về dãy trọ, {ai} với {nguoiKia} chào nhau thân hơn hẳn.' },
+    ],
+  },
+  {
+    id: 'q-to-tinh', title: 'Giữ giùm cái bàn cuối', who: 'none', scheduled: true, deadline: 2,
+    say: '{ai} lén kéo chủ quán ra sau bếp, mặt đỏ lựng: “Trưa mai em rủ {nguoiKia} ra quán ăn. Chủ giữ giùm em cái bàn cuối cạnh cửa sổ nha. Em tính… nói thật lòng.”',
+    choices: [
+      { label: 'Giữ bàn, cắm thêm bình bông', cost: 100000, effects: [{ money: -100000 }, { rel: 3, to: 'other' }, { happy: 4 }, { happy: 3, to: 'other' }], result: 'Trưa hôm sau cả quán giả bộ cúi đầu ăn mà tai vểnh lên nghe. Tới lúc {nguoiKia} đỏ mặt gật đầu, cả quán vỗ tay rần rần.' },
+      { label: 'Giữ bàn thôi', effects: [{ rel: 2, to: 'other' }, { happy: 2 }], result: 'Hai người ngồi bàn cuối nói chuyện tới hết giờ nghỉ trưa. Coi bộ thành rồi.' },
+      { label: 'Trưa đông, không giữ bàn được', lazy: true, effects: [{ happy: -2 }], result: '{ai} xìu mặt: “Dạ… thôi để bữa khác.”' },
+    ],
+  },
+  {
+    id: 'q-gianh-ban', title: 'Giành bàn giờ trưa', who: 'none', scheduled: true, deadline: 2,
+    say: 'Giờ trưa quán chật cứng. {ai} với {nguoiKia} ở hai tổ khác nhau cự nhau giành cái bàn trống cuối cùng, tiếng mỗi lúc một to, khách khác ngó qua.',
+    choices: [
+      { label: 'Kê thêm bàn nhựa cho cả hai', cost: 200000, effects: [{ money: -200000 }, { happy: 1 }, { happy: 1, to: 'other' }, { rel: 1, to: 'other' }], result: 'Bàn nhựa kê sát vách, hai tổ ngồi cạnh nhau. Ăn xong còn mời nhau ly trà đá.' },
+      { label: 'Ai tới trước ngồi trước', effects: [{ rel: -1, to: 'other' }, { happy: 2 }, { happy: -3, to: 'other' }], result: '{ai} tới trước nên được bàn, còn {nguoiKia} bưng cơm ra vỉa hè ngồi, mặt hầm hầm.' },
+      { label: 'Kệ', lazy: true, effects: [{ rel: -2, to: 'other' }, { happy: -1 }, { happy: -1, to: 'other' }], result: 'Hai người cự nhau tới lúc bể cái chén. Về dãy trọ gặp nhau cũng không thèm chào.' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,

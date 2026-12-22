@@ -140,7 +140,8 @@
             a.outfit = false;
             a.dir = 'down';
             a.wait = rr(1, 2);
-            if (rnd() < 0.5) say(a, 'veNha');
+            const q = DTC.Quan && rnd() < 0.5 ? DTC.Quan.lineFor(t, rnd) : null;   // dãy KCN: nói về quán cơm (món hôm nay, bao cơm)
+            if (q) sayText(a, q, 'vui'); else if (rnd() < 0.5) say(a, 'veNha');
           }, room.floor);
         };
       });
