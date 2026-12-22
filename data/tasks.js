@@ -233,6 +233,8 @@ DTC.data.tasks = {
     // Chương 4 (Bước 7A2)
     { id: 'ghe-day2', count: 'trip2', n: 2, text: 'Ghé dãy thứ hai {n} lần', need: 'day2' },
     { id: 'sua-day2', count: 'fix2', n: 1, text: 'Sửa {n} đồ hư ở dãy thứ hai', need: 'broken2' },
+    // Quán theo khu (Bước 8A)
+    { id: 'nang-quan', count: 'shopUp', n: 1, text: 'Nâng cấp quán {n} món', need: 'shopOwn' },
   ],
 
   // Việc Cô Ba giao thêm: lúc nào cũng có đúng một việc đang làm, xong là có việc mới ngay (không chờ sang tháng).
@@ -320,6 +322,51 @@ DTC.data.tasks = {
       { id: 'p-cho-thue-2', count: 'rent2', n: 1, text: 'Cho thuê 1 phòng ở dãy thứ hai (đứng ở dãy đó)', need: 'empty2' },
       { id: 'p-nghe-goi', count: 'call', n: 1, text: 'Nghe quản lý gọi về, tự quyết 1 chuyện ở dãy vắng chủ', need: 'mgrAway' },
       { id: 'p-sao-2', now: 'day2Rep', add: 0.2, step: 0.1, cap: 4.8, text: 'Dãy thứ hai đạt {n} sao', need: 'day2' },
+    ],
+  },
+
+  // Việc ở quán (Quán theo khu Bước 8A, js/systems/shop-tasks.js): có quán nào thì Cô Ba giao lần lượt chuỗi việc của quán đó,
+  //   chạy song song với nhiệm vụ chương (không chờ xong nhóm). Mỗi lúc một việc; xong thì bấm Nhận ở khung Cô Ba giao, mở việc kế.
+  //   Việc nào lúc đó chưa làm được (need) thì để sau, làm việc kế trước. Xong hết chuỗi thì thôi.
+  //   { id, text ({n}), reward, need?, một trong:
+  //     now: 'chỉ số', n        chỉ số đạt n · gain: 'chỉ số', n  tăng thêm n kể từ lúc nhận việc · count: 'việc', n  làm n lần
+  //     days: 'điều kiện', n    n ngày bán liền đạt (ngày quán bán ít quá thì không tính, không đứt chuỗi)
+  //     months: 'điều kiện', n  n tháng liền đạt (xét cuối tháng) }
+  //   Chỉ số: quanN / cafeN / cantinN phần, ly, món đã bán · quanStaff / cafeStaff / cantinStaff số người làm · quanRank hạng quán cơm ·
+  //           cafeGac lượt thuê phòng học nhóm · cafeUp / cantinUp số cấp đã nâng
+  //   Việc: quanOrder nhập hàng · quanPaid ngày lương thu sổ không ai quỵt · quanDeal ký hợp đồng suất ăn · cafeRule đổi luật quán ·
+  //         cantinGoodRv review từ 4 sao · cantinTiec nhận tiệc trà phòng họp (qv-tiec-hop)
+  //   Ngày: quanNoWait bán từ 20 phần mà không ai bỏ đi vì chờ lâu
+  //   Tháng: cafeShelf còn kệ sách ông Khải · cafeThiQuiet tháng mùa thi không ai bỏ về vì ồn (tháng không thi thì bỏ qua) ·
+  //          cantinStar sao căn tin cả tháng không dưới 4,5 · cantinBeat cả tháng không dưới 4,2 sao (sao quán chuỗi Mây Coffee không giành được)
+  //   need: quanTab đang cho ghi sổ · cafeShelf còn kệ sách · cantinChain quán chuỗi đã về
+  shops: {
+    quan: [
+      { id: 'qc-ban', gain: 'quanN', n: 100, reward: 1500000, text: 'Bán {n} phần cơm' },
+      { id: 'qc-nhap', count: 'quanOrder', n: 3, reward: 1000000, text: 'Nhập hàng cho quán {n} lần (nút Nhập hàng)' },
+      { id: 'qc-nguoi', now: 'quanStaff', n: 2, reward: 2000000, text: 'Có {n} người làm ở quán (nút Người làm)' },
+      { id: 'qc-cho', days: 'quanNoWait', n: 7, reward: 2500000, text: '{n} ngày bán liền không ai bỏ đi vì chờ lâu' },
+      { id: 'qc-so', count: 'quanPaid', n: 1, reward: 2000000, need: 'quanTab', text: 'Ngày 10 thu sổ nợ mà không ai quỵt' },
+      { id: 'qc-hang', now: 'quanRank', n: 3, reward: 3000000, text: 'Quán cơm lên hạng {n}' },
+      { id: 'qc-hop-dong', count: 'quanDeal', n: 1, reward: 4000000, text: 'Ký hợp đồng suất ăn với một xưởng (quán từ hạng 4)' },
+    ],
+    cafe: [
+      { id: 'cf-ban', gain: 'cafeN', n: 100, reward: 1500000, text: 'Bán {n} ly nước, món ăn' },
+      { id: 'cf-luat', count: 'cafeRule', n: 1, reward: 800000, text: 'Đặt một luật quán (bảng Quán → Luật quán)' },
+      { id: 'cf-nguoi', now: 'cafeStaff', n: 2, reward: 2000000, text: 'Có {n} người làm ở quán (nút Người làm)' },
+      { id: 'cf-ke-sach', months: 'cafeShelf', n: 2, reward: 2000000, need: 'cafeShelf', text: 'Giữ kệ sách ông Khải {n} tháng liền' },
+      { id: 'cf-nang', now: 'cafeUp', n: 8, reward: 2500000, text: 'Nâng cấp quán đủ {n} cấp' },
+      { id: 'cf-gac', gain: 'cafeGac', n: 20, reward: 3000000, text: 'Cho thuê phòng học nhóm {n} lượt (nâng Gác xép trước)' },
+      { id: 'cf-mua-thi', months: 'cafeThiQuiet', n: 1, reward: 3000000, text: 'Qua một mùa thi (tháng 6, tháng 12) không ai bỏ về vì ồn' },
+    ],
+    cantin: [
+      { id: 'ct-ban', gain: 'cantinN', n: 100, reward: 1500000, text: 'Bán {n} món' },
+      { id: 'ct-review', count: 'cantinGoodRv', n: 5, reward: 1500000, text: 'Có {n} review từ 4 sao' },
+      { id: 'ct-nguoi', now: 'cantinStaff', n: 2, reward: 2000000, text: 'Có {n} người làm ở căn tin (nút Người làm)' },
+      { id: 'ct-nang', now: 'cantinUp', n: 6, reward: 2500000, text: 'Nâng cấp căn tin đủ {n} cấp' },
+      { id: 'ct-tiec', count: 'cantinTiec', n: 2, reward: 2500000, text: 'Nhận {n} tiệc trà phòng họp' },
+      { id: 'ct-sao', months: 'cantinStar', n: 1, reward: 3000000, text: 'Giữ từ 4,5 sao trọn một tháng' },
+      { id: 'ct-chuoi', months: 'cantinBeat', n: 3, reward: 4000000, need: 'cantinChain', text: 'Không thua quán chuỗi một quý: {n} tháng liền không dưới 4,2 sao' },
     ],
   },
 };

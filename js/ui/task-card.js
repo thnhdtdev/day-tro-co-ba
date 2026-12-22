@@ -4,6 +4,7 @@
 //               việc trong tháng, dòng mục tiêu chương (bấm xem chi tiết). Xong hết nhóm thì hiện việc giao thêm.
 //   Bình thường thu gọn một dòng; rê chuột vào thì hiện đầy đủ (CSS :hover). Bấm / chạm tiêu đề để giữ mở / thu gọn.
 //   Xong việc thì không tự cộng tiền: hiện nút "Nhận …" ngay dưới tiêu đề (thu gọn vẫn thấy), bấm mới nhận thưởng.
+//   Có quán theo khu (Bước 8A): thêm dòng Việc ở quán (shop-tasks.js), chạy song song nhiệm vụ chương.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
@@ -14,15 +15,16 @@
   const icon = name => { const s = el('span', 'px-icon ' + name); s.setAttribute('aria-hidden', 'true'); return s; };
   const rewardText = rw => [rw.money ? U.moneyShort(rw.money) : '', rw.rep ? '+' + String(rw.rep).replace('.', ',') + '★' : ''].filter(Boolean).join(' · ');
 
-  // Phần thưởng đang chờ bấm nhận: [{ k: 'quest' | 'side' | 'group', text, gift }]
-  function claims(side, view) {
+  // Phần thưởng đang chờ bấm nhận: [{ k: 'quest' | 'side' | 'group' | 'shop', text, gift }]
+  function claims(side, view, shop) {
     const L = [], qr = DTC.Quests.ready;
     if (view && view.ready) L.push({ k: 'group', text: view.title, gift: rewardText(view.reward) });
     if (qr) L.push({ k: 'quest', text: qr.title, gift: U.moneyShort(DTC.Quests.reward) });
     if (side && side.ready) L.push({ k: 'side', text: side.text, gift: U.moneyShort(side.reward) });
+    if (shop && shop.ready) L.push({ k: 'shop', text: shop.text, gift: U.moneyShort(shop.reward) });
     return L;
   }
-  const CLAIM = { group: () => DTC.Tasks.claimGroup(), quest: () => DTC.Quests.claim(), side: () => DTC.Tasks.claimSide() };
+  const CLAIM = { group: () => DTC.Tasks.claimGroup(), quest: () => DTC.Quests.claim(), side: () => DTC.Tasks.claimSide(), shop: () => DTC.ShopTasks.claim() };
 
   // Bấm Nhận: cộng thưởng, tiếng đồng xu, chữ "+300k" vàng bay lên từ nút
   function claim(c, btn) {
@@ -39,10 +41,10 @@
   // Dữ liệu cần hiện (cũng làm khoá để biết khi nào vẽ lại)
   function model() {
     const ch = DTC.Chapters.bar();
-    const side = DTC.Tasks.sideView();
-    if (DTC.Tasks.on) { const view = DTC.Tasks.view(); return { kind: 'tasks', view, month: DTC.Tasks.monthView(), side, ch, claims: claims(side, view) }; }
+    const side = DTC.Tasks.sideView(), shop = DTC.ShopTasks.view();
+    if (DTC.Tasks.on) { const view = DTC.Tasks.view(); return { kind: 'tasks', view, month: DTC.Tasks.monthView(), side, shop, ch, claims: claims(side, view, shop) }; }
     const q = DTC.Quests.current();
-    return { kind: 'quest', q, side, ch, claims: claims(side, null) };
+    return { kind: 'quest', q, side, shop, ch, claims: claims(side, null, shop) };
   }
 
   function row(done, text, show, cls) {
@@ -112,6 +114,14 @@
       for (const g of v.goals) body.appendChild(row(g.done, g.text + (g.streak && !g.done ? ' (cuối tháng tính)' : ''), g.show));
       body.appendChild(el('div', 'tk-reward', (v.ready ? 'Chờ nhận: ' : 'Thưởng: ') + rewardText(v.reward)));
     }
+    // Việc ở quán: một dòng + dòng thưởng (song song nhiệm vụ chương)
+    if (m.shop) {
+      if (!body) body = el('div', 'tk-body');
+      const sh = m.shop;
+      body.appendChild(row(sh.ready, sh.text, sh.show, 'tk-side'));
+      body.appendChild(el('div', 'tk-reward', 'Việc ở ' + sh.name + ' ' + (sh.i + 1) + '/' + sh.total + ' · ' + (sh.ready ? 'chờ nhận ' : 'thưởng ') + U.moneyShort(sh.reward) + (sh.months && !sh.ready ? ' · cuối tháng tính' : '')));
+    }
+    if (!head.querySelector('.tk-title') && m.shop) head.appendChild(el('b', 'tk-title', 'Việc ở ' + m.shop.name));
     if (!head.querySelector('.tk-title') && m.ch) head.appendChild(el('b', 'tk-title', m.ch.title));
     // Bấm tiêu đề hoặc chỗ trống trên khung: giữ mở / thu gọn. Máy tính: rê chuột vào là khung mở rộng lên trên, tiêu đề chạy lên,
     // cú bấm rơi vào phần dưới, nên bấm đâu trên khung cũng được (trừ nút riêng: Nhận, Đổi việc, mục tiêu chương)
@@ -167,7 +177,7 @@
 
   DTC.module('TaskCard', {
     // Bảng Quản lý (tab Nhiệm vụ) dùng chung: thưởng đang chờ nhận + bấm Nhận
-    pending() { const side = DTC.Tasks.sideView(); return claims(side, DTC.Tasks.on ? DTC.Tasks.view() : null); },
+    pending() { const side = DTC.Tasks.sideView(); return claims(side, DTC.Tasks.on ? DTC.Tasks.view() : null, DTC.ShopTasks.view()); },
     claim(c, btn) { claim(c, btn); },
     rewardText,
     init() {
@@ -184,6 +194,11 @@
       });
       DTC.on('task:side', ({ next }) => { if (next) DTC.UI.toast('Việc mới: ' + next.text + '.', 3500); });
       DTC.on('task:sideSwap', ({ next, auto }) => { if (next) DTC.UI.toast((auto ? 'Việc cũ lâu quá chưa làm được, Cô Ba giao việc khác: ' : 'Cô Ba giao việc khác: ') + next.text + '.', 4000); });
+      DTC.on('shopTask:ready', ({ text, reward }) => {
+        DTC.Sound.play('quest');
+        DTC.UI.toast('✔ Xong việc ở quán: ' + text + '. Bấm Nhận ' + U.moneyShort(reward) + ' ở khung Cô Ba giao nha!', 4500);
+      });
+      DTC.on('shopTask:claim', ({ next }) => { if (next && !next.wait && !next.ready) DTC.UI.toast('Việc mới ở ' + next.name + ': ' + next.text + '.', 3500); });
       DTC.on('task:month', ({ reward }) => { DTC.Sound.play('quest'); DTC.UI.toast('Làm đủ việc trong tháng! Thưởng ' + U.moneyShort(reward) + '.', 4500); });
       DTC.on('quest:ready', ({ quest, reward }) => {
         if (DTC.state.monthEnd) return;                // chấm cuối tháng: bảng tổng kết đã nhắc

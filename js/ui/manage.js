@@ -600,6 +600,19 @@
       card.appendChild(b);
     }
 
+    // Việc ở quán (Quán theo khu Bước 8A)
+    const STk = DTC.ShopTasks, shv = STk.view(), shL = STk.all();
+    if (shL.length) {
+      const q = box('Việc ở ' + STk.name, shL.filter(x => x.state === 'done').length + '/' + shL.length + ' việc');
+      for (const x of shL) {
+        const now = x.state === 'now';
+        const sub = x.state === 'done' ? 'Đã nhận' : now ? (shv && shv.ready ? 'Xong, bấm Nhận ở trên' : 'Đang làm' + (shv && shv.show ? ' · ' + shv.show : '')) : x.need ? 'Chưa làm được lúc này, để sau' : '';
+        q.appendChild(taskRow(x.state, x.text, U.moneyShort(x.reward), sub));
+      }
+      q.appendChild(el('div', 'nv-foot', 'Làm song song với nhiệm vụ chương: xong một việc, bấm Nhận thì Cô Ba giao việc kế.'));
+      card.appendChild(q);
+    }
+
     // Việc Cô Ba giao thêm
     const sv = TK.sideView(), sd = s.tasks.side;
     const b = box('Cô Ba giao thêm', sd.k ? 'Đã xong ' + sd.k + ' việc' : '');
@@ -690,7 +703,7 @@
 
   DTC.module('Manage', {
     init() {
-      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done', 'home:buy', 'home:tier', 'xe:change', 'pet:new', 'helper:change', 'ach:new', 'prop:change', 'prop:add']);   // bảng không dừng game: có chuyện thì vẽ lại
+      DTC.UI.live('manage', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'rep:change', 'room:break', 'tenant:move', 'task:count', 'task:goal', 'task:groupReady', 'task:group', 'task:sideReady', 'task:side', 'task:sideSwap', 'quest:ready', 'quest:done', 'shopTask:ready', 'shopTask:claim', 'home:buy', 'home:tier', 'xe:change', 'pet:new', 'helper:change', 'ach:new', 'prop:change', 'prop:add']);   // bảng không dừng game: có chuyện thì vẽ lại
       $('btn-profile').addEventListener('click', () => { DTC.Sound.play('click'); this.open(); });
       $('manage').addEventListener('click', e => { if (e.target.id === 'manage') close(); });   // bấm ra ngoài thì đóng
       window.addEventListener('resize', () => { faceDrawn = false; });

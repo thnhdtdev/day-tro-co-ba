@@ -567,6 +567,12 @@ Lô **cà phê mới** (`caPheMoi`) trên cảnh Phố TT thành **chuỗi cà p
 
 **Cuối:**
 8. Chỉ dẫn, Sổ tay, thành tựu, bot cân tiền cả ba quán, phát hành.
+   - Chia 8A việc Cô Ba giao · 8B chỉ dẫn + Sổ tay · 8C thành tựu · 8D bot cân tiền + phát hành.
+   - **8A xong** (22/12/2026): có quán thì Cô Ba giao **Việc ở quán**, chạy song song nhiệm vụ chương, làm lần lượt, xong bấm Nhận:
+     - Quán cơm: bán 100 phần (1,5tr) · nhập hàng 3 lần (1tr) · có 2 người làm (2tr) · 7 ngày bán liền không ai bỏ đi vì chờ (2,5tr) · ngày 10 thu sổ không ai quỵt (2tr; đang không cho ghi sổ thì để sau) · quán lên hạng 3 (3tr) · ký hợp đồng suất ăn (4tr).
+     - Cà phê sách: bán 100 ly (1,5tr) · đặt một luật quán (800k) · có 2 người làm (2tr) · giữ kệ sách ông Khải 2 tháng liền (2tr; đã dẹp kệ thì bỏ) · nâng đủ 8 cấp (2,5tr) · thuê phòng học nhóm 20 lượt (3tr) · qua một mùa thi không ai bỏ về vì ồn (3tr).
+     - Căn tin: bán 100 món (1,5tr) · 5 review từ 4 sao (1,5tr) · có 2 người làm (2tr) · nâng đủ 6 cấp (2,5tr) · nhận 2 tiệc trà phòng họp (2,5tr; kịch bản ghi 5 nhưng tiệc cách nhau 3 tháng) · giữ từ 4,5 sao trọn một tháng (3tr; chưa có app nên thay "4,5 sao trên app") · không thua quán chuỗi một quý: 3 tháng liền không dưới 4,2 sao (4tr; chờ chuỗi về).
+     - Việc trong tháng thêm "Nâng cấp quán 1 món" khi có quán. Bảng Quản lý: tab Nhiệm vụ có mục Việc ở quán; Thu chi, Tài sản đã ghi quán từ các bước trước.
 
 Mỗi bước xong là chơi thử được. Xong Bước 1–5 có thể phát hành quán cơm trước.
 

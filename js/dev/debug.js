@@ -59,6 +59,7 @@
 //                        &cantinnguoi=thu,bar,bep,don: nhận sẵn người làm căn tin (=1 cả bốn · =gioi cả bốn Cao thủ · =tap cả bốn Tập sự · =xin người xin làm đợi ngoài cửa kính);
 //                          có bếp thì tự nâng bếp cấp 1 · &cantinmet=80: mệt sẵn (Bước 7C)
 //                        &chuoi: Mây Coffee đã là quán chuỗi (Bước 7E2; =km đang tuần mua 1 tặng 1) · &tinhcantin=barista (tự có barista Giỏi) | mua (sao 4,2) | leo (anh Leo ở dãy, hỏi menu) | leocham (chấm điểm) ·
+//                        &viecquan=qc-so | 4: việc ở quán (Bước 8A) bắt đầu từ việc đó (các việc trước coi như đã nhận) ·
 //                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
@@ -158,7 +159,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'gacxep', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'gacxep', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -232,6 +233,7 @@
       cantinmet: q.has('cantinmet') ? +(q.get('cantinmet') || 80) : null,
       tinhcantin: q.get('tinhcantin'),
       chuoi: q.has('chuoi') ? q.get('chuoi') || '1' : null,
+      viecquan: q.get('viecquan'),
       cafemet: q.has('cafemet') ? +(q.get('cafemet') || 80) : null,
       cafeluat: q.get('cafeluat'),
       tinhcafe: q.get('tinhcafe'),
@@ -887,6 +889,14 @@
           }, 300);
         }
       }
+      if (p.viecquan) setTimeout(() => {             // &viecquan=qc-so (mã việc) | 4 (việc thứ mấy): bỏ qua các việc ở quán trước đó (Bước 8A)
+        const ST = DTC.ShopTasks, st = s.shopTasks;
+        ST.sync();
+        const L = ST.list, i = /^\d+$/.test(p.viecquan) ? +p.viecquan - 1 : L.findIndex(x => x.id === p.viecquan);
+        if (i < 0) return;
+        st.done = L.slice(0, i).map(x => x.id); st.k = i; st.cur = null;
+        ST.sync();
+      }, 1200);
       if (p.cafe) {                                   // =moi ông Khải hỏi sang liền · =co đã sang, đứng trong quán · =ngoai đứng ngoài · =dep đã dẹp kệ
         const C = DTC.Cafe, x = s.cafe;
         x.seenSince.dh = s.time.m - 1;

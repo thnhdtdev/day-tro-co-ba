@@ -102,6 +102,7 @@
     furnish2: () => in2(() => DTC.Furnish.on && rooms().some(r => !r.set), false),
     empty2: () => in2(() => DTC.Viewing.emptyRooms().length > 0, false),
     mgrAway: () => DTC.Props.owned.some(id => id !== DTC.Props.cur && DTC.Props.run(id, () => !!DTC.Staff.get('quanly'))),
+    shopOwn: () => !!(DTC.ShopTasks && DTC.ShopTasks.shop),                    // Quán theo khu (Bước 8A): có quán
   };
 
   // ----- Điều kiện cuối tháng (me = state.monthEnd sau khi tính hài lòng) -----
@@ -152,6 +153,7 @@
     'furnish:change': e => (e.set ? ['setBuy'].concat(at2() ? ['setBuy2'] : []) : []),
     'prop:change': e => (own2() && e.to === own2() ? ['trip2'] : []),            // Chương 4 (Bước 7A2): đi tới dãy thứ hai
     'hire:take': () => ['hire'],                                                 // Tìm người làm (Bước 4)
+    'quan:upgrade': () => ['shopUp'], 'cafe:upgrade': () => ['shopUp'], 'cantin:upgrade': () => ['shopUp'],   // Quán theo khu (Bước 8A)
   };
 
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;     // ngày thứ mấy kể từ đầu game
