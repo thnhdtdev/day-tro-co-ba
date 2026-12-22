@@ -2,7 +2,8 @@
 //   Nét chơi riêng: CHỖ NGỒI LÀ TIỀN. Sinh viên ngồi cả buổi với một ly trà đá: chỗ kín mà tiền vào ít.
 //   Cách B (như quán cơm): giờ game giữ nguyên, khách theo dòng; chờ, ngồi tính bằng giây thật.
 //   Bước 6A: sang quán của ông Khải (qs-ong-khai), cảnh trong quán nhìn từ trên xuống (place 'cafe'), pha nước, khách ngồi lâu,
-//   ổ điện, khu yên lặng / khu nhóm (nhóm ồn làm khách học bài về sớm), gọi thêm, nhắc khéo, dọn bàn. Chưa có nâng cấp, người làm (6B, 6C).
+//   ổ điện, khu yên lặng / khu nhóm (nhóm ồn làm khách học bài về sớm), gọi thêm, nhắc khéo, dọn bàn.
+//   Bước 6B: nâng cấp từng món (up), kéo bàn nhóm / cụm bàn đơn giữa 6 ô (slots, pieces) để tách khu yên lặng, gác xép phòng học nhóm cho thuê theo giờ (gac).
 //   Không tự nhập hàng: vốn mỗi ly trừ lúc bán (quán dễ chơi nhất, người dùng có thể đổi sau).
 DTC.data.cafe = {
   name: 'Cà phê Sách', short: 'Cà phê sách', prop: 'dh', lotKind: 'sachCu',
@@ -22,20 +23,25 @@ DTC.data.cafe = {
   // Kiểu khách: share (tỉ lệ), n (số người), sit (ngồi bao lâu, giây thật; 1 giây ≈ 1 giờ game, 10 giây là ngồi cả buổi), more (gọi thêm), want (chỗ muốn ngồi, theo thứ tự)
   kinds: {
     hoc:  { name: 'Học bài', share: 0.5, n: [1, 1], sit: [10, 16], more: 0.45, want: ['don', 'doc', 'nhom'], laptop: true, quiet: true, looks: ['sinh-vien', 'sinh-vien', 'sinh-vien', 'nghe-si', 'van-phong'] },
-    nhom: { name: 'Nhóm', share: 0.28, n: [2, 4], sit: [7, 12], more: 0.55, want: ['nhom'], noisy: true, looks: ['sinh-vien'] },
+    nhom: { name: 'Nhóm', share: 0.28, n: [2, 4], sit: [7, 12], more: 0.55, want: ['nhom'], noisy: true, gacP: 0.35, looks: ['sinh-vien'] },
+    // Nhóm làm đồ án: chỉ tới khi đã có gác xép, thích thuê phòng học nhóm; gác kín thì ngồi bàn nhóm đủ ghế (bàn dài 6)
+    doan: { name: 'Nhóm làm đồ án', share: 0.1, n: [4, 6], sit: [8, 12], more: 0.6, want: ['gac', 'nhom'], noisy: true, needGac: true, looks: ['sinh-vien'] },
     doc:  { name: 'Đọc sách', share: 0.12, n: [1, 1], sit: [8, 13], more: 0.3, want: ['doc', 'don'], quiet: true, books: true, looks: ['sinh-vien', 'huu-tri', 'nghe-si'] },
     mua:  { name: 'Mua mang đi', share: 0.1, n: [1, 1], take: true, looks: ['sinh-vien', 'van-phong', 'shipper'] },
   },
   fullTake: 0.4,                     // hết chỗ hợp: 40% mua mang đi, còn lại ngó vô rồi đi
-  // Thực đơn: price giá bán, cost vốn, like theo kiểu khách. food: chỉ gọi thêm
+  // Thực đơn: price giá bán, cost vốn, like theo kiểu khách (thiếu kiểu nào thì lấy như nhóm). food: chỉ gọi thêm. from: cần Quầy pha chế cấp này
   menu: {
     traDa:   { name: 'Trà đá', price: 8000, cost: 1000, like: { hoc: 0.3, nhom: 0.15, doc: 0.2, mua: 0.1 }, color: '#d9a35a' },
     caPhe:   { name: 'Cà phê sữa đá', price: 20000, cost: 7000, like: { hoc: 0.35, nhom: 0.2, doc: 0.3, mua: 0.45 }, color: '#8a5a3a' },
     nuocSam: { name: 'Nước sâm', price: 15000, cost: 5000, like: { hoc: 0.1, nhom: 0.1, doc: 0.3, mua: 0.1 }, color: '#c9c07a' },
     traSua:  { name: 'Trà sữa', price: 25000, cost: 10000, like: { hoc: 0.15, nhom: 0.35, doc: 0, mua: 0.2 }, color: '#d8b48a' },
     traDao:  { name: 'Trà đào', price: 25000, cost: 9000, like: { hoc: 0.1, nhom: 0.2, doc: 0.2, mua: 0.15 }, color: '#f2a65a' },
+    sinhTo:  { name: 'Sinh tố bơ', price: 30000, cost: 12000, like: { hoc: 0.1, nhom: 0.25, doc: 0.1, mua: 0.2 }, color: '#a8c860', from: 1 },
+    bacXiu:  { name: 'Bạc xỉu', price: 29000, cost: 9000, like: { hoc: 0.3, nhom: 0.15, doc: 0.3, mua: 0.35 }, color: '#d9b48a', from: 2 },
     banhMi:  { name: 'Bánh mì que', price: 12000, cost: 5000, food: true, color: '#d8a05a' },
     miLy:    { name: 'Mì ly', price: 20000, cost: 9000, food: true, color: '#e5734b' },
+    banhNgot: { name: 'Bánh ngọt', price: 25000, cost: 10000, food: true, color: '#f2c6d0', from: 3 },
   },
   moreFood: 0.6,                     // gọi thêm: 60% đồ ăn, còn lại thêm một ly
   moreWait: 5,                       // gọi thêm mà chờ quá bấy nhiêu giây thì thôi, hơi phật ý
@@ -43,29 +49,126 @@ DTC.data.cafe = {
   // Ổ điện: khách học bài ngồi chỗ không có ổ thì laptop hết pin sau pin giây, về sớm
   pin: [5, 8],
   // Ồn: khách nhóm đang ngồi trong bán kính noiseR thì khách học / đọc ngồi ngắn lại (noiseMul) và chê
-  noiseR: 72, noiseMul: 0.6,                // bố trí mặc định: bàn L3, L4 (gần bàn tròn) và T3 (gần bàn dài) bị ồn khi nhóm ngồi
+  noiseR: 72, noiseMul: 0.6,                // bố trí mặc định: bàn tròn ở ô B làm bàn L3, L4 bị ồn; kéo bàn nhóm sang ô D, F (góc phải dưới) thì khu yên lặng êm
   // Nhắc khéo: khách ngồi được ít nhất nhac.after phần thời gian (và nhac.min giây) mà chưa gọi thêm thì có dấu đồng hồ;
   //   bấm vào: ok% gọi thêm một món rồi ngồi thêm (phần còn lại × stay), còn lại bực bỏ về luôn (trả chỗ)
   nhac: { after: 0.4, min: 5, ok: 0.55, stay: 0.7 },
   closeLeave: true,                  // tới giờ đóng cửa thì ai cũng dọn đồ về
 
-  // Chỗ ngồi (bố trí cố định ở 6A; 6B kéo bố trí). kind: 'don' bàn một người (khu yên lặng) · 'nhom' bàn nhóm · 'doc' ghế đọc sách cạnh kệ.
-  //   Mỗi bàn: x, y (tâm mặt bàn), shape (vẽ), outlet (có ổ điện), seats [[dx, dy, hướng, lối]]; lối: 'top' (đi ngang y 96) · 'mid' (y 126) · 'bot' (y 180) · 'left' (dọc x 46).
+  // Bàn cố định (gắn tường, cạnh cửa sổ, góc đọc sách). kind: 'don' bàn một người (khu yên lặng) · 'doc' ghế đọc sách cạnh kệ.
+  //   Mỗi bàn: x, y (tâm mặt bàn), shape (vẽ), outlet (có ổ điện sẵn), plug (có ổ từ cấp Ổ điện này), seats [[dx, dy, hướng, lối]];
+  //   lối: 'top' (đi ngang y 92) · 'mid' (y 143) · 'bot' (y 182) · 'left' (dọc x 46).
   //   shelf: chỉ có khi giữ kệ sách cho ông Khải · noShelf: chỉ có khi dẹp kệ (thêm 2 bàn đơn chỗ kệ)
   tables: [
     { id: 'L1', kind: 'don', shape: 'wall', x: 15, y: 102, outlet: true, seats: [[13, 4, 'left', 'left']] },
-    { id: 'L2', kind: 'don', shape: 'wall', x: 15, y: 124, outlet: false, seats: [[13, 4, 'left', 'left']] },
+    { id: 'L2', kind: 'don', shape: 'wall', x: 15, y: 124, plug: 1, seats: [[13, 4, 'left', 'left']] },
     { id: 'L3', kind: 'don', shape: 'wall', x: 15, y: 146, outlet: true, seats: [[13, 4, 'left', 'left']] },
-    { id: 'L4', kind: 'don', shape: 'wall', x: 15, y: 168, outlet: false, seats: [[13, 4, 'left', 'left']] },
+    { id: 'L4', kind: 'don', shape: 'wall', x: 15, y: 168, plug: 1, seats: [[13, 4, 'left', 'left']] },
     { id: 'T1', kind: 'don', shape: 'solo', x: 136, y: 58, outlet: true, seats: [[0, 14, 'up', 'top']] },
-    { id: 'T2', kind: 'don', shape: 'solo', x: 160, y: 58, outlet: false, seats: [[0, 14, 'up', 'top']] },
-    { id: 'T3', kind: 'don', shape: 'solo', x: 184, y: 58, outlet: false, seats: [[0, 14, 'up', 'top']] },
+    { id: 'T2', kind: 'don', shape: 'solo', x: 160, y: 58, plug: 1, seats: [[0, 14, 'up', 'top']] },
+    { id: 'T3', kind: 'don', shape: 'solo', x: 184, y: 58, plug: 1, seats: [[0, 14, 'up', 'top']] },
     { id: 'D1', kind: 'doc', shape: 'arm', x: 220, y: 66, shelf: true, seats: [[0, 0, 'down', 'top']] },
     { id: 'D2', kind: 'doc', shape: 'arm', x: 258, y: 66, shelf: true, seats: [[0, 0, 'down', 'top']] },
     { id: 'K1', kind: 'don', shape: 'solo', x: 222, y: 58, noShelf: true, outlet: true, seats: [[0, 14, 'up', 'top']] },
-    { id: 'K2', kind: 'don', shape: 'solo', x: 256, y: 58, noShelf: true, outlet: false, seats: [[0, 14, 'up', 'top']] },
-    { id: 'N1', kind: 'nhom', shape: 'long', x: 196, y: 150, seats: [[-14, -6, 'down', 'mid'], [0, -6, 'down', 'mid'], [14, -6, 'down', 'mid'], [-14, 17, 'up', 'bot'], [0, 17, 'up', 'bot'], [14, 17, 'up', 'bot']] },
-    { id: 'N2', kind: 'nhom', shape: 'round', x: 104, y: 148, seats: [[-6, -6, 'down', 'mid'], [6, -6, 'down', 'mid'], [-6, 17, 'up', 'bot'], [6, 17, 'up', 'bot']] },
+    { id: 'K2', kind: 'don', shape: 'solo', x: 256, y: 58, noShelf: true, plug: 1, seats: [[0, 14, 'up', 'top']] },
+  ],
+  // Giữa quán có 6 ô đặt bàn rời (Bước 6B: bấm Bố trí, kéo bàn qua ô khác; ô có bàn thì hai bàn đổi chỗ). row 1 hàng trên, 2 hàng dưới.
+  //   Lối giữa quán (x 130–180) luôn chừa cho khách đi từ cửa lên quầy.
+  slots: [
+    { id: 'A', x: 98, y: 116, row: 1 }, { id: 'B', x: 98, y: 160, row: 2 },
+    { id: 'C', x: 204, y: 116, row: 1 }, { id: 'D', x: 204, y: 160, row: 2 },
+    { id: 'E', x: 258, y: 116, row: 1 }, { id: 'F', x: 258, y: 160, row: 2 },
+  ],
+  // Bàn rời: type (types), slot mặc định, from: cần cấp Thêm bàn này (up 'soban'). Mở thêm mà ô mặc định có bàn thì đặt vào ô trống đầu tiên.
+  pieces: [
+    { id: 'N1', type: 'dai', slot: 'D' },
+    { id: 'N2', type: 'tron', slot: 'B' },
+    { id: 'P1', type: 'doi', slot: 'A', from: 1 },
+    { id: 'N3', type: 'tron', slot: 'F', from: 2 },
+    { id: 'P2', type: 'doi', slot: 'C', from: 3 },
+    { id: 'N4', type: 'dai', slot: 'E', from: 4 },
+  ],
+  // Kiểu bàn rời: kind, shape, tables [[dx, dy]] (một ô có thể là hai bàn đơn), seats theo mỗi bàn; lối 'U' ghế phía trên bàn, 'D' phía dưới
+  //   (hàng trên: U đi lối top, D lối mid · hàng dưới: U lối mid, D lối bot). plug: bàn có ổ điện từ cấp Ổ điện này
+  types: {
+    dai:  { name: 'Bàn dài 6 người', kind: 'nhom', shape: 'long', tables: [[0, 0]], seats: [[-14, -6, 'down', 'U'], [0, -6, 'down', 'U'], [14, -6, 'down', 'U'], [-14, 17, 'up', 'D'], [0, 17, 'up', 'D'], [14, 17, 'up', 'D']] },
+    tron: { name: 'Bàn tròn 4 người', kind: 'nhom', shape: 'round', tables: [[0, 0]], seats: [[-6, -6, 'down', 'U'], [6, -6, 'down', 'U'], [-6, 17, 'up', 'D'], [6, 17, 'up', 'D']] },
+    doi:  { name: 'Hai bàn đơn', kind: 'don', shape: 'solo', tables: [[-13, 0], [13, 0]], seats: [[0, 14, 'up', 'D']], plug: 2 },
+  },
+
+  // ----- Gác xép phòng học nhóm (Bước 6B, up 'gac') -----
+  //   Nhóm muốn thuê (nhóm đồ án luôn muốn, nhóm thường gacP) mà còn phòng trống thì lên gác, khỏi ồn dưới quán.
+  //   Ngồi sit giây thật, xuống trả tiền phòng theo giờ game (làm tròn lên, ít nhất minH giờ). Cầu thang dọc tường phải.
+  gac: { sit: [5, 9], minH: 2, foot: [292, 143], top: [292, 88] },
+  // ----- Trời nóng tháng 4–7 (up 'lanh'): khách bớt (rate) và ngồi ngắn lại (sit) theo cấp Quạt, máy lạnh -----
+  hot: { months: [4, 5, 6, 7], rate: [0.85, 0.92, 1, 1], sit: [0.8, 0.9, 1, 1] },
+  // ----- Wifi (up 'wifi'): bao nhiêu khách học bài ngồi laptop dưới quán thì còn chạy êm; đông hơn thì khách mới vào ngồi ngắn lại (slow) -----
+  wifiSlow: 0.75,
+
+  // ----- Nâng cấp từng món (Bước 6B). Như quán cơm: mỗi cấp cần bán đủ `need` món (ly + đồ ăn) và tiền. fx (Cafe.fx gộp):
+  //   fame +% khách · patience khách chờ gọi món thêm mấy giây · more thêm tỉ lệ gọi thêm · pieces mở bàn rời (pieces.from) ·
+  //   plug ổ điện tới cấp · wifi số laptop chạy êm · cool cấp mát (hot) · menu mở món (menu.from) · doc khách đọc sách ×doc ·
+  //   rooms số phòng gác xép · roomPrice tiền phòng mỗi giờ · gacMul khách nhóm thích lên gác ×. monthly: tiền tháng (wifi, điện máy lạnh), trừ cuối tháng.
+  //   shelf: chỉ có khi giữ kệ sách cho ông Khải.
+  up: [
+    { id: 'soban', name: 'Thêm bàn', desc: 'Thêm bàn rời giữa quán (bấm Bố trí để kéo qua ô khác): cụm bàn đơn cho khách học bài, bàn tròn / bàn dài cho nhóm.', levels: [
+      { name: 'Bàn dài 6 + bàn tròn 4', fx: { pieces: 0 } },
+      { name: 'Thêm cụm hai bàn đơn', price: 2000000, fx: { pieces: 1 } },
+      { name: 'Thêm bàn tròn 4 người', price: 3500000, need: 150, fx: { pieces: 2 } },
+      { name: 'Thêm cụm hai bàn đơn nữa', price: 5000000, need: 350, fx: { pieces: 3 } },
+      { name: 'Thêm bàn dài 6 người', price: 8000000, need: 700, fx: { pieces: 4 } },
+    ] },
+    { id: 'dien', name: 'Ổ điện', desc: 'Bàn có ổ điện thì khách học bài ngồi tới lúc xong, không hết pin bỏ về.', levels: [
+      { name: 'Vài ổ điện cũ (3 bàn)' },
+      { name: 'Kéo ổ tới mọi bàn sát tường', price: 1200000, fx: { plug: 1 } },
+      { name: 'Ổ âm sàn ở cả bàn giữa quán', price: 4000000, need: 300, fx: { plug: 2, fame: 2 } },
+    ] },
+    { id: 'wifi', name: 'Wifi', desc: 'Đông người ngồi laptop mà wifi yếu thì khách than chậm, về sớm. Gói mạnh tốn tiền tháng.', levels: [
+      { name: 'Wifi gói thường (5 laptop chạy êm)', fx: { wifi: 5 } },
+      { name: 'Gói mạnh (10 laptop), 300k/tháng', price: 1000000, monthly: 300000, fx: { wifi: 10, fame: 2 } },
+      { name: 'Cáp quang doanh nghiệp, 600k/tháng', price: 3000000, need: 500, monthly: 600000, fx: { wifi: 99, fame: 4 } },
+    ] },
+    { id: 'lanh', name: 'Quạt, máy lạnh', desc: 'Tháng 4–7 trời nóng: quán nóng thì ít khách, khách ngồi ngắn. Máy lạnh tốn tiền điện mỗi tháng.', levels: [
+      { name: 'Quạt trần cũ', fx: { cool: 0 } },
+      { name: 'Quạt treo tường', price: 1500000, fx: { cool: 1, fame: 1 } },
+      { name: 'Máy lạnh nhỏ, điện 700k/tháng', price: 9000000, need: 200, monthly: 700000, fx: { cool: 2, fame: 4 } },
+      { name: 'Hai máy lạnh, rèm cửa, điện 1,2tr/tháng', price: 16000000, need: 600, monthly: 1200000, fx: { cool: 3, fame: 8 } },
+    ] },
+    { id: 'ghe', name: 'Ghế ngồi', desc: 'Ghế êm thì khách ngồi thoải mái, hay gọi thêm.', levels: [
+      { name: 'Ghế gỗ cứng' },
+      { name: 'Lót nệm ghế', price: 1500000, fx: { fame: 2, more: 0.05 } },
+      { name: 'Ghế tựa có nệm', price: 5000000, need: 200, fx: { fame: 4, more: 0.1 } },
+      { name: 'Ghế êm, sofa góc', price: 12000000, need: 600, fx: { fame: 7, more: 0.15 } },
+    ] },
+    { id: 'quay', name: 'Quầy pha chế', desc: 'Máy mới thì thêm món bán được giá, khách chịu chờ gọi món lâu hơn.', levels: [
+      { name: 'Quầy gỗ, máy pha cũ' },
+      { name: 'Máy xay sinh tố (thêm sinh tố bơ 30k)', price: 2000000, fx: { menu: 1, patience: 1 } },
+      { name: 'Máy pha espresso (thêm bạc xỉu 29k)', price: 7000000, need: 250, fx: { menu: 2, patience: 2, fame: 3 } },
+      { name: 'Tủ bánh ngọt có đèn (thêm bánh ngọt 25k)', price: 10000000, need: 600, fx: { menu: 3, patience: 3, fame: 5 } },
+    ] },
+    { id: 'bang', name: 'Bảng hiệu', desc: 'Bảng đẹp thì sinh viên đi ngang ghé vô.', levels: [
+      { name: 'Bảng gỗ ông Khải để lại' },
+      { name: 'Bảng đèn vàng', price: 2000000, fx: { fame: 4 } },
+      { name: 'Hộp đèn, bảng phấn vỉa hè', price: 5000000, need: 200, fx: { fame: 8 } },
+      { name: 'Bảng neon "HỌC ĐI"', price: 10000000, need: 500, fx: { fame: 12 } },
+    ] },
+    { id: 'trangtri', name: 'Trang trí', desc: 'Đèn vàng, tranh, cây xanh: quán ấm, hợp chụp hình.', levels: [
+      { name: 'Vài chậu cây' },
+      { name: 'Đèn dây vàng', price: 1500000, fx: { fame: 3 } },
+      { name: 'Tranh, đèn thả', price: 5000000, need: 200, fx: { fame: 6 } },
+      { name: 'Vườn cây treo tường', price: 9000000, need: 500, fx: { fame: 9 } },
+    ] },
+    { id: 'sach', name: 'Sách', shelf: true, desc: 'Thêm sách thì nhiều người tới đọc (ngồi yên, gọi ít, mà quán có tiếng).', levels: [
+      { name: '3 kệ sách cũ của ông Khải' },
+      { name: 'Thêm sách giáo trình mới', price: 2000000, fx: { fame: 2, doc: 1.4 } },
+      { name: 'Tủ sách cho mượn về', price: 6000000, need: 300, fx: { fame: 5, doc: 1.8 } },
+    ] },
+    { id: 'gac', name: 'Gác xép', desc: 'Phòng học nhóm trên gác cho thuê theo giờ. Nhóm lên gác thì dưới quán bớt ồn.', levels: [
+      { name: 'Chưa làm gác' },
+      { name: 'Gác xép một phòng học nhóm (10k/giờ)', price: 20000000, need: 400, fx: { rooms: 1, roomPrice: 10000, gacMul: 1 } },
+      { name: 'Ngăn đôi, hai phòng, bảng trắng (15k/giờ)', price: 8000000, need: 800, fx: { rooms: 2, roomPrice: 15000, gacMul: 1.2 } },
+      { name: 'Máy chiếu, máy lạnh riêng (20k/giờ)', price: 14000000, need: 1400, monthly: 400000, fx: { rooms: 2, roomPrice: 20000, gacMul: 1.6, fame: 4 } },
+    ] },
   ],
 
   lines: {
@@ -81,5 +184,9 @@ DTC.data.cafe = {
     nhacBuc: ['Ngồi chút cũng nhắc…', 'Thôi em về.', 'Quán gì khó tính vậy.'],
     dong: ['Quán đóng cửa rồi, về thôi.', 'Mai học tiếp.'],
     sach: ['Cuốn này hay nè.', 'Sách xưa mà còn đẹp ghê.'],
+    wifi: ['Wifi chậm quá…', 'Mạng lag, nộp bài không được.', 'Wifi quán yếu ghê.'],
+    nong: ['Nóng quá, ngồi không nổi.', 'Quán hầm ghê.'],
+    gac: ['Lên gác cho yên nha mấy bà.', 'Thuê phòng học nhóm nha chị.', 'Có phòng trên gác hả, tiện ghê.'],
+    gacXong: ['Xong đồ án rồi!', 'Phòng gác xịn ghê.', 'Tuần sau thuê tiếp nha chị.'],
   },
 };

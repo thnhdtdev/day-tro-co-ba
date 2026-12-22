@@ -55,6 +55,7 @@
 //                        · =cho: chú Hai giữ chờ mình, qua tháng sau là Ổ Mây mở · =goi: đã sang lại Trọ Xanh, chú Hai gọi từ quê)
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
+//                        &capcafe=2: mọi món nâng cấp lên cấp 2 (=max hết cấp), đã bán đủ món để mở (Bước 6B) · &gacxep: có gác xép 1 phòng, nhóm đồ án tới liền
 //   ?quan                Quán theo khu: có dãy KCN, đã sang quán cơm, đứng trong quán gần trưa (=moi dì Năm hỏi sang · =ngoai đứng ngoài · =het kho trống)
 //                        &capquan=2: mọi món trong quán lên cấp 2 (=max hết cấp), bán sẵn 1500 phần · &capquan=0 cấp đầu
 //                        &daban=3000: quán đã bán chừng đó phần (hạng quán, Bước 5A: ?quan&capquan=max&daban=3000 là hạng 5)
@@ -145,7 +146,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'gacxep'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -207,6 +208,8 @@
       quan: q.has('quan') ? q.get('quan') || 'co' : null,
       cafe: q.has('cafe') ? q.get('cafe') || 'co' : null,
       cafekhach: num('cafekhach'),
+      capcafe: q.has('capcafe') ? (q.get('capcafe') === 'max' ? 99 : +q.get('capcafe') || 1) : null,
+      gacxep: q.has('gacxep'),
       ngoilau: q.has('ngoilau'),
       capquan: q.has('capquan') ? q.get('capquan') || 'max' : null,
       rac: q.has('rac') ? q.get('rac') || '6' : null,
@@ -803,9 +806,16 @@
           s.money = Math.max(s.money, 60000000);
           C.buy(p.cafe !== 'dep');
           x.hinted = true;
+          if (p.capcafe != null) {                    // nâng cấp sẵn (Bước 6B): đã bán đủ món cho cấp đó
+            let need = 0;
+            for (const it of C.data.up) { const n = Math.min(p.capcafe, it.levels.length - 1); x.up[it.id] = n; need = Math.max(need, it.levels[n].need || 0); }
+            x.total.n = Math.max(x.total.n, need);
+          }
+          if (p.gacxep) { x.up.gac = Math.max(x.up.gac || 0, 1); x.total.n = Math.max(x.total.n, 400); }
           if (p.cafe !== 'ngoai') setTimeout(() => {
             DTC.CafePanel.go('cafe', true);
             if (p.cafekhach) setTimeout(() => DTC.CafeScene.rush(p.cafekhach), 200);
+            if (p.gacxep) setTimeout(() => { const S = DTC.CafeScene; S.rushKind('doan'); S.serveAll(); }, 300);
             if (p.ngoilau) setTimeout(() => {
               const S = DTC.CafeScene;
               const a = S.forceSit('hoc', 'T1', { sit: 60, sat: 20 }); S.forceSit('hoc', 'L2', { sit: 60, sat: 4 });

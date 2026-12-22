@@ -1082,7 +1082,7 @@ b.down { color: var(--bad); }
 #home-bar .in-only, #stage.inside #home-bar .out-only { display: none; }
 #stage.inside #home-bar .in-only { display: inline-flex; }
 #stage.inside:not(.multi) #home-bar .floor-only { display: none; }
-#btn-arrange.on, #btn-quan-bo.on { outline: calc(var(--u) * 1px) solid #f2b705; }
+#btn-arrange.on, #btn-quan-bo.on, #btn-cafe-bo.on { outline: calc(var(--u) * 1px) solid #f2b705; }
 #stage.at-home #bottom-bar, #stage.at-home #view-home { display: none; }
 .home-only { display: none !important; }
 #stage.at-home .home-only { display: flex !important; }

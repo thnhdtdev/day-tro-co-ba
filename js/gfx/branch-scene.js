@@ -525,7 +525,9 @@
     // Cà phê sách của mình (Bước 6A): mình đứng trong quán mới mở cửa; ô kính thấy bàn gỗ, đèn vàng, kệ sách (nếu giữ)
     cafeSach(g, L, gy) {
       const C = DTC.Cafe, P = parts(), open = C.open() && C.frontOpen, x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
-      P.sign(g, x0, gy - 3, w, 7, '#3a2a22', '#1f1612', '#f2d36b', 'CÀ PHÊ SÁCH');
+      const bl = C.lv('bang'), SG = [['#3a2a22', '#1f1612', '#f2d36b'], ['#3a2a22', '#1f1612', '#ffd166'], ['#1f3a30', '#0f241c', '#fff4c2'], ['#1f1a22', '#3a3a40', '#ff6ad5']][bl];   // Bảng hiệu nâng cấp (Bước 6B)
+      if (bl >= 2 && open) { g.globalAlpha = 0.25; R(g, x0 - 2, gy - 5, w + 4, 11, bl === 3 ? '#ff6ad5' : '#fff4c2'); g.globalAlpha = 1; }
+      P.sign(g, x0, gy - 3, w, 7, SG[0], SG[1], SG[2], 'CÀ PHÊ SÁCH');
       P.awning(g, x0 - 1, gy + 4, w + 2, '#2f5a4a', '#e8dcc0');
       if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); R(g, x0 + 6, D.floorY + 1, 10, 5, '#6d4c35'); R(g, x0 + 7, D.floorY + 2, 8, 2, '#2f3a35'); return; }
       opening(g, L, gy, '#e8c98a');
