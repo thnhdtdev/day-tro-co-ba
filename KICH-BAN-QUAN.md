@@ -539,6 +539,8 @@ Lô **cà phê mới** (`caPheMoi`) trên cảnh Phố TT thành **chuỗi cà p
      - **Quán khác rủ phụ bếp** (q-dau-bep, phụ bếp người ngoài, sang quán đủ 1 tháng): tăng lương 30% · để đi · nhờ chị Lụa nấu tạm 14 ngày (chỉ khi quán chị còn mở và chị chưa giận quá; vắng chủ quán vẫn bán).
      - Thử `?quan=ngoai&quannguoi=1&gio=10&chilua` (chị hỏi liền) · `=bep` · `=hun` · `=comp` · `=gia` (chị giảm giá liền) · `=daubep`.
 5. Nâng cấp 5 cấp + hợp đồng xưởng.
+   - Nâng cấp từng món đã làm ở Bước 1B, nên "5 cấp" thành **hạng quán** tính từ những gì đã nâng. Chia 5A hạng quán + xe giao cơm · 5B hợp đồng suất ăn với xưởng.
+   - **5A xong** (22/12/2026): **Hạng quán** 1–5 (Quán cũ dì Năm · Quán sạch sẽ · Quán đông khách · Quán có tiếng · Quán cơm số một KCN), lên hạng khi nâng đủ số cấp (cộng mọi món: 8 / 16 / 26 / 36) và bán đủ số phần (150 / 500 / 1.200 / 2.500). Lên hạng có thông báo và sao trong tab Nâng cấp, ghi lên hạng kế cần gì, mở gì. Món nâng cấp có thể cần hạng. **Xe giao cơm** (món mới): xe đẩy inox có dù 6tr (hạng 3, bán đủ 400 phần) giao ~15 phần, xe ba gác máy thùng giữ nóng 15tr (hạng 4, 1.000 phần) giao ~35 phần. 10h30 người dọn rửa đẩy xe vô cổng xưởng bán (lấy kho, tính vào phần nấu, không chiếm bàn), về lúc 12h; lúc đi giao không dọn bàn trong quán. Không có người dọn rửa hôm đó thì xe nằm nhà. Xe đậu trước mặt tiền quán trên cảnh KCN, đi giao thì vắng. Thử `?quan=ngoai&quannguoi=1&capquan=2&daban=600&gio=10.2` (hạng 3, xe ba gác), `?quan&capquan=max&daban=3000` (hạng 5).
 
 **Hai quán sau:**
 6. Cà phê sách: dữ liệu, hình, luật chỗ ngồi lâu, khu yên lặng / khu nhóm, mùa.

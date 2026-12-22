@@ -240,7 +240,7 @@
   const crew = { 'q-muc': { t: 0, bob: 0 }, 'q-thu': { t: 0, bob: 0 } };
   const don = { x: 0, y: 0, path: [], state: 'idle', cur: null, kind: null, t: 0, dir: 'down', frame: 0, walkT: 0, prio: null, on: false };
   // Người làm có mặt: giờ mở cửa, hoặc đóng cửa rồi mà còn khách / việc dở trong quán
-  const onDuty = id => !!DTC.state && QS().has(id) && (DTC.Quan.open() || people.length > 0 || (id === 'q-don' && don.on && don.state !== 'idle'));
+  const onDuty = id => !!DTC.state && QS().has(id) && !(id === 'q-don' && DTC.Quan.cartOut) && (DTC.Quan.open() || people.length > 0 || (id === 'q-don' && don.on && don.state !== 'idle'));
   const effOf = id => (onDuty(id) ? QS().eff(id) : 0);
   const donHere = () => onDuty('q-don');
   // Dọn rửa: chỗ việc gần nhất (rác dặn trước, bàn dơ, rác)

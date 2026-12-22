@@ -543,12 +543,14 @@
       if (bl >= 2 && open) { g.globalAlpha = 0.25; R(g, x0 - 2, gy - 5, w + 4, 11, bl === 3 ? '#ff5a4a' : '#fff4c2'); g.globalAlpha = 1; }
       P.sign(g, x0, gy - 3, w, 7, SG[0], SG[1], SG[2], mine ? (bl === 3 ? 'CƠM 30K · MỞ CỬA' : 'CƠM BÌNH DÂN 30K') : 'CƠM BÌNH DÂN 25K');
       P.awning(g, x0 - 1, gy + 4, w + 2, '#3d6fa8', '#f4f1ea');
-      if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); return; }
+      const cart = mine && DTC.Quan.lv('xe') && !DTC.Quan.cartOut ? DTC.Quan.lv('xe') : 0;   // xe giao cơm đậu trước quán (Bước 5A), đi giao thì vắng
+      if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); if (cart) DTC.QuanArt.cartArt(g, x0 + 3, D.floorY, cart); return; }
       opening(g, L, gy, '#7a6a5a');
       R(g, x0 + 2, D.floorY - 13, 40, 13, '#d9e6ea'); R(g, x0 + 3, D.floorY - 12, 38, 6, '#eef6f8');
       for (let i = 0; i < 6; i++) R(g, x0 + 4 + i * 6, D.floorY - 10, 5, 3, ['#4f9a80', '#c9a06a', '#e5734b', '#f2d36b', '#8a4a2a', '#6aa65a'][i]);
       R(g, x0 + 48, D.floorY - 12, 12, 12, '#9aa3ad'); R(g, x0 + 47, D.floorY - 13, 14, 2, '#c9ced4');      // nồi cơm to
       stools(g, L.x + 44, 3, '#3d6fa8', '#4f9a80');
+      if (cart) DTC.QuanArt.cartArt(g, x0 + 3, D.floorY, cart);
     },
     phoiDo(g, L, gy) {                                                          // nhà dân phơi đồ bảo hộ trên ban công
       const x0 = L.x + 4, w = L.w - 10, iy = gy + 9;

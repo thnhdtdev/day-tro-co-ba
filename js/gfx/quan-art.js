@@ -412,7 +412,32 @@
     quay: [194, 42, 52, 34], rua: [1, 56, 20, 50], bang: [110, 4, 62, 27], san: [4, 6, 56, 64],
   };
   function blank(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; return [c, g]; }
+  // Xe giao cơm (Bước 5A, món 'xe'): (x, by) = góc trái, mép đất. lv 1 xe đẩy inox có dù · lv 2 ba gác máy thùng giữ nóng
+  function cartArt(g, x, by, lv) {
+    if (lv <= 0) return;
+    if (lv === 1) {
+      R(g, x + 1, by - 3, 3, 3, '#2a2a30'); R(g, x + 12, by - 3, 3, 3, '#2a2a30'); R(g, x + 2, by - 2, 1, 1, '#8a8f96'); R(g, x + 13, by - 2, 1, 1, '#8a8f96');
+      R(g, x, by - 11, 16, 8, '#c9ced4'); R(g, x, by - 11, 16, 1, '#eef1f4'); R(g, x, by - 4, 16, 1, '#8a8f96');
+      R(g, x + 2, by - 9, 12, 4, '#eef6f8'); R(g, x + 3, by - 8, 3, 2, '#8a4a2a'); R(g, x + 7, by - 8, 3, 2, '#f2d36b'); R(g, x + 11, by - 8, 2, 2, '#6aa65a');
+      R(g, x + 16, by - 12, 4, 1, '#5a5a62'); R(g, x + 19, by - 12, 1, 3, '#5a5a62');                  // tay đẩy
+      R(g, x + 7, by - 16, 1, 5, '#5a5a62');                                                             // cán dù
+      for (let i = 0; i < 16; i++) R(g, x + i, by - 18 + Math.abs(i - 7.5) / 4, 1, 2, Math.floor(i / 3) % 2 ? '#f4f1ea' : '#c8443a');   // dù sọc (thấp, khỏi che bảng hiệu)
+      return;
+    }
+    R(g, x + 1, by - 4, 4, 4, '#2a2a30'); R(g, x + 12, by - 4, 4, 4, '#2a2a30'); R(g, x + 26, by - 4, 4, 4, '#2a2a30');
+    R(g, x + 2, by - 3, 2, 2, '#8a8f96'); R(g, x + 13, by - 3, 2, 2, '#8a8f96'); R(g, x + 27, by - 3, 2, 2, '#8a8f96');
+    R(g, x, by - 14, 18, 10, '#c8443a'); R(g, x, by - 14, 18, 1, '#e5734b'); R(g, x + 1, by - 5, 16, 1, '#8a2f2a');   // thùng giữ nóng
+    R(g, x + 3, by - 11, 12, 4, '#fff4d8'); R(g, x + 4, by - 10, 10, 1, '#c8443a'); R(g, x + 4, by - 8, 7, 1, '#c8443a');   // chữ CƠM
+    R(g, x + 18, by - 7, 10, 3, '#3a3a40'); R(g, x + 22, by - 11, 6, 4, '#3d6fa8'); R(g, x + 26, by - 15, 2, 5, '#5a5a62'); R(g, x + 24, by - 16, 6, 1, '#2a2a30');   // đầu xe máy
+  }
   function preview(id, lv) {
+    if (id === 'xe') {
+      const [c, g] = blank(36, 30);
+      R(g, 0, 0, 36, 30, '#e2d6bf');
+      if (lv === 0) { R(g, 10, 26, 16, 2, '#c9bca4'); return c; }
+      cartArt(g, lv === 1 ? 8 : 3, 28, lv);
+      return c;
+    }
     if (RECT[id]) {
       const [x, y, w, h] = RECT[id], [c, g] = blank(w, h);
       g.translate(-x, -y);
@@ -480,5 +505,5 @@
     return RECT[id] || null;
   }
 
-  DTC.QuanArt = { W, H, FLOOR_Y, BOT, room, wallAnim, standFan, trays, tableTop, chair, preview, rect, trashPiece };
+  DTC.QuanArt = { W, H, FLOOR_Y, BOT, cartArt, room, wallAnim, standFan, trays, tableTop, chair, preview, rect, trashPiece };
 })();

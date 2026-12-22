@@ -25,7 +25,7 @@
   const U = DTC.util;
   const D = () => DTC.data.quan;
   const S = () => DTC.state.quan;
-  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0, tab: 0, so: 0, plan: 0 });
+  const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0, tab: 0, so: 0, plan: 0, cart: 0 });
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const ST = () => DTC.Quan.data.stock;
   const r50k = n => Math.round(n / 50000) * 50000;
@@ -77,7 +77,7 @@
       const A = this.data.away, QS = DTC.QuanStaff;
       if (!this.crewOk) return 0;
       const cook = 1 - A.cook + A.cook * (QS.ready && QS.has('q-muc') ? QS.eff('q-muc') : 1);
-      const don = QS.has('q-don') || this.fx.autoClean > 0 ? 1 : A.noDon;
+      const don = (QS.has('q-don') && !this.cartOut) || this.fx.autoClean > 0 ? 1 : A.noDon;
       return A.mul * cook * don;
     },
     // Tiền nguyên liệu trung bình một phần (gạo + món mặn theo khách thích + rau)
@@ -172,7 +172,7 @@
     level(id, n = this.lv(id)) { return this.upItem(id).levels[n]; },
     // Tác dụng gộp của mọi món ở cấp hiện tại
     get fx() {
-      const out = { fame: 0, patience: 0, payWait: 0, tables: 4, scoop: 1, autoPay: 0, autoClean: 0, cook: 0, store: 1, life: 0, openFrom: 0, openTo: 0, fans: 0, fanR: 0, cold: 0, litter: 1 };
+      const out = { fame: 0, patience: 0, payWait: 0, tables: 4, scoop: 1, autoPay: 0, autoClean: 0, cook: 0, store: 1, life: 0, openFrom: 0, openTo: 0, fans: 0, fanR: 0, cold: 0, litter: 1, deliver: 0 };
       if (!DTC.state) return out;
       for (const it of this.ups) {
         const f = (it.levels[this.lv(it.id)] || {}).fx || {};
@@ -189,6 +189,7 @@
       const it = this.upItem(id), n = this.lv(id), next = it && it.levels[n + 1];
       if (!next) return { ok: false, why: 'max' };
       const p = S();
+      if ((next.rank || 0) > this.rank) return { ok: false, why: 'rank', next, rank: next.rank };   // Bước 5A: cần hạng quán
       if ((next.need || 0) > p.total.n) return { ok: false, why: 'need', next, need: next.need };
       if (DTC.state.money < next.price) return { ok: false, why: 'money', next };
       return { ok: true, next };
@@ -202,8 +203,40 @@
       capital = false;
       S().up[id] = this.lv(id) + 1;
       DTC.emit('quan:upgrade', { id, lv: this.lv(id) });
+      this.rankCheck();
       DTC.emit('quan:stock');
       return true;
+    },
+    // ----- Hạng quán (Bước 5A, data/quan.js rank): 1–5 theo số cấp đã nâng (mọi món cộng lại) và số phần đã bán -----
+    get rank() {
+      if (!this.own) return 0;
+      const R = this.data.rank, up = this.upCount, n = S().total.n;
+      let r = 1;
+      for (let i = 1; i < R.length; i++) if (up >= R[i].up && n >= R[i].n) r = i + 1; else break;
+      return r;
+    },
+    rankInfo(r = this.rank) { return this.data.rank[r - 1] || null; },
+    // Lên hạng thì báo (state.quan.rankSeen: hạng đã báo; ván cũ ghi lặng lẽ)
+    rankCheck(quiet) {
+      const p = DTC.state && DTC.state.quan;
+      if (!p || !p.id) return;
+      const r = this.rank;
+      if (p.rankSeen == null || quiet) { p.rankSeen = Math.max(p.rankSeen || 0, r); return; }
+      if (r > p.rankSeen) { p.rankSeen = r; DTC.emit('quan:rank', { rank: r, name: this.rankInfo(r).name }); }
+    },
+    // ----- Xe giao cơm vô xưởng (Bước 5A, up 'xe', data/quan.js cart) -----
+    // Đang đi giao (người dọn rửa đẩy xe, không có trong quán)
+    get cartOut() { const p = DTC.state && DTC.state.quan, C = this.data.cart, h = DTC.Clock.hour; return !!(p && p.id && p.day.cart > 0 && h >= C.at && h < C.back); },
+    cart() {
+      const p = S(), C = this.data.cart, n0 = this.fx.deliver;
+      p.cartDay = dayNo();
+      if (!n0 || this.shut || !this.open()) return;
+      const QS = DTC.QuanStaff;
+      if (!(QS && QS.ready && QS.has('q-don')) && !this.tempCrew) { p.day.cartNo = true; DTC.emit('quan:cart', { n: 0, want: 0, why: 'nguoi' }); return; }
+      const want = Math.round(n0 * U.rand(C.demand[0], C.demand[1]) * this.modMul);
+      const got = this.sellBatch(want, 'xe giao cơm vô xưởng');
+      p.day.cart = got;
+      DTC.emit('quan:cart', { n: got, want, why: got < want ? 'het' : null });
     },
     // Tiền đã bỏ vào nâng cấp (Tài sản tính một nửa)
     get spent() { return this.ups.reduce((a, it) => a + it.levels.slice(1, this.lv(it.id) + 1).reduce((b, l) => b + (l.price || 0), 0), 0); },
@@ -431,6 +464,8 @@
         if (this.crewOk) { p.awayAcc = (p.awayAcc || 0) + n * this.awayMul; while (p.awayAcc >= 1) { p.awayAcc--; this.awaySell(); } }
         else p.day.shut = (p.day.shut || 0) + n;
       }
+      // Xe giao cơm vô xưởng trước giờ trưa
+      if (this.fx.deliver && p.cartDay !== dayNo() && DTC.Clock.hour >= this.data.cart.at) this.cart();
       // Bao cơm tháng: trưa múc sẵn phần cho người đăng ký
       if (p.plan && p.plan.on && p.plan.lunchDay !== dayNo() && DTC.Clock.hour >= this.data.plan.lunch) this.lunch();
       // Phụ bếp tự đặt hàng cho ngày mai
@@ -836,7 +871,7 @@
       if (p.id && (p.day.n || p.day.lost || p.day.late)) DTC.emit('quan:day', { day: Object.assign({}, p.day) });
       if (p.id) { p.week = (p.week || []).concat(p.day.n + (p.day.plan || 0)).slice(-7); }
       p.day = blankDay();
-      if (p.id) { this.spoil(); this.paydayCheck(); this.modsPrune(); this.vsCheck(); }
+      if (p.id) { this.spoil(); this.paydayCheck(); this.modsPrune(); this.vsCheck(); this.rankCheck(); }
       this.offerCheck();
       this.storyCheck();
       this.luaCheck();

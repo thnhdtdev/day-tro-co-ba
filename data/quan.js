@@ -130,7 +130,23 @@ DTC.data.quan = {
         { name: 'Tivi xem bóng đá', price: 4000000, need: 100, fx: { fame: 5, patience: 1 } },
         { name: 'Bể cá cảnh', price: 8000000, need: 250, fx: { fame: 8, patience: 1 } },
       ] },
+      // Bước 5A: cần hạng quán (rank). Trước giờ trưa người dọn rửa đẩy xe chở cơm vô cổng xưởng bán (cart), không chiếm bàn
+      { id: 'xe', name: 'Xe giao cơm', desc: 'Trước giờ trưa người dọn rửa đẩy xe chở cơm vô tận cổng xưởng bán, không chiếm bàn. Hôm nào không có người dọn rửa thì xe nằm nhà.', levels: [
+        { name: 'Chưa có xe giao' },
+        { name: 'Xe đẩy inox có dù', price: 6000000, need: 400, rank: 3, fx: { deliver: 15 } },
+        { name: 'Xe ba gác máy, thùng giữ nóng', price: 15000000, need: 1000, rank: 4, fx: { deliver: 35, fame: 2 } },
+      ] },
     ],
+    // Hạng quán (Bước 5A): nâng đủ bao nhiêu cấp (cộng mọi món) và bán đủ bao nhiêu phần. Hạng mở món nâng cấp (up … rank) và chuyện (hợp đồng xưởng từ hạng 4)
+    rank: [
+      { name: 'Quán cũ dì Năm', up: 0, n: 0 },
+      { name: 'Quán sạch sẽ', up: 8, n: 150 },
+      { name: 'Quán đông khách', up: 16, n: 500 },
+      { name: 'Quán có tiếng', up: 26, n: 1200 },
+      { name: 'Quán cơm số một KCN', up: 36, n: 2500 },
+    ],
+    // Xe giao cơm: giờ đi (at), giờ về (back); khách ở xưởng mỗi ngày bằng deliver × demand (ngẫu nhiên)
+    cart: { at: 10.5, back: 12, demand: [0.8, 1] },
     // Bố trí (Bước 1C, js/gfx/quan-scene.js): kéo bàn (cả 4 ghế) và quạt đứng. Toạ độ trong quán (rộng 408, gian bên phải từ x 252)
     layout: {
       tables: [[32, 124], [78, 124], [32, 162], [78, 162], [124, 124], [124, 162], [32, 86], [78, 86], [270, 124], [316, 124], [270, 162], [316, 162], [362, 124], [362, 162]],   // chỗ mặc định, theo thứ tự mở (Số bàn); 9–14 ở gian bên phải
@@ -159,7 +175,7 @@ DTC.data.quan = {
       roles: [
         { id: 'q-muc', name: 'Phụ bếp', wage: 3000000, gap: 0.8, spot: [163, 50], fx: ['Đứng tủ cơm múc cơm cho khách xếp hàng'] },
         { id: 'q-thu', name: 'Thu ngân', wage: 2500000, gap: 0.7, spot: [222, 48], fx: ['Đứng quầy thu tiền khách ăn xong'] },
-        { id: 'q-don', name: 'Dọn rửa', wage: 2000000, clean: 1.0, pick: 0.5, spot: [196, 178], fx: ['Dọn bàn dơ, đi nhặt rác dưới sàn'] },
+        { id: 'q-don', name: 'Dọn rửa', wage: 2000000, clean: 1.0, pick: 0.5, spot: [196, 178], fx: ['Dọn bàn dơ, đi nhặt rác dưới sàn', 'Có xe giao cơm thì trước trưa đẩy xe vô xưởng bán'] },
       ],
       fast: 1.25,                      // nét riêng Tay chân lanh lẹ: làm nhanh hơn chừng này
       // Mệt (Bước 2C): mỗi ngày làm +day (× mood: chăm 0,85 · biếng 1,3; quán hôm qua đông thêm tới busy phần → × (1 + busyMul)), ngày nghỉ −rest.
