@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.7.5', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.7.6', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -33615,9 +33615,13 @@ DTC.State = {
     pr.appendChild(el('span', 'vc-fair', diff === 0 ? 'đúng giá hợp lý' : (diff > 0 ? '+' : '−') + U.moneyShort(Math.abs(diff)) + ' so với hợp lý'));
     box.appendChild(pr);
 
-    box.appendChild(btn('pill btn vc-dep' + (cur.deposit ? ' on' : ''), (cur.deposit ? '✓ ' : '✗ ') + 'Lấy cọc 1 tháng (' + U.moneyShort(cur.price) + ')', () => {
-      cur.deposit = !cur.deposit; render();
-    }));
+    // Tiền cọc: hai ô chọn (một nút bật / tắt thì người chơi bấm vào tưởng là lấy cọc, hoá ra tắt)
+    box.appendChild(el('div', 'vc-label', 'Tiền cọc'));
+    const dr = el('div', 'vc-rooms vc-dep');
+    for (const on of [true, false]) {
+      dr.appendChild(btn('pill btn' + (cur.deposit === on ? ' on' : ''), on ? 'Lấy cọc 1 tháng (' + U.moneyShort(cur.price) + ')' : 'Không cọc', () => { cur.deposit = on; render(); }));
+    }
+    box.appendChild(dr);
     box.appendChild(el('p', 'vc-hint', cur.deposit ? 'Có tiền cọc ngay. Không lấy cọc thì người ta chịu giá cao hơn chút.' : 'Không cọc: người ta chịu giá cao hơn chút, nhưng có chuyện thì không có gì giữ.'));
 
     // Hợp đồng (V2)
