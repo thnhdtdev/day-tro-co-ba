@@ -1502,3 +1502,10 @@ button.sd-card:hover { border-color: #b98a4f; }
 .ts-bow { position: absolute; left: 50%; top: -24px; z-index: 2; width: 34px; height: 16px; transform: translateX(-50%); pointer-events: none;
   background: radial-gradient(circle at 50% 50%, #a01f1c 4px, transparent 5px), radial-gradient(ellipse at 22% 50%, #d6302a 9px, transparent 10px), radial-gradient(ellipse at 78% 50%, #d6302a 9px, transparent 10px); }
 @media (max-width: 480px) { .ts-sign.xmas { margin-top: 26px; } .ts-hat { left: -22px; top: -38px; transform: rotate(-16deg) scale(0.75); } .ts-holly { display: none; } }
+/* Ô Luật quán cà phê sách (js/ui/cafe-panel.js rulesBox, Bước 6D1): mỗi dòng tên + nút, dòng giải thích */
+#cafe .q-tab { margin-top: calc(var(--u) * 1.5px); padding: calc(var(--u) * 1.5px) calc(var(--u) * 2px); background: #fbf1dc; border: 1px dashed #d8c3a0; border-radius: calc(var(--u) * 1.5px); display: block; }
+#cafe .q-rules { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1px); margin: calc(var(--u) * 1.5px) 0 calc(var(--u) * 0.5px); }
+#cafe .q-rules .pill { padding: 0 calc(var(--u) * 2px); }
+#cafe .q-rules .pill.off { opacity: 0.5; }
+#cafe .q-rule-name { min-width: calc(var(--u) * 16px); font-weight: bold; color: #5a4636; }
+#cafe .q-rule-note { display: block; font-size: calc(var(--u) * 3px); color: #8a6d55; }

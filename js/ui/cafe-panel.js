@@ -87,14 +87,24 @@
     if (d.nhacBuc) why.push(d.nhacBuc + ' bực vì bị nhắc');
     if (d.moreMiss) why.push(d.moreMiss + ' gọi thêm mà chờ lâu thôi luôn');
     if (d.wifi) why.push(d.wifi + ' than wifi chậm, về sớm');
+    if (d.luat) why.push(d.luat + ' bực vì luật 2 tiếng');
+    const plus = [];
+    if (d.luatOk) plus.push(d.luatOk + ' gọi thêm nhờ luật 2 tiếng');
+    if (d.fee) plus.push('phí giờ ngồi ' + k(d.fee));
+    if (d.sac) plus.push('phụ thu sạc ' + k(d.sac));
+    if (d.sachBan) plus.push('bán sách cũ ' + k(d.sachBan));
+    if (d.sachMat) plus.push('mất ' + d.sachMat + ' cuốn sách');
     top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.guests + ' khách ngồi' + (d.away ? ' (người làm bán giùm ' + d.away + ' lượt)' : '') + (d.take ? ' · ' + d.take + ' mua mang đi' : '') + ' · bán ' + d.n + ' món · thu ' + k(d.rev) + ' · vốn ' + k(d.cost)
-      + (d.more || d.nhacOk ? ' · gọi thêm ' + (d.more + d.nhacOk) + (d.nhacOk ? ' (nhắc khéo ' + d.nhacOk + ')' : '') : '') + (d.gac ? ' · ' + d.gac + ' lượt thuê gác ' + k(d.gacRev) : '') + (why.length ? ' · ' + why.join(', ') : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' lượt khách gặp cửa đóng' : '') + '.'));
+      + (d.more || d.nhacOk ? ' · gọi thêm ' + (d.more + d.nhacOk) + (d.nhacOk ? ' (nhắc khéo ' + d.nhacOk + ')' : '') : '') + (d.gac ? ' · ' + d.gac + ' lượt thuê gác ' + k(d.gacRev) : '') + (plus.length ? ' · ' + plus.join(', ') : '') + (why.length ? ' · ' + why.join(', ') : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' lượt khách gặp cửa đóng' : '') + '.'));
     top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Cf().perDay) + ' lượt khách mỗi ngày nếu đứng quán cả ngày (chiều và tối đông nhất). Khách ngồi lâu nên cái khó là chỗ ngồi, không phải pha cho kịp. Người thuê dãy Làng ĐH càng đông, quán càng đông.'));
     const notes = [];
+    for (const x of Cf().seasons) notes.push(SEASON_ICON[x.id] + ' ' + x.name + ': ' + x.note + '.' + (x.id === 'thi' && Cf().rule('khuya') !== 'thi' && Cf().hours[1] < 24 ? ' Mở thâu đêm ở ô Luật quán thì khách ôn thi ngồi tới khuya.' : ''));
+    if (!Cf().seasons.length) notes.push('📅 Tháng thường. Mùa nhập học tháng 8–9 đông, mùa thi tháng 12 và 6 kín chỗ, hè tháng 6–7 và Tết vắng.');
     if (Cf().hot) notes.push(fx.cool >= 2 ? '☀️ Tháng nóng: máy lạnh chạy, khách vẫn ngồi lâu.' : '☀️ Tháng nóng: quán ' + (fx.cool ? 'chỉ có quạt' : 'nóng') + ', bớt ' + Math.round((1 - Cf().hotMul('rate')) * 100) + '% khách, khách ngồi ngắn lại. Máy lạnh ở tab Nâng cấp.');
     if (Cf().monthly) notes.push('Tiền tháng (wifi, điện máy lạnh, máy chiếu): ' + k(Cf().monthly) + ', trừ cuối tháng.');
     for (const t of notes) top.appendChild(el('div', 'rp-note', t));
     staffBox(top);
+    top.appendChild(rulesBox());
     top.appendChild(el('div', 'hd-perk on', p.shelf ? '📚 Giữ kệ sách cho ông Khải: góc đọc sách hai ghế bành, có khách tới đọc sách (ngồi yên, gọi ít).' : '🪑 Đã dẹp kệ sách lấy chỗ: thêm hai bàn đơn sát tường.'));
     card.appendChild(top);
 
@@ -108,11 +118,37 @@
       'Học bài: ngồi bàn đơn, thích bàn có ổ điện. Bàn không có ổ thì laptop hết pin, về sớm.',
       'Nhóm 2–4 người: ngồi bàn nhóm, nói chuyện ồn. Khách học bài, đọc sách ngồi gần thì về sớm, chê. Bấm Bố trí để kéo bàn nhóm ra xa khu yên lặng.',
       'Kín chỗ thì khách tới ngó rồi đi, có người mua mang đi.',
-      'Khách ngồi lâu mà chưa gọi thêm có dấu đồng hồ. Bấm để nhắc khéo: hơn nửa gọi thêm, còn lại bực bỏ về (trả chỗ cho khách mới).',
+      Cf().rule('ngoi') === 'tudo' ? 'Khách ngồi lâu mà chưa gọi thêm có dấu đồng hồ. Bấm để nhắc khéo: hơn nửa gọi thêm, còn lại bực bỏ về (trả chỗ cho khách mới).' : 'Luật ' + Cf().ruleOpt('ngoi').name.toLowerCase() + ': quán tự lo chuyện khách ngồi lâu, khỏi bấm nhắc khéo.',
       'Ly dơ để lại trên bàn: dọn rồi mới có người ngồi.',
       fx.rooms ? 'Gác xép: nhóm thuê phòng học trên gác, xuống thì trả ' + k(fx.roomPrice) + '/giờ (ít nhất ' + Q.gac.minH + ' giờ). Nhóm lên gác thì dưới quán bớt ồn.' : 'Gác xép phòng học nhóm cho thuê theo giờ: làm ở tab Nâng cấp khi bán đủ ' + Cf().upItem('gac').levels[1].need + ' món.',
     ]) how.appendChild(el('p', 'rp-note', '• ' + t));
     card.appendChild(how);
+  }
+
+  // ----- Luật quán (Bước 6D1, data/cafe.js rules): mỗi dòng một quyết định, nút chọn, dòng giải thích -----
+  const SEASON_ICON = { nhapHoc: '🎒', thi: '📝', he: '🏖️', tet: '🧧', sauTet: '🌱' };
+  function rulesBox() {
+    const R = Cf().data.rules, box = el('div', 'hd-perk q-tab');
+    box.appendChild(el('b', null, 'Luật quán'));
+    for (const key of Object.keys(R)) {
+      const r = R[key];
+      if (r.shelf && !Cf().shelf) continue;
+      const cur = Cf().rule(key), row = el('div', 'q-rules');
+      row.appendChild(el('span', 'q-rule-name', r.name));
+      for (const [id, o] of Object.entries(r.opts)) {
+        const c = Cf().ruleOk(key, id);
+        const b = btn('pill btn' + (cur === id ? ' on' : ''), o.name, () => {
+          if (cur === id) return;
+          if (!c.ok) { DTC.Sound.play('angry'); DTC.UI.toast(c.why === 'need' ? 'Bán đủ ' + c.need + ' món (đang ' + DTC.state.cafe.total.n + ') mới mở thâu đêm được.' : 'Chưa chọn được.', 3000); return; }
+          DTC.Sound.play('click'); Cf().setRule(key, id);
+        });
+        if (!c.ok) b.classList.add('off');
+        row.appendChild(b);
+      }
+      box.appendChild(row);
+      box.appendChild(el('span', 'q-rule-note', Cf().ruleNote(key)));
+    }
+    return box;
   }
 
   // ----- Người làm (Bước 6C): ai đang làm, đi vắng có bán giùm không, ước tháng, nhắc khéo tự động -----
@@ -273,7 +309,7 @@
     },
     init() {
       DTC.Render.layer('cafe-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('cafe', render, ['day:start', 'money:change', 'cafe:sale', 'cafe:lost', 'place:change', 'cafe:upgrade', 'cafe:layout', 'cafeStaff:change', 'cafe:nhacAuto', 'hire:change']);
+      DTC.UI.live('cafe', render, ['day:start', 'money:change', 'cafe:sale', 'cafe:lost', 'place:change', 'cafe:upgrade', 'cafe:layout', 'cafeStaff:change', 'cafe:nhacAuto', 'hire:change', 'cafe:rule', 'month:start']);
       $('btn-cafe-nguoi').addEventListener('click', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open('cafe'); });
       // Tin người làm: chỉ báo khi đang ở Làng ĐH (nghỉ việc thì báo mọi nơi)
       const near = () => !!DTC.Props && DTC.Props.cur === Cf().data.prop;
@@ -282,6 +318,8 @@
       const short = id => (id === 'c-pha' && !inside() ? ' Mình không đứng quán thì quán đóng cửa.' : '');
       DTC.on('cafeStaff:sick', ({ id }) => { if (near()) DTC.UI.toast(nm(id) + ' mệt quá, xin nghỉ hôm nay. Cho nghỉ mỗi tuần một ngày thì đỡ.' + short(id), 5000); });
       DTC.on('cafeStaff:skip', ({ id }) => { if (near()) DTC.UI.toast(nm(id) + ' xin nghỉ hôm nay.' + short(id), 4500); });
+      // Đầu tháng vào mùa (Bước 6D1): báo khi đang ở Làng ĐH
+      DTC.on('cafe:season', ({ list }) => { if (near()) DTC.UI.toast('☕ Cà phê sách: ' + list.map(x => SEASON_ICON[x.id] + ' ' + x.name + ' (' + x.note + ')').join(' · ') + '.', 6000); });
       DTC.on('cafeStaff:quitTired', ({ call }) => DTC.UI.toast(capf(call) + ' (cà phê sách) làm cả tháng mệt rã rời, xin nghỉ việc luôn.', 6000));
       $('cafe').addEventListener('click', e => { if (e.target.id === 'cafe') close(); });
       $('btn-cafe-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });

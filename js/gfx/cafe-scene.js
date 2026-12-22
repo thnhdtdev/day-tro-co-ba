@@ -97,7 +97,7 @@
   const queued = () => people.filter(p => p.state === 'queue').sort((a, b) => a.slot - b.slot);
   const sitters = () => people.filter(p => p.state === 'sit' && p.lead);
   const wanting = () => sitters().filter(p => p.want);
-  const nhacOk = p => { const N = Q().nhac; return p.state === 'sit' && p.lead && !p.want && !p.moreDone && !p.nhacDone && p.sat >= Math.max(N.min, p.sit * N.after); };
+  const nhacOk = p => { const N = Q().nhac; return DTC.Cafe.rule('ngoi') === 'tudo' && p.state === 'sit' && p.lead && !p.want && !p.moreDone && !p.nhacDone && p.sat >= Math.max(N.min, p.sit * N.after); };
 
   // ----- Phòng vẽ sẵn (giữ / dẹp kệ, cấp các món gắn tường) -----
   let roomCv = null, roomKey = '';
@@ -161,6 +161,10 @@
   function reslot() { queued().forEach((p, i) => { p.slot = i; p.path = [QUEUE[Math.min(i, QUEUE.length - 1)]]; }); }
   const members = p => p.grp || [p];
   function out(p, line) {
+    if (p.lead && p.state === 'sit' && p.sat > 0) {        // tính tiền giờ (luật Giờ ngồi): trả lúc về
+      const fee = DTC.Cafe.seatFee(p.sat * HPS(), members(p).length);
+      if (fee) { float('+' + DTC.util.money(fee) + ' giờ', p.x, p.y - 44, true, false); DTC.Sound.play('coin'); }
+    }
     for (const m of members(p)) {
       if (m.seat) { m.seat.who = null; m.seat.dirty = true; m.seat = null; }
       if (m.room != null) { if (rooms[m.room] && rooms[m.room].lead === p) rooms[m.room] = null; m.room = null; }
@@ -202,13 +206,17 @@
       reslot();
       return true;
     }
-    const sit = rr(K.sit[0], K.sit[1]) * C.hotMul('sit');
-    head.moreAt = rnd() < Math.min(0.95, K.more + C.fx.more) ? sit * rr(Qd.moreAt[0], Qd.moreAt[1]) : null;
+    const sit = rr(K.sit[0], K.sit[1]) * C.sitMul;
+    head.moreAt = rnd() < C.moreP(head.kind) ? sit * rr(Qd.moreAt[0], Qd.moreAt[1]) : null;
+    head.twoDone = false;
     if (C.hotMul('sit') < 1 && rnd() < 0.35) say(head, pick(Qd.lines.nong));
+    else if (C.rule('ngoi') === 'gio' && rnd() < 0.3) say(head, pick(Qd.lines.gio));
+    else if (C.hours[1] > 22 && DTC.Clock.hour >= 21 && rnd() < 0.3) say(head, pick(Qd.lines.khuya));
     grp.forEach((m, i) => {
       const s = spots[i];
       s.who = m; m.seat = s; m.state = 'toSeat'; m.sit = sit; m.sat = 0;
       m.pinT = K.laptop && !s.t.outlet ? rr(Qd.pin[0], Qd.pin[1]) : 0;
+      if (K.laptop && s.t.outlet && C.sacFee(1)) float('+' + DTC.util.money(C.ruleOpt('sac').fee) + ' sạc', s.x, s.y - 30, true, false);
       const r = route(s);
       m.back = r.slice(1).reverse();
       m.path = [...r];
@@ -385,7 +393,12 @@
         if (p.t > p.max) { DTC.Cafe.note('wait', p.n); float('−' + p.n + ' khách', p.x, p.y - 34, false, true); out(p, pick(Qd.lines.lau)); }
       } else if (p.state === 'toSeat' && at) {
         p.state = 'sit'; p.dir = p.seat.dir;
-        if (p.lead && p.kind === 'doc' && rnd() < 0.4) say(p, pick(Qd.lines.sach));
+        if (p.lead && p.kind === 'doc') {                // mượn sách (luật quán): mất một cuốn / mua sách cũ
+          const b = DTC.Cafe.bookSit(rnd);
+          if (b === 'ban') { say(p, pick(Qd.lines.sachMua)); float('+' + DTC.util.money(DTC.Cafe.ruleOpt('sach').price) + ' sách', p.x, p.y - 34, true, false); }
+          else if (b === 'mat') float('Mất một cuốn sách', p.x, p.y - 34, false, true);
+          else if (rnd() < 0.4) say(p, pick(Qd.lines.sach));
+        }
         if (p.lead && Qd.kinds[p.kind].laptop && !p.wifiChecked) {   // wifi yếu mà đông laptop: ngồi ngắn lại
           p.wifiChecked = true;
           const n = people.filter(o => o !== p && o.state === 'sit' && Qd.kinds[o.kind].laptop).length;
@@ -412,6 +425,12 @@
           say(p, pick(Qd.lines.on)); DTC.Cafe.note('on');
         }
         if (p.pinT && p.sat >= p.pinT && p.sat < p.sit) { DTC.Cafe.note('pin'); out(p, pick(Qd.lines.pin)); continue; }
+        const two = DTC.Cafe.twoAt;                      // luật 2 tiếng: tới giờ mà chưa gọi thêm thì quán nhắc
+        if (two && !p.twoDone && !p.want && !p.moreDone && p.sat >= p.sit * two) {
+          p.twoDone = true;
+          if (DTC.Cafe.twoHours(p.kind, rnd) === 'ok') { p.moreDone = true; p.food = true; say(p, pick(Qd.lines.luatOk)); float('+ gọi thêm', p.x, p.y - 34, true, false); DTC.Sound.play('coin'); }
+          else { float('Bực mình', p.x, p.y - 34, false, true); out(p, pick(Qd.lines.luatBuc)); continue; }
+        }
         if (p.moreAt != null && !p.want && !p.moreDone && p.sat >= p.moreAt) { p.want = { item: DTC.Cafe.pickMore(p.kind), t: Qd.moreWait }; say(p, pick(Qd.lines.them)); }
         if (p.want && (p.want.t -= dt) <= 0) { p.want = null; p.moreDone = true; DTC.Cafe.note('moreMiss'); say(p, pick(Qd.lines.thoi)); }
         if (p.sat >= p.sit) { if (rnd() < 0.25) say(p, pick(Qd.lines.vui)); out(p); }

@@ -105,6 +105,46 @@ DTC.data.cafe = {
   // ----- Wifi (up 'wifi'): bao nhiêu khách học bài ngồi laptop dưới quán thì còn chạy êm; đông hơn thì khách mới vào ngồi ngắn lại (slow) -----
   wifiSlow: 0.75,
 
+  // ----- Mùa theo lịch (Bước 6D1, tháng lịch như Làng ĐH data/props.js rules dh). Cafe.seasons; nhiều mùa cùng tháng thì nhân:
+  //   rate khách × · sit ngồi lâu × · more cộng tỉ lệ gọi thêm · kinds { kiểu khách: × } · late khách sau 22h × · pricey chọn món đắt hơn.
+  //   Tháng 6 vừa mùa thi vừa hè: kín bàn học mà ít khách hơn tháng 12.
+  seasons: [
+    { id: 'nhapHoc', name: 'Mùa nhập học', months: [8, 9], rate: 1.3, more: 0.1, pricey: true, kinds: { nhom: 1.5, mua: 1.3 }, note: 'tân sinh viên ghé thử, đi nhóm, gọi món đắt hơn' },
+    { id: 'thi', name: 'Mùa thi', months: [12, 6], rate: 1.6, sit: 1.35, late: 1.6, kinds: { hoc: 1.6, doan: 1.4, nhom: 0.7, mua: 0.6 }, note: 'kín chỗ cả ngày, ngồi lâu nhất, cần khu yên lặng' },
+    { id: 'he', name: 'Hè', months: [6, 7], rate: 0.5, note: 'sinh viên về quê, quán vắng' },
+    { id: 'tet', name: 'Tết', months: [1], rate: 0.2, note: 'sinh viên về quê ăn Tết, gần như không ai ghé' },
+    { id: 'sauTet', name: 'Ra Tết', months: [2], rate: 0.6, note: 'sinh viên lên lại từ từ' },
+  ],
+  late: 0.5,                         // khách mỗi giờ game sau 22h (mở khuya), mùa thi × seasons.late
+
+  // ----- Luật quán (Bước 6D1, bảng quán ô Luật quán; state.cafe.rules { ngoi, sac, sach, khuya }, Cafe.rule / setRule):
+  //   ngoi: tudo ngồi tự do (nhắc khéo bằng tay) · hai ngồi tầm 2 tiếng (at phần thời gian ngồi) chưa gọi thêm thì quán nhắc: ok gọi thêm, còn lại bực về ·
+  //         gio tính tiền theo giờ ngồi (fee mỗi giờ game, trả lúc về), khách ít hơn (rate), ngồi ngắn lại (sit), ít gọi thêm (more)
+  //   sac: free · phi khách laptop ngồi bàn có ổ điện trả fee một lần, khách học bài bớt (kinds)
+  //   sach (chỉ khi giữ kệ): free khách đọc sách lose phần mất một cuốn (mua bù cost) · coc đặt cọc, ít người mượn · ban bán sách cũ: buy phần khách mua (price, vốn cost)
+  //   khuya: close giờ đóng cửa; thi: mùa thi mở thâu đêm (thiClose), cần bán đủ need món. monthly tiền điện khuya mỗi tháng (thiMonthly tháng mùa thi).
+  rules: {
+    ngoi: { name: 'Giờ ngồi', def: 'tudo', opts: {
+      tudo: { name: 'Ngồi tự do', note: 'Khách vui, ngồi bao lâu cũng được. Chỗ dễ kín mà tiền vào ít; ngồi lâu chưa gọi thêm thì mình bấm nhắc khéo.' },
+      hai: { name: '2 tiếng gọi thêm', rate: 0.92, at: 0.45, ok: 0.62, note: 'Ngồi tầm 2 tiếng chưa gọi thêm thì quán nhắc (khỏi bấm): {ok} gọi thêm, còn lại bực về. Bớt chút khách.' },
+      gio: { name: 'Tính tiền giờ', rate: 0.72, sit: 0.75, more: -0.15, fee: 2000, note: 'Khách trả {fee}/giờ ngồi lúc về. Ít khách hơn hẳn, ngồi ngắn, ít gọi thêm; mùa thi kín chỗ thì lời.' },
+    } },
+    sac: { name: 'Sạc pin', def: 'free', opts: {
+      free: { name: 'Sạc miễn phí', note: 'Bàn có ổ điện ai cũng giành, khách học bài thích quán.' },
+      phi: { name: 'Phụ thu 5k', fee: 5000, kinds: { hoc: 0.9 }, note: 'Khách laptop ngồi bàn có ổ trả thêm {fee}. Bớt khoảng 10% khách học bài.' },
+    } },
+    sach: { name: 'Mượn sách', def: 'free', shelf: true, opts: {
+      free: { name: 'Mượn miễn phí', lose: 0.05, cost: 60000, note: 'Khách đọc sách đông nhất. Thỉnh thoảng mất một cuốn, mua bù {cost}.' },
+      coc: { name: 'Đặt cọc', kinds: { doc: 0.75 }, note: 'Không mất sách, mà ít người mượn hơn (bớt 25% khách đọc sách).' },
+      ban: { name: 'Bán sách cũ', kinds: { doc: 0.85 }, buy: 0.25, price: 35000, cost: 10000, note: 'Khách đọc sách mua lại cuốn cũ {price}. Ông Khải không vui lắm.' },
+    } },
+    khuya: { name: 'Mở khuya', def: 'thuong', opts: {
+      thuong: { name: 'Đóng 22h', close: 22, note: 'Quán mở 7h – 22h, khỏi tốn điện khuya.' },
+      muon: { name: 'Mở tới 23h', close: 23, monthly: 200000, note: 'Thêm một giờ khách học khuya. Điện {monthly}/tháng.' },
+      thi: { name: 'Mùa thi thâu đêm', close: 23, thiClose: 24, monthly: 200000, thiMonthly: 600000, need: 500, note: 'Thường mở tới 23h; mùa thi (tháng 12, 6) mở tới khuya lắc, khách ôn thi kín bàn. Điện {monthly}/tháng, tháng thi {thiMonthly}.' },
+    } },
+  },
+
   // ----- Nâng cấp từng món (Bước 6B). Như quán cơm: mỗi cấp cần bán đủ `need` món (ly + đồ ăn) và tiền. fx (Cafe.fx gộp):
   //   fame +% khách · patience khách chờ gọi món thêm mấy giây · more thêm tỉ lệ gọi thêm · pieces mở bàn rời (pieces.from) ·
   //   plug ổ điện tới cấp · wifi số laptop chạy êm · cool cấp mát (hot) · menu mở món (menu.from) · doc khách đọc sách ×doc ·
@@ -212,5 +252,10 @@ DTC.data.cafe = {
     nong: ['Nóng quá, ngồi không nổi.', 'Quán hầm ghê.'],
     gac: ['Lên gác cho yên nha mấy bà.', 'Thuê phòng học nhóm nha chị.', 'Có phòng trên gác hả, tiện ghê.'],
     gacXong: ['Xong đồ án rồi!', 'Phòng gác xịn ghê.', 'Tuần sau thuê tiếp nha chị.'],
+    luatOk: ['Dạ, cho em thêm ly nữa.', 'À đủ 2 tiếng rồi hả, em gọi thêm nè.', 'Cho em cái bánh mì que luôn.'],
+    luatBuc: ['Mới ngồi chút mà bắt gọi…', 'Thôi em về học.', 'Quán gì tính toán ghê.'],
+    gio: ['Tính giờ thì về sớm cho rẻ.', 'Ngồi vừa đủ thôi.'],
+    sachMua: ['Cuốn này bán không chị? Em lấy.', 'Sách cũ mà rẻ ghê, em mua.'],
+    khuya: ['Quán mở khuya, sướng ghê.', 'Ôn tới sáng luôn.'],
   },
 };
