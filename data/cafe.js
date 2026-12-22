@@ -10,6 +10,7 @@ DTC.data.cafe = {
   // Cảnh trong quán (js/gfx/cafe-scene.js). Toạ độ cảnh, đơn vị điểm game. Quán vẽ 0–206.
   bounds: { x0: 0, x1: 304, top: -18, bottom: 226 },
   center: 152, narrow: 240, focus: 120,
+  narrowTall: 176, focusTall: 104,  // điện thoại dọc: thấy ít nhất 176 điểm quanh quầy, hàng chờ, cửa (cảnh to hơn), kéo ngang xem bàn bên phải
 
   // Sang quán (tình huống qs-ong-khai): đã có dãy Làng ĐH đủ afterMonths tháng, đứng ở Làng ĐH từ ngày day.
   //   "Để suy nghĩ" quá maxAsk lần thì ông Khải sang cho người khác.

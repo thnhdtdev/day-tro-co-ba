@@ -7,6 +7,7 @@ DTC.data.quan = {
   bounds: { x0: 0, x1: 408, top: -18, bottom: 226 },   // quán vẽ 0–206; dư trên dưới cho thanh trên, thanh nút (vừa khít thấy hết quán)
   center: 204,                       // khung nhìn mặc định canh giữa quán
   narrow: 264, focus: 150,           // màn hình hẹp (điện thoại): thấy ít nhất 264 điểm bề ngang, khung nhìn quanh tủ cơm, hàng chờ; kéo ngang xem gian phải
+  narrowTall: 180, focusTall: 178,  // điện thoại dọc: thấy ít nhất 180 điểm quanh tủ cơm, quầy thu, cửa (cảnh to hơn), kéo ngang xem hai bên
 
   com: {
     name: 'Quán Cơm Bình Dân', short: 'Quán cơm', prop: 'kcn', lotKind: 'comBinhDan',

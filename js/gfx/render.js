@@ -22,6 +22,7 @@
   };
   const house = () => DTC.data.house;
   // Trong quán theo khu (nhìn từ trên xuống, vừa chiều cao): 'quan' quán cơm KCN · 'cafe' cà phê sách Làng ĐH (data/cafe.js)
+  const TALL = () => window.innerHeight > window.innerWidth * 1.2;   // màn hình dọc (điện thoại)
   const ROOM = () => (DTC.Render.where === 'quan' ? DTC.data.quan : DTC.Render.where === 'cafe' ? DTC.data.cafe : DTC.Render.where === 'cantin' ? DTC.data.cantin : null);
 
   let canvasEl = null, stageEl = null;
@@ -70,7 +71,7 @@
       if (ROOM()) { uiFit = Math.max(1, Math.floor(ph / C.H)); if (pw / uiFit < C.minW) uiFit = Math.max(1, Math.floor(pw / C.minW)); }
       let whole = 0;                                     // trong quán: mức thấy trọn bề ngang cả quán (thu nhỏ hết cỡ)
       if (ROOM()) {                                      // trong quán: vừa chiều cao; màn hình đủ rộng thì thấy hết bề ngang, hẹp (điện thoại) thì kéo ngang xem gian phải
-        const rw = B().x1 - B().x0, narrow = ROOM().narrow || 264;
+        const rw = B().x1 - B().x0, narrow = (TALL() && ROOM().narrowTall) || ROOM().narrow || 264;   // điện thoại dọc: quán có narrowTall thì phóng to hơn
         whole = Math.max(1, Math.floor(pw / rw));
         fit = Math.max(1, Math.min(fit, Math.max(whole, Math.floor(pw / narrow))));
         whole = Math.min(whole, fit);
@@ -107,7 +108,7 @@
       if (this.cam) { left = this.cam.cx - v.W / 2; top = this.cam.cy - v.H / 2; }
       else if (this.where === 'home') { left = DTC.data.home.center - v.W / 2; top = bot - v.H; }
       else if (this.where === 'trong') { left = DTC.data.inside.center - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }
-      else if (ROOM()) { const Qd = ROOM(); left = (v.W < b.x1 - b.x0 ? Qd.focus : Qd.center) - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }   // trong quán: hẹp thì nhìn quanh tủ cơm, hàng chờ
+      else if (ROOM()) { const Qd = ROOM(); left = (v.W < b.x1 - b.x0 ? (TALL() && Qd.focusTall) || Qd.focus : Qd.center) - v.W / 2; top = (b.top + b.bottom - v.H) / 2; }   // trong quán: hẹp thì nhìn quanh tủ cơm, hàng chờ
       else { left = D.gate.x + (D.yard.x + D.yard.w - D.gate.x) / 2 - v.W / 2; top = bot - v.H; }
       left = v.W >= b.x1 - b.x0 ? (b.x0 + b.x1 - v.W) / 2 : DTC.util.clamp(left, b.x0, b.x1 - v.W);
       top = DTC.util.clamp(top, Math.min(b.top, bot - v.H), bot - v.H);   // màn hình cao hơn cảnh: phần dư là trời
