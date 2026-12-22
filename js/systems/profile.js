@@ -77,6 +77,7 @@
         const C = DTC.Cafe;
         put(have, 'cafe', C.data.name, Math.round(C.data.buy.price * 0.8 + C.spent / 2), 'Sang lại 80% giá mua' + (C.spent ? ' + nửa tiền nâng cấp (' + C.upCount + '/' + C.upMax + ' cấp)' : ''));
       }
+      if (DTC.Cantin && DTC.Cantin.own) put(have, 'cantinCoc', 'Cọc thuê căn tin sảnh', DTC.Cantin.deposit, 'Ban quản lý toà trả lại khi thôi thuê');   // căn tin Phố TT (Bước 7A)
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
         put(have, 'hang', 'Hàng trong tiệm tạp hoá', stock, 'Tính theo giá nhập');

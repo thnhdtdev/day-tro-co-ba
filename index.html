@@ -93,6 +93,11 @@
         <button id="btn-quan-bo" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Bố trí</span></button>
         <button id="btn-quan-nguoi" class="nav-btn" type="button"><span class="px-icon lam" aria-hidden="true"></span><span class="nav-label">Người làm</span><span id="quan-nguoi-dot" class="dot" hidden>0</span></button>
       </nav>
+      <!-- Thanh dưới khi đang trong căn tin văn phòng (js/ui/cantin-panel.js) -->
+      <nav id="cantin-bar">
+        <button id="btn-cantin-out" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Ra ngoài</span></button>
+        <button id="btn-cantin-quan" class="nav-btn" type="button"><span class="px-icon coin" aria-hidden="true"></span><span class="nav-label">Quán</span></button>
+      </nav>
       <!-- Thanh dưới khi đang trong quán cà phê sách (js/ui/cafe-panel.js) -->
       <nav id="cafe-bar">
         <button id="btn-cafe-out" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Ra ngoài</span></button>
@@ -178,6 +183,11 @@
       <!-- Quán theo khu: kho nguyên liệu, nhập hàng (js/ui/quan-panel.js) -->
       <section id="quan" class="modal" hidden>
         <div id="quan-card" class="modal-card me-card mg-card sh-card"></div>
+      </section>
+
+      <!-- Căn tin văn phòng: sao, review, hôm nay, thực đơn theo buổi (js/ui/cantin-panel.js) -->
+      <section id="cantin" class="modal" hidden>
+        <div id="cantin-card" class="modal-card me-card mg-card sh-card"></div>
       </section>
 
       <!-- Quán cà phê sách: hôm nay, thực đơn, chỗ ngồi (js/ui/cafe-panel.js) -->
@@ -289,6 +299,7 @@
       'data/locals.js',
       'data/quan.js',
       'data/cafe.js',
+      'data/cantin.js',
       'data/milestone.js',
       'data/chapters.js',
       'data/story.js',
@@ -350,6 +361,7 @@
       'js/systems/quan-staff.js',
       'js/systems/cafe.js',
       'js/systems/cafe-staff.js',
+      'js/systems/cantin.js',
       'js/systems/milestone.js',
       'js/systems/contracts.js',
       'js/systems/tenants.js',
@@ -402,6 +414,8 @@
       'js/gfx/quan-scene.js',
       'js/gfx/cafe-art.js',
       'js/gfx/cafe-scene.js',
+      'js/gfx/cantin-art.js',
+      'js/gfx/cantin-scene.js',
       'js/gfx/kiosk-scene.js',
       'js/gfx/staff-scene.js',
       'js/gfx/hire-scene.js',
@@ -446,6 +460,7 @@
       'js/ui/locals-panel.js',
       'js/ui/quan-panel.js',
       'js/ui/cafe-panel.js',
+      'js/ui/cantin-panel.js',
       'js/ui/map.js',
       'js/ui/branch-card.js',
       'js/ui/kiosk-panel.js',

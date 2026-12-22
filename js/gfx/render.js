@@ -22,7 +22,7 @@
   };
   const house = () => DTC.data.house;
   // Trong quán theo khu (nhìn từ trên xuống, vừa chiều cao): 'quan' quán cơm KCN · 'cafe' cà phê sách Làng ĐH (data/cafe.js)
-  const ROOM = () => (DTC.Render.where === 'quan' ? DTC.data.quan : DTC.Render.where === 'cafe' ? DTC.data.cafe : null);
+  const ROOM = () => (DTC.Render.where === 'quan' ? DTC.data.quan : DTC.Render.where === 'cafe' ? DTC.data.cafe : DTC.Render.where === 'cantin' ? DTC.data.cantin : null);
 
   let canvasEl = null, stageEl = null;
 

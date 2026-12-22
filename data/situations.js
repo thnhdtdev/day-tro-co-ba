@@ -806,6 +806,15 @@ DTC.data.situations = [
       { label: 'Để con suy nghĩ thêm', lazy: true, effects: [{ quan: 'cho' }], result: 'Dì Năm gật gù: “Ừ, không gấp. Tháng sau dì hỏi lại nha.”' },
     ],
   },
+  // Căn tin văn phòng Bước 7A: chị Trâm giới thiệu thuê căn tin sảnh toà (js/systems/cantin.js offerCheck, thân chị Trâm từ 40, mỗi tháng một lần ở Phố TT)
+  {
+    id: 'qv-chi-tram', face: 'chiTram', title: 'Chị Trâm rủ thuê căn tin sảnh', who: 'none', scheduled: true, fixed: true,
+    say: 'Chị Trâm ghé ngang, tay cầm ly cà phê: “Ê, căn tin sảnh toà chị đang trống nè. Ban quản lý muốn người làm ăn đàng hoàng, chị nói giùm em rồi. Cọc {cantin:coc}, mỗi tháng {cantin:thue}. Có điều khách văn phòng khó tính lắm nha: chậm một chút là lên mạng chê liền. Sáng bán cà phê, trưa bán cơm, cuối tuần toà vắng hoe.”',
+    choices: [
+      { label: 'Thuê luôn chị ơi', cost: 30000000, effects: [{ cantin: 'thue' }], result: 'Chị Trâm cười tít: “Vậy mai em xuống nhận chìa khoá nha. Chị dặn bảo vệ rồi.” Căn tin sảnh Toà nhà Sao Mai giờ là của mình thuê.' },
+      { label: 'Để em suy nghĩ thêm', lazy: true, effects: [{ cantin: 'cho' }], result: 'Chị Trâm gật: “Ừ, không gấp. Tháng sau chị hỏi lại, mà đừng để lâu, nhiều người hỏi lắm.”' },
+    ],
+  },
   // Cà phê sách Bước 6A: ông Khải sang tiệm sách cũ ở Làng ĐH (js/systems/cafe.js offerCheck, mỗi tháng một lần khi mình đứng ở Làng ĐH)
   {
     id: 'qs-ong-khai', face: 'ongKhai', title: 'Ông Khải muốn sang tiệm sách', who: 'none', scheduled: true, fixed: true,
