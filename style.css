@@ -303,7 +303,6 @@ button:disabled { opacity: 0.45; cursor: default; }
 .vc-rooms, .vc-price, .me-extra { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.5px); align-items: center; margin-top: calc(var(--u) * 1px); }
 .vc-money { font-weight: 900; font-size: calc(var(--u) * 5.5px); font-variant-numeric: tabular-nums; min-width: calc(var(--u) * 38px); text-align: center; }
 .vc-fair { color: #8a6d55; font-size: calc(var(--u) * 3.8px); }
-.vc-dep { margin-top: calc(var(--u) * 2.5px); }
 .vc-actions { display: flex; gap: calc(var(--u) * 1.5px); margin-top: calc(var(--u) * 3px); }
 .vc-actions .big-btn { flex: 1; padding: 0 calc(var(--u) * 1px); font-size: calc(var(--u) * 4.5px); }
 
