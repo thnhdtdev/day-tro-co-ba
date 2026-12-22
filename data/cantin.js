@@ -203,6 +203,19 @@ DTC.data.cantin = {
     mua: { base: 40000000, upShare: 0.6, perStar: 20000000, minStar: 3.8, minUp: 4 },
   },
 
+  // ----- Gắn với người thuê dãy Phố TT (Bước 7E3, KICH-BAN-QUAN.md C8) -----
+  //   breakfast: người thuê kiểu types sáng xuống căn tin ăn (tháng này căn tin bán đủ minN món): thiếu máy lạnh / nước nóng / wifi chỉ buồn × soft;
+  //     sao từ goodStar thì vui thêm happy. visit: phần khách sáng một mình là người thuê (mặt quen trên cảnh).
+  //   view: sao căn tin từ star thì người xem phòng dãy Phố TT × mul.
+  //   leo: anh Leo (người đặc biệt dãy Phố TT) — menu tiếng Anh (qv-leo-menu, ở dãy từ afterM tháng, căn tin thuê từ ownM tháng):
+  //     nhờ anh viết (cà phê miễn phí coffee, khách nước ngoài × (1 + phần khách nước ngoài × menu.leo)) · tự dịch (menu.tu, một bài cười) · kệ (Leo buồn);
+  //     chấm điểm (qv-leo-cham, mỗi every tháng): điểm từng thứ /10, đăng blog = một bài review nặng w bài; xin khoan đăng thì Leo buồn noPost, tháng sau chấm lại.
+  tenant: {
+    breakfast: { types: ['van-phong', 'nuoc-ngoai', 'cap-doi', 'gia-dinh'], minN: 40, soft: 0.5, goodStar: 4, happy: 1, visit: 0.25 },
+    view: { star: 4.5, mul: 1.25 },
+    leo: { afterM: 1, ownM: 1, day: 4, coffee: 300000, menu: { leo: 0.5, tu: 0.25 }, every: 3, w: 3, happyMenu: 5, keMenu: -3, thanks: 2, noPost: -3 },
+  },
+
   // ----- Quán chuỗi Mây Coffee (Bước 7E2): lô cà phê mới cạnh toà (caPheMoi) về tay chuỗi sau khi mình thuê căn tin `after` tháng.
   //   Giá rẻ hơn 10% nên giành khách buổi sáng, chiều (mul theo buổi; trưa họ không có cơm). Sao căn tin từ starBeat thì khách ít bị giành hơn (beat: còn phần này).
   //   Mỗi quý (tháng lịch promoMonths) promoDays ngày đầu tháng chạy mua 1 tặng 1: khách sáng, chiều × promo.
@@ -226,6 +239,8 @@ DTC.data.cantin = {
     onTay: ['Too noisy by the door.'],
     them: ['Cho em thêm ly nữa.', 'Gọi thêm món nha.', 'Thêm cái bánh nữa.'],
     vui: ['Ngon nha.', 'Ăn xong lên làm tiếp.', 'Mai ghé tiếp.'],
+    nguoiThue: ['Chủ trọ ơi, cho em như mọi khi!', 'Sáng nào cũng xuống đây, tiện ghê.', 'Chủ trọ bán luôn căn tin hả, đỉnh!', 'Ăn sáng xong lên làm, khỏi chạy xa.'],
+    nguoiThueTay: ['Morning, landlord! The usual, please.', 'Best breakfast in the building!'],
     dong: ['Căn tin đóng cửa rồi.', 'Về thôi.'],
   },
 };

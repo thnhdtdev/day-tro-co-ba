@@ -126,6 +126,7 @@
     lead.slot = Math.min(queued().length + people.filter(x => x.state === 'in').length, QUEUE.length - 1);
     lead.path = [[DOOR.x, 182], HUB, QUEUE[lead.slot]];
     lead.max = DTC.Cantin.waitQueue;
+    if (n === 1) visitTenant(lead);
     people.push(lead);
     if (n > 1) {
       lead.grp = [lead];
@@ -137,6 +138,17 @@
         people.push(m);
       }
     }
+  }
+  // Người thuê dãy Phố TT xuống ăn sáng (Bước 7E3): mặt quen, chào chủ trọ
+  function visitTenant(p) {
+    const B = Q().tenant.breakfast;
+    if (rnd() >= B.visit || !DTC.Cantin.here || DTC.Cantin.part() !== 'sang') return;
+    const L = DTC.Tenants.list().filter(t => B.types.includes(t.type) && !people.some(o => o.tid === t.id));
+    if (!L.length) return;
+    const t = pick(L), tay = t.type === 'nuoc-ngoai';
+    p.look = JSON.parse(JSON.stringify(t.look)); p.tid = t.id;
+    if (tay) p.kind = 'tay';
+    say(p, pick(tay ? Q().lines.nguoiThueTay : Q().lines.nguoiThue), 2.6);
   }
   function reslot() { queued().forEach((p, i) => { p.slot = i; p.path = [QUEUE[Math.min(i, QUEUE.length - 1)]]; }); }
   const members = p => p.grp || [p];

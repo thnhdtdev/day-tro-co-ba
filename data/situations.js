@@ -1151,6 +1151,24 @@ DTC.data.situations = [
       { label: 'Không bán, căn tin là của em', lazy: true, effects: [{ cantin: 'muaKhong' }], result: 'Anh giám đốc nhún vai: “Tiếc ghê. Vậy mình cạnh tranh đàng hoàng nha.” Chiều đó bảng mua 1 tặng 1 bên kia treo to hơn thường lệ.' },
     ],
   },
+  // Căn tin Bước 7E3: anh Leo (người đặc biệt dãy Phố TT) với căn tin (js/systems/cantin.js leoCheck hẹn, mình đứng ở Phố TT)
+  {
+    id: 'qv-leo-menu', title: '{ai} chê menu không có tiếng Anh', who: 'any', scheduled: true, deadline: 3,
+    say: '{ai} cầm tờ menu căn tin lật qua lật lại: “Bạn tôi ở tầng 9 hỏi tôi ‘cơm gạo lứt’ là gì. Người nước ngoài trong toà nhiều lắm, menu không có tiếng Anh thì họ chỉ dám gọi cà phê thôi.”',
+    choices: [
+      { label: 'Nhờ anh viết giùm (bao cà phê một tháng)', cost: 300000, effects: [{ cantin: 'leoViet' }], result: '{ai} viết tay cả buổi tối, còn ghi chú “less sugar? just ask!”. Từ hôm sau khách nước ngoài ghé đông hơn, ai cũng khen menu dễ hiểu.' },
+      { label: 'Tự dịch bằng máy', effects: [{ cantin: 'leoDich' }], result: 'Menu mới in xong, {ai} đọc tới “Broken rice with sad egg” thì cười chảy nước mắt. Khách tây cũng cười, mà vẫn gọi được món. Có người chụp đăng mạng cho vui.' },
+      { label: 'Kệ, khách chỉ hình là được', lazy: true, effects: [{ cantin: 'leoKe' }], result: '{ai} nhún vai: “Okay…” rồi ghi gì đó vào sổ tay. Lần chấm điểm sau chắc mục menu thấp.' },
+    ],
+  },
+  {
+    id: 'qv-leo-cham', title: '{ai} chấm điểm căn tin', who: 'any', scheduled: true, deadline: 3,
+    say: '{ai} ngồi bàn sát kính cả buổi, ghi chép kỹ rồi đưa mình xem trước bài blog “Leo’s Saigon Eats”: {cantin:leoBang}. Trung bình {cantin:leoDiem}/10. “Tôi đăng tối nay nha. Khách nước ngoài trong toà đọc blog tôi hết đó.”',
+    choices: [
+      { label: 'Cảm ơn anh, cứ đăng', lazy: true, effects: [{ cantin: 'leoDang' }], result: '' },
+      { label: 'Nhờ anh khoan đăng, em sửa đã', effects: [{ cantin: 'leoKhoan' }], result: '{ai} hơi phật ý: “Blog tôi viết thật mà…” Nhưng cũng gật: tháng sau anh chấm lại. Sửa chỗ điểm thấp nhất đi.' },
+    ],
+  },
   // ----- Cà phê sách Bước 6D3: người thuê dãy Làng ĐH (js/systems/cafe.js tenantCheck / baoCheck / artCheck, { cafe: … }) -----
   {
     id: 'qs-lam-them', title: 'Xin làm thêm ở quán', who: 'none', scheduled: true, deadline: 3,

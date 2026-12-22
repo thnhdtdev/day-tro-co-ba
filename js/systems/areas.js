@@ -83,7 +83,10 @@
           : { v: thi.quiet, why: thi.name.toLowerCase() + ', hàng xóm ồn' });
       if (r.needs) {
         const miss = r.needs.filter(n => (n.shared ? DTC.Upkeep.sharedLevel(n.shared) : DTC.Upkeep.level(t.room, n.line)) < n.lv).map(n => n.why);
-        if (miss.length) out.push({ v: -r.needGrief, why: 'phố sang mà thiếu ' + miss.join(', ') });
+        if (miss.length) {
+          const soft = DTC.Cantin && DTC.Cantin.breakfast(t);   // căn tin Phố TT (Bước 7E3): sáng xuống căn tin ăn thì đỡ than
+          out.push({ v: -Math.round(r.needGrief * (soft ? DTC.data.cantin.tenant.breakfast.soft : 1)), why: 'phố sang mà thiếu ' + miss.join(', ') + (soft ? ' (sáng ăn ở căn tin sảnh nên đỡ than)' : '') });
+        }
       }
       // Tình huống khu (Bước 4B)
       if (!t.crowd && DTC.Tenants.list().some(o => o.crowd && DTC.Neighbors.adjacent(t.room, o.room))) out.push({ v: -1, why: 'phòng bên ở ghép đông người' });

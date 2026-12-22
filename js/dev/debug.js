@@ -58,7 +58,7 @@
 //                        &capcantin=2: mọi món nâng cấp lên cấp 2 (=max hết cấp), đã bán đủ món để mở (Bước 7B)
 //                        &cantinnguoi=thu,bar,bep,don: nhận sẵn người làm căn tin (=1 cả bốn · =gioi cả bốn Cao thủ · =tap cả bốn Tập sự · =xin người xin làm đợi ngoài cửa kính);
 //                          có bếp thì tự nâng bếp cấp 1 · &cantinmet=80: mệt sẵn (Bước 7C)
-//                        &chuoi: Mây Coffee đã là quán chuỗi (Bước 7E2; =km đang tuần mua 1 tặng 1) · &tinhcantin=barista (tự có barista Giỏi) | mua (sao 4,2) ·
+//                        &chuoi: Mây Coffee đã là quán chuỗi (Bước 7E2; =km đang tuần mua 1 tặng 1) · &tinhcantin=barista (tự có barista Giỏi) | mua (sao 4,2) | leo (anh Leo ở dãy, hỏi menu) | leocham (chấm điểm) ·
 //                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
@@ -868,7 +868,14 @@
             }
             if (p.tinhcantin === 'mua') x.star = Math.max(x.star, 4.2);
             if (p.tinhcantin === 'hd') C.sitOwn({ cantin: 'dealKy' }, null, null);
-            else {
+            else if (p.tinhcantin === 'leo' || p.tinhcantin === 'leocham') setTimeout(() => {   // anh Leo đã ở dãy Phố TT (Bước 7E3)
+              let t = DTC.Tenants.list().find(o => o.special && o.special.id === 'leo');
+              if (!t) { const v = DTC.Viewing.addSpecial(DTC.Specials.data('leo')); if (v) { DTC.Viewing.accept(v, v.room, DTC.House.fairPrice(v.room), true); t = DTC.Tenants.list().find(o => o.special && o.special.id === 'leo'); } }
+              if (t) t.since = s.time.m - 2;
+              if (p.tinhcantin === 'leocham') Object.assign(x.leo, { askM: s.time.m - 1, menu: x.leo.menu || 'ke', chamM: null });
+              C.leoCheck();
+            }, 700);
+            if (p.tinhcantin !== 'hd' && p.tinhcantin !== 'leo' && p.tinhcantin !== 'leocham') {
               const id = { barista: 'qv-barista', mua: 'qv-chuoi-mua', tiec: 'qv-tiec-hop', hopdong: 'qv-hop-dong', review: 'qv-review-1sao', mui: 'qv-mui', latte: 'qv-latte', matdien: 'qv-mat-dien-toa' }[p.tinhcantin] || p.tinhcantin;
               setTimeout(() => DTC.Situations.schedule(id, null, null, s.time.day + s.time.t + 0.03), 900);
             }
