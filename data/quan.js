@@ -207,11 +207,18 @@ DTC.data.quan = {
       tet: { days: 14, sell: 0.35, after: 1.1, afterDays: 14 },
       sauTet: { ban: 800000, banRate: 1.35, nguoi: 1200000, nguoiRate: 1.3, keRate: 1.15, days: 14, keDays: 7 },
       diNam: { cook: 300000, rate: 1.2, gift: 500000, giftRate: 1.05, days: 7 },
+      // Bước 4B, chị Lụa (đã mở quán cơm ở cổng dãy KCN, chuỗi sp-lua; tình huống q-lua khi mình có quán và đứng ở KCN):
+      //   'bep' về làm Phụ bếp bậc tier, lương = lương bậc đó × bepWage, khách theo chị × bepMul · 'hun' chị nấu không lương, khách × hunMul,
+      //   cuối tháng chia share lời (lỗ thì chị góp bù share) · 'comp' quán chị ở cổng giành khách × compMul, mỗi tháng chị bớt vui feud,
+      //   q-chi-lua: chị giảm giá → giảm theo war.cut · giữ giá (khách × war.rate, quán khang trang từ war.fame thì × war.fameRate) · rủ hùn (được khi giận < hunMax)
+      //   q-dau-bep(-lua): quán khác rủ Phụ bếp: tăng lương × raise · để đi · nhờ chị Lụa nấu tạm tam ngày
+      lua: { tier: 2, bepWage: 0.8, bepMul: 1.1, hunMul: 1.15, share: 0.5, compMul: 0.85, feud: 2, hunMax: 3, happy: 8,
+        war: { cut: 5000, rate: 0.8, fame: 15, fameRate: 0.95, days: 30 }, dauBep: { raise: 1.3, tam: 14 } },
       // Tên hiện trong bảng quán: [khách tăng, khách giảm, đóng cửa]
       names: { tangCa: ['Xưởng khen vụ giao suất tăng ca', 'Công nhân chê vụ giao thiếu suất'], thit: ['Thịt heo lên giá', 'Thịt heo lên giá'],
         toc: ['Khách khen chủ biết điều', 'Clip sợi tóc trong cơm'], vsOk: ['Giấy chứng nhận vệ sinh'], vsBad: ['Bị phạt vệ sinh', 'Bị phạt vệ sinh'],
         ngat: ['Tiếng quán có tâm'], ngapHom: ['Mưa ngập', 'Mưa ngập', 'Nghỉ vì ngập'], ngap: ['Vụ chở cơm vô xưởng'],
-        tet: ['Tết', 'Tết vắng khách', 'Nghỉ Tết'], sauTetQuen: ['Khách nhớ quán bán Tết'], sauTet: ['Sau Tết người mới lên'], diNam: ['Dì Năm ghé quán'] },
+        tet: ['Tết', 'Tết vắng khách', 'Nghỉ Tết'], sauTetQuen: ['Khách nhớ quán bán Tết'], sauTet: ['Sau Tết người mới lên'], diNam: ['Dì Năm ghé quán'], luaWar: ['Chị Lụa giảm giá', 'Chị Lụa giảm giá'], luaTam: ['Chị Lụa nấu tạm'] },
     },
     takeaway: 0.2,                  // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật

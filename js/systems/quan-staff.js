@@ -125,7 +125,7 @@
     },
     payLabel(id, x) {
       const job = this.info(id).name.toLowerCase() + ' quán cơm, ' + x.days + ' ngày';
-      return x.tenant ? 'Trừ tiền phòng ' + x.call + ' (' + job : 'Lương ' + x.call + ' (' + job;
+      return x.tenant && !x.lua ? 'Trừ tiền phòng ' + x.call + ' (' + job : 'Lương ' + x.call + ' (' + job;
     },
     wageFor(id, n) { const x = this.get(id); return x ? r10k(x.wage * Math.max(0, n) / days()) : 0; },
     get monthly() { return this.ids().reduce((a, id) => a + S().list[id].wage, 0); },
@@ -148,7 +148,7 @@
         else x.tired = Math.max(0, x.tired - t.rest);
         // Hôm nay: xưởng tăng ca (người thuê làm thêm) · mệt quá xin nghỉ
         if (!this.away(id)) {
-          if (x.tenant && U.chance(TN().tangCa)) { x.tcDay = d; DTC.emit('quanStaff:tangCa', { id }); }
+          if (x.tenant && !x.lua && U.chance(TN().tangCa)) { x.tcDay = d; DTC.emit('quanStaff:tangCa', { id }); }
           else if (x.tired >= t.sick && U.chance(t.sickP)) { x.sickDay = d; DTC.emit('quanStaff:sick', { id }); }
         }
         x.wasOn = !this.away(id);
@@ -170,9 +170,10 @@
         if (a > 0) DTC.Economy.add(-a, this.payLabel(id, x) + ')', 'quan', false, prop());
         x.days = 0;
         // Mệt quá cả tháng: có khi xin nghỉ hẳn
-        if (x.quitAt == null && x.tired >= t.quit && U.chance(t.quitP)) { this.fire(id); DTC.emit('quanStaff:quitTired', { id, call: x.call }); continue; }
+        if (!x.lua && x.quitAt == null && x.tired >= t.quit && U.chance(t.quitP)) { this.fire(id); DTC.emit('quanStaff:quitTired', { id, call: x.call }); continue; }
         if (x.quitAt != null && x.quitAt <= m) this.fire(id, 'nghi');
       }
+      DTC.Quan.luaSplit();                            // hùn với chị Lụa: chia lời sau khi trả lương (Bước 4B)
     },
 
     // ----- Người thuê dãy KCN xin phụ quán (tình huống q-lam-them) -----

@@ -531,6 +531,13 @@ Lô **cà phê mới** (`caPheMoi`) trên cảnh Phố TT thành **chuỗi cà p
      - **Sau Tết đông** (tháng 2): kê bàn vỉa hè 800k (+35% hai tuần) · thuê người phụ tạm 1,2tr (+30%, vắng chủ vẫn bán dù thiếu Phụ bếp / Thu ngân) · kệ (+15% một tuần).
      - **Dì Năm lên thăm** (sang quán đủ 3 tháng, một lần): mời dì nấu một bữa 300k (+20% một tuần) · biếu quà 500k (+5%) · mời trà.
      - Thử `?quan=ngoai&quannguoi=1&gio=10&tinhquan=tangca` (=thit / toc / vesinh / ngat / ngap / tet / sautet / dinam).
+   - **4B xong** (22/12/2026): **chị Lụa** (đã mở quán cơm ở cổng dãy KCN qua chuỗi sp-lua). Có quán mà quán chị còn ở cổng thì lúc mình đứng ở KCN chị ghé hỏi (q-lua, không chọn thì tháng sau hỏi lại):
+     - **Rủ về làm bếp trưởng**: chị dẹp quán cổng (dãy hết tiền mặt bằng 1,5tr), làm Phụ bếp bậc Giỏi, lương 80% (3,35tr), khách quen của chị theo qua (+10%). Đang có phụ bếp thì người đó nhường chỗ (trả đủ lương ngày làm).
+     - **Hùn 50/50**: chị dẹp quán cổng, nấu không lương, khách hai quán gộp (+15%). Cuối tháng (sau khi trả lương, không tính tiền sang quán / nâng cấp) lời thì chia chị một nửa, lỗ thì chị góp bù một nửa; bảng quán ghi lời lỗ tháng này và tháng trước.
+     - **Mỗi người một quán** (cạnh tranh): quán chị vẫn bán, dãy vẫn thu mặt bằng, mà quán mình bị giành 15% khách; mỗi tháng chị giận thêm, bớt vui. Sau một tháng có thể có **q-chi-lua** (chị giảm còn 22k): giảm theo còn 25k một tháng · giữ giá (khách −20%, quán khang trang từ 15 điểm thì chỉ −5%) · qua rủ hùn (giận chưa tới 3 tháng thì chị chịu, thành hùn).
+     - Chị Lụa nấu cho mình thì không bị xưởng tăng ca, không mệt bỏ việc; chị dọn đi thì thôi.
+     - **Quán khác rủ phụ bếp** (q-dau-bep, phụ bếp người ngoài, sang quán đủ 1 tháng): tăng lương 30% · để đi · nhờ chị Lụa nấu tạm 14 ngày (chỉ khi quán chị còn mở và chị chưa giận quá; vắng chủ quán vẫn bán).
+     - Thử `?quan=ngoai&quannguoi=1&gio=10&chilua` (chị hỏi liền) · `=bep` · `=hun` · `=comp` · `=gia` (chị giảm giá liền) · `=daubep`.
 5. Nâng cấp 5 cấp + hợp đồng xưởng.
 
 **Hai quán sau:**

@@ -28,6 +28,8 @@
   const blankDay = () => ({ n: 0, rev: 0, cost: 0, lost: 0, late: 0, het: 0, spoil: 0, shut: 0, cooked: 0, away: 0, tab: 0, so: 0, plan: 0 });
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const ST = () => DTC.Quan.data.stock;
+  const r50k = n => Math.round(n / 50000) * 50000;
+  let capital = false;                                 // đang bỏ vốn (sang quán, nâng cấp): không tính vào lời lỗ tháng (hùn chị Lụa)
 
   DTC.module('Quan', {
     newGame(s) { s.quan = { id: null, lvl: 0, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, day: blankDay(), total: { n: 0, rev: 0 }, stock: {}, order: null, hinted: false, up: {}, layout: null, trash: [], staff: { list: {} } }; },
@@ -35,8 +37,13 @@
 
     init() {
       DTC.on('day:start', () => this.dayStart());
-      DTC.on('prop:change', () => { this.offerCheck(); this.storyCheck(); });
-      DTC.on('month:start', () => this.planMonth());
+      DTC.on('prop:change', () => { this.offerCheck(); this.storyCheck(); this.luaCheck(); });
+      DTC.on('month:start', () => { this.planMonth(); this.luaMonth(); });
+      DTC.on('money:change', ({ amount, cat, prop }) => {   // lời lỗ quán tháng này (hùn chị Lụa chia đôi)
+        const p = DTC.state && DTC.state.quan;
+        if (cat === 'quan' && p && p.id && !capital && prop === this.data.prop) (p.mon = p.mon || { net: 0 }).net += amount;
+      });
+      DTC.on('quan:buy', () => setTimeout(() => this.luaCheck(), 50));
       DTC.on('month:end', () => this.planCollect());
       DTC.on('tenant:out', ({ tenant }) => { if (DTC.state.quan && DTC.state.quan.plan && DTC.Props.cur === this.data.prop) delete DTC.state.quan.plan.list[tenant.id]; });
     },
@@ -116,7 +123,7 @@
       const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
       const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = Math.max(0, (part ? Object.keys(part.tenants || {}).length : 0) - this.planCount);   // người bao cơm tháng đã có phần riêng
-      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss) * this.tabMood * this.modMul;
+      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss) * this.tabMood * this.modMul * this.luaMul;
     },
 
     // ----- Rác dưới sàn: state.quan.trash = [[x, y, kiểu]] (js/gfx/quan-scene.js xả, nhặt) -----
@@ -190,7 +197,9 @@
       const c = this.canUp(id);
       if (!c.ok) return false;
       const Q = this.data, it = this.upItem(id);
+      capital = true;
       DTC.Economy.add(-c.next.price, Q.short + ': ' + it.name.toLowerCase() + ' → ' + c.next.name.toLowerCase(), 'quan', false, Q.prop);
+      capital = false;
       S().up[id] = this.lv(id) + 1;
       DTC.emit('quan:upgrade', { id, lv: this.lv(id) });
       DTC.emit('quan:stock');
@@ -631,9 +640,132 @@
       else if (k === 'sauTetKe') this.mod('sauTet', { rate: X.sauTet.keRate }, X.sauTet.keDays);
       else if (k === 'diNamNau') { DTC.Economy.add(-X.diNam.cook, this.data.short + ': đi chợ cho dì Năm nấu một bữa', 'quan', false, this.data.prop); this.mod('diNam', { rate: X.diNam.rate }, X.diNam.days); }
       else if (k === 'diNamQua') { DTC.Economy.add(-X.diNam.gift, this.data.short + ': quà biếu dì Năm về quê', 'quan', false, this.data.prop); this.mod('diNam', { rate: X.diNam.giftRate }, X.diNam.days); }
+      else if (this.luaSit(k, who, ctx)) { /* Bước 4B */ }
       else return false;
       DTC.emit('quan:stock');
       return true;
+    },
+    // Tình huống quán bốc được không (situations.js eligible, sit.quan): đã sang quán đủ quanMonths tháng ·
+    //   lua 'comp' đang cạnh tranh với chị Lụa đủ một tháng · lua 'near' / 'far' chị Lụa có / không nấu tạm giùm được · needMuc có Phụ bếp người ngoài
+    sitOk(sit) {
+      if (!this.own || DTC.state.time.m - (S().since || 0) < (sit.quanMonths || 0)) return false;
+      const L = this.lua, x = DTC.QuanStaff && DTC.QuanStaff.get('q-muc');
+      if (sit.lua === 'comp' && !(L && L.path === 'comp' && L.feud >= 1 && this.luaStall())) return false;
+      if (sit.lua === 'near' && !this.luaFree) return false;
+      if (sit.lua === 'far' && this.luaFree) return false;
+      if (sit.needMuc && !(x && !x.lua && !x.tenant)) return false;
+      return true;
+    },
+
+    // ----- Chị Lụa (Bước 4B, data/quan.js sits.lua). state.quan.lua = { path: 'bep' | 'hun' | 'comp', tid, m, feud, last } | null -----
+    get lua() { const p = DTC.state && DTC.state.quan; return (p && p.lua) || null; },
+    // Quán cơm chị Lụa ở cổng dãy KCN (chuỗi sp-lua, Specials stalls) mà chị còn ở
+    luaStall() {
+      const sp = DTC.state && DTC.state.specials, P = DTC.Props, prop = this.data.prop;
+      const st = sp && sp.stalls ? sp.stalls.find(x => x.id === 'luaCom' && x.prop === prop) : null;
+      return st && P && P.ready && P.has(prop) && P.run(prop, () => !!DTC.Tenants.get(st.who)) ? st : null;
+    },
+    luaTenant() {
+      const st = this.luaStall(), L = this.lua, id = st ? st.who : L && L.tid, P = DTC.Props, prop = this.data.prop;
+      return id && P && P.ready && P.has(prop) ? P.run(prop, () => DTC.Tenants.get(id)) || null : null;
+    },
+    // Chị Lụa đang nấu trong quán mình (bếp trưởng hoặc hùn)
+    get luaWorking() { const x = DTC.QuanStaff && DTC.QuanStaff.ready && DTC.QuanStaff.get('q-muc'); return !!(x && x.lua); },
+    // Còn rủ chị nấu tạm / hùn được: quán cổng còn mở, chưa giận quá
+    get luaFree() { const L = this.lua; return !!this.luaStall() && (!L || (L.path === 'comp' && L.feud < this.data.sits.lua.hunMax)); },
+    // Khách theo chị Lụa: về nấu thì khách quen của chị theo qua, cạnh tranh thì bị giành
+    get luaMul() {
+      const L = this.lua, X = this.data.sits.lua;
+      if (!L) return 1;
+      if (L.path === 'bep' || L.path === 'hun') return this.luaWorking ? (L.path === 'bep' ? X.bepMul : X.hunMul) : 1;
+      return L.path === 'comp' && this.luaStall() ? X.compMul : 1;
+    },
+    // Hỏi chị Lụa (q-lua): có quán, quán chị ở cổng, mình đứng ở KCN; chưa chọn thì tháng sau hỏi lại
+    luaCheck() {
+      const p = DTC.state && DTC.state.quan, s = DTC.state;
+      if (!p || !p.id || p.lua || !DTC.Props.ready || DTC.Props.cur !== this.data.prop || p.luaAskM === s.time.m || DTC.Situations.waiting('q-lua')) return;
+      const st = this.luaStall();
+      if (!st) return;
+      p.luaAskM = s.time.m;
+      DTC.Situations.schedule('q-lua', st.who, null, s.time.day + s.time.t + 0.05);
+    },
+    // Chị về nấu cho mình: dẹp quán cổng (hết tiền mặt bằng), làm Phụ bếp; phụ bếp cũ nhường chỗ (trả đủ lương ngày làm). Trả tên phụ bếp cũ
+    luaJoin(path, t) {
+      const QS = DTC.QuanStaff, X = this.data.sits.lua, old = QS.get('q-muc'), sp = DTC.state.specials;
+      if (old) QS.fire('q-muc');
+      if (sp && sp.stalls) sp.stalls = sp.stalls.filter(x => !(x.id === 'luaCom' && x.prop === this.data.prop));
+      const pr = QS.tenantPerson(t, 'q-muc', X.tier);
+      Object.assign(pr, { lua: true, mood: 'cham', tenantMul: 1, wage: path === 'bep' ? this.luaWage : 0 });
+      QS.hire('q-muc', pr);
+      t.happy = U.clamp(t.happy + X.happy, 0, 100);
+      const L = this.lua;
+      S().lua = { path, tid: t.id, m: DTC.state.time.m, feud: L ? L.feud : 0, last: null };
+      this.unmod('luaWar');
+      DTC.emit('quan:lua', { path });
+      return old ? old.call : null;
+    },
+    get luaWage() { const X = this.data.sits.lua; return r50k(DTC.QuanStaff.info('q-muc').wage * DTC.Hire.tier(X.tier).wage * X.bepWage); },
+    // Đầu tháng: đang cạnh tranh thì chị giận thêm, bớt vui
+    luaMonth() {
+      const L = this.lua;
+      if (!L || L.path !== 'comp' || !this.luaStall()) return;
+      L.feud++;
+      const t = this.luaTenant();
+      if (t) t.happy = U.clamp(t.happy - this.data.sits.lua.feud, 0, 100);
+    },
+    // Cuối tháng (sau khi trả lương, QuanStaff.pay gọi): hùn thì chia đôi lời, lỗ thì chị góp bù một nửa
+    luaSplit() {
+      const L = this.lua, p = DTC.state && DTC.state.quan;
+      if (!p || !p.id) return;
+      const net = p.mon ? p.mon.net : 0;
+      p.mon = { net: 0 };
+      if (!L || L.path !== 'hun' || !this.luaWorking || !net) return;
+      const share = Math.round(Math.abs(net) * this.data.sits.lua.share / 10000) * 10000;
+      if (!share) return;
+      capital = true;
+      DTC.Economy.add(net > 0 ? -share : share, net > 0 ? 'Chia lời quán cơm cho chị Lụa (hùn ' + Math.round(this.data.sits.lua.share * 100) + '%)' : 'Chị Lụa góp bù lỗ quán cơm (hùn)', 'quan', false, this.data.prop);
+      capital = false;
+      L.last = { net, share: net > 0 ? share : -share, m: DTC.state.time.m };
+      DTC.emit('quan:luaSplit', L.last);
+    },
+    luaSit(k, who, ctx) {
+      const X = this.data.sits.lua, W = X.war, say = t => { if (ctx) ctx.result = t; }, QS = DTC.QuanStaff;
+      if (k === 'luaBep' || k === 'luaHun' || k === 'luaRuHun') {
+        const t = who && who.id === (this.luaStall() || {}).who ? who : this.luaTenant(), L = this.lua;
+        if (!t || !this.luaStall()) { say('Chị Lụa không còn ở dãy nữa.'); return true; }
+        if (k === 'luaRuHun' && L && L.feud >= X.hunMax) {
+          this.mod('luaWar', { rate: W.rate }, W.days);
+          say('Chị Lụa lắc đầu: “Giành khách cả mấy tháng giờ mới rủ hùn? Thôi, ai bán nấy.” Chị giảm giá tiếp, quán mình vắng hẳn tháng này.');
+          return true;
+        }
+        const old = this.luaJoin(k === 'luaBep' ? 'bep' : 'hun', t), was = old ? ' ' + old.replace(/^./, c => c.toUpperCase()) + ' (phụ bếp cũ) nhận đủ lương ngày làm rồi nghỉ.' : '';
+        say(k === 'luaBep'
+          ? 'Chị Lụa dẹp quán cổng, xách nồi qua: “Từ mai chị đứng bếp cho em.” Khách quen của chị theo qua quán mình. Lương ' + U.moneyShort(this.luaWage) + ' một tháng; dãy mất tiền mặt bằng quán cổng.' + was
+          : 'Chị Lụa dẹp quán cổng, về đứng bếp chung: “Chị lo nồi niêu, em lo mặt bằng với người làm. Cuối tháng lời chia đôi, lỗ cũng chia đôi.” Khách hai quán gộp lại một.' + was);
+        return true;
+      }
+      if (k === 'luaComp') { const st = this.luaStall(); S().lua = { path: 'comp', tid: st ? st.who : null, m: DTC.state.time.m, feud: 0, last: null }; DTC.emit('quan:lua', { path: 'comp' }); return true; }
+      if (k === 'luaGiam') { this.mod('luaWar', { price: -W.cut }, W.days); if (this.lua) this.lua.feud++; return true; }
+      if (k === 'luaGiu') {
+        const nice = this.fx.fame >= W.fame;
+        this.mod('luaWar', { rate: nice ? W.fameRate : W.rate }, W.days);
+        say(nice ? 'Mình giữ giá. Quán mình sạch đẹp, quạt mát, khách quen vẫn ghé, chỉ vài người ham rẻ qua bên chị.' : 'Mình giữ giá, nấu kỹ hơn. Mà quán mình còn cũ, khách ham rẻ kéo qua bên chị hết, tháng này vắng hẳn. (Nâng cấp quán cho khang trang thì khách quý hơn.)');
+        return true;
+      }
+      if (k === 'dauBepTang' || k === 'dauBepDi' || k === 'dauBepLua') {
+        const x = QS.get('q-muc');
+        if (!x || x.lua) { say('Phụ bếp không còn ở quán nữa.'); return true; }
+        if (k === 'dauBepTang') { x.wage = r50k(x.wage * X.dauBep.raise); say(x.call.replace(/^./, c => c.toUpperCase()) + ' cười tít: “Vậy em ở lại.” Lương mới ' + U.moneyShort(x.wage) + ' một tháng.'); return true; }
+        QS.fire('q-muc', k === 'dauBepDi' ? 'nghi' : null);
+        if (k === 'dauBepLua') {
+          this.mod('luaTam', { crew: true }, X.dauBep.tam);
+          const t = this.luaTenant();
+          if (t) t.happy = U.clamp(t.happy + 2, 0, 100);
+          say(x.call.replace(/^./, c => c.toUpperCase()) + ' qua quán kia. Chị Lụa gửi quán cổng cho chị Thắm, qua nấu giùm ' + X.dauBep.tam + ' ngày: “Lo kiếm phụ bếp mới đi nghen.” Mình đi vắng quán vẫn bán.');
+        }
+        return true;
+      }
+      return false;
     },
 
     // ----- Sang quán -----
@@ -707,6 +839,7 @@
       if (p.id) { this.spoil(); this.paydayCheck(); this.modsPrune(); this.vsCheck(); }
       this.offerCheck();
       this.storyCheck();
+      this.luaCheck();
     },
 
     // Chữ trong tình huống: {quan:gia}
@@ -714,6 +847,10 @@
       if (f === 'vsThieu') { const m = this.vsMissing(); return m.length ? 'Nhìn quanh, quán còn thiếu ' + m.join(', ') + '.' : 'Nhìn quanh, chỗ rửa, thùng rác, tủ lạnh đủ cả' + (this.trash.length > this.data.sits.veSinh.trash ? ', mỗi tội sàn còn rác.' : '.'); }
       if (f === 'giaMoi') return U.moneyShort(this.data.price + this.data.sits.thit.up);
       if (f === 'tangCa') return this.data.sits.tangCa.full;
+      if (f === 'luaLuong') return U.moneyShort(this.luaWage);
+      if (f === 'luaThay') { const x = DTC.QuanStaff.get('q-muc'); return x && !x.lua ? ', ' + x.call + ' nhường chỗ' : ''; }
+      if (f === 'muc') { const x = DTC.QuanStaff.get('q-muc'); return x ? x.call : 'phụ bếp'; }
+      if (f === 'giaCat') return U.moneyShort(this.data.price - this.data.sits.lua.war.cut);
       if (f === 'conNau') {                          // xưởng đặt suất: hôm nay còn múc được bao nhiêu phần (bếp, gạo, món mặn)
         const n = Math.max(0, Math.min(this.cookLeft, this.have('gao'), this.dishes.reduce((a, id) => a + this.have(id), 0)));
         const solo = !(DTC.QuanStaff && DTC.QuanStaff.has('q-muc')) && !this.tempCrew;

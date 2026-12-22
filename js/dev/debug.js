@@ -63,6 +63,8 @@
 //                        &baocom: bật bao cơm tháng, mọi người thuê dãy KCN đăng ký · &quantuan=40: tuần qua bán trung bình 40 phần / ngày
 //                        &chuyenquan=gap | totinh | gianh: chút nữa có chuyện ở quán (cần 2 người thuê, totinh cần một nam một nữ chưa vợ chồng)
 //                        &tinhquan=tangca | thit | toc | vesinh | ngat | ngap | tet | sautet | dinam: tình huống của quán hiện liền (Bước 4A)
+//                        &chilua: Bước 4B, người thuê đầu dãy KCN thành chị Lụa có quán cơm ở cổng, chị hỏi liền (q-lua) · =bep / =hun: chị đã về nấu
+//                        · =comp: đang cạnh tranh · =gia: cạnh tranh, chị giảm giá liền (q-chi-lua) · =daubep: quán khác rủ phụ bếp, nhờ chị nấu tạm được (cần &quannguoi)
 //   &than=60             Chương 4 Bước 4C: thân hàng xóm chính khu đó (cô Hoa / chú Lâm / chị Trâm), đi với ?day2= hoặc ?khu=
 //                        (ví dụ ?day2=tt&nguoi2=2&than=60 rồi bấm chị Trâm trước toà văn phòng; ?khu=kcn-lam-om; ?day2=dh&nguoi2=2&than=60&thang=1 mùa nhập học)
 //                        (&o=hem47: đứng hẻm 47 thì không quản lý báo tin, &ql: có quản lý bên đó gọi về · &nguoi2=n số người)
@@ -139,7 +141,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -211,6 +213,7 @@
       quantuan: q.has('quantuan') ? +(q.get('quantuan') || 40) : null,
       chuyenquan: q.get('chuyenquan'),
       tinhquan: q.get('tinhquan'),
+      chilua: q.has('chilua') ? q.get('chilua') || 'hoi' : null,
       o: q.get('o'),
       nguoi2: num('nguoi2'),
       bando: q.has('bando'),
@@ -816,6 +819,20 @@
           if (p.tinhquan) {                             // &tinhquan=tangca: tình huống quán hiện liền
             const id = { tangca: 'q-tang-ca', thit: 'q-gia-thit', toc: 'q-toc', vesinh: 'q-ve-sinh', ngat: 'q-ngat', ngap: 'q-mua-ngap', tet: 'q-tet', sautet: 'q-sau-tet', dinam: 'q-di-nam-ve' }[p.tinhquan] || p.tinhquan;
             setTimeout(() => DTC.Situations.schedule(id, null, null, s.time.day + s.time.t + 0.03), 800);
+          }
+          if (p.chilua) {                               // &chilua: Bước 4B chị Lụa
+            setTimeout(() => {
+              const t = DTC.Tenants.list()[0], v = p.chilua, m = s.time.m;
+              if (!t) return;
+              Object.assign(t, { name: 'Lụa', call: 'chị Lụa', gender: 'nu' });
+              s.specials.stalls = s.specials.stalls.filter(x => x.id !== 'luaCom').concat({ id: 'luaCom', prop: Q.data.prop, who: t.id, from: m, free: 0 });
+              x.lua = null; x.luaAskM = null;
+              if (v === 'bep' || v === 'hun') Q.luaJoin(v, t);
+              else if (v === 'comp' || v === 'gia') { x.lua = { path: 'comp', tid: t.id, m: m - 1, feud: 1, last: null }; if (v === 'gia') DTC.Situations.schedule('q-chi-lua', null, null, s.time.day + s.time.t + 0.03); }
+              else if (v === 'daubep') DTC.Situations.schedule('q-dau-bep-lua', null, null, s.time.day + s.time.t + 0.03);
+              else Q.luaCheck();
+              DTC.People.rebuild();
+            }, 800);
           }
           if (p.lamthem) { x.staff.askM = null; setTimeout(() => { DTC.data.quan.com.staff.tenant.ask = 1; DTC.data.quan.com.staff.tenant.day = 1; DTC.QuanStaff.askCheck(); }, 700); }   // &lamthem: người thuê KCN xin phụ quán liền
         }

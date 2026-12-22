@@ -933,6 +933,43 @@ DTC.data.situations = [
       { label: 'Mời dì ly trà rồi lo bán', lazy: true, effects: [], result: 'Dì ngồi uống trà, kể chuyện quán hồi xưa một hồi rồi đón xe về.' },
     ],
   },
+  // Quán cơm Bước 4B: chị Lụa (đã mở quán cơm ở cổng dãy KCN). q-lua hẹn khi mình có quán, đứng ở KCN (Quan.luaCheck, {ai} = chị Lụa);
+  //   q-chi-lua khi đang cạnh tranh đủ một tháng; q-dau-bep(-lua) khi Phụ bếp người ngoài bị quán khác rủ (js/systems/quan.js luaSit, sitOk)
+  {
+    id: 'q-lua', title: 'Hai quán cơm một khu', who: 'none', scheduled: true, deadline: 3,
+    say: '{ai} ghé quán, tay còn mùi hành phi: “Nghe nói em sang quán dì Năm hả? Vậy là chị em mình bán cơm chung một khu rồi. Quán chị ngoài cổng nhỏ xíu, mà khách quen cũng đông… Em tính sao, nói chị nghe thử?”',
+    choices: [
+      { label: 'Rủ chị về làm bếp trưởng ({quan:luaLuong}/tháng{quan:luaThay})', effects: [{ quan: 'luaBep' }], result: '' },
+      { label: 'Hùn với chị, chia lời 50/50{quan:luaThay}', effects: [{ quan: 'luaHun' }], result: '' },
+      { label: 'Mỗi người một quán', lazy: true, effects: [{ quan: 'luaComp' }], result: 'Chị Lụa gật đầu, cười mà mắt không cười: “Ừ, buôn có bạn, bán có phường.” Quán chị ngoài cổng vẫn bán, dãy vẫn thu mặt bằng, mà khách hai quán giành nhau từng người.' },
+    ],
+  },
+  {
+    id: 'q-chi-lua', area: 'kcn', quan: true, lua: 'comp', cooldown: 6, title: 'Chị Lụa giảm giá', who: 'none', deadline: 3,
+    say: 'Sáng ra, quán chị Lụa ngoài cổng treo tấm bìa: “CƠM SƯỜN, CƠM CÁ CHỈ 22K”. Trưa nay công nhân kéo qua bên đó nườm nượp, quán mình mới nửa giờ đã vắng.',
+    choices: [
+      { label: 'Giảm theo, còn {quan:giaCat} một tháng', effects: [{ quan: 'luaGiam' }], result: 'Bảng giá sửa lại. Khách quay về, mà phần nào cũng lời mỏng. Chị Lụa nghe tin, mặt sượng trân.' },
+      { label: 'Giữ giá, nấu cho ngon hơn', lazy: true, effects: [{ quan: 'luaGiu' }], result: '' },
+      { label: 'Qua nói chuyện hùn với chị', effects: [{ quan: 'luaRuHun' }], result: '' },
+    ],
+  },
+  {
+    id: 'q-dau-bep', area: 'kcn', quan: true, quanMonths: 1, needMuc: true, lua: 'far', cooldown: 6, title: 'Quán khác rủ phụ bếp', who: 'none', deadline: 3,
+    say: '{quan:muc} (phụ bếp) lấp ló sau bếp: “Chủ quán ơi… quán cơm tấm đầu đường rủ em qua, trả hơn chỗ mình ba chục phần trăm. Em cũng tiếc quán mình, mà nhà em đang kẹt…”',
+    choices: [
+      { label: 'Tăng lương 30% giữ lại', effects: [{ quan: 'dauBepTang' }], result: '' },
+      { label: 'Để đi, kiếm người mới', lazy: true, effects: [{ quan: 'dauBepDi' }], result: 'Mình bắt tay chúc may mắn. Quán cần phụ bếp mới (Người làm → tìm người).' },
+    ],
+  },
+  {
+    id: 'q-dau-bep-lua', area: 'kcn', quan: true, quanMonths: 1, needMuc: true, lua: 'near', cooldown: 6, title: 'Quán khác rủ phụ bếp', who: 'none', deadline: 3,
+    say: '{quan:muc} (phụ bếp) lấp ló sau bếp: “Chủ quán ơi… quán cơm tấm đầu đường rủ em qua, trả hơn chỗ mình ba chục phần trăm. Em cũng tiếc quán mình, mà nhà em đang kẹt…”',
+    choices: [
+      { label: 'Tăng lương 30% giữ lại', effects: [{ quan: 'dauBepTang' }], result: '' },
+      { label: 'Để đi, kiếm người mới', lazy: true, effects: [{ quan: 'dauBepDi' }], result: 'Mình bắt tay chúc may mắn. Quán cần phụ bếp mới (Người làm → tìm người).' },
+      { label: 'Để đi, nhờ chị Lụa nấu tạm', effects: [{ quan: 'dauBepLua' }], result: '' },
+    ],
+  },
   // ----- Chương 4 Bước 6A: anh Quân hỏi mua dãy hẻm 47 (js/systems/milestone.js, { mg: … }). Hẻm 47 không bán được: bấm Bán thì có người can -----
   {
     id: 'c4-moi-gioi', face: 'anhQuan', title: 'Anh Quân trả giá thật', who: 'none', scheduled: true,

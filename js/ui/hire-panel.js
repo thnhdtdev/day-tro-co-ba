@@ -83,7 +83,8 @@
     line.appendChild(el('span', null, t >= T.sick ? 'mệt lả, làm chậm hẳn, dễ xin nghỉ' + (t >= T.quit ? ', cuối tháng có khi nghỉ luôn' : '') : t >= T.slow ? 'hơi đuối, làm chậm lại' : 'còn khoẻ'));
     mid.appendChild(line);
     const off = QS.offDays(id), bits = [];
-    if (w.tenant) bits.push('người thuê dãy KCN làm thêm, có bữa xưởng tăng ca không tới');
+    if (w.lua) bits.push(DTC.Quan.lua && DTC.Quan.lua.path === 'hun' ? 'chị Lụa hùn quán: không lương, cuối tháng chia đôi lời lỗ, khách quen của chị theo qua' : 'chị Lụa về làm bếp trưởng: khách quen của chị theo qua');
+    else if (w.tenant) bits.push('người thuê dãy KCN làm thêm, có bữa xưởng tăng ca không tới');
     bits.push(off.length ? 'nghỉ tuần các ngày ' + off.join(', ') : 'không có ngày nghỉ, làm cả tháng');
     if (why) bits.push('hôm nay ' + QS.awayText(id));
     mid.appendChild(el('div', 'rp-note', cap(bits.join(' · ')) + '.'));
@@ -96,7 +97,7 @@
   function worker(r, w) {
     const Hr = H(), row = el('div', 'up-row'), mid = el('div', 'rp-mid'), m = DTC.state.time.m;
     row.appendChild(pic(Hr.lookOf(r.id)));
-    mid.appendChild(el('div', 'rp-name', cap(w.call) + (w.known ? ' (người quen)' : '') + ' · ' + Hr.stars(w.tier) + ' ' + Hr.tier(w.tier).name + ' · ' + k(w.wage) + '/tháng' + (w.tenant ? ' (trừ tiền phòng)' : '')));
+    mid.appendChild(el('div', 'rp-name', cap(w.call) + (w.known ? ' (người quen)' : '') + ' · ' + Hr.stars(w.tier) + ' ' + Hr.tier(w.tier).name + ' · ' + (w.lua && !w.wage ? 'hùn 50/50' : k(w.wage) + '/tháng') + (w.tenant && !w.lua ? ' (trừ tiền phòng)' : '')));
     const tr = Hr.trait(w.trait);
     const bits = [Hr.mood(w.mood).name, (m - (w.since != null ? w.since : m) > 0 ? 'làm ' + (m - w.since) + ' tháng' : 'mới vô làm'), 'tháng này ' + w.days + ' ngày (' + k(Hr.wageFor(r.id, w.days)) + ')'];
     if (w.skipDay === DTC.state.time.day) bits.push('hôm nay nghỉ ngang');

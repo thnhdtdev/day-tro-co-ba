@@ -132,6 +132,15 @@
     });
     return L.length ? 'Đang có chuyện: ' + L.join(' · ') : '';
   }
+  // Chị Lụa (Bước 4B): đường đã chọn, tác dụng
+  function luaText() {
+    const L = Qn().lua, X = Qn().data.sits.lua, pc = v => Math.round(Math.abs(v - 1) * 100) + '%';
+    if (!L) return '';
+    if (L.path === 'comp') return Qn().luaStall() ? 'Cạnh tranh với quán cơm chị Lụa ngoài cổng: khách bị giành ' + pc(X.compMul) + '. Dãy vẫn thu mặt bằng quán chị. Chị giận dần mỗi tháng' + (Qn().luaFree ? ', giờ rủ hùn vẫn còn kịp.' : ', giờ rủ hùn chị không chịu nữa.') : '';
+    if (!Qn().luaWorking) return '';
+    if (L.path === 'bep') return 'Chị Lụa đứng bếp (Phụ bếp bậc Giỏi, lương ' + k(DTC.QuanStaff.get('q-muc').wage) + '): khách quen của chị theo qua, khách +' + pc(X.bepMul) + '.';
+    return 'Hùn với chị Lụa: chị nấu không lương, khách hai quán gộp lại +' + pc(X.hunMul) + '. Cuối tháng chia chị ' + Math.round(X.share * 100) + '% lời (lỗ thì chị góp bù), tính sau khi trả lương, không tính tiền nâng cấp. Tháng này tới giờ: ' + (DTC.state.quan.mon && DTC.state.quan.mon.net < 0 ? 'lỗ ' + k(-DTC.state.quan.mon.net) : 'lời ' + k((DTC.state.quan.mon && DTC.state.quan.mon.net) || 0)) + (L.last ? ' · tháng trước ' + (L.last.share > 0 ? 'chia chị ' + k(L.last.share) : 'chị góp bù ' + k(-L.last.share)) : '') + '.';
+  }
   function renderKho(card) {
     const p = DTC.state.quan, Q = Qn().data, ST = Q.stock;
     const top = el('div', 'build-box sh-top');
@@ -142,6 +151,8 @@
     top.appendChild(st);
     const mods = modsText();
     if (mods) top.appendChild(el('div', 'hd-perk', mods));
+    const lua = luaText();
+    if (lua) top.appendChild(el('div', 'hd-perk' + (Qn().lua.path === 'comp' ? ' sv-warn' : ' on'), lua));
     const d = p.day;
     top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.n + ' phần' + (d.away ? ' (người làm bán giùm ' + d.away + ')' : '') + ' · thu ' + k(d.rev) + ' · nhập ' + k(d.cost) + (d.lost ? ' · ' + d.lost + ' khách bỏ đi' + (d.het ? ' (' + d.het + ' vì hết món)' : '') : '') + (d.spoil ? ' · hư ' + d.spoil + ' phần' : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' khách gặp cửa đóng' : '') + (d.tab ? ' · ghi sổ ' + d.tab + ' phần' : '') + (d.so ? ' · ' + d.so + ' khách không được ghi sổ nên bỏ đi' : '') + (d.plan ? ' · bao cơm ' + d.plan + ' phần' : '')));
     top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Qn().perDay) + ' khách mỗi ngày nếu đứng bán cả ngày (trưa 11h – 12h30 đông nhất). Bếp nấu tối đa ' + Qn().cookCap + ' phần một ngày' + (d.cooked ? ' (hôm nay đã nấu ' + d.cooked + ')' : '') + '. Người thuê dãy KCN càng đông, quán càng khang trang thì khách càng nhiều.'));
@@ -370,7 +381,7 @@
     },
     init() {
       DTC.Render.layer('quan-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday', 'quan:plan', 'quan:lunch', 'quan:mod']);
+      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday', 'quan:plan', 'quan:lunch', 'quan:mod', 'quan:lua']);
       $('quan').addEventListener('click', e => { if (e.target.id === 'quan') close(); });
       $('btn-quan-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-quan-kho').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'kho') close(); else open('kho'); });
@@ -399,6 +410,7 @@
         if (o.how === 'pay') DTC.UI.toast('📒 Ngày lương: quán cơm thu sổ nợ. ' + Qn().settleText(o), 6000);
       });
       DTC.on('quan:vs', ({ text }) => DTC.UI.toast('🧾 ' + text, 6500));
+      DTC.on('quan:luaSplit', ({ net, share }) => DTC.UI.toast(share > 0 ? '🍲 Quán cơm tháng này lời ' + k(net) + ', chia chị Lụa ' + k(share) + ' (hùn).' : '🍲 Quán cơm tháng này lỗ ' + k(-net) + ', chị Lụa góp bù ' + k(-share) + ' (hùn).', 6000));
       DTC.on('quan:plan', ({ on, joined }) => { if (on) DTC.UI.toast(joined ? '🍱 ' + joined + ' người thuê dãy KCN đăng ký bao cơm tháng ở quán.' : 'Đang nhận bao cơm tháng. Chưa ai đăng ký, đầu tháng sau hỏi lại.', 4500); });
       DTC.on('quan:lunch', ({ miss, shut }) => { if (miss) DTC.UI.toast('🍱 Trưa nay ' + miss + ' người bao cơm phải nhịn: ' + (shut ? 'quán đóng cửa (mình không đứng quán, thiếu người làm).' : 'hết món.'), 5000); });
       DTC.on('month:end', () => { if (inside()) go('day', true); });
