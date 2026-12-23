@@ -332,7 +332,7 @@ DTC.data.tasks = {
   //     now: 'chỉ số', n        chỉ số đạt n · gain: 'chỉ số', n  tăng thêm n kể từ lúc nhận việc · count: 'việc', n  làm n lần
   //     days: 'điều kiện', n    n ngày bán liền đạt (ngày quán bán ít quá thì không tính, không đứt chuỗi)
   //     months: 'điều kiện', n  n tháng liền đạt (xét cuối tháng) }
-  //   Chỉ số: quanN / cafeN / cantinN phần, ly, món đã bán · quanStaff / cafeStaff / cantinStaff số người làm · quanRank hạng quán cơm ·
+  //   Chỉ số: quanN / cafeN / cantinN phần, ly, món đã bán · quanStaff / cafeStaff / cantinStaff số người làm · quanRank / cantinRank hạng quán cơm, căn tin ·
   //           cafeGac lượt thuê phòng học nhóm · cafeUp / cantinUp số cấp đã nâng
   //   Việc: quanOrder nhập hàng · quanPaid ngày lương thu sổ không ai quỵt · quanDeal ký hợp đồng suất ăn · cafeRule đổi luật quán ·
   //         cantinGoodRv review từ 4 sao · cantinTiec nhận tiệc trà phòng họp (qv-tiec-hop)
@@ -368,6 +368,7 @@ DTC.data.tasks = {
       { id: 'ct-review', count: 'cantinGoodRv', n: 5, reward: 1500000, text: 'Có {n} review từ 4 sao' },
       { id: 'ct-nguoi', now: 'cantinStaff', n: 2, reward: 2000000, text: 'Có {n} người làm ở căn tin (nút Người làm)' },
       { id: 'ct-nang', now: 'cantinUp', n: 6, reward: 2500000, text: 'Nâng cấp căn tin đủ {n} cấp' },
+      { id: 'ct-hang', now: 'cantinRank', n: 3, reward: 3000000, text: 'Căn tin lên hạng {n}' },
       { id: 'ct-tiec', count: 'cantinTiec', n: 2, reward: 2500000, text: 'Nhận {n} tiệc trà phòng họp' },
       { id: 'ct-sao', months: 'cantinStar', n: 1, reward: 3000000, text: 'Giữ từ 4,5 sao trọn một tháng' },
       { id: 'ct-chuoi', months: 'cantinBeat', n: 3, reward: 4000000, need: 'cantinChain', text: 'Không thua quán chuỗi một quý: {n} tháng liền không dưới 4,2 sao' },

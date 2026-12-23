@@ -430,7 +430,7 @@
     for (const s of seats) {
       if (s.t !== t) continue;
       const [x, y] = A().spot(s, t);
-      if (s.who && s.who.state === 'sit' && s.who.item) A().food(g, x - 1, y - 1, DTC.Cantin.item(s.who.item));
+      if (s.who && s.who.state === 'sit' && s.who.item) A().food(g, x - 1, y - 1, DTC.Cantin.item(s.who.item), true);
       else if (s.dirty) A().dirty(g, x, y - 1);
     }
   }

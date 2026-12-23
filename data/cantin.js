@@ -59,6 +59,10 @@ DTC.data.cantin = {
     capu:     { name: 'Cappuccino', price: 55000, cost: 14000, parts: ['sang', 'chieu'], need: ['may', 1], like: { di: 0.15, tra: 0.2, tay: 0.35 }, look: 'ly', color: '#b8906a' },
     daXay:    { name: 'Cà phê đá xay', price: 59000, cost: 15000, parts: ['trua', 'chieu'], need: ['may', 2], like: { di: 0.2, tra: 0.25, tay: 0.15 }, look: 'ly', color: '#a87a5a' },
     miY:      { name: 'Mì Ý sốt bò', price: 85000, cost: 32000, parts: ['trua'], need: ['bep', 1], like: { an: 0.25, di: 0.05, tay: 0.35 }, look: 'dia', color: '#d0603a' },
+    flatWhite: { name: 'Flat white', price: 62000, cost: 15000, parts: ['sang', 'trua', 'chieu'], need: ['may', 3], like: { di: 0.15, tra: 0.25, tay: 0.45 }, look: 'ly', color: '#d6b08a' },
+    dacSan:   { name: 'Cà phê đặc sản pha tay', price: 75000, cost: 18000, parts: ['sang', 'chieu'], need: ['may', 4], like: { di: 0.1, tra: 0.3, tay: 0.4 }, look: 'ly', color: '#6a3a22' },
+    comGa:    { name: 'Cơm gà Hải Nam', price: 75000, cost: 29000, parts: ['trua'], need: ['bep', 3], like: { an: 0.35, di: 0.15, tay: 0.3 }, look: 'hop', color: '#f2d08a' },
+    boLucLac: { name: 'Bò lúc lắc', price: 95000, cost: 38000, parts: ['trua'], need: ['bep', 4], like: { an: 0.3, tay: 0.35 }, look: 'dia', color: '#8a3a2a' },
     traOlong: { name: 'Trà ô long', price: 39000, cost: 9000, parts: ['chieu'], like: { tra: 0.4, di: 0.2, tay: 0.25 }, look: 'ly', color: '#c9a04a' },
     banhNgot: { name: 'Bánh ngọt', price: 45000, cost: 16000, parts: ['chieu'], more: { up: 'tu', lv: 2, parts: ['sang', 'trua', 'toi'] }, like: { tra: 0.35, di: 0.15, tay: 0.3 }, look: 'dia', color: '#f2c8d0' },
     comHop:   { name: 'Cơm hộp mang về', price: 55000, cost: 22000, parts: ['toi'], more: { up: 'tu', lv: 1, parts: ['trua', 'chieu'] }, like: { di: 0.6, tay: 0.2 }, look: 'hop', color: '#e8a05a' },
@@ -102,12 +106,22 @@ DTC.data.cantin = {
   place: { viewP: { doi: 0.3, cao: 0.1 }, noisyP: { doi: 0.18, cao: 0 } },
   // Gọi thêm: khách ngồi bàn đôi / sofa ngồi được nửa buổi thì có khi ra quầy gọi thêm một món (tự trả tiền, mình khỏi làm)
   more: { doi: 0.25, sofa: 0.45, cao: 0 },
-  box: { cost: 2000 },               // hộp giấy, ly giấy: mỗi món tốn thêm
+  box: { cost: [0, 2000, 3000, 3000] },   // hộp đựng (cấp fx.box): mỗi món tốn thêm · 1 hộp giấy · 2 hộp bã mía in logo · 3 thêm ly sứ, khay gỗ cho khách ngồi
 
   // ----- Nâng cấp từng món (Bước 7B, như cà phê sách): mỗi cấp cần bán đủ `need` món và tiền. fx (Cantin.fx gộp):
   //   fame +% khách · patience khách thấy nhanh hơn (cộng giây vào fast / slow) · waitQ khách chịu đứng hàng thêm giây · more cộng tỉ lệ gọi thêm ·
-  //   khen cộng tỉ lệ khen · pieces mở bàn rời · may / bep / tu: cấp máy pha, bếp, tủ (mở món theo menu need / more) · box hộp giấy.
+  //   khen cộng tỉ lệ khen · pieces mở bàn rời · may / bep / tu: cấp máy pha, bếp, tủ (mở món theo menu need / more) · box cấp hộp đựng (box.cost) ·
+  //   take khách mang đi thấy nhanh hơn thêm (tủ tự lấy) · away cộng phần khách lúc vắng chủ (× (1 + away)).
   //   Căn tin thuê nên đồ nâng cấp là của mình; thôi thuê thì bán lại nửa giá (Tài sản).
+  // Hạng căn tin 1–5 (như hai quán kia): đủ số cấp đã nâng (mọi món cộng lại), số món đã bán và sao (Phố TT khó tính nên cần sao).
+  //   Đã lên hạng thì giữ (sao rớt sau đó không mất hạng). Cấp có `rank` phải đủ hạng mới nâng. Sân thượng tối cần hạng 3 (làm sau).
+  rank: [
+    { name: 'Căn tin sảnh mới mở', up: 0, n: 0, star: 0 },
+    { name: 'Căn tin quen của toà', up: 4, n: 300, star: 0 },
+    { name: 'Điểm hẹn dân văn phòng', up: 10, n: 800, star: 3.8 },
+    { name: 'Căn tin có tiếng Phố TT', up: 17, n: 1500, star: 4 },
+    { name: 'Căn tin số một Phố TT', up: 25, n: 2500, star: 4.3 },
+  ],
   up: [
     { id: 'ban', name: 'Bàn ghế', desc: 'Thêm bàn rời (bấm Bố trí để kéo qua ô khác). Bàn cao: ăn nhanh, quay vòng. Bàn 2 người, sofa: ngồi lâu mà hay gọi thêm.', levels: [
       { name: '2 bàn cao + 2 bàn 2 người', fx: { pieces: 0 } },
@@ -115,36 +129,51 @@ DTC.data.cantin = {
       { name: 'Thêm bàn cao sát kính', price: 5000000, need: 150, fx: { pieces: 2 } },
       { name: 'Sofa đôi, bàn trà', price: 12000000, need: 400, fx: { pieces: 3, fame: 3 } },
       { name: 'Sofa thứ hai + bàn 2 người', price: 20000000, need: 900, fx: { pieces: 4, fame: 5 } },
+      { name: 'Ghế đẩu bọc da, mặt bàn đá', price: 18000000, need: 1300, rank: 4, fx: { pieces: 4, fame: 7, more: 0.04 } },
+      { name: 'Sofa da bò, bàn gỗ óc chó', price: 28000000, need: 2200, rank: 5, fx: { pieces: 4, fame: 9, more: 0.08 } },
     ] },
     { id: 'may', name: 'Máy pha cà phê', desc: 'Phin thì chậm, khách Việt thích. Máy espresso nhanh, đều, thêm latte, cappuccino khách nước ngoài mê.', levels: [
       { name: 'Phin nhôm, bình đun' },
       { name: 'Máy espresso một vòi (thêm latte, cappuccino 55k)', price: 18000000, need: 100, fx: { may: 1, patience: 0.5, fame: 3 } },
       { name: 'Máy hai vòi + máy xay (thêm đá xay 59k)', price: 15000000, need: 500, fx: { may: 2, patience: 1, fame: 6 } },
+      { name: 'Máy ba vòi cao cấp, vẽ latte art (thêm flat white 62k)', price: 22000000, need: 1200, rank: 3, fx: { may: 3, patience: 1.5, fame: 8, khen: 0.04 } },
+      { name: 'Máy rang mini, quầy pha tay (thêm cà phê đặc sản 75k)', price: 32000000, need: 2200, rank: 5, fx: { may: 4, patience: 2, fame: 11, khen: 0.08 } },
     ] },
     { id: 'tu', name: 'Tủ cơm hộp', desc: 'Tủ mát giữ cơm hộp, bánh ngọt tươi: bán được cả ngày, không chỉ một buổi.', levels: [
       { name: 'Tủ kính thường' },
       { name: 'Tủ mát (cơm hộp bán từ trưa)', price: 8000000, need: 80, fx: { tu: 1, fame: 2 } },
       { name: 'Tủ mát hai cánh có đèn (bánh ngọt cả ngày)', price: 12000000, need: 400, fx: { tu: 2, fame: 4, more: 0.05 } },
+      { name: 'Tủ mở tự lấy (khách mang đi tự lấy, chỉ trả tiền)', price: 12000000, need: 900, rank: 2, fx: { tu: 3, fame: 5, more: 0.05, take: 1, away: 0.05 } },
+      { name: 'Tủ bánh kính cong trên quầy', price: 20000000, need: 1600, rank: 4, fx: { tu: 4, fame: 7, more: 0.1, take: 1.5, away: 0.08 } },
     ] },
     { id: 'bep', name: 'Bếp nhỏ', desc: 'Bếp điện có máy hút mùi (ban quản lý toà cấm mùi bay ra sảnh): cơm trưa nóng, thêm mì Ý.', levels: [
       { name: 'Chưa có bếp (cơm đặt bếp ngoài)' },
       { name: 'Bếp điện + máy hút mùi (thêm mì Ý 85k)', price: 15000000, need: 250, fx: { bep: 1, patience: 0.5, fame: 4 } },
       { name: 'Bếp đôi, nồi cơm lớn', price: 10000000, need: 700, fx: { bep: 2, patience: 1, fame: 7 } },
+      { name: 'Bếp ba lò, nồi luộc gà (thêm cơm gà Hải Nam 75k)', price: 16000000, need: 1200, rank: 3, fx: { bep: 3, patience: 1.5, fame: 9 } },
+      { name: 'Bếp khè lửa lớn, tủ hấp inox (thêm bò lúc lắc 95k)', price: 28000000, need: 2200, rank: 5, fx: { bep: 4, patience: 2, fame: 11 } },
     ] },
     { id: 'quay', name: 'Quầy order', desc: 'Thu tiền nhanh, có số gọi thì khách đứng hàng đỡ sốt ruột.', levels: [
       { name: 'Máy tính tiền cũ' },
       { name: 'Máy POS quẹt thẻ, mã QR', price: 4000000, fx: { patience: 0.5, fame: 1 } },
       { name: 'Màn hình gọi số', price: 8000000, need: 300, fx: { patience: 1, waitQ: 3, fame: 2 } },
+      { name: 'Hai máy tự gọi món trước quầy', price: 12000000, need: 900, rank: 3, fx: { patience: 1.5, waitQ: 6, fame: 3, away: 0.05 } },
+      { name: 'Quầy nhận món riêng, thẻ rung báo món', price: 18000000, need: 1600, rank: 4, fx: { patience: 2, waitQ: 8, fame: 4, away: 0.08 } },
     ] },
     { id: 'hop', name: 'Hộp đựng', desc: 'Hộp nhựa rẻ. Hộp giấy, ly giấy đắt hơn mà dân văn phòng, khách nước ngoài hay khen.', levels: [
       { name: 'Hộp nhựa, ly nhựa' },
       { name: 'Hộp giấy, ly giấy (mỗi món tốn thêm 2k)', price: 2000000, fx: { box: 1, khen: 0.1 } },
+      { name: 'Hộp bã mía in logo (mỗi món tốn thêm 3k)', price: 4000000, need: 600, rank: 2, fx: { box: 2, khen: 0.15, fame: 3 } },
+      { name: 'Ly sứ, khay gỗ cho khách ngồi', price: 8000000, need: 1400, rank: 4, fx: { box: 3, khen: 0.2, fame: 5, more: 0.04 } },
     ] },
     { id: 'trangtri', name: 'Trang trí', desc: 'Căn tin sáng sủa, xanh mát thì dân văn phòng ghé nhiều.', levels: [
       { name: 'Vài chậu cây' },
       { name: 'Đèn thả, cây để bàn', price: 3000000, fx: { fame: 3 } },
       { name: 'Ốp gỗ, logo phát sáng', price: 8000000, need: 300, fx: { fame: 6 } },
       { name: 'Tường cây xanh, nhạc nhẹ', price: 14000000, need: 700, fx: { fame: 9 } },
+      { name: 'Rèm kính, ổ cắm dọc bậu cửa sổ', price: 14000000, need: 1200, rank: 3, fx: { fame: 11, more: 0.04 } },
+      { name: 'Đèn mây tre, chậu dây treo trần', price: 20000000, need: 1800, rank: 4, fx: { fame: 13 } },
+      { name: 'Vườn kính, chữ neon "good food good mood"', price: 28000000, need: 2600, rank: 5, fx: { fame: 15, khen: 0.04 } },
     ] },
   ],
 

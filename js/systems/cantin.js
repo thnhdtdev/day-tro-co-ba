@@ -5,6 +5,8 @@
 //   Ba buổi đổi thực đơn (part). Cuối tuần toà vắng. Sao căn tin (state.cantin.star) lên xuống theo review khách, khách theo sao (starMul).
 //   Tiền: mỗi món bán vào sổ nhóm 'quan' (gộp dòng trong ngày), vốn trừ lúc bán (không tự nhập hàng).
 //   Bước 7B: nâng cấp từng món (up, fx gộp), bàn rời kéo giữa 9 ô (pieces / slotOf / move / resetLayout), món mở theo máy / bếp / tủ.
+//   Hạng căn tin 1–5 (data/cantin.js rank, Cantin.rank / rankNow / rankInfo / rankCheck, 'cantin:rank', state.cantin.rankTop): đủ cấp đã nâng, món đã bán, sao;
+//   đã lên thì giữ. Cấp có `rank` phải đủ hạng mới nâng (canUp why 'rank'). Hộp đựng nhiều cấp (boxCost), tủ tự lấy (fx.take), vắng chủ (fx.away).
 //   Bước 7C: người làm (js/systems/cantin-staff.js); mình đi vắng mà Thu ngân + Barista đi làm thì bán giùm (awaySell theo lượt, ghế tính theo giờ game,
 //   review theo tay nghề người làm món). Cuối tuần người làm nghỉ theo toà: quán đóng nếu mình không đứng.
 // state.cantin = { id: null | 'sao', since, asks, askedM, hintM, gone, seenSince, star, reviews [{ s, text, tay, m, d }], up { món: cấp }, layout { bàn: ô } | null,
@@ -23,7 +25,7 @@
 //   latteMoi / latteKe / dienBan / dienNghi · Bước 7E2: barGiu / barHoc / barDi / muaBan / muaKhong · Bước 7E3: leoViet / leoDich / leoKe / leoDang / leoKhoan. Chữ: {cantin:coc} {cantin:thue} {cantin:tiecTien} {cantin:tay} {cantin:firm} {cantin:tang} {cantin:dealN} {cantin:dealGia}
 //   {cantin:chuoi} {cantin:bar} {cantin:Bar} {cantin:barBac} {cantin:barGia} {cantin:barGiu} {cantin:hoc} {cantin:muaGia} {cantin:leoBang} {cantin:leoDiem} {cantin:coffee}
 // Sự kiện: cantin:rent · cantin:sale { price, item } · cantin:lost { why } · cantin:review { s, text } · cantin:day { day } · cantin:monthly { cost }
-//          cantin:upgrade { id, lv } · cantin:layout { id, slot, other } · cantin:mod { id } · cantin:sit { k } · cantin:deal { kind 'sign' | 'miss' | 'cancel' | 'pay' | 'end', … }
+//          cantin:upgrade { id, lv } · cantin:rank { rank, name } · cantin:layout { id, slot, other } · cantin:mod { id } · cantin:sit { k } · cantin:deal { kind 'sign' | 'miss' | 'cancel' | 'pay' | 'end', … }
 //          cantin:chain (chuỗi về) · cantin:promo (đầu đợt mua 1 tặng 1) · cantin:sold { price } · cantin:barStudy { call }
 (function () {
   const U = DTC.util;
@@ -155,7 +157,7 @@
     },
     // Bán món id: tiền vô, vốn ra (gộp dòng trong ngày)
     sell(id, n = 1) {
-      const p = S(), Q = D(), x = this.item(id), price = x.price * n, cost = (x.cost + (this.fx.box ? Q.box.cost : 0)) * n;
+      const p = S(), Q = D(), x = this.item(id), price = x.price * n, cost = (x.cost + this.boxCost) * n;
       DTC.Economy.add(price, Q.short + ': bán đồ ăn, nước', 'quan', true, Q.prop);
       DTC.Economy.add(-cost, Q.short + ': vốn món', 'quan', true, Q.prop);
       p.day.n += n; p.day.rev += price; p.day.cost += cost; p.total.n += n; p.total.rev += price;
@@ -165,8 +167,10 @@
     guest(n) { const p = S(); p.day.guests += n; p.total.guests += n; },
     note(k, n = 1) { const d = S().day; d[k] = (d[k] || 0) + n; if (['full', 'wait'].includes(k)) DTC.emit('cantin:lost', { why: k }); },
     // Ngưỡng chờ của khách kiểu kind (cộng nâng cấp: máy pha, bếp, quầy làm khách thấy nhanh hơn)
-    fastOf(kind) { return D().kinds[kind].fast + this.fx.patience - this.dealSlow; },
-    slowOf(kind) { return D().kinds[kind].slow + this.fx.patience - this.dealSlow; },
+    fastOf(kind) { const f = this.fx; return D().kinds[kind].fast + f.patience + (kind === 'di' ? f.take : 0) - this.dealSlow; },
+    slowOf(kind) { const f = this.fx; return D().kinds[kind].slow + f.patience + (kind === 'di' ? f.take : 0) - this.dealSlow; },
+    // Tiền hộp đựng mỗi món theo cấp Hộp đựng
+    get boxCost() { const c = D().box.cost; return c[this.fx.box] || 0; },
     // Đang giao cơm hợp đồng: buổi trưa bếp bận, khách thường thấy chậm hơn
     get dealSlow() { return this.ready && S().deal && this.part() === 'trua' ? D().sits.deal.slow : 0; },
     get waitQueue() { return D().waitQueue + this.fx.waitQ; },
@@ -195,21 +199,22 @@
     get spent() { return this.ups.reduce((a, it) => a + it.levels.slice(1, this.lv(it.id) + 1).reduce((b, l) => b + (l.price || 0), 0), 0); },
     // Tác dụng gộp (cộng: fame, patience, waitQ, more, khen · lấy lớn nhất: còn lại)
     get fx() {
-      const out = { fame: 0, patience: 0, waitQ: 0, more: 0, khen: 0, pieces: 0, may: 0, bep: 0, tu: 0, box: 0 };
+      const out = { fame: 0, patience: 0, waitQ: 0, more: 0, khen: 0, take: 0, away: 0, pieces: 0, may: 0, bep: 0, tu: 0, box: 0 };
       if (!this.ready) return out;
       for (const it of D().up) {
         const f = (it.levels[this.lv(it.id)] || {}).fx || {};
         for (const [k, v] of Object.entries(f)) {
-          if (['fame', 'patience', 'waitQ', 'more', 'khen'].includes(k)) out[k] += v;
+          if (['fame', 'patience', 'waitQ', 'more', 'khen', 'take', 'away'].includes(k)) out[k] += v;
           else out[k] = Math.max(out[k], v);
         }
       }
       return out;
     },
-    // Lên cấp kế được không: { ok, why ('max' | 'need' | 'money'), next, need }
+    // Lên cấp kế được không: { ok, why ('max' | 'rank' | 'need' | 'money'), next, need, rank }
     canUp(id) {
       const it = this.upItem(id), n = this.lv(id), next = it && it.levels[n + 1];
       if (!next) return { ok: false, why: 'max' };
+      if ((next.rank || 0) > this.rank) return { ok: false, why: 'rank', next, rank: next.rank };   // cần hạng căn tin
       if ((next.need || 0) > S().total.n) return { ok: false, why: 'need', next, need: next.need };
       if (DTC.state.money < next.price) return { ok: false, why: 'money', next };
       return { ok: true, next };
@@ -222,7 +227,24 @@
       S().up[id] = this.lv(id) + 1;
       tablesKey = '';
       DTC.emit('cantin:upgrade', { id, lv: this.lv(id) });
+      this.rankCheck();
       return true;
+    },
+    // ----- Hạng căn tin (data/cantin.js rank): 1–5 theo số cấp đã nâng, số món đã bán và sao; đã lên thì giữ (state.cantin.rankTop) -----
+    rankNow() {
+      const R = D().rank, up = this.upCount, n = S().total.n, st = S().star;
+      let r = 1;
+      for (let i = 1; i < R.length; i++) if (up >= R[i].up && n >= R[i].n && st >= (R[i].star || 0)) r = i + 1; else break;
+      return r;
+    },
+    get rank() { return this.own ? Math.max(this.rankNow(), S().rankTop || 1) : 0; },
+    rankInfo(r = this.rank) { return D().rank[r - 1] || null; },
+    // Lên hạng thì báo 'cantin:rank' (rankTop: hạng cao nhất đã lên; ván cũ ghi lặng lẽ)
+    rankCheck(quiet) {
+      if (!this.own) return;
+      const p = S(), r = this.rankNow(), seen = p.rankTop;
+      if (seen == null || quiet) { p.rankTop = Math.max(seen || 1, r); return; }
+      if (r > seen) { p.rankTop = r; DTC.emit('cantin:rank', { rank: r, name: this.rankInfo(r).name }); }
     },
 
     // Khách ước mỗi ngày (lượt) nếu mình đứng quán từ lúc mở tới lúc đóng, ngày thường
@@ -259,7 +281,7 @@
     get awayMul() {
       if (!this.crewOk) return 0;
       const A = D().away, CS = DTC.CantinStaff, e = CS.eff('v-bar'), et = CS.eff('v-thu');
-      return A.mul * (1 - A.bar + A.bar * e) * (1 - A.thu + A.thu * Math.min(1.3, et)) * (CS.has('v-don') ? 1 : A.noDon);
+      return A.mul * (1 - A.bar + A.bar * e) * (1 - A.thu + A.thu * Math.min(1.3, et)) * (CS.has('v-don') ? 1 : A.noDon) * (1 + this.fx.away);
     },
     // Không có Bếp: buổi trưa khách ăn trưa chỉ còn phần noBep
     noBepMul(kind, part) { return kind === 'an' && part === 'trua' && !(DTC.CantinStaff && DTC.CantinStaff.has('v-bep')) ? D().away.noBep : 1; },
@@ -322,7 +344,7 @@
     },
     // Lời trung bình một món khách kiểu kind chọn buổi part (theo độ thích, bỏ món không bán được)
     avgNet(kind, part, skip) {
-      const M = D().menu, box = this.fx.box ? D().box.cost : 0;
+      const M = D().menu, box = this.boxCost;
       const ids = Object.keys(M).filter(id => this.menuOn(id) && this.partsOf(id).includes(part) && (!skip || !skip.includes(id)) && (M[id].like[kind] || 0) > 0);
       const w = ids.reduce((a, id) => a + M[id].like[kind], 0) || 1;
       return ids.reduce((a, id) => a + M[id].like[kind] * (M[id].price - M[id].cost - box), 0) / w;
@@ -590,10 +612,10 @@
     get leoScore() {
       const CS = DTC.CantinStaff, b = CS && CS.get('v-bar'), lo = (this.ready && S().leo) || {};
       const items = [
-        ['Cà phê', [5, 7, 9][this.lv('may')] + (b && b.tier >= 2 ? 1 : 0)],
+        ['Cà phê', [5, 7, 9, 10, 10][this.lv('may')] + (b && b.tier >= 2 ? 1 : 0)],
         ['Tốc độ', 5 + this.lv('quay') * 1.5 + (CS && CS.has('v-thu') && CS.has('v-bar') ? 1 : 0)],
         ['Chỗ ngồi', 4 + this.lv('ban') * 0.8 + this.lv('trangtri') * 0.8],
-        ['Hộp, ly', this.lv('hop') ? 9 : 5],
+        ['Hộp, ly', [5, 9, 9, 10][this.lv('hop')]],
         ['Menu tiếng Anh', lo.menu === 'leo' ? 10 : lo.menu === 'tu' ? 7 : 3],
       ].map(([n, v]) => [n, Math.min(10, Math.round(v))]);
       return { items, avg: items.reduce((a, x) => a + x[1], 0) / items.length };
@@ -657,7 +679,7 @@
         } else DTC.emit('cantin:deal', { kind: 'miss', left: Dl.missMax - d.miss });
         return;
       }
-      const x = this.item('com'), cost = (x.cost + (this.fx.box ? D().box.cost : 0)) * d.n;
+      const x = this.item('com'), cost = (x.cost + this.boxCost) * d.n;
       DTC.Economy.add(-cost, D().short + ': vốn cơm hợp đồng ' + Dl.firm, 'quan', true, D().prop);
       d.days++; d.got += d.n; d.owed += d.n * d.price;
       p.day.n += d.n; p.day.cost += cost; p.day.deal = (p.day.deal || 0) + d.n; p.total.n += d.n;
@@ -686,6 +708,7 @@
       const p = S();
       if (p.id && (p.day.n || p.day.full || p.day.wait || p.day.shut >= 1)) DTC.emit('cantin:day', { day: Object.assign({}, p.day) });
       p.day = blankDay();
+      this.rankCheck();
       this.leoCheck();
       if (p.mods && p.mods.length) { const d = dayNo(); p.mods = p.mods.filter(x => x.until >= d); }
       this.offerCheck();

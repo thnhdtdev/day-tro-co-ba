@@ -19,6 +19,7 @@
     cafeStaff: () => size(DTC.state.cafe.staff && DTC.state.cafe.staff.list),
     cantinStaff: () => size(DTC.state.cantin.staff && DTC.state.cantin.staff.list),
     quanRank: () => DTC.Quan.rank,
+    cantinRank: () => DTC.Cantin.rank,
     cafeGac: () => DTC.state.cafe.total.gac || 0,
     cafeUp: () => DTC.Cafe.upCount,
     lauBuilt: () => (DTC.QuanLau.built ? 1 : 0),           // lầu ở ghép trên quán cơm
@@ -75,7 +76,7 @@
       DTC.on('day:start', () => { this.track(); this.sync(); });
       DTC.on('month:start', () => this.monthStart());
       DTC.on('month:end', e => this.monthEnd(e));
-      for (const ev of ['quan:buy', 'cafe:buy', 'cantin:rent', 'cantin:sold', 'quan:upgrade', 'cafe:upgrade', 'cantin:upgrade', 'quan:rank',
+      for (const ev of ['quan:buy', 'cafe:buy', 'cantin:rent', 'cantin:sold', 'quan:upgrade', 'cafe:upgrade', 'cantin:upgrade', 'quan:rank', 'cantin:rank',
         'quanStaff:change', 'cafeStaff:change', 'cantinStaff:change', 'hire:change', 'money:change', 'cafe:sale', 'cantin:sale', 'quan:sale', 'lau:build', 'lau:change', 'lau:upgrade']) DTC.on(ev, () => this.sync());
     },
 
@@ -187,7 +188,7 @@
         return { shop: p.shop, name: NAME[p.shop], text: 'Chờ: ' + fill(left[0]).toLowerCase(), show: '', ready: false, reward: left[0].reward, i: p.done.length, total: L.length, wait: true };
       }
       const have = Math.max(0, this.have(d, cur));
-      const show = cur.ready ? 'xong' : d.now === 'quanRank' ? 'hạng ' + Math.min(have, d.n) + '/' + d.n
+      const show = cur.ready ? 'xong' : d.now === 'quanRank' || d.now === 'cantinRank' ? 'hạng ' + Math.min(have, d.n) + '/' + d.n
         : (d.days || d.months) ? Math.min(have, d.n) + '/' + d.n + (d.days ? ' ngày' : ' tháng') : Math.min(have, d.n) + '/' + d.n;
       return { shop: p.shop, name: NAME[p.shop], text: fill(d), show, ready: !!cur.ready, reward: d.reward, i: p.done.length, total: L.length, months: !!d.months };
     },
