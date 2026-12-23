@@ -532,9 +532,15 @@
       const life = this.life(id), now = dayNo();
       return (S().stock[id] || []).reduce((a, l) => a + (!life || now + 1 - l.d < life ? l.n : 0), 0);
     },
-    // Gợi ý số gói cần nhập cho ngày mai (đủ khách ước thêm 10%)
+    // Phần múc sẵn mỗi ngày ngoài khách vô quán: xe giao cơm (có người dọn rửa đi giao), hợp đồng suất ăn, bao cơm tháng
+    get fixedDay() {
+      const QS = DTC.QuanStaff, C = this.data.cart;
+      const cart = this.fx.deliver && ((QS && QS.ready && QS.has('q-don')) || this.tempCrew) ? this.fx.deliver * (C.demand[0] + C.demand[1]) / 2 : 0;
+      return cart + this.deals.reduce((a, d) => a + d.n, 0) + (this.plan.on ? this.planCount : 0);
+    },
+    // Gợi ý số gói cần nhập cho ngày mai (đủ khách ước + phần múc sẵn, thêm 10%)
     suggest(scale = 1) {
-      const need = this.perDay * scale * 1.1, out = {};
+      const need = Math.min(this.cookCap, this.perDay * scale + this.fixedDay) * 1.1, out = {};
       for (const id of this.items) {
         const x = this.item(id), share = x.dish ? x.like : 1;
         const want = Math.ceil(need * share) - this.fresh(id) - this.pending(id);

@@ -135,7 +135,7 @@ DTC.data.quan = {
       { id: 'xe', name: 'Xe giao cơm', desc: 'Trước giờ trưa người dọn rửa đẩy xe chở cơm vô tận cổng xưởng bán, không chiếm bàn. Hôm nào không có người dọn rửa thì xe nằm nhà.', levels: [
         { name: 'Chưa có xe giao' },
         { name: 'Xe đẩy inox có dù', price: 6000000, need: 400, rank: 3, fx: { deliver: 15 } },
-        { name: 'Xe ba gác máy, thùng giữ nóng', price: 15000000, need: 1000, rank: 4, fx: { deliver: 35, fame: 2 } },
+        { name: 'Xe ba gác máy, thùng giữ nóng', price: 15000000, need: 1000, rank: 4, fx: { deliver: 25, fame: 2 } },
       ] },
     ],
     // Hạng quán (Bước 5A): nâng đủ bao nhiêu cấp (cộng mọi món) và bán đủ bao nhiêu phần. Hạng mở món nâng cấp (up … rank) và chuyện (hợp đồng xưởng từ hạng 4)
