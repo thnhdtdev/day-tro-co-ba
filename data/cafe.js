@@ -118,6 +118,42 @@ DTC.data.cafe = {
       { id: 'p3', name: 'Phòng nhóm 3', kind: 'nhom', seats: 6, price: 15000, x: 138, w: 64, open: 8000000 },
       { id: 'hop', name: 'Phòng họp', kind: 'hop', seats: 8, price: 30000, x: 204, w: 78, open: 20000000, rank: 4 },
     ],
+    // Nâng cấp từng phòng (Bước 2 tầng 2): state.cafe.lau.up { mã phòng: { món: cấp } }, chỉ phòng đã mở. kinds: loại phòng có món này.
+    //   fx: price cộng tiền mỗi giờ · pull nhóm thích phòng hơn (cộng; phòng tốt được chọn trước, nhiều nhóm muốn lên lầu hơn) ·
+    //   sit nhóm ngồi lâu hơn (nhân) · cool máy lạnh: tháng nóng (hot.months) nhóm muốn lên lầu × hotPull[cool] · monthly tiền điện mỗi tháng
+    //   chair: kiểu ghế vẽ (cấp ghế của js/gfx/cafe-art.js chair) · lv 0 là đồ có sẵn lúc mở phòng
+    hotPull: [0.6, 1.1, 1.2],
+    ups: [
+      { id: 'lanh', name: 'Máy lạnh', kinds: ['nhom', 'hop'], desc: 'Tháng nóng phòng không máy lạnh ít nhóm chịu lên.', levels: [
+        { name: 'Quạt trần' },
+        { name: 'Máy lạnh treo tường', price: 6000000, monthly: 250000, fx: { cool: 1, price: 2000 } },
+        { name: 'Máy lạnh inverter, máy lọc không khí', price: 9000000, monthly: 200000, rank: 4, fx: { cool: 2, price: 3000, pull: 0.05 } },
+      ] },
+      { id: 'man', name: 'Trình chiếu', kinds: ['nhom'], desc: 'Nhóm đồ án cần chỗ chiếu bài, tập thuyết trình.', levels: [
+        { name: 'Bảng trắng' },
+        { name: 'TV 43 inch cắm laptop, bảng trắng có bánh xe', price: 5000000, fx: { price: 2000, pull: 0.1 } },
+        { name: 'Máy chiếu, màn chiếu kéo', price: 9000000, rank: 4, fx: { price: 4000, pull: 0.2 } },
+      ] },
+      { id: 'manHop', name: 'Màn hình họp', kinds: ['hop'], desc: 'Họp online, chiếu số liệu cho cả bàn xem.', levels: [
+        { name: 'TV 55 inch' },
+        { name: 'Màn 75 inch, camera họp online', price: 15000000, fx: { price: 6000, pull: 0.15 } },
+        { name: 'Màn hình tương tác, loa mic hội nghị', price: 25000000, rank: 5, fx: { price: 12000, pull: 0.3 } },
+      ] },
+      { id: 'ghe', name: 'Bàn ghế', kinds: ['nhom'], desc: 'Ghế êm thì nhóm ngồi lâu hơn, trả nhiều giờ hơn.', levels: [
+        { name: 'Ghế gỗ', chair: 0 },
+        { name: 'Ghế tựa có nệm, đèn bàn', price: 4000000, chair: 2, fx: { sit: 1.1, pull: 0.05 } },
+        { name: 'Ghế công thái học', price: 10000000, rank: 4, chair: 4, fx: { sit: 1.2, pull: 0.08, price: 2000 } },
+      ] },
+      { id: 'gheHop', name: 'Bàn ghế họp', kinds: ['hop'], desc: 'Ghế xịn thì họp lâu, khách sang chịu trả giá cao.', levels: [
+        { name: 'Ghế lót nệm', chair: 1 },
+        { name: 'Ghế xoay văn phòng', price: 8000000, chair: 4, fx: { sit: 1.1, pull: 0.05 } },
+        { name: 'Ghế da, bàn họp gỗ óc chó', price: 18000000, rank: 5, chair: 5, fx: { sit: 1.2, pull: 0.1, price: 6000 } },
+      ] },
+      { id: 'cach', name: 'Cách âm', kinds: ['nhom', 'hop'], desc: 'Nhóm tha hồ bàn cãi, phòng bên không nghe.', levels: [
+        { name: 'Tường thường' },
+        { name: 'Mút cách âm, cửa kính kín', price: 5000000, fx: { pull: 0.1, price: 2000 } },
+      ] },
+    ],
   },
   // ----- Trời nóng tháng 4–7 (up 'lanh'): khách bớt (rate) và ngồi ngắn lại (sit) theo cấp Quạt, máy lạnh -----
   hot: { months: [4, 5, 6, 7], rate: [0.85, 0.92, 1, 1], sit: [0.8, 0.9, 1, 1] },

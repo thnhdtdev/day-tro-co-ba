@@ -1076,6 +1076,8 @@ b.down { color: var(--bad); }
 .qu-item > .big-btn { flex: none; }
 .qu-item.on { border-color: #d9a441; box-shadow: 0 0 0 calc(var(--u) * 0.6px) #ffd166; }
 .qu-item.max { opacity: 0.85; }
+.qu-item.qu-room { background: #f6ead2; }
+.qu-item.qu-sub { margin-left: calc(var(--u) * 6px); }
 .qu-next { color: #5a4636; }
 .qu-max { flex: none; font-weight: 900; color: #3f8a46; font-size: calc(var(--u) * 3.6px); padding: 0 calc(var(--u) * 2px); }
 .qu-dots { display: inline-flex; gap: calc(var(--u) * 0.6px); vertical-align: middle; }

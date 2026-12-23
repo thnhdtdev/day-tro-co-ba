@@ -226,10 +226,12 @@
   // Tầng 2 (data/cafe.js lau): xây (hạng, tiền, mấy ngày) → các phòng, phòng chưa mở thì mở bằng tiền
   function lauBox() {
     const C = Cf(), L = C.data.lau, box = el('div', 'build-box sh-top' + (focus === 'lau' ? ' on' : ''));
+    let focusEl = null;
     box.appendChild(el('h3', null, 'Tầng 2: phòng học nhóm, phòng họp'));
+    if (C.lauBuilt) box.appendChild(el('div', 'rp-note', 'Mỗi phòng nâng riêng: máy lạnh, trình chiếu, bàn ghế, cách âm. Phòng xịn thì giá giờ cao hơn, nhóm chọn phòng xịn trước. Bấm phòng trên lầu cũng mở ra đây.'));
     const list = el('div', 'sh-items qu-list');
-    const row = (pic, name, sub, sub2, warn, label, ok, onClick) => {
-      const r = el('div', 'sh-item qu-item');
+    const row = (pic, name, sub, sub2, warn, label, ok, onClick, cls) => {
+      const r = el('div', 'sh-item qu-item' + (cls ? ' ' + cls : ''));
       const pc = el('div', 'qu-pic'); pc.appendChild(DTC.UI.pixelImage(pic, Math.min(0.75, 26 / pic.width, 20 / pic.height))); r.appendChild(pc);
       const info = el('div', 'sh-info');
       info.appendChild(el('b', null, name));
@@ -240,6 +242,7 @@
       if (label) { const b = btn('big-btn small mg-btn' + (ok ? ' green' : ''), label, onClick); b.disabled = !ok; r.appendChild(b); }
       else r.appendChild(el('span', 'qu-max', 'Có rồi'));
       list.appendChild(r);
+      return r;
     };
     const A = DTC.CafeLauArt;
     if (!C.lauBuilt) {
@@ -256,20 +259,52 @@
       if (C.lauBuilding) list.lastChild.querySelector('.qu-max').textContent = 'Đang sửa';
     } else {
       for (const r of L.rooms) {
-        const have = C.lau.rooms.includes(r.id), c = C.canOpenRoom(r.id);
-        row(A.preview(r.id), r.name, r.seats + ' ghế · ' + k(r.price) + '/giờ · ' + (r.kind === 'hop' ? 'cho nhóm họp 6–8 người (câu lạc bộ, nhóm khởi nghiệp), có màn hình lớn.' : 'bàn dài, bảng trắng, cho nhóm học, nhóm đồ án.'),
-          null, !have && c.why === 'rank' ? 'Quán lên hạng ' + c.rank + ' (' + C.rankInfo(c.rank).name + ') mới mở.' : '',
+        const have = C.lau.rooms.includes(r.id), c = C.canOpenRoom(r.id), F = C.roomFx(r);
+        const pull = Math.round((C.roomPull(r) - 1) * 100);
+        const rw = row(A.preview(r.id), r.name, r.seats + ' ghế · ' + k(have ? C.roomPrice(r) : r.price) + '/giờ · ' + (r.kind === 'hop' ? 'cho nhóm họp 6–8 người (câu lạc bộ, nhóm khởi nghiệp).' : 'cho nhóm học, nhóm đồ án.'),
+          have && (pull || F.sit > 1 || F.monthly) ? [pull ? (pull > 0 ? 'nhóm thích hơn +' + pull + '%' : 'trời nóng, nhóm ngại lên ' + pull + '%') : '', F.sit > 1 ? 'ngồi lâu ×' + String(Math.round(F.sit * 100) / 100).replace('.', ',') : '', F.monthly ? 'điện ' + k(F.monthly) + '/tháng' : ''].filter(Boolean).join(' · ') + '.' : null,
+          !have && c.why === 'rank' ? 'Quán lên hạng ' + c.rank + ' (' + C.rankInfo(c.rank).name + ') mới mở.' : '',
           have ? null : (c.why === 'rank' ? '🔒 ' : 'Mở · ') + k(r.open || 0), c.ok, () => {
             if (!C.openRoom(r.id)) return;
             DTC.Sound.play('buy');
             focus = 'lau';
             note = { text: 'Mở ' + r.name.toLowerCase() + ' trên lầu.' + (r.kind === 'hop' ? ' Nhóm họp bắt đầu tìm tới quán.' : ''), kind: 'good' };
             render();
-          });
+          }, 'qu-room');
+        if (focus === 'room:' + r.id) { rw.classList.add('on'); focusEl = rw; }
+        if (have) for (const it of C.roomUps(r)) roomUpRow(row, r, it);
       }
     }
     box.appendChild(list);
-    return { box };
+    return { box, focusEl };
+  }
+  // Một món nâng cấp của phòng r (thụt vào dưới dòng phòng)
+  function roomUpFx(it, n) {
+    const a = (it.levels[n] || {}).fx || {}, b = (it.levels[n + 1] || {}).fx || {}, nx = it.levels[n + 1] || {}, out = [];
+    const d = key => (b[key] || 0) - (a[key] || 0);
+    if (d('price') > 0) out.push('+' + k(d('price')) + '/giờ');
+    if (d('pull') > 0) out.push('nhóm thích hơn +' + Math.round(d('pull') * 100) + '%');
+    if ((b.sit || 1) > (a.sit || 1)) out.push('ngồi lâu ×' + String(b.sit).replace('.', ','));
+    if (d('cool') > 0) out.push(b.cool === 1 ? 'tháng nóng nhóm vẫn chịu lên' : 'tháng nóng đắt khách hơn');
+    if (nx.monthly) out.push('điện ' + k(nx.monthly) + '/tháng');
+    return out.join(' · ');
+  }
+  function roomUpRow(row, r, it) {
+    const C = Cf(), n = C.roomLv(r.id, it.id), max = it.levels.length - 1, cur = it.levels[n], next = it.levels[n + 1], c = C.canRoomUp(r.id, it.id);
+    const fxs = roomUpFx(it, n);
+    const rw = row(DTC.CafeLauArt.upPreview(it.id, next && c.ok ? n + 1 : n), it.name, 'Đang có: ' + cur.name + '.',
+      next ? 'Lên: ' + next.name + (fxs ? ' (' + fxs + ')' : '') + '.' : 'Đã nâng hết. ' + it.desc,
+      c.why === 'rank' ? 'Quán lên hạng ' + c.rank + ' (' + C.rankInfo(c.rank).name + ') mới mở.' : '',
+      next ? (c.why === 'rank' ? '🔒 ' : 'Nâng · ') + k(next.price) : null, c.ok, () => {
+        if (!C.roomUp(r.id, it.id)) return;
+        DTC.Sound.play('buy');
+        focus = 'room:' + r.id;
+        note = { text: r.name + ': ' + next.name.toLowerCase() + '.' + (fxs ? ' ' + fxs.charAt(0).toUpperCase() + fxs.slice(1) + '.' : ''), kind: 'good' };
+        render();
+      }, 'qu-sub');
+    rw.querySelector('b').append(' ', dots(n, max));
+    if (!next) rw.querySelector('.qu-max').textContent = 'Tối đa';
+    else if (c.why === 'money') rw.querySelector('button').title = 'Đang có ' + k(DTC.state.money) + ', thiếu ' + k(next.price - DTC.state.money);
   }
   // Hạng quán: sao, tên, lên hạng kế cần gì, mở thêm món nào
   function rankBox() {
@@ -336,6 +371,7 @@
     card.appendChild(list);
     const lb = lauBox(); card.appendChild(lb.box);
     if (focus === 'lau') focusRow = lb.box;
+    if (lb.focusEl) focusRow = lb.focusEl;
     if (focusRow && scrollTo) { const r = focusRow; scrollTo = false; requestAnimationFrame(() => r.scrollIntoView({ block: 'center' })); }
   }
   function open(t) { note = null; if (t) tab = t; render(); $('cafe').hidden = false; }

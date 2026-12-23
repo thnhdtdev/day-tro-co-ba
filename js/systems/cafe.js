@@ -5,7 +5,8 @@
 //   Tiền: mỗi ly bán vào sổ nhóm 'quan' (gộp dòng trong ngày), vốn pha chế trừ lúc bán (không tự nhập hàng).
 //   Bước 6B: nâng cấp từng món (data/cafe.js up, Cafe.fx / canUp / upgrade), bàn rời kéo giữa 6 ô (Cafe.tables / slotOf / move),
 //   phòng tầng 2 cho thuê theo giờ (fx.rooms, js/gfx/cafe-scene.js), trời nóng tháng 4–7 (Cafe.hotMul), tiền tháng wifi / điện (month:end).
-//   Tầng 2 (thay gác xép cũ, data/cafe.js lau): Cafe.lau / buildLau / lauCheck / rooms / openRoom; fx.rooms / roomPrice / hop / hopPrice tính từ phòng đang mở.
+//   Tầng 2 (thay gác xép cũ, data/cafe.js lau): Cafe.lau / buildLau / lauCheck / rooms / openRoom; fx.rooms / roomPrice / roomSit / gacMul / hop / hopPrice / hopPull / hopSit tính từ phòng đang mở.
+//   Nâng cấp từng phòng (lau.ups): Cafe.roomUps / roomLv / roomFx / roomPrice / roomPull / roomSit / canRoomUp / roomUp ('cafe:upgrade' { id: 'room', room, item, lv }).
 //   Hạng quán 1–5 (data/cafe.js rank, Cafe.rank / rankInfo / rankCheck, 'cafe:rank', state.cafe.rankSeen): cấp có `rank` phải đủ hạng mới nâng (canUp why 'rank').
 // state.cafe = { id: null | 'sach', shelf (giữ kệ sách), since (tháng sang), asks, askedM, gone, seenSince, up { món: cấp }, layout { bàn rời: ô } | null,
 //                day: { n (ly / món), guests (lượt khách ngồi), rev, cost, full (bỏ đi vì kín chỗ), wait (chờ lâu bỏ đi), pin, on (bị ồn về sớm),
@@ -40,7 +41,7 @@
   let awaySeats = [], awayRooms = [];
 
   DTC.module('Cafe', {
-    newGame(s) { s.cafe = { id: null, shelf: true, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, up: {}, layout: null, day: blankDay(), total: { n: 0, rev: 0, guests: 0 }, hinted: false, staff: { list: {}, yN: 0 }, nhacAuto: false, awayAcc: 0, rules: defRules(), mods: [], gen: false, relic: null, khaiGone: false, coHoa: false, viral: 0, art: [], artAsked: {}, artM: null, monN0: 0, lau: { built: false, until: null, rooms: [] } }; s.cafe.staff.ask = null; s.cafe.staff.askM = null; s.cafe.staff.bao = null; tablesKey = ''; awaySeats = []; awayRooms = []; },
+    newGame(s) { s.cafe = { id: null, shelf: true, since: null, asks: 0, askedM: null, gone: false, seenSince: {}, up: {}, layout: null, day: blankDay(), total: { n: 0, rev: 0, guests: 0 }, hinted: false, staff: { list: {}, yN: 0 }, nhacAuto: false, awayAcc: 0, rules: defRules(), mods: [], gen: false, relic: null, khaiGone: false, coHoa: false, viral: 0, art: [], artAsked: {}, artM: null, monN0: 0, lau: { built: false, until: null, rooms: [], up: {} } }; s.cafe.staff.ask = null; s.cafe.staff.askM = null; s.cafe.staff.bao = null; tablesKey = ''; awaySeats = []; awayRooms = []; },
     afterLoad(s) {
       if (!s.cafe) this.newGame(s);
       const p = s.cafe;
@@ -59,6 +60,7 @@
         p.lau = { built: g > 0, until: null, rooms: g ? L.slice(0, Math.min(4, g + 1)) : [] };
       }
       delete p.up.gac;
+      if (!p.lau.up) p.lau.up = {};                 // ván trước Bước 2 tầng 2: phòng chưa nâng gì
       for (const x of Object.values(p.staff.list)) { if (x.tired == null) x.tired = 0; if (x.off === undefined) x.off = null; }
       tablesKey = ''; awaySeats = []; awayRooms = [];
     },
@@ -196,14 +198,14 @@
       const busyR = k => awayRooms.filter(x => x.kind === k).length;
       if (K.needHop) {                                  // nhóm họp: chỉ phòng họp, kín thì về
         if (!fx.hop || busyR('hop') >= 1) { this.note('full', n); return; }
-        const h = Q.gac.sit[0] + rnd() * (Q.gac.sit[1] - Q.gac.sit[0]);
+        const h = (Q.gac.sit[0] + rnd() * (Q.gac.sit[1] - Q.gac.sit[0])) * fx.hopSit;
         awayRooms.push({ kind: 'hop', until: now + h * hps });
         drinks(kind, n); this.guest(n); this.gacPay(h * hps, fx.hopPrice); p.day.away++;
         return;
       }
       const wantGac = fx.rooms && (K.needGac || (K.gacP && rnd() < K.gacP * fx.gacMul));
       if (wantGac && busyR('nhom') < fx.rooms) {
-        const h = Q.gac.sit[0] + rnd() * (Q.gac.sit[1] - Q.gac.sit[0]);
+        const h = (Q.gac.sit[0] + rnd() * (Q.gac.sit[1] - Q.gac.sit[0])) * fx.roomSit;
         awayRooms.push({ kind: 'nhom', until: now + h * hps });
         drinks(kind, n); this.guest(n); this.gacPay(h * hps); p.day.away++;
         return;
@@ -264,10 +266,11 @@
       const perDay = Math.min(want, cap), share = DTC.CafeStaff ? DTC.CafeStaff.crewShare : 1;
       const n = Math.round(perDay * HP.daysPerMonth * share);
       // Phòng nhóm tầng 2: lượt muốn thuê, mỗi phòng tối đa (giờ mở / giờ ngồi) lượt một ngày
-      const gacN = Math.min(perDay * gacPer, fx.rooms * (o[1] - o[0]) / gacH) * HP.daysPerMonth * share;
-      const hopN = fx.hop ? Math.min(perDay * hopPer, (o[1] - o[0]) / gacH) * HP.daysPerMonth * share : 0;   // nhóm họp: một phòng, mỗi nhóm ~7 người
-      const hopGain = hopN * (gacH * fx.hopPrice + 7 * avg('hop', false));
-      return { n, gain: Math.round((n * gainPer + gacN * gacH * fx.roomPrice + hopGain) * 0.9 / 10000) * 10000, wages: DTC.CafeStaff ? DTC.CafeStaff.monthlyWork : 0 };
+      const roomH = Math.max(Q.gac.minH, Math.ceil(gacH * fx.roomSit)), hopH = Math.max(Q.gac.minH, Math.ceil(gacH * fx.hopSit));   // phòng nâng ghế: ngồi lâu hơn
+      const gacN = Math.min(perDay * gacPer, fx.rooms * (o[1] - o[0]) / roomH) * HP.daysPerMonth * share;
+      const hopN = fx.hop ? Math.min(perDay * hopPer, (o[1] - o[0]) / hopH) * HP.daysPerMonth * share : 0;   // nhóm họp: một phòng, mỗi nhóm ~7 người
+      const hopGain = hopN * (hopH * fx.hopPrice + 7 * avg('hop', false));
+      return { n, gain: Math.round((n * gainPer + gacN * roomH * fx.roomPrice + hopGain) * 0.9 / 10000) * 10000, wages: DTC.CafeStaff ? DTC.CafeStaff.monthlyWork : 0 };
     },
     // Giờ mở cửa: đóng theo luật Mở khuya (mùa thi thâu đêm thì tới 24h)
     get hours() {
@@ -341,7 +344,7 @@
       const K = D().kinds[k];
       let v = K.share;
       if (k === 'doc') v = this.shelf ? K.share * (this.fx.doc || 1) : 0;
-      else if (K.needHop) v = this.fx.hop ? K.share : 0;
+      else if (K.needHop) v = this.fx.hop ? K.share * this.fx.hopPull : 0;
       else if (K.needGac) v = this.fx.rooms ? K.share * this.fx.gacMul : 0;
       if (!v || !this.own) return v;
       // Mùa (kinds) và luật sạc / mượn sách (kinds)
@@ -406,9 +409,9 @@
     upItem(id) { return D().up.find(x => x.id === id); },
     lv(id) { return (DTC.state && DTC.state.cafe && DTC.state.cafe.up && DTC.state.cafe.up[id]) || 0; },
     level(id, n = this.lv(id)) { return this.upItem(id).levels[n]; },
-    get upCount() { return this.ups.reduce((a, it) => a + this.lv(it.id), 0) + this.lauLv; },
-    get upMax() { return this.ups.reduce((a, it) => a + it.levels.length - 1, 0) + 1 + D().lau.rooms.filter(r => !r.free).length; },
-    get spent() { return D().up.reduce((a, it) => a + it.levels.slice(1, this.lv(it.id) + 1).reduce((b, l) => b + (l.price || 0), 0), 0) + this.lauSpent; },
+    get upCount() { return this.ups.reduce((a, it) => a + this.lv(it.id), 0) + this.lauLv + this.roomUpCount; },
+    get upMax() { return this.ups.reduce((a, it) => a + it.levels.length - 1, 0) + 1 + D().lau.rooms.filter(r => !r.free).length + D().lau.rooms.reduce((a, r) => a + this.roomUps(r).reduce((b, it) => b + it.levels.length - 1, 0), 0); },
+    get spent() { return D().up.reduce((a, it) => a + it.levels.slice(1, this.lv(it.id) + 1).reduce((b, l) => b + (l.price || 0), 0), 0) + this.lauSpent + this.roomUpSpent; },
     // ----- Tầng 2 (data/cafe.js lau): state.cafe.lau { built, until (ngày xong), rooms [mã phòng đã mở] } -----
     get lau() { const p = DTC.state && DTC.state.cafe; return (p && p.lau) || { built: false, until: null, rooms: [] }; },
     get lauBuilt() { return this.own && this.lau.built; },
@@ -465,9 +468,50 @@
       this.rankCheck();
       return true;
     },
+    // ----- Nâng cấp từng phòng tầng 2 (data/cafe.js lau.ups): state.cafe.lau.up { mã phòng: { món: cấp } } -----
+    roomUps(r) { r = typeof r === 'string' ? this.roomData(r) : r; return D().lau.ups.filter(it => it.kinds.includes(r.kind)); },
+    roomUpItem(id) { return D().lau.ups.find(it => it.id === id); },
+    roomLv(rid, id) { const u = this.lau.up && this.lau.up[rid]; return (u && u[id]) || 0; },
+    // Tác dụng gộp của phòng: { price, pull, sit, cool, monthly, chair }
+    roomFx(r) {
+      const out = { price: 0, pull: 0, sit: 1, cool: 0, monthly: 0, chair: 0 };
+      for (const it of this.roomUps(r)) {
+        const l = it.levels[this.roomLv(r.id, it.id)] || {}, f = l.fx || {};
+        out.price += f.price || 0; out.pull += f.pull || 0; out.sit *= f.sit || 1; out.cool = Math.max(out.cool, f.cool || 0);
+        out.monthly += l.monthly || 0;
+        if (l.chair != null) out.chair = l.chair;
+      }
+      return out;
+    },
+    roomPrice(r) { return r.price + this.roomFx(r).price; },
+    // Nhóm thích phòng này cỡ nào (1 = phòng mới mở). Tháng nóng: không máy lạnh thì ít nhóm chịu lên, có máy lạnh thì đắt khách hơn
+    roomPull(r) { const f = this.roomFx(r); return (1 + f.pull) * (this.own && this.hot ? D().lau.hotPull[Math.min(2, f.cool)] : 1); },
+    roomSit(r) { return this.roomFx(r).sit; },
+    get roomUpCount() { return this.lauBuilt ? this.rooms.reduce((a, r) => a + this.roomUps(r).reduce((b, it) => b + this.roomLv(r.id, it.id), 0), 0) : 0; },
+    get roomUpSpent() { return this.lauBuilt ? this.rooms.reduce((a, r) => a + this.roomUps(r).reduce((b, it) => b + it.levels.slice(1, this.roomLv(r.id, it.id) + 1).reduce((c, l) => c + (l.price || 0), 0), 0), 0) : 0; },
+    // Lên cấp món it của phòng rid được không: { ok, why ('room' | 'max' | 'rank' | 'money'), next, rank }
+    canRoomUp(rid, id) {
+      const r = this.roomData(rid), it = this.roomUpItem(id);
+      if (!r || !it || !it.kinds.includes(r.kind) || !this.lauBuilt || !this.lau.rooms.includes(rid)) return { ok: false, why: 'room' };
+      const next = it.levels[this.roomLv(rid, id) + 1];
+      if (!next) return { ok: false, why: 'max' };
+      if ((next.rank || 0) > this.rank) return { ok: false, why: 'rank', next, rank: next.rank };
+      if (DTC.state.money < next.price) return { ok: false, why: 'money', next };
+      return { ok: true, next };
+    },
+    roomUp(rid, id) {
+      const c = this.canRoomUp(rid, id);
+      if (!c.ok) return false;
+      const r = this.roomData(rid), u = S().lau.up[rid] || (S().lau.up[rid] = {});
+      DTC.Economy.add(-c.next.price, D().short + ': ' + r.name.toLowerCase() + ', ' + c.next.name.toLowerCase(), 'quan', false, D().prop);
+      u[id] = (u[id] || 0) + 1;
+      DTC.emit('cafe:upgrade', { id: 'room', room: rid, item: id, lv: u[id] });
+      this.rankCheck();
+      return true;
+    },
     // Tác dụng gộp của mọi món ở cấp hiện tại (cộng: fame, patience, more · lấy lớn nhất: còn lại)
     get fx() {
-      const out = { fame: 0, patience: 0, more: 0, pieces: 0, plug: 0, wifi: 5, cool: 0, menu: 0, doc: 1, rooms: 0, roomPrice: 0, gacMul: 0, hop: 0, hopPrice: 0 };
+      const out = { fame: 0, patience: 0, more: 0, pieces: 0, plug: 0, wifi: 5, cool: 0, menu: 0, doc: 1, rooms: 0, roomPrice: 0, gacMul: 0, roomSit: 1, hop: 0, hopPrice: 0, hopPull: 1, hopSit: 1 };
       if (!DTC.state || !DTC.state.cafe) return out;
       for (const it of D().up) {
         if (it.shelf && !this.shelf) continue;
@@ -478,9 +522,10 @@
         }
       }
       const nh = this.rooms.filter(r => r.kind === 'nhom');           // tầng 2: phòng nhóm (rooms, giá trung bình), phòng họp (hop)
-      if (nh.length) { out.rooms = nh.length; out.roomPrice = nh.reduce((a, r) => a + r.price, 0) / nh.length; out.gacMul = D().lau.gacMul; }
+      const avg = f => nh.reduce((a, r) => a + f(r), 0) / nh.length;
+      if (nh.length) { out.rooms = nh.length; out.roomPrice = avg(r => this.roomPrice(r)); out.gacMul = D().lau.gacMul * avg(r => this.roomPull(r)); out.roomSit = avg(r => this.roomSit(r)); }
       const hp = this.rooms.find(r => r.kind === 'hop');
-      out.hop = hp ? 1 : 0; out.hopPrice = hp ? hp.price : 0;
+      if (hp) { out.hop = 1; out.hopPrice = this.roomPrice(hp); out.hopPull = this.roomPull(hp); out.hopSit = this.roomSit(hp); }
       if (S().relic === 'trung') out.fame += D().sits.sachQuy.fame;   // sách cổ ông Khải trưng ở quầy
       if ((S().art || []).some(a => a.kind === 'tranh')) out.fame += D().tenant.art.fame;   // tranh người thuê nghệ sĩ treo bán
       return out;
@@ -489,7 +534,7 @@
     get monthly() {
       if (!this.own) return 0;
       const k = this.ruleOpt('khuya');
-      return this.ups.reduce((a, it) => a + ((it.levels[this.lv(it.id)] || {}).monthly || 0), 0) + ((this.thiNow && k.thiMonthly) || k.monthly || 0);
+      return this.ups.reduce((a, it) => a + ((it.levels[this.lv(it.id)] || {}).monthly || 0), 0) + this.rooms.reduce((a, r) => a + this.roomFx(r).monthly, 0) + ((this.thiNow && k.thiMonthly) || k.monthly || 0);
     },
     // Lên cấp kế được không: { ok, why ('max' | 'need' | 'money'), next, need }
     canUp(id) {

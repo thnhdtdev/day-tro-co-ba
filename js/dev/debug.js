@@ -63,7 +63,7 @@
 //                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
-//                        &capcafe=2: mọi món nâng cấp lên cấp 2 (=max hết cấp), đã bán đủ món để mở (Bước 6B) · &hangcafe=3: đã bán đủ món cho hạng 3 · &lau: tầng 2 xong (=full mở hết phòng, nhóm đồ án + nhóm họp tới · =xay đang sửa, mai xong · =tren nhóm đồ án tới, xem tầng 2) · &gacxep: như &lau, nhóm đồ án tới liền
+//                        &capcafe=2: mọi món nâng cấp lên cấp 2 (=max hết cấp), đã bán đủ món để mở (Bước 6B) · &hangcafe=3: đã bán đủ món cho hạng 3 · &lau: tầng 2 xong (=full mở hết phòng, nhóm đồ án + nhóm họp tới · =xay đang sửa, mai xong · =tren nhóm đồ án tới, xem tầng 2) · &gacxep: như &lau, nhóm đồ án tới liền · &phong=1 (cùng &lau): mọi phòng mọi món cấp 1 (=max hết, =p1:lanh2.man1,hop:manHop2 từng món)
 //                        &cafenguoi=thu,pha,phuc,don: nhận sẵn người làm cà phê sách (=1 cả bốn · =gioi cả bốn Cao thủ · =xin bốn người xin làm đợi trước quán) · &cafemet=80: mệt sẵn (Bước 6C)
 //                        &cafeluat=ngoi:gio,sac:phi,sach:ban,khuya:thi: đặt sẵn luật quán (Bước 6D1; khuya:thi tự cho đủ món). Mùa: &thang=1 (tháng 8 nhập học), =5 (12 thi), =11 (6 thi + hè), =6 (Tết)
 //                        &tinhcafe=motly | cupdien | mic | laptop | totinh | sachquy | tiktok | thixong | cohoa: tình huống quán hiện liền (Bước 6D2; cupdien tự về tháng 12)
@@ -159,7 +159,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -230,6 +230,7 @@
       hangcafe: q.has('hangcafe') ? +q.get('hangcafe') || 3 : null,
       gacxep: q.has('gacxep'),
       lau: q.has('lau') ? q.get('lau') || '1' : null,
+      phong: q.has('phong') ? q.get('phong') || '1' : null,
       cafenguoi: q.has('cafenguoi') ? q.get('cafenguoi') || '1' : null,
       cantinnguoi: q.has('cantinnguoi') ? q.get('cantinnguoi') || '1' : null,
       cantinmet: q.has('cantinmet') ? +(q.get('cantinmet') || 80) : null,
@@ -920,6 +921,12 @@
             x.lau = v === 'xay' ? { built: false, until: DTC.state.time.m * DTC.CONFIG.time.daysPerMonth + DTC.state.time.day + 1, rooms: [] }
               : { built: true, until: null, rooms: Lr.filter(r => r.free || v === 'full').map(r => r.id) };
             if (v !== 'xay') x.total.n = Math.max(x.total.n, C.data.rank[2].n);
+            x.lau.up = {};
+            if (p.phong && v !== 'xay') for (const id of x.lau.rooms) {   // &phong=1: mọi phòng mọi món cấp 1 · =max hết cấp · =p1:lanh2.man1,hop:manHop2 từng món
+              const r = Lr.find(o => o.id === id), u = x.lau.up[id] = {};
+              for (const it of C.data.lau.ups.filter(o => o.kinds.includes(r.kind))) u[it.id] = p.phong === 'max' ? it.levels.length - 1 : /^\d$/.test(p.phong) ? Math.min(+p.phong, it.levels.length - 1) : 0;
+              if (!/^(max|\d)$/.test(p.phong)) for (const part of p.phong.split(',')) { const [rid, rest] = part.split(':'); if (rid === id && rest) for (const m of rest.split('.')) { const mm = m.match(/^([a-zA-Z]+)(\d)$/); if (mm) u[mm[1]] = +mm[2]; } }
+            }
           }
           if (p.cafenguoi) {                          // &cafenguoi=pha,phuc,don: nhận sẵn người làm (Lành nghề) · =1 cả ba · =xin ba người xin làm đợi trước quán · =gioi Cao thủ
             const H = DTC.Hire, v = p.cafenguoi, ids = v === 'xin' || v === 'gioi' || v === '1' ? ['thu', 'pha', 'phuc', 'don'] : v.split(',');

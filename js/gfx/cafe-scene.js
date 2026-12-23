@@ -71,8 +71,11 @@
   const free = s => !s.who && !s.dirty;
   // Tầng 2: phòng đang có nhóm (mã phòng → trưởng nhóm)
   const busy = {};
-  // Phòng trống hợp kiểu phòng (nhom | hop) và đủ ghế cho n người
-  function freeRoom(kind, n) { return DTC.Cafe.rooms.find(r => r.kind === kind && !busy[r.id] && r.seats >= n) || null; }
+  // Phòng trống hợp kiểu phòng (nhom | hop) và đủ ghế cho n người; nhóm chọn phòng nâng cấp tốt nhất trước (Cafe.roomPull)
+  function freeRoom(kind, n) {
+    const L = DTC.Cafe.rooms.filter(r => r.kind === kind && !busy[r.id] && r.seats >= n);
+    return L.sort((a, b) => DTC.Cafe.roomPull(b) - DTC.Cafe.roomPull(a))[0] || null;
+  }
   // Chỗ cho khách kiểu kind, n người: { room } (thuê phòng tầng 2) · [ghế…] · null. roll: nhóm thường muốn lên lầu (gacP)
   function placeFor(kind, n, roll) {
     const K = Q().kinds[kind];
@@ -123,8 +126,8 @@
   // Tầng 2 vẽ sẵn theo phòng đã mở
   let lauCv = null, lauKey = '';
   function lauFor() {
-    const key = DTC.Cafe.lau.rooms.join(',');
-    if (key !== lauKey || !lauCv) { lauKey = key; lauCv = LA().room(DTC.Cafe.lau.rooms); }
+    const L = DTC.Cafe.lau, key = L.rooms.join(',') + JSON.stringify(L.up || {});
+    if (key !== lauKey || !lauCv) { lauKey = key; lauCv = LA().room(L.rooms, L.up || {}); }
     return lauCv;
   }
 
@@ -243,7 +246,7 @@
     if (spots.room) {                                    // thuê phòng tầng 2: cả nhóm đi theo lối giữa tới cầu thang, lên lầu
       const r = spots.room, G = GAC();
       busy[r.id] = head;
-      head.sit = rr(G.sit[0], G.sit[1]); head.sat = 0; head.roomPrice = r.price;
+      head.sit = rr(G.sit[0], G.sit[1]) * DTC.Cafe.roomSit(r); head.sat = 0; head.roomPrice = DTC.Cafe.roomPrice(r);
       say(head, pick(r.kind === 'hop' ? Qd.lines.hop : Qd.lines.gac));
       grp.forEach((m, i) => { m.state = 'toGac'; m.room = r.id; m.ri = i; m.path = [[HUB[0], LANE.mid + (i % 2) * 2], [G.foot[0] - 2, LANE.mid + (i % 2) * 2], G.foot, G.top]; });
       reslot();
@@ -566,11 +569,12 @@
   }
   // Tầng 2: bàn, ghế trong phòng đã mở, nhóm đang ngồi (ly, laptop trên bàn), người đi lối đi
   function drawLau(g) {
-    const list = [], lvGhe = DTC.Cafe.lv('ghe');
+    const list = [], UP = DTC.Cafe.lau.up || {};
     for (const r of DTC.Cafe.rooms) {
-      const t = LA().table(r), ss = LA().seats(r);
+      const t = LA().table(r), ss = LA().seats(r), u = UP[r.id] || {}, lvGhe = LA().chairLv(r, u);
       list.push({ y: t.y + 8, f: () => {
-        if (t.shape === 'meet') LA().meetTable(g, t.x, t.y); else A().table(g, t);
+        if (t.shape === 'meet') LA().meetTable(g, t.x, t.y, (u.gheHop || 0) >= 2); else A().table(g, t);
+        LA().tableDeco(g, r, u);
         for (const p of people) if (p.room === r.id && p.state === 'room' && p.lseat) {
           const s = p.lseat, y = s.dir === 'down' ? t.y - 1 : t.y + 2, K = Q().kinds[p.kind];
           if (K.needHop) A().book(g, s.x - 3, y, '#f4f1ea'); else A().laptop(g, s.x - 1, y - (s.dir === 'down' ? 1 : -1), s.dir === 'down');
@@ -717,8 +721,10 @@
   // Tầng 2: đèn phòng có nhóm, thanh giờ trên cửa, bảng cầu thang XUỐNG
   function lauTop(g, zz) {
     const t = LAU().roomTop;
+    const UP = DTC.Cafe.lau.up || {};
     for (const r of DTC.Cafe.rooms) {
       const lead = busy[r.id], d = LA().door(r);
+      LA().live(g, r, UP[r.id] || {}, !!lead && lead.state === 'room', zz);
       if (!lead) continue;
       g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255, 210, 140, 0.10)';
       g.fillRect(r.x, t + 10, r.w, A().BOT - t - 10); g.globalCompositeOperation = 'source-over';
@@ -856,7 +862,8 @@
     DTC.Sound.play('click');
     if (!DTC.Cafe.lau.rooms.includes(r.id)) { DTC.emit('cafe:itemTap', { id: 'lau' }); return true; }
     const lead = busy[r.id], money = DTC.util.money;
-    DTC.UI.toast(r.name + ' (' + r.seats + ' ghế, ' + money(r.price) + '/giờ): ' + (lead ? 'nhóm ' + members(lead).length + ' người đang ' + (r.kind === 'hop' ? 'họp' : 'học') + ', xuống thì trả tiền ở chân cầu thang.' : 'đang trống.'), 3200);
+    if (lead) DTC.UI.toast(r.name + ' (' + money(DTC.Cafe.roomPrice(r)) + '/giờ): nhóm ' + members(lead).length + ' người đang ' + (r.kind === 'hop' ? 'họp' : 'học') + ', xuống thì trả tiền ở chân cầu thang.', 3200);
+    DTC.emit('cafe:itemTap', { id: 'room:' + r.id });
     return true;
   }
 

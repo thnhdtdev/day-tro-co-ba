@@ -24,7 +24,7 @@
     R(g, 119, 9, 82, 20, '#6d4c35'); R(g, 120, 10, 80, 18, '#bfe0ea'); R(g, 120, 21, 80, 7, '#a9d3c0');
     R(g, 122, 12, 10, 3, '#ffffff'); R(g, 159, 10, 2, 18, '#6d4c35'); R(g, 120, 18, 80, 1, '#6d4c35');
     R(g, 117, 28, 86, 3, '#8a6a4a');
-    for (const x of [126, 150, 176, 192]) { R(g, x, 24, 6, 4, '#b5523b'); R(g, x + 1, 19, 4, 5, '#5f9a4f'); R(g, x, 20, 2, 2, '#7fbf6a'); R(g, x + 4, 18, 2, 3, '#7fbf6a'); }
+    [126, 150, 176, 192].forEach((x, i) => DTC.PlantArt.draw(g, 'nho', x + 3, 28, i % 2 ? 'trang' : 'dat'));
   }
   function floor(g) {
     for (let y = FLOOR_Y; y < BOT; y += 6) {                                             // sàn gỗ ván dọc
@@ -42,7 +42,7 @@
     R(g, DOOR[0] + 4, BOT - 7, DOOR[1] - DOOR[0] - 8, 6, '#7a4a3a'); R(g, DOOR[0] + 5, BOT - 6, DOOR[1] - DOOR[0] - 10, 4, '#a0604a');   // thảm chùi chân
     R(g, 0, BOT + 6, W, H - BOT - 6, '#5d5866'); R(g, 0, BOT + 6, W, 1, '#8c8690');
     // cây lớn hai góc trước
-    for (const x of lg ? [134] : [134, 292]) { R(g, x - 5, BOT - 12, 10, 9, '#8a5a3a'); R(g, x - 4, BOT - 12, 8, 1, '#a8744c'); for (let i = 0; i < 6; i++) R(g, x - 7 + (i % 3) * 5, BOT - 24 + (i >> 1) * 4, 5, 5, i % 2 ? '#4f8a45' : '#6aa65a'); }
+    for (const x of lg ? [134] : [134, 292]) DTC.PlantArt.draw(g, 'cao', x, BOT - 3, 'dat', x > 200);
   }
   // ---------- Quầy pha chế (x 8–100) ----------
   function counter(g, lq = 0) {
