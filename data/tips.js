@@ -3,7 +3,8 @@
 // tips[id]: lần đầu gặp chuyện gì thì Cô Ba nhắn một lần. Khi nào hiện: xem WHEN trong js/ui/tips.js (cùng id).
 //   { text, book: id mục Sổ tay để bấm "Xem sổ tay" (không bắt buộc), ch: chương có chuyện này (ván cũ nâng bản lưu: chương đã qua coi như đã biết) }
 // book: các mục Sổ tay (nút ? trên thanh trên). { id, title, icon (px-icon), lock: tính năng chưa mở thì khoá (DTC.Chapters.has),
-//   lockRival: khoá tới khi Trọ Xanh mở, lockHome: khoá tới khi về Nhà mình lần đầu (Bước 8B), lines: [dòng] }
+//   lockRival: khoá tới khi Trọ Xanh mở, lockHome: khoá tới khi về Nhà mình lần đầu (Bước 8B), lockProp: khoá tới khi có dãy đó (quán theo khu, lockWhy: lời khoá),
+//   lines: [dòng] }
 DTC.data.tips = {
   tips: {
     'tinh-huong': { ch: 1, book: 'tinh-huong',
@@ -94,6 +95,33 @@ DTC.data.tips = {
       text: 'Quản lý gọi về hỏi ý con nè! Chọn như bình thường, quản lý làm theo. Mỗi dãy mỗi tháng gọi 2 lần thôi, chuyện nhỏ còn lại quản lý tự lo. Chuyện lớn thì chờ con tới.' },
     'khu': { ch: 4, book: 'khu',
       text: 'Mỗi khu một kiểu khách, một kiểu luật: gần trường đại học thì theo mùa học, gần khu công nghiệp thì theo ngày lương, trên phố thì khách khó tính. Làm thân với hàng xóm chính ở đây, họ giúp nhiều lắm.' },
+    // ----- Quán theo khu (KICH-BAN-QUAN.md Bước 8B) -----
+    'quan-sang': { ch: 4, book: 'quan-com',
+      text: 'Dì Năm muốn sang quán cơm đó con. Công nhân ăn trưa đông lắm, có tiền mỗi ngày. Mà mới đầu chưa có người làm thì con phải đứng quán, tự nhập nguyên liệu, ra ngoài là quán đóng cửa.' },
+    'quan-ban': { ch: 4, book: 'quan-com',
+      text: 'Bán được rồi đó con! Nguyên liệu tự nhập: bấm Nhập hàng, đặt hôm nay sáng mai 6 giờ giao (chạy chợ thì có liền mà đắt hơn). Thịt cá rau để 2 ngày thôi, nhập vừa bán. Bán đủ phần thì nâng cấp từng món được.' },
+    'quan-nguoi': { ch: 4, book: 'quan-com',
+      text: 'Đứng quán hoài thì mấy dãy kia ai lo? Bấm Người làm trong quán, tìm Phụ bếp với Thu ngân. Có hai người đó đi làm thì con ra ngoài quán vẫn bán, bằng chừng 80% lúc con đứng.' },
+    'quan-so': { ch: 4, book: 'quan-com',
+      text: 'Công nhân cuối tháng hết tiền, xin ghi sổ tới ngày 10 lương về. Bấm Nhập hàng, ô Ghi sổ để đặt luật: cho ghi hết, chỉ khách quen, hay không ghi. Ngày lương thu sổ, có khi có người quỵt.' },
+    'cafe-sang': { ch: 4, book: 'cafe-sach',
+      text: 'Ông Khải muốn sang tiệm sách làm cà phê sách. Giữ kệ sách cho ông thì có khách tới đọc, ông vui; dẹp kệ thì thêm bàn. Sinh viên ngồi lâu mà gọi ít, nên quán theo mùa học lắm.' },
+    'cafe-ban': { ch: 4, book: 'cafe-sach',
+      text: 'Quán chạy rồi con! Chỗ ngồi là tiền: khách ngồi lâu mà chưa gọi thêm thì có đồng hồ trên đầu, bấm để nhắc khéo. Luật quán (giờ ngồi, sạc pin, mượn sách, mở khuya) đặt ở bảng Quán.' },
+    'cafe-nguoi': { ch: 4, book: 'cafe-sach',
+      text: 'Tìm người phụ quán đi con: bấm Người làm. Có Thu ngân với Pha chế đi làm thì con ra ngoài quán vẫn bán. Sinh viên trong dãy có khi xin làm thêm, lương rẻ, trừ vào tiền phòng.' },
+    'cafe-mua': { ch: 4, book: 'cafe-sach',
+      text: 'Quán vào mùa rồi! Nhập học, mùa thi thì kín chỗ (mùa thi ngồi lâu, cần yên); hè, Tết sinh viên về quê, quán vắng. Mùa đông thì nhớ đủ người làm, mùa vắng cho người nghỉ bớt.' },
+    'cantin-thue': { ch: 4, book: 'can-tin',
+      text: 'Chị Trâm rủ thuê căn tin sảnh toà văn phòng nè. Không sang đứt: cọc 30 triệu (thôi thuê thì lấy lại) với 6 triệu mỗi tháng. Dân văn phòng chịu chi mà khó tính, làm chậm là chê.' },
+    'cantin-ban': { ch: 4, book: 'can-tin',
+      text: 'Căn tin bán rồi đó con! Khách văn phòng đếm từng giây: làm nhanh thì khen, chậm thì chê, sao căn tin lên xuống mạnh, sao cao thì đông khách. Sáng, trưa, chiều mỗi buổi một kiểu món. Cuối tuần toà vắng.' },
+    'cantin-nguoi': { ch: 4, book: 'can-tin',
+      text: 'Một mình đứng căn tin không xuể đâu con. Bấm Người làm: có Thu ngân với Barista đi làm thì con đi vắng vẫn bán. Lương dân phố cao hơn, mà người giỏi dễ kiếm hơn.' },
+    'cantin-chuoi': { ch: 4, book: 'can-tin',
+      text: 'Quán Mây Coffee cạnh toà về tay một chuỗi rồi. Họ rẻ hơn, giành khách buổi sáng với buổi chiều (trưa thì không, họ không có cơm). Giữ sao căn tin từ 4,2 là họ khó giành.' },
+    'viec-quan': { ch: 4,
+      text: 'Có quán rồi thì cô giao thêm Việc ở quán, làm lần lượt, xong bấm Nhận lấy thưởng. Coi ở khung Cô Ba giao, hay bảng Quản lý → Nhiệm vụ.' },
     // ----- Nhà mình (Bước 8B) -----
     'nha-minh': { ch: 1, book: 'nha-minh',
       text: 'Nhà cũ của cô đó con, cứ ở đi khỏi tốn tiền. Bấm Mua sắm để sắm đồ: đồ càng xịn thì điểm Sang càng cao, lên hạng nhà, hàng xóm nể. Có món giúp dãy trọ nữa: máy tính đăng tin thêm người xem phòng, bàn thờ Thần Tài ngày vía tiệm đông khách.' },
@@ -382,6 +410,38 @@ DTC.data.tips = {
       'Tháng 9 Cô Ba gọi nhắc: hai tháng nữa cô về coi con làm ăn sao.',
       'Hết chương Cô Ba về, có ba cột mốc: Ông trùm hẻm 47 (có hai dãy, hết nợ ngân hàng trước khi Cô Ba về 2 tháng, cả hai dãy từ 4 sao; chỉ trả đúng hạn thì thường không kịp, nhớ trả thêm sớm ở nút Trả nợ) · Chủ trọ có tâm (hẻm 47 từ 4,5 sao và có người ở từ 3 năm) · Năm thứ tư (còn lại).',
       'Cột mốc lớn thì Cô Ba sang tên giấy tờ dãy trọ, có danh hiệu ở bảng Quản lý. Năm thứ tư mà đạt từ 3/4 mục tiêu chương cũng được sang tên.',
+    ] },
+    // ----- Quán theo khu (KICH-BAN-QUAN.md Bước 8B): khoá tới khi có dãy ở khu đó -----
+    { id: 'quan-com', title: 'Quán cơm KCN', icon: 'coin', lock: 'day2', lockProp: 'kcn', lockWhy: 'Mở khi có dãy ở Khu Công Nghiệp Bến Lúa (Chương 4).', lines: [
+      'Có dãy KCN đủ 1 tháng, đứng ở KCN từ ngày 4 thì dì Năm hỏi sang quán cơm 60 triệu. "Để suy nghĩ" quá 2 lần là dì sang cho người khác.',
+      'Bấm mặt tiền quán trên cảnh KCN để vào. Khách xếp hàng trước tủ cơm: bấm khách (hay nút Múc cơm) để múc; ăn xong ra quầy bấm đồng xu thu tiền; bàn dơ bấm để dọn. Khách rớt rác thì nhặt, sàn dơ là ít khách.',
+      'Nguyên liệu tự nhập (Nhập hàng): đặt hôm nay, sáng mai 6 giờ giao; chạy chợ có liền mà đắt hơn 20%. Thịt, cá, rau để 2 ngày, trứng 7 ngày, gạo không hư. Hết đồ là khách bỏ về.',
+      'Chưa có người làm thì mình phải đứng quán; ra ngoài là đóng cửa. Người làm: Phụ bếp 3 triệu (múc), Thu ngân 2,5 triệu (thu tiền), Dọn rửa 2 triệu. Có Phụ bếp + Thu ngân (hay mã QR) thì mình đi vắng quán vẫn bán, chừng 80%; Phụ bếp tự đặt hàng mỗi tối.',
+      'Người làm mệt dần, mỗi tuần cả quán nghỉ một ngày. Bỏ ngày nghỉ thì bán nhiều hơn mà người ta dễ mệt, xin nghỉ, có khi nghỉ luôn.',
+      'Cuối tháng công nhân xin ghi sổ tới ngày 10 lương về. Luật ở ô Ghi sổ: cho ghi hết (không mất khách, mà có người quỵt) · chỉ khách quen · không ghi (cuối tháng vắng).',
+      'Nâng cấp từng món: cần bán đủ phần + tiền. Nâng đủ thì lên hạng quán (1–5), mở thêm món; tháng 4–7 ghế không có quạt là khách chê nóng. Hạng 4 thì xưởng tới hỏi ký hợp đồng suất ăn.',
+      'Người thuê dãy KCN đăng ký bao cơm tháng được; công nhân trong dãy có khi xin phụ quán. Chị Lụa có quán cơm ở cổng: rủ về làm bếp, hùn chung, hay mỗi người một quán.',
+      'Có quán thì Cô Ba giao Việc ở quán: xem khung Cô Ba giao hay Quản lý → Nhiệm vụ.',
+    ] },
+    { id: 'cafe-sach', title: 'Cà phê sách', icon: 'coin', lock: 'day2', lockProp: 'dh', lockWhy: 'Mở khi có dãy ở Làng Đại Học (Chương 4).', lines: [
+      'Có dãy Làng ĐH đủ 1 tháng, đứng ở Làng ĐH từ ngày 4 thì ông Khải hỏi sang tiệm sách cũ 45 triệu. Giữ kệ sách cho ông (có góc đọc sách, khách tới đọc) hay dẹp kệ lấy chỗ thêm bàn.',
+      'Quán mở 7 giờ tới 22 giờ. Khách xếp hàng trước quầy: bấm khách (hay nút Pha nước) để pha, khách trả tiền rồi tự tìm chỗ. Gọi thêm thì bấm để mang ra. Ly dơ: bấm bàn để dọn.',
+      'Chỗ ngồi là tiền: ngồi lâu mà chưa gọi thêm thì có đồng hồ trên đầu, bấm để nhắc khéo. Kín chỗ thì khách mới tới bỏ về.',
+      'Luật quán (bảng Quán): giờ ngồi, sạc pin, mượn sách, mở khuya. Luật gắt thì lời hơn mà có người bực về.',
+      'Nhóm ồn, người học cần yên: kéo bàn (Bố trí) tách khu yên lặng với khu nhóm. Có gác xép thì cho nhóm thuê phòng học theo giờ.',
+      'Mùa: nhập học tháng 8–9 đông, mùa thi tháng 12 và 6 kín chỗ, ngồi lâu nhất; hè tháng 6–7 vắng một nửa; Tết gần như không ai.',
+      'Người làm: Thu ngân, Pha chế, Phục vụ, Dọn bàn. Có Thu ngân + Pha chế đi làm thì mình đi vắng quán vẫn bán (ít hơn lúc mình đứng). Sinh viên trong dãy có khi xin làm thêm, nghỉ mùa thi với hè.',
+      'Có quán thì Cô Ba giao Việc ở quán: xem khung Cô Ba giao hay Quản lý → Nhiệm vụ.',
+    ] },
+    { id: 'can-tin', title: 'Căn tin văn phòng', icon: 'coin', lock: 'day2', lockProp: 'tt', lockWhy: 'Mở khi có dãy ở Phố Trung Tâm (Chương 4).', lines: [
+      'Có dãy Phố TT đủ 1 tháng, đứng ở Phố TT từ ngày 4, thân chị Trâm từ 40 thì chị rủ thuê căn tin sảnh toà văn phòng. Không sang đứt: cọc 30 triệu (thôi thuê thì lấy lại) + 6 triệu mỗi tháng.',
+      'Căn tin mở 7 giờ tới 19 giờ, sáng, trưa, chiều mỗi buổi một kiểu món. Thứ Bảy, Chủ nhật toà vắng, gần như không ai.',
+      'Khách xếp hàng trước quầy: bấm khách (hay nút Bán) để thu tiền rồi làm món. Khách đếm từng giây: nhanh thì khen, chậm thì chê, bỏ về. Ăn xong để hộp trên bàn: bấm bàn để dọn.',
+      'Sao căn tin lên xuống mạnh theo khen, chê; sao cao thì đông khách, người xem phòng dãy Phố TT cũng đông hơn.',
+      'Nâng cấp: máy pha thêm món cà phê, tủ cơm hộp bán cả ngày, bếp có máy hút mùi bán mì Ý, quầy order cho nhanh.',
+      'Người làm: Thu ngân, Barista, Bếp (khi có bếp), Dọn + đóng gói; lương cao hơn nơi khác mà người giỏi dễ kiếm. Có Thu ngân + Barista đi làm thì mình đi vắng vẫn bán. Cuối tuần người làm nghỉ theo toà.',
+      'Một tháng sau khi thuê, quán Mây Coffee cạnh toà về tay chuỗi: rẻ hơn, giành khách sáng với chiều, mỗi quý có đợt mua 1 tặng 1. Giữ sao từ 4,2 thì họ khó giành.',
+      'Có quán thì Cô Ba giao Việc ở quán: xem khung Cô Ba giao hay Quản lý → Nhiệm vụ.',
     ] },
   ],
 };
