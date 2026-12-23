@@ -97,7 +97,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.7.6', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.7.7', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -115,7 +115,7 @@ DTC.CONFIG = {
   //     (mở file://, mất mạng lần đầu). Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Xem thử bảng có tên mẫu: ?ungho=mau
   //   fund: thanh "Quỹ làm Chương N" (chỉ hiện phần trăm). Số THẬT ở data/fund.json { hien, chuong, canCo, daCo } (đồng), sửa trên
   //     GitHub như donors.json. Chỉ hiện khi hien và chương đó còn `soon` trong data/chapters.js. Thử: ?quy=35
-  support: { qr: 'assets/ung-ho-qr-timo.png?v=2', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
+  support: { qr: 'assets/ung-ho-qr-timo.png?v=4', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
     donors: ['Đại', 'Hậu'], fund: { hien: true, chuong: 5, canCo: 2000000, daCo: 0 } },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
   // ----- Khung hình (tính bằng "điểm" pixel art) -----
@@ -1730,7 +1730,7 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'ch-chuyen', title: 'Xin qua căn hộ', who: 'any', scheduled: true, unlock: 'canHo',
+    id: 'ch-chuyen', title: 'Xin qua căn hộ', who: 'any', scheduled: true, still: 'Apts', unlock: 'canHo',
     say: '{ai} ở {phong} thấy chật quá, nhà sắp đông người. Thấy {canHo:ten} đang trống, {ai} hỏi qua thuê, giá {canHo:gia} mà xin bớt 10% vì là người quen.',
     choices: [
       { label: 'Cho qua, giá {canHo:giaMoi}', effects: [{ apt: 'move' }],
@@ -1739,7 +1739,7 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'ch-tach', face: 'coBa', title: 'Cô Ba hỏi chuyện căn hộ', who: 'none', scheduled: true, unlock: 'canHo',
+    id: 'ch-tach', face: 'coBa', title: 'Cô Ba hỏi chuyện căn hộ', who: 'none', scheduled: true, still: 'Apts', unlock: 'canHo',
     say: 'Cô Ba gọi: “{canHo:ten} trống hai tháng rồi con. Người tìm căn hộ kén lắm. Hay tách lại hai phòng cho dễ cho thuê, hay giảm giá chút?”',
     choices: [
       { label: 'Tách lại hai phòng', cost: 10000000, effects: [{ apt: 'split' }], result: 'Thợ vô xây lại vách. Tháng sau có lại hai phòng đơn.' },
@@ -1856,7 +1856,7 @@ DTC.data.situations = [
       { label: 'Đòi {ct:bien:giaCao}/tháng', effects: [{ spotHaggle: 'bien',
         yes: [{ spot: 'bien', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
         no: [{ spot: 'bien', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
-      { label: 'Từ chối', lazy: true, effects: [{ spot: 'bien', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'bien', op: 'decline', keep: true }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
     ],
   },
   {
@@ -1867,7 +1867,7 @@ DTC.data.situations = [
       { label: 'Đòi {ct:xe:giaCao}/tháng', effects: [{ spotHaggle: 'xe',
         yes: [{ spot: 'xe', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
         no: [{ spot: 'xe', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
-      { label: 'Từ chối', lazy: true, effects: [{ spot: 'xe', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'xe', op: 'decline', keep: true }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
     ],
   },
   {
@@ -1878,7 +1878,7 @@ DTC.data.situations = [
       { label: 'Đòi {ct:angten:giaCao}/tháng', effects: [{ spotHaggle: 'angten',
         yes: [{ spot: 'angten', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
         no: [{ spot: 'angten', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
-      { label: 'Từ chối', lazy: true, effects: [{ spot: 'angten', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'angten', op: 'decline', keep: true }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
     ],
   },
   {
@@ -11740,6 +11740,8 @@ DTC.State = {
   const byId = id => DATA().find(x => x.id === id);
 
   // ----- Ai liên quan -----
+  // Tình huống hẹn trước có still: 'Mô-đun' → tới giờ hỏi DTC[Mô-đun].still(sit, who) còn đúng hoàn cảnh không (vd căn hộ đã tách thì thôi)
+  function stillOk(sit, who) { const M = sit.still && DTC[sit.still]; return !M || !M.still || M.still(sit, who) !== false; }
   function candidates(sit) {
     const s = DTC.state, all = DTC.Tenants.list().filter(t => t.leavingAt == null);
     const [kind, arg] = (sit.who || 'none').split(':');
@@ -11979,6 +11981,7 @@ DTC.State = {
       if (q.who) {
         const who = DTC.Tenants.get(q.who), other = q.other ? DTC.Tenants.get(q.other) : null;
         if (!who || (q.other && !other)) return false;
+        if (!stillOk(x, who)) return false;
         this.trigger(x, who, other, extra);
         return true;
       }
@@ -11986,6 +11989,7 @@ DTC.State = {
       const list = candidates(x);
       if (!list.length) return false;
       const who = list[0] === null ? null : U.pick(list);
+      if (!stillOk(x, who)) return false;
       this.trigger(x, who, null, extra);
       return true;
     },
@@ -14495,7 +14499,11 @@ DTC.State = {
     afterLoad(s) { if (!s.apts) this.newGame(s); },
 
     init() {
-      DTC.on('month:start', () => this.monthStart());
+      // Chương 4: state.apts là của từng dãy → dãy vắng chủ cũng phải tới tháng (trước đây đứng dãy khác lúc sang tháng thì gộp / tách không bao giờ xong)
+      DTC.on('month:start', () => {
+        this.monthStart();
+        if (DTC.Away && DTC.Away.ready) for (const id of DTC.Away.ids()) DTC.Props.run(id, () => this.monthStart());
+      });
       DTC.on('viewer:accepted', ({ tenant }) => { const x = this.get(tenant.room); if (x) { x.idle = 0; x.cut = false; } });
     },
 
@@ -14636,6 +14644,15 @@ DTC.State = {
       const rich = D().types.includes(t.type) || st === 'thangChuc';
       return rich && (D().moveStages.includes(st) || t.married || t.name.includes(' và ') || t.type === 'gia-dinh') && t.leavingAt == null && !this.get(t.room);
     },
+    // Căn hộ đã xong, đang trống (không tính căn đang gộp / đang tách)
+    freeApt() { return this.list().find(x => x.stage === 'done' && !DTC.House.get(x.a).tenant) || null; },
+    // Tình huống hẹn trước (still: 'Apts' trong data/situations.js): tới giờ còn đúng hoàn cảnh không, không thì bỏ, không hiện
+    //   ch-chuyen: người đó chưa báo dọn đi, chưa ở căn hộ, và còn căn hộ trống (chưa tách, chưa có người thuê) · ch-tach: căn hộ đó vẫn trống, chưa tách
+    still(x, who) {
+      if (x.id === 'ch-chuyen') return !!who && who.leavingAt == null && !this.get(who.room) && !!this.freeApt();
+      if (x.id === 'ch-tach') { const a = this.get(A().tach); return !!a && a.stage === 'done' && !DTC.House.get(a.a).tenant; }
+      return true;
+    },
     movers() {
       const s = DTC.state, empty = this.list().filter(x => x.stage === 'done' && !DTC.House.get(x.a).tenant);
       if (!empty.length || DTC.Situations.waiting('ch-chuyen')) return;
@@ -14678,8 +14695,11 @@ DTC.State = {
       if (!e.apt) return false;
       const s = DTC.state;
       if (e.apt === 'move' && who) {
-        const x = this.list().find(y => y.stage === 'done' && !DTC.House.get(y.a).tenant);
-        if (!x) return true;
+        const x = this.freeApt();
+        if (!x) {                                          // mở lại ván giữa chừng mà căn hộ đã tách / có người: báo, không đổi gì
+          if (ctx) ctx.result = 'Căn hộ không còn trống (đang tách lại hoặc đã có người thuê). ' + (who.call ? who.call.charAt(0).toUpperCase() + who.call.slice(1) : 'Họ') + ' đành ở lại phòng cũ.';
+          return true;
+        }
         const from = who.room;
         DTC.House.get(from).tenant = null;
         DTC.House.get(x.a).tenant = who.id;
@@ -14702,7 +14722,8 @@ DTC.State = {
     },
     // Chữ cho tình huống: {canHo:ten} {canHo:gia} {canHo:giaMoi}
     text(f) {
-      const x = this.get(A().tach) || this.list().find(y => y.stage === 'done' && !DTC.House.get(y.a).tenant) || this.list()[0];
+      const t = this.get(A().tach);
+      const x = (t && t.stage === 'done' && !DTC.House.get(t.a).tenant ? t : null) || this.freeApt() || t || this.list()[0];
       if (!x) return '';
       if (f === 'ten') return this.label(x.a);
       const fair = DTC.House.fairPrice(x.a);
@@ -15228,7 +15249,7 @@ DTC.State = {
 //   - Đang cho thuê: cuối tháng tự thu (sổ nhóm 'chothue'); người thuê phòng vui / buồn (Happiness gọi parts()); ăng-ten làm người xem phòng sợ.
 //   - Hết hạn thì thôi, vài tháng sau lại có người hỏi. Mình chấm dứt sớm thì chịu phạt (data: cancel).
 //   - Chuyện đi kèm (extra): xe bánh mì xin bán thêm buổi tối, gió làm rách biển, người thuê ký đơn phản đối ăng-ten.
-// state.spots = { <chỗ>: { next (tháng có người hỏi), offer: { kind, price, look } | null, cur: { kind, price, look, since, sinceDay, endM, night, torn, asked } | null,
+// state.spots = { <chỗ>: { next (tháng có người hỏi), offer: { kind, price, look } | null, missed: { kind, price, look, m } | null (vừa từ chối, gọi lại được), cur: { kind, price, look, since, sinceDay, endM, night, torn, asked } | null,
 //                          paidM }, log: [{ m, text }] }
 // Sự kiện: spot:offer { id } · spot:rent { id, cur } · spot:end { id, cur, cancel } · spot:pay { id, amount }
 (function () {
@@ -15283,7 +15304,10 @@ DTC.State = {
         if (!x) { S()[d.id] = { next: Math.max(d.firstM, m), offer: null, cur: null, paidM: -1 }; continue; }
         if (load) continue;
         if (x.cur && m >= x.cur.endM) this.end(d.id, false);
-        if (!x.cur && m >= x.next) {
+        if (x.missed && (x.cur || m - x.missed.m > 1)) x.missed = null;
+        // Có người hỏi (tới tháng, hoặc người hỏi tháng trước chưa kịp ghé: gọi lại cuối tháng, hẹn bị xoá đầu tháng)
+        if (!x.cur && (m >= x.next || x.offer) && !DTC.Situations.waiting('ct-' + d.id)) {
+          x.missed = null;
           if (!x.offer) {
             const k = U.pick(d.offers);
             x.offer = { kind: k.id, price: Math.round(k.price * (d.id === 'bien' ? DTC.BigEvents.signMul : 1) / 10000) * 10000, look: this.makeLook(k) };   // metro chạy: biển gần ga đắt hơn
@@ -15332,10 +15356,22 @@ DTC.State = {
       DTC.emit('spot:rent', { id, cur: x.cur });
       return true;
     },
-    decline(id) {
+    // keep: mình tự từ chối (hoặc để quá hạn) thì tới hết tháng sau còn gọi lại được (bảng Nâng cấp → Kiếm thêm)
+    decline(id, keep) {
       const d = def(id), x = S()[id];
+      x.missed = keep && x.offer ? Object.assign({}, x.offer, { m: DTC.state.time.m }) : null;
       x.offer = null;
       x.next = DTC.state.time.m + U.int(d.gap[0], d.gap[1]);
+    },
+    // Gọi lại bên vừa từ chối: hỏi lại liền (tình huống 'ct-<chỗ>' như lần đầu)
+    canRecall(id) { const x = S()[id]; return !!x && !x.cur && !x.offer && !!x.missed && DTC.state.time.m - x.missed.m <= 1; },
+    recall(id) {
+      if (!this.canRecall(id)) return false;
+      const x = S()[id], o = x.missed;
+      x.offer = { kind: o.kind, price: o.price, look: o.look };
+      x.missed = null;
+      DTC.Situations.schedule('ct-' + id, null, null, 0);
+      return true;
     },
     // Hết hạn (cancel = false) hoặc mình chấm dứt sớm (cancel = true, chịu phạt)
     end(id, cancel) {
@@ -15356,7 +15392,7 @@ DTC.State = {
     makeLook(k) { return DTC.Looks.random(k.look, U.random, k.gender || (/^chị/.test(k.call) ? 'nu' : 'nam')); },
     cancelFee(id) { const d = def(id), x = S()[id]; return !x.cur ? 0 : d.cancel === 'month' ? x.cur.price : d.cancel || 0; },
 
-    // Thao tác tình huống: { spot: '<chỗ>', op: 'accept' (mul) | 'decline' | 'night' | 'torn' | 'cancel' } · { spotHaggle: '<chỗ>', yes, no }
+    // Thao tác tình huống: { spot: '<chỗ>', op: 'accept' (mul) | 'decline' (keep: còn gọi lại được) | 'night' | 'torn' | 'cancel' } · { spotHaggle: '<chỗ>', yes, no }
     sitEffect(e, who, ctx) {
       if (e.spotHaggle) {
         DTC.Situations.apply(U.chance(D().haggle.chance[e.spotHaggle] || 0.5) ? e.yes : e.no, who, ctx);
@@ -15366,7 +15402,7 @@ DTC.State = {
       const x = S()[e.spot];
       switch (e.op) {
         case 'accept': this.accept(e.spot, e.mul); break;
-        case 'decline': this.decline(e.spot); break;
+        case 'decline': this.decline(e.spot, e.keep); break;
         case 'night': if (x.cur) { x.cur.night = true; x.cur.price += e.add || 0; this.log('Xe bánh mì bán thêm buổi tối, thu thêm ' + U.moneyShort(e.add || 0)); } break;
         case 'torn': if (x.cur) x.cur.torn = true; break;
         case 'fix': if (x.cur) x.cur.torn = false; break;
@@ -32092,6 +32128,8 @@ DTC.State = {
 // Âm thanh tạo bằng Web Audio (không cần file): hiệu ứng ngắn kiểu 8-bit và nhạc nền chiptune nhẹ.
 // Trình duyệt chỉ cho phát tiếng sau lần chạm/bấm đầu tiên, nên unlock() gọi ở nút màn hình đầu.
 // Bật/tắt nhạc nền và hiệu ứng lưu riêng trong trình duyệt.
+// Điện thoại: chạm (pointerdown) chưa tính là thao tác cho phép phát tiếng (phải tới lúc nhấc tay / bấm), và iPhone tạm ngưng
+//   bộ phát khi khoá máy, qua app khác ('suspended' / 'interrupted') → lần chạm, bấm, gõ phím nào cũng thử bật lại (wake).
 (function () {
   const PREF = 'day-tro-co-ba-sound';
   const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);   // số nốt MIDI → tần số
@@ -32129,9 +32167,17 @@ DTC.State = {
         this.musicBus.gain.value = this.musicOn ? 1 : 0;
         this.musicBus.connect(this.master);
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      this.wake();
       if (this.musicOn) this.startMusic();
     },
+    // Bộ phát đang ngưng (chưa được phép, khoá máy, qua app khác, cuộc gọi) thì bật lại
+    wake() {
+      const c = this.ctx;
+      if (!c || c.state === 'running' || c.state === 'closed') return;
+      try { const r = c.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* chưa được phép: lần chạm sau thử lại */ }
+    },
+    // iPhone / iPad: gạt nút im lặng bên hông thì tiếng web bị tắt (Cài đặt hiện dòng nhắc)
+    get ios() { const n = navigator; return /iPad|iPhone|iPod/.test(n.userAgent) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1); },
 
     // Một nốt: dạng sóng, tần số (có thể trượt), độ dài, âm lượng, phát lúc nào
     tone(freq, dur, type = 'square', vol = 0.1, at = 0, slideTo = null, bus = null) {
@@ -32226,7 +32272,12 @@ DTC.State = {
 
   DTC.Sound.init();
   // Lần chạm đầu tiên vào trang: bật bộ phát âm (trình duyệt bắt buộc phải có thao tác của người chơi)
-  document.addEventListener('pointerdown', () => { DTC.Sound.unlock(); });
+  //   pointerdown (chuột) / pointerup, touchend, click, keydown (điện thoại chỉ cho phép từ lúc nhấc tay)
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+    document.addEventListener(ev, () => { const S = DTC.Sound; if (!S.ctx || S.ctx.state !== 'running') S.unlock(); }, { capture: true, passive: true });
+  }
+  // Quay lại trang (mở khoá máy, từ app khác về): thử bật lại liền, không được thì chờ lần chạm kế
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) DTC.Sound.wake(); });
 })();
 ;// ===== js/ui/ui.js
 // Công cụ giao diện dùng chung: thông báo nhỏ (toast) và hộp thoại giữa màn hình (modal).
@@ -32710,9 +32761,10 @@ DTC.State = {
       DTC.on('room:tap', ({ id }) => { DTC.Sound.play('click'); open(id); });
       DTC.on('scene:tap', () => { if (openId) close(); });
       // Căn hộ mini (Chương 3)
-      DTC.on('apt:ready', ({ apt }) => DTC.UI.toast(DTC.Apts.label(apt.a) + ' làm xong! Dán giấy cho thuê, chờ khách gia đình / văn phòng / nước ngoài.', 5000));
-      DTC.on('apt:splitDone', ({ a, b }) => DTC.UI.toast('Tách xong: ' + a + ' và ' + b + ' lại là hai phòng.', 4000));
-      DTC.on('apt:visaLeave', ({ tenant }) => DTC.UI.toast(cap(tenant.call) + ' không kịp gia hạn visa, cuối tháng này phải về nước.', 6000));
+      const at = () => (DTC.Props && DTC.Props.sim ? ' (' + DTC.Props.short(DTC.Props.sim) + ')' : '');   // Chương 4: dãy vắng chủ
+      DTC.on('apt:ready', ({ apt }) => DTC.UI.toast(DTC.Apts.label(apt.a) + at() + ' làm xong! Dán giấy cho thuê, chờ khách gia đình / văn phòng / nước ngoài.', 5000));
+      DTC.on('apt:splitDone', ({ a, b }) => DTC.UI.toast('Tách xong' + at() + ': ' + a + ' và ' + b + ' lại là hai phòng.', 4000));
+      DTC.on('apt:visaLeave', ({ tenant }) => DTC.UI.toast(cap(tenant.call) + at() + ' không kịp gia hạn visa, cuối tháng này phải về nước.', 6000));
       // Hư vặt: người ở báo; người biết sửa đồ tự sửa
       DTC.on('room:break', ({ room, kind, tenant }) => {
         DTC.People.say(tenant.id, kind.say, 'than');
@@ -32800,8 +32852,28 @@ DTC.State = {
           SP.end(d.id, true); DTC.Sound.play('click'); DTC.UI.toast('Đã chấm dứt cho thuê ' + d.short + '.'); render();
         }));
         box.appendChild(row);
-      } else if (x.offer) box.appendChild(el('div', 'rp-note', 'Đang có người hỏi thuê, sắp ghé nói chuyện.'));
-      else box.appendChild(el('div', 'rp-note', m < x.next ? 'Chưa ai hỏi. Khoảng ' + (x.next - m) + ' tháng nữa sẽ có người tới hỏi thuê.' : 'Đang chờ người tới hỏi thuê.'));
+      } else if (x.offer) {
+        // Đã bấm "Để sau": việc nằm ở thẻ ! góc trái dưới, trả lời ngay ở đây cũng được
+        const p = DTC.Situations.pending().find(q => q.id === 'ct-' + d.id), k = SP.kindOf(d.id, x.offer.kind);
+        if (!p) box.appendChild(el('div', 'rp-note', 'Đang có người hỏi thuê, sắp ghé nói chuyện.'));
+        else {
+          const left = p.due - DTC.state.time.day;
+          box.appendChild(el('div', 'rp-note', k.who + ' hỏi thuê ' + U.moneyShort(x.offer.price) + '/tháng, đang chờ mình trả lời · ' + (left <= 0 ? 'hôm nay hết hạn' : 'còn ' + left + ' ngày') + '. Quá hạn thì tự từ chối.'));
+          const row = el('div', 'tcard-actions');
+          row.appendChild(btn('big-btn small', 'Trả lời ngay', () => { DTC.Sound.play('click'); close(); DTC.SituationUI.reopen(p); }));
+          box.appendChild(row);
+        }
+      } else if (SP.canRecall(d.id)) {
+        // Vừa từ chối (hoặc để quá hạn): tới hết tháng sau còn gọi lại được
+        const k = SP.kindOf(d.id, x.missed.kind);
+        box.appendChild(el('div', 'rp-note', 'Mới từ chối ' + k.who + ' (' + U.moneyShort(x.missed.price) + '/tháng). Đổi ý thì gọi lại, họ ghé liền.'));
+        const row = el('div', 'tcard-actions');
+        row.appendChild(btn('big-btn small', 'Gọi lại ' + k.who, () => {
+          if (!SP.recall(d.id)) return;
+          DTC.Sound.play('click'); close(); DTC.UI.toast('Đã gọi lại. ' + k.who + ' nói ghé liền.');
+        }));
+        box.appendChild(row);
+      } else box.appendChild(el('div', 'rp-note', m < x.next ? 'Chưa ai hỏi. Khoảng ' + (x.next - m) + ' tháng nữa sẽ có người tới hỏi thuê.' : 'Đang chờ người tới hỏi thuê.'));
       card.appendChild(box);
     }
     hui(card);
@@ -32953,7 +33025,7 @@ DTC.State = {
   DTC.module('SharedPanel', {
     init() {
       $('shared').addEventListener('click', e => { if (e.target.id === 'shared') close(); });   // bấm ra ngoài: đóng
-      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change', 'staff:change', 'hire:change', 'shop:hire', 'shop:fire']);
+      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'situation:pending', 'situation:result', 'situation:expired','hui:join', 'hui:take', 'hui:end', 'kiosk:change', 'staff:change', 'hire:change', 'shop:hire', 'shop:fire']);
       // Người làm dãy trọ (Chương 3): báo việc họ tự làm
       const capf = s => s.charAt(0).toUpperCase() + s.slice(1);
       DTC.on('staff:rent', ({ tenant, price, room }) => DTC.UI.toast(capf(DTC.Staff.callOf('quanly')) + ' cho ' + tenant.call + ' thuê ' + DTC.House.label(room) + ' giá ' + U.moneyShort(price) + ', đã nhận cọc.', 5000));
@@ -33930,7 +34002,7 @@ DTC.State = {
     }));
     if (inst.due != null) {
       const left = inst.due - DTC.state.time.day;
-      buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: checked => { keep(checked, -1); DTC.Situations.later(inst); renderChips(); } });
+      buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: checked => { keep(checked, -1); DTC.Situations.later(inst); renderChips(); laterHint(x, who, info.other); } });
     }
     DTC.UI.modal({ face, title, text, buttons, cls: call ? 'call' : null, auto: { sec: DTC.CONFIG.situations.autoSec, index: autoIndex(x, inst) },
       check: x.once || x.fixed || /^(sp|tx|ev|ks|ct|hui)-/.test(x.id) ? null : { label: 'Không hỏi lại (lần chơi này tự chọn như vậy)' } });   // chuyện chỉ xảy ra một lần: khỏi hỏi
@@ -33978,12 +34050,27 @@ DTC.State = {
       chip.type = 'button';
       chip.appendChild(el('b', null, '! '));
       chip.appendChild(el('span', null, info.title + ' · ' + (left <= 0 ? 'hôm nay hết hạn' : 'còn ' + left + ' ngày')));
-      chip.addEventListener('click', () => { DTC.Sound.play('click'); DTC.Situations.reopen(p); show(p, false, null, true); lastChips = ''; });
+      chip.addEventListener('click', () => { DTC.Sound.play('click'); reopen(p); });
       box.appendChild(chip);
     }
   }
+  // Mở lại việc để sau (chip, hoặc nút "Trả lời ngay" ở bảng Kiếm thêm)
+  function reopen(p) {
+    if (!DTC.Situations.pending().some(q => q.key === p.key)) return false;
+    DTC.Situations.reopen(p); show(p, false, null, true); lastChips = '';
+    return true;
+  }
+  // Bấm "Để sau" lần đầu (mỗi lần mở trang): nhắc việc nằm ở đâu, quá hạn thì sao
+  let laterTold = false;
+  function laterHint(x, who, other) {
+    if (laterTold) return;
+    laterTold = true;
+    const lazy = x.choices.find(c => c.lazy);
+    DTC.UI.toast('Đã để sau. Bấm thẻ ! ở góc trái dưới để trả lời' + (lazy ? '; quá hạn thì tự chọn “' + DTC.Situations.label(x, lazy, who, other).replace(/ \(.*\)$/, '') + '”.' : '.'), 5500);
+  }
 
   DTC.module('SituationUI', {
+    reopen,
     init() {
       DTC.on('situation:show', ({ inst, auto, result }) => show(inst, auto, result));
       DTC.on('situation:result', ({ who, text, good }) => {
@@ -38904,6 +38991,7 @@ DTC.State = {
     };
     row('Nhạc nền', S.musicOn ? 'Bật' : 'Tắt', () => { S.unlock(); S.setMusic(!S.musicOn); render(); });
     row('Hiệu ứng âm thanh', S.sfxOn ? 'Bật' : 'Tắt', () => { S.unlock(); S.setSfx(!S.sfxOn); S.play('click'); render(); });
+    if (S.ios) card.appendChild(el('p', 'rp-note', '🔇 iPhone, iPad: gạt nút im lặng bên hông (thấy vạch cam) thì game không có tiếng. Gạt lại rồi chạm vào game một cái là nghe.'));
     row('Toàn màn hình', 'Phím F', toggleFull);
     // Tài khoản Google, lưu ván lên mạng (js/ui/cloud.js)
     const C = DTC.Cloud;
