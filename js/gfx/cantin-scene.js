@@ -23,6 +23,7 @@
   const A = () => DTC.CantinArt;
   const SPEED = 60;                                // dân văn phòng đi nhanh
   const WM = () => DTC.CONFIG.people.walkMul || 1;
+  const onRoof = () => !!(DTC.CantinRoofScene && DTC.CantinRoofScene.on);   // đang xem sân thượng (js/gfx/cantin-roof-scene.js): căn tin vẫn chạy, không vẽ, không bấm
 
   // ----- Chỗ trong quán -----
   const W = 304;
@@ -403,6 +404,7 @@
 
   // ----- Vẽ -----
   function drawBase(g) {
+    if (onRoof()) return;
     R(g, -400, -200, W + 800, 600, '#2a2e34');
     if (!DTC.state || !DTC.Cantin.own) return;
     ensure();
@@ -410,7 +412,7 @@
     A().labels(g, roomLv);                                                                     // chữ trên tường vẽ mỗi khung cho sắc
   }
   function drawMid(g) {
-    if (!DTC.state || !DTC.Cantin.own) return;
+    if (!DTC.state || !DTC.Cantin.own || onRoof()) return;
     const list = [], dragId = drag && drag.moved ? drag.id : null;
     for (const t of DTC.Cantin.tables) if (t.piece !== dragId) list.push({ y: t.shape === 'sofa' ? t.y - 12 : t.y + 8, f: () => drawTable(g, t) });   // sofa: thảm + bàn trà thấp nằm dưới ghế
     for (const s of seats) {
@@ -445,7 +447,7 @@
     }
   }
   function drawTop(g, v) {
-    if (!DTC.state || !DTC.Cantin.own) return;
+    if (!DTC.state || !DTC.Cantin.own || onRoof()) return;
     const placed = [], zz = performance.now() / 1000;
     for (const p of people) {
       if (p.state === 'queue') {                         // thanh chờ: xanh → vàng (sắp chê) → đỏ (chê)
@@ -523,7 +525,7 @@
     for (const st of ss) A().chairBack(g, st, t);
   }
   function overlay(g) {
-    if (!DTC.state || !DTC.Cantin.own || !arrange) return;
+    if (!DTC.state || !DTC.Cantin.own || !arrange || onRoof()) return;
     const C = DTC.Cantin, cur = C.slotOf, lay = proposed(), byslot = {};
     for (const k in cur) byslot[cur[k]] = k;
     for (const o of Q().slots) {
@@ -605,7 +607,7 @@
     placeMap() { ensure(); return placeMap(DTC.Cantin.slotOf); },
     // Bấm trong quán: hàng chờ / quầy → thu tiền + làm món · bàn dơ → dọn
     tap(x, y) {
-      if (!DTC.Cantin.inside) return false;
+      if (!DTC.Cantin.inside || onRoof()) return false;
       if (arrange) return true;                       // đang bố trí: bấm không bán / dọn
       ensure();
       const cd = candSpots().find(o => Math.abs(o.x - x) <= 7 && y >= o.y - 30 && y <= o.y + 1);

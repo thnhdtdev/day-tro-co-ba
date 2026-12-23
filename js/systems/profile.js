@@ -81,6 +81,7 @@
         const Ct = DTC.Cantin;
         put(have, 'cantinCoc', 'Cọc thuê căn tin sảnh', Ct.deposit, 'Ban quản lý toà trả lại khi thôi thuê');
         put(have, 'cantin', 'Đồ trong căn tin', Math.round(Ct.spent / 2), 'Nửa tiền nâng cấp (' + Ct.upCount + '/' + Ct.upMax + ' cấp)');
+        if (DTC.CantinRoof && DTC.CantinRoof.rented) put(have, 'roofCoc', 'Cọc thuê sân thượng', DTC.CantinRoof.deposit, 'Ban quản lý toà trả lại khi thôi thuê' + (DTC.CantinRoof.building ? ' · đang sửa' : ''));
       }
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);

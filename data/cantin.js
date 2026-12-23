@@ -116,7 +116,7 @@ DTC.data.cantin = {
   //   Bước 2 (món mới): Bảng hiệu sảnh, Nước tự phục vụ, Thẻ thành viên, Chỗ trả khay.
   //   Căn tin thuê nên đồ nâng cấp là của mình; thôi thuê thì bán lại nửa giá (Tài sản).
   // Hạng căn tin 1–5 (như hai quán kia): đủ số cấp đã nâng (mọi món cộng lại), số món đã bán và sao (Phố TT khó tính nên cần sao).
-  //   Đã lên hạng thì giữ (sao rớt sau đó không mất hạng). Cấp có `rank` phải đủ hạng mới nâng. Sân thượng tối cần hạng 3 (làm sau).
+  //   Đã lên hạng thì giữ (sao rớt sau đó không mất hạng). Cấp có `rank` phải đủ hạng mới nâng. Sân thượng tối (roof) cần hạng 3.
   rank: [
     { name: 'Căn tin sảnh mới mở', up: 0, n: 0, star: 0 },
     { name: 'Căn tin quen của toà', up: 4, n: 300, star: 0 },
@@ -298,5 +298,50 @@ DTC.data.cantin = {
     nguoiThue: ['Chủ trọ ơi, cho em như mọi khi!', 'Sáng nào cũng xuống đây, tiện ghê.', 'Chủ trọ bán luôn căn tin hả, đỉnh!', 'Ăn sáng xong lên làm, khỏi chạy xa.'],
     nguoiThueTay: ['Morning, landlord! The usual, please.', 'Best breakfast in the building!'],
     dong: ['Căn tin đóng cửa rồi.', 'Về thôi.'],
+  },
+
+  // ----- Sân thượng tối (roof): sân thượng Toà nhà Sao Mai, thuê theo tháng, bán buổi tối (js/systems/cantin-roof.js, cảnh js/gfx/cantin-roof-scene.js) -----
+  //   Căn tin lên hạng rank thì chị Trâm giới thiệu ban quản lý (qv-san-thuong, mỗi tháng một lần khi mình ở Phố TT). Thuê: cọc deposit (trả lại khi thôi thuê)
+  //   + sửa build trong days ngày; tiền thuê monthly trừ cuối tháng. Mở open (tối), cuối tuần đông hơn (weekend, ngược căn tin). Lên bằng thang máy trong căn tin.
+  //   Bước A: mình đứng quầy bar trên sân thượng thì mới bán (người làm: bước sau). Khách lên bằng thang máy, xếp hàng trước quầy bar, mình bấm: thu tiền + pha luôn,
+  //   khách tìm chỗ (ghế dựa lan can ngắm phố 'view' hay bàn 'ban'), ngồi xong để ly lại trên bàn (bấm để dọn). Hết chỗ thì đi xuống. Chờ quá waitQueue giây thì bỏ về.
+  //   Kiểu khách: n người, sit giây thật, want chỗ theo thứ tự, share tỉ lệ. Món: mỗi người một ly; nhóm có snackP phần gọi thêm một dĩa ăn vặt chung.
+  roof: {
+    name: 'Sân thượng Sao Mai', short: 'Sân thượng',
+    rank: 3, deposit: 20000000, monthly: 5000000, build: 30000000, days: 7, maxAsk: 3,
+    open: [17, 23],
+    weekendDays: [6, 0], weekend: 1.5,
+    flow: [[17, 18, 0.7], [18, 20, 1.5], [20, 22, 1.2], [22, 23, 0.5]],
+    queueMax: 5, waitQueue: 10,
+    kinds: {
+      doi:  { name: 'Cặp đôi hẹn hò', n: [2, 2], sit: [5, 8], want: ['view', 'ban'], share: 0.4, snackP: 0.3, looks: ['cap-doi'] },
+      nhom: { name: 'Nhóm tan ca', n: [3, 4], sit: [5, 8], want: ['ban'], share: 0.35, snackP: 0.6, looks: ['van-phong', 'van-phong', 'cap-doi'] },
+      mot:  { name: 'Một mình ngắm phố', n: [1, 1], sit: [4, 6], want: ['view', 'ban'], share: 0.25, snackP: 0, looks: ['van-phong', 'nghe-si', 'nuoc-ngoai'] },
+    },
+    menu: {
+      cfSua:    { name: 'Cà phê sữa đá', price: 39000, cost: 10000, like: { doi: 0.1, nhom: 0.2, mot: 0.4 }, look: 'ly', color: '#c8a07a' },
+      traTrai:  { name: 'Trà trái cây', price: 55000, cost: 14000, like: { doi: 0.3, nhom: 0.2, mot: 0.25 }, look: 'ly', color: '#f2a65a' },
+      mocktail: { name: 'Mocktail chanh dây', price: 69000, cost: 16000, like: { doi: 0.45, nhom: 0.15, mot: 0.15 }, look: 'ly', color: '#f2d36b' },
+      bia:      { name: 'Bia thủ công', price: 79000, cost: 32000, like: { doi: 0.15, nhom: 0.45, mot: 0.2 }, look: 'ly', color: '#e8b04a' },
+      khoai:    { name: 'Khoai tây chiên', price: 49000, cost: 15000, snack: true, look: 'dia', color: '#f2c84a' },
+    },
+    // Chỗ ngồi (Bước A cố định): ledge = gờ dựa lan can kính, 2 ghế đẩu nhìn ra phố (kind 'view') · ban = bàn gỗ vuông 4 ghế xếp.
+    //   Ghế: [dx, dy, hướng]. Lối đi ngang lanes: ghế quay lên đi lối ngay dưới ghế, ghế khác đi lối ngay trên bàn (js/gfx/cantin-roof-scene.js).
+    tables: [
+      { id: 'L1', type: 'ledge', x: 112, y: 52 }, { id: 'L2', type: 'ledge', x: 160, y: 52 },
+      { id: 'T1', type: 'ban', x: 136, y: 122 }, { id: 'T2', type: 'ban', x: 204, y: 122 }, { id: 'T3', type: 'ban', x: 170, y: 164 },
+    ],
+    types: {
+      ledge: { kind: 'view', seats: [[-8, 10, 'up'], [8, 10, 'up']] },
+      ban:   { kind: 'ban', seats: [[0, -9, 'down'], [-14, 1, 'right'], [14, 1, 'left'], [0, 10, 'up']] },
+    },
+    lanes: [78, 100, 146, 182],
+    lines: {
+      kin: ['Hết chỗ rồi, xuống thôi.', 'Đông quá, bữa khác lên.'],
+      lau: ['Chờ lâu quá, xuống thôi.', 'Bar gì mà chậm vậy trời.'],
+      dong: ['Sân thượng đóng cửa rồi.', 'Khuya rồi, về thôi.'],
+      ngoi: ['Gió mát ghê!', 'Nhìn kìa, tàu metro chạy ngang!', 'Đèn thành phố đẹp quá.', 'Lên đây xả stress là chuẩn.', 'Ngồi đây chill thiệt.'],
+      vui: ['Lần sau lên nữa nha.', 'Sân thượng xịn ghê.', 'Ngon, rẻ, view đẹp.'],
+    },
   },
 };

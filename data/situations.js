@@ -815,6 +815,15 @@ DTC.data.situations = [
       { label: 'Để em suy nghĩ thêm', lazy: true, effects: [{ cantin: 'cho' }], result: 'Chị Trâm gật: “Ừ, không gấp. Tháng sau chị hỏi lại, mà đừng để lâu, nhiều người hỏi lắm.”' },
     ],
   },
+  // Sân thượng tối: căn tin lên hạng 3, chị Trâm giới thiệu ban quản lý cho thuê sân thượng (js/systems/cantin-roof.js offerCheck, mỗi tháng một lần ở Phố TT)
+  {
+    id: 'qv-san-thuong', face: 'chiTram', title: 'Chị Trâm rủ thuê sân thượng', who: 'none', scheduled: true, fixed: true,
+    say: 'Chị Trâm kéo mình ra thang máy, bấm nút tầng thượng: “Căn tin em giờ có tiếng rồi, ban quản lý hỏi em có muốn làm luôn sân thượng không. Tối lên đây gió mát, nhìn ra Landmark, tàu metro chạy ngang. Cọc {roof:coc}, mỗi tháng {roof:thue}. Có điều sân bỏ lâu rồi, phải sửa chừng {roof:sua}, {roof:ngay} ngày mới bán được. Bán buổi tối {roof:gio}, cuối tuần dân văn phòng rủ nhau lên đông lắm.”',
+    choices: [
+      { label: 'Thuê, sửa luôn chị ơi', cost: 50000000, effects: [{ cantin: 'roofThue' }], result: 'Chị Trâm vỗ tay: “Vậy mai thợ lên làm. Sơn sàn, lắp lan can kính, đóng cái quầy bar, kéo dây điện.” Một tuần nữa sân thượng mở bán.' },
+      { label: 'Để em tính thêm', lazy: true, effects: [{ cantin: 'roofCho' }], result: 'Chị Trâm nhún vai: “Ừ, tháng sau chị hỏi lại. Mà có quán bar cũng hỏi đó nha.”' },
+    ],
+  },
   // Cà phê sách Bước 6A: ông Khải sang tiệm sách cũ ở Làng ĐH (js/systems/cafe.js offerCheck, mỗi tháng một lần khi mình đứng ở Làng ĐH)
   {
     id: 'qs-ong-khai', face: 'ongKhai', title: 'Ông Khải muốn sang tiệm sách', who: 'none', scheduled: true, fixed: true,

@@ -761,6 +761,17 @@
       }
       if (d < 0.45) for (let k = 0; k < 14; k++) R(g, x + 8 + k * 2, top + 20 + k * 3, 3, 10, 'rgba(240,250,255,0.35)');   // vệt nắng trên kính
       R(g, x - 1, top - 3, w + 2, 3, '#4d6a88'); R(g, x + 10, top - 9, 18, 6, '#6787a6');
+      const RF = DTC.CantinRoof;
+      if (RF && RF.built) {                                                     // sân thượng tối của mình: lan can kính, dây đèn, dù che (sáng khi mở)
+        const h = DTC.Clock.hour, lit = h >= 17.6 && h < RF.hours[1], ux = x + w - 22;
+        R(g, x + 30, top - 7, w - 32, 4, 'rgba(190,225,240,0.45)'); R(g, x + 30, top - 8, w - 32, 1, '#9ab8c8');
+        R(g, ux + 4, top - 14, 1, 11, '#3a3a40'); R(g, ux, top - 16, 9, 2, '#c8503a'); R(g, ux + 1, top - 17, 7, 1, '#e06a4a');
+        for (let bx = x + 31, i = 0; bx < x + w - 2; bx += 4, i++) {
+          const by = top - 9 + (i % 2);
+          R(g, bx, by, 4, 1, '#2a2a30');
+          if (lit) { g.fillStyle = 'rgba(255,214,140,0.35)'; g.fillRect(bx, by, 3, 3); R(g, bx + 1, by + 1, 1, 1, '#ffe8a0'); } else R(g, bx + 1, by + 1, 1, 1, '#8a8478');
+        }
+      }
       // Sảnh: ốp đá, chữ toà nhà, cửa kính xoay
       R(g, x, gy - 4, w, D.floorY - gy + 4, '#d9d4c8'); R(g, x, gy - 4, w, 2, '#b8b2a4');
       g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#4d6a88'; g.fillText('TOÀ NHÀ SAO MAI', x + w / 2, gy + 3);

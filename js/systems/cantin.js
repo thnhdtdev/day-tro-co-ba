@@ -405,6 +405,7 @@
     },
     sitEffect(e, who, ctx) {
       if (!e.cantin) return false;
+      if (DTC.CantinRoof && DTC.CantinRoof.sitEffect(e, ctx)) return true;   // sân thượng tối: roofThue / roofCho
       if (this.own && this.sitOwn(e, who, ctx)) return true;   // Bước 7E1
       const p = S(), Q = D();
       if (e.cantin === 'thue') {
@@ -543,8 +544,9 @@
         } else CS.fire('v-bar');
       } else if (k === 'muaBan') {
         const g = this.buyPrice;
+        const rc = DTC.CantinRoof ? DTC.CantinRoof.deposit : 0;
         this.sellOut(g);
-        say('Hai bên ký giấy ở phòng ban quản lý. Mây Coffee trả ' + m(g) + ', ban quản lý trả lại cọc ' + m(D().rent.deposit) + '. Tuần sau căn tin sảnh treo bảng xanh của chuỗi. Người làm được trả đủ lương ngày đã làm.');
+        say('Hai bên ký giấy ở phòng ban quản lý. Mây Coffee trả ' + m(g) + ', ban quản lý trả lại cọc ' + m(D().rent.deposit + rc) + (rc ? ' (cả cọc sân thượng)' : '') + '. Tuần sau căn tin sảnh treo bảng xanh của chuỗi. Người làm được trả đủ lương ngày đã làm.');
       } else if (k === 'muaKhong') {
         // giữ căn tin: không có gì thêm
       } else if (k === 'leoViet' || k === 'leoDich' || k === 'leoKe') {
@@ -649,13 +651,14 @@
     },
     get barista() { const x = DTC.CantinStaff && DTC.CantinStaff.get('v-bar'); return x && x.tier >= D().sits.barista.minTier ? x : null; },
     // Giá Mây Coffee trả mua lại căn tin (chưa tính cọc ban quản lý trả lại)
-    get buyPrice() { const M = D().sits.mua; return Math.round((M.base + this.spent * M.upShare + Math.max(0, this.star - 3.5) * M.perStar) / 1000000) * 1000000; },
+    get buyPrice() { const M = D().sits.mua, roof = DTC.CantinRoof && DTC.CantinRoof.built ? DTC.CantinRoof.data.build : 0; return Math.round((M.base + (this.spent + roof) * M.upShare + Math.max(0, this.star - 3.5) * M.perStar) / 1000000) * 1000000; },
     // Bán căn tin cho chuỗi: người làm nghỉ (trả lương ngày đã làm), hợp đồng cơm trả nốt, ban quản lý trả cọc
     sellOut(price) {
       const p = S(), Q = D();
       if (DTC.CantinStaff) for (const id of DTC.CantinStaff.ids()) DTC.CantinStaff.fire(id);
       if (p.deal) { this.dealPayOne(p.deal, true); p.deal = null; }
       DTC.Economy.add(Q.rent.deposit, Q.short + ': ban quản lý toà trả lại cọc', 'quan', false, Q.prop);
+      if (DTC.CantinRoof) DTC.CantinRoof.release();                                                   // sân thượng đi theo căn tin: trả cọc sân thượng
       DTC.Economy.add(price, 'Bán lại căn tin sảnh cho ' + Q.chain.name, 'quan', false, Q.prop);
       Object.assign(p, { id: null, gone: true, sold: DTC.state.time.m, mods: [], layout: null });
       tablesKey = ''; awaySeats = [];
