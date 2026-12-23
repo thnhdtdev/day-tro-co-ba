@@ -74,6 +74,11 @@
     'quan-ban': { poll: () => !me() && DTC.Render.where === 'quan' && S().quan.id && S().quan.total.n >= 5 },
     'quan-nguoi': { poll: () => !me() && S().quan.id && S().quan.total.n >= 80 && !DTC.QuanStaff.ids().length },
     'quan-so': { on: 'quan:sale', match: e => !!e.tab },
+    // Lầu ở ghép trên quán cơm: quán lên hạng 3 (đang trong quán), người hỏi ở đầu tiên, lần đầu lên lầu, lầu bừa mà chưa có trưởng lầu
+    'lau-sua': { poll: () => !me() && DTC.Render.where === 'quan' && DTC.Quan.own && DTC.Quan.rank >= DTC.data.quan.com.lau.rank && !DTC.QuanLau.st.built && DTC.QuanLau.st.until == null },
+    'lau-hoi': { on: 'lau:ask' },
+    'lau-len': { poll: () => !me() && DTC.Render.where === 'quan' && DTC.QuanLauScene.on && DTC.QuanLau.count > 0 },
+    'lau-truong': { poll: () => !me() && DTC.QuanLau.built && DTC.QuanLau.count >= 3 && !DTC.QuanLau.truong && DTC.QuanLau.rac.length >= 6 },
     'cafe-sang': { on: 'situation:show', match: e => e.sit.id === 'qs-ong-khai', over: true },
     'cafe-ban': { poll: () => !me() && DTC.Render.where === 'cafe' && S().cafe.id && S().cafe.total.n >= 5 },
     'cafe-nguoi': { poll: () => !me() && S().cafe.id && S().cafe.total.n >= 80 && !DTC.CafeStaff.ids().length },

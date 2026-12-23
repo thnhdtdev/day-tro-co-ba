@@ -94,6 +94,10 @@
     'd-bep-lua': { ok: () => { const L = DTC.Quan.lua; return !!L && (L.path === 'bep' || L.path === 'hun'); } },
     'd-nuoi-xuong': { ok: () => DTC.Quan.deals.length > 0 },
     'd-com-so-1': { ok: () => DTC.Quan.own && DTC.Quan.rank >= 5 },
+    'd-lau-ghep': { ok: () => !!(DTC.QuanLau && DTC.QuanLau.built) },
+    'd-lau-kin': { ok: () => { const L = DTC.QuanLau; return !!L && L.built && L.beds >= 12 && L.emptyBeds === 0; } },
+    'd-lau-sach': { on: 'lau:month', match: e => !!e.clean && e.n >= 6 },
+    'd-lau-cty': { on: 'lau:cty', match: e => e.why === 'het' },
     'd-ong-khai': { val: () => { const c = S().cafe; return c && c.id && c.shelf && !c.khaiGone ? S().time.m - (c.since || 0) : 0; } },
     'd-thau-dem': { ok: () => DTC.Cafe.own && S().cafe.rules && S().cafe.rules.khuya === 'thi' && DTC.Cafe.thiNow },
     'd-tiktok-quan': { ok: () => !!(S().cafe && S().cafe.viral > 0) },
@@ -161,7 +165,7 @@
     'hire:take', 'hire:up', 'shop:hire',                                                         // Tìm người làm
     'branch:own', 'prop:change', 'rival:sold', 'milestone:mark', 'milestone:broker',              // Chương 4
     'quan:buy', 'quan:day', 'quan:lua', 'quan:deal', 'quan:upgrade', 'cafe:buy', 'cafe:day', 'cafe:rule', 'cafe:season', 'cafeStaff:change',
-    'cantin:rent', 'cantin:day', 'cantin:review'];                                                 // Quán theo khu
+    'cantin:rent', 'cantin:day', 'cantin:review', 'lau:build', 'lau:change', 'lau:upgrade'];                                                 // Quán theo khu
 
   const QUIET = 3000;
   let quietUntil = 0;          // vào ván chưa được 3 giây: ghi lặng lẽ

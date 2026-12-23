@@ -21,10 +21,14 @@
     quanRank: () => DTC.Quan.rank,
     cafeGac: () => DTC.state.cafe.total.gac || 0,
     cafeUp: () => DTC.Cafe.upCount,
+    lauBuilt: () => (DTC.QuanLau.built ? 1 : 0),           // lầu ở ghép trên quán cơm
+    lauPeople: () => DTC.QuanLau.count,
+    lauUp: () => DTC.QuanLau.upCount,
     cantinUp: () => DTC.Cantin.upCount,
   };
   const NEED = {
     quanTab: () => DTC.Quan.tabRule !== 'khong',
+    lauBuilt: () => DTC.QuanLau.built,
     cafeShelf: () => DTC.Cafe.shelf,
     cantinChain: () => DTC.Cantin.chainOn,
   };
@@ -40,6 +44,7 @@
   // Điều kiện tháng (xét cuối tháng): true đạt · false đứt chuỗi · null tháng này không tính
   const MONTH = {
     cafeShelf: () => DTC.Cafe.shelf,
+    lauClean: () => { const L = DTC.QuanLau, pm = L.st.prevMon; return !L.built ? false : pm && pm.m === DTC.state.time.m ? (pm.days >= 10 ? pm.clean : null) : null; },
     cafeThiQuiet: mo => (DTC.Cafe.thiNow ? !mo.on && DTC.state.cafe.total.n > (mo.n0 || 0) : null),
     cantinStar: mo => Math.min(mo.minStar, DTC.Cantin.star) >= 4.5,
     cantinBeat: mo => (DTC.Cantin.chainOn ? Math.min(mo.minStar, DTC.Cantin.star) >= DTC.data.cantin.chain.starBeat : false),
@@ -71,7 +76,7 @@
       DTC.on('month:start', () => this.monthStart());
       DTC.on('month:end', e => this.monthEnd(e));
       for (const ev of ['quan:buy', 'cafe:buy', 'cantin:rent', 'cantin:sold', 'quan:upgrade', 'cafe:upgrade', 'cantin:upgrade', 'quan:rank',
-        'quanStaff:change', 'cafeStaff:change', 'cantinStaff:change', 'hire:change', 'money:change', 'cafe:sale', 'cantin:sale', 'quan:sale']) DTC.on(ev, () => this.sync());
+        'quanStaff:change', 'cafeStaff:change', 'cantinStaff:change', 'hire:change', 'money:change', 'cafe:sale', 'cantin:sale', 'quan:sale', 'lau:build', 'lau:change', 'lau:upgrade']) DTC.on(ev, () => this.sync());
     },
 
     // Mở / đổi quán, bốc việc, xét xong chưa

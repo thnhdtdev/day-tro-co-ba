@@ -49,6 +49,7 @@
         const r = row();
         if (e.amount >= 0) r.in += e.amount; else r.out += e.amount;
         const k = String(e.reason || '').replace(/^[^:]*:\s*/, '').replace(/\d[\d.,]*\S*/g, '#').slice(0, 34);
+        if (/^Lầu ở ghép/.test(e.reason || '')) r.lauNet = (r.lauNet || 0) + e.amount;   // lầu ở ghép: tiền giường, điện nước, sửa, tình huống
         r.by[k] = (r.by[k] || 0) + e.amount;
       });
       if (o.shop === 'quan') DTC.Quan.setAutoOrder(true);
@@ -71,6 +72,19 @@
       const inside = () => DTC.Render.where === X.place;
       const goIn = () => { if (!inside()) X.panel().go(X.place, true); };
       const goOut = () => { if (inside()) X.panel().go('day', true); };
+      // Lầu ở ghép (o.lau): mỗi ngày nhận người hỏi ở, dọn / sửa / trưởng lầu theo kiểu; đầu tháng ghi số người, hài lòng
+      const LL = DTC.QuanLau;
+      if (o.lau === 'max') LL.setSplit(true);
+      const lauDay = () => {
+        for (const a of LL.asks.slice()) if (LL.canTake(a.id).ok) LL.take(a.id);
+        if (o.lau === 'cham' || o.lau === 'max') { LL.pickAll(); LL.fixAll(); }
+        if ((o.lau === 'truong' || o.lau === 'max') && !LL.truong && LL.count) LL.setTruong(LL.people[0].id);
+        const r = row();
+        if (!r.lau) r.lau = [];
+        if (!r.lau0) { r.lau0 = 1; r.lau.push('đầu tháng ' + LL.count + ' người, hài lòng TB ' + (LL.count ? Math.round(LL.people.reduce((a, p) => a + p.happy, 0) / LL.count) : '-') + ', ăn dưới quán ×' + LL.eatMul.toFixed(2)); }
+      };
+      DTC.on('lau:month', e => { const r = row(); (r.lau = r.lau || []).push('cuối tháng: ' + e.n + ' người, đi ' + e.left.length + (e.left.length ? ' (' + e.left.map(x => x.why).join(',') + ')' : '') + (e.clean ? ', sạch' : '')); });
+      DTC.on('situation:result', e => { if (o.lau && e.sit && /^lau-/.test(e.sit.id)) { const r = row(); (r.lau = r.lau || []).push(e.sit.id + '→' + e.choice); } });
       const m0 = mk();
       let lastDay = -1, guard = 0, i = 0, first = true, ordered = -1;
       while (mk() - m0 < o.months && guard++ < 5e6) {
@@ -93,6 +107,7 @@
         if (day !== lastDay) {
           lastDay = day; row().days++;
           try { rehire(); } catch (e) { if (err.length < 5) err.push('rehire: ' + e.message); }
+          if (o.lau) try { lauDay(); } catch (e) { if (err.length < 5) err.push('lau: ' + e.message); }
           // Quán cơm đứng quán: ngày đầu thiếu hàng thì chạy chợ
           if (o.shop === 'quan' && o.mode === 'dung' && first) { first = false; const need = DTC.Quan.suggest(1); if (Object.keys(DTC.Quan.fit(need)).length) DTC.Quan.rush(need); }
           if (o.up) {

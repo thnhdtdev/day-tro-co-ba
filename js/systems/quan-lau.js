@@ -500,7 +500,7 @@
       if (!end && !cut && mine.length) return [];
       s.people = s.people.filter(p => !p.cty);
       s.sits.cty = null;
-      DTC.emit('lau:cty', { firm: c.firm, why: end || !mine.length ? 'het' : 'cat', n: mine.length });
+      DTC.emit('lau:cty', { firm: c.firm, why: end ? 'het' : mine.length ? 'cat' : 'bo', n: mine.length });   // bo: mình mời hết người công ty đi
       return mine.map(p => ({ call: p.call, why: end ? 'hetHD' : 'ctyCat' }));
     },
     sitEffect(e, who, ctx) {
@@ -632,8 +632,10 @@
       left.push(...this.ctyMonth());
       if (s.truong && !s.people.some(p => p.id === s.truong)) s.truong = null;
       s.asks = []; s.due = [];
+      const C = L().chores, clean = s.mon.days >= 10 && s.mon.mess / s.mon.days < C.clean;   // tháng sạch: trung bình dưới clean rác mỗi sáng
+      s.prevMon = { m: DTC.state.time.m, mess: s.mon.mess, days: s.mon.days, clean, n: s.people.length + left.length };   // việc Cô Ba giao xét sau khi reset
       s.mon = { mess: 0, days: 0, broken: {} };
-      DTC.emit('lau:month', { rent, bill, n: s.people.length + left.length, left: left.map(({ p, why }) => ({ call: p.call, why })) });
+      DTC.emit('lau:month', { rent, bill, clean, n: s.people.length + left.length, left: left.map(({ p, why }) => ({ call: p.call, why })) });
       DTC.emit('lau:change');
     },
     // Tiền giường cả tháng nếu ai cũng ở đủ (bảng Lầu)

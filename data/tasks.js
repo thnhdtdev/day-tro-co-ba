@@ -348,7 +348,11 @@ DTC.data.tasks = {
       { id: 'qc-cho', days: 'quanNoWait', n: 7, reward: 2500000, text: '{n} ngày bán liền không ai bỏ đi vì chờ lâu' },
       { id: 'qc-so', count: 'quanPaid', n: 1, reward: 2000000, need: 'quanTab', text: 'Ngày 10 thu sổ nợ mà không ai quỵt' },
       { id: 'qc-hang', now: 'quanRank', n: 3, reward: 3000000, text: 'Quán cơm lên hạng {n}' },
+      { id: 'qc-lau', now: 'lauBuilt', n: 1, reward: 3000000, text: 'Sửa lầu trên quán thành chỗ ở ghép (bảng quán → Nâng cấp)' },
+      { id: 'qc-lau-o', now: 'lauPeople', n: 6, reward: 2000000, need: 'lauBuilt', text: 'Có {n} công nhân ở trên lầu' },
       { id: 'qc-hop-dong', count: 'quanDeal', n: 1, reward: 4000000, text: 'Ký hợp đồng suất ăn với một xưởng (quán từ hạng 4)' },
+      { id: 'qc-lau-sach', months: 'lauClean', n: 1, reward: 2500000, need: 'lauBuilt', text: 'Giữ lầu sạch trọn một tháng (bấm rác để dọn, hay nhờ trưởng lầu)' },
+      { id: 'qc-lau-nang', now: 'lauUp', n: 8, reward: 3000000, need: 'lauBuilt', text: 'Nâng đồ trên lầu đủ {n} cấp' },
     ],
     cafe: [
       { id: 'cf-ban', gain: 'cafeN', n: 100, reward: 1500000, text: 'Bán {n} ly nước, món ăn' },
