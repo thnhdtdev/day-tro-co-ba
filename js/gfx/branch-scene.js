@@ -522,9 +522,35 @@
       }
       R(g, x0 + 8, D.floorY + 2, 16, 4, '#c8a878'); for (let i = 0; i < 5; i++) R(g, x0 + 9 + i * 3, D.floorY, 2, 2, ['#c8443a', '#3d6fa8', '#f2b705', '#4f9a80', '#f4f1ea'][i]);   // sạp sách vỉa hè
     },
+    // Lầu trên quán cà phê sách (data/cafe.js lau): đang sửa thì giàn giáo tre, lưới xanh; xong thì cửa sổ sáng đèn, rèm, bảng PHÒNG HỌC NHÓM
+    cafeLau(g, L, gy, open) {
+      const C = DTC.Cafe, y = gy - 24, d = dark();
+      if (C.lauBuilding) {
+        g.globalAlpha = 0.55; R(g, L.x + 1, y - 2, L.w - 4, 24, '#4f9a6a'); g.globalAlpha = 1;            // lưới che bụi
+        for (let x = L.x + 2; x < L.x + L.w - 4; x += 4) R(g, x, y - 2, 1, 24, 'rgba(40, 90, 60, 0.5)');
+        for (const px of [L.x + 1, L.x + Math.floor(L.w / 2) - 2, L.x + L.w - 5]) { R(g, px, y - 6, 2, 28, '#c8a060'); R(g, px, y - 6, 1, 28, '#e0bc80'); }   // cây tre đứng
+        for (const py of [y - 1, y + 10, y + 20]) { R(g, L.x, py, L.w - 3, 2, '#b08850'); R(g, L.x, py, L.w - 3, 1, '#d4a868'); }                       // ván ngang
+        R(g, L.x + 14, y + 13, 6, 5, '#9aa3ad'); R(g, L.x + 14, y + 13, 6, 1, '#c9ced4'); R(g, L.x + 16, y + 6, 1, 7, '#5a4636');   // xô vữa treo dây
+        R(g, L.x + L.w - 22, y + 3, 8, 8, '#f2d36b'); R(g, L.x + L.w - 21, y + 4, 6, 6, '#3a2a22');
+        g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#f2d36b'; g.fillText('!', L.x + L.w - 18, y + 9);   // biển công trình
+        return;
+      }
+      const lit = open || d > 0.45, busy = DTC.CafeScene && DTC.CafeScene.counts && DTC.CafeScene.counts.gac;
+      for (let wx = L.x + 6, i = 0; wx < L.x + L.w - 12; wx += 18, i++) {
+        R(g, wx + 1, y + 4, 8, 10, lit ? (i % 2 || busy ? '#ffe2a0' : '#f4d08a') : '#aac4cc');
+        R(g, wx + 1, y + 4, 2, 10, '#c8708a'); R(g, wx + 7, y + 4, 2, 10, '#c8708a');                  // rèm hồng hai bên
+        R(g, wx + 1, y + 4, 8, 1, '#a85a70'); R(g, wx + 5, y + 4, 1, 10, '#6d4c35');
+        if (lit) R(g, wx + 3, y + 11, 4, 3, i % 2 ? '#5a4636' : '#3d6f6a');                          // bóng người ngồi học
+      }
+      const t = C.rooms.some(r => r.kind === 'hop') ? 'PHÒNG HỌC · HỌP' : 'PHÒNG HỌC NHÓM', bw = Math.min(L.w - 14, t.length * 3 + 8), bx = L.x + Math.round((L.w - 3 - bw) / 2);
+      R(g, bx, y + 15, bw, 7, '#2f5a4a'); R(g, bx, y + 15, bw, 1, '#4f7a66'); R(g, bx, y + 21, bw, 1, '#1f3a30');
+      g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = lit ? '#ffd166' : '#f2d36b'; g.fillText(t, bx + bw / 2, y + 20.5);
+      R(g, L.x + 4, y + 11, 3, 4, '#b0563c'); R(g, L.x + 3, y + 7, 5, 4, '#5f9e58'); R(g, L.x + L.w - 9, y + 11, 3, 4, '#b0563c'); R(g, L.x + L.w - 10, y + 7, 5, 4, '#5f9e58');
+    },
     // Cà phê sách của mình (Bước 6A): mình đứng trong quán mới mở cửa; ô kính thấy bàn gỗ, đèn vàng, kệ sách (nếu giữ)
     cafeSach(g, L, gy) {
       const C = DTC.Cafe, P = parts(), open = C.open() && C.frontOpen, x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
+      if (C.lauBuilt || C.lauBuilding) FRONTS.cafeLau(g, L, gy, open);
       // Bảng hiệu nâng cấp (Bước 6B): 4 bảng vẽ tranh (đồi xanh, mặt trời, sách) · 5 gỗ óc chó chữ đồng, hai đèn rọi
       const bl = C.lv('bang'), SG = [['#3a2a22', '#1f1612', '#f2d36b'], ['#3a2a22', '#1f1612', '#ffd166'], ['#1f3a30', '#0f241c', '#fff4c2'], ['#1f1a22', '#3a3a40', '#ff6ad5'], ['#f2e2c0', '#7a5a3a', '#3a2a22'], ['#2a2018', '#14100c', '#e8b04a']][bl];
       if (bl >= 2 && bl !== 4 && open) { g.globalAlpha = bl === 5 ? 0.18 : 0.25; R(g, x0 - 2, gy - 5, w + 4, 11, bl === 3 ? '#ff6ad5' : bl === 5 ? '#ffe6a8' : '#fff4c2'); g.globalAlpha = 1; }
@@ -836,7 +862,8 @@
     const gy = D.floorY - 22;
     for (const L of D.lots) {                                                  // tiệm còn mở: trong tiệm sáng, hắt ra vỉa hè
       const lit = { tienLoi: [0, 24], caPheMoi: [7, 22], comTam: [6, 21], photo: [7, 22], comBinhDan: [10, 20.5], sachCu: [8, 21], tapHoa: [6, 22], tiemHoa: [7, 21], toaVP: [0, 24], nuocMia: [7, 21], nhaHem: [17, 21.5] }[L.kind];
-      if (!lit || !isOpen(lit) || (L.kind === 'comBinhDan' && DTC.Quan && DTC.Quan.own && !DTC.Quan.frontOpen) || (L.kind === 'sachCu' && DTC.Cafe && DTC.Cafe.own && !(DTC.Cafe.frontOpen && DTC.Cafe.open()))) continue;   // quán của mình đóng cửa: tắt đèn
+      const mineCf = L.kind === 'sachCu' && DTC.Cafe && DTC.Cafe.own;          // cà phê sách của mình: giờ quán (mở khuya được), không theo giờ tiệm sách cũ
+      if (!lit || !(mineCf ? DTC.Cafe.open() : isOpen(lit)) || (L.kind === 'comBinhDan' && DTC.Quan && DTC.Quan.own && !DTC.Quan.frontOpen) || (L.kind === 'sachCu' && DTC.Cafe && DTC.Cafe.own && !(DTC.Cafe.frontOpen && DTC.Cafe.open()))) continue;   // quán của mình đóng cửa: tắt đèn
       g.fillStyle = 'rgba(120, 85, 30, ' + (0.45 * d).toFixed(3) + ')';
       g.fillRect(L.x + 4, gy + 9, L.w - 10, D.floorY - gy - 9);
       g.fillStyle = 'rgba(90, 60, 20, ' + (0.3 * d).toFixed(3) + ')';
@@ -844,6 +871,10 @@
       if (L.kind === 'sachCu' && DTC.Cafe && DTC.Cafe.own && DTC.Cafe.lv('bang') >= 5) {   // đèn rọi bảng chữ đồng: cả bảng ấm lên, đầu đèn sáng
         g.fillStyle = 'rgba(255, 196, 110, ' + (0.2 * d).toFixed(3) + ')'; g.fillRect(L.x + 4, gy - 3, L.w - 10, 7);
         for (const lx of [L.x + 12, L.x + L.w - 17]) { g.fillStyle = 'rgba(255, 240, 190, ' + (0.85 * d).toFixed(3) + ')'; g.fillRect(lx + 2, gy - 4, 3, 1); }
+      }
+      if (L.kind === 'sachCu' && DTC.Cafe && DTC.Cafe.lauBuilt) {                 // tầng 2 phòng học nhóm: cửa sổ sáng ấm
+        g.fillStyle = 'rgba(255, 200, 120, ' + (0.42 * d).toFixed(3) + ')';
+        for (let wx = L.x + 6; wx < L.x + L.w - 12; wx += 18) g.fillRect(wx + 3, gy - 22 + 3, 4, 10);
       }
     }
     g.restore();

@@ -10,7 +10,8 @@
 //   (có người gọi thêm, có người bực bỏ về, trả chỗ). Tới giờ đóng cửa ai cũng dọn đồ về.
 //   Chỉ chạy khi mình đứng trong quán. Ra ngoài thì khách đang có biến mất.
 //   Bước 6B: bàn rời giữa quán nằm ở 6 ô (data/cafe.js slots), bấm Bố trí kéo qua ô khác (chấm xanh / đỏ: ghế yên lặng xa / gần bàn nhóm).
-//   Gác xép (cầu thang tường phải): nhóm thuê phòng thì lên gác (ẩn), ngồi xong xuống trả tiền phòng theo giờ ở chân cầu thang.
+//   Tầng 2 (cầu thang tường phải, js/gfx/cafe-lau-art.js): nhóm thuê phòng thì lên lầu (p.fl 1), vào phòng ngồi; xong xuống trả tiền phòng theo giờ
+//   ở chân cầu thang. Nút Lên lầu / bấm cầu thang đổi tầng đang xem (fl, CafeScene.setFloor); khách hai tầng vẫn chạy.
 //   Wifi yếu mà đông laptop: khách học mới vào ngồi ngắn lại. Trời nóng tháng 4–7 chưa có máy lạnh: khách ngồi ngắn lại.
 //   Bước 6C: người làm (Pha chế đứng quầy tự pha · Phục vụ mang món gọi thêm, nhắc khéo nếu bật · Dọn bàn dọn ly dơ), người xin làm đứng vỉa hè.
 //   Bước 6D3: khách học / đọc một mình có khi là người thuê dãy Làng ĐH (mặt quen, p.tid, chào chủ trọ). Nghệ sĩ treo tranh: ba khung tranh trên tường
@@ -37,7 +38,11 @@
   const WAITS = [[140, 170], [170, 170], [140, 180], [172, 180], [134, 160], [176, 160]];   // người trong nhóm đứng đợi ở lối giữa gần cửa
   const HUB = [150, 108];                          // ngã ba giữa quán: từ quầy / cửa tới đây rồi rẽ theo lối (lối giữa x 130–180 luôn trống)
   const LANE = { top: 92, mid: 143, bot: 182 };    // lối đi ngang (giữa hai hàng ô bàn rời); 'left' đi dọc x 46
-  const GAC = () => Q().gac;                       // chân / đầu cầu thang gác xép
+  const GAC = () => Q().gac;                       // chân / đầu cầu thang lên tầng 2 (tầng trệt)
+  const LAU = () => Q().lau;                       // tầng 2: chỗ bước ra (up), lối đi (hall), phòng
+  const LA = () => DTC.CafeLauArt;
+  let fl = 0;                                      // tầng đang xem: 0 trệt · 1 tầng 2 (khách cả hai tầng vẫn chạy)
+  const flOf = p => p.fl || 0;
 
   let seats = [], seatKey = '', tablesRef = null;
   // Dựng lại ghế khi bàn đổi (nâng cấp, bố trí): giữ người đang ngồi / ly dơ theo mã bàn + thứ tự ghế
@@ -64,13 +69,15 @@
     return [HUB, [HUB[0], ly], [s.x, ly], [s.x, s.y]];
   }
   const free = s => !s.who && !s.dirty;
-  // Gác xép: phòng trống đầu tiên (−1: hết / chưa có gác)
-  const rooms = [];
-  function gacFree() { const n = DTC.Cafe.fx.rooms; for (let i = 0; i < n; i++) if (!rooms[i]) return i; return -1; }
-  // Chỗ cho khách kiểu kind, n người: 'gac' (thuê phòng gác) · [ghế…] · null. roll: nhóm thường muốn lên gác (gacP)
+  // Tầng 2: phòng đang có nhóm (mã phòng → trưởng nhóm)
+  const busy = {};
+  // Phòng trống hợp kiểu phòng (nhom | hop) và đủ ghế cho n người
+  function freeRoom(kind, n) { return DTC.Cafe.rooms.find(r => r.kind === kind && !busy[r.id] && r.seats >= n) || null; }
+  // Chỗ cho khách kiểu kind, n người: { room } (thuê phòng tầng 2) · [ghế…] · null. roll: nhóm thường muốn lên lầu (gacP)
   function placeFor(kind, n, roll) {
     const K = Q().kinds[kind];
-    if ((K.needGac || roll) && gacFree() >= 0) return 'gac';
+    if (K.needHop) { const r = freeRoom('hop', n); return r ? { room: r } : null; }
+    if (K.needGac || roll) { const r = freeRoom('nhom', n); if (r) return { room: r }; }
     return findSeats(kind, n);
   }
   // Tìm chỗ cho khách kiểu kind, n người. Trả [ghế…] hoặc null
@@ -103,18 +110,27 @@
 
   // ----- Phòng vẽ sẵn (giữ / dẹp kệ, cấp các món gắn tường) -----
   let roomCv = null, roomKey = '';
-  const ROOM_UPS = ['lanh', 'trangtri', 'quay', 'gac', 'wifi', 'sach', 'bang'];
+  const ROOM_UPS = ['lanh', 'trangtri', 'quay', 'wifi', 'sach', 'bang'];
   function roomFor() {
     const C = DTC.Cafe, lv = {};
     for (const id of ROOM_UPS) lv[id] = C.lv(id);
+    lv.gac = C.lauBuilt ? 1 : C.lauBuilding ? 'xay' : 0;   // cầu thang lên tầng 2 (đang sửa: rào dây, bảng)
     const fixed = C.tables.filter(t => !t.piece), key = C.shelf + '|' + JSON.stringify(lv) + '|' + fixed.filter(t => t.outlet).map(t => t.id).join(',');
     if (key !== roomKey) { roomKey = key; roomCv = A().room(C.shelf, fixed, lv); }
     return roomCv;
   }
 
+  // Tầng 2 vẽ sẵn theo phòng đã mở
+  let lauCv = null, lauKey = '';
+  function lauFor() {
+    const key = DTC.Cafe.lau.rooms.join(',');
+    if (key !== lauKey || !lauCv) { lauKey = key; lauCv = LA().room(DTC.Cafe.lau.rooms); }
+    return lauCv;
+  }
+
   // ----- Khách -----
   function say(p, text, t = 2.2) { p.bubble = { text, t }; }
-  function float(text, x, y, money, bad) { floats.push({ text, x, y, t: 1.3, money, bad }); }
+  function float(text, x, y, money, bad, f = 0) { floats.push({ text, x, y, t: 1.3, money, bad, fl: f }); }
   let forceKind = null;                            // thử nhanh: khách kế là kiểu này
   function pickKind() {
     if (forceKind) return forceKind;
@@ -138,7 +154,7 @@
     if (queued().length + people.filter(x => x.state === 'in').length >= Qd.queueMax) { DTC.Cafe.note('wait'); peek('hoc', 'lau'); return; }
     let kind = pickKind();
     const K = Qd.kinds[kind], n = K.take ? 1 : Math.round(rr(K.n[0], K.n[1] + 0.99) - 0.49);
-    if (!K.take && !placeFor(kind, n, !!K.gacP)) {       // hết chỗ hợp (kể cả gác): mua mang đi hoặc ngó rồi đi
+    if (!K.take && !placeFor(kind, n, !!K.gacP)) {       // hết chỗ hợp (kể cả phòng trên lầu): mua mang đi hoặc ngó rồi đi
       if (rnd() < Qd.fullTake) kind = 'mua';
       else { DTC.Cafe.note('full', n); peek(kind, 'kin'); return; }
     }
@@ -179,7 +195,7 @@
     }
     for (const m of members(p)) {
       if (m.seat) { m.seat.who = null; m.seat.dirty = true; m.seat = null; }
-      if (m.room != null) { if (rooms[m.room] && rooms[m.room].lead === p) rooms[m.room] = null; m.room = null; }
+      if (m.room != null) { if (busy[m.room] === p) busy[m.room] = null; m.room = null; }
       const from = m.state === 'sit' || m.state === 'toSeat' ? [...(m.back || [])] : [];
       m.state = 'out'; m.want = null; m.bubble = null;
       m.path = [...from, HUB, [DOOR.x, 182], [DOOR.x, DOOR.y + 12]];
@@ -224,12 +240,12 @@
     }
     DTC.Cafe.guest(grp.length);
     const K = Qd.kinds[head.kind];
-    if (spots === 'gac') {                               // thuê phòng học nhóm trên gác: cả nhóm đi theo lối giữa tới cầu thang, lên gác
-      const ri = gacFree(), G = GAC();
-      rooms[ri] = { lead: head };
-      head.sit = rr(G.sit[0], G.sit[1]); head.sat = 0;
-      say(head, pick(Qd.lines.gac));
-      grp.forEach((m, i) => { m.state = 'toGac'; m.room = ri; m.path = [[HUB[0], LANE.mid + (i % 2) * 2], [G.foot[0] - 2, LANE.mid + (i % 2) * 2], G.foot, G.top]; });
+    if (spots.room) {                                    // thuê phòng tầng 2: cả nhóm đi theo lối giữa tới cầu thang, lên lầu
+      const r = spots.room, G = GAC();
+      busy[r.id] = head;
+      head.sit = rr(G.sit[0], G.sit[1]); head.sat = 0; head.roomPrice = r.price;
+      say(head, pick(r.kind === 'hop' ? Qd.lines.hop : Qd.lines.gac));
+      grp.forEach((m, i) => { m.state = 'toGac'; m.room = r.id; m.ri = i; m.path = [[HUB[0], LANE.mid + (i % 2) * 2], [G.foot[0] - 2, LANE.mid + (i % 2) * 2], G.foot, G.top]; });
       reslot();
       return true;
     }
@@ -309,11 +325,32 @@
     return people.some(o => o.state === 'sit' && Q().kinds[o.kind].noisy && Math.hypot(o.x - p.x, o.y - p.y) <= R0);
   }
 
-  // Nhóm trên gác ngồi xong: trả phòng, xuống cầu thang (trưởng nhóm đi trước, trả tiền ở chân cầu thang)
-  function gacDown(p) {
+  // Tầng 2: lên tới đầu cầu thang thì bước ra lối đi, vào phòng, tới ghế (ghế phía dưới bàn đi vòng bên trái)
+  function roomPath(r, s) {
+    const Lu = LAU(), d = LA().door(r), t = LA().table(r), ty = Lu.roomTop + 16;
+    const p = [[Lu.up[0], Lu.hall], [d.cx, Lu.hall], [d.cx, ty]];
+    if (s.side === 'D') { const ax = r.x + 5; p.push([ax, ty], [ax, s.y + 2]); }
+    else p.push([s.x, ty]);
+    p.push([s.x, s.y]);
+    return p;
+  }
+  function upstairs(m) {
+    const r = DTC.Cafe.roomData(m.room), s = r && LA().seats(r)[m.ri || 0];
+    if (!s) { m.state = 'room'; return; }
+    const Lu = LAU();
+    m.fl = 1; m.x = Lu.up[0]; m.y = Lu.up[1] + 6; m.lseat = s;
+    m.path = roomPath(r, s); m.back = m.path.slice(0, -1).reverse();
+    m.state = 'toRoom';
+  }
+  // Nhóm trong phòng ngồi xong: trả phòng, ra lối đi, xuống cầu thang (trưởng nhóm trả tiền ở chân cầu thang)
+  function roomOut(p) {
+    if (p.room != null && busy[p.room] === p) busy[p.room] = null;
+    const Lu = LAU();
+    members(p).forEach((m, i) => { m.state = 'upOut'; m.path = [...(m.back || []), [Lu.up[0], Lu.up[1] + 4 + i * 2]]; });
+  }
+  function gacDown(m, i) {
     const G = GAC();
-    if (p.room != null && rooms[p.room] && rooms[p.room].lead === p) rooms[p.room] = null;
-    members(p).forEach((m, i) => { m.room = null; m.state = 'gacDown'; m.x = G.top[0]; m.y = G.top[1] - i * 3; m.path = [G.foot]; });
+    m.room = null; m.fl = 0; m.state = 'gacDown'; m.x = G.top[0]; m.y = G.top[1] - (i || 0) * 3; m.path = [G.foot];
   }
 
   // ----- Người làm trong quán (Bước 6C, js/systems/cafe-staff.js) -----
@@ -421,7 +458,7 @@
     if (sing.bubble && (sing.bubble.t -= dt) <= 0) sing.bubble = null;
     if (!open && Qd.closeLeave) for (const p of people) {
       if (p.lead && ['queue', 'sit', 'toSeat', 'in'].includes(p.state)) out(p, p.state === 'sit' ? pick(Qd.lines.dong) : null);
-      else if (p.lead && p.state === 'gac') p.sit = Math.min(p.sit, p.sat);   // trên gác: xuống trả tiền rồi về
+      else if (p.lead && p.state === 'room') p.sit = Math.min(p.sit, p.sat);   // trên lầu: xuống trả tiền rồi về
     }
     for (const p of people.slice()) {
       if (p.bubble && (p.bubble.t -= dt) <= 0) p.bubble = null;
@@ -449,16 +486,20 @@
           if (n >= DTC.Cafe.fx.wifi) { p.sit = p.sat + Math.max(0, p.sit - p.sat) * Qd.wifiSlow; p.slow = true; say(p, pick(Qd.lines.wifi)); DTC.Cafe.note('wifi'); }
         }
       } else if (p.state === 'toGac' && at) {
-        p.state = 'gac';                                 // lên gác: không vẽ
-      } else if (p.state === 'gac' && p.lead) {
-        p.sat += dt;
-        if (p.sat >= p.sit && members(p).every(m => m.state === 'gac')) gacDown(p);
+        upstairs(p);                                     // lên tới đầu cầu thang: sang tầng 2
+      } else if (p.state === 'toRoom' && at) {
+        p.state = 'room'; p.dir = p.lseat ? p.lseat.dir : 'down';
+      } else if (p.state === 'room' && p.lead) {
+        if (members(p).every(m => m.state === 'room')) p.sat += dt;   // đủ nhóm mới tính giờ
+        if (p.sat >= p.sit && members(p).every(m => m.state === 'room')) roomOut(p);
+      } else if (p.state === 'upOut' && at) {
+        gacDown(p, members(p).indexOf(p));
       } else if (p.state === 'gacDown' && at) {
         if (p.lead) {                                    // xuống tới chân cầu thang: trả tiền phòng
-          const price = DTC.Cafe.gacPay(p.sat * HPS());
+          const price = DTC.Cafe.gacPay(p.sat * HPS(), p.roomPrice);
           float('+' + DTC.util.money(price) + ' phòng', p.x, p.y - 34, true, false);
           DTC.Sound.play('coin');
-          if (rnd() < 0.5) say(p, pick(Qd.lines.gacXong));
+          if (rnd() < 0.5) say(p, pick(p.kind === 'hop' ? Qd.lines.hopXong : Qd.lines.gacXong));
         }
         p.state = 'out'; p.path = [[GAC().foot[0] - 2, LANE.mid], [HUB[0] + 10, LANE.mid], [DOOR.x, 182], [DOOR.x, DOOR.y + 12]];
       } else if (p.state === 'sit' && p.lead) {
@@ -485,7 +526,8 @@
   }
   const sing = { t: 1, bubble: null };            // người hát tối thứ Bảy (Bước 6D3)
   function reset() {
-    people.length = 0; floats.length = 0; coins.length = 0; acc = 0; serveQ = 0; rooms.length = 0;
+    people.length = 0; floats.length = 0; coins.length = 0; acc = 0; serveQ = 0;
+    for (const k in busy) delete busy[k];
     pha.t = 0; for (const w of Object.values(crew)) w.on = false;
     for (const s of seats) s.who = null;
   }
@@ -495,6 +537,13 @@
     R(g, -400, -200, W + 800, 600, '#2b2228');
     if (!DTC.state || !DTC.Cafe.own) return;
     ensure();
+    if (fl === 1) {                                     // tầng 2: phòng trống tắt đèn (tối hơn), phòng có nhóm sáng
+      g.drawImage(lauFor(), 0, 0);
+      LA().labels(g, DTC.Cafe.lau.rooms);
+      const t = LAU().roomTop;
+      for (const r of DTC.Cafe.rooms) if (!busy[r.id] && !people.some(p => p.room === r.id)) { g.fillStyle = 'rgba(28, 22, 40, 0.28)'; g.fillRect(r.x, t + 10, r.w, A().BOT - t - 10); }
+      return;
+    }
     g.drawImage(roomFor(), 0, 0);
     for (const t of DTC.Cafe.tables) if (t.shape === 'round') A().rug(g, t);   // thảm dưới bàn tròn (theo ô)
     const art = DTC.Cafe.artOf('tranh');
@@ -515,8 +564,30 @@
       R(g, x + 1, y + h + 2, 6, 3, '#fff4d8'); R(g, x + 2, y + h + 3, 4, 1, '#b0444f');   // thẻ giá
     });
   }
+  // Tầng 2: bàn, ghế trong phòng đã mở, nhóm đang ngồi (ly, laptop trên bàn), người đi lối đi
+  function drawLau(g) {
+    const list = [], lvGhe = DTC.Cafe.lv('ghe');
+    for (const r of DTC.Cafe.rooms) {
+      const t = LA().table(r), ss = LA().seats(r);
+      list.push({ y: t.y + 8, f: () => {
+        if (t.shape === 'meet') LA().meetTable(g, t.x, t.y); else A().table(g, t);
+        for (const p of people) if (p.room === r.id && p.state === 'room' && p.lseat) {
+          const s = p.lseat, y = s.dir === 'down' ? t.y - 1 : t.y + 2, K = Q().kinds[p.kind];
+          if (K.needHop) A().book(g, s.x - 3, y, '#f4f1ea'); else A().laptop(g, s.x - 1, y - (s.dir === 'down' ? 1 : -1), s.dir === 'down');
+          if (p.item) A().cup(g, s.x + 4, y - 1, DTC.Cafe.item(p.item).color);
+        }
+      } });
+      for (const s of ss) {
+        list.push({ y: s.y - 0.5, f: () => A().chair(g, s, t, lvGhe) });
+        if (s.dir === 'up') list.push({ y: s.y + 0.5, f: () => A().chairBack(g, s, t, lvGhe) });
+      }
+    }
+    for (const p of people) if (flOf(p) === 1) list.push({ y: p.y, f: () => DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, 'vui') });
+    list.sort((a, b) => a.y - b.y).forEach(o => o.f());
+  }
   function drawMid(g) {
     if (!DTC.state || !DTC.Cafe.own) return;
+    if (fl === 1) { drawLau(g); return; }
     const list = [], tables = DTC.Cafe.tables, lvGhe = DTC.Cafe.lv('ghe');
     const dragId = drag && drag.moved ? drag.id : null;
     for (const t of tables) if (t.piece !== dragId) list.push({ y: t.shape === 'arm' ? t.y - 13 : t.y + 8, f: () => drawTable(g, t) });
@@ -525,7 +596,7 @@
       list.push({ y: s.y - 0.5, f: () => A().chair(g, s, s.t, lvGhe) });
       if (s.dir === 'up') list.push({ y: s.y + 0.5, f: () => A().chairBack(g, s, s.t, lvGhe) });
     }
-    for (const p of people) if (p.state !== 'gac') list.push({ y: p.y, f: () => {
+    for (const p of people) if (flOf(p) === 0 && p.state !== 'room') list.push({ y: p.y, f: () => {
       const mood = p.state === 'queue' && p.t > p.max * 0.6 ? 'gian' : p.noisy ? 'binh' : 'vui';
       DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, mood);
       if (p.state === 'queue' && p.paid && p.lead) { const bx = p.x + 4, by = p.y - 31; R(g, bx, by, 5, 6, '#f4efe2'); R(g, bx + 1, by + 1, 3, 1, '#9aa3ad'); R(g, bx + 1, by + 3, 3, 1, '#4fae6f'); }   // phiếu order: đã trả tiền, chờ nước
@@ -579,7 +650,9 @@
   function drawTop(g, v) {
     if (!DTC.state || !DTC.Cafe.own) return;
     const placed = [], zz = performance.now() / 1000;
+    if (fl === 1) lauTop(g, zz);
     for (const p of people) {
+      if (flOf(p) !== fl) continue;
       if (p.state === 'queue') {
         const k = Math.max(0, 1 - p.t / p.max), bx = Math.round(p.x) - 4, by = Math.round(p.y) - 28;
         R(g, bx - 1, by, 10, 2, '#3a2a22'); R(g, bx, by + 0.5, Math.max(1, Math.round(8 * k)), 1, k > 0.5 ? '#7fd08f' : k > 0.25 ? '#ffd166' : '#e5534b');
@@ -603,16 +676,17 @@
       if (sing.bubble) DTC.People.drawBubble(g, sing.bubble.text, sx, sy - 32, v, placed);
     }
     // Bàn dơ: dấu DỌN
-    for (const t of DTC.Cafe.tables) {
+    if (fl === 0) for (const t of DTC.Cafe.tables) {
       if (!seats.some(s => s.t === t && s.dirty)) continue;
       const x = t.shape === 'wall' ? 16 : t.x, y = t.y - 20 + Math.round(Math.sin(zz * 5 + t.x));
       R(g, x - 7, y, 14, 8, '#3a2a22'); R(g, x - 6, y + 1, 12, 6, '#fff4c2');
       g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#b0444f'; g.fillText('DỌN', x, y + 6);
     }
     const cs = DTC.ShopScene.coinSmall;
-    for (const k of coins) { g.globalAlpha = Math.min(1, k.t * 3); g.drawImage(cs, Math.round(k.x) - 2, Math.round(k.y) - 2); }
+    if (fl === 0) for (const k of coins) { g.globalAlpha = Math.min(1, k.t * 3); g.drawImage(cs, Math.round(k.x) - 2, Math.round(k.y) - 2); }
     g.globalAlpha = 1; g.textAlign = 'center';
     for (const f of floats) {
+      if ((f.fl || 0) !== fl) continue;
       g.globalAlpha = Math.min(1, f.t * 1.5);
       g.font = f.money ? '900 8px "Nunito", sans-serif' : '800 6px "Nunito", sans-serif';
       g.lineJoin = 'round'; g.lineWidth = f.money ? 2 : 1.5; g.strokeStyle = '#3a2a22';
@@ -621,14 +695,16 @@
       g.fillText(f.text, Math.round(f.x), Math.round(f.y));
     }
     g.globalAlpha = 1;
-    // Bảng gác xép trên đầu cầu thang: mỗi phòng một ô (xanh trống, cam đang thuê)
-    const nR = DTC.Cafe.fx.rooms;
-    if (nR) {
-      const G = GAC(), x = G.top[0], y = G.top[1] - 18, w = 6 + nR * 7;
+    // Bảng tầng 2 trên đầu cầu thang: mỗi phòng một ô (xanh trống, cam có nhóm; phòng họp ô rộng). Đang sửa: bảng ĐANG SỬA
+    const RM = DTC.Cafe.rooms;
+    if (fl === 0 && (RM.length || DTC.Cafe.lauBuilding)) {
+      const G = GAC(), x = G.top[0], y = G.top[1] - 18, w = RM.length ? 4 + RM.reduce((a, r) => a + (r.kind === 'hop' ? 9 : 7), 0) : 30;
       R(g, x - w / 2 - 1, y - 1, w + 2, 12, '#3a2a22'); R(g, x - w / 2, y, w, 10, '#fff4d8');
-      for (let i = 0; i < nR; i++) R(g, x - w / 2 + 3 + i * 7, y + 3, 5, 5, rooms[i] ? '#f2994a' : '#7fd08f');
+      let bx = x - w / 2 + 3;
+      for (const r of RM) { const bw = r.kind === 'hop' ? 7 : 5; R(g, bx, y + 3, bw, 5, busy[r.id] ? '#f2994a' : r.kind === 'hop' ? '#7fb8e8' : '#7fd08f'); bx += bw + 2; }
+      if (!RM.length) { g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#b0444f'; g.fillText('ĐANG SỬA', x, y + 7); }
       g.font = '6px ' + TEXT; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#3a2a22';
-      g.strokeText('GÁC', x, y - 2); g.fillStyle = '#ffd166'; g.fillText('GÁC', x, y - 2);
+      g.strokeText('LẦU 2', x, y - 2); g.fillStyle = '#ffd166'; g.fillText('LẦU 2', x, y - 2);
     }
     if (!DTC.Cafe.open()) {
       const o = DTC.Cafe.hours, x = W / 2, y = 120;
@@ -636,6 +712,31 @@
       g.font = '8px ' + TEXT; g.fillStyle = '#b0444f'; g.fillText('ĐÓNG CỬA', x, y - 2);
       g.font = '6px ' + TEXT; g.fillStyle = '#5a4636'; g.fillText('Mở ' + o[0] + 'h – ' + o[1] + 'h', x, y + 6);
     }
+  }
+
+  // Tầng 2: đèn phòng có nhóm, thanh giờ trên cửa, bảng cầu thang XUỐNG
+  function lauTop(g, zz) {
+    const t = LAU().roomTop;
+    for (const r of DTC.Cafe.rooms) {
+      const lead = busy[r.id], d = LA().door(r);
+      if (!lead) continue;
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255, 210, 140, 0.10)';
+      g.fillRect(r.x, t + 10, r.w, A().BOT - t - 10); g.globalCompositeOperation = 'source-over';
+      if (lead.state === 'room' && lead.sit) {                                       // thanh giờ còn lại trên cửa
+        const k = Math.max(0, 1 - lead.sat / lead.sit), bx = d.x, by = t - 9;
+        R(g, bx - 1, by, d.w + 2, 4, '#3a2a22'); R(g, bx, by + 1, Math.max(1, Math.round(d.w * k)), 2, '#f2994a');
+      }
+    }
+    const x = 292, y = 158 + Math.round(Math.sin(zz * 3));
+    R(g, x - 13, y, 26, 11, '#3a2a22'); R(g, x - 12, y + 1, 24, 9, '#fff4d8');
+    g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#3a2a22'; g.fillText('▼ XUỐNG', x, y + 8);
+  }
+  function setFloor(n) {
+    n = n === 1 && DTC.state && DTC.Cafe.lauBuilt ? 1 : 0;
+    if (n === fl) return;
+    if (n === 1) setArrange(false);
+    fl = n;
+    DTC.emit('cafe:floor', { floor: n });
   }
 
   // ----- Bố trí (Bước 6B): kéo bàn rời giữa 6 ô; ô có bàn thì hai bàn đổi chỗ -----
@@ -741,9 +842,22 @@
   }
   function setArrange(v) {
     v = !!v && !!DTC.state && DTC.Cafe.own;
+    if (v && fl === 1) setFloor(0);
     if (arrange === v) return;
     arrange = v; drag = null;
     DTC.emit('cafe:arrange', { on: v });
+  }
+
+  // Bấm ở tầng 2: cầu thang → xuống · phòng → xem phòng (có nhóm: còn bao lâu; chưa mở: mở ở Nâng cấp)
+  function tapLau(x, y) {
+    if (x >= 282 && y >= LAU().roomTop - 4) { DTC.Sound.play('click'); setFloor(0); return true; }
+    const r = LAU().rooms.find(o => x >= o.x && x < o.x + o.w && y >= LAU().roomTop - 4 && y < A().BOT);
+    if (!r) return false;
+    DTC.Sound.play('click');
+    if (!DTC.Cafe.lau.rooms.includes(r.id)) { DTC.emit('cafe:itemTap', { id: 'lau' }); return true; }
+    const lead = busy[r.id], money = DTC.util.money;
+    DTC.UI.toast(r.name + ' (' + r.seats + ' ghế, ' + money(r.price) + '/giờ): ' + (lead ? 'nhóm ' + members(lead).length + ' người đang ' + (r.kind === 'hop' ? 'họp' : 'học') + ', xuống thì trả tiền ở chân cầu thang.' : 'đang trống.'), 3200);
+    return true;
   }
 
   DTC.module('CafeScene', {
@@ -752,10 +866,10 @@
       DTC.Render.layer('cafe-phong', 10, drawBase, PLACE);
       DTC.Render.layer('cafe-nguoi', 20, drawMid, PLACE);
       DTC.Render.layer('cafe-tren', 50, drawTop, PLACE);
-      DTC.on('place:change', ({ place }) => { if (place !== PLACE) reset(); });
+      DTC.on('place:change', ({ place }) => { if (place !== PLACE) { reset(); setFloor(0); } });
       DTC.Render.layer('cafe-bo-tri', 49, overlay, PLACE);
       DTC.on('place:change', ({ place }) => { if (place !== PLACE) setArrange(false); });
-      for (const ev of ['game:new', 'game:loaded', 'cafe:buy']) DTC.on(ev, () => { seatKey = ''; tablesRef = null; seats = []; roomKey = ''; reset(); setArrange(false); });
+      for (const ev of ['game:new', 'game:loaded', 'cafe:buy']) DTC.on(ev, () => { seatKey = ''; tablesRef = null; seats = []; roomKey = ''; lauKey = ''; reset(); setArrange(false); setFloor(0); });
       pointer(document.getElementById('game'));
     },
     update,
@@ -766,6 +880,7 @@
       if (!DTC.Cafe.inside) return false;
       if (arrange) return true;                       // đang bố trí: bấm không pha / dọn
       ensure();
+      if (fl === 1) return tapLau(x, y);
       const cd = candSpots().find(o => Math.abs(o.x - x) <= 7 && y >= o.y - 30 && y <= o.y + 1);
       if (cd) { DTC.Sound.play('click'); DTC.HireCard.open(cd.c.pid, cd.c.role); return true; }
       const hit = p => Math.abs(p.x - x) <= 8 && y >= p.y - 46 && y <= p.y + 2;
@@ -779,13 +894,12 @@
       if (queued().length && (queued().some(hit) || inR)) return serve() || true;
       const t = DTC.Cafe.tables.find(t => (t.shape === 'wall' ? x <= 30 && Math.abs(t.y - y) <= 12 : Math.abs(t.x - x) <= (t.shape === 'long' ? 26 : 14) && y >= t.y - 18 && y <= t.y + 22));
       if (t && clean(t)) return true;
-      // Bấm cầu thang gác / quầy / kệ sách lúc rảnh: mở món đó trong bảng Nâng cấp (gác đang có thì báo phòng)
-      const G = GAC(), lvG = DTC.Cafe.lv('gac');
+      // Bấm cầu thang / quầy / kệ sách lúc rảnh: cầu thang có tầng 2 thì lên lầu, chưa có thì mở Nâng cấp; quầy, kệ mở món đó
+      const G = GAC();
       if (!sp.length && x >= 282 && y >= G.top[1] - 22 && y <= G.foot[1] + 6) {
-        if (!lvG) { DTC.emit('cafe:itemTap', { id: 'gac' }); return true; }
-        const busy = rooms.filter(Boolean).length;
-        DTC.UI.toast('Gác xép: ' + DTC.Cafe.fx.rooms + ' phòng học nhóm, ' + (busy ? busy + ' phòng đang có nhóm thuê' : 'đang trống') + '. Tiền phòng ' + DTC.util.money(DTC.Cafe.fx.roomPrice) + '/giờ, nhóm xuống thì trả.', 3500);
-        return true;
+        if (DTC.Cafe.lauBuilt) { DTC.Sound.play('click'); setFloor(1); return true; }
+        if (DTC.Cafe.lauBuilding) { DTC.UI.toast('Thợ đang sửa lầu trên, còn ' + DTC.Cafe.lauDaysLeft + ' ngày nữa xong.', 3000); return true; }
+        DTC.emit('cafe:itemTap', { id: 'lau' }); return true;
       }
       if (!sp.length && inR) { DTC.emit('cafe:itemTap', { id: 'quay' }); return true; }
       const rk = A().rect('ke');
@@ -793,8 +907,10 @@
       if (sp.length) { DTC.UI.toast(sp[0].pinT && !sp[0].seat?.t.outlet ? 'Bàn này không có ổ điện: laptop hết pin là khách về.' : 'Khách đang ngồi. Ngồi lâu mà chưa gọi thêm thì có dấu đồng hồ, bấm để nhắc khéo.', 3000); return true; }
       return false;
     },
+    get floor() { return fl; },
+    setFloor,
     // Nút góc trái dưới (js/ui/cafe-panel.js)
-    get counts() { return { thu: onDuty('c-thu'), unpaid: queued().filter(p => !p.paid).length, pha: onDuty('c-pha'), phuc: onDuty('c-phuc'), don: onDuty('c-don'), queue: queued().length, want: wanting().length, dirty: DTC.Cafe.tables.filter(t => seats.some(s => s.t === t && s.dirty)).length, nhac: sitters().filter(nhacOk).length, sit: people.filter(p => p.state === 'sit').length, seats: seats.length, gac: rooms.filter(Boolean).length }; },
+    get counts() { return { thu: onDuty('c-thu'), unpaid: queued().filter(p => !p.paid).length, pha: onDuty('c-pha'), phuc: onDuty('c-phuc'), don: onDuty('c-don'), queue: queued().length, want: wanting().length, dirty: DTC.Cafe.tables.filter(t => seats.some(s => s.t === t && s.dirty)).length, nhac: sitters().filter(nhacOk).length, sit: people.filter(p => p.state === 'sit').length, seats: seats.length, gac: Object.values(busy).filter(Boolean).length }; },
     quietMap() { ensure(); return quietMap(DTC.Cafe.slotOf); },
     serveAll() { serveQ = queued().length; serveT = 0; },
     payAll() { let n = 0; for (const p of queued()) if (pay(p)) n++; return n; },

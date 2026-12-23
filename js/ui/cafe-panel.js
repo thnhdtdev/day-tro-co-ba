@@ -1,6 +1,6 @@
 // Giao diện quán cà phê sách (KICH-BAN-QUAN.md mục B). Logic: js/systems/cafe.js, cảnh trong quán: js/gfx/cafe-scene.js.
 //   Đứng ở Làng ĐH, quán đã sang: bấm mặt tiền quán (lô sachCu) → tối dần rồi vào trong (place 'cafe', #stage.at-cafe).
-//   Trong quán: thanh dưới #cafe-bar (Ra ngoài · Quán · Nâng cấp · Bố trí · Người làm); nút nhỏ góc trái dưới (#cafe-chip): Pha nước · Mang ra · Dọn bàn
+//   Trong quán: thanh dưới #cafe-bar (Ra ngoài · Quán · Lên lầu (có tầng 2) · Nâng cấp · Bố trí · Người làm); nút nhỏ góc trái dưới (#cafe-chip): Pha nước · Mang ra · Dọn bàn
 //   (đang bố trí: Xếp như cũ).
 //   Bảng #cafe hai tab: Quán (hôm nay bán bao nhiêu, khách bỏ đi vì sao, thực đơn, chỗ ngồi, cách chơi) · Nâng cấp (Bước 6B, từng món).
 //   Không dừng game (DTC.UI.live). Bấm quầy / kệ sách / cầu thang lúc rảnh ('cafe:itemTap') mở món đó.
@@ -78,7 +78,7 @@
     const st = el('div', 'sh-status');
     const opened = Cf().open();
     st.appendChild(el('b', opened && (inside() || Cf().crewOk) ? 'good' : '', opened ? (inside() ? '● Đang bán' : Cf().crewOk ? '● Người làm bán giùm' : '● Đóng cửa (mình không đứng quán)') : '● Ngoài giờ (mở ' + Cf().hours[0] + 'h – ' + Cf().hours[1] + 'h)'));
-    st.appendChild(el('span', null, Cf().seatCount + ' chỗ ngồi · ' + Cf().outlets + ' bàn có ổ điện' + (fx.rooms ? ' · gác ' + fx.rooms + ' phòng' : '')));
+    st.appendChild(el('span', null, Cf().seatCount + ' chỗ ngồi · ' + Cf().outlets + ' bàn có ổ điện' + (Cf().rooms.length ? ' · lầu ' + Cf().rooms.length + ' phòng' : '')));
     top.appendChild(st);
     const why = [];
     if (d.full) why.push(d.full + ' bỏ đi vì kín chỗ');
@@ -98,7 +98,7 @@
     if (d.event) plus.push('thu thêm từ chuyện trong quán ' + k(d.event));
     if (d.coHoa) plus.push('chia tiền cơm hộp cô Hoa ' + k(d.coHoa));
     top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.guests + ' khách ngồi' + (d.away ? ' (người làm bán giùm ' + d.away + ' lượt)' : '') + (d.take ? ' · ' + d.take + ' mua mang đi' : '') + ' · bán ' + d.n + ' món · thu ' + k(d.rev) + ' · vốn ' + k(d.cost)
-      + (d.more || d.nhacOk ? ' · gọi thêm ' + (d.more + d.nhacOk) + (d.nhacOk ? ' (nhắc khéo ' + d.nhacOk + ')' : '') : '') + (d.gac ? ' · ' + d.gac + ' lượt thuê gác ' + k(d.gacRev) : '') + (plus.length ? ' · ' + plus.join(', ') : '') + (why.length ? ' · ' + why.join(', ') : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' lượt khách gặp cửa đóng' : '') + '.'));
+      + (d.more || d.nhacOk ? ' · gọi thêm ' + (d.more + d.nhacOk) + (d.nhacOk ? ' (nhắc khéo ' + d.nhacOk + ')' : '') : '') + (d.gac ? ' · ' + d.gac + ' lượt thuê phòng trên lầu ' + k(d.gacRev) : '') + (plus.length ? ' · ' + plus.join(', ') : '') + (why.length ? ' · ' + why.join(', ') : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' lượt khách gặp cửa đóng' : '') + '.'));
     top.appendChild(el('div', 'rp-note', 'Khoảng ' + Math.round(Cf().perDay) + ' lượt khách mỗi ngày nếu đứng quán cả ngày (chiều và tối đông nhất). Khách ngồi lâu nên cái khó là chỗ ngồi, không phải pha cho kịp. Người thuê dãy Làng ĐH càng đông, quán càng đông.'));
     const notes = [];
     for (const x of Cf().seasons) notes.push(SEASON_ICON[x.id] + ' ' + x.name + ': ' + x.note + '.' + (x.id === 'thi' && Cf().rule('khuya') !== 'thi' && Cf().hours[1] < 24 ? ' Mở thâu đêm ở ô Luật quán thì khách ôn thi ngồi tới khuya.' : ''));
@@ -132,7 +132,7 @@
       'Kín chỗ thì khách tới ngó rồi đi, có người mua mang đi.',
       Cf().rule('ngoi') === 'tudo' ? 'Khách ngồi lâu mà chưa gọi thêm có dấu đồng hồ. Bấm để nhắc khéo: hơn nửa gọi thêm, còn lại bực bỏ về (trả chỗ cho khách mới).' : 'Luật ' + Cf().ruleOpt('ngoi').name.toLowerCase() + ': quán tự lo chuyện khách ngồi lâu, khỏi bấm nhắc khéo.',
       'Ly dơ để lại trên bàn: dọn rồi mới có người ngồi.',
-      fx.rooms ? 'Gác xép: nhóm thuê phòng học trên gác, xuống thì trả ' + k(fx.roomPrice) + '/giờ (ít nhất ' + Q.gac.minH + ' giờ). Nhóm lên gác thì dưới quán bớt ồn.' : 'Gác xép phòng học nhóm cho thuê theo giờ: làm ở tab Nâng cấp khi bán đủ ' + Cf().upItem('gac').levels[1].need + ' món.',
+      Cf().lauBuilt ? 'Tầng 2: nhóm thuê phòng học nhóm (' + k(fx.roomPrice) + '/giờ), phòng họp (' + (fx.hop ? k(fx.hopPrice) + '/giờ' : 'chưa mở') + '), xuống thì trả tiền phòng ở chân cầu thang (ít nhất ' + Q.gac.minH + ' giờ). Nhóm lên lầu thì dưới quán bớt ồn. Bấm Lên lầu ở thanh dưới (hay bấm cầu thang) để xem.' : 'Tầng 2: quán lên hạng ' + Q.lau.rank + ' thì sửa lầu trên thành phòng học nhóm cho thuê theo giờ (tab Nâng cấp).',
     ]) how.appendChild(el('p', 'rp-note', '• ' + t));
     card.appendChild(how);
   }
@@ -223,6 +223,54 @@
     for (let i = 1; i <= max; i++) w.appendChild(el('i', i <= n ? 'on' : ''));
     return w;
   }
+  // Tầng 2 (data/cafe.js lau): xây (hạng, tiền, mấy ngày) → các phòng, phòng chưa mở thì mở bằng tiền
+  function lauBox() {
+    const C = Cf(), L = C.data.lau, box = el('div', 'build-box sh-top' + (focus === 'lau' ? ' on' : ''));
+    box.appendChild(el('h3', null, 'Tầng 2: phòng học nhóm, phòng họp'));
+    const list = el('div', 'sh-items qu-list');
+    const row = (pic, name, sub, sub2, warn, label, ok, onClick) => {
+      const r = el('div', 'sh-item qu-item');
+      const pc = el('div', 'qu-pic'); pc.appendChild(DTC.UI.pixelImage(pic, Math.min(0.75, 26 / pic.width, 20 / pic.height))); r.appendChild(pc);
+      const info = el('div', 'sh-info');
+      info.appendChild(el('b', null, name));
+      if (sub) info.appendChild(el('div', 'sh-sub', sub));
+      if (sub2) info.appendChild(el('div', 'sh-sub qu-next', sub2));
+      if (warn) info.appendChild(el('div', 'sh-sub warn', warn));
+      r.appendChild(info);
+      if (label) { const b = btn('big-btn small mg-btn' + (ok ? ' green' : ''), label, onClick); b.disabled = !ok; r.appendChild(b); }
+      else r.appendChild(el('span', 'qu-max', 'Có rồi'));
+      list.appendChild(r);
+    };
+    const A = DTC.CafeLauArt;
+    if (!C.lauBuilt) {
+      const c = C.canBuildLau();
+      row(A.preview('lau'), 'Sửa lầu trên thành phòng', 'Lầu trên tiệm sách cũ bỏ trống. Sửa xong có ' + L.rooms.filter(r => r.free).length + ' phòng học nhóm cho thuê theo giờ, nhóm đồ án kéo tới.',
+        C.lauBuilding ? 'Thợ đang làm, còn ' + C.lauDaysLeft + ' ngày nữa xong. Quán vẫn bán bình thường.' : 'Làm ' + L.days + ' ngày, quán vẫn bán.',
+        c.why === 'rank' ? 'Quán lên hạng ' + L.rank + ' (' + C.rankInfo(L.rank).name + ') mới sửa được.' : '',
+        C.lauBuilding ? null : (c.why === 'rank' ? '🔒 ' : 'Sửa · ') + k(L.price), c.ok, () => {
+          if (!C.buildLau()) return;
+          DTC.Sound.play('buy');
+          note = { text: 'Thợ bắt đầu sửa lầu trên, ' + L.days + ' ngày nữa xong. Quán vẫn bán bình thường.', kind: 'good' };
+          render();
+        });
+      if (C.lauBuilding) list.lastChild.querySelector('.qu-max').textContent = 'Đang sửa';
+    } else {
+      for (const r of L.rooms) {
+        const have = C.lau.rooms.includes(r.id), c = C.canOpenRoom(r.id);
+        row(A.preview(r.id), r.name, r.seats + ' ghế · ' + k(r.price) + '/giờ · ' + (r.kind === 'hop' ? 'cho nhóm họp 6–8 người (câu lạc bộ, nhóm khởi nghiệp), có màn hình lớn.' : 'bàn dài, bảng trắng, cho nhóm học, nhóm đồ án.'),
+          null, !have && c.why === 'rank' ? 'Quán lên hạng ' + c.rank + ' (' + C.rankInfo(c.rank).name + ') mới mở.' : '',
+          have ? null : (c.why === 'rank' ? '🔒 ' : 'Mở · ') + k(r.open || 0), c.ok, () => {
+            if (!C.openRoom(r.id)) return;
+            DTC.Sound.play('buy');
+            focus = 'lau';
+            note = { text: 'Mở ' + r.name.toLowerCase() + ' trên lầu.' + (r.kind === 'hop' ? ' Nhóm họp bắt đầu tìm tới quán.' : ''), kind: 'good' };
+            render();
+          });
+      }
+    }
+    box.appendChild(list);
+    return { box };
+  }
   // Hạng quán: sao, tên, lên hạng kế cần gì, mở thêm món nào
   function rankBox() {
     const r = Cf().rank, R = Cf().data.rank, nx = R[r], up = Cf().upCount, n = DTC.state.cafe.total.n;
@@ -232,7 +280,8 @@
     return box;
   }
   function rankOpens(r) {
-    const L = Cf().ups.filter(x => x.levels.some(l => l.rank === r)).map(x => x.levels.find(l => l.rank === r).name.replace(/ \(.*\)$/, '').replace(/, (điện|\d).*$/, '').toLowerCase());
+    const D = Cf().data.lau, L = (D.rank === r ? ['sửa lầu trên thành phòng học nhóm'] : []).concat(D.rooms.filter(x => x.rank === r).map(x => x.name.toLowerCase() + ' trên lầu'));
+    L.push(...Cf().ups.filter(x => x.levels.some(l => l.rank === r)).map(x => x.levels.find(l => l.rank === r).name.replace(/ \(.*\)$/, '').replace(/, (điện|\d).*$/, '').toLowerCase()));
     return L.length ? 'Mở: ' + L.join(', ') + '.' : '';
   }
   function renderUp(card) {
@@ -242,7 +291,7 @@
     st.appendChild(el('b', 'good', 'Khang trang +' + fx.fame + '% khách'));
     st.appendChild(el('span', null, 'Đã bán ' + p.total.n + ' món'));
     top.appendChild(st);
-    top.appendChild(el('div', 'rp-note', Cf().seatCount + ' chỗ ngồi · ' + Cf().outlets + ' bàn có ổ điện · wifi ' + (fx.wifi >= 99 ? 'thoải mái' : fx.wifi + ' laptop') + (fx.rooms ? ' · gác ' + fx.rooms + ' phòng, ' + k(fx.roomPrice) + '/giờ' : '') + (Cf().monthly ? ' · tiền tháng ' + k(Cf().monthly) : '') + '.'));
+    top.appendChild(el('div', 'rp-note', Cf().seatCount + ' chỗ ngồi · ' + Cf().outlets + ' bàn có ổ điện · wifi ' + (fx.wifi >= 99 ? 'thoải mái' : fx.wifi + ' laptop') + (Cf().rooms.length ? ' · lầu ' + Cf().rooms.length + ' phòng' : '') + (Cf().monthly ? ' · tiền tháng ' + k(Cf().monthly) : '') + '.'));
     const qm = DTC.CafeScene.quietMap();
     if (qm.length) top.appendChild(el('div', 'rp-note', 'Chỗ yên lặng xa bàn nhóm: ' + qm.filter(o => !o.loud).length + '/' + qm.length + '. Bấm Bố trí ở thanh dưới để kéo bàn nhóm ra xa.'));
     top.appendChild(el('div', 'rp-note', 'Nâng nhiều món, bán nhiều món thì quán lên hạng, mở được món xịn hơn. Bấm quầy, kệ sách, cầu thang trong quán cũng mở ra đây.'));
@@ -285,6 +334,8 @@
       list.appendChild(row);
     }
     card.appendChild(list);
+    const lb = lauBox(); card.appendChild(lb.box);
+    if (focus === 'lau') focusRow = lb.box;
     if (focusRow && scrollTo) { const r = focusRow; scrollTo = false; requestAnimationFrame(() => r.scrollIntoView({ block: 'center' })); }
   }
   function open(t) { note = null; if (t) tab = t; render(); $('cafe').hidden = false; }
@@ -356,7 +407,7 @@
     },
     init() {
       DTC.Render.layer('cafe-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('cafe', render, ['day:start', 'money:change', 'cafe:sale', 'cafe:lost', 'place:change', 'cafe:upgrade', 'cafe:layout', 'cafeStaff:change', 'cafe:nhacAuto', 'hire:change', 'cafe:rule', 'month:start', 'cafe:mod', 'cafe:sit', 'cafe:art', 'cafe:rank']);
+      DTC.UI.live('cafe', render, ['cafe:lau', 'day:start', 'money:change', 'cafe:sale', 'cafe:lost', 'place:change', 'cafe:upgrade', 'cafe:layout', 'cafeStaff:change', 'cafe:nhacAuto', 'hire:change', 'cafe:rule', 'month:start', 'cafe:mod', 'cafe:sit', 'cafe:art', 'cafe:rank']);
       $('btn-cafe-nguoi').addEventListener('click', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open('cafe'); });
       // Tin người làm: chỉ báo khi đang ở Làng ĐH (nghỉ việc thì báo mọi nơi)
       const near = () => !!DTC.Props && DTC.Props.cur === Cf().data.prop;
@@ -379,6 +430,11 @@
       $('btn-cafe-quan').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('cafe').hidden && tab === 'quan') close(); else open('quan'); });
       $('btn-cafe-up').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('cafe').hidden && tab === 'up') close(); else openUp(); });
       $('btn-cafe-bo').addEventListener('click', () => { DTC.Sound.play('click'); DTC.CafeScene.arrange = !DTC.CafeScene.arrange; });
+      // Nút đổi tầng (có tầng 2 mới hiện): Lên lầu / Xuống
+      const lauBtn = () => { const b = $('btn-cafe-lau'), on = !!DTC.state && Cf().lauBuilt; b.hidden = !on; b.querySelector('.nav-label').textContent = DTC.CafeScene.floor ? 'Xuống' : 'Lên lầu'; b.classList.toggle('on', DTC.CafeScene.floor === 1); };
+      $('btn-cafe-lau').addEventListener('click', () => { DTC.Sound.play('click'); DTC.CafeScene.setFloor(DTC.CafeScene.floor ? 0 : 1); });
+      for (const ev of ['cafe:floor', 'cafe:lau', 'cafe:upgrade', 'place:change', 'game:loaded', 'game:new', 'cafe:buy']) DTC.on(ev, lauBtn);
+      DTC.on('cafe:lau', ({ stage }) => { if (stage === 'done') DTC.UI.toast('🏠 Lầu trên cà phê sách sửa xong! Có ' + Cf().rooms.length + ' phòng học nhóm cho thuê theo giờ. Bấm Lên lầu ở thanh dưới (hay bấm cầu thang) để xem.', 6500); });
       DTC.on('cafe:arrange', ({ on }) => {
         const b = $('btn-cafe-bo');
         b.classList.toggle('on', on);

@@ -356,7 +356,7 @@ DTC.data.tasks = {
       { id: 'cf-nguoi', now: 'cafeStaff', n: 2, reward: 2000000, text: 'Có {n} người làm ở quán (nút Người làm)' },
       { id: 'cf-ke-sach', months: 'cafeShelf', n: 2, reward: 2000000, need: 'cafeShelf', text: 'Giữ kệ sách ông Khải {n} tháng liền' },
       { id: 'cf-nang', now: 'cafeUp', n: 8, reward: 2500000, text: 'Nâng cấp quán đủ {n} cấp' },
-      { id: 'cf-gac', gain: 'cafeGac', n: 20, reward: 3000000, text: 'Cho thuê phòng học nhóm {n} lượt (nâng Gác xép trước)' },
+      { id: 'cf-gac', gain: 'cafeGac', n: 20, reward: 3000000, text: 'Cho thuê phòng trên lầu {n} lượt (sửa lầu trên trước)' },
       { id: 'cf-mua-thi', months: 'cafeThiQuiet', n: 1, reward: 3000000, text: 'Qua một mùa thi (tháng 6, tháng 12) không ai bỏ về vì ồn' },
     ],
     cantin: [

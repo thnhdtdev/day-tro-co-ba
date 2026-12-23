@@ -1,6 +1,6 @@
 // Hình trong quán cà phê sách (KICH-BAN-QUAN.md B3, data/cafe.js). js/gfx/cafe-scene.js dùng.
 //   room(shelf, fixed, lv) : canvas phòng vẽ sẵn (tường, cửa sổ, sàn gỗ, quầy pha chế, kệ sách hoặc tường trống, ổ điện, cây, cửa)
-//                      lv: cấp các món gắn tường (lanh quạt / máy lạnh · trangtri đèn dây, tranh, cây treo · quay máy, tủ bánh · gac cầu thang · wifi · sach · bang)
+//                      lv: cấp các món gắn tường (lanh quạt / máy lạnh · trangtri đèn dây, tranh, cây treo · quay máy, tủ bánh · gac cầu thang lên tầng 2 (1 có, 'xay' đang sửa) · wifi · sach · bang)
 //   table(g, t)       : mặt bàn theo kiểu (wall: bàn gắn tường trái · solo: bàn vuông nhỏ · arm: ghế bành đọc sách + bàn nhỏ · long: bàn dài 6 · round: bàn tròn 4)
 //   chair(g, s, t, lv): ghế theo cấp Ghế ngồi (ghế bành vẽ trong table) · rug(g, t): thảm dưới bàn tròn
 //   preview(id, lv)   : hình nhỏ món nâng cấp (bảng Nâng cấp, js/ui/cafe-panel.js)
@@ -130,15 +130,20 @@
     if (lv.sach >= 3) { const C = ['#e5534b', '#3d6fa8', '#f2b705', '#4f9a80']; for (let i = 0; i < 4; i++) { R(g, 266, 70 - i * 3, 12 - i, 3, C[i]); R(g, 266, 70 - i * 3, 12 - i, 1, '#ffffff'); } }   // chồng hộp boardgame
     if (lv.sach >= 4) { R(g, 236, 56, 14, 6, '#6d4c35'); R(g, 236, 56, 14, 1, '#8a6040'); R(g, 238, 53, 4, 4, '#3a3a40'); R(g, 239, 54, 2, 2, '#e4dccc'); R(g, 244, 53, 4, 4, '#3a3a40'); R(g, 245, 54, 2, 2, '#e4dccc'); }   // kệ máy đọc sách
   }
-  // ---------- Cầu thang gác xép (tường phải, x 284–300, y 80–148) ----------
+  // ---------- Cầu thang lên tầng 2 (tường phải, x 284–300, y 80–148) ----------
   function stairs(g, lg) {
     if (!lg) return;
     R(g, 283, 78, 17, 10, '#2b2228'); R(g, 284, 79, 15, 8, '#3a2c28');                     // lỗ lên gác
     for (let y = 88; y < 148; y += 5) { R(g, 285, y, 14, 4, '#9a6a44'); R(g, 285, y, 14, 1, '#c08a5c'); R(g, 285, y + 4, 14, 1, '#6d4426'); }
     R(g, 283, 82, 2, 66, '#6d4426'); R(g, 283, 82, 2, 1, '#a8744c');                        // tay vịn
     for (let y = 86; y < 146; y += 8) R(g, 283, y, 2, 2, '#4a3020');
-    if (lg >= 3) { R(g, 286, 80, 12, 2, '#f4f1ea'); }                                      // ánh đèn máy chiếu trên gác
-    if (lg >= 4) { R(g, 286, 80, 12, 2, '#9ad8f0'); R(g, 296, 150, 4, 6, '#2f3a35'); R(g, 297, 151, 2, 2, '#7fd08f'); }   // màn hình lớn sáng xanh, bảng đặt phòng ở chân cầu thang
+    if (lg === 'xay') {                                                                     // đang sửa lầu trên: rào dây đỏ trắng, xô vữa, bao xi măng
+      for (let x = 283; x < 300; x += 4) { R(g, x, 140, 2, 2, '#e5534b'); R(g, x + 2, 140, 2, 2, '#f4f1ea'); }
+      R(g, 283, 138, 1, 8, '#3a3a40'); R(g, 299, 138, 1, 8, '#3a3a40');
+      R(g, 270, 146, 8, 7, '#9aa3ad'); R(g, 270, 146, 8, 1, '#c9ced4'); R(g, 271, 147, 6, 2, '#b8b0a4');
+      R(g, 256, 148, 12, 6, '#d8ccb0'); R(g, 256, 148, 12, 1, '#ece2c8'); R(g, 259, 150, 6, 1, '#8a7a5a');
+      R(g, 287, 82, 10, 1, '#f4f1ea'); R(g, 288, 84, 2, 2, '#ffe6a0');                        // ánh đèn thợ trên lầu
+    } else { R(g, 286, 80, 12, 1, '#ffe6a0'); R(g, 296, 150, 4, 6, '#2f3a35'); R(g, 297, 151, 2, 2, '#7fd08f'); }   // đèn lầu, bảng đặt phòng ở chân cầu thang
   }
   // ---------- Kệ sách tường phải (giữ kệ) hoặc tường trống (dẹp kệ) ----------
   function shelves(g, keep) {
@@ -347,13 +352,6 @@
       if (lv >= 2) { R(g, 4, 3, 26, 2, '#6d4c35'); for (let i = 0; i < 8; i++) R(g, 5 + i * 3, 0, 2, 3, BOOK[(i + 3) % BOOK.length]); }
       if (lv >= 3) { const C = ['#e5534b', '#3d6fa8', '#f2b705']; for (let i = 0; i < 3; i++) { R(g, 22, 15 - i * 3, 10 - i, 3, C[i]); R(g, 22, 15 - i * 3, 10 - i, 1, '#ffffff'); } }
       if (lv >= 4) { R(g, 5, 7, 6, 8, '#3a3a40'); R(g, 6, 8, 4, 5, '#e4dccc'); R(g, 6, 9, 3, 1, '#9a9488'); R(g, 6, 11, 3, 1, '#9a9488'); }
-    } else if (id === 'gac') {
-      R(g, 0, 0, 34, 7, '#3a2c28');
-      for (let y = 7; y < 22; y += 4) { R(g, 6 + (y - 7), y, 22 - (y - 7), 3, lv ? '#9a6a44' : '#c4b49a'); }
-      if (!lv) { g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#3a2a22'; g.fillText('?', 17, 6); }
-      if (lv >= 2) R(g, 4, 1, 26, 1, '#f4f1ea');
-      if (lv >= 3) { R(g, 12, 2, 10, 3, '#9ad8f0'); }
-      if (lv >= 4) { R(g, 9, 1, 16, 5, '#2f3a35'); R(g, 10, 2, 14, 3, '#7fd0f0'); R(g, 12, 3, 4, 1, '#f4f1ea'); }
     }
     prevCache[key] = cv;
     return cv;

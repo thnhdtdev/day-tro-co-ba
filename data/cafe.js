@@ -3,7 +3,7 @@
 //   Cách B (như quán cơm): giờ game giữ nguyên, khách theo dòng; chờ, ngồi tính bằng giây thật.
 //   Bước 6A: sang quán của ông Khải (qs-ong-khai), cảnh trong quán nhìn từ trên xuống (place 'cafe'), pha nước, khách ngồi lâu,
 //   ổ điện, khu yên lặng / khu nhóm (nhóm ồn làm khách học bài về sớm), gọi thêm, nhắc khéo, dọn bàn.
-//   Bước 6B: nâng cấp từng món (up), kéo bàn nhóm / cụm bàn đơn giữa 6 ô (slots, pieces) để tách khu yên lặng, gác xép phòng học nhóm cho thuê theo giờ (gac).
+//   Bước 6B: nâng cấp từng món (up), kéo bàn nhóm / cụm bàn đơn giữa 6 ô (slots, pieces) để tách khu yên lặng, tầng 2 phòng học nhóm, phòng họp cho thuê theo giờ (lau).
 //   Không tự nhập hàng: vốn mỗi ly trừ lúc bán (quán dễ chơi nhất, người dùng có thể đổi sau).
 DTC.data.cafe = {
   name: 'Cà phê Sách', short: 'Cà phê sách', prop: 'dh', lotKind: 'sachCu',
@@ -25,8 +25,10 @@ DTC.data.cafe = {
   kinds: {
     hoc:  { name: 'Học bài', share: 0.5, n: [1, 1], sit: [10, 16], more: 0.45, want: ['don', 'doc', 'nhom'], laptop: true, quiet: true, looks: ['sinh-vien', 'sinh-vien', 'sinh-vien', 'nghe-si', 'van-phong'] },
     nhom: { name: 'Nhóm', share: 0.28, n: [2, 4], sit: [7, 12], more: 0.55, want: ['nhom'], noisy: true, gacP: 0.35, looks: ['sinh-vien'] },
-    // Nhóm làm đồ án: chỉ tới khi đã có gác xép, thích thuê phòng học nhóm; gác kín thì ngồi bàn nhóm đủ ghế (bàn dài 6)
+    // Nhóm làm đồ án: chỉ tới khi đã có tầng 2, thích thuê phòng học nhóm; phòng kín thì ngồi bàn nhóm đủ ghế (bàn dài 6)
     doan: { name: 'Nhóm làm đồ án', share: 0.1, n: [4, 6], sit: [8, 12], more: 0.6, want: ['gac', 'nhom'], noisy: true, needGac: true, looks: ['sinh-vien'] },
+    // Nhóm họp (câu lạc bộ, nhóm khởi nghiệp): chỉ tới khi đã mở phòng họp tầng 2, chỉ ngồi phòng họp
+    hop:  { name: 'Nhóm họp', share: 0.05, n: [6, 8], sit: [7, 11], more: 0.5, want: ['gac'], noisy: true, needHop: true, looks: ['sinh-vien', 'van-phong', 'van-phong'] },
     doc:  { name: 'Đọc sách', share: 0.12, n: [1, 1], sit: [8, 13], more: 0.3, want: ['doc', 'don'], quiet: true, books: true, looks: ['sinh-vien', 'huu-tri', 'nghe-si'] },
     mua:  { name: 'Mua mang đi', share: 0.1, n: [1, 1], take: true, looks: ['sinh-vien', 'van-phong', 'shipper'] },
   },
@@ -99,10 +101,24 @@ DTC.data.cafe = {
     doi:  { name: 'Hai bàn đơn', kind: 'don', shape: 'solo', tables: [[-13, 0], [13, 0]], seats: [[0, 14, 'up', 'D']], plug: 2 },
   },
 
-  // ----- Gác xép phòng học nhóm (Bước 6B, up 'gac') -----
-  //   Nhóm muốn thuê (nhóm đồ án luôn muốn, nhóm thường gacP) mà còn phòng trống thì lên gác, khỏi ồn dưới quán.
-  //   Ngồi sit giây thật, xuống trả tiền phòng theo giờ game (làm tròn lên, ít nhất minH giờ). Cầu thang dọc tường phải.
+  // ----- Tầng 2 phòng học nhóm (thay gác xép cũ; Cafe.lau / buildLau / rooms / openRoom, state.cafe.lau) -----
+  //   Quán hạng `rank` thì sửa lầu trên thành phòng: price, days ngày (giàn giáo mặt tiền, quán vẫn bán). Xong có các phòng `free`;
+  //   phòng khác mở bằng tiền (open, rank). Nhóm muốn thuê (đồ án luôn muốn, nhóm thường gacP × gacMul, nhóm họp chỉ phòng họp)
+  //   mà còn phòng hợp thì lên lầu, ngồi sit giây thật, xuống trả tiền phòng theo giờ game (làm tròn lên, ít nhất minH giờ) ở chân cầu thang.
+  //   Tầng trệt: foot / top chân, đầu cầu thang (tường phải). Tầng 2 (nhìn từ trên xuống như tầng trệt): bước ra ở `up`, lối đi `hall`
+  //   dọc tường sau, phòng xếp hàng ngang (x, w) từ roomTop tới sàn, cửa phòng ở góc trái vách phía lối đi.
+  //   Phòng: kind 'nhom' (nhóm, đồ án) | 'hop' (nhóm họp), seats số ghế, price tiền mỗi giờ.
   gac: { sit: [5, 9], minH: 2, foot: [292, 143], top: [292, 88] },
+  lau: {
+    rank: 3, price: 40000000, days: 7, gacMul: 1.2,
+    up: [292, 74], hall: 56, roomTop: 70,
+    rooms: [
+      { id: 'p1', name: 'Phòng nhóm 1', kind: 'nhom', seats: 6, price: 15000, x: 6, w: 64, free: true },
+      { id: 'p2', name: 'Phòng nhóm 2', kind: 'nhom', seats: 6, price: 15000, x: 72, w: 64, free: true },
+      { id: 'p3', name: 'Phòng nhóm 3', kind: 'nhom', seats: 6, price: 15000, x: 138, w: 64, open: 8000000 },
+      { id: 'hop', name: 'Phòng họp', kind: 'hop', seats: 8, price: 30000, x: 204, w: 78, open: 20000000, rank: 4 },
+    ],
+  },
   // ----- Trời nóng tháng 4–7 (up 'lanh'): khách bớt (rate) và ngồi ngắn lại (sit) theo cấp Quạt, máy lạnh -----
   hot: { months: [4, 5, 6, 7], rate: [0.85, 0.92, 1, 1], sit: [0.8, 0.9, 1, 1] },
   // ----- Wifi (up 'wifi'): bao nhiêu khách học bài ngồi laptop dưới quán thì còn chạy êm; đông hơn thì khách mới vào ngồi ngắn lại (slow) -----
@@ -168,7 +184,7 @@ DTC.data.cafe = {
   // ----- Nâng cấp từng món (Bước 6B). Như quán cơm: mỗi cấp cần bán đủ `need` món (ly + đồ ăn) và tiền. fx (Cafe.fx gộp):
   //   fame +% khách · patience khách chờ gọi món thêm mấy giây · more thêm tỉ lệ gọi thêm · pieces mở bàn rời (pieces.from) ·
   //   plug ổ điện tới cấp · wifi số laptop chạy êm · cool cấp mát (hot) · menu mở món (menu.from) · doc khách đọc sách ×doc ·
-  //   rooms số phòng gác xép · roomPrice tiền phòng mỗi giờ · gacMul khách nhóm thích lên gác ×. monthly: tiền tháng (wifi, điện máy lạnh), trừ cuối tháng.
+  //   monthly: tiền tháng (wifi, điện máy lạnh), trừ cuối tháng.
   //   shelf: chỉ có khi giữ kệ sách cho ông Khải.
   // Hạng quán: 1–5 theo số cấp đã nâng (mọi món cộng lại) và số món đã bán; cấp có `rank` phải lên đủ hạng mới mở
   rank: [
@@ -196,7 +212,7 @@ DTC.data.cafe = {
       { name: 'Wifi gói thường (5 laptop chạy êm)', fx: { wifi: 5 } },
       { name: 'Gói mạnh (10 laptop), 300k/tháng', price: 1000000, monthly: 300000, fx: { wifi: 10, fame: 2 } },
       { name: 'Cáp quang doanh nghiệp, 600k/tháng', price: 3000000, need: 500, monthly: 600000, fx: { wifi: 99, fame: 4 } },
-      { name: 'Wifi 6, phát sóng phủ cả gác, 600k/tháng', price: 6000000, need: 1200, rank: 4, monthly: 600000, fx: { wifi: 99, fame: 5 } },
+      { name: 'Wifi 6, phát sóng phủ cả lầu, 600k/tháng', price: 6000000, need: 1200, rank: 4, monthly: 600000, fx: { wifi: 99, fame: 5 } },
     ] },
     { id: 'lanh', name: 'Quạt, máy lạnh', desc: 'Tháng 4–7 trời nóng: quán nóng thì ít khách, khách ngồi ngắn. Máy lạnh tốn tiền điện mỗi tháng.', levels: [
       { name: 'Quạt trần cũ', fx: { cool: 0 } },
@@ -244,13 +260,6 @@ DTC.data.cafe = {
       { name: 'Tủ sách cho mượn về', price: 6000000, need: 300, fx: { fame: 5, doc: 1.8 } },
       { name: 'Góc truyện tranh, boardgame', price: 9000000, need: 800, rank: 4, fx: { fame: 6, doc: 2 } },
       { name: 'Thư viện mini, máy đọc sách', price: 20000000, need: 1600, rank: 5, fx: { fame: 7, doc: 2.3 } },
-    ] },
-    { id: 'gac', name: 'Gác xép', desc: 'Phòng học nhóm trên gác cho thuê theo giờ. Nhóm lên gác thì dưới quán bớt ồn.', levels: [
-      { name: 'Chưa làm gác' },
-      { name: 'Gác xép một phòng học nhóm (10k/giờ)', price: 20000000, need: 400, rank: 3, fx: { rooms: 1, roomPrice: 10000, gacMul: 1 } },
-      { name: 'Ngăn đôi, hai phòng, bảng trắng (15k/giờ)', price: 8000000, need: 800, rank: 3, fx: { rooms: 2, roomPrice: 15000, gacMul: 1.2 } },
-      { name: 'Máy chiếu, máy lạnh riêng (20k/giờ)', price: 14000000, need: 1400, rank: 4, monthly: 400000, fx: { rooms: 2, roomPrice: 20000, gacMul: 1.6, fame: 4 } },
-      { name: 'Phòng họp 6 người, màn hình lớn (24k/giờ)', price: 22000000, need: 2000, rank: 5, monthly: 500000, fx: { rooms: 2, roomPrice: 24000, gacMul: 1.6, fame: 5 } },
     ] },
   ],
 
@@ -315,8 +324,10 @@ DTC.data.cafe = {
     sach: ['Cuốn này hay nè.', 'Sách xưa mà còn đẹp ghê.'],
     wifi: ['Wifi chậm quá…', 'Mạng lag, nộp bài không được.', 'Wifi quán yếu ghê.'],
     nong: ['Nóng quá, ngồi không nổi.', 'Quán hầm ghê.'],
-    gac: ['Lên gác cho yên nha mấy bà.', 'Thuê phòng học nhóm nha chị.', 'Có phòng trên gác hả, tiện ghê.'],
-    gacXong: ['Xong đồ án rồi!', 'Phòng gác xịn ghê.', 'Tuần sau thuê tiếp nha chị.'],
+    gac: ['Lên lầu cho yên nha mấy bà.', 'Thuê phòng học nhóm nha chị.', 'Có phòng trên lầu hả, tiện ghê.'],
+    gacXong: ['Xong đồ án rồi!', 'Phòng trên lầu xịn ghê.', 'Tuần sau thuê tiếp nha chị.'],
+    hop: ['Cho tụi em phòng họp nha chị.', 'Họp câu lạc bộ, có máy chiếu không chị?', 'Phòng họp còn trống hả, may ghê.'],
+    hopXong: ['Họp xong rồi, cảm ơn chị!', 'Tháng sau họp ở đây tiếp.', 'Phòng họp rộng ghê.'],
     // Bước 6D3: người thuê dãy Làng ĐH ra quán ngồi (mặt quen), nghệ sĩ hát tối thứ Bảy
     nguoiThue: ['Chủ trọ cũng ở đây hả!', 'Ở phòng ồn quá, em ra đây học.', 'Ra quán học mới vô chủ trọ ơi.', 'Quán của chủ trọ hả? Em ghé hoài nè.'],
     nguoiThueThi: ['Mùa thi ra quán học cho yên.', 'Phòng bên ồn quá, em trốn ra đây.', 'Ôn thi ở đây vô đầu hơn.'],
