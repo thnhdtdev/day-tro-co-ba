@@ -87,6 +87,23 @@
     'd-quan-ly': { val: () => { const id = own2(); if (!id) return 0; const q = DTC.Props.run(id, () => DTC.Staff.get('quanly')); return q ? S().time.m - q.since : 0; } },
     'd-di-ve': { val: () => N('trip') },
     'd-chuong-4': { ok: () => !!(S().chapter && S().chapter.done[4] && S().chapter.done[4].ok) },
+    // Quán theo khu (KICH-BAN-QUAN.md Bước 8C)
+    'd-di-nam': { ok: () => !!(S().quan && S().quan.id) },
+    'd-nghin-suat': { val: () => (S().quan && S().quan.total && S().quan.total.n) || 0 },
+    'd-so-sach': { on: 'quan:payday', match: e => e.how === 'pay' && e.full > 0 && !e.half && !e.gone },
+    'd-bep-lua': { ok: () => { const L = DTC.Quan.lua; return !!L && (L.path === 'bep' || L.path === 'hun'); } },
+    'd-nuoi-xuong': { ok: () => DTC.Quan.deals.length > 0 },
+    'd-com-so-1': { ok: () => DTC.Quan.own && DTC.Quan.rank >= 5 },
+    'd-ong-khai': { val: () => { const c = S().cafe; return c && c.id && c.shelf && !c.khaiGone ? S().time.m - (c.since || 0) : 0; } },
+    'd-thau-dem': { ok: () => DTC.Cafe.own && S().cafe.rules && S().cafe.rules.khuya === 'thi' && DTC.Cafe.thiNow },
+    'd-tiktok-quan': { ok: () => !!(S().cafe && S().cafe.viral > 0) },
+    'd-bao-phu': { ok: () => !!(S().cafe && S().cafe.staff && S().cafe.staff.bao === 'lam') },
+    'd-nghin-ly': { val: () => (S().cafe && S().cafe.total && S().cafe.total.n) || 0 },
+    'd-chi-tram': { ok: () => !!(S().cantin && S().cantin.since != null) },
+    'd-can-tin-sao': { ok: () => DTC.Cantin.own && S().cantin.star >= 4.5 },
+    'd-menu-leo': { ok: () => !!(S().cantin && S().cantin.leo && S().cantin.leo.menu === 'leo') },
+    'd-khong-ban': sit('qv-chuoi-mua', 1),
+    'd-nghin-mon': { val: () => (S().cantin && S().cantin.total && S().cantin.total.n) || 0 },
     // Cột mốc (Chương 4 Bước 6)
     'd-ong-trum': { ok: () => mark() === 'trum' },
     'd-co-tam': { ok: () => mark() === 'tam' || (mark() === 'trum' && !!S().milestone.mark.both) },
@@ -142,7 +159,9 @@
     'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title',
     'staff:change', 'furnish:change', 'apt:ready', 'shared:upgrade', 'metro:stage',             // Chương 3
     'hire:take', 'hire:up', 'shop:hire',                                                         // Tìm người làm
-    'branch:own', 'prop:change', 'rival:sold', 'milestone:mark', 'milestone:broker'];             // Chương 4
+    'branch:own', 'prop:change', 'rival:sold', 'milestone:mark', 'milestone:broker',              // Chương 4
+    'quan:buy', 'quan:day', 'quan:lua', 'quan:deal', 'quan:upgrade', 'cafe:buy', 'cafe:day', 'cafe:rule', 'cafe:season', 'cafeStaff:change',
+    'cantin:rent', 'cantin:day', 'cantin:review'];                                                 // Quán theo khu
 
   const QUIET = 3000;
   let quietUntil = 0;          // vào ván chưa được 3 giây: ghi lặng lẽ
