@@ -1,6 +1,8 @@
 // Âm thanh tạo bằng Web Audio (không cần file): hiệu ứng ngắn kiểu 8-bit và nhạc nền chiptune nhẹ.
 // Trình duyệt chỉ cho phát tiếng sau lần chạm/bấm đầu tiên, nên unlock() gọi ở nút màn hình đầu.
 // Bật/tắt nhạc nền và hiệu ứng lưu riêng trong trình duyệt.
+// Điện thoại: chạm (pointerdown) chưa tính là thao tác cho phép phát tiếng (phải tới lúc nhấc tay / bấm), và iPhone tạm ngưng
+//   bộ phát khi khoá máy, qua app khác ('suspended' / 'interrupted') → lần chạm, bấm, gõ phím nào cũng thử bật lại (wake).
 (function () {
   const PREF = 'day-tro-co-ba-sound';
   const NOTE = n => 440 * Math.pow(2, (n - 69) / 12);   // số nốt MIDI → tần số
@@ -38,9 +40,17 @@
         this.musicBus.gain.value = this.musicOn ? 1 : 0;
         this.musicBus.connect(this.master);
       }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
+      this.wake();
       if (this.musicOn) this.startMusic();
     },
+    // Bộ phát đang ngưng (chưa được phép, khoá máy, qua app khác, cuộc gọi) thì bật lại
+    wake() {
+      const c = this.ctx;
+      if (!c || c.state === 'running' || c.state === 'closed') return;
+      try { const r = c.resume(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* chưa được phép: lần chạm sau thử lại */ }
+    },
+    // iPhone / iPad: gạt nút im lặng bên hông thì tiếng web bị tắt (Cài đặt hiện dòng nhắc)
+    get ios() { const n = navigator; return /iPad|iPhone|iPod/.test(n.userAgent) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1); },
 
     // Một nốt: dạng sóng, tần số (có thể trượt), độ dài, âm lượng, phát lúc nào
     tone(freq, dur, type = 'square', vol = 0.1, at = 0, slideTo = null, bus = null) {
@@ -135,5 +145,10 @@
 
   DTC.Sound.init();
   // Lần chạm đầu tiên vào trang: bật bộ phát âm (trình duyệt bắt buộc phải có thao tác của người chơi)
-  document.addEventListener('pointerdown', () => { DTC.Sound.unlock(); });
+  //   pointerdown (chuột) / pointerup, touchend, click, keydown (điện thoại chỉ cho phép từ lúc nhấc tay)
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) {
+    document.addEventListener(ev, () => { const S = DTC.Sound; if (!S.ctx || S.ctx.state !== 'running') S.unlock(); }, { capture: true, passive: true });
+  }
+  // Quay lại trang (mở khoá máy, từ app khác về): thử bật lại liền, không được thì chờ lần chạm kế
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) DTC.Sound.wake(); });
 })();

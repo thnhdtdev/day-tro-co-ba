@@ -45,7 +45,7 @@
     }));
     if (inst.due != null) {
       const left = inst.due - DTC.state.time.day;
-      buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: checked => { keep(checked, -1); DTC.Situations.later(inst); renderChips(); } });
+      buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: checked => { keep(checked, -1); DTC.Situations.later(inst); renderChips(); laterHint(x, who, info.other); } });
     }
     DTC.UI.modal({ face, title, text, buttons, cls: call ? 'call' : null, auto: { sec: DTC.CONFIG.situations.autoSec, index: autoIndex(x, inst) },
       check: x.once || x.fixed || /^(sp|tx|ev|ks|ct|hui)-/.test(x.id) ? null : { label: 'Không hỏi lại (lần chơi này tự chọn như vậy)' } });   // chuyện chỉ xảy ra một lần: khỏi hỏi
@@ -93,12 +93,27 @@
       chip.type = 'button';
       chip.appendChild(el('b', null, '! '));
       chip.appendChild(el('span', null, info.title + ' · ' + (left <= 0 ? 'hôm nay hết hạn' : 'còn ' + left + ' ngày')));
-      chip.addEventListener('click', () => { DTC.Sound.play('click'); DTC.Situations.reopen(p); show(p, false, null, true); lastChips = ''; });
+      chip.addEventListener('click', () => { DTC.Sound.play('click'); reopen(p); });
       box.appendChild(chip);
     }
   }
+  // Mở lại việc để sau (chip, hoặc nút "Trả lời ngay" ở bảng Kiếm thêm)
+  function reopen(p) {
+    if (!DTC.Situations.pending().some(q => q.key === p.key)) return false;
+    DTC.Situations.reopen(p); show(p, false, null, true); lastChips = '';
+    return true;
+  }
+  // Bấm "Để sau" lần đầu (mỗi lần mở trang): nhắc việc nằm ở đâu, quá hạn thì sao
+  let laterTold = false;
+  function laterHint(x, who, other) {
+    if (laterTold) return;
+    laterTold = true;
+    const lazy = x.choices.find(c => c.lazy);
+    DTC.UI.toast('Đã để sau. Bấm thẻ ! ở góc trái dưới để trả lời' + (lazy ? '; quá hạn thì tự chọn “' + DTC.Situations.label(x, lazy, who, other).replace(/ \(.*\)$/, '') + '”.' : '.'), 5500);
+  }
 
   DTC.module('SituationUI', {
+    reopen,
     init() {
       DTC.on('situation:show', ({ inst, auto, result }) => show(inst, auto, result));
       DTC.on('situation:result', ({ who, text, good }) => {

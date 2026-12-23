@@ -3,7 +3,7 @@
 //   - Đang cho thuê: cuối tháng tự thu (sổ nhóm 'chothue'); người thuê phòng vui / buồn (Happiness gọi parts()); ăng-ten làm người xem phòng sợ.
 //   - Hết hạn thì thôi, vài tháng sau lại có người hỏi. Mình chấm dứt sớm thì chịu phạt (data: cancel).
 //   - Chuyện đi kèm (extra): xe bánh mì xin bán thêm buổi tối, gió làm rách biển, người thuê ký đơn phản đối ăng-ten.
-// state.spots = { <chỗ>: { next (tháng có người hỏi), offer: { kind, price, look } | null, cur: { kind, price, look, since, sinceDay, endM, night, torn, asked } | null,
+// state.spots = { <chỗ>: { next (tháng có người hỏi), offer: { kind, price, look } | null, missed: { kind, price, look, m } | null (vừa từ chối, gọi lại được), cur: { kind, price, look, since, sinceDay, endM, night, torn, asked } | null,
 //                          paidM }, log: [{ m, text }] }
 // Sự kiện: spot:offer { id } · spot:rent { id, cur } · spot:end { id, cur, cancel } · spot:pay { id, amount }
 (function () {
@@ -58,7 +58,10 @@
         if (!x) { S()[d.id] = { next: Math.max(d.firstM, m), offer: null, cur: null, paidM: -1 }; continue; }
         if (load) continue;
         if (x.cur && m >= x.cur.endM) this.end(d.id, false);
-        if (!x.cur && m >= x.next) {
+        if (x.missed && (x.cur || m - x.missed.m > 1)) x.missed = null;
+        // Có người hỏi (tới tháng, hoặc người hỏi tháng trước chưa kịp ghé: gọi lại cuối tháng, hẹn bị xoá đầu tháng)
+        if (!x.cur && (m >= x.next || x.offer) && !DTC.Situations.waiting('ct-' + d.id)) {
+          x.missed = null;
           if (!x.offer) {
             const k = U.pick(d.offers);
             x.offer = { kind: k.id, price: Math.round(k.price * (d.id === 'bien' ? DTC.BigEvents.signMul : 1) / 10000) * 10000, look: this.makeLook(k) };   // metro chạy: biển gần ga đắt hơn
@@ -107,10 +110,22 @@
       DTC.emit('spot:rent', { id, cur: x.cur });
       return true;
     },
-    decline(id) {
+    // keep: mình tự từ chối (hoặc để quá hạn) thì tới hết tháng sau còn gọi lại được (bảng Nâng cấp → Kiếm thêm)
+    decline(id, keep) {
       const d = def(id), x = S()[id];
+      x.missed = keep && x.offer ? Object.assign({}, x.offer, { m: DTC.state.time.m }) : null;
       x.offer = null;
       x.next = DTC.state.time.m + U.int(d.gap[0], d.gap[1]);
+    },
+    // Gọi lại bên vừa từ chối: hỏi lại liền (tình huống 'ct-<chỗ>' như lần đầu)
+    canRecall(id) { const x = S()[id]; return !!x && !x.cur && !x.offer && !!x.missed && DTC.state.time.m - x.missed.m <= 1; },
+    recall(id) {
+      if (!this.canRecall(id)) return false;
+      const x = S()[id], o = x.missed;
+      x.offer = { kind: o.kind, price: o.price, look: o.look };
+      x.missed = null;
+      DTC.Situations.schedule('ct-' + id, null, null, 0);
+      return true;
     },
     // Hết hạn (cancel = false) hoặc mình chấm dứt sớm (cancel = true, chịu phạt)
     end(id, cancel) {
@@ -131,7 +146,7 @@
     makeLook(k) { return DTC.Looks.random(k.look, U.random, k.gender || (/^chị/.test(k.call) ? 'nu' : 'nam')); },
     cancelFee(id) { const d = def(id), x = S()[id]; return !x.cur ? 0 : d.cancel === 'month' ? x.cur.price : d.cancel || 0; },
 
-    // Thao tác tình huống: { spot: '<chỗ>', op: 'accept' (mul) | 'decline' | 'night' | 'torn' | 'cancel' } · { spotHaggle: '<chỗ>', yes, no }
+    // Thao tác tình huống: { spot: '<chỗ>', op: 'accept' (mul) | 'decline' (keep: còn gọi lại được) | 'night' | 'torn' | 'cancel' } · { spotHaggle: '<chỗ>', yes, no }
     sitEffect(e, who, ctx) {
       if (e.spotHaggle) {
         DTC.Situations.apply(U.chance(D().haggle.chance[e.spotHaggle] || 0.5) ? e.yes : e.no, who, ctx);
@@ -141,7 +156,7 @@
       const x = S()[e.spot];
       switch (e.op) {
         case 'accept': this.accept(e.spot, e.mul); break;
-        case 'decline': this.decline(e.spot); break;
+        case 'decline': this.decline(e.spot, e.keep); break;
         case 'night': if (x.cur) { x.cur.night = true; x.cur.price += e.add || 0; this.log('Xe bánh mì bán thêm buổi tối, thu thêm ' + U.moneyShort(e.add || 0)); } break;
         case 'torn': if (x.cur) x.cur.torn = true; break;
         case 'fix': if (x.cur) x.cur.torn = false; break;

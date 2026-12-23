@@ -20,7 +20,7 @@ DTC.CONFIG = {
   //     (mở file://, mất mạng lần đầu). Mỗi người: 'Tên' hoặc { name: 'Tên', note: 'lời nhắn ngắn' }. Xem thử bảng có tên mẫu: ?ungho=mau
   //   fund: thanh "Quỹ làm Chương N" (chỉ hiện phần trăm). Số THẬT ở data/fund.json { hien, chuong, canCo, daCo } (đồng), sửa trên
   //     GitHub như donors.json. Chỉ hiện khi hien và chương đó còn `soon` trong data/chapters.js. Thử: ?quy=35
-  support: { qr: 'assets/ung-ho-qr-timo.png?v=2', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
+  support: { qr: 'assets/ung-ho-qr-timo.png?v=4', bank: 'Timo by Ban Viet Bank', name: 'VO THANH DAT', account: '0964983202', note: 'DAYTRO C2',
     donors: ['Đại', 'Hậu'], fund: { hien: true, chuong: 5, canCo: 2000000, daCo: 0 } },   // bản thư viện Firebase; lưu lên mạng tối đa mỗi 2 phút (cộng cuối tháng, khi rời trang)
 
   // ----- Khung hình (tính bằng "điểm" pixel art) -----

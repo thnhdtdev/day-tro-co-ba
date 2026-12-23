@@ -23,6 +23,7 @@
     };
     row('Nhạc nền', S.musicOn ? 'Bật' : 'Tắt', () => { S.unlock(); S.setMusic(!S.musicOn); render(); });
     row('Hiệu ứng âm thanh', S.sfxOn ? 'Bật' : 'Tắt', () => { S.unlock(); S.setSfx(!S.sfxOn); S.play('click'); render(); });
+    if (S.ios) card.appendChild(el('p', 'rp-note', '🔇 iPhone, iPad: gạt nút im lặng bên hông (thấy vạch cam) thì game không có tiếng. Gạt lại rồi chạm vào game một cái là nghe.'));
     row('Toàn màn hình', 'Phím F', toggleFull);
     // Tài khoản Google, lưu ván lên mạng (js/ui/cloud.js)
     const C = DTC.Cloud;
