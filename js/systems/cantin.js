@@ -651,7 +651,7 @@
     },
     get barista() { const x = DTC.CantinStaff && DTC.CantinStaff.get('v-bar'); return x && x.tier >= D().sits.barista.minTier ? x : null; },
     // Giá Mây Coffee trả mua lại căn tin (chưa tính cọc ban quản lý trả lại)
-    get buyPrice() { const M = D().sits.mua, roof = DTC.CantinRoof && DTC.CantinRoof.built ? DTC.CantinRoof.data.build : 0; return Math.round((M.base + (this.spent + roof) * M.upShare + Math.max(0, this.star - 3.5) * M.perStar) / 1000000) * 1000000; },
+    get buyPrice() { const M = D().sits.mua, roof = DTC.CantinRoof && DTC.CantinRoof.built ? DTC.CantinRoof.data.build + DTC.CantinRoof.spent : 0; return Math.round((M.base + (this.spent + roof) * M.upShare + Math.max(0, this.star - 3.5) * M.perStar) / 1000000) * 1000000; },
     // Bán căn tin cho chuỗi: người làm nghỉ (trả lương ngày đã làm), hợp đồng cơm trả nốt, ban quản lý trả cọc
     sellOut(price) {
       const p = S(), Q = D();

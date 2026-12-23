@@ -304,7 +304,8 @@ DTC.data.cantin = {
   //   Căn tin lên hạng rank thì chị Trâm giới thiệu ban quản lý (qv-san-thuong, mỗi tháng một lần khi mình ở Phố TT). Thuê: cọc deposit (trả lại khi thôi thuê)
   //   + sửa build trong days ngày; tiền thuê monthly trừ cuối tháng. Mở open (tối), cuối tuần đông hơn (weekend, ngược căn tin). Lên bằng thang máy trong căn tin.
   //   Bước A: mình đứng quầy bar trên sân thượng thì mới bán (người làm: bước sau). Khách lên bằng thang máy, xếp hàng trước quầy bar, mình bấm: thu tiền + pha luôn,
-  //   khách tìm chỗ (ghế dựa lan can ngắm phố 'view' hay bàn 'ban'), ngồi xong để ly lại trên bàn (bấm để dọn). Hết chỗ thì đi xuống. Chờ quá waitQueue giây thì bỏ về.
+  //   khách tìm chỗ (gờ lan can ngắm phố 'view', ghế lười 'doi' hay bàn 'ban'), ngồi xong để ly lại trên bàn (bấm để dọn). Hết chỗ thì đi xuống. Chờ quá waitQueue giây thì bỏ về.
+  //   Bước B: nâng cấp từng món (up), bàn rời kéo giữa 6 ô (Bố trí), gọi thêm vòng, mưa mùa mưa, bóng đá, ca sĩ cuối tuần.
   //   Kiểu khách: n người, sit giây thật, want chỗ theo thứ tự, share tỉ lệ. Món: mỗi người một ly; nhóm có snackP phần gọi thêm một dĩa ăn vặt chung.
   roof: {
     name: 'Sân thượng Sao Mai', short: 'Sân thượng',
@@ -314,27 +315,115 @@ DTC.data.cantin = {
     flow: [[17, 18, 0.7], [18, 20, 1.5], [20, 22, 1.2], [22, 23, 0.5]],
     queueMax: 5, waitQueue: 10,
     kinds: {
-      doi:  { name: 'Cặp đôi hẹn hò', n: [2, 2], sit: [5, 8], want: ['view', 'ban'], share: 0.4, snackP: 0.3, looks: ['cap-doi'] },
+      doi:  { name: 'Cặp đôi hẹn hò', n: [2, 2], sit: [5, 8], want: ['view', 'doi', 'ban'], share: 0.4, snackP: 0.3, looks: ['cap-doi'] },
       nhom: { name: 'Nhóm tan ca', n: [3, 4], sit: [5, 8], want: ['ban'], share: 0.35, snackP: 0.6, looks: ['van-phong', 'van-phong', 'cap-doi'] },
-      mot:  { name: 'Một mình ngắm phố', n: [1, 1], sit: [4, 6], want: ['view', 'ban'], share: 0.25, snackP: 0, looks: ['van-phong', 'nghe-si', 'nuoc-ngoai'] },
+      mot:  { name: 'Một mình ngắm phố', n: [1, 1], sit: [4, 6], want: ['view', 'doi', 'ban'], share: 0.25, snackP: 0, looks: ['van-phong', 'nghe-si', 'nuoc-ngoai'] },
     },
+    // Món: like theo kiểu khách (mỗi người một ly). need { quay | nuong: cấp } mở theo nâng cấp. shared: món chung cả nhóm (đồ ăn vặt, tháp bia, lẩu),
+    //   nhóm / cặp đôi gọi với tỉ lệ snackP + fx.snack, chọn theo share[kiểu khách]. look: ly | dia | thap | lau (hình trên bàn).
     menu: {
       cfSua:    { name: 'Cà phê sữa đá', price: 39000, cost: 10000, like: { doi: 0.1, nhom: 0.2, mot: 0.4 }, look: 'ly', color: '#c8a07a' },
       traTrai:  { name: 'Trà trái cây', price: 55000, cost: 14000, like: { doi: 0.3, nhom: 0.2, mot: 0.25 }, look: 'ly', color: '#f2a65a' },
       mocktail: { name: 'Mocktail chanh dây', price: 69000, cost: 16000, like: { doi: 0.45, nhom: 0.15, mot: 0.15 }, look: 'ly', color: '#f2d36b' },
-      bia:      { name: 'Bia thủ công', price: 79000, cost: 32000, like: { doi: 0.15, nhom: 0.45, mot: 0.2 }, look: 'ly', color: '#e8b04a' },
-      khoai:    { name: 'Khoai tây chiên', price: 49000, cost: 15000, snack: true, look: 'dia', color: '#f2c84a' },
+      bia:      { name: 'Bia thủ công', price: 79000, cost: 32000, like: { doi: 0.15, nhom: 0.45, mot: 0.2 }, look: 'bia', color: '#e8b04a' },
+      sinhTo:   { name: 'Sinh tố bơ', price: 59000, cost: 18000, like: { doi: 0.25, nhom: 0.1, mot: 0.25 }, look: 'ly', color: '#a8c860', need: { quay: 1 } },
+      cocktail: { name: 'Cocktail', price: 119000, cost: 30000, like: { doi: 0.4, nhom: 0.2, mot: 0.25 }, look: 'coc', color: '#e8708a', need: { quay: 3 } },
+      khoai:    { name: 'Khoai tây chiên', price: 49000, cost: 15000, shared: true, share: { doi: 1, nhom: 1 }, look: 'dia', color: '#f2c84a' },
+      xien:     { name: 'Xiên nướng', price: 59000, cost: 20000, shared: true, share: { doi: 0.8, nhom: 1.2 }, look: 'xien', color: '#b8582a', need: { nuong: 1 } },
+      thapBia:  { name: 'Tháp bia tươi', price: 249000, cost: 90000, shared: true, share: { nhom: 1.2 }, look: 'thap', color: '#f2b84a', need: { quay: 2 } },
+      lau:      { name: 'Lẩu thái mini', price: 199000, cost: 70000, shared: true, share: { nhom: 1.1, doi: 0.3 }, look: 'lau', color: '#e86a3a', need: { nuong: 2 } },
     },
-    // Chỗ ngồi (Bước A cố định): ledge = gờ dựa lan can kính, 2 ghế đẩu nhìn ra phố (kind 'view') · ban = bàn gỗ vuông 4 ghế xếp.
-    //   Ghế: [dx, dy, hướng]. Lối đi ngang lanes: ghế quay lên đi lối ngay dưới ghế, ghế khác đi lối ngay trên bàn (js/gfx/cantin-roof-scene.js).
-    tables: [
-      { id: 'L1', type: 'ledge', x: 112, y: 52 }, { id: 'L2', type: 'ledge', x: 160, y: 52 },
-      { id: 'T1', type: 'ban', x: 136, y: 122 }, { id: 'T2', type: 'ban', x: 204, y: 122 }, { id: 'T3', type: 'ban', x: 170, y: 164 },
+    // ----- Chỗ ngồi (Bước B): gờ lan can cố định theo cấp Chỗ ngồi (rails, from), bàn rời kéo giữa 6 ô (slots, Bố trí như căn tin; ô có bàn thì hai bàn đổi chỗ).
+    //   Ô 'gan' gần sân khấu, màn chiếu (góc phải): nhóm có loa / máy chiếu thì vui, gọi thêm nhiều · cặp đôi ngồi đó thấy ồn, gọi thêm ít.
+    //   Ô 'goc' góc yên dưới trái: cặp đôi hay gọi thêm. placeMore: cộng vào tỉ lệ gọi thêm.
+    rails: [
+      { id: 'L1', x: 130, y: 52 }, { id: 'L2', x: 164, y: 52 }, { id: 'L3', x: 198, y: 52, from: 2 }, { id: 'L4', x: 96, y: 52, from: 5 },
     ],
+    slots: [
+      { id: 'A', x: 136, y: 122 }, { id: 'B', x: 194, y: 122 }, { id: 'C', x: 250, y: 122, gan: true },
+      { id: 'D', x: 136, y: 166, goc: true }, { id: 'E', x: 194, y: 166 }, { id: 'F', x: 250, y: 166, gan: true },
+    ],
+    pieces: [
+      { id: 'T1', type: 'ban', slot: 'A' }, { id: 'T2', type: 'ban', slot: 'B' }, { id: 'T3', type: 'ban', slot: 'E' },
+      { id: 'G1', type: 'luoi', slot: 'D', from: 1 }, { id: 'T4', type: 'ban', slot: 'C', from: 3 }, { id: 'S1', type: 'sofa', slot: 'F', from: 4 },
+    ],
+    placeMore: { gan: { nhom: 0.14, doi: -0.08, mot: -0.04 }, goc: { doi: 0.14, mot: 0.06, nhom: 0 } },
+    // Kiểu chỗ: kind (view: gờ ngắm phố · doi: ghế lười cho cặp đôi, khách một mình · ban: bàn đông người), sit × thời gian ngồi, more cộng gọi thêm
     types: {
-      ledge: { kind: 'view', seats: [[-8, 10, 'up'], [8, 10, 'up']] },
-      ban:   { kind: 'ban', seats: [[0, -9, 'down'], [-14, 1, 'right'], [14, 1, 'left'], [0, 10, 'up']] },
+      ledge: { name: 'Gờ dựa lan can', kind: 'view', seats: [[-8, 10, 'up'], [8, 10, 'up']] },
+      ban:   { name: 'Bàn gỗ 4 ghế', kind: 'ban', seats: [[0, -9, 'down'], [-14, 1, 'right'], [14, 1, 'left'], [0, 10, 'up']] },
+      luoi:  { name: 'Cặp ghế lười, bàn tròn thấp', kind: 'doi', sit: 1.15, seats: [[-11, 2, 'right'], [11, 2, 'left']] },
+      sofa:  { name: 'Sofa mây chữ U, bàn trà', kind: 'ban', sit: 1.25, more: 0.08, seats: [[-7, -9, 'down'], [7, -9, 'down'], [-19, 2, 'right'], [19, 2, 'left']] },
     },
+    // Gọi thêm: ngồi được nửa buổi thì nhóm có khi gọi thêm mỗi người một ly (tự ra quầy trả, mình khỏi bấm): base + fx.more + chỗ ngồi
+    more: { base: 0.08 },
+    // Mưa buổi tối mùa mưa (tháng lịch months): mỗi tối p có mưa, từ giờ ngẫu nhiên kéo dài len giờ. Mưa thì khách lên × (keep + (1 − keep) × che mưa),
+    //   lúc mưa bắt đầu người đang ngồi chỗ không che có khi bỏ về (1 − che mưa). Che mưa: fx.rain của Mái che.
+    rain: { months: [5, 6, 7, 8, 9, 10], p: 0.35, from: [17, 21.5], len: [1, 2.5], keep: 0.15 },
+    // Bóng đá (cần Máy chiếu): tối thứ trong tuần days có trận from–to, khách × (1 + fx.match), nhóm đông gấp đôi
+    match: { days: [3, 6], from: 19, to: 22, nhom: 2 },
+    // Ca sĩ (Loa nhạc cấp sân khấu): tối cuối tuần from–to, khách × (1 + fx.live)
+    live: { from: 19.5, to: 22.5 },
+    // ----- Nâng cấp từng món (Bước B): need = số món đã bán trên sân thượng, rank = hạng căn tin, monthly = tiền tháng (trừ cuối tháng cùng tiền thuê).
+    //   fx (CantinRoof.fx, cộng: fame, waitQ, more, snack, rain lấy lớn nhất…): fame +% khách · waitQ khách chịu đứng hàng thêm giây · more cộng tỉ lệ gọi thêm ·
+    //   snack cộng tỉ lệ gọi món chung · rain che mưa 0–1 · pieces mở chỗ ngồi · quay / nuong mở món · late mở tới 24h · match khách tối có trận · live khách tối có ca sĩ
+    up: [
+      { id: 'ban', name: 'Chỗ ngồi', desc: 'Thêm chỗ: gờ lan can ngắm phố, ghế lười cho cặp đôi, sofa cho nhóm (bấm Bố trí để kéo bàn).', levels: [
+        { name: '2 gờ lan can, 3 bàn gỗ', fx: { pieces: 0 } },
+        { name: 'Cặp ghế lười, bàn tròn thấp', price: 4000000, need: 60, fx: { pieces: 1 } },
+        { name: 'Thêm gờ lan can thứ ba', price: 6000000, need: 200, fx: { pieces: 2 } },
+        { name: 'Thêm bàn gỗ 4 ghế', price: 9000000, need: 450, fx: { pieces: 3 } },
+        { name: 'Sofa mây chữ U, bàn trà', price: 16000000, need: 900, rank: 4, fx: { pieces: 4, fame: 3 } },
+        { name: 'Thêm gờ lan can sát quầy', price: 12000000, need: 1400, fx: { pieces: 5, fame: 3 } },
+        { name: 'Bàn ghế gỗ teak, nệm vải', price: 26000000, need: 2200, rank: 5, fx: { pieces: 5, fame: 7, more: 0.05 } },
+      ] },
+      { id: 'san', name: 'Sàn', desc: 'Sàn xi măng nhìn như công trường. Cỏ, gỗ thì khách thấy như quán xịn, ngồi lâu gọi thêm.', levels: [
+        { name: 'Xi măng sơn' },
+        { name: 'Thảm cỏ nhân tạo giữa sân', price: 5000000, fx: { fame: 3 } },
+        { name: 'Sàn gỗ nhựa ngoài trời', price: 14000000, need: 300, fx: { fame: 6, more: 0.03 } },
+        { name: 'Sàn gỗ, đèn âm sàn', price: 22000000, need: 1000, rank: 4, fx: { fame: 9, more: 0.05 } },
+      ] },
+      { id: 'den', name: 'Đèn', desc: 'Sân thượng sống nhờ đèn: dây đèn, đèn lồng, nến trên bàn, chữ neon là ảnh check-in.', levels: [
+        { name: 'Dây bóng tròn dọc lan can' },
+        { name: 'Dây đèn vắt chéo qua sân', price: 3000000, fx: { fame: 3 } },
+        { name: 'Đèn lồng giấy, nến hũ trên bàn', price: 7000000, need: 250, fx: { fame: 5, more: 0.03 } },
+        { name: 'Chữ neon SAO MAI trên quầy', price: 15000000, need: 800, rank: 4, fx: { fame: 9, more: 0.03 } },
+      ] },
+      { id: 'cay', name: 'Cây xanh', desc: 'Cây che bớt bồn nước, máy lạnh; khách chịu đứng chờ lâu hơn chút.', levels: [
+        { name: 'Ba chậu cây trên bờ tường' },
+        { name: 'Chậu cau, chuối cảnh ba góc', price: 3000000, fx: { fame: 2, waitQ: 1 } },
+        { name: 'Giàn hoa giấy tường phải', price: 9000000, need: 300, fx: { fame: 5, waitQ: 1 } },
+        { name: 'Tường cây phủ tum thang, chậu treo', price: 16000000, need: 900, rank: 4, fx: { fame: 8, waitQ: 2 } },
+      ] },
+      { id: 'quay', name: 'Quầy bar', desc: 'Quầy xịn thì pha nhanh, có món đắt: sinh tố, tháp bia cho nhóm, cocktail.', levels: [
+        { name: 'Quầy gỗ pallet' },
+        { name: 'Máy xay, thùng trái cây (thêm sinh tố bơ 59k)', price: 6000000, fx: { quay: 1, waitQ: 1 } },
+        { name: 'Vòi bia tươi, đèn dưới quầy (thêm tháp bia 249k)', price: 14000000, need: 400, fx: { quay: 2, waitQ: 2, fame: 3 } },
+        { name: 'Quầy đá, kệ rượu sáng đèn (thêm cocktail 119k, mở tới 24h)', price: 28000000, need: 1200, rank: 4, fx: { quay: 3, waitQ: 3, fame: 6, late: 1 } },
+      ] },
+      { id: 'loa', name: 'Loa nhạc', desc: 'Có nhạc thì nhóm vui, gọi thêm. Sân khấu: tối cuối tuần có ca sĩ hát, khách lên đông.', levels: [
+        { name: 'Chưa có' },
+        { name: 'Loa bluetooth trên quầy', price: 2000000, fx: { fame: 2 } },
+        { name: 'Hai loa cột, đèn màu', price: 9000000, need: 300, fx: { fame: 5, more: 0.04 } },
+        { name: 'Sân khấu nhỏ, ca sĩ hát tối cuối tuần (3tr/tháng)', price: 18000000, need: 900, rank: 4, monthly: 3000000, fx: { fame: 6, more: 0.06, live: 0.5 } },
+      ] },
+      { id: 'mai', name: 'Mái che', desc: 'Mùa mưa (tháng 5–10) có tối mưa: không che thì khách bỏ về, không ai lên.', levels: [
+        { name: 'Chưa có (mưa là khách về)', fx: { rain: 0 } },
+        { name: 'Dù che từng bàn (mưa thì bung)', price: 6000000, fx: { rain: 0.35 } },
+        { name: 'Mái bạt kéo nửa sân', price: 15000000, need: 400, fx: { rain: 0.65, fame: 2 } },
+        { name: 'Mái kính khung thép', price: 32000000, need: 1200, rank: 5, fx: { rain: 0.95, fame: 5 } },
+      ] },
+      { id: 'nuong', name: 'Bếp nướng', desc: 'Nhóm tan ca lên sân thượng là muốn nhậu nhẹ: có đồ nướng, lẩu thì gọi nhiều.', levels: [
+        { name: 'Chưa có' },
+        { name: 'Bếp nướng than nhỏ (thêm xiên nướng 59k)', price: 8000000, need: 150, fx: { nuong: 1, snack: 0.1 } },
+        { name: 'Bếp nướng không khói, lẩu mini (thêm lẩu thái 199k)', price: 18000000, need: 700, rank: 4, fx: { nuong: 2, snack: 0.15, fame: 3 } },
+      ] },
+      { id: 'chieu', name: 'Máy chiếu', desc: 'Tối thứ Tư, thứ Bảy có trận bóng: chiếu lên màn là nhóm kéo lên đông.', levels: [
+        { name: 'Chưa có' },
+        { name: 'Máy chiếu, màn vải (gói truyền hình 300k/tháng)', price: 10000000, need: 200, monthly: 300000, fx: { match: 0.5 } },
+        { name: 'Màn LED lớn sau sân khấu', price: 28000000, need: 1000, rank: 5, monthly: 300000, fx: { match: 0.9, fame: 3 } },
+      ] },
+    ],
     lanes: [78, 100, 146, 182],
     lines: {
       kin: ['Hết chỗ rồi, xuống thôi.', 'Đông quá, bữa khác lên.'],
@@ -342,6 +431,12 @@ DTC.data.cantin = {
       dong: ['Sân thượng đóng cửa rồi.', 'Khuya rồi, về thôi.'],
       ngoi: ['Gió mát ghê!', 'Nhìn kìa, tàu metro chạy ngang!', 'Đèn thành phố đẹp quá.', 'Lên đây xả stress là chuẩn.', 'Ngồi đây chill thiệt.'],
       vui: ['Lần sau lên nữa nha.', 'Sân thượng xịn ghê.', 'Ngon, rẻ, view đẹp.'],
+      them: ['Thêm vòng nữa!', 'Em ơi cho thêm ly.', 'Gọi thêm đi, còn sớm mà.'],
+      mua: ['Mưa rồi, chạy thôi!', 'Ướt hết rồi!', 'Mưa to quá, về thôi.'],
+      muaChe: ['Mưa mà ngồi dưới mái vẫn chill.', 'Nghe mưa rơi trên mái, thích ghê.'],
+      bong: ['Vào! Vàooo!', 'Sút đi!', 'Trọng tài mù hả trời!'],
+      hat: ['Ca sĩ hát hay quá.', 'Bài này hay nè.'],
+      gan: ['Ồn quá, nói chuyện không nghe.'],
     },
   },
 };

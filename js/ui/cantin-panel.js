@@ -176,29 +176,106 @@
       card.appendChild(top);
       return;
     }
-    const open = F.open(), here = F.here;
+    const open = F.open(), here = F.here, fx = F.fx;
     st.appendChild(el('b', open && here ? 'good' : '', open ? (here ? '● Đang bán' + (F.weekend() ? ' (cuối tuần, đông)' : '') : '● Đóng (mình không đứng quầy bar)') : '● Ngoài giờ (mở ' + F.text('gio') + ')'));
-    st.appendChild(el('span', null, DTC.CantinRoofScene.counts.seats + ' chỗ ngồi'));
+    st.appendChild(el('span', null, F.seatCount + ' chỗ ngồi · ' + F.menuIds.length + ' món'));
     top.appendChild(st);
     const why = [];
     if (d.wait) why.push(d.wait + ' chờ lâu bỏ về');
     if (d.full) why.push(d.full + ' hết chỗ đi xuống');
-    top.appendChild(el('div', 'rp-note', 'Tối nay: ' + d.guests + ' khách · bán ' + d.n + ' món' + (d.snack ? ' (' + d.snack + ' dĩa ăn vặt)' : '') + ' · thu ' + k(d.rev) + ' · vốn ' + k(d.cost) + (why.length ? ' · ' + why.join(', ') : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' lượt khách lên gặp cửa đóng' : '') + '.'));
-    top.appendChild(el('div', 'rp-note', 'Tối thường khoảng ' + Math.round(F.perEvening) + ' lượt khách (một nhóm một lượt) nếu đứng quầy cả tối; thứ Bảy, Chủ nhật đông gấp rưỡi. Sao căn tin cao thì sân thượng cũng đông hơn.'));
+    top.appendChild(el('div', 'rp-note', 'Tối nay: ' + d.guests + ' khách · bán ' + d.n + ' món' + (d.snack ? ' (' + d.snack + ' món chung)' : '') + (d.them ? ' · ' + d.them + ' ly gọi thêm' : '') + ' · thu ' + k(d.rev) + ' · vốn ' + k(d.cost) + (why.length ? ' · ' + why.join(', ') : '') + (d.shut >= 1 ? ' · ~' + Math.floor(d.shut) + ' lượt khách lên gặp cửa đóng' : '') + '.'));
+    top.appendChild(el('div', 'rp-note', 'Tối thường khoảng ' + Math.round(F.perEvening) + ' lượt khách (một nhóm một lượt) nếu đứng quầy cả tối; thứ Bảy, Chủ nhật đông gấp rưỡi. Sao căn tin cao, sân thượng khang trang (+' + fx.fame + '%) thì đông hơn.'));
+    // Tối nay: mưa, bóng đá, ca sĩ
+    const rn = F.rainTonight, M = Q.match, tonight = [];
+    if (rn) tonight.push(el('div', 'hd-perk' + (fx.rain >= 0.6 ? ' on' : ' sv-warn'), '🌧 Tối nay mưa khoảng ' + hh(rn.from) + '–' + hh(rn.to) + ': ' + (fx.rain >= 0.9 ? 'mái kính che hết, khách vẫn lên.' : fx.rain > 0 ? 'mái che giữ được khoảng ' + Math.round((Q.rain.keep + (1 - Q.rain.keep) * fx.rain) * 100) + '% khách.' : 'chưa có mái che, khách gần như không lên, người đang ngồi chạy về.')));
+    if (F.matchNight) tonight.push(el('div', 'hd-perk' + (fx.match ? ' on' : ''), '⚽ Tối nay có trận bóng ' + M.from + 'h–' + M.to + 'h' + (fx.match ? ': chiếu lên màn, khách đông thêm ' + Math.round(fx.match * 100) + '%, nhóm kéo lên nhiều.' : '. Có Máy chiếu thì nhóm kéo lên xem đông.')));
+    if (fx.live && F.weekend()) tonight.push(el('div', 'hd-perk on', '🎤 Tối nay ca sĩ hát ' + hh(Q.live.from) + '–' + hh(Q.live.to) + ': khách đông thêm ' + Math.round(fx.live * 100) + '%.'));
+    for (const x of tonight) top.appendChild(x);
     if (inside() && !here) top.appendChild(btn('big-btn small mg-btn green', 'Lên sân thượng', () => { DTC.Sound.play('click'); close(); DTC.CantinRoofScene.setOn(true); }));
-    top.appendChild(el('div', 'hd-perk', '🌃 Thuê sân thượng ' + k(Q.monthly) + '/tháng (trừ cuối tháng) · cọc ' + k(Q.deposit) + ' (tính vào Tài sản). Đứng quầy bar sân thượng thì căn tin dưới không ai bán (trừ khi có người làm).'));
+    const ex = F.upMonthly;
+    top.appendChild(el('div', 'hd-perk', '🌃 Thuê sân thượng ' + k(Q.monthly) + '/tháng' + (ex ? ' + ca sĩ, gói truyền hình ' + k(ex) : '') + ' (trừ cuối tháng) · cọc ' + k(Q.deposit) + ' (tính vào Tài sản). Đứng quầy bar sân thượng thì căn tin dưới không ai bán (trừ khi có người làm).'));
     card.appendChild(top);
+    roofUpList(card);
     const how = el('div', 'build-box');
     how.appendChild(el('h3', null, 'Thực đơn'));
-    how.appendChild(el('p', 'rp-note', Object.values(Q.menu).map(x => x.name + ' ' + k(x.price)).join(' · ') + '.'));
+    how.appendChild(el('p', 'rp-note', F.menuIds.map(id => Q.menu[id].name + ' ' + k(Q.menu[id].price) + (Q.menu[id].shared ? ' (món chung)' : '')).join(' · ') + '.'));
+    const lock = Object.keys(Q.menu).filter(id => !F.menuOn(id));
+    if (lock.length) how.appendChild(el('p', 'rp-note', '🔒 Chưa có: ' + lock.map(id => Q.menu[id].name + ' (' + (Q.menu[id].need.quay ? 'Quầy bar' : 'Bếp nướng') + ')').join(' · ') + '.'));
     how.appendChild(el('h3', null, 'Bán trên sân thượng'));
     for (const t of [
-      'Khách lên bằng thang máy, xếp hàng trước quầy bar: bấm khách hoặc quầy (hay nút Pha) để thu tiền, pha nước. Nhóm hay gọi thêm dĩa khoai chung.',
-      'Cặp đôi, khách đi một mình thích ghế dựa lan can ngắm phố; nhóm tan ca ngồi bàn 4. Hết chỗ hợp thì khách đi xuống.',
+      'Khách lên bằng thang máy, xếp hàng trước quầy bar: bấm khách hoặc quầy (hay nút Pha) để thu tiền, pha nước. Nhóm, cặp đôi hay gọi thêm món chung.',
+      'Cặp đôi, khách đi một mình thích ghế dựa lan can ngắm phố, rồi tới ghế lười; nhóm tan ca ngồi bàn 4, sofa. Hết chỗ hợp thì khách đi xuống.',
+      'Ngồi được nửa buổi có khi gọi thêm vòng nữa (tự ra quầy trả). Sàn, đèn, loa, sofa làm khách gọi thêm nhiều hơn.',
+      'Bố trí (thanh dưới): kéo bàn qua ô khác. Ô gần sân khấu: có loa cột / màn chiếu thì nhóm vui, gọi thêm; cặp đôi ngồi đó thấy ồn. Ô góc yên: cặp đôi thích.',
+      'Mùa mưa (tháng 5–10) có tối mưa: không có mái che thì khách không lên, người đang ngồi chạy về.',
       'Chờ lâu quá thì bỏ về. Về rồi để ly lại: bấm bàn để dọn, bàn dơ không ai ngồi.',
-      'Bấm cửa thang máy (bảng ▼ XUỐNG) hoặc nút Xuống để về căn tin.',
+      'Bấm cửa thang máy (bảng ▼ XUỐNG) hoặc nút Xuống để về căn tin. Lúc rảnh bấm quầy, bếp nướng, loa, màn chiếu để mở nâng cấp.',
     ]) how.appendChild(el('p', 'rp-note', '• ' + t));
     card.appendChild(how);
+  }
+  // Nâng cấp sân thượng (data/cantin.js roof.up)
+  function roofFx(it, n) {
+    const a = (it.levels[n] || {}).fx || {}, b = (it.levels[n + 1] || {}).fx || {}, out = [], Q = RF().data;
+    const d = key => (b[key] || 0) - (a[key] || 0);
+    if (d('fame') > 0) out.push('+' + d('fame') + '% khách');
+    if (d('waitQ') > 0) out.push('khách chịu chờ thêm ' + d('waitQ') + ' giây');
+    if (d('more') > 0) out.push('gọi thêm +' + Math.round(d('more') * 100) + '%');
+    if (d('snack') > 0) out.push('gọi món chung +' + Math.round(d('snack') * 100) + '%');
+    if (d('rain') > 0) out.push('che mưa ' + Math.round(b.rain * 100) + '%');
+    if (d('match') > 0) out.push('tối có trận khách +' + Math.round(b.match * 100) + '%');
+    if (d('live') > 0) out.push('tối cuối tuần có ca sĩ, khách +' + Math.round(b.live * 100) + '%');
+    if (d('late') > 0) out.push('mở tới 24h');
+    if (d('pieces') > 0) {
+      const pc = Q.pieces.filter(x => (x.from || 0) === b.pieces).map(x => Q.types[x.type].name.toLowerCase()), rl = Q.rails.filter(x => (x.from || 0) === b.pieces).map(() => 'gờ lan can 2 ghế');
+      out.push('thêm ' + pc.concat(rl).join(' + '));
+    }
+    const nm = (it.levels[n + 1] || {}).monthly;
+    if (nm && nm !== (it.levels[n] || {}).monthly) out.push('tốn ' + k(nm) + '/tháng');
+    return out.join(' · ');
+  }
+  function roofUpList(card) {
+    const F = RF(), money = DTC.state.money, box = el('div', 'build-box');
+    box.appendChild(el('h3', null, 'Nâng cấp sân thượng · ' + F.upCount + '/' + F.upMax));
+    box.appendChild(el('p', 'rp-note', 'Đã bán ' + F.st.total.n + ' món trên sân thượng. Món xịn cần bán đủ món, có món cần căn tin lên hạng 4, 5. Đồ nâng cấp là của mình (Tài sản tính nửa giá).'));
+    const list = el('div', 'sh-items qu-list');
+    let focusRow = null;
+    for (const it of F.ups) {
+      const n = F.lv(it.id), max = it.levels.length - 1, cur = it.levels[n], next = it.levels[n + 1], c = F.canUp(it.id);
+      const row = el('div', 'sh-item qu-item' + (focus === it.id ? ' on' : '') + (next ? '' : ' max'));
+      if (focus === it.id) focusRow = row;
+      const pic = el('div', 'qu-pic'), src = DTC.CantinRoofArt.preview(it.id, next && c.ok ? n + 1 : n);
+      pic.appendChild(DTC.UI.pixelImage(src, Math.min(0.75, 26 / src.width, 20 / src.height)));
+      row.appendChild(pic);
+      const info = el('div', 'sh-info');
+      const nm = el('b', null, it.name + ' ');
+      nm.appendChild(dots(n, max));
+      info.appendChild(nm);
+      info.appendChild(el('div', 'sh-sub', 'Đang có: ' + cur.name + '.'));
+      if (next) {
+        const fxs = roofFx(it, n);
+        info.appendChild(el('div', 'sh-sub qu-next', 'Lên: ' + next.name + (fxs ? ' (' + fxs + ')' : '') + '.'));
+        if (c.why === 'rank') info.appendChild(el('div', 'sh-sub warn', 'Căn tin lên hạng ' + c.rank + ' (' + Ct().rankInfo(c.rank).name + ') mới mở.'));
+        if (c.why === 'need') info.appendChild(el('div', 'sh-sub warn', 'Bán đủ ' + c.need + ' món trên sân thượng mới mở (còn ' + (c.need - F.st.total.n) + ').'));
+      } else info.appendChild(el('div', 'sh-sub qu-next', 'Đã nâng hết. ' + it.desc));
+      row.appendChild(info);
+      if (next) {
+        const b = btn('big-btn small mg-btn' + (c.ok ? ' green' : ''), c.why === 'need' || c.why === 'rank' ? '🔒 ' + k(next.price) : 'Nâng · ' + k(next.price), () => {
+          if (!F.upgrade(it.id)) return;
+          DTC.Sound.play('buy');
+          focus = it.id;
+          const fxs = roofFx(it, n);
+          note = { text: 'Sân thượng · ' + it.name + ': ' + next.name.toLowerCase() + '. ' + (fxs ? fxs.charAt(0).toUpperCase() + fxs.slice(1) + '.' : '') + (it.id === 'ban' ? ' Bàn mới đặt vào ô trống, bấm Bố trí (trên sân thượng) để dời.' : ''), kind: 'good' };
+          render();
+        });
+        b.disabled = !c.ok;
+        b.title = c.why === 'money' ? 'Đang có ' + k(money) + ', thiếu ' + k(next.price - money) : '';
+        row.appendChild(b);
+      } else row.appendChild(el('span', 'qu-max', 'Tối đa'));
+      list.appendChild(row);
+    }
+    box.appendChild(list);
+    card.appendChild(box);
+    if (focusRow && scrollTo) { const r = focusRow; scrollTo = false; requestAnimationFrame(() => r.scrollIntoView({ block: 'center' })); }
   }
 
   // ----- Người làm (Bước 7C): ai đang làm, đi vắng có bán giùm không, ước tháng -----
@@ -306,6 +383,7 @@
   }
   function open(t) { note = null; if (t) tab = t; render(); $('cantin').hidden = false; }
   function openUp(id) { note = null; tab = 'up'; focus = id || null; scrollTo = !!id; render(); $('cantin').hidden = false; }
+  function openRoofUp(id) { note = null; tab = 'roof'; focus = id || null; scrollTo = !!id; render(); $('cantin').hidden = false; }
   function close() { $('cantin').hidden = true; }
 
   // ----- Nút nhỏ góc trái dưới -----
@@ -315,11 +393,12 @@
       chip = el('div', 'shop-chip quan-chip'); chip.id = 'cantin-chip'; chip.hidden = true;
       $('notices').appendChild(chip);
     }
-    if (DTC.state && inside() && Ct().own && onRoof()) {    // trên sân thượng: Pha · Dọn bàn
-      const c = DTC.CantinRoofScene.counts, kk = 'roof|' + c.queue + '|' + c.dirty;
+    if (DTC.state && inside() && Ct().own && onRoof()) {    // trên sân thượng: Pha · Dọn bàn (bố trí: Xếp như cũ)
+      const c = DTC.CantinRoofScene.counts, ar = DTC.CantinRoofScene.arrange, kk = 'roof|' + c.queue + '|' + c.dirty + '|' + ar;
       if (lastChip === kk) return;
       lastChip = kk;
       chip.hidden = false; chip.innerHTML = '';
+      if (ar) { chip.classList.remove('empty'); chip.removeAttribute('aria-hidden'); chip.appendChild(btn('big-btn small mg-btn', 'Xếp như cũ', () => { RF().resetLayout(); DTC.Sound.play('click'); DTC.UI.toast('Đã xếp bàn sân thượng về chỗ cũ.', 2000); })); return; }
       const any = c.queue || c.dirty;
       chip.classList.toggle('empty', !any);
       if (!any) { chip.appendChild(btn('big-btn small mg-btn green', 'Pha', () => {})); chip.setAttribute('aria-hidden', 'true'); return; }
@@ -362,7 +441,6 @@
       if (b.hidden !== !show) b.hidden = !show;
       const lab = up ? 'Xuống' : 'Sân thượng';
       if (b._lab !== lab) { b._lab = lab; b.querySelector('.nav-label').textContent = lab; b.classList.toggle('on', up); }
-      const bo = $('btn-cantin-bo'); if (bo && bo.hidden !== up) bo.hidden = up;   // sân thượng chưa có bố trí
       const dq = up ? DTC.CantinScene.counts.queue : 0, txt = !show ? '' : up ? (dq ? String(dq) : '') : RF().open() ? '!' : '', d4 = $('cantin-roof-dot');
       if (d4.textContent !== txt || d4.hidden !== !txt) { d4.hidden = !txt; d4.textContent = txt; }
     }
@@ -395,7 +473,7 @@
     },
     init() {
       DTC.Render.layer('cantin-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('cantin', render, ['day:start', 'money:change', 'cantin:sale', 'cantin:lost', 'cantin:review', 'place:change', 'cantin:upgrade', 'cantin:layout', 'cantinStaff:change', 'hire:change', 'cantin:mod', 'cantin:deal', 'cantin:sit', 'cantin:chain', 'cantin:promo', 'tenant:in', 'tenant:out', 'cantin:rank', 'roof:sale', 'roof:lost', 'roof:build', 'roof:rent', 'cantinRoof:view']);
+      DTC.UI.live('cantin', render, ['day:start', 'money:change', 'cantin:sale', 'cantin:lost', 'cantin:review', 'place:change', 'cantin:upgrade', 'cantin:layout', 'cantinStaff:change', 'hire:change', 'cantin:mod', 'cantin:deal', 'cantin:sit', 'cantin:chain', 'cantin:promo', 'tenant:in', 'tenant:out', 'cantin:rank', 'roof:sale', 'roof:lost', 'roof:build', 'roof:rent', 'cantinRoof:view', 'roof:upgrade', 'roof:layout', 'roof:rain']);
       $('btn-cantin-nguoi').addEventListener('click', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open('cantin'); });
       const nm = id => { const x = DTC.CantinStaff.get(id); return x ? x.call.charAt(0).toUpperCase() + x.call.slice(1) + ' (' + DTC.CantinStaff.info(id).name.toLowerCase() + ' căn tin)' : ''; };
       DTC.on('cantinStaff:sick', ({ id }) => { if (near()) DTC.UI.toast('🤒 ' + nm(id) + ' mệt quá, xin nghỉ hôm nay.' + (id === 'v-thu' || id === 'v-bar' ? ' Mình không đứng quán thì căn tin đóng.' : ''), 4500); });
@@ -404,8 +482,8 @@
       $('cantin').addEventListener('click', e => { if (e.target.id === 'cantin') close(); });
       $('btn-cantin-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-cantin-quan').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('cantin').hidden && tab === 'quan') close(); else open('quan'); });
-      $('btn-cantin-up').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('cantin').hidden && tab === 'up') close(); else openUp(); });
-      $('btn-cantin-bo').addEventListener('click', () => { DTC.Sound.play('click'); DTC.CantinScene.arrange = !DTC.CantinScene.arrange; });
+      $('btn-cantin-up').addEventListener('click', () => { DTC.Sound.play('click'); const t = onRoof() ? 'roof' : 'up'; if (!$('cantin').hidden && tab === t) close(); else if (t === 'roof') openRoofUp(); else openUp(); });
+      $('btn-cantin-bo').addEventListener('click', () => { DTC.Sound.play('click'); if (onRoof()) DTC.CantinRoofScene.arrange = !DTC.CantinRoofScene.arrange; else DTC.CantinScene.arrange = !DTC.CantinScene.arrange; });
       $('btn-cantin-roof').addEventListener('click', () => { DTC.Sound.play('click'); DTC.CantinRoofScene.setOn(!onRoof()); });
       // Sân thượng tối
       DTC.on('cantinRoof:view', ({ on }) => {
@@ -419,7 +497,7 @@
         if (stage === 'start') setTimeout(() => DTC.UI.toast('🌃 Thuê sân thượng rồi! Thợ sửa ' + days + ' ngày: sơn sàn, lan can kính, quầy bar, dây đèn.', 5000), 400);
         else DTC.UI.toast('🌃 Sân thượng Toà nhà Sao Mai sửa xong! Vào căn tin, bấm Sân thượng ở thanh dưới để đi thang máy lên. Bán buổi tối ' + RF().text('gio') + '.', 7000);
       });
-      DTC.on('roof:monthly', ({ cost }) => DTC.UI.toast('🌃 Sân thượng: trả tiền thuê ' + k(cost) + '.', 3000));
+      DTC.on('roof:monthly', ({ cost, extra }) => DTC.UI.toast('🌃 Sân thượng: trả tiền thuê ' + k(cost) + (extra ? ' + ca sĩ, gói truyền hình ' + k(extra) : '') + '.', 3500));
       DTC.on('cantin:arrange', ({ on }) => {
         const b = $('btn-cantin-bo');
         b.classList.toggle('on', on);
@@ -428,6 +506,15 @@
         if (on) { close(); DTC.UI.toast('Kéo bàn qua ô khác (ô có bàn thì hai bàn đổi chỗ). Bàn 2 người, sofa: sát kính khách hay khen view (chấm xanh), sát cửa hay chê ồn (chấm đỏ). Bàn cao ăn nhanh, đặt đâu cũng được.', 6500); }
       });
       DTC.on('cantin:itemTap', ({ id }) => { DTC.Sound.play('click'); openUp(id); });
+      DTC.on('roof:itemTap', ({ id }) => { DTC.Sound.play('click'); openRoofUp(id); });
+      DTC.on('cantinRoof:arrange', ({ on }) => {
+        const b = $('btn-cantin-bo');
+        b.classList.toggle('on', on);
+        b.querySelector('.nav-label').textContent = on ? 'Xong' : 'Bố trí';
+        lastChip = '';
+        if (on) { close(); DTC.UI.toast('Kéo bàn sân thượng qua ô khác (ô có bàn thì hai bàn đổi chỗ, gờ lan can cố định). Ô gần sân khấu: có loa cột / màn chiếu thì nhóm vui, gọi thêm; cặp đôi thấy ồn. Ô góc yên: cặp đôi thích.', 7000); }
+      });
+      DTC.on('roof:rain', ({ on }) => { if (on && onRoof()) DTC.UI.toast(RF().fx.rain >= 0.9 ? '🌧 Mưa rồi! Mái kính che hết, khách vẫn ngồi nghe mưa.' : RF().fx.rain > 0 ? '🌧 Mưa rồi! Chỗ có mái che thì khách ngồi tiếp, chỗ không che thì chạy về.' : '🌧 Mưa rồi! Sân thượng chưa có mái che: khách chạy về, ít ai lên.', 4500); });
       DTC.on('cantin:rank', ({ rank, name }) => { DTC.Sound.play('buy'); DTC.UI.toast('⭐ Căn tin lên hạng ' + rank + ': ' + name + '! ' + rankOpens(rank), 6500); });
       DTC.on('cantin:rent', () => setTimeout(() => DTC.UI.toast('Căn tin sảnh Toà nhà Sao Mai giờ mình thuê! Bấm bảng CĂN TIN bên trái sảnh để vào bán. Chưa có người làm thì mình phải đứng quán, quán mới mở cửa.', 6500), 400));
       DTC.on('cantin:hint', ({ close: c, need }) => { if (near()) DTC.UI.toast('Chị Trâm nhắn: “Căn tin sảnh toà chị đang trống nè. Để chị hỏi ban quản lý thử.” (Thân chị Trâm ' + Math.round(c) + '/' + need + ': ghé chị thường hơn thì chị giới thiệu.)', 6000); });
@@ -451,6 +538,7 @@
     frame() { renderChip(); barDot(); },
     open,
     openUp,
+    openRoofUp,
     go,
   });
 })();

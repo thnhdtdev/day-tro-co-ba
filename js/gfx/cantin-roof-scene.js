@@ -1,9 +1,13 @@
 // Cảnh sân thượng tối (js/systems/cantin-roof.js, hình js/gfx/cantin-roof-art.js). Cùng place 'cantin' với js/gfx/cantin-scene.js: bật CantinRoofScene.on thì
 //   vẽ sân thượng, căn tin dưới vẫn chạy (khách vẫn tới, chờ lâu thì bỏ đi) nhưng không vẽ, không bấm. Nút Sân thượng / Xuống ở thanh dưới (js/ui/cantin-panel.js).
 //   Khách (giây thật, không lưu): ra khỏi thang máy (tum thang tường trái) → xếp hàng trước quầy bar → mình bấm khách / quầy (hoặc nút Pha): thu tiền + pha luôn
-//   → tìm chỗ (want: gờ lan can ngắm phố 'view' hay bàn 4 'ban'), hết chỗ thì xuống → ngồi sit giây → để ly lại (bấm bàn / gờ để dọn) → về thang máy.
-//   Chờ quá waitQueue giây chưa tới lượt thì bỏ về. Đóng cửa thì ai cũng về. Trời đổi theo giờ, tàu metro chạy ngang trên cầu xa, dây bóng đèn sáng từ chạng vạng.
-// Lớp vẽ (place 'cantin', chỉ khi on): 10.55 trời · 10.6 phố + sân vẽ sẵn, tàu, cửa thang · 20.5 bàn ghế, người (xếp theo y) · 45.5 đêm + đèn · 50.6 bong bóng, tiền
+//   → tìm chỗ (want: gờ lan can ngắm phố 'view', ghế lười 'doi' hay bàn 'ban'), hết chỗ thì xuống → ngồi sit giây (nửa buổi có khi gọi thêm vòng, tự trả)
+//   → để ly lại (bấm bàn / gờ để dọn) → về thang máy. Chờ quá waitQueue giây chưa tới lượt thì bỏ về. Đóng cửa thì ai cũng về.
+//   Bước B: chỗ ngồi theo DTC.CantinRoof.tables (nâng cấp, Bố trí kéo bàn rời giữa 6 ô: CantinRoofScene.arrange, lớp 'roof-bo-tri'), đồ theo cấp
+//   (room(lv) vẽ sẵn theo khoá cấp), mưa (vệt mưa, dù bung, mái bạt kéo ra; bắt đầu mưa thì người ngồi chỗ không che có khi bỏ về), bóng đá trên màn chiếu,
+//   ca sĩ trên sân khấu tối cuối tuần. Lúc rảnh bấm quầy / bếp nướng / loa / màn chiếu… → 'roof:itemTap' (mở bảng Nâng cấp sân thượng tới món đó).
+// Lớp vẽ (place 'cantin', chỉ khi on): 10.55 trời · 10.6 phố + sân vẽ sẵn, tàu, màn chiếu, cửa thang · 20.5 bàn ghế, người (xếp theo y) · 45.5 đêm + đèn + mưa + mái
+//   · 49.5 bố trí · 50.6 bong bóng, tiền
 (function () {
   const PLACE = 'cantin';
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -16,21 +20,40 @@
   const WM = () => DTC.CONFIG.people.walkMul || 1;
   const HPS = () => { const T = DTC.CONFIG.time; return (T.dayTo - T.dayFrom) / T.secPerDay; };
   const hour = () => DTC.Clock.hour;
+  const now = () => performance.now() / 1000;
 
   // ----- Chỗ -----
   const DOOR = [21, 152], OUT = [21, 160], CORR = [104, 160], HUB = [104, 112];
   const OWNER = { x: 40, y: 58 };
   const QUEUE = [[42, 86], [56, 88], [70, 90], [84, 92], [96, 96]];
   const WAITS = [[52, 150], [62, 156], [48, 164], [68, 146], [76, 160], [58, 140], [80, 152]];
-  let on = false, seats = [], tables = [];
-  function build() {
-    const Q = D();
-    tables = Q.tables.map(t => Object.assign({}, t, { kind: Q.types[t.type].kind }));
-    seats = tables.flatMap(t => Q.types[t.type].seats.map(([dx, dy, dir], i) => {
-      const x = t.x + dx, y = t.y + dy, L = Q.lanes;
+  const SINGER = { x: 246, y: 68 };
+  // Vùng bấm đồ lúc rảnh → mở nâng cấp món đó: [x, y, w, h]
+  const RECT = { quay: [4, 30, 74, 46], nuong: [42, 98, 40, 30], loa: [216, 50, 60, 28], chieu: [224, 18, 50, 30], cay: [286, 47, 18, 139], mai: [80, 40, 190, 8], den: [24, 18, 52, 14] };
+  let on = false, seats = [], tables = [], tablesRef = null;
+  const lanes = () => D().lanes;
+  // Ghế theo bàn: lối đi ngang (ghế quay lên đi lối ngay dưới ghế, ghế khác đi lối ngay trên bàn)
+  function seatsOf(t) {
+    const L = lanes();
+    return t.seats.map(([dx, dy, dir], i) => {
+      const x = t.x + dx, y = t.y + dy;
       const ly = dir === 'up' ? L.find(v => v > y + 2) : [...L].reverse().find(v => v < t.y - 8);
-      return { t, i, x, y, dir, ly: ly != null ? ly : L[L.length - 1], who: null, dirty: false };
-    }));
+      return { t, i, key: t.id + ':' + i, x, y, dir, ly: ly != null ? ly : L[L.length - 1], who: null, dirty: false };
+    });
+  }
+  // Dựng lại ghế khi chỗ ngồi đổi (nâng cấp, kéo bàn): giữ người đang ngồi, ly dơ theo mã bàn + số ghế
+  function ensure() {
+    const T = RF().tables;
+    if (T === tablesRef) return;
+    const old = new Map(seats.map(s => [s.key, s]));
+    tablesRef = T; tables = T; seats = T.flatMap(seatsOf);
+    for (const s of seats) {
+      const o = old.get(s.key);
+      if (!o) continue;
+      s.dirty = o.dirty;
+      if (o.who) { s.who = o.who; o.who.seat = s; }
+    }
+    for (const o of old.values()) if (o.who && o.who.seat === o) { o.who.seat = null; if (o.who.lead) out(o.who); }   // bàn bị dời đi mất: khách về
   }
   const route = s => [HUB, [HUB[0], s.ly], [s.x, s.ly], [s.x, s.y]];
   const free = s => !s.who && !s.dirty;
@@ -45,7 +68,7 @@
 
   // ----- Khách -----
   const people = [], floats = [], coins = [];
-  let acc = 0, serveQ = 0, serveT = 0, ownerT = 0, liftOpen = 0;
+  let acc = 0, serveQ = 0, serveT = 0, ownerT = 0, liftOpen = 0, wasRain = false, singer = null;
   const queued = () => people.filter(p => p.state === 'queue').sort((a, b) => a.slot - b.slot);
   const inline = () => people.filter(p => p.state === 'queue' || p.state === 'in').length;
   const members = p => p.grp || [p];
@@ -53,12 +76,13 @@
   function float(text, x, y, money, bad) { floats.push({ text, x, y, t: 1.4, money, bad }); }
   function newPerson(kind) {
     const K = D().kinds[kind];
-    return { look: DTC.Looks.random(pick(K.looks), rnd), x: DOOR[0] + rr(-3, 3), y: DOOR[1], path: [], state: 'in', w: 0, kind, n: 1, lead: true, grp: null, seat: null, sit: 0, sat: 0, item: null, snack: false, dir: 'down', frame: 0, walkT: 0, bubble: null, slot: 0, saidT: rr(1.5, 3) };
+    return { look: DTC.Looks.random(pick(K.looks), rnd), x: DOOR[0] + rr(-3, 3), y: DOOR[1], path: [], state: 'in', w: 0, kind, n: 1, lead: true, grp: null, seat: null, sit: 0, sat: 0, item: null, snack: null, more: false, dir: 'down', frame: 0, walkT: 0, bubble: null, slot: 0, saidT: rr(1.5, 3) };
   }
+  // Kiểu khách: tối có trận thì nhóm đông hơn
   function pickKind() {
-    const K = D().kinds, ids = Object.keys(K);
-    let r = rnd() * ids.reduce((a, k) => a + K[k].share, 0);
-    for (const k of ids) { r -= K[k].share; if (r <= 0) return k; }
+    const K = D().kinds, ids = Object.keys(K), m = RF().matchNow() ? D().match.nhom : 1, w = k => K[k].share * (k === 'nhom' ? m : 1);
+    let r = rnd() * ids.reduce((a, k) => a + w(k), 0);
+    for (const k of ids) { r -= w(k); if (r <= 0) return k; }
     return ids[0];
   }
   function spawn() {
@@ -75,7 +99,6 @@
         const m = newPerson(kind);
         m.lead = false; m.state = 'wait'; m.x += i * 2;
         m.path = [OUT, WAITS[(used + i - 1) % WAITS.length]];
-        m.look = DTC.Looks.random(pick(K.looks), rnd);
         lead.grp.push(m); m.grp = lead.grp;
         people.push(m);
       }
@@ -98,8 +121,9 @@
     if (line) say(p, line);
     reslot();
   }
-  // Mình bấm: người đầu hàng gọi món cho cả nhóm, trả tiền, pha xong tìm chỗ (hết chỗ thì xuống)
+  // Mình bấm: người đầu hàng gọi món cho cả nhóm (+ món chung), trả tiền, pha xong tìm chỗ (hết chỗ thì xuống)
   function serve() {
+    ensure();
     const head = queued()[0];
     if (!head) return false;
     ownerT = 0.35;
@@ -108,12 +132,12 @@
     if (!spots) { RF().note('full', grp.length); out(head, pick(D().lines.kin)); return true; }
     let sum = 0;
     for (const m of grp) { m.item = RF().pickDrink(head.kind, rnd); sum += RF().sell(m.item); }
-    if (K.snackP && rnd() < K.snackP) { head.snack = true; sum += RF().sell(RF().snackId); }
+    if (grp.length > 1 && rnd() < RF().sharedP(head.kind)) { const sid = RF().pickShared(head.kind, rnd); if (sid) { head.snack = sid; sum += RF().sell(sid); } }
     DTC.Sound.play('coin');
     float('+' + DTC.util.money(sum), head.x, head.y - 34, true, false);
     for (let i = 0; i < 3; i++) coins.push({ x: head.x, y: head.y - 30, vx: rr(-30, 30), vy: rr(-50, -20), t: 0.7 });
     RF().guest(grp.length);
-    const sit = rr(K.sit[0], K.sit[1]);
+    const sit = rr(K.sit[0], K.sit[1]) * (spots[0].t.sit || 1);
     grp.forEach((m, i) => {
       const s = spots[i], r = route(s);
       s.who = m; m.seat = s; m.state = 'toSeat'; m.sit = sit; m.sat = 0;
@@ -122,6 +146,18 @@
     });
     reslot();
     return true;
+  }
+  // Ngồi nửa buổi: có khi gọi thêm mỗi người một ly (tự ra quầy trả, tiền vào luôn)
+  function moreRound(p) {
+    p.more = true;
+    const t = p.seat && p.seat.t;
+    if (!t || rnd() >= RF().moreP(p.kind, t)) return;
+    let sum = 0;
+    for (const m of members(p)) if (m.state === 'sit') { m.item = RF().pickDrink(p.kind, rnd); sum += RF().sell(m.item, true); }
+    if (!sum) return;
+    DTC.Sound.play('coin');
+    say(p, pick(D().lines.them), 2);
+    float('+' + DTC.util.money(sum), p.x, p.y - 34, true, false);
   }
   function clean(t, quiet) {
     const d = seats.filter(s => s.t === t && s.dirty);
@@ -144,6 +180,14 @@
     p.frame = 0;
     return true;
   }
+  // Chỗ ngồi có che mưa không: mái kính che hết · mái bạt che nửa sau (y < 100) · dù che bàn có dù (bàn, sofa)
+  function covered(x, y, t) {
+    const m = RF().lv('mai');
+    if (m >= 3) return true;
+    if (m >= 2 && y < 100) return true;
+    if (m >= 1 && t && !t.rail && t.type !== 'luoi') return true;
+    return false;
+  }
 
   // ----- Tàu metro trên cầu xa -----
   const trains = [];
@@ -161,6 +205,7 @@
 
   function update(dt) {
     if (!on || !DTC.state) return;
+    ensure();
     updateTrains(dt);
     const open = RF().open(), Q = D();
     acc += RF().rate() * HPS() * dt;
@@ -168,8 +213,21 @@
     if (serveQ > 0) { serveT -= dt; if (serveT <= 0) { serveQ--; serveT = 0.25; if (!serve()) serveQ = 0; } }
     if (ownerT > 0) ownerT -= dt;
     if (!open) for (const p of people) if (p.lead && ['queue', 'sit', 'toSeat', 'in'].includes(p.state)) out(p, p.state === 'sit' ? pick(Q.lines.dong) : null);
+    // Mưa bắt đầu: người ngồi chỗ không che có khi bỏ về
+    const rainy = RF().raining();
+    if (rainy && !wasRain) {
+      RF().note('rain');
+      DTC.emit('roof:rain', { on: true });
+      for (const p of people.filter(x => x.lead && x.state === 'sit')) {
+        const t = p.seat && p.seat.t;
+        if (covered(p.x, p.y, t)) { if (rnd() < 0.4) say(p, pick(Q.lines.muaChe)); }
+        else if (rnd() > RF().fx.rain * 0.5) out(p, pick(Q.lines.mua));
+      }
+    } else if (!rainy && wasRain) DTC.emit('roof:rain', { on: false });
+    wasRain = rainy;
     const near = people.some(p => Math.hypot(p.x - DOOR[0], p.y - DOOR[1]) < 12);
     liftOpen = Math.max(0, Math.min(1, liftOpen + (near ? 3 : -2) * dt));
+    const wq = RF().waitQueue, match = RF().matchNow(), live = RF().liveNow();
     for (const p of people.slice()) {
       if (p.bubble && (p.bubble.t -= dt) <= 0) p.bubble = null;
       const at = walk(p, dt);
@@ -179,64 +237,107 @@
       else if (p.state === 'queue') {
         if (at) p.dir = p.slot === 0 ? 'up' : 'left';
         p.w += dt;
-        if (p.w > Q.waitQueue) { RF().note('wait', p.n); float('−' + p.n + ' khách', p.x, p.y - 34, false, true); out(p, pick(Q.lines.lau)); }
+        if (p.w > wq) { RF().note('wait', p.n); float('−' + p.n + ' khách', p.x, p.y - 34, false, true); out(p, pick(Q.lines.lau)); }
       } else if (p.state === 'toSeat' && at) { p.state = 'sit'; p.dir = p.seat.dir; }
       else if (p.state === 'sit' && p.lead) {
         p.sat += dt;
-        if ((p.saidT -= dt) <= 0) { p.saidT = 99; if (rnd() < 0.5) say(p, pick(Q.lines.ngoi), 2.4); }
+        if ((p.saidT -= dt) <= 0) {
+          p.saidT = rr(4, 7);
+          const t = p.seat && p.seat.t;
+          if (match && p.kind === 'nhom' && rnd() < 0.6) say(p, pick(Q.lines.bong), 2);
+          else if (live && rnd() < 0.4) say(p, pick(Q.lines.hat), 2.2);
+          else if (t && t.gan && p.kind === 'doi' && RF().lv('loa') >= 2 && rnd() < 0.5) say(p, pick(Q.lines.gan), 2.2);
+          else if (rnd() < 0.35) say(p, pick(Q.lines.ngoi), 2.4);
+        }
+        if (!p.more && p.sat >= p.sit * 0.5) moreRound(p);
         if (p.sat >= p.sit) { if (!p.bubble && rnd() < 0.25) say(p, pick(Q.lines.vui)); out(p); }
       } else if (p.state === 'out' && at) people.splice(people.indexOf(p), 1);
     }
     for (const f of floats.slice()) { f.t -= dt; f.y -= 12 * dt; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
     for (const k of coins.slice()) { k.t -= dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vy += 160 * dt; if (k.t <= 0) coins.splice(coins.indexOf(k), 1); }
   }
-  function reset() { people.length = 0; floats.length = 0; coins.length = 0; trains.length = 0; acc = 0; serveQ = 0; for (const s of seats) s.who = null; }
+  function reset() { people.length = 0; floats.length = 0; coins.length = 0; trains.length = 0; acc = 0; serveQ = 0; for (const s of seats) s.who = null; wasRain = RF() && DTC.state ? RF().raining() : false; }
 
   // ----- Vẽ -----
-  let roomCv = null;
+  let roomCv = null, roomKey = '';
+  const LVK = ['san', 'quay', 'cay', 'nuong', 'loa', 'chieu', 'den', 'mai'];
+  function roomNow() {
+    const lv = {}; for (const k of LVK) lv[k] = RF().lv(k);
+    const key = LVK.map(k => lv[k]).join('');
+    if (key !== roomKey || !roomCv) { roomKey = key; roomCv = A().room(lv); }
+    return roomCv;
+  }
   const night = () => { const h = hour(); return h > 18.2 ? Math.min(1, (h - 18.2) / 1.6) : 0; };
+  const lit = () => hour() >= 17.6;
   function drawSky(g) {
     if (!on) return;
     R(g, -400, -200, A().W + 800, 600, '#141a2c');
     A().sky(g, hour());
+    if (RF().raining()) { g.fillStyle = 'rgba(30, 36, 52, 0.55)'; g.fillRect(-400, -200, A().W + 800, 240); }
+  }
+  function screenMode() {
+    if (!RF().lv('chieu') || !lit() || !RF().open()) return 'off';
+    return RF().matchNow() ? 'bong' : 'qc';
   }
   function drawBase(g) {
     if (!on) return;
-    if (!roomCv) roomCv = A().room();
-    g.drawImage(roomCv, 0, -A().OY);
+    g.drawImage(roomNow(), 0, -A().OY);
     for (const t of trains) A().train(g, t.x, t.dir);
     if (Math.floor(performance.now() / 700) % 2) R(g, 222, -27, 1, 1, '#ff4a4a');                   // đèn chóp Landmark
+    A().screen(g, RF().lv('chieu'), screenMode(), now());
     A().lift(g, liftOpen);
+    if (RF().lv('nuong') && RF().open()) A().smoke(g, now(), RF().lv('nuong'));
   }
   function seatSpot(s) {
     const t = s.t;
     if (t.type === 'ledge') return [s.x, t.y - 6];
+    if (t.type === 'luoi') return [t.x + (s.dir === 'right' ? -3 : 3), t.y - 4];
+    if (t.type === 'sofa') return s.dir === 'down' ? [s.x, t.y - 2] : [t.x + (s.dir === 'right' ? -6 : 6), t.y];
     if (s.dir === 'right') return [t.x - 6, t.y - 2];
     if (s.dir === 'left') return [t.x + 6, t.y - 2];
     if (s.dir === 'down') return [s.x, t.y - 4];
     return [s.x, t.y + 1];
   }
+  function sharedSpot(t) { return t.type === 'luoi' ? [t.x, t.y - 2] : t.type === 'sofa' ? [t.x, t.y] : [t.x - 2, t.y - 1]; }
+  function drawTable(g, t) {
+    const lvB = RF().lv('ban'), L = D().menu, tt = now();
+    if (t.type === 'ledge') A().ledge(g, t.x, t.y); else A().table(g, t.x, t.y, t.type, lvB);
+    if (!t.rail && RF().lv('den') >= 2 && lit()) A().lamp(g, t.x + (t.type === 'luoi' ? 2 : 8), t.y - 3, tt + t.x);
+    for (const s of seats) {
+      if (s.t !== t) continue;
+      const [x, y] = seatSpot(s);
+      if (s.who && s.who.state === 'sit' && s.who.item) A().drink(g, x, y, L[s.who.item], tt);
+      else if (s.dirty) A().dirty(g, x, y);
+    }
+    const sh = seats.find(s => s.t === t && s.who && s.who.state === 'sit' && s.who.snack);
+    if (sh) { const [x, y] = sharedSpot(t); A().drink(g, x, y, L[sh.who.snack], tt); }
+  }
   function drawMid(g) {
     if (!on) return;
-    const list = [], L = DTC.data.cantin.roof.menu;
-    for (const t of tables) list.push({ y: t.type === 'ledge' ? t.y - 1 : t.y + 6, f: () => {
-      if (t.type === 'ledge') A().ledge(g, t.x, t.y); else { A().table(g, t.x, t.y); if (hour() >= 17.6) A().lamp(g, t.x + 8, t.y - 3, performance.now() / 1000 + t.x); }
-      for (const s of seats) {
-        if (s.t !== t) continue;
-        const [x, y] = seatSpot(s);
-        if (s.who && s.who.state === 'sit' && s.who.item) A().drink(g, x, y, L[s.who.item]);
-        else if (s.dirty) A().dirty(g, x, y);
-      }
-      if (t.type === 'ban' && seats.some(s => s.t === t && s.who && s.who.state === 'sit' && s.who.snack)) A().drink(g, t.x, t.y - 1, L[RF().snackId]);
-    } });
+    ensure();
+    const list = [], lvB = RF().lv('ban'), dragId = drag && drag.moved ? drag.id : null, mai = RF().lv('mai'), rainy = RF().raining();
+    for (const t of tables) {
+      if (t.id === dragId) continue;
+      list.push({ y: t.type === 'ledge' ? t.y - 1 : t.y + 6, f: () => drawTable(g, t) });
+      if (mai === 1 && !rainy && !t.rail && t.type !== 'luoi') list.push({ y: t.y - 8, f: () => A().umbrellaShut(g, t.x + 13, t.y - 6) });
+    }
     for (const s of seats) {
+      if (dragId && s.t.id === dragId) continue;
       if (s.t.type === 'ledge') list.push({ y: s.y - 0.5, f: () => A().stool(g, s.x, s.y) });
-      else { list.push({ y: s.y - 0.5, f: () => A().chair(g, s) }); list.push({ y: s.y + 0.5, f: () => A().chairBack(g, s) }); }
+      else { list.push({ y: s.y - 0.5, f: () => A().chair(g, s, s.t.type, lvB) }); list.push({ y: s.y + 0.5, f: () => A().chairBack(g, s, s.t.type, lvB) }); }
     }
     for (const p of people) list.push({ y: p.y, f: () => {
-      DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, p.state === 'queue' && p.w > D().waitQueue * 0.6 ? 'gian' : 'vui');
+      DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, p.state === 'queue' && p.w > RF().waitQueue * 0.6 ? 'gian' : 'vui');
       if (p.state === 'toSeat' && p.item) A().drink(g, p.x + 4, p.y - 12, D().menu[p.item]);
     } });
+    if (RF().liveNow()) {                                                                         // ca sĩ trên sân khấu
+      if (!singer) singer = DTC.Looks.random('nghe-si', rnd);
+      list.push({ y: SINGER.y, f: () => {
+        const b = Math.floor(now() * 2) % 2;
+        DTC.Sprites.draw(g, singer, SINGER.x, SINGER.y, 'down', 0, 'vui');
+        R(g, SINGER.x - 6, SINGER.y - 12 + b, 9, 4, '#a8642a'); R(g, SINGER.x - 5, SINGER.y - 11 + b, 3, 2, '#5a3216'); R(g, SINGER.x + 2, SINGER.y - 12 + b, 6, 1, '#5a3216');
+      } });
+    }
     list.push({ y: OWNER.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, OWNER.x, OWNER.y + (ownerT > 0 ? 1 : 0), 'down', 0, queued().length > 3 ? 'binh' : 'vui') });
     list.sort((a, b) => a.y - b.y);
     for (const o of list) o.f();
@@ -252,28 +353,47 @@
   }
   function drawNight(g) {
     if (!on) return;
-    const k = night(), t = performance.now() / 1000, lit = hour() >= 17.6;
+    const k = night(), t = now(), L = lit(), rainy = RF().raining(), lv = k2 => RF().lv(k2);
+    if (rainy) { g.fillStyle = 'rgba(20, 28, 48, 0.25)'; g.fillRect(-40, 33, A().W + 80, A().H - 33); }
     if (k > 0) {
       g.fillStyle = 'rgba(12, 16, 46, ' + (0.6 * k).toFixed(3) + ')'; g.fillRect(-40, 33, A().W + 80, A().H - 33);
       const W = '255, 190, 110';
       for (let x = 9; x < 268; x += 20) glow(g, x, 46, 13, 7, W, 0.05 * k);                         // đèn dây hắt xuống sàn sát lan can
-      glow(g, 40, 64, 46, 18, '255, 175, 85', 0.08 * k);                                                          // quầy bar
+      glow(g, 40, 64, 46, 18, '255, 175, 85', 0.08 * k);                                             // quầy bar
       glow(g, 14, 46, 10, 10, '120, 200, 255', 0.07 * k);                                            // tủ mát
       glow(g, 21, 132, 14, 9, '255, 224, 160', 0.08 * k);                                            // trên cửa thang máy
-      for (const tb of tables) if (tb.type !== 'ledge') {                                            // đèn bàn
+      if (lv('den') >= 2) for (const tb of tables) if (!tb.rail) {                                   // nến trên bàn
         const fl = 0.85 + 0.15 * Math.sin(t * 9 + tb.x) * Math.sin(t * 5.3 + tb.y);
         glow(g, tb.x + 8, tb.y - 4, 26, 15, '255, 160, 70', 0.085 * k * fl);
       }
+      if (lv('den') >= 1) for (const [[x0, y0], [x1, y1]] of A().STRINGS) for (let i = 1; i < 4; i++) glow(g, x0 + (x1 - x0) * i / 4, y0 + Math.sin(i / 4 * Math.PI) * 9 + 4, 24, 12, W, 0.04 * k);
+      if (lv('quay') >= 2) glow(g, 40, 76, 40, 5, '255, 170, 70', 0.09 * k);                        // dải đèn dưới quầy
+      if (lv('san') >= 3) for (const [x, y] of A().DECK_LIGHTS) glow(g, x, y + 1, 4, 2, '255, 220, 150', 0.09 * k);
+      if (lv('nuong')) glow(g, 60, 112, 14, 8, '255, 120, 50', 0.1 * k);
+      if (lv('loa') >= 2 && RF().open()) for (const [x, c] of [[226, '255, 80, 160'], [268, '80, 200, 255']]) glow(g, x + Math.sin(t * 2 + x) * 8, 70, 16, 8, c, 0.08 * k);
+      if (lv('chieu') && screenMode() !== 'off') { const [sx, sy, sw, sh] = A().SCREEN[lv('chieu')]; glow(g, sx + sw / 2, sy + sh + 8, sw * 0.7, 10, '180, 220, 255', 0.06 * k); }
+      if (RF().liveNow()) glow(g, SINGER.x, SINGER.y - 8, 18, 12, '255, 230, 170', 0.12 * k);
       for (let x = 30; x < 290; x += 52) glow(g, x, 196, 22, 6, '255, 150, 90', 0.05 * k);            // ánh phố hắt lên gờ
     }
-    A().bulbs(g, t, lit);
+    if (k > 0 && screenMode() !== 'off') A().screen(g, lv('chieu'), screenMode(), t);           // màn sáng: vẽ lại trên lớp tối
+    A().bulbs(g, t, L);
+    if (lv('den') >= 1) A().strings(g, t, L, lv('den'));
+    if (lv('den') >= 3) A().neon(g, t, L && RF().open());
+    if (lv('chieu') === 1 && screenMode() !== 'off' && k > 0) A().beam(g);
+    if (RF().liveNow()) A().notes(g, t);
+    // Mái che, mưa
+    const mai = lv('mai');
+    if (mai === 1 && rainy) for (const tb of tables) if (!tb.rail && tb.type !== 'luoi') A().umbrellaOpen(g, tb.x, tb.y + 2);
+    if (mai === 2 && rainy) A().awning(g);
+    if (mai >= 3) A().glassRoof(g, rainy, t);
+    if (rainy && mai < 3) A().rain(g, t, 1, (x, y) => !covered(x, y, tables.find(tb => !tb.rail && Math.abs(tb.x - x) < 20 && Math.abs(tb.y - y) < 14)));
   }
   function drawTop(g, v) {
     if (!on) return;
-    const placed = [], zz = performance.now() / 1000;
+    const placed = [], zz = now();
     for (const p of people) {
       if (p.state === 'queue') {
-        const k = Math.max(0, 1 - p.w / D().waitQueue), bx = Math.round(p.x) - 4, by = Math.round(p.y) - 28;
+        const k = Math.max(0, 1 - p.w / RF().waitQueue), bx = Math.round(p.x) - 4, by = Math.round(p.y) - 28;
         R(g, bx - 1, by, 10, 2, '#3a2a22'); R(g, bx, by + 0.5, Math.max(1, Math.round(8 * k)), 1, k > 0.5 ? '#7fd08f' : k > 0.2 ? '#ffd166' : '#e5534b');
         if (p.n > 1) { g.font = '6px ' + TEXT; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 1.5; g.strokeStyle = '#3a2a22'; g.strokeText('×' + p.n, p.x, by - 1); g.fillStyle = '#fff4d8'; g.fillText('×' + p.n, p.x, by - 1); }   // số người cả nhóm, trên thanh chờ
       }
@@ -297,7 +417,7 @@
       g.fillText(f.text, Math.round(f.x), Math.round(f.y));
     }
     g.globalAlpha = 1;
-    if (!RF().open()) {
+    if (!RF().open() && !arrange) {
       const o = RF().hours, x = A().W / 2, y = 120;
       R(g, x - 44, y - 12, 88, 22, '#3a2a22'); R(g, x - 43, y - 11, 86, 20, '#fff4c2');
       g.font = '8px ' + TEXT; g.fillStyle = '#b0444f'; g.fillText('CHƯA MỞ CỬA', x, y - 2);
@@ -308,13 +428,104 @@
     g.font = '6px ' + TEXT; g.fillStyle = '#5a3a1e'; g.fillText('▼ XUỐNG', 21, 114);
   }
 
+  // ----- Bố trí: kéo bàn rời giữa 6 ô; ô có bàn thì hai bàn đổi chỗ (gờ lan can cố định) -----
+  let arrange = false, drag = null;
+  const SLOT_BOX = [-24, -14, 48, 32];
+  const slotAt = (x, y) => D().slots.find(o => x >= o.x + SLOT_BOX[0] && x <= o.x + SLOT_BOX[0] + SLOT_BOX[2] && y >= o.y + SLOT_BOX[1] && y <= o.y + SLOT_BOX[1] + SLOT_BOX[3]);
+  const nearSlot = (x, y) => { let b = null, bd = 36; for (const o of D().slots) { const d = Math.hypot(o.x - x, o.y - y); if (d < bd) { bd = d; b = o; } } return b; };
+  const pieceBusy = id => seats.some(s => s.t.id === id && s.who);
+  function outline(g, x, y, w, h, c, dash) {
+    g.fillStyle = c;
+    for (let i = 0; i < w; i += dash ? 3 : 1) { g.fillRect(x + i, y, 1, 1); g.fillRect(x + i, y + h - 1, 1, 1); }
+    for (let i = 0; i < h; i += dash ? 3 : 1) { g.fillRect(x, y + i, 1, 1); g.fillRect(x + w - 1, y + i, 1, 1); }
+  }
+  function ghost(g, type, x, y) {
+    const ty = D().types[type], lvB = RF().lv('ban'), ss = ty.seats.map(([dx, dy, dir]) => ({ x: x + dx, y: y + dy, dir }));
+    for (const st of ss) A().chair(g, st, type, lvB);
+    A().table(g, x, y, type, lvB);
+    for (const st of ss) A().chairBack(g, st, type, lvB);
+  }
+  // Đếm khách ngồi ở chỗ đặc biệt theo bố trí: bàn nhóm (bàn, sofa) gần sân khấu · ghế lười / bàn ở góc yên
+  function placeInfo(lay = RF().slotOf) {
+    const Q = D(), out = { ganBan: 0, ganDoi: 0, goc: 0 };
+    for (const pc of RF().pieces) {
+      const sl = Q.slots.find(o => o.id === lay[pc.id]); if (!sl) continue;
+      if (sl.gan) { if (Q.types[pc.type].kind === 'ban') out.ganBan++; else out.ganDoi++; }
+      if (sl.goc) out.goc++;
+    }
+    return out;
+  }
+  function overlay(g) {
+    if (!on || !arrange || !DTC.state) return;
+    const cur = RF().slotOf, byslot = {};
+    for (const k in cur) byslot[cur[k]] = k;
+    for (const o of D().slots) {
+      const hit = drag && drag.moved && drag.to && drag.to.id === o.id, bx = o.x + SLOT_BOX[0], by = o.y + SLOT_BOX[1];
+      if (hit) { g.fillStyle = 'rgba(110, 220, 130, 0.25)'; g.fillRect(bx, by, SLOT_BOX[2], SLOT_BOX[3]); }
+      outline(g, bx, by, SLOT_BOX[2], SLOT_BOX[3], byslot[o.id] ? 'rgba(255, 244, 168, 0.85)' : 'rgba(255, 255, 255, 0.5)', !byslot[o.id]);
+      if (o.gan || o.goc) {
+        const tx = o.gan ? 'GẦN SÂN KHẤU' : 'GÓC YÊN', w = tx.length * 4 + 2;
+        R(g, bx + 1, by + 1, w, 7, o.gan ? '#8a2f6a' : '#2f6a45');
+        g.font = '6px ' + TEXT; g.textAlign = 'left'; g.fillStyle = '#fff4d8'; g.fillText(tx, bx + 2, by + 6);
+      }
+    }
+    if (drag && drag.moved) { const pc = RF().pieces.find(x => x.id === drag.id); g.globalAlpha = 0.75; ghost(g, pc.type, drag.x, drag.y); g.globalAlpha = 1; }
+    const pi = placeInfo(), sound = RF().lv('loa') >= 2 || RF().lv('chieu') >= 1;
+    const msg = 'Kéo bàn qua ô khác · gần sân khấu: ' + (sound ? 'nhóm vui, cặp đôi thấy ồn' : 'có loa cột / màn chiếu mới có tác dụng') + ' · góc yên: cặp đôi thích';
+    g.font = '7px ' + TEXT; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#3a2a22';
+    g.strokeText(msg, A().W / 2, 200); g.fillStyle = '#fff4d8'; g.fillText(msg, A().W / 2, 200);
+    void pi;
+  }
+  function pointer(canvas) {
+    const world = e => DTC.Render.toWorld(canvas, e.clientX, e.clientY);
+    const ok = () => on && DTC.Render.where === PLACE && arrange && !DTC.UI.modalOpen && DTC.state;
+    canvas.addEventListener('pointerdown', e => {
+      if (!ok() || e.button > 0) return;
+      const w = world(e), sl = slotAt(w.x, w.y), cur = RF().slotOf;
+      const id = sl && Object.keys(cur).find(k => cur[k] === sl.id);
+      if (!id) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      ensure();
+      if (pieceBusy(id)) { DTC.UI.toast('Bàn đang có khách ngồi, chờ khách về rồi dời.', 2500); return; }
+      drag = { id, sx: e.clientX, sy: e.clientY, gx: w.x - sl.x, gy: w.y - sl.y, x: sl.x, y: sl.y, moved: false, to: null };
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }
+    }, true);
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return;
+      e.stopImmediatePropagation();
+      if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 6) drag.moved = true;
+      if (!drag.moved) return;
+      const w = world(e);
+      drag.x = Math.round(w.x - drag.gx); drag.y = Math.round(w.y - drag.gy);
+      drag.to = nearSlot(drag.x, drag.y);
+    }, true);
+    const end = e => {
+      if (!drag) return;
+      e.stopImmediatePropagation();
+      const d = drag; drag = null;
+      if (!d.moved || !d.to) return;
+      const cur = RF().slotOf, other = Object.keys(cur).find(k => cur[k] === d.to.id);
+      if (other && other !== d.id && pieceBusy(other)) { DTC.UI.toast('Bàn ở ô đó đang có khách ngồi, chưa đổi chỗ được.', 2500); return; }
+      if (RF().move(d.id, d.to.id)) DTC.Sound.play('buy');
+    };
+    canvas.addEventListener('pointerup', end, true);
+    canvas.addEventListener('pointercancel', e => { if (drag) { drag = null; e.stopImmediatePropagation(); } }, true);
+  }
+  function setArrange(v) {
+    v = !!v && on && !!DTC.state;
+    if (arrange === v) return;
+    arrange = v; drag = null;
+    DTC.emit('cantinRoof:arrange', { on: v });
+  }
+
   function setOn(v) {
     v = !!v && !!DTC.state && RF() && RF().built && DTC.Render.where === PLACE;
     if (v === on) return;
     if (v && DTC.CantinScene && DTC.CantinScene.arrange) DTC.CantinScene.arrange = false;
+    if (!v) setArrange(false);
     on = v;
     reset();
-    if (on && !seats.length) build();
+    if (on) { tablesRef = null; ensure(); }
     DTC.emit('cantinRoof:view', { on });
   }
 
@@ -325,30 +536,46 @@
       DTC.Render.layer('roof-san', 10.6, drawBase, PLACE);
       DTC.Render.layer('roof-nguoi', 20.5, drawMid, PLACE);
       DTC.Render.layer('roof-dem', 45.5, drawNight, PLACE);
+      DTC.Render.layer('roof-bo-tri', 49.5, overlay, PLACE);
       DTC.Render.layer('roof-tren', 50.6, drawTop, PLACE);
       DTC.on('place:change', () => setOn(false));
-      for (const ev of ['game:new', 'game:loaded', 'prop:change', 'month:end']) DTC.on(ev, () => setOn(false));
-      build();
+      for (const ev of ['game:new', 'game:loaded', 'prop:change', 'month:end']) DTC.on(ev, () => { setOn(false); seats = []; tablesRef = null; roomKey = ''; });
+      pointer(document.getElementById('game'));
     },
     update(dt) { update(dt); },
     tap(x, y) {
       if (!on) return false;
+      if (arrange) return true;                                                                    // đang bố trí: bấm không bán / dọn
+      ensure();
       if (x >= 6 && x <= 36 && y >= 104 && y <= 152) { DTC.Sound.play('click'); setOn(false); return true; }   // bấm thang máy: xuống căn tin
       const hit = p => Math.abs(p.x - x) <= 8 && y >= p.y - 30 && y <= p.y + 2;
-      if (queued().length && (queued().some(hit) || (x >= 4 && x <= 78 && y >= 34 && y <= 76))) return serve() || true;
-      const t = tables.find(t => Math.abs(t.x - x) <= 16 && y >= t.y - 14 && y <= t.y + 16);
+      const inR = r => r && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3];
+      if (queued().length && (queued().some(hit) || inR(RECT.quay))) return serve() || true;
+      const t = tables.find(t => Math.abs(t.x - x) <= (t.type === 'sofa' ? 22 : 16) && y >= t.y - 14 && y <= t.y + 16);
       if (t && clean(t)) return true;
       if (people.some(p => p.state === 'sit' && hit(p))) { DTC.UI.toast('Khách đang ngồi ngắm phố. Về rồi để ly lại: bấm bàn để dọn.', 2500); return true; }
+      // Lúc rảnh bấm đồ: mở nâng cấp món đó
+      for (const id of ['chieu', 'den', 'loa', 'nuong', 'quay', 'cay']) {
+        if ((id === 'chieu' || id === 'loa' || id === 'nuong' || id === 'den') && !RF().lv(id)) continue;
+        if (id === 'den' && RF().lv('den') < 3) continue;
+        if (id === 'cay' && RF().lv('cay') < 2) continue;
+        if (inR(RECT[id])) { DTC.emit('roof:itemTap', { id }); return true; }
+      }
+      if (t) { DTC.emit('roof:itemTap', { id: 'ban' }); return true; }
       return true;                                                                                 // trên sân thượng: không bấm xuyên xuống căn tin
     },
     get on() { return on; },
     set on(v) { setOn(v); },
     setOn,
-    get counts() { return { queue: queued().length, dirty: tables.filter(t => seats.some(s => s.t === t && s.dirty)).length, sit: people.filter(p => p.state === 'sit').length, seats: seats.length }; },
+    get arrange() { return arrange; },
+    set arrange(v) { setArrange(v); },
+    placeInfo() { return placeInfo(); },
+    get counts() { ensure(); return { queue: queued().length, dirty: tables.filter(t => seats.some(s => s.t === t && s.dirty)).length, sit: people.filter(p => p.state === 'sit').length, seats: seats.length }; },
     serveAll() { serveQ = queued().length; serveT = 0; },
-    cleanAll() { let n = 0; for (const t of tables) if (clean(t)) n++; return n; },
+    cleanAll() { ensure(); let n = 0; for (const t of tables) if (clean(t)) n++; return n; },
     rush(n) { for (let i = 0; i < n; i++) spawn(); },
     get people() { return people; },
-    get debug() { return { people: people.map(p => p.kind + ':' + p.state + (p.path.length ? '*' : '') + ' w' + p.w.toFixed(1)), seats: seats.map(s => s.t.id + (s.who ? 'x' : s.dirty ? 'd' : '.')).join(' ') }; },
+    get debug() { ensure(); return { people: people.map(p => p.kind + ':' + p.state + (p.path.length ? '*' : '') + ' w' + p.w.toFixed(1)), seats: seats.map(s => s.t.id + (s.who ? 'x' : s.dirty ? 'd' : '.')).join(' ') }; },
+    dirtyAll() { ensure(); for (const s of seats) if (!s.who) s.dirty = true; },
   });
 })();
