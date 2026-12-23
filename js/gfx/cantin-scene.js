@@ -152,12 +152,20 @@
   }
   function reslot() { queued().forEach((p, i) => { p.slot = i; p.path = [QUEUE[Math.min(i, QUEUE.length - 1)]]; }); }
   const members = p => p.grp || [p];
+  // Chỗ trả khay (up 'tra', góc trái dưới): khách ăn xong tự bưng khay ra trả thì bàn không dơ
+  const TRAY = [27, LANE.bot];
   function out(p, line) {
     for (const m of members(p)) {
-      if (m.seat) { m.seat.who = null; m.seat.dirty = true; m.seat = null; }
+      const sat = m.state === 'sit' && m.seat;
+      const self = sat && DTC.Cantin.fx.self > 0 && rnd() < DTC.Cantin.fx.self;
+      if (m.seat) { m.seat.who = null; m.seat.dirty = !self; m.seat = null; }
       const from = m.state === 'sit' || m.state === 'toSeat' ? [...(m.back || [])] : [];
       m.state = 'out'; m.bubble = null;
-      m.path = [...from, HUB, [DOOR.x, 182], [DOOR.x, DOOR.y + 12]];
+      if (self) {                                                                         // seat → lối đi của ghế → lối dưới → chỗ trả khay → cửa
+        const ly = from.length > 1 ? from[1][1] : LANE.bot;
+        m.tray = true;
+        m.path = [...from.slice(0, 2), ...(ly === LANE.bot ? [] : [[HUB[0], ly], [HUB[0], LANE.bot]]), TRAY, [DOOR.x, 182], [DOOR.x, DOOR.y + 12]];
+      } else m.path = [...from, HUB, [DOOR.x, 182], [DOOR.x, DOOR.y + 12]];
     }
     if (line) say(p, line);
     reslot();
@@ -381,6 +389,7 @@
         if (p.sat >= p.sit / 2) moreCheck(p);
         if (p.sat >= p.sit) { placeReview(p); if (!p.bubble && rnd() < 0.2) say(p, pick(Qd.lines.vui)); out(p); }
       } else if (p.state === 'out' && at) people.splice(people.indexOf(p), 1);
+      if (p.tray && p.state === 'out' && Math.abs(p.x - TRAY[0]) < 1 && Math.abs(p.y - TRAY[1]) < 1) { p.tray = false; p.item = null; p.dir = 'left'; DTC.Cantin.note('tra'); }
     }
     for (const f of floats.slice()) { f.t -= dt; f.y -= 12 * dt; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
     for (const k of coins.slice()) { k.t -= dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vy += 160 * dt; if (k.t <= 0) coins.splice(coins.indexOf(k), 1); }
@@ -412,7 +421,8 @@
     for (const p of people) list.push({ y: p.y, f: () => {
       const mood = p.state === 'queue' && p.w > DTC.Cantin.slowOf(p.kind) * 0.7 ? 'gian' : 'vui';
       DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, mood);
-      if ((p.state === 'toSeat' || p.state === 'out') && p.item) A().food(g, p.x + 3, p.y - 14, DTC.Cantin.item(p.item));
+      if (p.tray) { R(g, p.x - 2, p.y - 13, 11, 4, '#5e3a24'); R(g, p.x - 1, p.y - 13, 9, 2, '#a8744c'); R(g, p.x, p.y - 15, 4, 2, '#f4f1ea'); R(g, p.x + 5, p.y - 16, 2, 3, '#e8eef4'); }   // khay bưng đi trả
+      else if ((p.state === 'toSeat' || p.state === 'out') && p.item) A().food(g, p.x + 3, p.y - 14, DTC.Cantin.item(p.item));
       if (p.state === 'queue' && p.paid && p.lead) { const bx = p.x + 4, by = p.y - 31; R(g, bx, by, 5, 6, '#f4efe2'); R(g, bx + 1, by + 1, 3, 1, '#9aa3ad'); R(g, bx + 1, by + 3, 3, 1, '#4fae6f'); }   // phiếu order
     } });
     list.push({ y: OWNER.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, OWNER.x, OWNER.y + (ownerT > 0 ? 1 : 0), 'down', 0, queued().length > 3 ? 'binh' : 'vui') });
@@ -607,6 +617,7 @@
       if (t && clean(t)) return true;
       if (people.some(p => p.state === 'sit' && hit(p))) { DTC.UI.toast('Khách đang ăn. Ăn xong để hộp, ly lại trên bàn: bấm bàn để dọn.', 2500); return true; }
       // Lúc rảnh bấm máy pha, bếp, tủ, quầy: mở món đó ở tab Nâng cấp
+      for (const id of ['the', 'nuoc', 'tra', 'bang']) if (DTC.Cantin.lv(id) && inR(A().rect(id))) { DTC.emit('cantin:itemTap', { id }); return true; }
       for (const id of ['may', 'bep', 'tu', 'quay']) if (inR(A().rect(id))) { DTC.emit('cantin:itemTap', { id }); return true; }
       return false;
     },

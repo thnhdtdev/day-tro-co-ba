@@ -24,7 +24,7 @@
 // Thao tác tình huống: { cantin: 'thue' | 'cho' } (qv-chi-tram) · Bước 7E1: tiecBan / tiecTam / dealKy / rvXinLoi / rvGiaiThich / rvKe / muiMay / muiBo / muiCai /
 //   latteMoi / latteKe / dienBan / dienNghi · Bước 7E2: barGiu / barHoc / barDi / muaBan / muaKhong · Bước 7E3: leoViet / leoDich / leoKe / leoDang / leoKhoan. Chữ: {cantin:coc} {cantin:thue} {cantin:tiecTien} {cantin:tay} {cantin:firm} {cantin:tang} {cantin:dealN} {cantin:dealGia}
 //   {cantin:chuoi} {cantin:bar} {cantin:Bar} {cantin:barBac} {cantin:barGia} {cantin:barGiu} {cantin:hoc} {cantin:muaGia} {cantin:leoBang} {cantin:leoDiem} {cantin:coffee}
-// Sự kiện: cantin:rent · cantin:sale { price, item } · cantin:lost { why } · cantin:review { s, text } · cantin:day { day } · cantin:monthly { cost }
+// Sự kiện: cantin:rent · cantin:sale { price, item } · cantin:lost { why } · cantin:review { s, text } · cantin:day { day } · cantin:monthly { cost, extra }
 //          cantin:upgrade { id, lv } · cantin:rank { rank, name } · cantin:layout { id, slot, other } · cantin:mod { id } · cantin:sit { k } · cantin:deal { kind 'sign' | 'miss' | 'cancel' | 'pay' | 'end', … }
 //          cantin:chain (chuỗi về) · cantin:promo (đầu đợt mua 1 tặng 1) · cantin:sold { price } · cantin:barStudy { call }
 (function () {
@@ -199,7 +199,7 @@
     get spent() { return this.ups.reduce((a, it) => a + it.levels.slice(1, this.lv(it.id) + 1).reduce((b, l) => b + (l.price || 0), 0), 0); },
     // Tác dụng gộp (cộng: fame, patience, waitQ, more, khen · lấy lớn nhất: còn lại)
     get fx() {
-      const out = { fame: 0, patience: 0, waitQ: 0, more: 0, khen: 0, take: 0, away: 0, pieces: 0, may: 0, bep: 0, tu: 0, box: 0 };
+      const out = { fame: 0, patience: 0, waitQ: 0, more: 0, khen: 0, take: 0, away: 0, self: 0, pieces: 0, may: 0, bep: 0, tu: 0, box: 0 };
       if (!this.ready) return out;
       for (const it of D().up) {
         const f = (it.levels[this.lv(it.id)] || {}).fx || {};
@@ -210,6 +210,8 @@
       }
       return out;
     },
+    // Tiền tháng của đồ nâng cấp (app tích điểm…), trừ cuối tháng
+    get monthly() { return this.own ? this.ups.reduce((a, it) => a + ((it.levels[this.lv(it.id)] || {}).monthly || 0), 0) : 0; },
     // Lên cấp kế được không: { ok, why ('max' | 'rank' | 'need' | 'money'), next, need, rank }
     canUp(id) {
       const it = this.upItem(id), n = this.lv(id), next = it && it.levels[n + 1];
@@ -281,12 +283,12 @@
     get awayMul() {
       if (!this.crewOk) return 0;
       const A = D().away, CS = DTC.CantinStaff, e = CS.eff('v-bar'), et = CS.eff('v-thu');
-      return A.mul * (1 - A.bar + A.bar * e) * (1 - A.thu + A.thu * Math.min(1.3, et)) * (CS.has('v-don') ? 1 : A.noDon) * (1 + this.fx.away);
+      return A.mul * (1 - A.bar + A.bar * e) * (1 - A.thu + A.thu * Math.min(1.3, et)) * (CS.has('v-don') ? 1 : 1 - (1 - A.noDon) * (1 - this.fx.self)) * (1 + this.fx.away);
     },
     // Không có Bếp: buổi trưa khách ăn trưa chỉ còn phần noBep
     noBepMul(kind, part) { return kind === 'an' && part === 'trua' && !(DTC.CantinStaff && DTC.CantinStaff.has('v-bep')) ? D().away.noBep : 1; },
     // Phần ghế dùng được lúc vắng chủ (bàn dơ không ai dọn thì bỏ trống)
-    get awaySeatMul() { const CS = DTC.CantinStaff, A = D().away.seat; return CS && CS.has('v-don') ? A.don : A.none; },
+    get awaySeatMul() { const CS = DTC.CantinStaff, A = D().away.seat; return CS && CS.has('v-don') ? A.don : A.none + (A.don - A.none) * this.fx.self; },
     // Tay nghề làm món: barista; đơn có đồ ăn (hộp, đĩa) mà có Bếp thì barista + bếp cùng làm
     cookEff(food) {
       const CS = DTC.CantinStaff, e = CS.eff('v-bar');
@@ -717,7 +719,9 @@
       if (!this.own) return;
       const cost = D().rent.monthly;
       DTC.Economy.add(-cost, D().short + ': tiền thuê mặt bằng sảnh', 'quan', false, D().prop);
-      DTC.emit('cantin:monthly', { cost });
+      const extra = this.monthly;
+      if (extra) DTC.Economy.add(-extra, D().short + ': tiền tháng tích điểm thành viên', 'quan', false, D().prop);
+      DTC.emit('cantin:monthly', { cost, extra });
       const got = this.dealPayOne(S().deal);
       if (got) DTC.emit('cantin:deal', { kind: 'pay', sum: got });
     },

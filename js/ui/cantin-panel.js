@@ -176,6 +176,9 @@
     if (d('khen') > 0) out.push('khen nhiều hơn');
     if (d('take') > 0) out.push('khách mang đi thấy nhanh hơn ' + String(d('take')).replace('.', ',') + ' giây');
     if (d('away') > 0) out.push('vắng chủ bán thêm ' + Math.round(d('away') * 100) + '%');
+    if (d('self') > 0) out.push((a.self ? 'khách tự trả khay ' : 'khách ăn xong tự trả khay ') + Math.round(b.self * 100) + '%, bàn ít dơ');
+    const nm = (it.levels[n + 1] || {}).monthly;
+    if (nm) out.push('tốn ' + k(nm) + '/tháng');
     if (d('pieces') > 0) { const pc = Ct().data.pieces.filter(x => (x.from || 0) === b.pieces); out.push('thêm ' + pc.map(x => Ct().data.types[x.type].name.toLowerCase()).join(' + ')); }
     return out.join(' · ');
   }
@@ -207,9 +210,9 @@
     st.appendChild(el('b', 'good', 'Khang trang +' + fx.fame + '% khách'));
     st.appendChild(el('span', null, 'Đã bán ' + p.total.n + ' món'));
     top.appendChild(st);
-    top.appendChild(el('div', 'rp-note', Ct().seatCount + ' chỗ ngồi · ' + Ct().menuIds().length + ' món' + (fx.patience ? ' · khách thấy nhanh hơn ' + String(fx.patience).replace('.', ',') + ' giây' : '') + (fx.box ? ' · ' + ['', 'hộp giấy', 'hộp bã mía', 'ly sứ, hộp bã mía'][fx.box] : '') + (fx.away ? ' · vắng chủ bán thêm ' + Math.round(fx.away * 100) + '%' : '') + '.'));
+    top.appendChild(el('div', 'rp-note', Ct().seatCount + ' chỗ ngồi · ' + Ct().menuIds().length + ' món' + (fx.patience ? ' · khách thấy nhanh hơn ' + String(fx.patience).replace('.', ',') + ' giây' : '') + (fx.box ? ' · ' + ['', 'hộp giấy', 'hộp bã mía', 'ly sứ, hộp bã mía'][fx.box] : '') + (fx.away ? ' · vắng chủ bán thêm ' + Math.round(fx.away * 100) + '%' : '') + (fx.self ? ' · khách tự trả khay ' + Math.round(fx.self * 100) + '%' : '') + (Ct().monthly ? ' · thẻ thành viên ' + k(Ct().monthly) + '/tháng' : '') + '.'));
     if (pm.long) top.appendChild(el('div', 'rp-note', 'Ghế bàn 2 người, sofa: ' + pm.view + ' sát kính (hay khen view), ' + pm.noisy + ' sát cửa (hay chê ồn). Bấm Bố trí ở thanh dưới để kéo bàn.'));
-    top.appendChild(el('div', 'rp-note', 'Căn tin thuê, mà đồ nâng cấp là của mình. Nâng nhiều món, bán nhiều món, giữ sao cao thì căn tin lên hạng, mở được món xịn hơn. Bấm máy pha, bếp, tủ, quầy trong quán cũng mở ra đây.'));
+    top.appendChild(el('div', 'rp-note', 'Căn tin thuê, mà đồ nâng cấp là của mình. Nâng nhiều món, bán nhiều món, giữ sao cao thì căn tin lên hạng, mở được món xịn hơn. Bấm máy pha, bếp, tủ, quầy, bình nước, chỗ trả khay trong quán cũng mở ra đây.'));
     top.appendChild(rankBox());
     card.appendChild(top);
     const list = el('div', 'sh-items qu-list');
@@ -353,7 +356,7 @@
       DTC.on('cantin:promo', () => { if (near()) DTC.UI.toast('☕ ' + Ct().data.chain.name + ' treo bảng MUA 1 TẶNG 1 cả tuần này. Sáng, chiều căn tin vắng hơn thường.', 5500); });
       DTC.on('cantin:barStudy', ({ call }) => DTC.UI.toast('🎓 ' + call.charAt(0).toUpperCase() + call.slice(1) + ' học pha chế xong, về căn tin làm tiếp, lên tay nghề (lương theo bậc mới).', 5500));
       DTC.on('cantin:sold', () => { if (inside()) go('day', true); close(); });
-      DTC.on('cantin:monthly', ({ cost }) => DTC.UI.toast('🏢 Căn tin: trả tiền thuê mặt bằng ' + k(cost) + '.', 3500));
+      DTC.on('cantin:monthly', ({ cost, extra }) => DTC.UI.toast('🏢 Căn tin: trả tiền thuê mặt bằng ' + k(cost) + (extra ? ' + tích điểm thành viên ' + k(extra) : '') + '.', 3500));
       DTC.on('month:end', () => { if (inside()) go('day', true); });
       for (const ev of ['game:new', 'game:loaded', 'prop:change']) DTC.on(ev, () => { if (inside()) go('day', true); });
     },

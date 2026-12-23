@@ -111,16 +111,18 @@ DTC.data.cantin = {
   // ----- Nâng cấp từng món (Bước 7B, như cà phê sách): mỗi cấp cần bán đủ `need` món và tiền. fx (Cantin.fx gộp):
   //   fame +% khách · patience khách thấy nhanh hơn (cộng giây vào fast / slow) · waitQ khách chịu đứng hàng thêm giây · more cộng tỉ lệ gọi thêm ·
   //   khen cộng tỉ lệ khen · pieces mở bàn rời · may / bep / tu: cấp máy pha, bếp, tủ (mở món theo menu need / more) · box cấp hộp đựng (box.cost) ·
-  //   take khách mang đi thấy nhanh hơn thêm (tủ tự lấy) · away cộng phần khách lúc vắng chủ (× (1 + away)).
+  //   take khách mang đi thấy nhanh hơn thêm (tủ tự lấy) · away cộng phần khách lúc vắng chủ (× (1 + away)) ·
+  //   self phần khách tự mang khay ra chỗ trả khay (bàn khỏi dơ; vắng chủ không người dọn thì bớt ghế bỏ trống) · monthly tiền tháng (app tích điểm).
+  //   Bước 2 (món mới): Bảng hiệu sảnh, Nước tự phục vụ, Thẻ thành viên, Chỗ trả khay.
   //   Căn tin thuê nên đồ nâng cấp là của mình; thôi thuê thì bán lại nửa giá (Tài sản).
   // Hạng căn tin 1–5 (như hai quán kia): đủ số cấp đã nâng (mọi món cộng lại), số món đã bán và sao (Phố TT khó tính nên cần sao).
   //   Đã lên hạng thì giữ (sao rớt sau đó không mất hạng). Cấp có `rank` phải đủ hạng mới nâng. Sân thượng tối cần hạng 3 (làm sau).
   rank: [
     { name: 'Căn tin sảnh mới mở', up: 0, n: 0, star: 0 },
     { name: 'Căn tin quen của toà', up: 4, n: 300, star: 0 },
-    { name: 'Điểm hẹn dân văn phòng', up: 10, n: 800, star: 3.8 },
-    { name: 'Căn tin có tiếng Phố TT', up: 17, n: 1500, star: 4 },
-    { name: 'Căn tin số một Phố TT', up: 25, n: 2500, star: 4.3 },
+    { name: 'Điểm hẹn dân văn phòng', up: 12, n: 800, star: 3.8 },
+    { name: 'Căn tin có tiếng Phố TT', up: 22, n: 1500, star: 4 },
+    { name: 'Căn tin số một Phố TT', up: 33, n: 2500, star: 4.3 },
   ],
   up: [
     { id: 'ban', name: 'Bàn ghế', desc: 'Thêm bàn rời (bấm Bố trí để kéo qua ô khác). Bàn cao: ăn nhanh, quay vòng. Bàn 2 người, sofa: ngồi lâu mà hay gọi thêm.', levels: [
@@ -174,6 +176,31 @@ DTC.data.cantin = {
       { name: 'Rèm kính, ổ cắm dọc bậu cửa sổ', price: 14000000, need: 1200, rank: 3, fx: { fame: 11, more: 0.04 } },
       { name: 'Đèn mây tre, chậu dây treo trần', price: 20000000, need: 1800, rank: 4, fx: { fame: 13 } },
       { name: 'Vườn kính, chữ neon "good food good mood"', price: 28000000, need: 2600, rank: 5, fx: { fame: 15, khen: 0.04 } },
+    ] },
+    { id: 'bang', name: 'Bảng hiệu sảnh', desc: 'Người trong toà đi ngang sảnh, chờ thang máy: thấy bảng thì nhớ ghé căn tin.', levels: [
+      { name: 'Chưa có bảng ngoài sảnh' },
+      { name: 'Bảng đứng chữ A cạnh thang máy', price: 2000000, fx: { fame: 4 } },
+      { name: 'Màn hình thực đơn theo buổi ở sảnh', price: 8000000, need: 400, fx: { fame: 8 } },
+      { name: 'Logo đèn trên vách kính', price: 14000000, need: 1000, rank: 3, fx: { fame: 12 } },
+      { name: 'Chữ nổi đồng, đèn rọi, màn hình đôi', price: 24000000, need: 2000, rank: 5, fx: { fame: 15, khen: 0.02 } },
+    ] },
+    { id: 'nuoc', name: 'Nước tự phục vụ', desc: 'Khách đứng chờ có ly nước miễn phí thì đỡ sốt ruột, chịu chờ lâu hơn.', levels: [
+      { name: 'Chưa có' },
+      { name: 'Bình nước lọc, ly giấy', price: 1000000, fx: { patience: 0.5, waitQ: 1 } },
+      { name: 'Máy nóng lạnh, trà gói miễn phí', price: 4000000, need: 300, fx: { patience: 1, waitQ: 2, khen: 0.03 } },
+      { name: 'Quầy trà đá, nước detox chanh sả', price: 9000000, need: 1200, rank: 3, fx: { patience: 1.5, waitQ: 3, khen: 0.05, more: 0.03, fame: 2 } },
+    ] },
+    { id: 'the', name: 'Thẻ thành viên', desc: 'Dân văn phòng ăn mỗi ngày: có thẻ tích điểm thì quen quán, ít bị quán chuỗi giành.', levels: [
+      { name: 'Chưa có' },
+      { name: 'Thẻ giấy đóng mộc, 10 ly tặng 1', price: 500000, fx: { fame: 3 } },
+      { name: 'Tích điểm bằng mã QR, 200k/tháng', price: 4000000, need: 800, rank: 2, monthly: 200000, fx: { fame: 6, away: 0.03 } },
+      { name: 'Gói ăn trưa theo tháng cho văn phòng, 300k/tháng', price: 10000000, need: 1800, rank: 4, monthly: 300000, fx: { fame: 9, away: 0.06, more: 0.03 } },
+    ] },
+    { id: 'tra', name: 'Chỗ trả khay', desc: 'Khách ăn xong tự mang khay, ly ra chỗ trả: bàn khỏi dơ, đỡ bấm dọn, đỡ việc người dọn.', levels: [
+      { name: 'Chưa có (ăn xong để lại trên bàn)' },
+      { name: 'Kệ inox trả khay', price: 3000000, fx: { self: 0.3 } },
+      { name: 'Xe đẩy thu khay, thùng rác phân loại', price: 8000000, need: 600, fx: { self: 0.5, fame: 2 } },
+      { name: 'Quầy trả khay có bồn rửa, khăn lau bàn', price: 15000000, need: 1600, rank: 4, fx: { self: 0.7, fame: 4 } },
     ] },
   ],
 

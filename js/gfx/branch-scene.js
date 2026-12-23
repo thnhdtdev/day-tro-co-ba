@@ -776,8 +776,11 @@
     // Căn tin của mình ở sảnh trái toà nhà: bảng CĂN TIN, ô kính thấy quầy, tủ cơm; mình đứng trong quán mới sáng đèn
     cantin(g, L, gy) {
       const C = DTC.Cantin, F = C.data.front, x0 = L.x + F.x, w = F.w, iy = gy + 6, on = C.open() && C.frontOpen;
-      R(g, x0, gy - 3, w, 7, '#2f4a6a'); R(g, x0, gy - 3, w, 1, '#4d6a88');
-      g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#f2d36b'; g.fillText('CĂN TIN', x0 + w / 2, gy + 3);
+      const bl = C.lv('bang');                                                            // cấp Bảng hiệu sảnh: viền vàng · hộp đèn sáng · bảng đồng
+      if (bl >= 3 && on) { g.fillStyle = 'rgba(255,230,150,0.25)'; g.fillRect(x0 - 2, gy - 5, w + 4, 11); }
+      R(g, x0, gy - 3, w, 7, bl >= 4 ? '#14202e' : '#2f4a6a'); R(g, x0, gy - 3, w, 1, bl >= 4 ? '#f0cc72' : '#4d6a88');
+      if (bl >= 2) { R(g, x0, gy + 3, w, 1, bl >= 4 ? '#a8782a' : '#d8a84a'); R(g, x0, gy - 3, 1, 7, bl >= 4 ? '#d8a84a' : '#f2d36b'); R(g, x0 + w - 1, gy - 3, 1, 7, bl >= 4 ? '#a8782a' : '#d8a84a'); }
+      g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = bl >= 3 && on ? '#fff0b0' : '#f2d36b'; g.fillText('CĂN TIN', x0 + w / 2, gy + 3);
       R(g, x0 - 1, iy - 1, w + 2, D.floorY - iy + 1, '#3d4650');                          // khung nhôm
       R(g, x0, iy, w, D.floorY - iy, on ? '#f4e8c8' : '#8a96a2'); R(g, x0, iy, w, 2, on ? '#fff4d8' : '#9aa6b2');
       R(g, x0 + 2, D.floorY - 9, w - 4, 3, on ? '#f4f1ea' : '#c9ced4'); R(g, x0 + 2, D.floorY - 9, w - 4, 1, on ? '#ffffff' : '#dde1e6'); R(g, x0 + 2, D.floorY - 6, w - 4, 6, on ? '#c8a878' : '#8a7a5a');   // quầy
@@ -786,6 +789,11 @@
       R(g, x0 + 3, iy + 2, 6, 8, on ? '#bfe0ea' : '#6d7a86'); for (let r = 0; r < 2; r++) R(g, x0 + 4, iy + 4 + r * 4, 4, 2, on ? '#e8a05a' : '#5d6670');   // tủ cơm hộp
       if (on) { R(g, x0 + 12, iy + 3, 6, 4, '#1f2328'); R(g, x0 + 13, iy + 4, 4, 1, '#7fd0a8'); R(g, x0 + 4, iy + 1, 2, 1, '#ffe6a0'); R(g, x0 + w - 6, iy + 1, 2, 1, '#ffe6a0'); }
       else { g.font = '5px ' + TEXT; g.fillStyle = '#3d4650'; g.fillText('ĐÓNG', x0 + w / 2 + 3, iy + 8); }
+      if (bl) {                                                                            // bảng đứng trước kính: bảng phấn · màn hình
+        const sx = x0 + w - 6, fy = D.floorY + 1;
+        R(g, sx, fy - 9, 5, 8, bl >= 4 ? '#a8782a' : bl >= 2 ? '#121216' : '#6a4a2a'); R(g, sx + 1, fy - 8, 3, 5, bl >= 2 ? '#2a5a8a' : '#2a3a32');
+        R(g, sx + 1, fy - 7, 3, 1, bl >= 2 ? '#f2d36b' : '#f4f1ea'); R(g, sx + 1, fy - 5, 2, 1, bl >= 2 ? '#e8a05a' : '#f2a8c0'); R(g, sx + 1, fy - 2, 3, 1, bl >= 2 ? '#24242a' : '#6a4a2a');
+      }
     },
     tiemHoa(g, L, gy) {
       const P = parts(), open = isOpen([7, 21]), x0 = L.x + 4, w = L.w - 10, iy = gy + 9;

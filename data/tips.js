@@ -461,6 +461,7 @@ DTC.data.tips = {
       'Sao căn tin lên xuống mạnh theo khen, chê; sao cao thì đông khách, người xem phòng dãy Phố TT cũng đông hơn.',
       'Nâng cấp: máy pha thêm món cà phê, tủ cơm hộp bán cả ngày, bếp có máy hút mùi bán mì Ý, quầy order cho nhanh.',
       'Hạng căn tin 1–5: nâng đủ cấp (mọi món cộng lại), bán đủ món và giữ sao đủ cao thì lên hạng; đã lên thì giữ. Máy ba vòi, bếp ba lò, máy tự gọi món, rèm kính cần hạng 3; mặt bàn đá, tủ bánh, thẻ rung, ly sứ, đèn mây tre cần hạng 4; sofa da, máy rang, bếp khè lửa, vườn kính cần hạng 5.',
+      'Món thêm: Bảng hiệu sảnh kéo khách; Nước tự phục vụ cho khách chịu đứng hàng lâu hơn; Thẻ thành viên kéo khách quen, cấp 2–3 tốn tiền tích điểm mỗi tháng; Chỗ trả khay: khách ăn xong tự bưng khay ra trả, bàn ít dơ, vắng chủ không có người dọn cũng đỡ.',
       'Tủ mở tự lấy, tủ bánh: khách mang đi thấy nhanh hơn. Tủ, máy tự gọi món, quầy nhận món giúp người làm bán giùm được nhiều hơn lúc mình đi vắng.',
       'Người làm: Thu ngân, Barista, Bếp (khi có bếp), Dọn + đóng gói; lương cao hơn nơi khác mà người giỏi dễ kiếm. Có Thu ngân + Barista đi làm thì mình đi vắng vẫn bán. Cuối tuần người làm nghỉ theo toà.',
       'Một tháng sau khi thuê, quán Mây Coffee cạnh toà về tay chuỗi: rẻ hơn, giành khách sáng với chiều, mỗi quý có đợt mua 1 tặng 1. Giữ sao từ 4,2 thì họ khó giành.',
