@@ -650,10 +650,16 @@
       P.awning(g, x0 - 1, gy + 4, w + 2, '#3d6fa8', '#f4f1ea');
       const cart = mine && DTC.Quan.lv('xe') && !DTC.Quan.cartOut ? DTC.Quan.lv('xe') : 0;   // xe giao cơm đậu trước quán (Bước 5A), đi giao thì vắng
       if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); if (cart) DTC.QuanArt.cartArt(g, x0 + 3, D.floorY, cart); return; }
-      opening(g, L, gy, '#7a6a5a');
-      R(g, x0 + 2, D.floorY - 13, 40, 13, '#d9e6ea'); R(g, x0 + 3, D.floorY - 12, 38, 6, '#eef6f8');
-      for (let i = 0; i < 6; i++) R(g, x0 + 4 + i * 6, D.floorY - 10, 5, 3, ['#4f9a80', '#c9a06a', '#e5734b', '#f2d36b', '#8a4a2a', '#6aa65a'][i]);
-      R(g, x0 + 48, D.floorY - 12, 12, 12, '#9aa3ad'); R(g, x0 + 47, D.floorY - 13, 14, 2, '#c9ced4');      // nồi cơm to
+      // trong quán: tường kem, ốp gạch xanh chân tường, đèn tuýp; tủ cơm kính có viền, nồi cơm inox, bàn inox ghế nhựa
+      const fy = D.floorY, k = DTC.CafeArt.kit;
+      opening(g, L, gy, '#f0e2b8'); R(g, x0, iy, w, 2, '#f8eed0'); R(g, x0, fy - 6, w, 6, '#9fd3c2'); for (let x = x0; x < x0 + w; x += 4) R(g, x, fy - 6, 1, 6, '#86bba9');
+      R(g, x0 + 8, iy + 1, 14, 1, '#ffffff'); R(g, x0 + w - 22, iy + 1, 14, 1, '#ffffff');
+      R(g, x0 - 1, iy, 1, fy - iy, '#3a2a22'); R(g, x0 + w, iy, 1, fy - iy, '#3a2a22');
+      k.box(g, x0 + 3, fy - 13, 38, 7, k.PM, { noHi: true }); R(g, x0 + 3, fy - 13, 38, 4, '#e2f3f6'); R(g, x0 + 3, fy - 13, 38, 1, '#ffffff');   // tủ cơm kính
+      for (let i = 0; i < 6; i++) { R(g, x0 + 5 + i * 6, fy - 12, 5, 3, '#eef1f4'); R(g, x0 + 6 + i * 6, fy - 12, 3, 2, ['#4f9a80', '#c9a06a', '#e5734b', '#f2d36b', '#8a4a2a', '#6aa65a'][i]); }
+      R(g, x0 + 3, fy - 9, 38, 3, k.PM[2]); R(g, x0 + 3, fy - 9, 38, 1, k.PM[3]); R(g, x0 + 3, fy - 6, 38, 6, k.PM[1]); R(g, x0 + 3, fy - 1, 38, 1, k.PM[0]);
+      k.box(g, x0 + 47, fy - 11, 12, 10, k.PM); R(g, x0 + 49, fy - 10, 2, 8, k.PM[4]); k.box(g, x0 + 46, fy - 13, 14, 1, k.PM, { noHi: true }); R(g, x0 + 52, fy - 15, 2, 1, k.PM[0]);   // nồi cơm to
+      if (w > 70) { k.slab(g, x0 + 64, fy - 7, 14, 3, 2, k.PM, { legs: 2, shadow: false }); for (const sx of [x0 + 62, x0 + 78]) { R(g, sx - 1, fy - 4, 5, 4, '#1a3a5a'); R(g, sx, fy - 3, 3, 2, '#3d6fa8'); R(g, sx, fy - 3, 3, 1, '#6a98cc'); } }   // bàn inox, ghế nhựa trong quán
       stools(g, L.x + 44, 3, '#3d6fa8', '#4f9a80');
       if (cart) DTC.QuanArt.cartArt(g, x0 + 3, D.floorY, cart);
     },
@@ -753,9 +759,11 @@
       const C = DTC.Cantin, F = C.data.front, x0 = L.x + F.x, w = F.w, iy = gy + 6, on = C.open() && C.frontOpen;
       R(g, x0, gy - 3, w, 7, '#2f4a6a'); R(g, x0, gy - 3, w, 1, '#4d6a88');
       g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#f2d36b'; g.fillText('CĂN TIN', x0 + w / 2, gy + 3);
-      R(g, x0, iy, w, D.floorY - iy, on ? '#f4e8c8' : '#8a96a2');
-      R(g, x0, iy, w, 1, '#5d6670'); R(g, x0, iy, 1, D.floorY - iy, '#5d6670'); R(g, x0 + w - 1, iy, 1, D.floorY - iy, '#5d6670');
-      R(g, x0 + 2, D.floorY - 9, w - 4, 3, on ? '#f4f1ea' : '#c9ced4'); R(g, x0 + 2, D.floorY - 6, w - 4, 6, on ? '#c8a878' : '#8a7a5a');   // quầy
+      R(g, x0 - 1, iy - 1, w + 2, D.floorY - iy + 1, '#3d4650');                          // khung nhôm
+      R(g, x0, iy, w, D.floorY - iy, on ? '#f4e8c8' : '#8a96a2'); R(g, x0, iy, w, 2, on ? '#fff4d8' : '#9aa6b2');
+      R(g, x0 + 2, D.floorY - 9, w - 4, 3, on ? '#f4f1ea' : '#c9ced4'); R(g, x0 + 2, D.floorY - 9, w - 4, 1, on ? '#ffffff' : '#dde1e6'); R(g, x0 + 2, D.floorY - 6, w - 4, 6, on ? '#c8a878' : '#8a7a5a');   // quầy
+      for (let x = x0 + 4; x < x0 + w - 2; x += 3) R(g, x, D.floorY - 5, 1, 5, on ? '#a88a5a' : '#6a5a3a');
+      g.globalAlpha = 0.4; R(g, x0 + 1, iy + 1, 1, 3, '#ffffff'); R(g, x0 + 2, iy + 1, 1, 1, '#ffffff'); g.globalAlpha = 1;   // vệt kính
       R(g, x0 + 3, iy + 2, 6, 8, on ? '#bfe0ea' : '#6d7a86'); for (let r = 0; r < 2; r++) R(g, x0 + 4, iy + 4 + r * 4, 4, 2, on ? '#e8a05a' : '#5d6670');   // tủ cơm hộp
       if (on) { R(g, x0 + 12, iy + 3, 6, 4, '#1f2328'); R(g, x0 + 13, iy + 4, 4, 1, '#7fd0a8'); R(g, x0 + 4, iy + 1, 2, 1, '#ffe6a0'); R(g, x0 + w - 6, iy + 1, 2, 1, '#ffe6a0'); }
       else { g.font = '5px ' + TEXT; g.fillStyle = '#3d4650'; g.fillText('ĐÓNG', x0 + w / 2 + 3, iy + 8); }

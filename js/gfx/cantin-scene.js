@@ -78,11 +78,11 @@
   const queued = () => people.filter(p => p.state === 'queue').sort((a, b) => a.slot - b.slot);
 
   // ----- Phòng vẽ sẵn -----
-  let roomCv = null, roomKey = '';
+  let roomCv = null, roomKey = '', roomLv = {};
   function roomFor() {
     const C = DTC.Cantin, lv = {}; for (const it of C.ups) lv[it.id] = C.lv(it.id);
     const key = JSON.stringify(lv);
-    if (key !== roomKey || !roomCv) { roomKey = key; roomCv = A().room(lv); }
+    if (key !== roomKey || !roomCv) { roomKey = key; roomCv = A().room(lv); roomLv = lv; }
     return roomCv;
   }
 
@@ -398,6 +398,7 @@
     if (!DTC.state || !DTC.Cantin.own) return;
     ensure();
     g.drawImage(roomFor(), 0, 0);
+    A().labels(g, roomLv);                                                                     // chữ trên tường vẽ mỗi khung cho sắc
   }
   function drawMid(g) {
     if (!DTC.state || !DTC.Cantin.own) return;
