@@ -214,7 +214,8 @@
     if (d('rooms') > 0) out.push(b.rooms + ' phòng học nhóm');
     if (b.roomPrice && b.roomPrice !== a.roomPrice) out.push(k(b.roomPrice) + '/giờ');
     if (b.gacMul && a.gacMul && b.gacMul > a.gacMul) out.push('nhiều nhóm muốn thuê hơn');
-    if (nx.monthly) out.push('tốn ' + k(nx.monthly) + '/tháng');
+    const cm = (it.levels[n] || {}).monthly || 0;
+    if (nx.monthly) out.push(cm > nx.monthly ? 'tiền điện giảm còn ' + k(nx.monthly) + '/tháng' : 'tốn ' + k(nx.monthly) + '/tháng');
     return out.join(' · ');
   }
   function dots(n, max) {

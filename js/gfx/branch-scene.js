@@ -525,9 +525,23 @@
     // Cà phê sách của mình (Bước 6A): mình đứng trong quán mới mở cửa; ô kính thấy bàn gỗ, đèn vàng, kệ sách (nếu giữ)
     cafeSach(g, L, gy) {
       const C = DTC.Cafe, P = parts(), open = C.open() && C.frontOpen, x0 = L.x + 4, w = L.w - 10, iy = gy + 9;
-      const bl = C.lv('bang'), SG = [['#3a2a22', '#1f1612', '#f2d36b'], ['#3a2a22', '#1f1612', '#ffd166'], ['#1f3a30', '#0f241c', '#fff4c2'], ['#1f1a22', '#3a3a40', '#ff6ad5']][bl];   // Bảng hiệu nâng cấp (Bước 6B)
-      if (bl >= 2 && open) { g.globalAlpha = 0.25; R(g, x0 - 2, gy - 5, w + 4, 11, bl === 3 ? '#ff6ad5' : '#fff4c2'); g.globalAlpha = 1; }
+      // Bảng hiệu nâng cấp (Bước 6B): 4 bảng vẽ tranh (đồi xanh, mặt trời, sách) · 5 gỗ óc chó chữ đồng, hai đèn rọi
+      const bl = C.lv('bang'), SG = [['#3a2a22', '#1f1612', '#f2d36b'], ['#3a2a22', '#1f1612', '#ffd166'], ['#1f3a30', '#0f241c', '#fff4c2'], ['#1f1a22', '#3a3a40', '#ff6ad5'], ['#f2e2c0', '#7a5a3a', '#3a2a22'], ['#2a2018', '#14100c', '#e8b04a']][bl];
+      if (bl >= 2 && bl !== 4 && open) { g.globalAlpha = bl === 5 ? 0.18 : 0.25; R(g, x0 - 2, gy - 5, w + 4, 11, bl === 3 ? '#ff6ad5' : bl === 5 ? '#ffe6a8' : '#fff4c2'); g.globalAlpha = 1; }
       P.sign(g, x0, gy - 3, w, 7, SG[0], SG[1], SG[2], 'CÀ PHÊ SÁCH');
+      if (bl === 4) {                                                                    // bảng vẽ tranh: đồi xanh hai đầu, mặt trời, cuốn sách mở
+        const hill = (x, hs, c) => hs.forEach((h, i) => R(g, x + i, gy + 3 - h, 1, h, c));
+        hill(x0 + 1, [1, 1, 2, 2, 3, 3, 3, 2, 2, 1, 1, 2, 2, 2, 1, 1], '#7fb8a0'); hill(x0 + 4, [1, 2, 2, 2, 1, 1], '#5a9a80');
+        hill(x0 + w - 17, [1, 1, 2, 2, 2, 1, 1, 2, 3, 3, 3, 2, 2, 1, 1, 1], '#7fb8a0'); hill(x0 + w - 9, [1, 1, 2, 2, 1], '#5a9a80');
+        R(g, x0 + w - 13, gy - 2, 3, 2, '#f2a04a'); R(g, x0 + w - 12, gy - 3 + 1, 1, 1, '#ffd166');                     // mặt trời
+        R(g, x0 + 10, gy - 2, 2, 2, '#f4f1ea'); R(g, x0 + 12, gy - 2, 2, 2, '#e4dccc'); R(g, x0 + 12, gy - 2, 1, 2, '#c8443a');   // sách mở bay
+      }
+      if (bl === 5) {
+        R(g, x0, gy - 3, w, 1, '#c8902a'); R(g, x0, gy + 3, w, 1, '#8a6418');                                           // viền đồng
+        for (const lx of [x0 + 8, x0 + w - 11]) {
+          R(g, lx + 1, gy - 7, 1, 2, '#2a2a30'); R(g, lx + 1, gy - 5, 2, 1, '#2a2a30'); R(g, lx + 2, gy - 5, 3, 2, '#3a3a40'); R(g, lx + 2, gy - 4, 3, 1, '#f2d36b');   // đèn rọi cổ ngỗng
+        }
+      }
       P.awning(g, x0 - 1, gy + 4, w + 2, '#2f5a4a', '#e8dcc0');
       if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); R(g, x0 + 6, D.floorY + 1, 10, 5, '#6d4c35'); R(g, x0 + 7, D.floorY + 2, 8, 2, '#2f3a35'); return; }
       opening(g, L, gy, '#e8c98a');
@@ -827,6 +841,10 @@
       g.fillRect(L.x + 4, gy + 9, L.w - 10, D.floorY - gy - 9);
       g.fillStyle = 'rgba(90, 60, 20, ' + (0.3 * d).toFixed(3) + ')';
       g.fillRect(L.x + 8, D.floorY, L.w - 18, 8);
+      if (L.kind === 'sachCu' && DTC.Cafe && DTC.Cafe.own && DTC.Cafe.lv('bang') >= 5) {   // đèn rọi bảng chữ đồng: cả bảng ấm lên, đầu đèn sáng
+        g.fillStyle = 'rgba(255, 196, 110, ' + (0.2 * d).toFixed(3) + ')'; g.fillRect(L.x + 4, gy - 3, L.w - 10, 7);
+        for (const lx of [L.x + 12, L.x + L.w - 17]) { g.fillStyle = 'rgba(255, 240, 190, ' + (0.85 * d).toFixed(3) + ')'; g.fillRect(lx + 2, gy - 4, 3, 1); }
+      }
     }
     g.restore();
   }

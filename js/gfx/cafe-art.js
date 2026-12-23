@@ -69,6 +69,23 @@
       R(g, 18, 40, 30, 11, '#d9e6ea'); R(g, 19, 41, 28, 4, '#fff8e0'); R(g, 18, 40, 30, 1, '#ffffff');
       for (let i = 0; i < 4; i++) { R(g, 20 + i * 7, 46, 5, 3, ['#f2c6d0', '#d8a05a', '#8a5a3a', '#f4f1ea'][i]); R(g, 20 + i * 7, 45, 5, 1, '#ffffff'); }
     }
+    if (lq >= 4) {                                                                          // tháp ủ cold brew mép phải bàn sau: khung gỗ, bình trên nhỏ giọt xuống bình dưới
+      R(g, 95, 21, 1, 13, '#6d4426'); R(g, 102, 21, 1, 13, '#6d4426'); R(g, 95, 21, 8, 1, '#8a5a3a'); R(g, 95, 27, 8, 1, '#8a5a3a');
+      R(g, 96, 22, 6, 3, '#d9e6ea'); R(g, 97, 22, 4, 1, '#ffffff'); R(g, 97, 23, 4, 2, '#7a5a3a'); R(g, 98, 25, 2, 2, '#e4dccc');
+      R(g, 96, 29, 6, 4, '#d9e6ea'); R(g, 97, 29, 4, 1, '#ffffff'); R(g, 96, 31, 6, 2, '#4a2c1c'); R(g, 99, 28, 1, 1, '#4a2c1c');
+    }
+    if (lq >= 5) {                                                                          // lò nướng nhỏ inox, cửa kính sáng cam, khay croissant
+      R(g, 70, 24, 23, 10, '#9aa3ad'); R(g, 70, 24, 23, 1, '#c9ced4'); R(g, 70, 33, 23, 1, '#6a7078');
+      R(g, 72, 26, 14, 6, '#3a2a22'); R(g, 73, 27, 12, 4, '#f2a04a'); R(g, 73, 27, 12, 1, '#ffc070');
+      for (let i = 0; i < 3; i++) { R(g, 74 + i * 4, 29, 3, 2, '#e0a858'); R(g, 74 + i * 4, 29, 3, 1, '#f2c88a'); }
+      R(g, 88, 26, 3, 1, '#3a3a40'); R(g, 88, 28, 3, 1, '#3a3a40'); R(g, 89, 31, 1, 1, '#e5534b');
+    }
+  }
+  // Chữ điểm 3×5 cho bảng neon nhỏ (chữ VT323 6px bị nhoè)
+  const GLYPH = { C: ['111', '100', '100', '100', '111'], H: ['101', '101', '111', '101', '101'], I: ['111', '010', '010', '010', '111'], L: ['100', '100', '100', '100', '111'] };
+  function pixText(g, text, x, y, c) {
+    g.fillStyle = c;
+    for (const ch of text) { const G = GLYPH[ch]; if (G) G.forEach((row, j) => [...row].forEach((b, i) => { if (b === '1') g.fillRect(x + i, y + j, 1, 1); })); x += 4; }
   }
   // ---------- Món gắn tường theo cấp (Bước 6B) ----------
   function extras(g, lv) {
@@ -76,11 +93,17 @@
     const wx = 105, wy = 3;
     R(g, wx, wy, 9, 4, lv.wifi >= 2 ? '#3a3a40' : '#f4f1ea'); R(g, wx + 1, wy + 1, 1, 1, '#7fd08f'); R(g, wx + 3, wy + 1, 1, 1, lv.wifi ? '#7fd08f' : '#3a3a40');
     for (let i = 0; i <= Math.min(2, lv.wifi); i++) R(g, wx + 1 + i * 3, wy - 2, 1, 2, '#9aa3ad');
+    if (lv.wifi >= 3) { R(g, 292, 66, 6, 4, '#f4f1ea'); R(g, 293, 67, 1, 1, '#7fd08f'); R(g, 293, 64, 1, 2, '#9aa3ad'); R(g, 296, 64, 1, 2, '#9aa3ad'); }   // cục phát thứ hai phủ sóng gác
     // Quạt treo tường hai bên tường trái / phải; máy lạnh gắn cao trên tường sau
     if (lv.lanh === 1) for (const [x, y] of [[7, 46], [294, 54]]) { R(g, x - 4, y - 4, 9, 9, '#3a3a40'); R(g, x - 3, y - 3, 7, 7, '#9aa3ad'); R(g, x - 3, y, 7, 1, '#5a5a62'); R(g, x, y - 3, 1, 7, '#5a5a62'); R(g, x, y, 1, 1, '#3a3a40'); }
     if (lv.lanh >= 2) {
       const ac = x => { R(g, x, 1, 22, 7, '#f4f1ea'); R(g, x, 1, 22, 1, '#ffffff'); R(g, x + 1, 6, 20, 1, '#c9ced4'); R(g, x + 18, 3, 2, 1, '#7fd08f'); };
       ac(66); if (lv.lanh >= 3) ac(232);
+      if (lv.lanh >= 4) for (const x of [66, 232]) { R(g, x + 2, 3, 10, 1, '#3d6fa8'); R(g, x + 14, 3, 2, 1, '#7fd0f0'); }   // máy inverter: viền xanh
+    }
+    if (lv.lanh >= 5) {                                                                     // máy lọc không khí đứng cạnh cửa sổ, rèm cách nhiệt kéo nửa
+      R(g, 106, 31, 8, 14, '#f4f1ea'); R(g, 106, 31, 8, 1, '#ffffff'); R(g, 107, 33, 6, 1, '#c9ced4'); R(g, 107, 35, 6, 1, '#c9ced4'); R(g, 109, 39, 2, 1, '#7fd0f0');
+      R(g, 120, 10, 80, 5, '#e8dcc0'); for (let x = 121; x < 200; x += 4) R(g, x, 14, 2, 1, '#c9b890');
     }
     // Rèm cửa sổ (hai máy lạnh)
     if (lv.lanh >= 3) { R(g, 117, 9, 5, 20, '#c8443a'); R(g, 198, 9, 5, 20, '#c8443a'); R(g, 117, 9, 86, 2, '#8a2f2a'); }
@@ -88,9 +111,24 @@
     if (lv.trangtri >= 1) for (let x = 6; x < W - 6; x += 2) { const y = 6 + Math.round(Math.sin(x / 9) * 1.5 + 1.5); R(g, x, y, 1, 1, '#5a4636'); if (x % 8 === 0) R(g, x, y + 1, 1, 2, x % 16 ? '#ffd166' : '#ffb84d'); }
     if (lv.trangtri >= 2) { R(g, 0, 60, 4, 14, '#6d4c35'); R(g, 1, 62, 3, 10, '#7fb8d8'); R(g, 0, 80, 4, 12, '#6d4c35'); R(g, 1, 82, 3, 8, '#e8c48a'); }
     if (lv.trangtri >= 3) for (let x = 106; x < 116; x += 3) for (let y = 14; y < 30; y += 3) R(g, x, y, 2, 2, (x + y) % 2 ? '#4f8a45' : '#6aa65a');
+    if (lv.trangtri >= 4) {                                                                 // góc chụp hình: viền neon hồng quanh cửa sổ, chữ CHILL trên ốp gỗ, ảnh polaroid
+      R(g, 118, 8, 84, 1, '#ff6ad5'); R(g, 118, 8, 1, 22, '#ff6ad5'); R(g, 201, 8, 1, 22, '#ff6ad5');
+      R(g, 123, 11, 24, 8, '#2a1f2a'); R(g, 127, 9, 1, 2, '#5a4636'); R(g, 142, 9, 1, 2, '#5a4636');
+      g.globalAlpha = 0.3; R(g, 122, 10, 26, 10, '#ff6ad5'); g.globalAlpha = 1; R(g, 123, 11, 24, 8, '#2a1f2a');
+      pixText(g, 'CHILL', 126, 13, '#ff9ae6');
+      for (let i = 0; i < 3; i++) { R(g, 104 + i * 4, 9 + (i % 2), 3, 4, '#f4f1ea'); R(g, 104 + i * 4, 9 + (i % 2), 3, 2, ['#7fb8d8', '#f2a6c0', '#a8c860'][i]); }
+    }
+    if (lv.trangtri >= 5) {                                                                 // bể thuỷ sinh trên bậu cửa sổ, rêu ốp gỗ hai bên
+      R(g, 139, 20, 34, 9, '#6d4c35'); R(g, 140, 21, 32, 7, '#5ab0c8'); R(g, 140, 21, 32, 1, '#9ad8f0'); R(g, 140, 26, 32, 2, '#c8b07a');
+      for (const x of [143, 150, 165]) { R(g, x, 23, 1, 3, '#4f8a45'); R(g, x + 1, 22, 1, 4, '#6aa65a'); }
+      R(g, 155, 23, 3, 2, '#f2a04a'); R(g, 160, 24, 2, 1, '#e5534b'); R(g, 168, 23, 2, 1, '#f2d36b');
+      for (const x of [119, 199]) for (let y = 9; y < 27; y += 2) R(g, x + ((y >> 1) % 2), y, 2, 2, y % 4 ? '#4f8a45' : '#6aa65a');   // dây trầu bà rủ hai bên cửa sổ
+    }
     // Sách thêm: chồng sách + xe đẩy sách cạnh góc đọc
     if (lv.sach >= 1) { for (let i = 0; i < 4; i++) R(g, 282, 70 - i * 3, 9, 3, BOOK[i + 2]); }
     if (lv.sach >= 2) { R(g, 198, 70, 8, 10, '#6d4c35'); for (let i = 0; i < 4; i++) R(g, 199 + i * 2, 71, 1, 4, BOOK[i]); for (let i = 0; i < 4; i++) R(g, 199 + i * 2, 76, 1, 3, BOOK[i + 4]); }
+    if (lv.sach >= 3) { const C = ['#e5534b', '#3d6fa8', '#f2b705', '#4f9a80']; for (let i = 0; i < 4; i++) { R(g, 266, 70 - i * 3, 12 - i, 3, C[i]); R(g, 266, 70 - i * 3, 12 - i, 1, '#ffffff'); } }   // chồng hộp boardgame
+    if (lv.sach >= 4) { R(g, 236, 56, 14, 6, '#6d4c35'); R(g, 236, 56, 14, 1, '#8a6040'); R(g, 238, 53, 4, 4, '#3a3a40'); R(g, 239, 54, 2, 2, '#e4dccc'); R(g, 244, 53, 4, 4, '#3a3a40'); R(g, 245, 54, 2, 2, '#e4dccc'); }   // kệ máy đọc sách
   }
   // ---------- Cầu thang gác xép (tường phải, x 284–300, y 80–148) ----------
   function stairs(g, lg) {
@@ -100,6 +138,7 @@
     R(g, 283, 82, 2, 66, '#6d4426'); R(g, 283, 82, 2, 1, '#a8744c');                        // tay vịn
     for (let y = 86; y < 146; y += 8) R(g, 283, y, 2, 2, '#4a3020');
     if (lg >= 3) { R(g, 286, 80, 12, 2, '#f4f1ea'); }                                      // ánh đèn máy chiếu trên gác
+    if (lg >= 4) { R(g, 286, 80, 12, 2, '#9ad8f0'); R(g, 296, 150, 4, 6, '#2f3a35'); R(g, 297, 151, 2, 2, '#7fd08f'); }   // màn hình lớn sáng xanh, bảng đặt phòng ở chân cầu thang
   }
   // ---------- Kệ sách tường phải (giữ kệ) hoặc tường trống (dẹp kệ) ----------
   function shelves(g, keep) {
@@ -155,6 +194,14 @@
   const WOOD = '#9a6a44', WOOD_HI = '#c08a5c', WOOD_SIDE = '#6d4426';
   function table(g, t) {
     const x = t.x, y = t.y;
+    table0(g, t);
+    if (t.outlet && DTC.Cafe && DTC.Cafe.own && DTC.Cafe.lv('dien') >= 3) {                 // Ổ điện cấp 3: đế sạc không dây sáng xanh, đèn bàn
+      if (t.shape === 'wall') R(g, 15, y - 3, 4, 2, '#7fd0f0');
+      else if (t.shape === 'solo') { R(g, x + 3, y - 3, 3, 2, '#7fd0f0'); R(g, x - 7, y - 9, 1, 5, '#3a3a40'); R(g, x - 8, y - 10, 4, 2, '#f2d36b'); }
+    }
+  }
+  function table0(g, t) {
+    const x = t.x, y = t.y;
     if (t.shape === 'wall') {                                                                // bàn gỗ gắn tường trái, đèn bàn nhỏ
       R(g, 4, y - 6, 18, 13, WOOD); R(g, 4, y - 6, 18, 2, WOOD_HI); R(g, 4, y + 7, 18, 3, WOOD_SIDE);
       R(g, 6, y - 10, 2, 5, '#3a3a40'); R(g, 5, y - 11, 5, 2, '#f2d36b');
@@ -177,14 +224,26 @@
       R(g, x + 11, y - 6, 7, 7, WOOD); R(g, x + 11, y - 6, 7, 1, WOOD_HI); R(g, x + 13, y - 12, 3, 6, '#f2d36b'); R(g, x + 14, y - 6, 1, 1, '#3a3a40');
     }
   }
-  // Ghế theo cấp Ghế ngồi: 0 gỗ cứng · 1 nệm đỏ · 2 ghế tựa nệm xanh · 3 ghế êm bọc nỉ vàng
-  const SEAT = [null, ['#b5523b', '#d06a50'], ['#3d6f8a', '#5a8aa8'], ['#c9a04a', '#e8c070']];
+  // Ghế theo cấp Ghế ngồi: 0 gỗ cứng · 1 nệm đỏ · 2 ghế tựa nệm xanh · 3 ghế êm bọc nỉ vàng · 4 công thái học · 5 da
+  const SEAT = [null, ['#b5523b', '#d06a50'], ['#3d6f8a', '#5a8aa8'], ['#c9a04a', '#e8c070'], ['#3a3a40', '#5a5a62'], ['#b8743a', '#d8a060']];   // 4 công thái học lưới đen · 5 bọc da bò sáng
   function chair(g, s, t, lv = 0) {
     if (t.shape === 'arm') return;
     const x = s.x, y = s.y, c = SEAT[lv];
     if (s.dir === 'left') {
       R(g, x - 3, y - 3, 7 + (lv >= 3 ? 1 : 0), 5, '#5a3c28'); R(g, x + 3, y - 9, 2 + (lv >= 2 ? 1 : 0), 9, '#4a3020'); R(g, x - 3, y - 3, 7, 1, '#7a5238');
       if (c) { R(g, x - 2, y - 3, 5, 3, c[0]); R(g, x - 2, y - 3, 5, 1, c[1]); if (lv >= 2) R(g, x + 3, y - 8, 2, 6, c[0]); }
+      if (lv === 4) { for (let k = y - 8; k < y - 2; k += 2) R(g, x + 3, k, 2, 1, '#6a6a72'); R(g, x - 2, y + 2, 1, 1, '#9aa3ad'); R(g, x + 2, y + 2, 1, 1, '#9aa3ad'); }
+      if (lv === 5) { R(g, x + 3, y - 7, 1, 1, '#5a2a14'); R(g, x + 3, y - 4, 1, 1, '#5a2a14'); }
+      return;
+    }
+    if (lv === 4) {                                                                         // ghế công thái học: đệm lưới đen, chân sao có bánh xe
+      R(g, x - 3, y - 3, 7, 4, '#2a2a30'); R(g, x - 2, y - 3, 5, 3, c[0]); R(g, x - 2, y - 3, 5, 1, c[1]);
+      R(g, x, y + 1, 1, 2, '#5a5a62'); R(g, x - 3, y + 2, 7, 1, '#5a5a62'); R(g, x - 3, y + 3, 1, 1, '#1f1f24'); R(g, x + 3, y + 3, 1, 1, '#1f1f24');
+      return;
+    }
+    if (lv === 5) {                                                                         // ghế bọc da nâu, nút trần
+      R(g, x - 4, y - 3, 9, 5, '#5a2a14'); R(g, x - 3, y - 3, 7, 4, c[0]); R(g, x - 3, y - 3, 7, 1, c[1]); R(g, x - 1, y - 1, 1, 1, '#5a2a14'); R(g, x + 1, y - 1, 1, 1, '#5a2a14');
+      R(g, x - 4, y + 2, 1, 1, '#3a1a0c'); R(g, x + 4, y + 2, 1, 1, '#3a1a0c');
       return;
     }
     R(g, x - 3, y - 3, 7, 4, '#5a3c28'); R(g, x - 3, y - 3, 7, 1, '#7a5238'); R(g, x - 3, y + 1, 1, 2, '#3a2418'); R(g, x + 3, y + 1, 1, 2, '#3a2418');
@@ -192,6 +251,8 @@
   }
   function chairBack(g, s, t, lv = 0) {
     if (t.shape === 'arm' || s.dir !== 'up') return;
+    if (lv === 4) { R(g, s.x - 4, s.y + 1, 9, 4, '#2a2a30'); for (let k = s.x - 3; k < s.x + 4; k += 2) R(g, k, s.y + 2, 1, 2, '#6a6a72'); R(g, s.x - 2, s.y + 1, 5, 1, '#5a5a62'); return; }
+    if (lv === 5) { R(g, s.x - 5, s.y + 1, 11, 4, '#5a2a14'); R(g, s.x - 4, s.y + 1, 9, 3, SEAT[5][0]); R(g, s.x - 4, s.y + 1, 9, 1, SEAT[5][1]); R(g, s.x - 2, s.y + 2, 1, 1, '#5a2a14'); R(g, s.x + 2, s.y + 2, 1, 1, '#5a2a14'); return; }
     R(g, s.x - 4, s.y + 1, 9, 2 + (lv >= 2 ? 1 : 0), '#4a3020');
     if (lv >= 2) R(g, s.x - 3, s.y + 1, 7, 1, SEAT[lv][0]);
   }
@@ -230,42 +291,69 @@
       if (lv) { g.font = '7px ' + TEXT; g.textAlign = 'right'; g.fillStyle = '#3a2a22'; g.fillText('+' + lv, 33, 7); }
     } else if (id === 'ghe') {
       chair(g, st(17, 15, 'up'), { shape: 'solo' }, lv); chairBack(g, st(17, 15, 'up'), { shape: 'solo' }, lv);
-      R(g, 13, 4, 9, 7, '#4a3020'); if (SEAT[lv]) R(g, 14, 5, 7, 5, SEAT[lv][0]);
+      if (lv === 4) { R(g, 12, 1, 11, 10, '#2a2a30'); for (let x = 13; x < 22; x += 2) for (let y = 3; y < 10; y += 2) R(g, x, y, 1, 1, '#6a6a72'); R(g, 14, 0, 7, 2, '#3a3a40'); R(g, 17, 11, 1, 3, '#5a5a62'); }
+      else if (lv === 5) { R(g, 11, 2, 13, 10, '#5a2a14'); R(g, 12, 3, 11, 8, SEAT[5][0]); R(g, 12, 3, 11, 1, SEAT[5][1]); for (const [bx, by] of [[14, 5], [17, 5], [20, 5], [15, 8], [19, 8]]) R(g, bx, by, 1, 1, '#5a2a14'); }
+      else { R(g, 13, 4, 9, 7, '#4a3020'); if (SEAT[lv]) R(g, 14, 5, 7, 5, SEAT[lv][0]); }
     } else if (id === 'dien') {
       R(g, 10, 5, 14, 10, '#f4f1ea'); R(g, 10, 5, 14, 1, '#ffffff'); R(g, 14, 8, 2, 3, '#3a3a40'); R(g, 19, 8, 2, 3, '#3a3a40');
-      for (let i = 0; i < lv; i++) R(g, 26 + i * 3, 6, 2, 8, '#f2b705');
+      for (let i = 0; i < Math.min(2, lv); i++) R(g, 26 + i * 3, 6, 2, 8, '#f2b705');
       laptop(g, 8, 19, true);
+      if (lv >= 3) {                                                                        // đế sạc không dây + đèn bàn tay gập
+        R(g, 17, 19, 8, 2, '#3a3a40'); R(g, 18, 19, 6, 1, '#7fd0f0'); R(g, 19, 17, 4, 2, '#5a5a62');
+        R(g, 27, 19, 5, 1, '#3a3a40'); R(g, 29, 14, 1, 5, '#5a5a62'); R(g, 28, 12, 1, 2, '#5a5a62'); R(g, 25, 11, 4, 2, '#3a3a40'); R(g, 25, 12, 4, 1, '#f2d36b');
+        g.globalAlpha = 0.22; R(g, 24, 13, 6, 2, '#fff4c2'); R(g, 23, 15, 8, 3, '#fff4c2'); g.globalAlpha = 1;
+      }
     } else if (id === 'wifi') {
       R(g, 9, 12, 16, 6, '#3a3a40'); R(g, 11, 14, 1, 1, '#7fd08f'); R(g, 13, 14, 1, 1, '#7fd08f');
-      for (let i = 0; i <= lv; i++) { R(g, 13 - i * 3, 9 - i * 2, 8 + i * 6, 1, '#3d6fa8'); }
+      for (let i = 0; i <= Math.min(2, lv); i++) { R(g, 13 - i * 3, 9 - i * 2, 8 + i * 6, 1, '#3d6fa8'); }
+      if (lv >= 3) { R(g, 27, 13, 6, 4, '#f4f1ea'); R(g, 28, 14, 1, 1, '#7fd08f'); R(g, 1, 13, 6, 4, '#f4f1ea'); R(g, 2, 14, 1, 1, '#7fd08f'); }
     } else if (id === 'lanh') {
       if (lv <= 1) { R(g, 10, 3, 14, 14, '#3a3a40'); R(g, 11, 4, 12, 12, lv ? '#9aa3ad' : '#c69a6a'); R(g, 16, 5, 2, 10, '#5a5a62'); R(g, 12, 9, 10, 2, '#5a5a62'); }
-      else { R(g, 4, 5, 26, 9, '#f4f1ea'); R(g, 4, 5, 26, 1, '#ffffff'); R(g, 5, 11, 24, 1, '#c9ced4'); R(g, 26, 7, 2, 1, '#7fd08f'); for (let i = 0; i < 3; i++) R(g, 9 + i * 7, 15 + (i % 2), 2, 3, '#9ad8f0'); if (lv >= 3) R(g, 1, 3, 3, 15, '#c8443a'); }
+      else { R(g, 4, 5, 26, 9, '#f4f1ea'); R(g, 4, 5, 26, 1, '#ffffff'); R(g, 5, 11, 24, 1, '#c9ced4'); R(g, 26, 7, 2, 1, '#7fd08f'); for (let i = 0; i < 3; i++) R(g, 9 + i * 7, 15 + (i % 2), 2, 3, '#9ad8f0'); if (lv >= 3) R(g, 1, 3, 3, 15, lv >= 5 ? '#e8dcc0' : '#c8443a');
+        if (lv >= 4) { R(g, 6, 7, 12, 1, '#3d6fa8'); R(g, 20, 7, 3, 1, '#7fd0f0'); }
+        if (lv >= 5) { R(g, 26, 12, 7, 11, '#f4f1ea'); R(g, 26, 12, 7, 1, '#ffffff'); R(g, 27, 14, 5, 1, '#c9ced4'); R(g, 27, 16, 5, 1, '#c9ced4'); R(g, 28, 19, 3, 1, '#7fd0f0'); } }
     } else if (id === 'quay') {
       R(g, 2, 13, 30, 6, '#b8845a'); R(g, 2, 13, 30, 1, '#d8a878');
       R(g, 4, 5, 9, 8, lv >= 2 ? '#9aa3ad' : '#3a3a40'); R(g, 6, 10, 2, 2, '#1f1f24');
       if (lv >= 1) { R(g, 15, 6, 5, 7, '#a8c860'); R(g, 15, 12, 5, 1, '#3a3a40'); }
-      if (lv >= 3) { R(g, 21, 7, 11, 6, '#d9e6ea'); R(g, 22, 9, 3, 2, '#f2c6d0'); R(g, 27, 9, 3, 2, '#8a5a3a'); }
-      cup(g, 15, 15, '#8a5a3a');
+      if (lv >= 3 && lv < 5) { R(g, 21, 7, 11, 6, '#d9e6ea'); R(g, 22, 9, 3, 2, '#f2c6d0'); R(g, 27, 9, 3, 2, '#8a5a3a'); }
+      if (lv >= 4) { R(g, 14, 1, 1, 12, '#6d4426'); R(g, 20, 1, 1, 12, '#6d4426'); R(g, 14, 1, 7, 1, '#8a5a3a'); R(g, 15, 2, 5, 3, '#d9e6ea'); R(g, 17, 5, 1, 2, '#4a2c1c'); R(g, 15, 8, 5, 4, '#d9e6ea'); R(g, 15, 9, 5, 3, '#4a2c1c'); }
+      if (lv >= 5) { R(g, 21, 4, 12, 9, '#9aa3ad'); R(g, 21, 4, 12, 1, '#c9ced4'); R(g, 22, 6, 8, 5, '#3a2a22'); R(g, 23, 7, 6, 3, '#f2a04a'); R(g, 24, 8, 2, 1, '#e0a858'); R(g, 27, 8, 2, 1, '#e0a858'); R(g, 31, 7, 1, 1, '#e5534b'); }
+      cup(g, lv >= 4 ? 24 : 15, 15, lv >= 4 ? '#4a2c1c' : '#8a5a3a');
     } else if (id === 'bang') {
-      const SG = [['#6d4c35', '#f2d36b'], ['#3a2a22', '#ffd166'], ['#1f3a30', '#fff4c2'], ['#1f1a22', '#ff6ad5']][lv];
-      if (lv >= 2) { g.globalAlpha = 0.35; R(g, 1, 3, 32, 13, SG[1]); g.globalAlpha = 1; }
-      R(g, 3, 5, 28, 9, SG[0]); g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = SG[1]; g.fillText(lv === 3 ? 'HỌC ĐI' : 'CÀ PHÊ', 17, 12);
+      const SG = [['#6d4c35', '#f2d36b'], ['#3a2a22', '#ffd166'], ['#1f3a30', '#fff4c2'], ['#1f1a22', '#ff6ad5'], ['#1f1a22', '#ff6ad5'], ['#2a2420', '#e8b04a']][lv];
+      if (lv >= 4) {                                                                        // tranh tường: núi, mặt trời, sách bay
+        R(g, 0, 0, 34, 18, '#f2d9b0'); R(g, 0, 10, 34, 8, '#7fb8a0'); R(g, 4, 6, 10, 5, '#5a9a80'); R(g, 6, 4, 6, 3, '#5a9a80'); R(g, 20, 7, 12, 4, '#4f8a70');
+        R(g, 25, 2, 5, 5, '#f2a04a'); R(g, 26, 1, 3, 1, '#f2a04a'); for (const [bx, by, c] of [[3, 13, '#c8443a'], [11, 15, '#3d6fa8'], [27, 13, '#e8c48a']]) { R(g, bx, by, 4, 3, c); R(g, bx + 2, by, 1, 3, '#f4f1ea'); }
+      }
+      if (lv >= 2 && lv !== 4) { g.globalAlpha = 0.35; R(g, 1, 3, 32, 13, SG[1]); g.globalAlpha = 1; }
+      if (lv === 5) {
+        R(g, 0, 0, 34, 18, '#e8d8b8');
+        for (const x of [6, 28]) { R(g, x - 1, 0, 3, 2, '#2a2a30'); g.globalAlpha = 0.18; for (let k = 0; k < 4; k++) R(g, x - 1 - k, 2 + k * 3, 3 + k * 2, 3, '#fff4c2'); g.globalAlpha = 1; }
+        R(g, 2, 5, 30, 11, SG[0]); R(g, 2, 5, 30, 1, '#4a3a30'); R(g, 2, 15, 30, 1, '#14100c');
+        g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#6a4410'; g.fillText('CÀ PHÊ', 18, 14); g.fillStyle = SG[1]; g.fillText('CÀ PHÊ', 17, 13);
+      }
+      else { R(g, 3, 5, 28, 9, SG[0]); g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = SG[1]; g.fillText(lv === 3 || lv === 4 ? 'HỌC ĐI' : 'CÀ PHÊ', 17, 12); }
     } else if (id === 'trangtri') {
       R(g, 12, 12, 8, 6, '#b5523b'); for (let i = 0; i < 5; i++) R(g, 10 + (i % 3) * 5, 5 + (i >> 1) * 3, 5, 4, i % 2 ? '#4f8a45' : '#6aa65a');
       if (lv >= 1) for (let x = 0; x < 34; x += 4) R(g, x, 2 + (x % 8 ? 1 : 0), 1, 2, '#ffd166');
       if (lv >= 2) { R(g, 24, 5, 8, 9, '#6d4c35'); R(g, 25, 6, 6, 7, '#7fb8d8'); }
       if (lv >= 3) for (let y = 5; y < 17; y += 3) R(g, 2, y, 5, 2, '#4f8a45');
+      if (lv >= 4) { R(g, 23, 4, 10, 1, '#ff6ad5'); R(g, 23, 4, 1, 10, '#ff6ad5'); R(g, 6, 18, 23, 6, '#2a1f2a'); pixText(g, 'CHILL', 8, 19, '#ff9ae6'); }
+      if (lv >= 5) { R(g, 20, 12, 13, 7, '#6d4c35'); R(g, 21, 13, 11, 5, '#5ab0c8'); R(g, 21, 13, 11, 1, '#9ad8f0'); R(g, 23, 15, 2, 1, '#f2a04a'); R(g, 28, 16, 2, 1, '#e5534b'); R(g, 26, 14, 1, 3, '#4f8a45'); }
     } else if (id === 'sach') {
       for (let i = 0; i < 3 + lv * 2; i++) R(g, 4 + i * 3, 17 - (4 + (i % 3)), 2, 4 + (i % 3), BOOK[i % BOOK.length]);
       R(g, 2, 17, 30, 1, '#6d4c35');
       if (lv >= 2) { R(g, 4, 3, 26, 2, '#6d4c35'); for (let i = 0; i < 8; i++) R(g, 5 + i * 3, 0, 2, 3, BOOK[(i + 3) % BOOK.length]); }
+      if (lv >= 3) { const C = ['#e5534b', '#3d6fa8', '#f2b705']; for (let i = 0; i < 3; i++) { R(g, 22, 15 - i * 3, 10 - i, 3, C[i]); R(g, 22, 15 - i * 3, 10 - i, 1, '#ffffff'); } }
+      if (lv >= 4) { R(g, 5, 7, 6, 8, '#3a3a40'); R(g, 6, 8, 4, 5, '#e4dccc'); R(g, 6, 9, 3, 1, '#9a9488'); R(g, 6, 11, 3, 1, '#9a9488'); }
     } else if (id === 'gac') {
       R(g, 0, 0, 34, 7, '#3a2c28');
       for (let y = 7; y < 22; y += 4) { R(g, 6 + (y - 7), y, 22 - (y - 7), 3, lv ? '#9a6a44' : '#c4b49a'); }
       if (!lv) { g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#3a2a22'; g.fillText('?', 17, 6); }
       if (lv >= 2) R(g, 4, 1, 26, 1, '#f4f1ea');
       if (lv >= 3) { R(g, 12, 2, 10, 3, '#9ad8f0'); }
+      if (lv >= 4) { R(g, 9, 1, 16, 5, '#2f3a35'); R(g, 10, 2, 14, 3, '#7fd0f0'); R(g, 12, 3, 4, 1, '#f4f1ea'); }
     }
     prevCache[key] = cv;
     return cv;
