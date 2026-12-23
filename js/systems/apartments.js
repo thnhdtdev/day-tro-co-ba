@@ -24,7 +24,11 @@
     afterLoad(s) { if (!s.apts) this.newGame(s); },
 
     init() {
-      DTC.on('month:start', () => this.monthStart());
+      // Chương 4: state.apts là của từng dãy → dãy vắng chủ cũng phải tới tháng (trước đây đứng dãy khác lúc sang tháng thì gộp / tách không bao giờ xong)
+      DTC.on('month:start', () => {
+        this.monthStart();
+        if (DTC.Away && DTC.Away.ready) for (const id of DTC.Away.ids()) DTC.Props.run(id, () => this.monthStart());
+      });
       DTC.on('viewer:accepted', ({ tenant }) => { const x = this.get(tenant.room); if (x) { x.idle = 0; x.cut = false; } });
     },
 

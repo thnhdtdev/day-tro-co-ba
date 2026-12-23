@@ -644,7 +644,7 @@ DTC.data.situations = [
       { label: 'Đòi {ct:bien:giaCao}/tháng', effects: [{ spotHaggle: 'bien',
         yes: [{ spot: 'bien', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
         no: [{ spot: 'bien', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
-      { label: 'Từ chối', lazy: true, effects: [{ spot: 'bien', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'bien', op: 'decline', keep: true }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
     ],
   },
   {
@@ -655,7 +655,7 @@ DTC.data.situations = [
       { label: 'Đòi {ct:xe:giaCao}/tháng', effects: [{ spotHaggle: 'xe',
         yes: [{ spot: 'xe', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
         no: [{ spot: 'xe', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
-      { label: 'Từ chối', lazy: true, effects: [{ spot: 'xe', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'xe', op: 'decline', keep: true }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
     ],
   },
   {
@@ -666,7 +666,7 @@ DTC.data.situations = [
       { label: 'Đòi {ct:angten:giaCao}/tháng', effects: [{ spotHaggle: 'angten',
         yes: [{ spot: 'angten', op: 'accept', mul: 1.3 }, { result: '“Thôi được, chủ trọ khéo nói ghê.” Chốt giá cao.' }],
         no: [{ spot: 'angten', op: 'decline' }, { result: '“Giá đó bên em không chịu nổi, thôi em hỏi chỗ khác.”' }] }] },
-      { label: 'Từ chối', lazy: true, effects: [{ spot: 'angten', op: 'decline' }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
+      { label: 'Từ chối', lazy: true, effects: [{ spot: 'angten', op: 'decline', keep: true }], result: '“Dạ, vậy khi nào chủ trọ đổi ý thì gọi em.”' },
     ],
   },
   {

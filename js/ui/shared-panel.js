@@ -63,8 +63,28 @@
           SP.end(d.id, true); DTC.Sound.play('click'); DTC.UI.toast('Đã chấm dứt cho thuê ' + d.short + '.'); render();
         }));
         box.appendChild(row);
-      } else if (x.offer) box.appendChild(el('div', 'rp-note', 'Đang có người hỏi thuê, sắp ghé nói chuyện.'));
-      else box.appendChild(el('div', 'rp-note', m < x.next ? 'Chưa ai hỏi. Khoảng ' + (x.next - m) + ' tháng nữa sẽ có người tới hỏi thuê.' : 'Đang chờ người tới hỏi thuê.'));
+      } else if (x.offer) {
+        // Đã bấm "Để sau": việc nằm ở thẻ ! góc trái dưới, trả lời ngay ở đây cũng được
+        const p = DTC.Situations.pending().find(q => q.id === 'ct-' + d.id), k = SP.kindOf(d.id, x.offer.kind);
+        if (!p) box.appendChild(el('div', 'rp-note', 'Đang có người hỏi thuê, sắp ghé nói chuyện.'));
+        else {
+          const left = p.due - DTC.state.time.day;
+          box.appendChild(el('div', 'rp-note', k.who + ' hỏi thuê ' + U.moneyShort(x.offer.price) + '/tháng, đang chờ mình trả lời · ' + (left <= 0 ? 'hôm nay hết hạn' : 'còn ' + left + ' ngày') + '. Quá hạn thì tự từ chối.'));
+          const row = el('div', 'tcard-actions');
+          row.appendChild(btn('big-btn small', 'Trả lời ngay', () => { DTC.Sound.play('click'); close(); DTC.SituationUI.reopen(p); }));
+          box.appendChild(row);
+        }
+      } else if (SP.canRecall(d.id)) {
+        // Vừa từ chối (hoặc để quá hạn): tới hết tháng sau còn gọi lại được
+        const k = SP.kindOf(d.id, x.missed.kind);
+        box.appendChild(el('div', 'rp-note', 'Mới từ chối ' + k.who + ' (' + U.moneyShort(x.missed.price) + '/tháng). Đổi ý thì gọi lại, họ ghé liền.'));
+        const row = el('div', 'tcard-actions');
+        row.appendChild(btn('big-btn small', 'Gọi lại ' + k.who, () => {
+          if (!SP.recall(d.id)) return;
+          DTC.Sound.play('click'); close(); DTC.UI.toast('Đã gọi lại. ' + k.who + ' nói ghé liền.');
+        }));
+        box.appendChild(row);
+      } else box.appendChild(el('div', 'rp-note', m < x.next ? 'Chưa ai hỏi. Khoảng ' + (x.next - m) + ' tháng nữa sẽ có người tới hỏi thuê.' : 'Đang chờ người tới hỏi thuê.'));
       card.appendChild(box);
     }
     hui(card);
@@ -216,7 +236,7 @@
   DTC.module('SharedPanel', {
     init() {
       $('shared').addEventListener('click', e => { if (e.target.id === 'shared') close(); });   // bấm ra ngoài: đóng
-      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'hui:join', 'hui:take', 'hui:end', 'kiosk:change', 'staff:change', 'hire:change', 'shop:hire', 'shop:fire']);
+      DTC.UI.live('shared', render, ['day:start', 'money:change', 'tenant:in', 'tenant:out', 'room:break', 'room:fix', 'spot:rent', 'spot:end', 'situation:pending', 'situation:result', 'situation:expired','hui:join', 'hui:take', 'hui:end', 'kiosk:change', 'staff:change', 'hire:change', 'shop:hire', 'shop:fire']);
       // Người làm dãy trọ (Chương 3): báo việc họ tự làm
       const capf = s => s.charAt(0).toUpperCase() + s.slice(1);
       DTC.on('staff:rent', ({ tenant, price, room }) => DTC.UI.toast(capf(DTC.Staff.callOf('quanly')) + ' cho ' + tenant.call + ' thuê ' + DTC.House.label(room) + ' giá ' + U.moneyShort(price) + ', đã nhận cọc.', 5000));

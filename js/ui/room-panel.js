@@ -181,9 +181,10 @@
       DTC.on('room:tap', ({ id }) => { DTC.Sound.play('click'); open(id); });
       DTC.on('scene:tap', () => { if (openId) close(); });
       // Căn hộ mini (Chương 3)
-      DTC.on('apt:ready', ({ apt }) => DTC.UI.toast(DTC.Apts.label(apt.a) + ' làm xong! Dán giấy cho thuê, chờ khách gia đình / văn phòng / nước ngoài.', 5000));
-      DTC.on('apt:splitDone', ({ a, b }) => DTC.UI.toast('Tách xong: ' + a + ' và ' + b + ' lại là hai phòng.', 4000));
-      DTC.on('apt:visaLeave', ({ tenant }) => DTC.UI.toast(cap(tenant.call) + ' không kịp gia hạn visa, cuối tháng này phải về nước.', 6000));
+      const at = () => (DTC.Props && DTC.Props.sim ? ' (' + DTC.Props.short(DTC.Props.sim) + ')' : '');   // Chương 4: dãy vắng chủ
+      DTC.on('apt:ready', ({ apt }) => DTC.UI.toast(DTC.Apts.label(apt.a) + at() + ' làm xong! Dán giấy cho thuê, chờ khách gia đình / văn phòng / nước ngoài.', 5000));
+      DTC.on('apt:splitDone', ({ a, b }) => DTC.UI.toast('Tách xong' + at() + ': ' + a + ' và ' + b + ' lại là hai phòng.', 4000));
+      DTC.on('apt:visaLeave', ({ tenant }) => DTC.UI.toast(cap(tenant.call) + at() + ' không kịp gia hạn visa, cuối tháng này phải về nước.', 6000));
       // Hư vặt: người ở báo; người biết sửa đồ tự sửa
       DTC.on('room:break', ({ room, kind, tenant }) => {
         DTC.People.say(tenant.id, kind.say, 'than');
