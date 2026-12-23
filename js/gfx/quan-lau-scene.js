@@ -6,6 +6,8 @@
 //   Giường tầng đặt ở các ô QuanLau.bunkSlot (data/quan.js com.lau.slots): hàng sau sát tường (lối đi lane), hàng giữa (lối lane2 phía trước,
 //   hai lối nối nhau ở links). Đồ theo cấp nâng (room(lv), live, quạt đứng khi chưa có quạt treo). Bố trí (QuanLauScene.arrange): kéo giường tầng
 //   qua ô khác (ô có giường thì đổi chỗ), kéo quạt đứng qua chỗ khác; mỗi ô ghi điểm hài lòng ca ngày / ca đêm. Bấm đồ: 'quanLau:itemTap' { id }.
+//   Bước 3: rác trên sàn, đồ hư (vòi nước, bóng đèn, quạt) vẽ theo QuanLau.rac / broken, bấm để dọn / sửa; đi làm về thì đi tắm, hết buồng thì
+//   xếp hàng trước nhà tắm (QS); luật cho nấu ăn: nồi cơm, bếp điện trên chiếu bốc khói; cho người quen tới chơi: tối có khách ngồi chiếu.
 //   Hình: js/gfx/quan-lau-art.js. Không lưu gì (chỗ đứng tính lại theo giờ khi lên lầu).
 (function () {
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -25,7 +27,7 @@
   // ----- Chỗ đứng -----
   const bunkOf = b => Math.floor(b / 2);
   function bedSpot(p) { const sl = LL().bunkSlot(bunkOf(p.bed)); return sl ? [sl.x + D().bunkW / 2 + (p.bed % 2 ? 7 : -7), sl.y + 6] : [200, D().lane]; }
-  function matSpot() { const [x, y, w, h] = D().mat; return [x + 10 + rnd() * (w - 36), y + 12 + rnd() * (h - 14)]; }
+  function matSpot() { const [x, y, w, h] = D().mat, x0 = LL().rule('nau') === 'cho' ? 36 : 10; return [x + x0 + rnd() * (w - 26 - x0), y + 12 + rnd() * (h - 14)]; }
   function balSpot() { return [rr(30, 380), 197]; }
   const bathPos = e => BATHS[e.bathK || 0] || BATHS[0];
   const laneY = n => (n === 2 ? D().lane2 : D().lane);
@@ -37,6 +39,7 @@
     if (kind === 'bath') { const b = BATHS[k || 0] || BATHS[0]; return { pts: [b, [80, b[1]], [80, LN]], lane: 1 }; }
     if (kind === 'bal') { const dx = D().doors.reduce((a, d) => (Math.abs(d[0] - pt[0]) < Math.abs(a - pt[0]) ? d[0] : a), D().doors[0][0]); return { pts: [pt, [dx, pt[1]], [dx, LN2]], lane: 2 }; }
     if (kind === 'mat') return { pts: [pt, [pt[0], LN2]], lane: 2 };
+    if (kind === 'queue') return { pts: [pt, [pt[0], LN]], lane: 1 };
     if (kind === 'here') {                           // đang đi dở: ra lối gần nhất (trong góc nhà tắm thì ra cửa trước)
       if (pt[0] < 80 && pt[1] < (LN + LN2) / 2) return { pts: [pt, [80, pt[1]], [80, LN]], lane: 1 };
       const n = laneOf(pt[1]);
@@ -83,16 +86,51 @@
         if (e.st === 'bath') [e.x, e.y] = bathPos(e);
         e.st = 'toBed'; route(e, bedSpot(p), 'bed');
       } else {
-        if (e.st === 'gone') { [e.x, e.y] = D().stairs; e.at = 'stairs'; e.st = 'walk'; route(e, bedSpot(p), 'bed'); e.t = rr(1, 2.5); if (rnd() < 0.5) say(e, pick(D().lines.o)); }
+        if (e.st === 'gone') {                      // đi làm về: phần đông đi tắm trước (hết buồng thì xếp hàng)
+          [e.x, e.y] = D().stairs; e.at = 'stairs'; e.t = rr(1, 2.5);
+          if (snap || rnd() > 0.75 || !goBath(e)) { e.st = 'walk'; e.act = 'bed'; route(e, bedSpot(p), 'bed'); if (rnd() < 0.5) say(e, pick(D().lines.o)); }
+        }
         else if (e.st === 'sleep') { e.st = 'idle'; e.t = rr(0.8, 2); e.dir = 'down'; }
         else if (e.st === 'leave' || e.st === 'toBed') { e.st = 'walk'; route(e, bedSpot(p), 'bed'); }
       }
     }
   }
   // Thức ở lầu: chọn việc (đứng cạnh giường, ngồi chiếu, ra ban công, đi tắm)
+  // Buồng tắm còn trống (mỗi buồng một người): số buồng hoặc −1
+  function freeStall(e) {
+    const used = Object.values(ents).filter(o => o !== e && o.act === 'bath' && (o.st === 'bath' || o.st === 'walk')).map(o => o.bathK || 0);
+    for (let k = 0; k < bathN(); k++) if (!used.includes(k)) return k;
+    return -1;
+  }
+  // Hàng chờ tắm trước cửa nhà tắm
+  const QS = [[92, 126], [104, 127], [116, 128], [128, 129], [140, 130]];
+  let qSeq = 0;
+  const queued = () => Object.values(ents).filter(o => o.st === 'queue').sort((a, b) => a.qn - b.qn);
+  function goBath(e) {
+    const k = freeStall(e);
+    if (k >= 0 && !queued().length) { e.bathK = k; e.st = 'walk'; e.act = 'bath'; route(e, bathPos(e), 'bath'); return true; }
+    const q = queued();
+    if (q.length >= QS.length) return false;
+    e.qn = ++qSeq; e.act = 'queue'; e.st = 'queue';
+    const sp = QS[q.length];
+    route(e, sp, 'queue');
+    e.t = rr(4, 9);
+    return true;
+  }
+  function queueTick(dt) {
+    const q = queued();
+    q.forEach((e, i) => {
+      const sp = QS[Math.min(i, QS.length - 1)];
+      if (!e.path.length && (Math.abs(e.x - sp[0]) > 1 || Math.abs(e.y - sp[1]) > 1)) e.path = [sp];
+      if (e.path.length) step(e, dt); else { e.frame = 0; e.dir = 'left'; }
+      if ((e.t -= dt) <= 0) { e.t = rr(6, 12); if (rnd() < 0.5) say(e, pick(D().lines.tam)); }
+    });
+    if (!q.length) return;
+    const k = freeStall(q[0]);
+    if (k >= 0) { const e = q[0]; e.bathK = k; e.st = 'walk'; e.act = 'bath'; e.path = []; e.at = 'queue'; route(e, bathPos(e), 'bath'); }
+  }
   function idlePlace(e, snap) {
-    const used = Object.values(ents).filter(o => o !== e && o.act === 'bath' && (o.st === 'bath' || o.st === 'walk')).map(o => o.bathK || 0);   // nhà tắm: mỗi buồng một người
-    let free = -1; for (let k = 0; k < bathN(); k++) if (!used.includes(k)) { free = k; break; }
+    const free = freeStall(e);
     const k = pick(free < 0 ? ['bed', 'bed', 'mat', 'mat', 'bal'] : ['bed', 'bed', 'mat', 'mat', 'bal', 'bath']);
     if (k === 'bath') e.bathK = free;
     const to = k === 'bed' ? bedSpot(e.p) : k === 'mat' ? matSpot() : k === 'bal' ? balSpot() : bathPos(e);
@@ -112,12 +150,13 @@
   function update(dt) {
     if (!on || !DTC.state || !LL() || !LL().built) return;
     sync(false);
+    queueTick(dt);
     for (const e of Object.values(ents)) {
       if (e.bubble && (e.bubble.t -= dt) <= 0) e.bubble = null;
-      if (e.st === 'gone' || e.st === 'sleep') continue;
+      if (e.st === 'gone' || e.st === 'sleep' || e.st === 'queue') continue;
       if (e.st === 'leave') { if (step(e, dt)) e.st = 'gone'; continue; }
       if (e.st === 'toBed') { if (step(e, dt)) { e.st = 'sleep'; e.frame = 0; } continue; }
-      if (e.st === 'walk') { if (step(e, dt)) { e.frame = 0; e.dir = e.act === 'bal' ? 'down' : e.act === 'bed' ? 'down' : e.dir; e.st = e.act === 'bath' ? 'bath' : 'idle'; e.t = rr(2.5, 5); if (e.act === 'bed' && LL().shares(e.p) && rnd() < 0.3) say(e, pick(D().lines.chiaCaTe)); } continue; }
+      if (e.st === 'walk') { if (step(e, dt)) { e.frame = 0; e.dir = e.act === 'bal' ? 'down' : e.act === 'bed' ? 'down' : e.dir; e.st = e.act === 'bath' ? 'bath' : 'idle'; e.t = rr(2.5, 5); if (e.act === 'bed' && LL().shares(e.p) && rnd() < 0.3) say(e, pick(D().lines.chiaCaTe)); if (e.act === 'mat' && LL().rule('nau') === 'cho' && rnd() < 0.3) say(e, pick(D().lines.nau)); } continue; }
       if (e.st === 'idle' || e.st === 'bath') { if ((e.t -= dt) <= 0) { if (e.st === 'bath') e.at = 'bath'; idlePlace(e, false); } }
     }
   }
@@ -131,13 +170,72 @@
     for (const p of LL().people) { out.push(p.look.topColor || '#3d6fa8'); if (p.id.charCodeAt(1) % 2) out.push(p.look.bottomColor || '#2a3a5a'); }
     return out;
   }
+  // ----- Bước 3: rác, đồ hư, nồi cơm, khách chơi -----
+  const BROKE_DEN = 214, WALL_FANS = [112, 208, 304];
+  const isBroken = k => LL().broken.includes(k);
+  // Rác trên sàn: 0 ly mì, 1 chai nhựa, 2 bọc nilon, 3 hộp xốp, 4 giấy vo
+  function trash(g, x, y, k) {
+    x = Math.round(x); y = Math.round(y);
+    if (k === 0) { R(g, x - 2, y - 4, 5, 5, '#f4f1ea'); R(g, x - 2, y - 3, 5, 1, '#c8443a'); R(g, x - 3, y - 5, 7, 1, '#d8d4cc'); R(g, x - 2, y + 1, 5, 1, 'rgba(0,0,0,0.18)'); }
+    else if (k === 1) { R(g, x - 4, y - 2, 7, 3, '#bfe4f4'); R(g, x - 4, y - 2, 7, 1, '#e8f6fc'); R(g, x + 3, y - 1, 2, 1, '#3d82c8'); R(g, x - 4, y + 1, 8, 1, 'rgba(0,0,0,0.18)'); }
+    else if (k === 2) { R(g, x - 3, y - 3, 6, 4, '#f0e8f0'); R(g, x - 2, y - 4, 3, 1, '#e8c8d8'); R(g, x + 1, y - 2, 2, 2, '#d8b0c4'); R(g, x - 3, y + 1, 6, 1, 'rgba(0,0,0,0.15)'); }
+    else if (k === 3) { R(g, x - 4, y - 3, 8, 4, '#f8f6f0'); R(g, x - 4, y - 3, 8, 1, '#ffffff'); R(g, x - 4, y, 8, 1, '#c8c2b6'); R(g, x - 1, y - 2, 3, 1, '#e5a04b'); }
+    else { R(g, x - 2, y - 2, 4, 3, '#e8dcc0'); R(g, x - 1, y - 3, 2, 1, '#d8ccb0'); R(g, x - 2, y + 1, 4, 1, 'rgba(0,0,0,0.15)'); }
+  }
+  // Huy hiệu đồ hư: cờ lê trên nền đỏ
+  function fixBadge(g, x, y, t) {
+    y = Math.round(y + Math.sin(t * 4) * 1); x = Math.round(x);
+    R(g, x - 5, y - 5, 11, 11, '#3a2a22'); R(g, x - 4, y - 4, 9, 9, '#e5534b'); R(g, x - 4, y - 4, 9, 1, '#f08a7a');
+    R(g, x - 2, y + 1, 2, 2, '#fff4d8'); R(g, x - 1, y, 2, 2, '#fff4d8'); R(g, x, y - 1, 2, 2, '#fff4d8'); R(g, x + 1, y - 3, 3, 3, '#fff4d8'); R(g, x + 2, y - 2, 1, 1, '#e5534b');
+  }
+  // Chỗ đồ hư (huy hiệu đặt ở đây, bấm quanh đây để sửa)
+  function fixSpots() {
+    const out = [];
+    for (const k of LL().broken) {
+      if (k === 'voi') out.push({ k, x: 47, y: 34 });
+      else if (k === 'den') out.push({ k, x: BROKE_DEN + 11, y: 16 });
+      else if (k === 'quat') { if (standFanOn()) { const [fx, fy] = LL().fanPos; out.push({ k, x: fx, y: fy - 38 }); } else out.push({ k, x: WALL_FANS[2], y: 26 }); }
+    }
+    return out;
+  }
+  function cooker(g, x, y, t, busy) {                // nồi cơm điện + bếp điện mini trên chiếu
+    R(g, x - 1, y + 7, 12, 1, 'rgba(0,0,0,0.2)');
+    R(g, x, y, 10, 8, '#e8e4dc'); R(g, x, y, 10, 2, '#ffffff'); R(g, x + 1, y - 2, 8, 2, '#c8c2b6'); R(g, x + 4, y - 3, 2, 1, '#8a8478'); R(g, x + 7, y + 4, 2, 1, busy ? '#e5534b' : '#6aa65a');
+    R(g, x + 13, y + 4, 12, 4, '#2a2a30'); R(g, x + 15, y + 4, 8, 1, busy ? '#e5734b' : '#4a4a52');
+    R(g, x + 14, y - 1, 10, 5, '#8a8a96'); R(g, x + 14, y - 1, 10, 1, '#b8b8c4'); R(g, x + 24, y + 1, 4, 1, '#5a5a62');   // nồi trên bếp
+    if (busy) for (let i = 0; i < 3; i++) { const p = (t * 0.5 + i / 3) % 1; g.globalAlpha = 0.5 * (1 - p); R(g, x + 17 + Math.sin((t + i) * 3) * 2, y - 3 - p * 12, 3, 2, '#ffffff'); g.globalAlpha = 1; }
+  }
+  const COOK = [13, 139];                           // góc trái chiếu (cho nấu thì người ngồi chiếu chừa chỗ: matSpot)
+  const cooking = () => LL().rule('nau') === 'cho' && Object.values(ents).some(e => e.st === 'idle' && e.act === 'mat');
+  // Khách tới chơi (luật cho người quen): tối 18h30–21h30, ngồi chiếu; mỗi ngày một người (hình theo ngày)
+  const guestCache = {};
+  function guest() {
+    if (LL().rule('khach') !== 'cho' || !LL().count) return null;
+    const h = hour(), d = DTC.state.time.m * 30 + DTC.state.time.day;
+    if (h < 18.5 || h > 21.5 || d % 3 === 1) return null;
+    if (!guestCache[d]) {
+      let seed = d * 9301 + 49297;
+      const r = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      guestCache[d] = { look: DTC.Looks.random('cong-nhan', r, r() < 0.5 ? 'nam' : 'nu'), x: 50 + Math.floor(r() * 2) * 14, y: 158 };
+    }
+    return guestCache[d];
+  }
+
   function drawBase(g) {
     if (!on) return;
     const lv = lvAll(), t = performance.now() / 1000;
+    if (isBroken('quat') && lv.mat === 1) lv.fanOff = WALL_FANS[2];
     R(g, -400, -200, A().W + 800, 600, '#2b2228');
     g.drawImage(A().room(lv), 0, 0);
     A().live(g, lv, t);
     A().clothes(g, clothesList(), t);
+    if (isBroken('den')) { R(g, BROKE_DEN, 7, 22, 2, '#7a7670'); if (Math.floor(t * 3) % 5 === 0) R(g, BROKE_DEN + 3, 7, 6, 2, '#d8d4cc'); }   // đèn hư chập chờn
+    if (isBroken('voi')) {                         // vòi rỉ: giọt nước, vũng nước
+      const p = (t * 1.5) % 1; R(g, 46, 24 + p * 30, 1, 2, '#9ad0f0');
+      g.globalAlpha = 0.55; R(g, 38, 94, 18, 4, '#9ad0f0'); R(g, 42, 98, 10, 2, '#9ad0f0'); g.globalAlpha = 1;
+    }
+    LL().rac.forEach(([x, y, k]) => trash(g, x, y, k));
+    if (LL().rule('nau') === 'cho') cooker(g, COOK[0], COOK[1], t, cooking());
   }
   function sittingDraw(g, e) {                       // ngồi chiếu: hạ người xuống, cắt chân
     g.save(); g.beginPath(); g.rect(e.x - 12, e.y - 40, 24, 37); g.clip();
@@ -166,13 +264,15 @@
     }
     if (standFanOn()) {
       const [fx, fy] = LL().fanPos, ghost = drag && drag.kind === 'fan' && drag.moved;
-      list.push({ y: fy, f: () => { if (ghost) g.globalAlpha = 0.35; A().standFan(g, fx, fy, t); g.globalAlpha = 1; } });
+      list.push({ y: fy, f: () => { if (ghost) g.globalAlpha = 0.35; A().standFan(g, fx, fy, isBroken('quat') ? 0 : t); g.globalAlpha = 1; } });
     }
     for (const e of Object.values(ents)) {
       if (e.st === 'gone' || e.st === 'sleep' || e.st === 'bath') continue;
       if (e.st === 'idle' && e.act === 'mat') list.push({ y: e.y, f: () => sittingDraw(g, e) });
       else list.push({ y: e.y, f: () => DTC.Sprites.draw(g, e.p.look, e.x, e.y, e.dir, e.st === 'idle' ? 0 : e.frame, 'binh', e.p.look.gear) });   // ở nhà: tháo khẩu trang
     }
+    const gu = guest();
+    if (gu) list.push({ y: gu.y, f: () => sittingDraw(g, { x: gu.x, y: gu.y, p: { look: gu.look } }) });
     list.push({ y: 140, f: () => DTC.Sprites.draw(g, DTC.Profile.look, 352, 140, 'left', 0, 'vui') });   // mình đứng đầu cầu thang
     list.sort((a, b) => a.y - b.y).forEach(x => x.f());
   }
@@ -183,7 +283,7 @@
     const lit = lightsOn();
     g.fillStyle = 'rgba(18, 22, 58, ' + (k * (lit ? 0.3 : 0.62)).toFixed(3) + ')';
     g.fillRect(0, 0, A().W, A().H);
-    if (lit) { for (const x of [108, 214, 318]) { g.fillStyle = 'rgba(255, 250, 220, 0.35)'; g.fillRect(x - 2, 5, 26, 7); } }   // đèn tuýp sáng
+    if (lit) { for (const x of [108, 214, 318]) { if (x === BROKE_DEN && isBroken('den')) continue; g.fillStyle = 'rgba(255, 250, 220, 0.35)'; g.fillRect(x - 2, 5, 26, 7); } }   // đèn tuýp sáng
     else {                                         // tắt đèn ngủ: màn hình điện thoại le lói
       for (const e of Object.values(ents)) if (e.st === 'sleep' && (e.p.id.charCodeAt(1) % 3 === 0)) { const [x, y] = bedSpot(e.p); R(g, x - 4, y - (e.p.bed % 2 ? 46 : 21), 3, 2, '#9ad0f0'); }
     }
@@ -202,6 +302,9 @@
       if (e.bubble && e.st !== 'gone' && !arrange) DTC.People.drawBubble(g, e.bubble.text, e.x, e.y - 30, v, placed);
     }
     if (arrange) return;
+    for (const f of fixSpots()) fixBadge(g, f.x, f.y, zz);
+    const gu = guest();
+    if (gu && !Object.values(ents).some(o => o.bubble) && Math.floor(zz / 7) % 4 === 0 && (zz % 7) < 3) DTC.People.drawBubble(g, D().lines.khach[Math.floor(zz / 28) % D().lines.khach.length], gu.x, gu.y - 26, v, placed);
     const x = D().stairs[0], y = 118 + Math.round(Math.sin(zz * 3));   // bảng xuống (dưới đầu cầu thang)
     R(g, x - 13, y, 26, 11, '#3a2a22'); R(g, x - 12, y + 1, 24, 9, '#fff4d8');
     g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#3a2a22'; g.fillText('▼ XUỐNG', x, y + 8);
@@ -318,6 +421,11 @@
     sync(true);
   }
 
+  function fixTap(k) {
+    const c = LL().fixCost(k), name = D().chores.fix[k].name;
+    if (!LL().fix(k)) { DTC.Sound.play('angry'); DTC.UI.toast('Sửa ' + name.toLowerCase() + ' cần ' + DTC.util.money(c) + ', tiền không đủ.', 2500); return; }
+    DTC.Sound.play('buy'); DTC.UI.toast('🔧 ' + name + ': sửa xong (' + DTC.util.money(c) + ').', 2000);
+  }
   // Bấm đồ trên lầu → bảng Lầu mở món đó (js/ui/quan-panel.js)
   function itemAt(x, y) {
     const BAL = A().BAL;
@@ -368,6 +476,10 @@
     tap(x, y) {
       if (!on) return false;
       if (arrange) return true;                      // đang bố trí: kéo, không bấm
+      const ri = LL().rac.findIndex(([rx, ry]) => Math.abs(rx - x) <= 6 && Math.abs(ry - 1 - y) <= 5);
+      if (ri >= 0) { LL().pickRac(ri); DTC.Sound.play('click'); return true; }
+      const fs = fixSpots().find(f => Math.abs(f.x - x) <= 9 && Math.abs(f.y - y) <= 9);
+      if (fs) { fixTap(fs.k); return true; }
       const sx = D().stairs[0];
       if (x >= sx - 16 && x <= sx + 16 && y >= 40 && y <= 132) { DTC.Sound.play('click'); setOn(false); return true; }
       const hit = Object.values(ents).find(e => e.st !== 'gone' && e.st !== 'sleep' && e.st !== 'bath' && Math.abs(e.x - x) <= 8 && y >= e.y - 28 && y <= e.y + 2);
@@ -392,6 +504,8 @@
     set arrange(v) { setArrange(v); },
     setOn,
     bedBadge,
+    fixTap,
+    get queue() { return queued().length; },
     get debug() { return Object.values(ents).map(e => e.p.name + ':' + e.st + (e.path.length ? '*' : '') + '@' + Math.round(e.x) + ',' + Math.round(e.y)); },
   });
 })();

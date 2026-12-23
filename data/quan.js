@@ -340,7 +340,47 @@ DTC.data.quan = {
         rieng: ['Em muốn giường riêng, ngủ chung ca không quen.', 'Chia ca thì thôi, em ngủ không yên.'],
         o: ['Mệt quá, ngủ chút rồi đi làm.', 'Cơm dưới quán ngon, ăn no rồi lên ngủ.', 'Giường êm hơn chỗ cũ nhiều.', 'Tháng này tăng ca, mệt mà có tiền.'],
         chiaCaTe: ['Giường còn ấm hơi người ta…', 'Ngủ chung giường lệch ca, kỳ kỳ.'],
+        tam: ['Ai trong đó lẹ lẹ giùm, trễ ca rồi!', 'Xếp hàng tắm mỏi chân luôn.', 'Nhà tắm một buồng mà mười người…'],
+        nau: ['Nấu gói mì cho đỡ đói.', 'Nồi cơm điện của tui đó nha!', 'Thơm quá, nấu gì vậy?'],
+        khach: ['Bạn cùng quê lên chơi chút rồi về.', 'Ê, nhỏ tiếng thôi, ca đêm đang ngủ.', 'Mai mày lên chơi tiếp nha.'],
+        truong: ['Ai xả rác thì tự dọn nha!', 'Vòi nước rỉ, để em gọi thợ.', 'Phòng sạch sẽ chủ mới vui.'],
       },
+      // ----- Bước 3: việc hằng ngày, luật lầu, trưởng lầu (vắng chủ) -----
+      // Việc: rác (vỏ mì, chai nước, bọc nilon) rơi trên sàn theo số người ở, tối đa max; đồ hư (vòi nước, bóng đèn, quạt) mỗi ngày có
+      //   khả năng p, sửa tốn cost. Mình đứng trên lầu bấm rác để dọn, bấm đồ hư để sửa (hay chip Dọn rác / Sửa ở góc trái dưới).
+      //   Hài lòng cuối tháng: rác trung bình mỗi ngày (đếm lúc sáng) từ mess[i][0] thì cộng mess[i][1]; dưới clean thì +cleanV.
+      //   Đồ hư: cứ brokenPer ngày còn hư thì −1 (tối đa brokenMax mỗi món); quạt hư tháng nóng gấp đôi.
+      chores: {
+        rac: { perPerson: 0.35, max: 10 },
+        fix: {
+          voi: { name: 'Vòi nước rỉ', p: 0.05, cost: 80000 },
+          den: { name: 'Bóng đèn tuýp hư', p: 0.04, cost: 40000 },
+          quat: { name: 'Quạt hư', p: 0.04, cost: 150000, cool: [0, 1] },   // có máy lạnh thì thôi
+        },
+        mess: [[4, -3, 'Lầu bừa rác'], [2, -2, 'Lầu hơi bừa'], [1, -1, 'Rác lâu lâu không ai dọn']], clean: 0.6, cleanV: 1,
+        brokenPer: 3, brokenMax: 3,
+      },
+      // Luật lầu (bảng tab Lầu). Mỗi luật hai lựa chọn; số: happy hài lòng mỗi tháng, ask người hỏi ở (cộng thêm), eat nhân phần ăn dưới quán,
+      //   rac nhân rác, demNoisy ca đêm ngủ ngày bị ồn (rèm dày hết), safe ít mất đồ (Bước 4).
+      rules: {
+        cua: { name: 'Cửa cầu thang', opts: {
+          mo: { name: 'Để mở', note: 'Ai về giờ nào cũng được.' },
+          khoa: { name: 'Khoá 23h', happy: -1, ask: -0.1, safe: 1, note: 'An toàn, ít mất đồ; về trễ phải gọi cửa nên có người cằn nhằn.' },
+        } },
+        nau: { name: 'Nấu ăn trên lầu', opts: {
+          cam: { name: 'Cấm nấu', note: 'Người ở ăn cơm dưới quán.' },
+          cho: { name: 'Cho nấu', happy: 2, ask: 0.15, eat: 0.5, rac: 1.6, note: 'Người ở tiết kiệm được, thích lắm; mà ăn dưới quán ít hẳn, rác nhiều, dễ chập điện.' },
+        } },
+        khach: { name: 'Người quen tới chơi', opts: {
+          cam: { name: 'Không cho', note: 'Lầu yên, chỉ người ở.' },
+          cho: { name: 'Cho tới chơi', happy: 1, ask: 0.1, rac: 1.3, demNoisy: -1, note: 'Vui, bạn bè giới thiệu thêm người; mà ồn, ca đêm khó ngủ ngày, rác nhiều.' },
+        } },
+      },
+      // Trưởng lầu: nhờ một người ở trông giùm, trừ discount tiền giường. Mỗi sáng dọn rác (dọn được care phần), đồ hư thì gọi thợ (tiền × fixMul),
+      //   mình không có mặt mà có người hỏi ở thì nhận giùm sau askAfter giờ (giường hợp mới nhận). care: siêng 0,9–1 · thường 0,6–0,8 · lười 0,3–0,5.
+      truong: { discount: 300000, happy: 1, fixMul: 1.3, askAfter: 2,
+        care: { sieng: [0.9, 1], thuong: [0.6, 0.8], luoi: [0.3, 0.5] }, careP: { sieng: 0.3, thuong: 0.5, luoi: 0.2 },
+        careName: { sieng: 'siêng, dọn sạch trơn', thuong: 'dọn cũng được', luoi: 'lười, dọn qua loa' } },
     },
 
     takeaway: 0.2,                  // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)

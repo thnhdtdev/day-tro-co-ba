@@ -72,7 +72,7 @@
 //   ?quan                Quán theo khu: có dãy KCN, đã sang quán cơm, đứng trong quán gần trưa (=moi dì Năm hỏi sang · =ngoai đứng ngoài · =het kho trống)
 //                        &capquan=2: mọi món trong quán lên cấp 2 (=max hết cấp), bán sẵn 1500 phần · &capquan=0 cấp đầu
 //                        &daban=3000: quán đã bán chừng đó phần (hạng quán, Bước 5A: ?quan&capquan=max&daban=3000 là hạng 5)
-//                        &oghep: lầu ở ghép đã sửa, có 3 người ở (=xay đang sửa · =trong chưa ai · =hoi 2 người hỏi ở trước cửa · =chiaca cho chia ca, kín giường, 2 cặp lệch ca · =len lên lầu luôn; thêm &caplau=max | 1 | giuong:3,mat:2 cấp đồ trên lầu)
+//                        &oghep: lầu ở ghép đã sửa, có 3 người ở (=xay đang sửa · =trong chưa ai · =hoi 2 người hỏi ở trước cửa · =chiaca cho chia ca, kín giường, 2 cặp lệch ca · =len lên lầu luôn; thêm &caplau=max | 1 | giuong:3,mat:2 cấp đồ trên lầu; &laurac=6 rác; &lauhu=voi,den,quat đồ hư; &lauluat=nau:cho,khach:cho,cua:khoa; &truonglau=sieng|luoi)
 //                        &rac=6: trong quán có sẵn 6 miếng rác dưới sàn (thử đi nhặt)
 //                        &quannguoi=muc,thu,don: nhận sẵn người làm quán (=1 cả ba · =gioi cả ba Cao thủ · =xin ba người xin làm đang đợi ngoài cửa)
 //                        &quanmet=80: người làm quán mệt sẵn · &lamthem: người thuê công nhân dãy KCN xin phụ quán liền (cần việc còn trống)
@@ -160,7 +160,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -259,6 +259,7 @@
       daban: num('daban'),
       oghep: q.has('oghep') ? q.get('oghep') || 'co' : null,
       caplau: q.get('caplau'),
+      laurac: q.get('laurac'), lauhu: q.get('lauhu'), lauluat: q.get('lauluat'), truonglau: q.has('truonglau') ? q.get('truonglau') || '1' : null,
       hopdong: q.has('hopdong') ? q.get('hopdong') || 'hoi' : null,
       o: q.get('o'),
       nguoi2: num('nguoi2'),
@@ -1040,6 +1041,10 @@
               else if (v !== 'trong') { add('ngay', 0); add('dem', 1); add('ngay', 2); }
               if (v === 'hoi') for (let i = 0; i < 2; i++) { const a = L.make(); a.until = (s.time.m * 30 + s.time.day) * 24 + 30; l.asks.push(a); }
               if (v === 'len') setTimeout(() => DTC.QuanLauScene.setOn(true), 700);
+              if (p.laurac) L.addRac(+p.laurac || 6);   // &laurac=6: rác có sẵn
+              if (p.lauhu) for (const kk of p.lauhu.split(',')) l.jobs.fix[kk] = s.time.m * 30 + s.time.day - 4;   // &lauhu=voi,den,quat: đồ hư 4 ngày
+              if (p.lauluat) for (const kv of p.lauluat.split(',')) { const [kk, vv] = kv.split(':'); L.setRule(kk, vv); }   // &lauluat=nau:cho,khach:cho,cua:khoa
+              if (p.truonglau && l.people.length) { const t = l.people[0]; if (p.truonglau !== '1') t.careK = p.truonglau; L.setTruong(t.id); }   // &truonglau (=sieng / thuong / luoi)
             }
           }   // &rac=6: sàn có sẵn 6 miếng rác
           if (p.quannguoi) {                            // &quannguoi=muc,thu,don: nhận sẵn người làm (Lành nghề) · =xin: mỗi việc một người xin làm đang đợi · =gioi: Cao thủ

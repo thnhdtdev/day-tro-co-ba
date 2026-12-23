@@ -345,7 +345,7 @@
     st.appendChild(el('b', 'good', 'Giường có người: ' + (L.beds - L.emptyBeds) + '/' + L.beds));
     st.appendChild(el('span', null, L.count + ' người · tiền giường ~' + k(L.monthRent) + '/tháng'));
     top.appendChild(st);
-    top.appendChild(el('div', 'rp-note', 'Giường riêng ' + k(L.bedPrice) + '/tháng, chia ca ' + k(L.splitPrice) + ' mỗi người. Thu chung cuối tháng (vào ở giữa tháng thì tính theo ngày). Người ở lầu ăn cơm dưới quán: quán đông thêm ' + Math.round(D.eat * L.count * 100) + '%. Bấm Lên lầu ở thanh dưới (hay cửa cầu thang trong quán) để xem.' + (L.monthlyCost ? ' Điện nước, mạng của đồ trên lầu: ' + k(L.monthlyCost) + '/tháng, trừ cuối tháng.' : '')));
+    top.appendChild(el('div', 'rp-note', 'Giường riêng ' + k(L.bedPrice) + '/tháng, chia ca ' + k(L.splitPrice) + ' mỗi người. Thu chung cuối tháng (vào ở giữa tháng thì tính theo ngày). Người ở lầu ăn cơm dưới quán: quán đông thêm ' + Math.round((L.eatMul - 1) * 100) + '%. Bấm Lên lầu ở thanh dưới (hay cửa cầu thang trong quán) để xem.' + (L.monthlyCost ? ' Điện nước, mạng của đồ trên lầu: ' + k(L.monthlyCost) + '/tháng, trừ cuối tháng.' : '')));
     // Luật chia ca
     const sp = el('div', 'hd-perk q-tab');
     sp.appendChild(el('span', null, 'Giường chia ca: một giường cho hai người lệch ca (một ca ngày, một ca đêm), người này đi làm thì người kia về ngủ. Mình thu được hai phần tiền, mà ngủ chung giường thì người ở kém vui (−' + Math.abs(D.happy.split) + ' mỗi tháng).'));
@@ -355,6 +355,8 @@
     const nShare = L.people.filter(p => L.shares(p)).length;
     sp.appendChild(el('span', 'q-rule-note', (L.split ? 'Hết giường trống thì người chịu chia ca được ghép vào giường người khác ca.' : 'Mỗi người một giường.') + (nShare ? ' Đang có ' + nShare + ' người ở chia ca' + (L.split ? '.' : ' (ở tới khi một người dọn đi).') : '')));
     top.appendChild(sp);
+    top.appendChild(lauRules());
+    top.appendChild(lauChores());
     card.appendChild(top);
     let focusRow = null;
     // Người hỏi ở
@@ -404,9 +406,18 @@
       info.appendChild(el('div', 'sh-sub qu-next', 'Giờ này: ' + (w === 'work' ? 'đi làm' : w === 'sleep' ? 'đang ngủ' : 'ở lầu') + ' · hài lòng ' + Math.round(p.happy) + (p.happy < D.happy.leave + 10 ? ' (sắp chán, cuối tháng dưới ' + D.happy.leave + ' là dọn đi)' : '')));
       const parts = L.parts(p).map(x => x.text + ' ' + (x.v > 0 ? '+' : '') + x.v).join(' · ');
       info.appendChild(el('div', 'sh-sub', 'Cuối tháng: ' + parts + '.'));
+      if (L.isTruong(p)) info.appendChild(el('div', 'sh-sub qu-next', '⭐ Trưởng lầu (trừ ' + k(D.truong.discount) + ' tiền giường): ' + D.truong.careName[L.careK(p)] + '.'));
       r.appendChild(info);
-      const ask = evictAsk === p.id;
-      r.appendChild(btn('big-btn small mg-btn' + (ask ? ' warn' : ' alt'), ask ? 'Chắc chưa?' : 'Mời dọn đi', () => {
+      const ask = evictAsk === p.id, bs = el('div', 'lau-btns');
+      r.appendChild(bs);
+      bs.appendChild(btn('big-btn small mg-btn alt', L.isTruong(p) ? 'Thôi trưởng lầu' : 'Nhờ làm trưởng lầu', () => {
+        DTC.Sound.play('click');
+        const was = L.truong, on = !L.isTruong(p);
+        L.setTruong(on ? p.id : null);
+        note = { text: on ? capf(p.call) + ' nhận làm trưởng lầu' + (was ? ' (thay ' + was.call + ')' : '') + ': mỗi sáng dọn rác, đồ hư thì gọi thợ, mình đi vắng có người hỏi ở thì nhận giùm. Trừ ' + k(D.truong.discount) + ' tiền giường mỗi tháng.' : capf(p.call) + ' thôi làm trưởng lầu.', kind: on ? 'good' : '' };
+        render();
+      }));
+      bs.appendChild(btn('big-btn small mg-btn' + (ask ? ' warn' : ' alt'), ask ? 'Chắc chưa?' : 'Mời dọn đi', () => {
         DTC.Sound.play('click');
         if (!ask) { evictAsk = p.id; evictT = Date.now(); render(); return; }
         if (Date.now() - evictT < 400) return;
@@ -473,6 +484,42 @@
     const m = (it.levels[n + 1].monthly || 0) - (it.levels[n].monthly || 0);
     if (m) out.push('điện nước +' + k(m) + '/tháng');
     return out.join(', ');
+  }
+  // Luật lầu (data/quan.js com.lau.rules)
+  function lauRules() {
+    const L = QL(), R = L.data.rules, box = el('div', 'hd-perk q-tab');
+    box.appendChild(el('b', null, 'Luật lầu'));
+    for (const key of Object.keys(R)) {
+      const r = R[key], cur = L.rule(key), row = el('div', 'q-rules');
+      row.appendChild(el('span', 'q-rule-name', r.name));
+      for (const [id, o] of Object.entries(r.opts)) row.appendChild(btn('pill btn' + (cur === id ? ' on' : ''), o.name, () => { if (cur === id) return; DTC.Sound.play('click'); L.setRule(key, id); }));
+      box.appendChild(row);
+      const o = r.opts[cur], bits = [];
+      if (o.happy) bits.push('người ở ' + (o.happy > 0 ? '+' : '') + o.happy + ' mỗi tháng');
+      if (o.ask) bits.push('người hỏi ở ' + (o.ask > 0 ? 'nhiều' : 'ít') + ' hơn');
+      box.appendChild(el('span', 'q-rule-note', o.note + (bits.length ? ' (' + bits.join(', ') + ')' : '')));
+    }
+    return box;
+  }
+  // Việc trên lầu: rác, đồ hư, trưởng lầu
+  function lauChores() {
+    const L = QL(), D = L.data, C = D.chores, box = el('div', 'hd-perk q-tab'), n = L.rac.length, m = L.st.mon;
+    box.appendChild(el('b', null, 'Việc trên lầu'));
+    const avg = m.days ? Math.round(m.mess / m.days * 10) / 10 : 0;
+    box.appendChild(el('span', 'q-rule-note', (n ? 'Đang có ' + n + ' rác trên sàn.' : 'Sàn sạch.') + (m.days ? ' Tháng này trung bình ' + String(avg).replace('.', ',') + ' rác mỗi sáng' + (avg >= C.mess[C.mess.length - 1][0] ? ': người ở bắt đầu chê bừa.' : '.') : '')));
+    for (const kk of L.broken) box.appendChild(el('span', 'q-rule-note warn', '🔧 ' + C.fix[kk].name + ' ' + L.brokenDays(kk) + ' ngày rồi (sửa ' + k(L.fixCost(kk)) + ').'));
+    const row = el('div', 'q-rules');
+    if (n && inside()) row.appendChild(btn('pill btn', 'Dọn hết rác', () => { DTC.Sound.play('click'); L.pickAll(); note = { text: 'Dọn sạch lầu.', kind: 'good' }; render(); }));
+    if (L.broken.length) row.appendChild(btn('pill btn', 'Gọi thợ sửa hết · ' + k(L.fixAllCost), () => {
+      const c = L.fixAll();
+      if (!c) { DTC.Sound.play('angry'); note = { text: 'Không đủ tiền sửa.', kind: 'bad' }; render(); return; }
+      DTC.Sound.play('buy'); note = { text: 'Thợ sửa xong, hết ' + k(c) + '.', kind: 'good' }; render();
+    }));
+    if (row.childNodes.length) box.appendChild(row);
+    const T = L.truong;
+    box.appendChild(el('span', 'q-rule-note', T ? '⭐ Trưởng lầu ' + T.call + ' (' + D.truong.careName[L.careK(T)] + '): mỗi sáng dọn rác, đồ hư thì gọi thợ (tiền thợ ×' + String(D.truong.fixMul).replace('.', ',') + '), mình đi vắng có người hỏi ở thì nhận giùm.'
+      : 'Mình đứng trên lầu thì bấm rác để dọn, bấm cờ lê đỏ để sửa. Đi vắng nhiều thì nhờ một người ở làm trưởng lầu (bấm nút dưới tên người đó), trừ ' + k(D.truong.discount) + ' tiền giường.'));
+    return box;
   }
   let evictT = 0;
   function renderUp(card) {
@@ -547,6 +594,23 @@
       chip.appendChild(btn('big-btn small mg-btn', 'Xếp như cũ', () => { QL().resetLayout(); DTC.Sound.play('click'); DTC.UI.toast('Đã xếp giường tầng, quạt về chỗ cũ.', 2000); }));
       return;
     }
+    const onLau = !!DTC.state && inside() && Qn().own && !!DTC.QuanLauScene && DTC.QuanLauScene.on;
+    if (onLau) {                                      // trên lầu: Dọn rác · Sửa
+      const nr = QL().rac.length, nf = QL().broken.length, kk = 'lau|' + nr + '|' + nf + '|' + QL().fixAllCost;
+      if (lastChip === kk) return;
+      lastChip = kk;
+      chip.hidden = false; chip.innerHTML = '';
+      chip.classList.toggle('empty', !nr && !nf);
+      if (!nr && !nf) { chip.appendChild(btn('big-btn small mg-btn green', 'Dọn rác', () => {})); chip.setAttribute('aria-hidden', 'true'); return; }
+      chip.removeAttribute('aria-hidden');
+      if (nr) chip.appendChild(btn('big-btn small mg-btn q-trash', 'Dọn rác · ' + nr, () => { QL().pickAll(); DTC.Sound.play('click'); lastChip = ''; }));
+      if (nf) chip.appendChild(btn('big-btn small mg-btn q-clean', 'Sửa · ' + nf + ' (' + k(QL().fixAllCost) + ')', () => {
+        const c = QL().fixAll(); lastChip = '';
+        if (!c) { DTC.Sound.play('angry'); DTC.UI.toast('Không đủ tiền sửa.', 2000); return; }
+        DTC.Sound.play('buy'); DTC.UI.toast('🔧 Sửa xong, hết ' + k(c) + '.', 2000);
+      }));
+      return;
+    }
     const on = !!DTC.state && inside() && Qn().own && !(DTC.QuanLauScene && DTC.QuanLauScene.on), c = on ? DTC.QuanScene.counts : { queue: 0, pay: 0, dirty: 0, trash: 0, out: false, don: false }, bo = on && DTC.QuanScene.arrange;
     // Việc đã có người làm đang đứng quán lo thì thôi hiện (vẫn bấm thẳng trên cảnh được)
     const nq = c.muc ? 0 : c.queue, np = c.thu ? 0 : c.pay, nd = c.don ? 0 : c.dirty, nt = c.don ? 0 : c.trash;
@@ -584,7 +648,7 @@
       b.hidden = !show;
       const lab = up ? 'Xuống' : 'Lên lầu';
       if (b._lab !== lab) { b._lab = lab; b.querySelector('.nav-label').textContent = lab; b.classList.toggle('on', up); }
-      const c = show ? (up ? DTC.QuanScene.counts : null) : null, n = !show ? 0 : up ? c.queue + c.pay : QL().asks.length, d3 = $('quan-lau-dot');
+      const c = show ? (up ? DTC.QuanScene.counts : null) : null, n = !show ? 0 : up ? c.queue + c.pay : QL().asks.length + QL().broken.length, d3 = $('quan-lau-dot');
       d3.hidden = !n; d3.textContent = n;
     }
   }
@@ -616,7 +680,7 @@
     },
     init() {
       DTC.Render.layer('quan-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday', 'quan:plan', 'quan:lunch', 'quan:mod', 'quan:lua', 'quan:rank', 'quan:cart', 'quan:deal', 'lau:change', 'lau:build', 'lau:split', 'lau:month', 'lau:upgrade', 'lau:layout']);
+      DTC.UI.live('quan', render, ['day:start', 'money:change', 'quan:stock', 'quan:order', 'quan:deliver', 'quan:spoil', 'quan:sale', 'quan:lost', 'quan:upgrade', 'quan:layout', 'quan:trash', 'quan:autoOrder', 'quanStaff:change', 'place:change', 'quan:tabRule', 'quan:payday', 'quan:plan', 'quan:lunch', 'quan:mod', 'quan:lua', 'quan:rank', 'quan:cart', 'quan:deal', 'lau:change', 'lau:build', 'lau:split', 'lau:month', 'lau:upgrade', 'lau:layout', 'lau:jobs', 'lau:rule', 'lau:truong']);
       $('quan').addEventListener('click', e => { if (e.target.id === 'quan') close(); });
       $('btn-quan-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-quan-kho').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('quan').hidden && tab === 'kho') close(); else open('kho'); });
@@ -651,6 +715,13 @@
       });
       DTC.on('lau:build', ({ stage }) => { if (stage === 'done') DTC.UI.toast('🛏️ Lầu trên quán cơm sửa xong! Có ' + QL().bunks + ' giường tầng (' + QL().beds + ' giường) cho công nhân thuê. Vài ngày nữa sẽ có người tới trước cửa quán hỏi ở.', 6500); });
       DTC.on('lau:ask', ({ id }) => { const p = QL().get(id); if (p && near()) DTC.UI.toast('🛏️ ' + capf(p.call) + ' (' + QL().data.shifts[p.shift].name.toLowerCase() + ') đứng trước cửa quán hỏi ở lầu. Bấm vào người đó, hay mở bảng quán tab Lầu.', 5500); });
+      DTC.on('lau:truong', ({ id, cleaned, fixed, cost, took }) => {
+        const T = QL().get(id); if (!T) return;
+        const bits = [];
+        if (took.length) bits.push('nhận giùm ' + took.join(', ') + ' vào ở');
+        if (fixed.length) bits.push('gọi thợ sửa ' + fixed.map(x => QL().data.chores.fix[x].name.toLowerCase()).join(', ') + ' (' + k(cost) + ')');
+        if (took.length || fixed.length) DTC.UI.toast('⭐ Trưởng lầu ' + T.call + ' ' + bits.join(', ') + '.', 4500);
+      });
       DTC.on('lau:month', ({ rent, left }) => {
         const why = { chan: 'chán, dọn đi chỗ khác', veQue: 'về quê', doiXuong: 'đổi qua xưởng xa, dọn đi' };
         if (rent || left.length) DTC.UI.toast('🛏️ Lầu ở ghép: thu tiền giường ' + k(rent) + '.' + (left.length ? ' ' + left.map(x => capf(x.call) + ' ' + why[x.why]).join(', ') + '.' : ''), 6500);

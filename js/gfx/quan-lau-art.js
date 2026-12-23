@@ -214,7 +214,7 @@
   }
   // Thứ động: cánh quạt treo quay, gió máy lạnh, đèn wifi nháy
   function live(g, lv, t) {
-    if (lv.mat === 1) for (const x of WALL_FANS) { const a = Math.floor(t * 12) % 2; R(g, x - (a ? 3 : 0), 13 - (a ? 0 : 3), a ? 6 : 1, a ? 1 : 6, '#3a3a40'); }
+    if (lv.mat === 1) for (const x of WALL_FANS) { if (x === lv.fanOff) continue; const a = Math.floor(t * 12) % 2; R(g, x - (a ? 3 : 0), 13 - (a ? 0 : 3), a ? 6 : 1, a ? 1 : 6, '#3a3a40'); }
     if (lv.mat >= 2) for (const x of ACS) for (let i = 0; i < 3; i++) { const p = (t * 0.7 + i / 3) % 1; g.globalAlpha = 0.35 * (1 - p); R(g, x + 4 + i * 7, 19 + p * 10, 4, 1, '#cfefff'); g.globalAlpha = 1; }
     const blink = Math.floor(t * 3) % 2;
     for (let i = 0; i < Math.min(2, lv.wifi || 0); i++) { const [x, y] = ROUTERS[i]; R(g, x + 2, y + 1, 1, 1, '#6aff8a'); R(g, x + 5, y + 1, 1, 1, blink ? '#6aff8a' : '#2a6a3a'); R(g, x + 7, y + 1, 1, 1, blink ? '#2a6a3a' : '#ffd166'); }
