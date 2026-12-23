@@ -402,7 +402,7 @@
       r.appendChild(lauPic(p.look));
       const info = el('div', 'sh-info'), m = L.mate(p), w = L.where(p);
       info.appendChild(el('b', null, capf(p.call) + ' · ' + L.bedName(p.bed)));
-      info.appendChild(el('div', 'sh-sub', D.shifts[p.shift].name + ' · ' + p.xuong + ' · ' + k(L.rentOf(p)) + '/tháng' + (m ? ' · chia ca với ' + m.call : '')));
+      info.appendChild(el('div', 'sh-sub', D.shifts[p.shift].name + ' · ' + p.xuong + (p.cty ? ' (công ty trả)' : '') + ' · ' + k(L.rentOf(p)) + '/tháng' + (L.awayHome(p) ? ' · về quê ăn Tết' : '') + (m ? ' · chia ca với ' + m.call : '')));
       info.appendChild(el('div', 'sh-sub qu-next', 'Giờ này: ' + (w === 'work' ? 'đi làm' : w === 'sleep' ? 'đang ngủ' : 'ở lầu') + ' · hài lòng ' + Math.round(p.happy) + (p.happy < D.happy.leave + 10 ? ' (sắp chán, cuối tháng dưới ' + D.happy.leave + ' là dọn đi)' : '')));
       const parts = L.parts(p).map(x => x.text + ' ' + (x.v > 0 ? '+' : '') + x.v).join(' · ');
       info.appendChild(el('div', 'sh-sub', 'Cuối tháng: ' + parts + '.'));
@@ -516,6 +516,11 @@
       DTC.Sound.play('buy'); note = { text: 'Thợ sửa xong, hết ' + k(c) + '.', kind: 'good' }; render();
     }));
     if (row.childNodes.length) box.appendChild(row);
+    const z = L.st.sits || {}, mo = DTC.state.time.m, day = DTC.state.time.m * 30 + DTC.state.time.day;   // Bước 4: dấu vết tình huống
+    if (z.cty) box.appendChild(el('span', 'q-rule-note', '🏭 ' + z.cty.firm + ' thuê ' + (z.cty.all ? 'nguyên lầu' : L.people.filter(p => p.cty).length + ' giường') + ', ' + k(z.cty.price) + ' một giường, còn ' + Math.max(1, z.cty.until - mo) + ' tháng. Người công ty chán quá thì công ty rút người.'));
+    if (z.veQue && day < z.veQue.until) box.appendChild(el('span', 'q-rule-note', '🧧 ' + z.veQue.ids.filter(id => L.people.some(p => p.id === id)).length + ' người về quê ăn Tết, ' + (z.veQue.until - day) + ' ngày nữa mới lên' + (z.rentCut && z.rentCut.m === mo ? ' (tháng này thu nửa tiền giường).' : '.')));
+    const has = [z.cam && 'camera đầu cầu thang', z.wired && 'dây điện mới, aptomat riêng', z.quiet && 'giờ yên lặng 8h–16h', z.tamTru != null && mo - z.tamTru < 12 && 'giấy tạm trú đủ'].filter(Boolean);
+    if (has.length) box.appendChild(el('span', 'q-rule-note', '✅ Đã có: ' + has.join(', ') + '.'));
     const T = L.truong;
     box.appendChild(el('span', 'q-rule-note', T ? '⭐ Trưởng lầu ' + T.call + ' (' + D.truong.careName[L.careK(T)] + '): mỗi sáng dọn rác, đồ hư thì gọi thợ (tiền thợ ×' + String(D.truong.fixMul).replace('.', ',') + '), mình đi vắng có người hỏi ở thì nhận giùm.'
       : 'Mình đứng trên lầu thì bấm rác để dọn, bấm cờ lê đỏ để sửa. Đi vắng nhiều thì nhờ một người ở làm trưởng lầu (bấm nút dưới tên người đó), trừ ' + k(D.truong.discount) + ' tiền giường.'));
@@ -724,7 +729,12 @@
       });
       DTC.on('lau:month', ({ rent, left }) => {
         const why = { chan: 'chán, dọn đi chỗ khác', veQue: 'về quê', doiXuong: 'đổi qua xưởng xa, dọn đi' };
-        if (rent || left.length) DTC.UI.toast('🛏️ Lầu ở ghép: thu tiền giường ' + k(rent) + '.' + (left.length ? ' ' + left.map(x => capf(x.call) + ' ' + why[x.why]).join(', ') + '.' : ''), 6500);
+        const own = left.filter(x => why[x.why]);   // người công ty đi cả nhóm: báo ở lau:cty
+        if (rent || own.length) DTC.UI.toast('🛏️ Lầu ở ghép: thu tiền giường ' + k(rent) + '.' + (own.length ? ' ' + own.map(x => capf(x.call) + ' ' + why[x.why]).join(', ') + '.' : ''), 6500);
+      });
+      DTC.on('lau:cty', ({ firm, why, n }) => {
+        if (why === 'het') DTC.UI.toast('🏭 Hết hạn hợp đồng, ' + firm + ' đưa ' + n + ' người về ký túc xá công ty. Lầu trống, người hỏi ở sẽ tới lại.', 6500);
+        if (why === 'cat') DTC.UI.toast('🏭 Người của ' + firm + ' than ở lầu khổ quá, công ty cắt hợp đồng sớm, rút ' + n + ' người về.', 6500);
       });
       DTC.on('quan:buy', () => setTimeout(() => DTC.UI.toast('Quán cơm giờ là của mình! Bấm vào quán trên cảnh để vào bán. Chưa có người làm thì mình phải đứng quán, quán mới mở cửa.', 6000), 400));
       DTC.on('quan:deliver', ({ items }) => near() && DTC.UI.toast('Chợ đầu mối giao tới quán cơm: ' + Object.entries(items).map(([id, n]) => Qn().item(id).name.toLowerCase() + ' ' + n + ' phần').join(', ') + '.', 4000));

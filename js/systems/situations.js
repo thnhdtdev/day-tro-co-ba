@@ -58,6 +58,7 @@
     if (sit.area && !(DTC.Props.ready && DTC.Props.cur === sit.area)) return false;   // Chương 4 Bước 4B: tình huống riêng khu (dãy đó)
     if (sit.cal && !sit.cal.includes(DTC.Clock.month)) return false;                  // tháng lịch (1–12)
     if (sit.quan && !(DTC.Quan && DTC.Quan.sitOk(sit))) return false;
+    if (sit.lau && !(DTC.QuanLau && DTC.QuanLau.sitOk(sit))) return false;   // lầu ở ghép trên quán cơm KCN (Bước 4)
     if (sit.cafe && !(DTC.Cafe && DTC.Cafe.sitOk(sit))) return false;
     if (sit.cantin && !(DTC.Cantin && DTC.Cantin.sitOk(sit))) return false;   // căn tin Phố TT (Bước 7E1): đã thuê, máy pha, chưa có hợp đồng…   // cà phê sách Làng ĐH (Bước 6D2): đã sang quán, mùa thi, còn giữ kệ…   // quán theo khu (KICH-BAN-QUAN.md): đã sang quán đủ quanMonths tháng, chuyện chị Lụa…
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
@@ -77,7 +78,7 @@
       .replace(/\{nguoiKia\}/g, other ? other.call : '')
       .replace(/\{a\}/g, parts[0] || '').replace(/\{b\}/g, parts[1] || '')
       .replace(/\{chuTiem\}/g, () => DTC.Kiosk.ownerCall).replace(/\{tiem\}/g, () => DTC.Kiosk.shopName)
-      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f)).replace(/\{canHo:(\w+)\}/g, (_, f) => DTC.Apts.text(f)).replace(/\{nl:(\w+)\}/g, (_, f) => DTC.Staff.text(f)).replace(/\{tn:(\w+)\}/g, (_, f) => DTC.Hire.text(f)).replace(/\{tx:(\w+)\}/g, (_, f) => DTC.Rival.text(f)).replace(/\{ql:(\w+)\}/g, (_, f) => DTC.Away.text(f)).replace(/\{mg:(\w+)\}/g, (_, f) => DTC.Milestone.text(f)).replace(/\{quan:(\w+)\}/g, (_, f) => DTC.Quan.text(f)).replace(/\{cafe:(\w+)\}/g, (_, f) => DTC.Cafe.text(f)).replace(/\{cantin:(\w+)\}/g, (_, f) => DTC.Cantin.text(f))
+      .replace(/\{ct:(\w+):(\w+)\}/g, (_, id, f) => DTC.Spots.text(id, f)).replace(/\{hui:(\w+)\}/g, (_, f) => DTC.Hui.text(f)).replace(/\{pet:(\w+)\}/g, (_, f) => DTC.Pets.text(f)).replace(/\{xe:(\w+)\}/g, (_, f) => DTC.Garage.text(f)).replace(/\{nha:(\w+)\}/g, (_, f) => DTC.Home.text(f)).replace(/\{chuyen:(\w+)\}/g, (_, f) => DTC.HomeStory.text(f)).replace(/\{metro:(\w+)\}/g, (_, f) => DTC.BigEvents.text(f)).replace(/\{canHo:(\w+)\}/g, (_, f) => DTC.Apts.text(f)).replace(/\{nl:(\w+)\}/g, (_, f) => DTC.Staff.text(f)).replace(/\{tn:(\w+)\}/g, (_, f) => DTC.Hire.text(f)).replace(/\{tx:(\w+)\}/g, (_, f) => DTC.Rival.text(f)).replace(/\{ql:(\w+)\}/g, (_, f) => DTC.Away.text(f)).replace(/\{mg:(\w+)\}/g, (_, f) => DTC.Milestone.text(f)).replace(/\{quan:(\w+)\}/g, (_, f) => DTC.Quan.text(f)).replace(/\{lau:(\w+)\}/g, (_, f) => DTC.QuanLau.text(f)).replace(/\{cafe:(\w+)\}/g, (_, f) => DTC.Cafe.text(f)).replace(/\{cantin:(\w+)\}/g, (_, f) => DTC.Cantin.text(f))
       .replace(/^./, c => c.toUpperCase());
   }
 
@@ -116,6 +117,7 @@
       if (DTC.Away.sitEffect(e, who, ctx)) continue;
       if (DTC.Locals.sitEffect(e, who, ctx)) continue;
       if (DTC.Milestone.sitEffect(e, who, ctx)) continue;         // Chương 4 Bước 6A anh Quân hỏi mua: { mg: 'giu' | 'ban' | 'cho' | 'im' | 'coba' | 'thoi' }            // Chương 4 Bước 4C hàng xóm chính khu mới: { local: { coHoa: n } } thân
+      if (DTC.QuanLau.sitEffect(e, who, ctx)) continue;           // lầu ở ghép: { lau: 'matDen' | 'onQuiet' | 'tamLam' | 'chapDay' | 'tetGiu' | 'ctAll' | … }
       if (DTC.Quan.sitEffect(e, who, ctx)) continue;              // quán theo khu: { quan: 'sang' | 'cho' }
       if (DTC.Cantin.sitEffect(e, who, ctx)) continue;            // căn tin văn phòng Phố TT: { cantin: 'thue' | 'cho' }
       if (DTC.Cafe.sitEffect(e, who, ctx)) continue;              // cà phê sách Làng ĐH: { cafe: 'giu' | 'dep' | 'cho' }
@@ -239,7 +241,7 @@
     pick(pool, n, from, prop) {
       const sit = S(), days = sit.queue.filter(q => q.prop === prop).map(q => Math.floor(q.at));
       while (n-- > 0 && pool.length) {
-        const w = pool.map(x => x.weight || 1);
+        const w = pool.map(x => (typeof x.weight === 'function' ? x.weight() : x.weight) || 1);   // weight hàm: tuỳ lúc (lầu: khoá cửa thì ít mất đồ)
         let r = U.random() * w.reduce((a, b) => a + b, 0), i = 0;
         for (; i < pool.length; i++) { r -= w[i]; if (r <= 0) break; }
         const pick = pool.splice(Math.min(i, pool.length - 1), 1)[0];

@@ -20,9 +20,13 @@
   const L = () => DTC.data.quan.com.lau;
   const dayNo = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const nowH = () => dayNo() * 24 + DTC.Clock.hour;
-  const blank = () => ({ built: false, until: null, split: false, seq: 1, people: [], asks: [], due: [], day: { ask: 0, miss: 0 }, total: { rent: 0, n: 0 }, hinted: false, up: {}, layout: null, ...bits3() });
+  const blank = () => ({ built: false, until: null, split: false, seq: 1, people: [], asks: [], due: [], day: { ask: 0, miss: 0 }, total: { rent: 0, n: 0 }, hinted: false, up: {}, layout: null, ...bits3(), sits: bits4() });
   const bits3 = () => ({ rules: { cua: 'mo', nau: 'cam', khach: 'cam' }, jobs: { rac: [], fix: {} }, mon: { mess: 0, days: 0, broken: {} }, truong: null, racAcc: 0, lastH: null });
+  // Bước 4 (tình huống): pick { loại: mã người / món } · cam camera · wired đi lại dây điện · quiet giờ yên lặng · tamTru tháng làm giấy ·
+  //   chapN số lần chập · veQue { until, ids } Tết về quê · rentCut { m, ids, mul } · cty { firm, hr, price, until, all } · ctAsk { firm, hr }
+  const bits4 = () => ({ pick: {}, cam: false, wired: false, quiet: false, tamTru: null, chapN: 0, veQue: null, rentCut: null, cty: null, ctAsk: null });
   const S = () => { const q = DTC.state.quan; return q.lau || (q.lau = blank()); };
+  const cap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
   const inWin = (h, w) => (w[0] < w[1] ? h >= w[0] && h < w[1] : h >= w[0] || h < w[1]);
 
   DTC.module('QuanLau', {
@@ -32,6 +36,7 @@
       const l = s.quan && s.quan.lau;
       if (l && !l.up) { l.up = {}; l.layout = null; }   // ván Bước 1: chưa nâng gì
       if (l && !l.rules) Object.assign(l, bits3());   // ván Bước 2: luật mặc định, sàn sạch
+      if (l && !l.sits) l.sits = bits4();             // ván Bước 3: chưa có chuyện gì
     },
     init() {
       DTC.on('day:start', () => this.dayStart());
@@ -77,7 +82,10 @@
     mate(p) { return this.st.people.find(o => o !== p && o.bed === p.bed) || null; },
     get bedPrice() { return L().bedPrice + (this.fx.price || 0); },
     get splitPrice() { return L().splitPrice + Math.round((this.fx.price || 0) * 0.6 / 10000) * 10000; },
-    rentOf(p) { const r = this.shares(p) ? this.splitPrice : this.bedPrice; return this.isTruong(p) ? Math.max(0, r - L().truong.discount) : r; },
+    rentOf(p) {
+      const r = p.cty && this.st.sits.cty ? this.st.sits.cty.price : this.shares(p) ? this.splitPrice : this.bedPrice;
+      return this.isTruong(p) ? Math.max(0, r - L().truong.discount) : r;
+    },
     get emptyBeds() { let n = 0; for (let b = 0; b < this.beds; b++) if (!this.onBed(b).length) n++; return n; },
     // Giường cho người ca shift: giường trống trước; không còn thì (đang cho chia ca, người đó chịu) giường có một người khác ca
     bedFor(shift, splitOk) {
@@ -142,7 +150,8 @@
     // Tiền giường từ đầu tháng (hoặc từ ngày vào) tới hôm nay
     owed(p) {
       const m0 = DTC.state.time.m * 30 + 1, days = Math.min(30, dayNo() - Math.max(p.since, m0) + 1);
-      return Math.round(this.rentOf(p) * Math.max(0, days) / 30 / 1000) * 1000;
+      const c = this.st.sits.rentCut, cut = c && c.m === DTC.state.time.m && c.ids.includes(p.id) ? c.mul : 1;   // Tết giữ giường thu nửa
+      return Math.round(this.rentOf(p) * cut * Math.max(0, days) / 30 / 1000) * 1000;
     },
     // Mời dọn đi: thu tiền giường mấy ngày ở trong tháng rồi đi liền
     evict(id) {
@@ -159,6 +168,7 @@
     where(p, h = DTC.Clock.hour) {
       const sh = L().shifts[p.shift];
       if (p.moveIn && nowH() < p.moveIn) return 'home';
+      if (this.awayHome(p)) return 'work';           // Tết về quê: không có trên lầu
       h -= p.off || 0;                               // mỗi người đi, về, ngủ lệch nhau chút (không ai đi chồng lên nhau)
       if (inWin(h, sh.out)) return 'work';
       if (inWin(h, sh.sleep)) return 'sleep';
@@ -176,7 +186,7 @@
       }
       s.day = { ask: 0, miss: 0 };
       if (this.built) this.choresDay();
-      if (this.built && this.hasRoom && s.asks.length + s.due.length < D.ask.max && U.chance(Math.min(0.9, D.ask.p * Math.max(0.2, 1 + (this.fx.ask || 0) + this.ruleFx('ask'))))) s.due.push(dayNo() * 24 + D.ask.from + U.random() * (D.ask.to - D.ask.from));
+      if (this.built && this.hasRoom && !(s.sits.cty && s.sits.cty.all) && s.asks.length + s.due.length < D.ask.max && U.chance(Math.min(0.9, D.ask.p * Math.max(0.2, 1 + (this.fx.ask || 0) + this.ruleFx('ask'))))) s.due.push(dayNo() * 24 + D.ask.from + U.random() * (D.ask.to - D.ask.from));
     },
     update() {
       if (!this.ready || !this.built) return;
@@ -334,8 +344,9 @@
     racTick(t) {
       const s = S(), dh = s.lastH == null ? 0 : Math.max(0, Math.min(2, t - s.lastH));
       s.lastH = t;
-      if (!dh || !this.count) return;
-      s.racAcc = (s.racAcc || 0) + dh * this.count * L().chores.rac.perPerson * this.ruleFx('rac') / 18;
+      const n = this.present;
+      if (!dh || !n) return;
+      s.racAcc = (s.racAcc || 0) + dh * n * L().chores.rac.perPerson * this.ruleFx('rac') / 18;
       if (s.racAcc >= 1) { const n = Math.floor(s.racAcc); s.racAcc -= n; this.addRac(n); }
     },
     pickRac(i) { const r = S().jobs.rac; if (i < 0 || i >= r.length) return false; r.splice(i, 1); DTC.emit('lau:jobs'); return true; },
@@ -380,7 +391,7 @@
       const hr = this.ruleFx('happy');
       if (hr) out.push({ text: 'Luật lầu', v: hr });
       const dn = this.ruleFx('demNoisy');
-      if (dn && p.shift === 'dem' && !this.fx.quietOk) out.push({ text: 'Người quen tới chơi ồn, ngủ ngày không yên', v: dn });
+      if (dn && p.shift === 'dem' && !this.fx.quietOk && !S().sits.quiet) out.push({ text: 'Người quen tới chơi ồn, ngủ ngày không yên', v: dn });
       if (m.days >= 3) {
         const avg = m.mess / m.days, row = C.mess.find(r => avg >= r[0]);
         if (row) out.push({ text: row[2] + ' (trung bình ' + String(Math.round(avg * 10) / 10).replace('.', ',') + ' rác)', v: row[1] });
@@ -424,6 +435,184 @@
       if (took.length) DTC.emit('lau:truong', { id: T.id, cleaned: 0, fixed: [], cost: 0, took });
     },
 
+    // ----- Bước 4: tình huống lầu (data/situations.js 'lau-…' có lau: loại, still: 'QuanLau', face: 'lau'; số ở com.lau.sits) -----
+    get X() { return L().sits; },
+    get present() { return this.people.filter(p => !this.awayHome(p)).length; },
+    awayHome(p) { const v = this.ready && S().sits && S().sits.veQue; return !!(v && v.ids.includes(p.id) && dayNo() < v.until); },
+    // Bốc được không (situations.js eligible): lầu đã sửa, đủ người, điều kiện riêng từng loại
+    sitOk(sit) {
+      const k = sit.lau, X = this.X[k], s = this.st.sits;
+      if (!k || !X || !this.built) return false;
+      if (X.min && this.count < X.min) return false;
+      if (k === 'on') return this.people.some(p => p.shift === 'dem') && this.people.some(p => p.shift === 'ngay');
+      if (k === 'tamTru') return s.tamTru == null || DTC.state.time.m - s.tamTru >= 12;
+      if (k === 'chap') return !s.wired;
+      if (k === 'congTy') return !s.cty && DTC.Quan.rank >= X.rank && this.fx.bunks >= X.bunks;
+      return true;
+    },
+    // Trọng số khi bốc (data: weight: () => DTC.QuanLau.weight('…')): mất đồ ít đi khi khoá cửa / tủ khoá / camera; chập nhiều khi cho nấu
+    weight(k) {
+      const X = this.X[k], s = this.st.sits;
+      if (!X) return 1;
+      let w = X.w;
+      if (k === 'matDo') { if (this.rule('cua') === 'khoa') w *= X.khoa; if (this.fx.lock) w *= X.lock; if (s.cam) w *= X.cam; }
+      if (k === 'on') { if (this.rule('khach') === 'cho') w *= X.khachW; if (s.quiet) w *= 0.4; }
+      if (k === 'chap' && this.rule('nau') === 'cho') w *= X.nauW;
+      return w;
+    },
+    // Lúc xảy ra: còn hợp không, chọn người / món dính chuyện
+    still(sit) {
+      if (!this.sitOk(sit)) return false;
+      const k = sit.lau, X = this.X[k], pk = S().sits.pick, L0 = this.people;
+      if (k === 'matDo') { const p = U.pick(L0.filter(p => !p.cty).length ? L0.filter(p => !p.cty) : L0); pk.matDo = { id: p.id, mon: U.int(0, X.mon.length - 1) }; }
+      if (k === 'on') pk.on = { id: U.pick(L0.filter(p => p.shift === 'dem')).id };
+      if (k === 'congTy') { const i = U.int(0, X.firms.length - 1); S().sits.ctAsk = { firm: X.firms[i], hr: X.hr[i] }; }
+      if (k === 'tet') { const go = L0.filter(() => U.chance(X.share)); pk.tet = (go.length ? go : L0.slice(0, 1)).map(p => p.id); }   // ai về quê
+      return true;
+    },
+    who(k) { const pk = this.st.sits.pick[k]; return (pk && this.st.people.find(p => p.id === pk.id)) || null; },
+    faceLook(id) { const k = { 'lau-mat-do': 'matDo', 'lau-on-dem': 'on' }[id], p = k && this.who(k); return p ? p.look : null; },
+    hap(p, v) { if (p && v) p.happy = Math.max(0, Math.min(L().happy.max, p.happy + v)); },
+    hapAll(v, skip) { for (const p of this.st.people) if (p !== skip) this.hap(p, v); },
+    pay(c, text) { DTC.Quan.addOther(-c, 'Lầu ở ghép: ' + text); },
+    // Người ở bỏ đi giữa tháng: trả tiền giường mấy ngày ở rồi đi
+    leave(p) { if (!p) return; this.evict(p.id); if (S().truong === p.id) S().truong = null; },
+    get ctyPrice() { return Math.round(this.bedPrice * this.X.congTy.mul / 10000) * 10000; },
+    // Lấp giường trống bằng người công ty
+    ctyFill(firm) {
+      const s = S();
+      let n = 0;
+      for (let b = 0; b < this.beds; b++) {
+        if (this.onBed(b).length) continue;
+        const p = this.make(), X = this.X.congTy, ci = X.firms.indexOf(firm);
+        p.look.topColor = X.colors[ci < 0 ? 0 : ci];   // áo đồng phục công ty
+        Object.assign(p, { cty: firm, xuong: firm, splitOk: false, bed: b, since: dayNo(), moveIn: nowH() + 3 + n * 0.4, happy: L().happy.start });
+        s.people.push(p); s.total.n++; n++;
+      }
+      return n;
+    },
+    // Cuối tháng: hết hạn hoặc người công ty chán quá thì công ty rút người
+    ctyMonth() {
+      const s = S(), c = s.sits.cty;
+      if (!c) return [];
+      const mine = s.people.filter(p => p.cty), avg = mine.length ? mine.reduce((a, p) => a + p.happy, 0) / mine.length : 100;
+      const end = DTC.state.time.m + 1 >= c.until, cut = !end && avg < this.X.congTy.quit;
+      if (!end && !cut && mine.length) return [];
+      s.people = s.people.filter(p => !p.cty);
+      s.sits.cty = null;
+      DTC.emit('lau:cty', { firm: c.firm, why: end || !mine.length ? 'het' : 'cat', n: mine.length });
+      return mine.map(p => ({ call: p.call, why: end ? 'hetHD' : 'ctyCat' }));
+    },
+    sitEffect(e, who, ctx) {
+      if (!e.lau) return false;
+      const s = S(), X = this.X, k = e.lau, m = DTC.state.time.m, R = t => { if (ctx) ctx.result = t; };
+      const money = DTC.state.money;
+      if (k.startsWith('mat')) {
+        const A = X.matDo, pk = s.sits.pick.matDo, p = this.who('matDo'), mon = A.mon[(pk && pk.mon) || 0], H = A.happy;
+        if (k === 'matDen') {
+          const c = Math.round(mon[1] * A.den / 10000) * 10000;
+          this.pay(c, 'đền nửa giá ' + mon[0] + (p ? ' cho ' + p.call : ''));
+          this.hap(p, H.den[0]); this.hapAll(H.den[1], p);
+        } else if (k === 'matCam') {
+          if (s.sits.cam) { R('Camera có sẵn rồi; mình tua lại thấy bóng người lên lúc 3 giờ sáng mà mờ quá, không nhận ra ai.'); this.hap(p, 1); return true; }
+          this.pay(A.camCost, 'lắp camera đầu cầu thang'); s.sits.cam = true;
+          this.hap(p, H.cam[0]); this.hapAll(H.cam[1], p);
+          DTC.emit('lau:change');
+        } else if (k === 'matKhoa') {
+          if (this.rule('cua') === 'khoa') { R('Cửa vốn khoá 23h rồi. Mình dặn thêm: ai về trễ gọi cửa, không ai được đưa chìa cho người lạ.'); this.hap(p, 1); return true; }
+          this.setRule('cua', 'khoa'); this.hap(p, H.khoa[0]); this.hapAll(H.khoa[1], p);
+        } else if (k === 'matKe') {
+          this.hap(p, H.ke[0]); this.hapAll(H.ke[1], p);
+          if (p && U.chance(A.leaveP)) { this.leave(p); R(cap(p.call) + ' buồn quá, chiều đó gom đồ dọn đi, nói qua ở với người quen cho chắc.'); }
+        }
+        return true;
+      }
+      if (k.startsWith('on')) {
+        const A = X.on, p = this.who('on'), dem = s.people.filter(o => o.shift === 'dem'), ngay = s.people.filter(o => o.shift === 'ngay');
+        if (k === 'onQuiet') { s.sits.quiet = true; dem.forEach(o => this.hap(o, A.quiet[0])); ngay.forEach(o => this.hap(o, A.quiet[1])); }
+        else if (k === 'onNut') { this.pay(A.nutPer * Math.max(1, dem.length), 'nút tai, bịt mắt cho ca đêm'); dem.forEach(o => this.hap(o, A.nut)); }
+        else if (k === 'onKe') { dem.forEach(o => this.hap(o, A.ke[0])); this.hap(p, A.ke[1]); }
+        DTC.emit('lau:change');
+        return true;
+      }
+      if (k.startsWith('tam')) {
+        const A = X.tamTru, n = this.count;
+        if (k === 'tamLam') { this.pay(A.per * n, 'làm giấy tạm trú cho ' + n + ' người'); this.hapAll(A.lam); }
+        else if (k === 'tamTu') this.hapAll(A.tuKhai);
+        else if (k === 'tamKe') { this.pay(A.phat, 'phạt chưa đăng ký tạm trú'); this.pay(A.per * n, 'làm giấy tạm trú cho ' + n + ' người'); }
+        s.sits.tamTru = m;
+        return true;
+      }
+      if (k.startsWith('chap')) {
+        const A = X.chap;
+        s.sits.chapN = (s.sits.chapN || 0) + 1;
+        if (k === 'chapDay') { this.pay(A.day, 'đi lại dây điện, lắp aptomat riêng'); s.sits.wired = true; this.hapAll(A.sua[0]); DTC.emit('lau:change'); }
+        else if (k === 'chapTam') {
+          this.pay(A.tam, 'thay ổ cắm bị chập');
+          if (s.sits.chapN > A.tamLan) { this.hapAll(-1); R('Lần thứ ' + s.sits.chapN + ' rồi. Ổ mới cắm được mấy hôm, ai cũng sợ, tối ngủ không dám sạc điện thoại.'); }
+        } else if (k === 'chapCam') {
+          if (this.rule('nau') !== 'cho') { this.pay(A.tam, 'thay ổ cắm bị chập'); R('Lầu vốn cấm nấu rồi. Mình gom bớt ổ nối, thay ổ mới, dặn mỗi người sạc một cục thôi.'); return true; }
+          this.pay(A.tam, 'thay ổ cắm bị chập'); this.setRule('nau', 'cam'); this.hapAll(A.camNau);
+        }
+        return true;
+      }
+      if (k.startsWith('tet')) {
+        const A = X.tet, ids = s.sits.pick.tet || [], go = s.people.filter(p => ids.includes(p.id));
+        if (!go.length && s.people.length) go.push(s.people[0]);
+        s.sits.veQue = { until: dayNo() + A.days, ids: go.map(p => p.id) };
+        if (k === 'tetGiu') { s.sits.rentCut = { m, ids: go.map(p => p.id), mul: A.half }; go.forEach(p => this.hap(p, A.giu)); }
+        else {
+          const quit = go.filter(() => U.chance(A.leaveP));
+          go.forEach(p => this.hap(p, A.du));
+          quit.forEach(p => this.leave(p));
+          if (quit.length) R('Phần đông ráng đóng đủ. ' + cap(quit.map(p => p.call).join(', ')) + ' trả giường luôn, nói ra Giêng kiếm chỗ khác rẻ hơn.');
+        }
+        DTC.emit('lau:change');
+        return true;
+      }
+      if (k.startsWith('ct')) {
+        const A = X.congTy, a = s.sits.ctAsk || { firm: A.firms[0], hr: A.hr[0] }, price = this.ctyPrice;
+        if (k === 'ctKhong') { this.hapAll(A.giu); s.sits.ctAsk = null; return true; }
+        if (k === 'ctTrong' && !this.emptyBeds) { R('Lầu kín, không còn giường trống. ' + cap(a.hr) + ' cười: “Vậy để dịp khác nha.”'); s.sits.ctAsk = null; return true; }
+        const old = k === 'ctAll' ? s.people.filter(p => !p.cty) : [];
+        old.forEach(p => this.leave(p));
+        if (k === 'ctAll') s.split = false;
+        s.sits.cty = { firm: a.firm, hr: a.hr, price, until: m + A.months, all: k === 'ctAll' };
+        const n = this.ctyFill(a.firm);
+        s.asks = []; s.due = []; s.sits.ctAsk = null;
+        if (ctx) ctx.result = (old.length ? old.length + ' người đang ở gom đồ dọn đi, có người càu nhàu. ' : '') + 'Chiều đó xe công ty chở ' + n + ' người tới, mỗi người một ba lô, một giỏ đồ. ' + U.moneyShort(price) + ' một giường, ' + A.months + ' tháng.';
+        DTC.emit('lau:cty', { firm: a.firm, why: 'ky', n });
+        DTC.emit('lau:change');
+        return true;
+      }
+      return true;
+    },
+    // Chữ trong tình huống: {lau:…}
+    text(f) {
+      const s = this.st, X = this.X, ca = p => p ? L().shifts[p.shift].name.toLowerCase() : '';
+      const mp = this.who('matDo'), pk = s.sits.pick.matDo, mon = X.matDo.mon[(pk && pk.mon) || 0];
+      if (f === 'matAi') return mp ? mp.call : 'Một người ở';
+      if (f === 'matMon') return mon[0];
+      if (f === 'matDen') return U.moneyShort(Math.round(mon[1] * X.matDo.den / 10000) * 10000);
+      if (f === 'matCua') return (this.rule('cua') === 'khoa' ? 'Cửa khoá 23h mà vẫn mất, chắc người trong lầu… ' : 'Cửa cầu thang để mở cả đêm, ai đi ngang cũng lên được. ') + (this.fx.lock ? 'Tủ có khoá mà để quên ngoài.' : 'Đồ đạc treo thành giường, ai với tay cũng tới.');
+      const op = this.who('on');
+      if (f === 'onAi') return op ? op.call : 'Một người';
+      if (f === 'onKhach') return this.rule('khach') === 'cho' ? 'Từ hồi cho người quen tới chơi, ban ngày cũng có người lên ngồi tán dóc.' : '';
+      if (f === 'onNut') return U.moneyShort(X.on.nutPer * Math.max(1, this.people.filter(p => p.shift === 'dem').length));
+      if (f === 'soNguoi') return this.count;
+      if (f === 'trong') return this.emptyBeds;
+      if (f === 'tamTien') return U.moneyShort(X.tamTru.per * this.count);
+      if (f === 'chapVi') return this.rule('nau') === 'cho' ? 'Nồi cơm điện, bếp điện cắm chung một ổ với cả chục cục sạc.' : 'Cả chục cục sạc điện thoại cắm chung một ổ nối dài.';
+      if (f === 'tetDi') { const ids = s.sits.pick.tet || []; return Math.max(1, this.people.filter(p => ids.includes(p.id)).length); }
+      const a = s.sits.ctAsk || { firm: X.congTy.firms[0], hr: X.congTy.hr[0] };
+      if (f === 'ctTen') return a.firm;
+      if (f === 'ctHr') return a.hr;
+      if (f === 'ctGia') return U.moneyShort(this.ctyPrice);
+      if (f === 'ctThang') return X.congTy.months;
+      if (f === 'ca') return ca(op);
+      return '';
+    },
+
     monthEnd() {
       if (!this.ready || !this.built) return;
       const s = S(), H = L().happy, left = [];
@@ -434,11 +623,14 @@
       if (bill) DTC.Quan.addOther(-bill, 'Lầu ở ghép: tiền điện, nước nóng, mạng');
       for (const p of s.people.slice()) {
         p.happy = Math.max(0, Math.min(H.max, p.happy + this.sum(this.parts(p))));
+        if (p.cty) continue;                         // người công ty: công ty quyết (ctyMonth)
         const old = dayNo() - p.since >= 25;
         if (p.happy < H.leave) left.push({ p, why: 'chan' });
         else if (old && U.chance(H.quit)) left.push({ p, why: U.pick(['veQue', 'doiXuong']) });
       }
       for (const { p } of left) s.people.splice(s.people.indexOf(p), 1);
+      left.push(...this.ctyMonth());
+      if (s.truong && !s.people.some(p => p.id === s.truong)) s.truong = null;
       s.asks = []; s.due = [];
       s.mon = { mess: 0, days: 0, broken: {} };
       DTC.emit('lau:month', { rent, bill, n: s.people.length + left.length, left: left.map(({ p, why }) => ({ call: p.call, why })) });

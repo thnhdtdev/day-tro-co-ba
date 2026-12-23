@@ -999,6 +999,62 @@ DTC.data.situations = [
       { label: 'Không ký', lazy: true, effects: [{ quan: 'dealKhong' }], result: '' },
     ],
   },
+  // Lầu ở ghép trên quán cơm KCN (Bước 4): area 'kcn' + quan + lau: loại (js/systems/quan-lau.js sitOk / weight / still / sitEffect, số ở data/quan.js com.lau.sits).
+  //   Vắng chủ thì quản lý dãy KCN gọi về như chuyện khu. Chữ {lau:…}, hệ quả { lau: … }.
+  {
+    id: 'lau-mat-do', area: 'kcn', quan: true, lau: 'matDo', still: 'QuanLau', face: 'lau', cooldown: 3, weight: () => DTC.QuanLau.weight('matDo'), title: 'Mất đồ trên lầu', who: 'none', deadline: 2,
+    say: '{lau:matAi} chạy xuống quán, mặt tái mét: “Chủ ơi, em mất {lau:matMon} rồi! Để dưới gối, đi tắm ra là không thấy đâu.” {lau:matCua}',
+    choices: [
+      { label: 'Đền nửa giá ({lau:matDen})', effects: [{ lau: 'matDen' }], result: '{lau:matAi} rưng rưng cảm ơn. Cả lầu bàn tán: “Chủ này có tâm.” Ai cũng tự giác cất đồ kỹ hơn.' },
+      { label: 'Lắp camera đầu cầu thang', cost: 2500000, effects: [{ lau: 'matCam' }], result: 'Thợ tới gắn cục camera nhỏ ngay đầu cầu thang, điện thoại mình xem được. Không tìm lại được món đồ, mà từ giờ ai lên xuống cũng thấy.' },
+      { label: 'Khoá cửa cầu thang lúc 23h', effects: [{ lau: 'matKhoa' }], result: 'Mình dán tờ giấy “23h khoá cửa, về trễ gọi chủ”. Có người càu nhàu, mà ai cũng thấy yên tâm hơn.' },
+      { label: 'Dặn mọi người tự giữ đồ', lazy: true, effects: [{ lau: 'matKe' }], result: '{lau:matAi} im lặng đi lên lầu. Mấy hôm sau cả lầu nhìn nhau nghi ngờ, không ai vui.' },
+    ],
+  },
+  {
+    id: 'lau-on-dem', area: 'kcn', quan: true, lau: 'on', still: 'QuanLau', face: 'lau', cooldown: 4, weight: () => DTC.QuanLau.weight('on'), title: 'Ca đêm không ngủ được', who: 'none', deadline: 3,
+    say: '{lau:onAi} làm ca đêm, mắt thâm quầng: “Ban ngày lầu ồn quá, người nói chuyện, người mở điện thoại to. Em ngủ không được, vô ca ngủ gật bị tổ trưởng la.” {lau:onKhach}',
+    choices: [
+      { label: 'Dán luật giờ yên lặng 8h–16h', effects: [{ lau: 'onQuiet' }], result: 'Tờ giấy dán ngay đầu cầu thang. Ca ngày càu nhàu phải nói nhỏ, mà ca đêm ngủ ngon hẳn.' },
+      { label: 'Mua nút tai, bịt mắt cho ca đêm ({lau:onNut})', effects: [{ lau: 'onNut' }], result: 'Mỗi người ca đêm một bộ nút tai, bịt mắt. Ngủ ngày êm hơn, tuy hơi ngộp.' },
+      { label: 'Ráng chịu, ai cũng mệt', lazy: true, effects: [{ lau: 'onKe' }], result: '{lau:onAi} thở dài. Ca đêm trên lầu ai cũng đuối, đi làm về là cáu.' },
+    ],
+  },
+  {
+    id: 'lau-tam-tru', area: 'kcn', quan: true, lau: 'tamTru', still: 'QuanLau', weight: 1.5, title: 'Công an hỏi tạm trú', who: 'none', deadline: 3,
+    say: 'Anh công an khu vực ghé quán uống ly trà đá: “Trên lầu đang ở {lau:soNguoi} người đúng không? Đăng ký tạm trú chưa em? Tuần này làm cho đủ nha, để lâu là phạt chủ nhà đó.”',
+    choices: [
+      { label: 'Tự đi làm giấy cho cả lầu ({lau:tamTien})', effects: [{ lau: 'tamLam' }], result: 'Mình gom căn cước cả lầu, chạy lên phường một buổi sáng. Người ở khỏi nghỉ làm, ai cũng mừng.' },
+      { label: 'Nhắc từng người tự đi khai', lazy: true, effects: [{ lau: 'tamTu' }], result: 'Mỗi người xin nghỉ nửa buổi đi khai, mất tiền công, có người cằn nhằn. Mà giấy tờ đủ cả.' },
+      { label: 'Kệ, chắc không sao', effects: [{ lau: 'tamKe' }], result: 'Tuần sau anh công an quay lại thật, lập biên bản. Phạt 1,5 triệu, rồi vẫn phải làm giấy cho cả lầu.' },
+    ],
+  },
+  {
+    id: 'lau-chap-dien', area: 'kcn', quan: true, lau: 'chap', still: 'QuanLau', cooldown: 3, weight: () => DTC.QuanLau.weight('chap'), title: 'Chập ổ điện trên lầu', who: 'none', deadline: 1,
+    say: 'Tối qua nghe “bụp” một cái, ổ điện góc lầu chập, khói khét lẹt. {lau:chapVi} May không cháy, mà cả lầu tối thui, quạt tắt, nằm nóng tới sáng.',
+    choices: [
+      { label: 'Đi lại dây điện, lắp aptomat riêng', cost: 3800000, effects: [{ lau: 'chapDay' }], result: 'Thợ điện đi lại dây mới cả lầu, gắn hộp aptomat cạnh cầu thang, mỗi dãy giường một ổ riêng. Từ giờ hết lo chập.' },
+      { label: 'Thay ổ cắm, sửa tạm', cost: 300000, lazy: true, effects: [{ lau: 'chapTam' }], result: 'Thay cái ổ mới, quấn lại băng keo. Có điện lại rồi, mà dây cũ vẫn là dây cũ.' },
+      { label: 'Thay ổ, cấm nấu trên lầu luôn', cost: 300000, effects: [{ lau: 'chapCam' }], result: 'Nồi cơm, bếp điện dẹp hết. Cả lầu tiếc hùi hụi, mà từ giờ xuống quán ăn.' },
+    ],
+  },
+  {
+    id: 'lau-tet', area: 'kcn', quan: true, lau: 'tet', still: 'QuanLau', cal: [1], cooldown: 10, weight: 12, title: 'Tết, lầu vắng', who: 'none', deadline: 3,
+    say: 'Gần Tết, {lau:tetDi} người trên lầu xách giỏ về quê, tới mùng 10 mới lên. Cả đám xúm lại hỏi: “Tháng Tết tụi em không ở, chủ tính tiền giường sao?”',
+    choices: [
+      { label: 'Giữ giường, tháng này thu nửa tiền', effects: [{ lau: 'tetGiu' }], result: 'Cả đám mừng rỡ: “Ra Giêng em mang bánh tét lên biếu chủ!” Lầu vắng hoe mấy tuần, tháng này thu ít mà người ở thương.' },
+      { label: 'Thu đủ, ai không chịu thì trả giường', lazy: true, effects: [{ lau: 'tetDu' }], result: 'Người ráng đóng đủ, người cằn nhằn. Lầu vắng hoe tới mùng 10.' },
+    ],
+  },
+  {
+    id: 'lau-cong-ty', area: 'kcn', quan: true, lau: 'congTy', still: 'QuanLau', big: true, cooldown: 12, weight: 1.2, title: '{lau:ctTen} muốn thuê nguyên lầu', who: 'none', deadline: 3,
+    say: '{lau:ctHr} bên {lau:ctTen} ghé quán: “Xưởng mới nhận đơn lớn, tuyển một đợt người ở quê lên. Bên em muốn thuê lầu {lau:ctThang} tháng, {lau:ctGia} một giường, tháng nào trả tháng đó, người của bên em thì bên em quản.” Lầu đang ở {lau:soNguoi} người, còn {lau:trong} giường trống.',
+    choices: [
+      { label: 'Nhận nguyên lầu, mời người đang ở dọn đi', effects: [{ lau: 'ctAll' }, { local: { chuLam: -2 } }], result: '' },
+      { label: 'Chỉ cho thuê giường đang trống', effects: [{ lau: 'ctTrong' }], result: '' },
+      { label: 'Thôi, giữ người đang ở', lazy: true, effects: [{ lau: 'ctKhong' }], result: 'Mình từ chối khéo. Người trên lầu nghe chuyện, ai cũng thấy chủ giữ mình.' },
+    ],
+  },
   // Cà phê sách Bước 6D2: chuyện của quán (KICH-BAN-QUAN.md B8). area 'dh' + cafe: true = đã sang quán (đủ cafeMonths tháng; shelf: còn giữ kệ;
   //   thi: đang mùa thi; noGen: chưa có máy phát; khaiOk: ông Khải còn ghé). Bốc như tình huống khu, vắng chủ thì quản lý dãy Làng ĐH gọi.
   //   Hệ quả { cafe: … } ở js/systems/cafe.js sitOwn, số ở data/cafe.js sits.

@@ -381,6 +381,27 @@ DTC.data.quan = {
       truong: { discount: 300000, happy: 1, fixMul: 1.3, askAfter: 2,
         care: { sieng: [0.9, 1], thuong: [0.6, 0.8], luoi: [0.3, 0.5] }, careP: { sieng: 0.3, thuong: 0.5, luoi: 0.2 },
         careName: { sieng: 'siêng, dọn sạch trơn', thuong: 'dọn cũng được', luoi: 'lười, dọn qua loa' } },
+      // ----- Bước 4: tình huống lầu (data/situations.js 'lau-…', js/systems/quan-lau.js sitOk / weight / sitEffect / text) -----
+      //   happy: [người dính chuyện, cả lầu] cộng thẳng vào hài lòng. min: số người ở ít nhất.
+      sits: {
+        // Mất đồ: cửa khoá 23h ×khoa, tủ khoá ×lock, có camera ×cam; đền nửa giá món mất; kệ thì người mất leaveP bỏ đi
+        matDo: { min: 3, w: 3, khoa: 0.5, lock: 0.35, cam: 0.4, cool: 3,
+          mon: [['cái điện thoại', 3000000], ['cái ví còn nửa tháng lương', 2400000], ['đôi giày bảo hộ mới lãnh', 700000], ['cục sạc dự phòng với tai nghe', 600000]],
+          den: 0.5, camCost: 2500000,
+          happy: { den: [5, 1], cam: [2, 1], khoa: [1, 0], ke: [-5, -1] }, leaveP: 0.5 },
+        // Ồn ban ngày, ca đêm không ngủ được: cần có người ca đêm và ca ngày; cho người quen tới chơi thì w × khachW.
+        //   Giờ yên lặng: dán luật luôn (state quiet: hết "người quen ồn"), ca đêm + / ca ngày −. Nút tai: tiền nutPer mỗi người ca đêm
+        on: { min: 3, w: 2, khachW: 2, cool: 4, quiet: [3, -1], nutPer: 40000, nut: 3, ke: [-3, -1] },
+        // Tạm trú: công an khu vực hỏi. Làm giấy cho cả lầu: per mỗi người. Tự đi khai: mỗi người −1. Kệ: phạt
+        tamTru: { min: 3, w: 1.5, per: 80000, tuKhai: -1, lam: 1, phat: 1500000 },
+        // Chập ổ điện: cho nấu trên lầu thì w × nauW; đi lại dây (wired) thì hết chập. Cấm nấu: luật nấu về cấm
+        chap: { min: 2, w: 0.6, nauW: 4, cool: 3, day: 3800000, tam: 300000, sua: [1, 0], camNau: -2, tamLan: 2 },
+        // Tết (tháng lịch 1): share người về quê tới mùng 10 (ngày tuyệt đối + days); giữ giường thu half tiền tháng; thu đủ thì leaveP về luôn
+        tet: { min: 2, w: 12, share: 0.8, days: 14, half: 0.5, giu: 3, du: -2, leaveP: 0.25 },
+        // Công ty thuê nguyên lầu: quán hạng rank, có ít nhất bunks giường tầng; giá = tiền giường × mul, months tháng; người công ty không tự bỏ đi,
+        //   cuối tháng hài lòng trung bình dưới quit thì công ty cắt hợp đồng; người đang ở dọn đi thì −. Nhận giường trống: chỉ giường đang trống
+        congTy: { rank: 4, bunks: 4, w: 1.2, cool: 12, mul: 1.15, months: 6, quit: 35, firms: ['Xưởng điện tử KCN', 'Công ty giày An Lạc', 'Xưởng may Phú Thịnh'], hr: ['anh Đức', 'chị Thảo', 'anh Khoa'], colors: ['#3d82c8', '#e5a04b', '#4f9a80'], giu: 1 },   // colors: áo đồng phục người công ty
+      },
     },
 
     takeaway: 0.2,                  // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)

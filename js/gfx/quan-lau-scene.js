@@ -236,6 +236,31 @@
     }
     LL().rac.forEach(([x, y, k]) => trash(g, x, y, k));
     if (LL().rule('nau') === 'cho') cooker(g, COOK[0], COOK[1], t, cooking());
+    wallBits(g, t);
+  }
+  // Bước 4: đồ thêm sau tình huống (trên tường phải, cạnh cầu thang): giấy giữ yên lặng, hộp aptomat, camera
+  function wallBits(g, t) {
+    const z = LL().st.sits || {};
+    if (z.quiet) {                                   // giấy "giữ yên lặng 8h–16h": loa gạch chéo đỏ
+      const x = 346, y = 11;
+      R(g, x, y, 15, 14, '#d8d0c0'); R(g, x, y, 14, 13, '#fffaf0'); R(g, x + 6, y - 1, 3, 2, '#c8443a');
+      R(g, x + 3, y + 4, 2, 4, '#3a2a22'); R(g, x + 5, y + 3, 1, 6, '#3a2a22'); R(g, x + 6, y + 2, 1, 8, '#3a2a22'); R(g, x + 8, y + 4, 1, 1, '#3a2a22'); R(g, x + 9, y + 6, 1, 1, '#3a2a22');
+      for (let i = 0; i < 8; i++) R(g, x + 3 + i, y + 2 + i, 2, 1, '#e5534b');
+      R(g, x + 2, y + 11, 10, 1, '#8a8478');
+    }
+    if (z.wired) {                                   // hộp aptomat + ống dây mới chạy dọc tường
+      const x = 366, y = 9;
+      R(g, x + 5, y + 14, 2, 13, '#e8e4dc'); R(g, x + 5, y + 14, 1, 13, '#ffffff');
+      R(g, x - 1, y - 1, 14, 17, '#5a5a62'); R(g, x, y, 12, 15, '#c8c8d0'); R(g, x, y, 12, 1, '#e8e8f0');
+      for (let i = 0; i < 3; i++) { R(g, x + 2 + i * 3, y + 5, 2, 5, '#2a2a30'); R(g, x + 2 + i * 3, y + 5, 2, 2, '#f4f1ea'); }
+      R(g, x + 2, y + 2, 8, 1, '#8a8a96'); R(g, x + 9, y + 12, 1, 1, Math.floor(t * 1.5) % 2 ? '#6aa65a' : '#3a6a32');
+    }
+    if (z.cam) {                                     // camera góc tường trên cầu thang, đèn đỏ chớp
+      const x = 392, y = 7;
+      R(g, x + 6, y - 1, 2, 4, '#5a5a62'); R(g, x - 1, y + 2, 11, 6, '#3a3a42'); R(g, x, y + 3, 9, 4, '#f4f1ea'); R(g, x, y + 3, 9, 1, '#ffffff');
+      R(g, x - 3, y + 4, 3, 3, '#2a2a30'); R(g, x - 2, y + 5, 1, 1, '#7fc8f8');
+      if (Math.floor(t * 2) % 2) R(g, x + 6, y + 4, 1, 1, '#e5534b');
+    }
   }
   function sittingDraw(g, e) {                       // ngồi chiếu: hạ người xuống, cắt chân
     g.save(); g.beginPath(); g.rect(e.x - 12, e.y - 40, 24, 37); g.clip();
