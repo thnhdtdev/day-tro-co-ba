@@ -72,6 +72,7 @@
 //   ?quan                Quán theo khu: có dãy KCN, đã sang quán cơm, đứng trong quán gần trưa (=moi dì Năm hỏi sang · =ngoai đứng ngoài · =het kho trống)
 //                        &capquan=2: mọi món trong quán lên cấp 2 (=max hết cấp), bán sẵn 1500 phần · &capquan=0 cấp đầu
 //                        &daban=3000: quán đã bán chừng đó phần (hạng quán, Bước 5A: ?quan&capquan=max&daban=3000 là hạng 5)
+//                        &oghep: lầu ở ghép đã sửa, có 3 người ở (=xay đang sửa · =trong chưa ai · =hoi 2 người hỏi ở trước cửa · =chiaca cho chia ca, kín giường, 2 cặp lệch ca · =len lên lầu luôn; thêm &caplau=max | 1 | giuong:3,mat:2 cấp đồ trên lầu)
 //                        &rac=6: trong quán có sẵn 6 miếng rác dưới sàn (thử đi nhặt)
 //                        &quannguoi=muc,thu,don: nhận sẵn người làm quán (=1 cả ba · =gioi cả ba Cao thủ · =xin ba người xin làm đang đợi ngoài cửa)
 //                        &quanmet=80: người làm quán mệt sẵn · &lamthem: người thuê công nhân dãy KCN xin phụ quán liền (cần việc còn trống)
@@ -159,7 +160,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -256,6 +257,8 @@
       tinhquan: q.get('tinhquan'),
       chilua: q.has('chilua') ? q.get('chilua') || 'hoi' : null,
       daban: num('daban'),
+      oghep: q.has('oghep') ? q.get('oghep') || 'co' : null,
+      caplau: q.get('caplau'),
       hopdong: q.has('hopdong') ? q.get('hopdong') || 'hoi' : null,
       o: q.get('o'),
       nguoi2: num('nguoi2'),
@@ -1018,7 +1021,27 @@
             if (v === 'hoi' || v === 'hai') setTimeout(() => Q.dealCheck(), 800);
           }
           if (p.quan !== 'ngoai') setTimeout(() => DTC.QuanPanel.go('quan', true), 300);
-          if (p.rac) setTimeout(() => DTC.QuanScene.litter(+p.rac || 6), 900);   // &rac=6: sàn có sẵn 6 miếng rác
+          if (p.rac) setTimeout(() => DTC.QuanScene.litter(+p.rac || 6), 900);
+          if (p.oghep) {                                // &oghep: lầu ở ghép (js/systems/quan-lau.js)
+            const L = DTC.QuanLau, l = L.st, v = p.oghep;
+            if (v === 'xay') l.until = s.time.m * 30 + s.time.day + 3;
+            else {
+              l.built = true;
+              if (p.caplau) {                           // &caplau=max | n (mọi món cấp n) | giuong:3,mat:2
+                l.up = l.up || {};
+                for (const it of DTC.data.quan.com.lau.up) l.up[it.id] = 0;
+                for (const it of DTC.data.quan.com.lau.up) {
+                  const m = it.levels.length - 1, kv = p.caplau.split(',').map(x => x.split(':')).find(x => x[0] === it.id);
+                  l.up[it.id] = p.caplau === 'max' ? m : kv ? Math.min(m, +kv[1]) : /^\d+$/.test(p.caplau) ? Math.min(m, +p.caplau) : 0;
+                }
+              }
+              const add = (shift, bed) => { const a = L.make(); a.shift = shift; a.splitOk = true; Object.assign(a, { bed, since: s.time.m * 30 + 1, happy: 60 }); l.people.push(a); return a; };
+              if (v === 'chiaca') { l.split = true; for (let b = 0; b < L.beds; b++) add(b % 3 ? 'ngay' : 'dem', b); add('dem', 1); add('ngay', 3); }
+              else if (v !== 'trong') { add('ngay', 0); add('dem', 1); add('ngay', 2); }
+              if (v === 'hoi') for (let i = 0; i < 2; i++) { const a = L.make(); a.until = (s.time.m * 30 + s.time.day) * 24 + 30; l.asks.push(a); }
+              if (v === 'len') setTimeout(() => DTC.QuanLauScene.setOn(true), 700);
+            }
+          }   // &rac=6: sàn có sẵn 6 miếng rác
           if (p.quannguoi) {                            // &quannguoi=muc,thu,don: nhận sẵn người làm (Lành nghề) · =xin: mỗi việc một người xin làm đang đợi · =gioi: Cao thủ
             const H = DTC.Hire, v = p.quannguoi, ids = v === 'xin' || v === 'gioi' || v === '1' ? ['muc', 'thu', 'don'] : v.split(',');
             for (const k of ids) { const c = H.debugAdd('q-' + k, v === 'gioi' ? 3 : 1); if (v !== 'xin') H.take(c.pid); }

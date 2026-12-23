@@ -247,6 +247,102 @@ DTC.data.quan = {
         ngat: ['Tiếng quán có tâm'], ngapHom: ['Mưa ngập', 'Mưa ngập', 'Nghỉ vì ngập'], ngap: ['Vụ chở cơm vô xưởng'],
         tet: ['Tết', 'Tết vắng khách', 'Nghỉ Tết'], sauTetQuen: ['Khách nhớ quán bán Tết'], sauTet: ['Sau Tết người mới lên'], diNam: ['Dì Năm ghé quán'], luaWar: ['Chị Lụa giảm giá', 'Chị Lụa giảm giá'], luaTam: ['Chị Lụa nấu tạm'] },
     },
+    // ----- Lầu ở ghép (người dùng chốt 23/12/2026: thuê theo giường, có chia ca, người ở có tên; js/systems/quan-lau.js) -----
+    //   Quán lên hạng `rank` thì sửa lầu trên quán thành chỗ ở ghép cho công nhân: price, days ngày (quán vẫn bán).
+    //   Giường tầng: beds giường lúc đầu (bunks giường tầng, mỗi cái 2 giường: dưới, trên). Mỗi người thuê một giường bedPrice / tháng.
+    //   Chia ca (luật lầu, bật / tắt): một giường cho hai người khác ca (một ca ngày, một ca đêm), mỗi người splitPrice; ở chia ca thì hài lòng tụt.
+    //   Người hỏi ở: mỗi ngày có chỗ trống thì ask.p có người tới (ask.from–to giờ), đứng trước cửa quán, đợi ask.wait giờ game rồi đi.
+    //   happy: hài lòng lúc vào, mỗi tháng cộng base, chia ca split, lầu kín full; dưới leave thì cuối tháng dọn đi; quit khả năng tự đi (về quê, đổi xưởng).
+    //   eat: mỗi người ở lầu thêm bao nhiêu phần khách quán (ăn cơm dưới quán).
+    //   shifts: giờ đi làm (out: đi, về) và giờ ngủ (sleep) theo ca; giờ trong game chỉ chạy 6–24.
+    lau: {
+      rank: 3, price: 30000000, days: 5,
+      beds: 6, bedPrice: 800000, splitPrice: 500000,
+      ask: { p: 0.5, from: 8, to: 20, wait: 30, max: 2, splitOk: 0.65 },
+      happy: { start: 60, base: 2, split: -6, full: -1, leave: 25, quit: 0.04, max: 85 },
+      eat: 0.03,
+      shifts: {
+        ngay: { name: 'Ca ngày', share: 0.6, out: [6.6, 19.4], sleep: [21.8, 6.4] },
+        dem:  { name: 'Ca đêm', share: 0.4, out: [18.4, 7.6], sleep: [8.6, 16.4] },
+      },
+      xuong: ['Xưởng may Phú Thịnh', 'Xưởng giày An Lạc', 'Xưởng điện tử KCN', 'Xưởng gỗ Bến Lúa', 'Xưởng bao bì số 3'],
+      eatMax: 0.3,                   // người ở lầu làm quán đông thêm tối đa 30%
+      hot: { months: [4, 5, 6, 7], cool: [-4, -1, 0], fan: -1, upper: -1 },   // tháng nóng: hài lòng theo cấp quạt (0 quạt đứng: trong tầm quạt fan, ngoài tầm cool[0]); giường trên sát mái thêm upper
+      // Nâng cấp từng món (Bước 2). Cấp 0 là đồ có sẵn khi sửa lầu. fx: bunks số giường tầng · happy hài lòng mỗi tháng (cộng) · price cộng tiền giường /
+      //   người (chia ca được 60%) · cool 0 quạt đứng | 1 quạt treo | 2 máy lạnh · ask người hỏi ở nhiều hơn · split bớt trừ ngủ chia ca ·
+      //   winOk rèm che nắng (giường dưới cửa sổ) · quietOk ngủ không bị ồn (đầu cầu thang, giữa phòng) · wcOk sát nhà tắm hết mùi · lock tủ khoá (Bước 4: mất đồ)
+      //   monthly: tiền điện / mạng mỗi tháng · rank: quán phải lên hạng này
+      up: [
+        { id: 'giuong', name: 'Giường tầng', desc: 'Thêm giường tầng: nhiều người ở hơn.', levels: [
+          { name: '3 giường tầng (6 giường)', fx: { bunks: 3 } },
+          { name: '4 giường tầng (8 giường)', price: 4000000, fx: { bunks: 4 } },
+          { name: '5 giường tầng (10 giường)', price: 5500000, fx: { bunks: 5 } },
+          { name: '6 giường tầng (12 giường)', price: 7000000, rank: 4, fx: { bunks: 6 } },
+        ] },
+        { id: 'nem', name: 'Nệm, chăn gối', desc: 'Ngủ êm thì ở lâu.', levels: [
+          { name: 'Chiếu trải, gối cũ' },
+          { name: 'Nệm mút, gối mới', price: 2000000, fx: { happy: 1 } },
+          { name: 'Nệm cao su, chăn gối đồng bộ', price: 5000000, rank: 4, fx: { happy: 2, price: 50000 } },
+        ] },
+        { id: 'mat', name: 'Quạt, máy lạnh', desc: 'Tháng 4–7 lầu nóng hầm: quạt đứng chỉ mát mấy giường gần, máy lạnh mát hết.', levels: [
+          { name: 'Một quạt đứng (kéo được khi Bố trí)', fx: { cool: 0 } },
+          { name: 'Quạt treo tường từng giường', price: 3000000, monthly: 100000, fx: { cool: 1 } },
+          { name: 'Máy lạnh hai cục', price: 14000000, rank: 4, monthly: 800000, fx: { cool: 2, happy: 1, price: 100000 } },
+        ] },
+        { id: 'tu', name: 'Tủ đồ', desc: 'Chỗ cất đồ riêng, đỡ lo mất đồ.', levels: [
+          { name: 'Treo đồ lên thành giường' },
+          { name: 'Kệ sắt để đồ', price: 1500000, fx: { happy: 1 } },
+          { name: 'Tủ sắt có khoá từng người', price: 5000000, fx: { happy: 2, lock: 1 } },
+        ] },
+        { id: 'tam', name: 'Nhà tắm', desc: 'Sáng sớm, chiều tối ai cũng cần tắm.', levels: [
+          { name: 'Xô gáo, cầu ngồi xổm' },
+          { name: 'Vòi sen, bồn cầu bệt', price: 4000000, fx: { happy: 1 } },
+          { name: 'Hai buồng tắm, máy nước nóng, quạt hút mùi', price: 10000000, rank: 4, monthly: 200000, fx: { happy: 2, wcOk: 1 } },
+        ] },
+        { id: 'giat', name: 'Giặt phơi', desc: 'Công nhân thay đồ bảo hộ mỗi ngày.', levels: [
+          { name: 'Giặt tay, dây phơi' },
+          { name: 'Máy giặt chung', price: 5000000, monthly: 150000, fx: { happy: 1 } },
+          { name: 'Máy giặt, máy sấy, giàn phơi inox', price: 9000000, monthly: 250000, fx: { happy: 2, price: 30000 } },
+        ] },
+        { id: 'wifi', name: 'Wifi', desc: 'Có wifi thì nhiều người hỏi ở hơn.', levels: [
+          { name: 'Không có wifi' },
+          { name: 'Wifi chung', price: 1500000, monthly: 150000, fx: { happy: 1, ask: 0.25 } },
+          { name: 'Wifi mạnh, hai cục phát', price: 3500000, monthly: 250000, fx: { happy: 2, ask: 0.45 } },
+        ] },
+        { id: 'rem', name: 'Rèm giường', desc: 'Kéo rèm là có góc riêng: ngủ chia ca đỡ ngại, ngủ ngày đỡ chói.', levels: [
+          { name: 'Không rèm' },
+          { name: 'Rèm vải từng giường', price: 2000000, fx: { happy: 1, split: 2, winOk: 1 } },
+          { name: 'Rèm dày, đèn đọc sách, ổ sạc riêng', price: 5000000, fx: { happy: 2, split: 3, winOk: 1, quietOk: 1 } },
+        ] },
+      ],
+      // Cảnh lầu (js/gfx/quan-lau-scene.js). Giường tầng đặt ở các ô `slots` (x trái, y chân giường); Bố trí kéo giường qua ô khác (ô có giường thì đổi chỗ).
+      //   Ô có tag: win dưới cửa sổ (ca ngày +1 thoáng, ca đêm −2 chói vì ngủ ngày; có rèm thì hết trừ) · wc sát nhà tắm (−1, nhà tắm cấp 2 hết) ·
+      //   stair đầu cầu thang (−1 người lên xuống, rèm dày hết) · mid giữa phòng (ca đêm −1 ồn lúc ngủ ngày, rèm dày hết) · gio gần cửa ban công (tháng nóng +2)
+      //   tags: số cộng trừ ở `tagFx`. Quạt đứng (cấp quạt 0) đặt ở một trong fanSpots, giường có tâm trong tầm fanR thì mát hơn.
+      bunkW: 40, lane: 100, lane2: 172, links: [108, 190, 272, 356],
+      slots: [
+        { id: 'A1', x: 84, y: 84, tags: ['wc'] }, { id: 'A2', x: 132, y: 84, tags: ['win'] }, { id: 'A3', x: 180, y: 84, tags: [] },
+        { id: 'A4', x: 228, y: 84, tags: ['win'] }, { id: 'A5', x: 276, y: 84, tags: [] }, { id: 'A6', x: 324, y: 84, tags: ['stair'] },
+        { id: 'M1', x: 130, y: 158, tags: ['mid', 'gio'] }, { id: 'M2', x: 210, y: 158, tags: ['mid'] }, { id: 'M3', x: 300, y: 158, tags: ['mid', 'gio'] },
+      ],
+      tagFx: {
+        win: { name: 'Dưới cửa sổ', ngay: 1, dem: -2, ok: 'winOk', okName: 'rèm che' },
+        wc: { name: 'Sát nhà tắm', ngay: -1, dem: -1, ok: 'wcOk', okName: 'quạt hút mùi' },
+        stair: { name: 'Đầu cầu thang', ngay: -1, dem: -1, ok: 'quietOk', okName: 'rèm dày' },
+        mid: { name: 'Giữa phòng, người qua lại', ngay: 0, dem: -1, ok: 'quietOk', okName: 'rèm dày' },
+        gio: { name: 'Gần cửa ban công, có gió', hot: 2 },
+      },
+      fanSpots: [[270, 128], [110, 128], [190, 128], [316, 176], [60, 176], [232, 176]], fanR: 84,
+      stairs: [388, 120], mat: [8, 134, 88, 30], bath: [4, 38, 68, 74], doors: [[122, 196], [288, 196]], balcony: 186,
+      lines: {
+        hoi: ['Chị ơi trên lầu còn giường không? Em làm xưởng gần đây.', 'Nghe nói trên quán có chỗ ở ghép, còn trống không anh?', 'Cho em hỏi giường bao nhiêu một tháng?', 'Em mới lên làm, đang kiếm chỗ ngủ gần xưởng.'],
+        chiaCa: ['Ở chia ca cũng được, em làm ca {ca}.', 'Rẻ là được, chia ca em chịu.'],
+        rieng: ['Em muốn giường riêng, ngủ chung ca không quen.', 'Chia ca thì thôi, em ngủ không yên.'],
+        o: ['Mệt quá, ngủ chút rồi đi làm.', 'Cơm dưới quán ngon, ăn no rồi lên ngủ.', 'Giường êm hơn chỗ cũ nhiều.', 'Tháng này tăng ca, mệt mà có tiền.'],
+        chiaCaTe: ['Giường còn ấm hơi người ta…', 'Ngủ chung giường lệch ca, kỳ kỳ.'],
+      },
+    },
+
     takeaway: 0.2,                  // khách mua mang về (không ngồi, đi thẳng ra quầy trả tiền)
     // Giây thật
     waitQueue: 9,                    // đứng hàng chờ múc cơm quá lâu thì bỏ đi

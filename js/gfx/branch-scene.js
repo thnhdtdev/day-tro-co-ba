@@ -649,6 +649,25 @@
       P.sign(g, x0, gy - 3, w, 7, SG[0], SG[1], SG[2], mine ? (bl === 3 ? 'CƠM 30K · MỞ CỬA' : 'CƠM BÌNH DÂN 30K') : 'CƠM BÌNH DÂN 25K');
       P.awning(g, x0 - 1, gy + 4, w + 2, '#3d6fa8', '#f4f1ea');
       const cart = mine && DTC.Quan.lv('xe') && !DTC.Quan.cartOut ? DTC.Quan.lv('xe') : 0;   // xe giao cơm đậu trước quán (Bước 5A), đi giao thì vắng
+      const QL = mine && DTC.QuanLau;                                            // lầu ở ghép trên quán (js/systems/quan-lau.js)
+      if (QL && (QL.built || QL.building)) {
+        const uy = gy - 24, d = dark();
+        if (QL.building) {                                                       // đang sửa: bạt xanh, giàn tre
+          R(g, L.x + 3, uy + 1, L.w - 7, 20, '#3d82c8'); for (let yy = uy + 4; yy < uy + 21; yy += 5) R(g, L.x + 3, yy, L.w - 7, 1, '#2a62a0');
+          for (const px of [L.x + 4, L.x + L.w / 2, L.x + L.w - 7]) R(g, Math.round(px), uy - 2, 2, 24, '#c8a060');
+          R(g, L.x + 3, uy + 10, L.w - 7, 1, '#c8a060');
+        } else {
+          const ppl = QL.people, lit = d > 0.5 && DTC.Clock.hour < 22.2 && ppl.some(p => QL.where(p) !== 'work');
+          if (lit) for (let wx = L.x + 6; wx < L.x + L.w - 12; wx += 18) R(g, wx + 1, uy + 4, 8, 10, '#ffd98a');
+          R(g, L.x + 4, uy + 14, L.w - 10, 1, '#d8d4cc');                       // dây phơi trước ban công
+          ppl.slice(0, 7).forEach((p, i) => { const cx = L.x + 7 + i * 10; R(g, cx, uy + 15, 6, 2, p.look.topColor || '#3d6fa8'); R(g, cx + 1, uy + 17, 4, 3, p.look.topColor || '#3d6fa8'); });
+          if (QL.emptyBeds) {                                                    // bảng CÒN GIƯỜNG treo lan can
+            const bx = L.x + L.w - 34;
+            R(g, bx, uy + 14, 26, 6, '#8a2f2a'); R(g, bx + 1, uy + 15, 24, 4, '#c8443a');
+            g.font = '5px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#fff4d8'; g.fillText('CÒN GIƯỜNG', bx + 13, uy + 19);
+          }
+        }
+      }
       if (!open) { P.shutter(g, x0, iy, w, D.floorY - iy); if (cart) DTC.QuanArt.cartArt(g, x0 + 3, D.floorY, cart); return; }
       // trong quán: tường kem, ốp gạch xanh chân tường, đèn tuýp; tủ cơm kính có viền, nồi cơm inox, bàn inox ghế nhựa
       const fy = D.floorY, k = DTC.CafeArt.kit;

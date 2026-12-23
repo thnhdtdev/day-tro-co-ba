@@ -186,6 +186,9 @@
     }
   }
 
+  const onLau = () => !!(DTC.QuanLauScene && DTC.QuanLauScene.on);   // đang xem lầu ở ghép (js/gfx/quan-lau-scene.js): quán vẫn chạy, không vẽ, không bấm
+  // Người hỏi ở lầu đứng đợi ngoài cửa (bên trái cửa, trên vỉa hè; js/systems/quan-lau.js)
+  function lauSpots() { return DTC.QuanLau && DTC.QuanLau.built ? DTC.QuanLau.asks.map((c, i) => ({ c, x: 200 - i * 13, y: 202 })) : []; }
   // Người xin làm quán đứng đợi ngoài cửa (bên phải cửa, trên vỉa hè)
   function candSpots() {
     if (!DTC.Hire || !DTC.Hire.ready || !DTC.Quan.own) return [];
@@ -329,7 +332,7 @@
   let roomCv = null, roomKey = '';
   const levels = () => Object.fromEntries(DTC.Quan.ups.map(it => [it.id, DTC.Quan.lv(it.id)]));
   function roomFor() {
-    const lv = levels(), key = JSON.stringify(lv);
+    const lv = Object.assign(levels(), { lau: DTC.QuanLau ? (DTC.QuanLau.built ? 2 : DTC.QuanLau.building ? 1 : 0) : 0 }), key = JSON.stringify(lv);
     if (key !== roomKey) { roomKey = key; roomCv = A().room(lv); }
     return roomCv;
   }
@@ -512,6 +515,7 @@
 
   // ----- Vẽ -----
   function drawBase(g) {
+    if (onLau()) return;
     R(g, -400, -200, W + 800, 600, '#2b2228');
     if (!DTC.state || !DTC.Quan.own) return;
     ensure();
@@ -521,6 +525,7 @@
     A().wallAnim(g, lv, DTC.Quan.open());
   }
   function drawMid(g) {
+    if (onLau()) return;
     if (!DTC.state || !DTC.Quan.own) return;
     const list = [], lb = DTC.Quan.lv('ban');
     for (const t of active()) {
@@ -553,6 +558,7 @@
       if (don.on && DTC.QuanStaff.get('q-don')) { const x = DTC.QuanStaff.get('q-don'); list.push({ y: don.y, f: () => DTC.Sprites.draw(g, x.look, don.x, don.y + (don.state === 'work' ? 1 : 0), don.dir, don.frame, 'vui') }); }
     }
     // Người xin làm quán: đứng đợi ngoài cửa (vỉa hè), cặp trên đầu
+    lauSpots().forEach(({ c, x, y }) => list.push({ y, f: () => { DTC.Sprites.draw(g, c.look, x, y, 'up', 0, 'binh'); DTC.QuanLauScene.bedBadge(g, x, y - 38 + Math.round(Math.sin(performance.now() / 250 + x))); } }));
     candSpots().forEach(({ c, x, y }) => list.push({ y, f: () => { DTC.Sprites.draw(g, c.look, x, y, 'up', 0, 'binh'); DTC.HireScene.badge(g, x - 3, y - 38 + Math.round(Math.sin(performance.now() / 250 + x)), !!c.known); } }));
     list.push({ y: me.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, me.x, me.y + ((home() && ownerT > 0) || me.state === 'pick' ? 1 : 0), me.dir, me.frame, queued().length > (home() ? 3 : 0) ? 'binh' : 'vui') });
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
@@ -573,6 +579,7 @@
     R(g, x + 3, y + 3, 4, 3, '#f4ead2'); R(g, x + 3, y + 4, 4, 1, '#8a7a66');
   }
   function drawTop(g, v) {
+    if (onLau()) return;
     if (!DTC.state || !DTC.Quan.own) return;
     const placed = [], zz = performance.now() / 1000, coin = DTC.ShopScene.coinBubble;
     for (const p of people) {
@@ -627,6 +634,7 @@
   }
   function outline(g, x, y, w, h, c) { R(g, x, y, w, 1, c); R(g, x, y + h - 1, w, 1, c); R(g, x, y, 1, h, c); R(g, x + w - 1, y, 1, h, c); }
   function overlay(g) {
+    if (onLau()) return;
     if (!DTC.state || !DTC.Quan.own || !arrange) return;
     const L = Q().layout, Qn = DTC.Quan, [fx, fy, fw, fh] = L.foot;
     // Khu đặt bàn, khu chừa
@@ -730,8 +738,12 @@
     // không có việc gì thì bấm một món (bàn, bếp, tủ, quầy…) mở bảng Nâng cấp món đó (js/ui/quan-panel.js)
     tap(x, y) {
       if (!DTC.Quan.inside) return false;
+      if (onLau()) return false;
       if (arrange) return true;                       // đang bố trí: bấm không múc / thu / dọn
       ensure();
+      if (DTC.QuanLau && DTC.QuanLau.built && x >= 348 && x <= 384 && y >= 4 && y <= 42) { DTC.Sound.play('click'); DTC.QuanLauScene.setOn(true); return true; }   // cửa cầu thang lên lầu
+      const la = lauSpots().find(o => Math.abs(o.x - x) <= 7 && y >= o.y - 30 && y <= o.y + 1);
+      if (la) { DTC.Sound.play('click'); DTC.QuanPanel.open('lau', la.c.id); return true; }
       const hit = p => Math.abs(p.x - x) <= 8 && y >= p.y - 46 && y <= p.y + 2;
       const cd = candSpots().find(o => Math.abs(o.x - x) <= 7 && y >= o.y - 30 && y <= o.y + 1);
       if (cd) { DTC.Sound.play('click'); DTC.HireCard.open(cd.c.pid, cd.c.role); return true; }

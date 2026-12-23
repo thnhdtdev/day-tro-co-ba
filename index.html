@@ -88,6 +88,7 @@
       <!-- Thanh dưới khi đang trong quán theo khu (js/ui/quan-panel.js) -->
       <nav id="quan-bar">
         <button id="btn-quan-out" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Ra ngoài</span></button>
+        <button id="btn-quan-lau" class="nav-btn" type="button" hidden><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Lên lầu</span><span id="quan-lau-dot" class="dot" hidden>0</span></button>
         <button id="btn-quan-kho" class="nav-btn" type="button"><span class="px-icon coin" aria-hidden="true"></span><span class="nav-label">Nhập hàng</span><span id="quan-dot" class="dot" hidden>0</span></button>
         <button id="btn-quan-up" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span></button>
         <button id="btn-quan-bo" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Bố trí</span></button>
@@ -363,6 +364,7 @@
       'js/systems/locals.js',
       'js/systems/quan.js',
       'js/systems/quan-staff.js',
+      'js/systems/quan-lau.js',
       'js/systems/cafe.js',
       'js/systems/cafe-staff.js',
       'js/systems/cantin.js',
@@ -418,6 +420,8 @@
       'js/gfx/branch-scene.js',
       'js/gfx/quan-art.js',
       'js/gfx/quan-scene.js',
+      'js/gfx/quan-lau-art.js',
+      'js/gfx/quan-lau-scene.js',
       'js/gfx/plant-art.js',
       'js/gfx/cafe-art.js',
       'js/gfx/cafe-lau-art.js',

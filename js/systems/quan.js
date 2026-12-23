@@ -123,7 +123,7 @@
       const Q = this.data, f = Q.flow.find(x => h >= x[0] && h < x[1]);
       if (!f || !this.open(h)) return 0;
       const part = DTC.Props.has(Q.prop) ? DTC.Props.of(Q.prop) : null, n = Math.max(0, (part ? Object.keys(part.tenants || {}).length : 0) - this.planCount);   // người bao cơm tháng đã có phần riêng
-      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss) * this.tabMood * this.modMul * this.luaMul;
+      return f[2] * (1 + Q.tenantMul * n) * (1 + this.fx.fame / 100) * (1 - Q.layout.hotLoss * this.hotShare) * (1 - this.trashLoss) * this.tabMood * this.modMul * this.luaMul * (DTC.QuanLau ? DTC.QuanLau.eatMul : 1);   // người ở lầu ăn cơm dưới quán
     },
 
     // ----- Rác dưới sàn: state.quan.trash = [[x, y, kiểu]] (js/gfx/quan-scene.js xả, nhặt) -----
@@ -194,6 +194,8 @@
       if (DTC.state.money < next.price) return { ok: false, why: 'money', next };
       return { ok: true, next };
     },
+    // Tiền của quán mà không tính vào lời lỗ tháng (hùn chị Lụa): bỏ vốn sửa lầu, tiền giường lầu ở ghép (js/systems/quan-lau.js)
+    addOther(amount, text, merge) { capital = true; DTC.Economy.add(amount, text, 'quan', !!merge, this.data.prop); capital = false; },
     upgrade(id) {
       const c = this.canUp(id);
       if (!c.ok) return false;

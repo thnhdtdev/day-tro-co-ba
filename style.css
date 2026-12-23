@@ -1513,3 +1513,7 @@ button.sd-card:hover { border-color: #b98a4f; }
 #cafe .q-rules .pill.off { opacity: 0.5; }
 #cafe .q-rule-name { min-width: calc(var(--u) * 16px); font-weight: bold; color: #5a4636; }
 #cafe .q-rule-note { display: block; font-size: calc(var(--u) * 3px); color: #8a6d55; }
+/* Lầu ở ghép trên quán cơm (js/ui/quan-panel.js tab Lầu) */
+#quan .lau-h { margin: calc(var(--u) * 3px) 0 calc(var(--u) * 1px); font-size: calc(var(--u) * 4.4px); }
+#quan .lau-pic { width: calc(var(--u) * 13px); height: calc(var(--u) * 13px); overflow: hidden; }
+#quan .lau-btns { display: flex; flex-direction: column; gap: calc(var(--u) * 1px); flex: none; }

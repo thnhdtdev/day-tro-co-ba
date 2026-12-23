@@ -64,7 +64,7 @@
     if (lv.trangtri < 2) { k.box(g, 202, 12, 20, 12, k.PW, { noHi: true }); R(g, 203, 13, 18, 10, '#9ac0d8'); R(g, 203, 13, 18, 2, '#c4dcea'); R(g, 203, 18, 18, 5, '#6a9a5a'); R(g, 206, 16, 6, 3, '#5a8a4a'); R(g, 215, 14, 3, 3, '#f2d36b'); }
     // gian bên phải: hai cửa sổ song sắt nhìn ra hẻm, cột ngăn hai gian
     R(g, 257, 6, 8, FLOOR_Y - 6, '#5a4a3a'); R(g, 258, 6, 6, FLOOR_Y - 6, '#d9cdb6'); R(g, 258, 6, 1, FLOOR_Y - 6, '#efe6d2'); R(g, 263, 6, 1, FLOOR_Y - 6, '#b5a88f');
-    for (const x of [286, 350]) {
+    for (const x of lv.lau ? [286] : [286, 350]) {   // có lầu ở ghép: cửa sổ phải thành cửa cầu thang (js/gfx/quan-lau-art.js stairsDoor)
       k.box(g, x, 10, 32, 18, k.PW, { noHi: true });
       R(g, x, 10, 32, 18, '#bfe0ea'); R(g, x, 10, 32, 2, '#d8eef4'); R(g, x, 21, 32, 7, '#9ccbd6');
       for (let tx = x + 1; tx < x + 31; tx += 7) R(g, tx, 18 - Math.floor(hash(tx) * 3), 6, 4, hash(tx * 3) > 0.5 ? '#86c09a' : '#9ccca8');   // cây ngoài hẻm
@@ -357,6 +357,7 @@
     rua(g, lv.rua);
     trangtri(g, lv.trangtri);
     thungrac(g, lv.thungrac || 0);
+    if (lv.lau && DTC.QuanLauArt) DTC.QuanLauArt.stairsDoor(g, lv.lau);
     return c;
   }
 
