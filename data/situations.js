@@ -518,7 +518,7 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'ch-chuyen', title: 'Xin qua căn hộ', who: 'any', scheduled: true, unlock: 'canHo',
+    id: 'ch-chuyen', title: 'Xin qua căn hộ', who: 'any', scheduled: true, still: 'Apts', unlock: 'canHo',
     say: '{ai} ở {phong} thấy chật quá, nhà sắp đông người. Thấy {canHo:ten} đang trống, {ai} hỏi qua thuê, giá {canHo:gia} mà xin bớt 10% vì là người quen.',
     choices: [
       { label: 'Cho qua, giá {canHo:giaMoi}', effects: [{ apt: 'move' }],
@@ -527,7 +527,7 @@ DTC.data.situations = [
     ],
   },
   {
-    id: 'ch-tach', face: 'coBa', title: 'Cô Ba hỏi chuyện căn hộ', who: 'none', scheduled: true, unlock: 'canHo',
+    id: 'ch-tach', face: 'coBa', title: 'Cô Ba hỏi chuyện căn hộ', who: 'none', scheduled: true, still: 'Apts', unlock: 'canHo',
     say: 'Cô Ba gọi: “{canHo:ten} trống hai tháng rồi con. Người tìm căn hộ kén lắm. Hay tách lại hai phòng cho dễ cho thuê, hay giảm giá chút?”',
     choices: [
       { label: 'Tách lại hai phòng', cost: 10000000, effects: [{ apt: 'split' }], result: 'Thợ vô xây lại vách. Tháng sau có lại hai phòng đơn.' },

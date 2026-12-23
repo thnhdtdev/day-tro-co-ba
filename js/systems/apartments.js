@@ -165,6 +165,15 @@
       const rich = D().types.includes(t.type) || st === 'thangChuc';
       return rich && (D().moveStages.includes(st) || t.married || t.name.includes(' và ') || t.type === 'gia-dinh') && t.leavingAt == null && !this.get(t.room);
     },
+    // Căn hộ đã xong, đang trống (không tính căn đang gộp / đang tách)
+    freeApt() { return this.list().find(x => x.stage === 'done' && !DTC.House.get(x.a).tenant) || null; },
+    // Tình huống hẹn trước (still: 'Apts' trong data/situations.js): tới giờ còn đúng hoàn cảnh không, không thì bỏ, không hiện
+    //   ch-chuyen: người đó chưa báo dọn đi, chưa ở căn hộ, và còn căn hộ trống (chưa tách, chưa có người thuê) · ch-tach: căn hộ đó vẫn trống, chưa tách
+    still(x, who) {
+      if (x.id === 'ch-chuyen') return !!who && who.leavingAt == null && !this.get(who.room) && !!this.freeApt();
+      if (x.id === 'ch-tach') { const a = this.get(A().tach); return !!a && a.stage === 'done' && !DTC.House.get(a.a).tenant; }
+      return true;
+    },
     movers() {
       const s = DTC.state, empty = this.list().filter(x => x.stage === 'done' && !DTC.House.get(x.a).tenant);
       if (!empty.length || DTC.Situations.waiting('ch-chuyen')) return;
@@ -207,8 +216,11 @@
       if (!e.apt) return false;
       const s = DTC.state;
       if (e.apt === 'move' && who) {
-        const x = this.list().find(y => y.stage === 'done' && !DTC.House.get(y.a).tenant);
-        if (!x) return true;
+        const x = this.freeApt();
+        if (!x) {                                          // mở lại ván giữa chừng mà căn hộ đã tách / có người: báo, không đổi gì
+          if (ctx) ctx.result = 'Căn hộ không còn trống (đang tách lại hoặc đã có người thuê). ' + (who.call ? who.call.charAt(0).toUpperCase() + who.call.slice(1) : 'Họ') + ' đành ở lại phòng cũ.';
+          return true;
+        }
         const from = who.room;
         DTC.House.get(from).tenant = null;
         DTC.House.get(x.a).tenant = who.id;
@@ -231,7 +243,8 @@
     },
     // Chữ cho tình huống: {canHo:ten} {canHo:gia} {canHo:giaMoi}
     text(f) {
-      const x = this.get(A().tach) || this.list().find(y => y.stage === 'done' && !DTC.House.get(y.a).tenant) || this.list()[0];
+      const t = this.get(A().tach);
+      const x = (t && t.stage === 'done' && !DTC.House.get(t.a).tenant ? t : null) || this.freeApt() || t || this.list()[0];
       if (!x) return '';
       if (f === 'ten') return this.label(x.a);
       const fair = DTC.House.fairPrice(x.a);
