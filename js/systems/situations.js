@@ -19,6 +19,8 @@
   const byId = id => DATA().find(x => x.id === id);
 
   // ----- Ai liên quan -----
+  // Tình huống hẹn trước có still: 'Mô-đun' → tới giờ hỏi DTC[Mô-đun].still(sit, who) còn đúng hoàn cảnh không (vd căn hộ đã tách thì thôi)
+  function stillOk(sit, who) { const M = sit.still && DTC[sit.still]; return !M || !M.still || M.still(sit, who) !== false; }
   function candidates(sit) {
     const s = DTC.state, all = DTC.Tenants.list().filter(t => t.leavingAt == null);
     const [kind, arg] = (sit.who || 'none').split(':');
@@ -265,6 +267,7 @@
       if (q.who) {
         const who = DTC.Tenants.get(q.who), other = q.other ? DTC.Tenants.get(q.other) : null;
         if (!who || (q.other && !other)) return false;
+        if (!stillOk(x, who)) return false;
         this.trigger(x, who, other, extra);
         return true;
       }
@@ -272,6 +275,7 @@
       const list = candidates(x);
       if (!list.length) return false;
       const who = list[0] === null ? null : U.pick(list);
+      if (!stillOk(x, who)) return false;
       this.trigger(x, who, null, extra);
       return true;
     },
