@@ -5,6 +5,7 @@
 //   Tiền: mỗi ly bán vào sổ nhóm 'quan' (gộp dòng trong ngày), vốn pha chế trừ lúc bán (không tự nhập hàng).
 //   Bước 6B: nâng cấp từng món (data/cafe.js up, Cafe.fx / canUp / upgrade), bàn rời kéo giữa 6 ô (Cafe.tables / slotOf / move),
 //   gác xép cho thuê theo giờ (fx.rooms, js/gfx/cafe-scene.js), trời nóng tháng 4–7 (Cafe.hotMul), tiền tháng wifi / điện (month:end).
+//   Hạng quán 1–5 (data/cafe.js rank, Cafe.rank / rankInfo / rankCheck, 'cafe:rank', state.cafe.rankSeen): cấp có `rank` phải đủ hạng mới nâng (canUp why 'rank').
 // state.cafe = { id: null | 'sach', shelf (giữ kệ sách), since (tháng sang), asks, askedM, gone, seenSince, up { món: cấp }, layout { bàn rời: ô } | null,
 //                day: { n (ly / món), guests (lượt khách ngồi), rev, cost, full (bỏ đi vì kín chỗ), wait (chờ lâu bỏ đi), pin, on (bị ồn về sớm),
 //                       more, moreMiss, nhacOk, nhacBuc, take (mang đi), shut (khách gặp cửa đóng), wifi (than wifi chậm), gac (lượt thuê gác), gacRev },
@@ -416,9 +417,27 @@
     canUp(id) {
       const it = this.upItem(id), n = this.lv(id), next = it && it.levels[n + 1];
       if (!next) return { ok: false, why: 'max' };
+      if ((next.rank || 0) > this.rank) return { ok: false, why: 'rank', next, rank: next.rank };   // cần hạng quán
       if ((next.need || 0) > S().total.n) return { ok: false, why: 'need', next, need: next.need };
       if (DTC.state.money < next.price) return { ok: false, why: 'money', next };
       return { ok: true, next };
+    },
+    // ----- Hạng quán (data/cafe.js rank): 1–5 theo số cấp đã nâng và số món đã bán -----
+    get rank() {
+      if (!this.own) return 0;
+      const R = D().rank, up = this.upCount, n = S().total.n;
+      let r = 1;
+      for (let i = 1; i < R.length; i++) if (up >= R[i].up && n >= R[i].n) r = i + 1; else break;
+      return r;
+    },
+    rankInfo(r = this.rank) { return D().rank[r - 1] || null; },
+    // Lên hạng thì báo 'cafe:rank' (state.cafe.rankSeen: hạng đã báo; ván cũ ghi lặng lẽ)
+    rankCheck(quiet) {
+      const p = DTC.state && DTC.state.cafe;
+      if (!p || !p.id) return;
+      const r = this.rank;
+      if (p.rankSeen == null || quiet) { p.rankSeen = Math.max(p.rankSeen || 0, r); return; }
+      if (r > p.rankSeen) { p.rankSeen = r; DTC.emit('cafe:rank', { rank: r, name: this.rankInfo(r).name }); }
     },
     upgrade(id) {
       const c = this.canUp(id);
@@ -428,6 +447,7 @@
       S().up[id] = this.lv(id) + 1;
       tablesKey = '';
       DTC.emit('cafe:upgrade', { id, lv: this.lv(id) });
+      this.rankCheck();
       return true;
     },
     monthEnd() {
@@ -614,7 +634,7 @@
       const p = S(), Q = D();
       if (p.id || DTC.state.money < Q.buy.price) return false;
       DTC.Economy.add(-Q.buy.price, 'Sang tiệm sách ông Khải làm cà phê sách', 'quan', false, Q.prop);
-      Object.assign(p, { id: 'sach', shelf: !!shelf, since: DTC.state.time.m, khaiGone: !shelf });
+      Object.assign(p, { id: 'sach', shelf: !!shelf, since: DTC.state.time.m, khaiGone: !shelf, rankSeen: 1 });
       tablesKey = '';
       DTC.emit('cafe:buy', { shelf: !!shelf });
       return true;
@@ -647,6 +667,7 @@
       const hop = p.id && p.coHoa ? Math.round(p.day.guests * D().sits.coHoa.share) : 0;   // cơm hộp cô Hoa bán hôm qua: chia phần
       if (p.mods) p.mods = p.mods.filter(x => x.until >= dayNo());
       p.day = blankDay();
+      this.rankCheck();
       if (hop) { this.earn(hop * D().sits.coHoa.gain, 'chia tiền cơm hộp cô Hoa (' + hop + ' hộp)', 'coHoa'); }
       this.offerCheck();
     },

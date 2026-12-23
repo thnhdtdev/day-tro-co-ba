@@ -429,6 +429,7 @@ DTC.data.tips = {
       'Chỗ ngồi là tiền: ngồi lâu mà chưa gọi thêm thì có đồng hồ trên đầu, bấm để nhắc khéo. Kín chỗ thì khách mới tới bỏ về.',
       'Luật quán (bảng Quán): giờ ngồi, sạc pin, mượn sách, mở khuya. Luật gắt thì lời hơn mà có người bực về.',
       'Nhóm ồn, người học cần yên: kéo bàn (Bố trí) tách khu yên lặng với khu nhóm. Có gác xép thì cho nhóm thuê phòng học theo giờ.',
+      'Hạng quán 1–5: nâng đủ cấp (mọi món cộng lại) và bán đủ món thì lên hạng. Gác xép cần hạng 3; máy chiếu, cold brew, tranh mặt tiền cần hạng 4; phòng họp, lò nướng, chữ đồng cần hạng 5.',
       'Mùa: nhập học tháng 8–9 đông, mùa thi tháng 12 và 6 kín chỗ, ngồi lâu nhất; hè tháng 6–7 vắng một nửa; Tết gần như không ai.',
       'Người làm: Thu ngân, Pha chế, Phục vụ, Dọn bàn. Có Thu ngân + Pha chế đi làm thì mình đi vắng quán vẫn bán (ít hơn lúc mình đứng). Sinh viên trong dãy có khi xin làm thêm, nghỉ mùa thi với hè.',
       'Có quán thì Cô Ba giao Việc ở quán: xem khung Cô Ba giao hay Quản lý → Nhiệm vụ.',
