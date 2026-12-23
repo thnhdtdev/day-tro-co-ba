@@ -1,5 +1,5 @@
 // Cây trồng chậu (quán cà phê sách tầng trệt, tầng 2…): DTC.PlantArt.draw(g, kiểu, x, y, chậu, lật) vẽ cây có chậu, (x, y) = giữa đáy chậu, bóng dưới chậu.
-//   kiểu: lato (phát tài lá to) · cao (bàng Singapore thân gỗ) · bui (trầu bà rủ) · luoiho (lưỡi hổ viền vàng) · nho (sen đá chậu nhỏ)
+//   kiểu: lato (phát tài lá to) · cao (bàng Singapore thân gỗ) · bui (trầu bà rủ) · luoiho (lưỡi hổ viền vàng) · nho (sen đá chậu nhỏ) · buinho (trầu bà chậu nhỏ, mặt tiền)
 //   chậu: dat (đất nung) · trang (sứ) · xam (xi măng) · may (giỏ mây).
 //   Lá vẽ theo hình giọt (leaf): viền tối, phía trên-trái sáng, vệt bóng, gân giữa; cây dựng một lần rồi nhớ canvas (cache).
 (function () {
@@ -83,6 +83,11 @@
     // Sen đá chậu nhỏ (bậu cửa sổ)
     nho: { pot: [5, 4, 4], draw(G) {
       for (const [x, y, a, l, w] of [[-1, 0, -50, 4, 3], [1, 0, 50, 4, 3], [0, 0, 0, 5, 4]]) leaf(G, x, y, a, l, w, { round: true });
+    } },
+    // Trầu bà chậu nhỏ (mặt tiền nhìn xa, bậu ban công): như bui mà nhỏ cỡ một nửa
+    buinho: { pot: [5, 4, 4], draw(G) {
+      const L = [[-1, 0, -40, 4, 4, 1], [1, 0, 40, 4, 4, 1], [-3, 1, -150, 3, 3, 1], [3, 1, 150, 3, 3, 1], [-1, -2, -25, 4, 3], [1, -2, 28, 4, 3], [0, -3, 0, 4, 3]];
+      for (const [x, y, a, l, w, d] of L) leaf(G, x, y, a, l, w, { round: true, dark: !!d });
     } },
     // Lưỡi hổ: lá thẳng dài nhọn viền vàng
     luoiho: { pot: [9, 7, 7], draw(G) {
