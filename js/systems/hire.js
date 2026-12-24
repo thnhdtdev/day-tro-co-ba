@@ -21,6 +21,8 @@
 //   (js/gfx/cafe-scene.js). shopOf(role) gom quán theo tiền tố mã ('q-' / 'c-' / 'v-'); isQ = mọi vị trí quán theo khu.
 // Căn tin văn phòng (Bước 7C): 'v-thu' / 'v-bar' / 'v-bep' / 'v-don' ở state.cantin.staff (js/systems/cantin-staff.js); Bếp mở khi có bếp (staff.roleOpen);
 //   kênh tìm ra người giỏi dễ hơn (rollTier dời data/cantin.js staff.hireShift điểm Tập sự sang Giỏi / Cao thủ).
+// Quán ốc chú Hai (KICH-BAN-QUAN-OC.md Bước 3): 'o-ban' / 'o-don' / 'o-nuong' / 'o-bep' ở state.oc.staff (js/systems/oc-staff.js), chỉ khi hùn;
+//   người xin việc đứng đợi trên vỉa hè quán (js/gfx/oc-scene.js), sổ tiền dãy Trọ Xanh.
 // Sự kiện: hire:change · hire:arrive { cand } · hire:leave { cand } · hire:take { cand, role, sour } · hire:up { role, person }
 (function () {
   const U = DTC.util;
@@ -39,6 +41,7 @@
     'q-': () => ({ staff: DTC.QuanStaff, shop: DTC.Quan, label: 'quán cơm', group: 'quan' }),
     'c-': () => ({ staff: DTC.CafeStaff, shop: DTC.Cafe, label: 'cà phê sách', group: 'cafe' }),
     'v-': () => ({ staff: DTC.CantinStaff, shop: DTC.Cantin, label: 'căn tin', group: 'cantin' }),
+    'o-': () => ({ staff: DTC.OcStaff, shop: DTC.Oc, label: 'quán ốc', group: 'oc' }),
   };
   const shopOf = role => (typeof role === 'string' && SHOPS[role.slice(0, 2)] ? SHOPS[role.slice(0, 2)]() : null);
   const isQ = role => !!shopOf(role);
@@ -104,6 +107,7 @@
     get quanRoles() { return D().roles.filter(r => groupOf(r.id) === 'quan' && this.open(r.id)).map(r => r.id); },
     get cafeRoles() { return D().roles.filter(r => groupOf(r.id) === 'cafe' && this.open(r.id)).map(r => r.id); },
     get cantinRoles() { return D().roles.filter(r => groupOf(r.id) === 'cantin' && this.open(r.id)).map(r => r.id); },
+    get ocRoles() { return D().roles.filter(r => groupOf(r.id) === 'oc' && this.open(r.id)).map(r => r.id); },
     // Người đang làm ở vị trí
     worker(id) { const sh = shopOf(id); return sh ? sh.staff.get(id) : id === 'tiem' ? DTC.Shop.staff : DTC.Staff.get(id); },
     baseWage(id) { const sh = shopOf(id); return sh ? sh.staff.info(id).wage : id === 'tiem' ? DTC.data.shop.staff.wage : DTC.Staff.info(id).wage; },
@@ -180,6 +184,7 @@
     get quanCands() { return this.cands().filter(c => groupOf(c.role) === 'quan'); },
     get cafeCands() { return this.cands().filter(c => groupOf(c.role) === 'cafe'); },
     get cantinCands() { return this.cands().filter(c => groupOf(c.role) === 'cantin'); },
+    get ocCands() { return this.cands().filter(c => groupOf(c.role) === 'oc'); },
     // Người quen ★ đang làm ở đâu đó (tiệm, dãy nào cũng tính)
     employed(k) {
       if (!k) return false;

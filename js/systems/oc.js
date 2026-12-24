@@ -14,12 +14,15 @@
 //              day { groups, n, rev, cost, lost, help, away }, mon { days, groups, n, rev, cost }, total { groups, n, rev }, last (tháng trước: { net, share, rent }) }
 // Thao tác tình huống: { oc: 'hun' | 'thue' | 'cho' }. Chữ: {oc:hun} (tiền hùn) {oc:hunNho} (câu chú nhớ lúc tiễn) {oc:gio}
 // Sự kiện: oc:call { text } · oc:start { mode } · oc:sale { rev } · oc:day · oc:close { h } · oc:month { net, share, rent, days, elec } · oc:chuBay { kind 'warn' | 'shut' } · oc:rep
-//          oc:upgrade { id, lv, by ('me' | 'chu') } · oc:rank { rank, name }
+//          oc:upgrade { id, lv, by ('me' | 'chu') } · oc:rank { rank, name } · oc:chuNghi { why 'ask' | 'me', bep, day } · oc:tired { v }
+//   Bước 3: người làm (js/systems/oc-staff.js, lương trả trong monthEnd trước khi chia lời), vắng chủ có người phụ (awayRate),
+//   chú Hai mệt state.oc.tired 0–100 (data/oc.js chuMet; dayStart tính theo tối qua; chuOff = ngày chú nghỉ, không có phụ bếp thì quán đóng: chuClosed),
+//   mệt trung bình mỗi tháng state.oc.tiredHist (tối đa 6 tháng) cho tình huống chú về quê.
 (function () {
   const U = DTC.util;
   const D = () => DTC.data.oc;
   const S = () => DTC.state.oc;
-  const blankDay = () => ({ groups: 0, n: 0, rev: 0, cost: 0, lost: 0, help: 0, away: 0, sea: 0, het: 0, outAt: null, dead: 0, bought: 0 });
+  const blankDay = () => ({ groups: 0, n: 0, rev: 0, cost: 0, lost: 0, help: 0, away: 0, sea: 0, het: 0, outAt: null, dead: 0, bought: 0, openH: 0, inH: 0 });
   const blankMon = () => ({ days: 0, groups: 0, n: 0, rev: 0, cost: 0 });
   const dayNo = () => DTC.state.time.m * DTC.CONFIG.time.daysPerMonth + DTC.state.time.day;
   const BASE_HPS = () => { const T = DTC.CONFIG.time; return (T.dayTo - T.dayFrom) / T.secPerDay; };   // ngoài cảnh quán: giờ game mỗi giây (module này nhận dt game)
@@ -33,7 +36,8 @@
       s.oc = { mode: null, since: null, paid: 0, close: 22, farewellM: null, called: false, callM: null, comeAt: null, askM: null, asks: 0,
         rep: D().rep.start, shutUntil: null, c24: 0, day: blankDay(), mon: blankMon(), total: { groups: 0, n: 0, rev: 0 }, last: null, hinted: false, up: {}, rankSeen: null,
         layout: null, rels: {}, pairM: {}, vui: {}, buddy: {},
-        menu: null, buy: D().stock.start, lots: [], guM: {}, prev: null };
+        menu: null, buy: D().stock.start, lots: [], guM: {}, prev: null,
+        tired: D().chuMet.start, chuOff: null, tiredSum: 0, tiredN: 0, tiredHist: [] };
       awayAcc = 0; openedToday = false;
     },
     afterLoad(s) {
@@ -54,6 +58,9 @@
       if (!p.lots) { p.lots = []; if (p.mode === 'hun') this.restock(true); }
       for (const k of ['sea', 'het', 'dead', 'bought']) if (p.day[k] == null) p.day[k] = 0;
       if (p.day.outAt === undefined) p.day.outAt = null;
+      // Bước 3: chú Hai mệt
+      if (p.tired == null) { p.tired = D().chuMet.start; p.chuOff = null; p.tiredSum = 0; p.tiredN = 0; p.tiredHist = []; }
+      for (const k of ['openH', 'inH']) if (p.day[k] == null) p.day[k] = 0;
       if (p.rankSeen == null && p.mode) this.rankCheck(true);
       // Ván cũ đã tiễn chú Hai trước khi có quán ốc: coi như tiễn từ đủ lâu, tháng này chú gọi
       const b = s.branch;
@@ -88,9 +95,13 @@
     get closeHour() { return this.thue ? D().rentClose : S().close; },
     get hours() { return [D().open, this.closeHour]; },
     get shut() { return this.ready && S().shutUntil != null && dayNo() <= S().shutUntil; },
-    open(h = DTC.Clock.hour) { return this.own && h >= D().open && h < this.closeHour && !this.shut; },
+    // Chú Hai nghỉ tối nay (hùn) · không có phụ bếp tới thì quán đóng · quán nghỉ hôm nay (chú Bảy bắt nghỉ hoặc chú nghỉ không ai đứng bếp)
+    get chuOff() { return this.hun && S().chuOff === dayNo(); },
+    get chuClosed() { return this.chuOff && !(DTC.OcStaff && DTC.OcStaff.present('o-bep')); },
+    get closedToday() { return this.shut || this.chuClosed; },
+    open(h = DTC.Clock.hour) { return this.own && h >= D().open && h < this.closeHour && !this.closedToday; },
     // Giờ chú bày bàn ghế ra (sớm nửa tiếng) tới lúc dọn xong (trễ nửa tiếng): để vẽ ngoài hẻm
-    setup(h = DTC.Clock.hour) { return this.own && !this.shut && h >= D().open - 0.5 && h < Math.min(24, this.closeHour + 0.4); },
+    setup(h = DTC.Clock.hour) { return this.own && !this.closedToday && h >= D().open - 0.5 && h < Math.min(24, this.closeHour + 0.4); },
     setClose(h) {
       if (!this.hun || !D().closes.includes(h) || S().close === h) return false;
       S().close = h;
@@ -116,7 +127,61 @@
     cartOut(h = DTC.Clock.hour) { return this.fx.cart > 0 && this.open(h) && h < D().cart.back; },
     cartMul(h) { return this.cartOut(h) ? 1 + this.fx.cart : 1; },
     // Mình không đứng quán: hùn thì chú bán × away.mul; một mình chú không kham quá away.cap lượt mỗi giờ (cho thuê cũng vậy)
-    awayRate(h = DTC.Clock.hour) { const A = D().away; return Math.min(A.cap, this.rate(h) * (this.hun ? A.mul : 1)); },
+    // Vắng chủ: chú bán một mình × away.mul; chạy bàn / dọn rửa cộng thêm (theo sức người làm), mỗi người cũng nâng trần khách chú kham nổi.
+    //   Không có người dọn: vỏ ốc đọng, khách giảm dần trong tối (× 1 − litter × phần tối đã qua). Chú nghỉ: phụ bếp đứng thay × bepMul.
+    //   Chú mệt nấu chậm: trần chia chuCookMul. Cho thuê: chú tự lo, không tính.
+    awayRate(h = DTC.Clock.hour) {
+      const A = D().away;
+      if (!this.hun) return Math.min(A.cap, this.rate(h));
+      const W = D().staff.away, St = DTC.OcStaff, e = id => (St ? Math.min(1, St.eff(id)) : 0);
+      let mul = A.mul + W.ban * e('o-ban') + W.don * e('o-don');
+      let cap = A.cap + W.cap.ban * e('o-ban') + W.cap.don * e('o-don') + W.cap.bep * e('o-bep') + W.cap.nuong * e('o-nuong');
+      if (!e('o-don')) mul *= 1 - W.litter * clamp((h - D().open) / Math.max(1, this.closeHour - D().open), 0, 1);
+      if (this.chuOff) mul *= W.bepMul * e('o-bep');
+      cap /= this.chuCookMul;
+      return Math.min(cap, this.rate(h) * mul);
+    },
+    // ----- Chú Hai mệt (Bước 3, data/oc.js chuMet) -----
+    get tired() { return this.ready && this.hun ? S().tired : 0; },
+    // Chú nấu chậm khi mệt từ slow: × (1 + slowMax) lúc 100
+    get chuCookMul() { const C = D().chuMet, t = this.tired; return t > C.slow ? 1 + C.slowMax * (t - C.slow) / (100 - C.slow) : 1; },
+    get tiredLevel() { const t = this.tired, C = D().chuMet; return t >= C.ask ? 'met' : t >= C.slow ? 'duoi' : t >= 35 ? 'thuong' : 'khoe'; },
+    // Mệt trung bình mấy tháng gần đây (tháng này tính tới hôm nay)
+    get tiredAvg() { const p = S(), L = (p.tiredHist || []).slice(-3); const all = p.tiredN ? L.concat([p.tiredSum / p.tiredN]) : L; return all.length ? all.reduce((a, b) => a + b, 0) / all.length : p.tired; },
+    // Cho chú nghỉ: trước giờ dọn hàng thì tối nay, đang bán rồi thì tối mai. Trả ngày chú nghỉ.
+    restChu() {
+      if (!this.hun) return null;
+      const p = S(), d = DTC.Clock.hour < D().open - 0.5 ? dayNo() : dayNo() + 1;
+      if (p.chuOff === d) return d;
+      p.chuOff = d;
+      DTC.emit('oc:chuNghi', { why: 'me', bep: !!(DTC.OcStaff && DTC.OcStaff.present('o-bep')), day: d - dayNo() });
+      if (d === dayNo() && this.chuClosed && DTC.OcStaff) DTC.OcStaff.closeToday();
+      return d;
+    },
+    // Mỗi sáng: mệt theo tối qua (y = p.day tối qua, gọi trước khi xoá)
+    tiredDay(y) {
+      const p = S(), C = D().chuMet, St = DTC.OcStaff;
+      if (!this.hun) return;
+      const wasOff = p.chuOff === dayNo() - 1;
+      let d;
+      if (wasOff || !y.openH) d = C.off;
+      else {
+        d = C.close[y.close || this.closeHour] || 0;
+        if (y.groups > C.busyAt) {
+          const share = id => { const x = St && St.get(id); return x && x.wasOn ? Math.min(1, St.eff(id) || DTC.Hire.eff(x.tier)) : 0; };
+          const me = Math.min(1, (y.inH || 0) / Math.max(0.5, y.openH));
+          const help = Math.min(1, C.help.me * me + C.help.ban * share('o-ban') + C.help.don * share('o-don') + C.help.bep * share('o-bep'));
+          d += C.busy * Math.min(1, (y.groups - C.busyAt) / C.busyAt) * (1 - help);
+        }
+      }
+      p.tired = clamp(Math.round((p.tired + d) * 10) / 10, 0, 100);
+      p.tiredSum += p.tired; p.tiredN++;
+      DTC.emit('oc:tired', { v: p.tired });
+      if (p.chuOff !== dayNo() && !this.shut && p.tired >= C.ask && Math.random() < C.askP) {
+        p.chuOff = dayNo();
+        DTC.emit('oc:chuNghi', { why: 'ask', bep: !!(St && St.present('o-bep')), day: 0 });
+      }
+    },
     // Lượt khách ước mỗi tối (trời khô) nếu đứng quán từ lúc mở tới lúc đóng
     get perNight() {
       const C = D().cart.back, cart = this.fx.cart;
@@ -287,7 +352,10 @@
     note(k, n = 1) { const d = S().day; d[k] = (d[k] || 0) + n; },
     // Mình không đứng cảnh quán: chú Hai bán một mình (cho thuê: chú bán, mình chỉ đếm)
     update(dt) {
-      if (!this.own || this.inside || !this.open()) return;
+      if (!this.own || !this.open()) return;
+      const hh = BASE_HPS() * dt, d = S().day;
+      d.openH += hh; d.close = this.closeHour;
+      if (this.inside) { d.inH += hh; return; }
       if (!openedToday) { openedToday = true; S().mon.days++; }
       awayAcc += this.awayRate() * BASE_HPS() * dt;
       while (awayAcc >= 1) {
@@ -303,6 +371,7 @@
       if (!this.ready) return;
       const p = S();
       p.prev = p.mode ? { outAt: p.day.outAt, het: p.day.het, sea: p.day.sea, dead: p.day.dead, groups: p.day.groups, buy: p.buy, left: this.seaLeft } : null;
+      this.tiredDay(p.day);
       p.day = blankDay(); openedToday = false; awayAcc = 0;
       if (this.usesStock) this.restock();
       if (p.shutUntil != null && dayNo() > p.shutUntil) { p.shutUntil = null; if (this.own) DTC.emit('oc:chuBay', { kind: 'reopen' }); }
@@ -348,6 +417,7 @@
     still(sit) { return sit.id !== 'oc-chu-hai-ve' || !S().mode; },
     sitEffect(e, who, ctx) {
       if (!e.oc) return false;
+      if (e.oc === 'lamThem' || e.oc === 'khongLamThem') return DTC.OcStaff.sitEffect(e, who, ctx);
       const p = S();
       if (e.oc === 'hun') {
         if (!this.start('hun')) {
@@ -362,6 +432,7 @@
       if (f === 'hun') return U.moneyShort(this.hunPrice);
       if (f === 'hunNho') return this.hunPrice < D().hun ? ' Hồi đó con tiễn chú đàng hoàng, chú nhớ, nên con hùn ' + U.moneyShort(this.hunPrice) + ' thôi.' : '';
       if (f === 'gio') return this.closeHour + 'h';
+      if (f === 'viec' || f === 'tien') return DTC.OcStaff.text(f);
       return '';
     },
 
@@ -516,11 +587,13 @@
     },
 
     // ----- Cuối tháng: chia lời / tiền chỗ, giờ đóng cửa → người thuê, chú Bảy -----
-    get monNet() { const m = this.ready ? S().mon : blankMon(); return m.rev - m.cost - (this.hun && m.days ? this.monthly : 0); },
+    // Lời tháng này: bán − vốn (đã gồm lương đã trả) − tiền điện − lương người làm còn nợ tới hôm nay
+    get monNet() { const m = this.ready ? S().mon : blankMon(); return m.rev - m.cost - (this.hun && m.days ? this.monthly : 0) - (this.hun && DTC.OcStaff ? DTC.OcStaff.owed : 0); },
     get share() { return this.hun ? Math.max(0, Math.round(this.monNet / 2 / 1000) * 1000) : 0; },
     monthEnd() {
       if (!this.own) return;
-      const p = S(), Q = D(), days = p.mon.days, net = this.monNet;
+      const p = S(), Q = D(), days = p.mon.days, net = this.monNet;   // net đã trừ lương; pay() cộng lương vào p.mon.cost
+      const wage = this.hun && DTC.OcStaff ? DTC.OcStaff.pay() : 0;
       let share = 0, rent = 0;
       const elec = this.hun && days ? this.monthly : 0;
       if (elec) DTC.Economy.add(-elec, Q.short + ': tiền điện tủ bia, bể, đèn, loa', 'quan', false, Q.prop);
@@ -529,7 +602,7 @@
       const fx = Q.closeFx[this.closeHour];
       if (days > 0 && fx && fx.hood && DTC.Hood) DTC.Hood.shift(fx.hood, 'quán ốc mở tới khuya');
       p.c24 = days > 0 && this.closeHour >= 24 ? p.c24 + 1 : 0;
-      p.last = { net, share, rent, days, n: p.mon.n, close: this.closeHour, elec };
+      p.last = { net, share, rent, days, n: p.mon.n, close: this.closeHour, elec, wage };
       DTC.emit('oc:month', p.last);
     },
     monthStart() {
@@ -541,6 +614,8 @@
         DTC.emit('oc:chuBay', { kind: 'shut', days: B.shutDays });
       } else if (p.c24 === B.warnAt) DTC.emit('oc:chuBay', { kind: 'warn' });
       p.mon = blankMon(); openedToday = false;
+      if (p.tiredN) { p.tiredHist = (p.tiredHist || []).concat([Math.round(p.tiredSum / p.tiredN)]).slice(-6); }
+      p.tiredSum = 0; p.tiredN = 0;
       p.vui = {}; p.pairM = {};
       this.chuUpgrade();
     },

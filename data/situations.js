@@ -790,6 +790,15 @@ DTC.data.situations = [
       { label: 'Để con tính đã', lazy: true, effects: [{ oc: 'cho' }], result: 'Chú Hai cười: “Ừ, con tính đi. Chú ở nhờ nhà cô Tư, tháng sau chú hỏi lại.”' },
     ],
   },
+  // Quán ốc Bước 3: người thuê hẻm 47 / Trọ Xanh xin làm thêm buổi tối (js/systems/oc-staff.js askCheck, { oc: 'lamThem' | 'khongLamThem' })
+  {
+    id: 'oc-lam-them', title: 'Xin làm thêm ở quán ốc', who: 'none', scheduled: true, deadline: 3,
+    say: '{ai} đứng ngó quán ốc một hồi rồi lại gần: “Chủ trọ ơi, tối nào em cũng thấy chú Hai chạy muốn hụt hơi. Quán mình thiếu người {oc:viec}, cho em phụ buổi tối nha? Trừ vô tiền phòng giùm em, chừng {oc:tien} một tháng thôi.”',
+    choices: [
+      { label: 'Nhận, trừ vào tiền phòng', effects: [{ oc: 'lamThem' }], result: '{ai} xắn tay áo: “Tối nay em ra liền!” Chú Hai gật gù: “Có đứa nhỏ phụ, chú đỡ biết bao nhiêu.” Lương trừ vào lời trước khi chia với chú.' },
+      { label: 'Thôi, em nghỉ ngơi đi', lazy: true, effects: [{ oc: 'khongLamThem' }], result: '{ai} gãi đầu: “Dạ, vậy thôi.” Hơi buồn chút.' },
+    ],
+  },
   // ----- Chương 4 Bước 3B: người quen lên quản lý dãy thứ hai (js/systems/away.js offerCheck) -----
   {
     id: 'c4-ngan-quan-ly', face: 'ql', title: 'Bé Ngân xin lên quản lý', who: 'none', scheduled: true,

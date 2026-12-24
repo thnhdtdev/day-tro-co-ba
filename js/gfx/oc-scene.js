@@ -8,6 +8,9 @@
 //   Tiếng quán (Oc.repShift): món ra nhanh lên, chờ lâu / dơ / chú phải làm giùm / khách về vì hết bàn xuống.
 //   Bước 1B: số bàn theo Bàn ghế (Oc.tableCount, thêm bàn giữ nguyên khách đang ngồi), món theo cấp (Oc.pickItem), bia lúc tính tiền (Oc.drinks),
 //   bếp nhanh theo Bếp (fx.cook / batch), gọi thêm (fx.more), ngồi lâu (fx.sit), khen (fx.fast), mưa (Weather.raining). Lúc rảnh bấm đồ trong quán → 'oc:itemTap' { id }.
+//   Bước 3: người làm (js/systems/oc-staff.js) đi lại thật: chạy bàn tự bưng / tính tiền, dọn rửa tự dọn bàn / quét vỏ (mình vẫn làm được, ai tới trước làm),
+//   đứng lò nướng món nướng (chú khỏi nướng chậm), phụ bếp đứng chảo thứ hai; chú Hai nghỉ thì phụ bếp đứng chỗ chú. Mỗi bếp nhận một mẻ (stoves) rồi nấu.
+//   Chú Hai mệt (Oc.chuCookMul) nấu chậm, than. Người xin việc (Hire.ocCands) đứng đợi cuối vỉa hè bên phải, bấm vào là phỏng vấn.
 // Lớp vẽ (place 'oc'): 10 vỉa hè vẽ sẵn · 20 bàn, ghế, người, xe máy (xếp theo y) · 40 phủ tối · 45 dây đèn · 47 mưa · 50 bong bóng, tiền bay, bảng
 (function () {
   const PLACE = 'oc';
@@ -301,102 +304,210 @@
     else pts.push([x, LANE], [x, y]);
     chu.path = pts;
   }
+  // ----- Người làm (Bước 3) -----
+  const OS = () => DTC.OcStaff;
+  const SD = () => Q().staff;
+  const roleData = id => SD().roles.find(r => r.id === id);
+  function walker(id) { return { id, x: 0, y: 0, path: [], dir: 'down', frame: 0, walkT: 0, jobs: [], cur: null, carry: [], bob: 0, on: false, think: 0, cook: 0 }; }
+  const crew = { 'o-ban': walker('o-ban'), 'o-don': walker('o-don'), 'o-nuong': walker('o-nuong'), 'o-bep': walker('o-bep') };
+  const effOf = id => (OS() ? OS().eff(id) : 0);
+  // Đang làm trong quán: có tới làm, quán đang bán hoặc còn khách; dọn rửa còn dọn nốt bàn / vỏ sau giờ đóng
+  function onDuty(id) {
+    if (!DTC.state || !OS() || !OS().ready || !O().hun || !OS().has(id)) return false;
+    if (O().open() || groups.some(g => g.state !== 'out')) return true;
+    return id === 'o-don' && crew[id].on && (tables.some(t => t.dirty && !t.grp) || ground.length > 0);
+  }
+  const homeOf = id => {
+    const r = roleData(id);
+    if (id === 'o-bep' && O().chuOff) return CHU;
+    return r.spot || r.home;
+  };
+  // Ai đang làm việc này (khỏi hai người cùng chạy tới một bàn); hàng việc mình bấm thì người làm vẫn nhận, ai tới trước làm
+  function busyWith(k, tgt) {
+    const hit = j => j && j.k === k && (!tgt || j.g === tgt || j.t === tgt);
+    return hit(me.cur) || hit(crew['o-ban'].cur) || hit(crew['o-don'].cur) || hit(chu.job);
+  }
   const jobKey = j => j.k + (j.t ? j.t.id : '') + (j.g ? groups.indexOf(j.g) : '');
   function addJob(j) { if (me.jobs.some(x => jobKey(x) === jobKey(j)) || (me.cur && jobKey(me.cur) === jobKey(j))) return false; me.jobs.push(j); return true; }
   // Việc còn làm được không
-  function jobOk(j) {
-    if (j.k === 'serve') return ready.length > 0 || me.carry.length > 0;
+  function jobOk(w, j) {
+    if (j.k === 'serve') return ready.length > 0 || w.carry.length > 0;
     if (j.k === 'pay') return j.g.state === 'bill';
     if (j.k === 'clean') return j.t.dirty > 0 && !j.t.grp;
     if (j.k === 'sweep') return ground.length > 0;
     return false;
   }
-  function startJob(j) {
-    me.cur = j; j.step = 0;
-    if (j.k === 'serve') { if (me.carry.length) { const t = me.carry[0].g.t; if (t) { const [x, y] = stand(t); goTo(me, x, y); } } else goTo(me, READY[0], READY[1]); }
-    else if (j.k === 'pay' || j.k === 'clean') { const [x, y] = stand(j.t || j.g.t); goTo(me, x, y); }
-    else if (j.k === 'sweep') { const s = ground[0]; goTo(me, s[0], s[1] + 3); j.left = 6; }
+  function startJob(w, j) {
+    w.cur = j; j.step = 0;
+    if (j.k === 'serve') { if (w.carry.length) { const t = w.carry[0].g.t; if (t) { const [x, y] = stand(t); goTo(w, x, y); } } else goTo(w, READY[0] + (w === me ? 0 : 6), READY[1]); }
+    else if (j.k === 'pay' || j.k === 'clean') { const [x, y] = stand(j.t || j.g.t); goTo(w, x + (w === me ? 0 : 3), y); }
+    else if (j.k === 'sweep') { const s = ground[0]; goTo(w, s[0], s[1] + 3); j.left = w === me ? 6 : 8; }
   }
-  function updateMe(dt) {
-    if (me.bob > 0) me.bob -= dt;
-    if (!me.cur) {
-      while (me.jobs.length && !jobOk(me.jobs[0])) me.jobs.shift();
-      if (me.jobs.length) startJob(me.jobs.shift());
-      else if (me.carry.length) startJob({ k: 'serve' });
-      else { if (walk(me, dt, ME_SPEED) && (Math.abs(me.x - HOME[0]) > 1 || Math.abs(me.y - HOME[1]) > 1)) goTo(me, HOME[0], HOME[1]); if (!me.path.length) me.dir = 'down'; return; }
+  // Một người đi làm (mình hoặc chạy bàn / dọn rửa): idle(w) trả việc tự nhận khi rảnh
+  function updateWorker(w, dt, speed, home, idle) {
+    if (w.bob > 0) w.bob -= dt;
+    if (!w.cur) {
+      while (w.jobs.length && !jobOk(w, w.jobs[0])) w.jobs.shift();
+      const nx = w.jobs.length ? w.jobs.shift() : w.carry.length ? { k: 'serve' } : idle ? idle(w, dt) : null;
+      if (nx) startJob(w, nx);
+      else { if (walk(w, dt, speed) && (Math.abs(w.x - home[0]) > 1 || Math.abs(w.y - home[1]) > 1)) goTo(w, home[0], home[1]); if (!w.path.length) w.dir = 'down'; return; }
     }
-    const j = me.cur;
-    if (!jobOk(j) && !(j.k === 'serve' && me.carry.length)) { me.cur = null; return; }
-    if (!walk(me, dt, ME_SPEED)) return;
-    me.bob = 0.25;
+    const j = w.cur, who = w === me ? 'me' : 'staff';
+    if (!jobOk(w, j) && !(j.k === 'serve' && w.carry.length)) { w.cur = null; return; }
+    if (!walk(w, dt, speed)) return;
+    w.bob = 0.25;
     if (j.k === 'serve') {
-      if (!me.carry.length) {                          // lấy tối đa 2 dĩa (ưu tiên cùng một bàn)
-        const first = ready.shift(); if (!first) { me.cur = null; return; }
-        me.carry.push(first);
+      if (!w.carry.length) {                          // lấy tối đa 2 dĩa (ưu tiên cùng một bàn)
+        const first = ready.shift(); if (!first) { w.cur = null; return; }
+        w.carry.push(first);
         const same = ready.findIndex(r => r.g === first.g);
-        if (same >= 0) me.carry.push(ready.splice(same, 1)[0]);
-        else if (ready.length) me.carry.push(ready.shift());
-        DTC.Sound.play('click');
-        const t = me.carry[0].g.t;
-        if (!t) { me.carry.shift(); me.cur = null; return; }
-        const [x, y] = stand(t); goTo(me, x, y);
+        if (same >= 0) w.carry.push(ready.splice(same, 1)[0]);
+        else if (ready.length) w.carry.push(ready.shift());
+        if (w === me) DTC.Sound.play('click');
+        const t = w.carry[0].g.t;
+        if (!t) { w.carry.shift(); w.cur = null; return; }
+        const [x, y] = stand(t); goTo(w, x, y);
         return;
       }
-      const t0 = me.carry[0].g.t;
-      for (const r of me.carry.filter(r => r.g.t === t0)) drop(r, 'me');
-      me.carry = me.carry.filter(r => r.g.t !== t0 && r.g.state !== 'out' && r.g.t);
-      if (me.carry.length) { const [x, y] = stand(me.carry[0].g.t); goTo(me, x, y); return; }
-      me.cur = null;
-    } else if (j.k === 'pay') { pay(j.g, 'me'); me.cur = null; }
-    else if (j.k === 'clean') { if (clean(j.t)) DTC.Sound.play('click'); me.cur = null; }
+      const t0 = w.carry[0].g.t;
+      for (const r of w.carry.filter(r => r.g.t === t0)) drop(r, who);
+      w.carry = w.carry.filter(r => r.g.t !== t0 && r.g.state !== 'out' && r.g.t);
+      if (w.carry.length) { const [x, y] = stand(w.carry[0].g.t); goTo(w, x, y); return; }
+      w.cur = null;
+    } else if (j.k === 'pay') { pay(j.g, who); w.cur = null; }
+    else if (j.k === 'clean') { if (clean(j.t) && w === me) DTC.Sound.play('click'); w.cur = null; }
     else if (j.k === 'sweep') {
-      const n = sweepAt(me.x, me.y - 3);
-      if (n) { DTC.Sound.play('click'); float('Quét ' + n + ' vỏ', me.x, me.y - 30, false, false); }
-      if (--j.left > 0 && ground.length) { let b = ground[0], bd = 1e9; for (const s of ground) { const d = Math.hypot(s[0] - me.x, s[1] - me.y); if (d < bd) { bd = d; b = s; } } goTo(me, b[0], b[1] + 3); return; }
-      me.cur = null;
+      const n = sweepAt(w.x, w.y - 3);
+      if (n && w === me) { DTC.Sound.play('click'); float('Quét ' + n + ' vỏ', w.x, w.y - 30, false, false); }
+      if (--j.left > 0 && ground.length) { let b = ground[0], bd = 1e9; for (const s of ground) { const d = Math.hypot(s[0] - w.x, s[1] - w.y); if (d < bd) { bd = d; b = s; } } goTo(w, b[0], b[1] + 3); return; }
+      w.cur = null;
     }
+  }
+  function updateMe(dt) { updateWorker(me, dt, ME_SPEED, HOME, null); }
+  // Chạy bàn: dĩa chờ bưng (chưa ai đi lấy đủ) → bàn giơ tay tính tiền. Dọn rửa: bàn còn vỏ → vỏ dưới đất từ 3 cái
+  const servers = () => [me, crew['o-ban']].filter(x => x.cur && x.cur.k === 'serve' && !x.carry.length).length + (me.jobs.some(j => j.k === 'serve') ? 1 : 0);
+  function banIdle(w, dt) {
+    if ((w.think -= dt) > 0) return null;
+    w.think = 0.3 / Math.max(0.4, effOf('o-ban'));
+    const bills = groups.filter(x => x.state === 'bill' && x.t && !busyWith('pay', x)).sort((a, b) => b.billT - a.billT);
+    if (bills[0] && bills[0].billT > 2) return { k: 'pay', g: bills[0], t: bills[0].t };   // bàn giơ tay lâu thì tính trước
+    if (ready.length > servers() * 2) return { k: 'serve' };
+    return bills[0] ? { k: 'pay', g: bills[0], t: bills[0].t } : null;
+  }
+  function donIdle(w, dt) {
+    if ((w.think -= dt) > 0) return null;
+    w.think = 0.5 / Math.max(0.4, effOf('o-don'));
+    const t = tables.find(x => x.dirty && !x.grp && !busyWith('clean', x));
+    if (t) return { k: 'clean', t };
+    if (ground.length >= (O().open() ? 3 : 1) && !busyWith('sweep')) return { k: 'sweep' };
+    return null;
+  }
+  const crewSpeed = id => ME_SPEED * SD().speed * Math.max(0.7, Math.min(1.3, effOf(id) || 1));
+  // Tới ca: đi từ hẻm lên chỗ đứng; hết ca: dọn nốt rồi về
+  function crewShift(id, w, dt) {
+    const on = onDuty(id), home = homeOf(id);
+    if (on && !w.on) { w.on = true; w.leaving = false; w.x = home[0] + 4; w.y = ROAD; w.path = [[home[0] + 4, LANE]]; w.jobs = []; w.cur = null; w.carry = []; w.think = 0.6; w.cook = 0; }
+    if (!w.on) return false;
+    if (!on) {
+      if (w.carry.length) for (const r of w.carry) if (r.g.state !== 'out') ready.unshift(r);
+      w.cur = null; w.carry = []; w.jobs = [];
+      if (!w.leaving) { w.leaving = true; w.path = [[w.x, LANE], [w.x, ROAD], [A().W + 16, ROAD]]; }
+      if (walk(w, dt, SPEED)) { w.on = false; w.leaving = false; }
+      return false;
+    }
+    if (w.leaving) { w.leaving = false; w.path = [[w.x, LANE], [home[0], LANE], home.slice()]; }
+    return true;
+  }
+  function updateCrew(dt) {
+    const B = crew['o-ban'], Dn = crew['o-don'];
+    if (crewShift('o-ban', B, dt)) updateWorker(B, dt, crewSpeed('o-ban'), homeOf('o-ban'), banIdle);
+    if (crewShift('o-don', Dn, dt)) updateWorker(Dn, dt, crewSpeed('o-don'), homeOf('o-don'), donIdle);
+    for (const id of ['o-nuong', 'o-bep']) {               // đứng bếp: đi tới chỗ (sau xe đẩy thì vòng mép phải xe), đứng yên nấu
+      const w = crew[id];
+      if (!crewShift(id, w, dt)) continue;
+      const h = homeOf(id);
+      const side = h[0] > 95 ? 125 : 90;                     // sau lò: đi khe giữa lò và cổng Trọ Xanh · sau xe đẩy: khe giữa xe và lò
+      if (!w.path.length && (Math.abs(w.x - h[0]) > 1 || Math.abs(w.y - h[1]) > 1)) w.path = h[1] < 100 ? [[w.x, LANE], [side, LANE], [side, h[1]], h.slice()] : [[w.x, LANE], [h[0], LANE], h.slice()];
+      if (walk(w, dt, crewSpeed(id))) { w.dir = 'down'; w.cook = Math.max(0, w.cook - dt); }
+    }
+  }
+  const atStove = id => { const w = crew[id], h = homeOf(id); return w.on && !w.leaving && !w.path.length && Math.abs(w.x - h[0]) < 1.5 && Math.abs(w.y - h[1]) < 1.5 && onDuty(id); };
+
+  // ----- Bếp: mỗi chỗ nấu nhận một mẻ (tối đa fx.batch dĩa cùng món) rồi nấu xong mới nhận mẻ khác -----
+  const stoves = { chu: { batch: [], T: 0, need: 0 }, bep: { batch: [], T: 0, need: 0 }, nuong: { batch: [], T: 0, need: 0 } };
+  const isGrill = it => !!(O().item(it) || {}).grill;
+  function claim(st, ok, time) {
+    if (st.batch.length) return false;
+    const i = cookQ.findIndex(c => ok(c.it));
+    if (i < 0) return false;
+    const it = cookQ[i].it;
+    for (let n = 0; n < O().fx.batch; n++) { const j = cookQ.findIndex(c => c.it === it); if (j < 0) break; st.batch.push(cookQ.splice(j, 1)[0]); }
+    st.T = 0; st.need = time(it);
+    return true;
+  }
+  function tickStove(st, dt) {
+    if (!st.batch.length) return;
+    if ((st.T += dt) < st.need) return;
+    for (const c of st.batch) if (c.g.state !== 'out') ready.push({ g: c.g, it: c.it, t: 0 });
+    st.batch = []; st.T = 0;
+  }
+  function putBack(st) { if (st.batch.length) { cookQ.unshift(...st.batch); st.batch = []; st.T = 0; } }
+  // Phụ bếp, đứng lò nấu (chú Hai nấu trong updateChu)
+  function updateStoves(dt) {
+    const nuongOn = atStove('o-nuong'), F = O().fx, S = SD();
+    if (nuongOn) {
+      claim(stoves.nuong, isGrill, () => F.cook / Math.max(0.4, effOf('o-nuong')));
+      tickStove(stoves.nuong, dt);
+      if (stoves.nuong.batch.length) crew['o-nuong'].cook = 0.3;
+    } else putBack(stoves.nuong);
+    if (atStove('o-bep')) {
+      claim(stoves.bep, it => !nuongOn || !isGrill(it), it => F.cook * S.bepCook / Math.max(0.4, effOf('o-bep')) * (!nuongOn && isGrill(it) ? S.grillSlow : 1));
+      tickStove(stoves.bep, dt);
+      if (stoves.bep.batch.length) crew['o-bep'].cook = 0.3;
+    } else putBack(stoves.bep);
   }
   // Chú Hai: nấu; rảnh mà có việc chờ quá lâu thì đi làm giùm. Cho thuê: chú làm hết (chờ ngắn hơn)
   function chuHelp() {
     const X = Q(), solo = O().thue, k = solo ? 0.25 : 1;
     const late = ready.find(r => r.t > X.foodHelp * k);
     if (late) return { k: 'serve', r: late };
-    const bill = groups.find(g => g.state === 'bill' && g.billT > X.billHelp * k && !(me.cur && me.cur.g === g) && !me.jobs.some(j => j.g === g));
+    const bill = groups.find(g => g.state === 'bill' && g.billT > X.billHelp * k && !busyWith('pay', g) && !me.jobs.some(j => j.g === g));
     if (bill) return { k: 'pay', g: bill };
-    const dirty = tables.find(t => t.dirty && !t.grp && (t.dirtyT || 0) > X.cleanHelp * k && !me.jobs.some(j => j.t === t) && !(me.cur && me.cur.t === t));
+    const dirty = tables.find(t => t.dirty && !t.grp && (t.dirtyT || 0) > X.cleanHelp * k && !me.jobs.some(j => j.t === t) && !busyWith('clean', t));
     if (dirty) return { k: 'clean', t: dirty };
-    if (!O().open() && ground.length && !groups.some(g => g.state !== 'out')) return { k: 'sweep' };
+    if (!O().open() && ground.length && !groups.some(g => g.state !== 'out') && !crew['o-don'].on) return { k: 'sweep' };
     return null;
   }
   function updateChu(dt) {
     if (chu.bubble && (chu.bubble.t -= dt) <= 0) chu.bubble = null;
+    if (O().chuOff) { putBack(stoves.chu); chu.job = null; chu.carry = null; chu.path = []; chu.x = CHU[0]; chu.y = CHU[1]; return; }   // chú nằm nghỉ (phụ bếp đứng thay)
+    const st = stoves.chu;
     if (!chu.job) {
       const X = Q(), home = Math.abs(chu.x - CHU[0]) < 1 && Math.abs(chu.y - CHU[1]) < 1;
       // Đang có hàng nấu thì đứng bếp; chỉ bỏ bếp khi có việc chờ quá lâu (cho thuê: chú làm hết nên bưng / tính trước rồi mới nấu tiếp)
       const urgent = O().thue || ready.some(r => r.t > X.foodHelp * 1.6) || groups.some(g => g.state === 'bill' && g.billT > X.billHelp * 1.6);
-      const h = (!cookQ.length || urgent) ? chuHelp() : null;
+      const h = ((!cookQ.length && !st.batch.length) || urgent) ? chuHelp() : null;
       if (h) {
+        putBack(st);
         chu.job = h; chu.cookT = 0;
         if (h.k === 'serve') { ready.splice(ready.indexOf(h.r), 1); chu.carry = h.r; const [x, y] = stand(h.r.g.t || tables[0]); chuGo(x, y + 1); }
         else if (h.k === 'sweep') { chu.left = 8; const s = ground[0]; chuGo(s[0], s[1] + 3); }
         else { const [x, y] = stand(h.t || h.g.t); chuGo(x + 2, y); }
         return;
       }
-      if (cookQ.length && !home) { walk(chu, dt, SPEED); if (!chu.path.length) chuGo(CHU[0], CHU[1]); return; }
-      if (cookQ.length) {
-        chu.dir = 'down';
-        if ((chu.cookT += dt) >= O().fx.cook) {
-          chu.cookT = 0;
-          const it = cookQ[0].it;
-          for (let n = 0; n < O().fx.batch; n++) {           // một chảo xào được mấy dĩa cùng món (lấy cả dĩa cùng món của bàn sau)
-            const i = cookQ.findIndex(c => c.it === it); if (i < 0) break;
-            const c = cookQ.splice(i, 1)[0]; if (c.g.state !== 'out') ready.push({ g: c.g, it: c.it, t: 0 });
-          }
-        }
-        return;
+      if ((cookQ.length || st.batch.length) && !home) { walk(chu, dt, SPEED); if (!chu.path.length) chuGo(CHU[0], CHU[1]); return; }
+      // Một chảo xào được mấy dĩa cùng món (lấy cả dĩa cùng món của bàn sau). Có người đứng lò thì chú để món nướng cho họ; không có thì chú nướng chậm.
+      //   Chú mệt thì nấu chậm (Oc.chuCookMul)
+      if (home) {
+        const nuongOn = atStove('o-nuong');
+        claim(st, it => !nuongOn || !isGrill(it), it => O().fx.cook * O().chuCookMul * (!nuongOn && isGrill(it) ? SD().grillSlow : 1));
+        if (st.batch.length) { chu.dir = 'down'; tickStove(st, dt); return; }
       }
       if (walk(chu, dt, SPEED) && (Math.abs(chu.x - CHU[0]) > 1 || Math.abs(chu.y - CHU[1]) > 1)) chuGo(CHU[0], CHU[1]);
-      if ((chuSayT -= dt) <= 0) { chuSayT = rr(9, 18); if (O().open()) chu.bubble = { text: pick(Q().lines.chu), t: 2.6 }; }
+      if ((chuSayT -= dt) <= 0) {
+        chuSayT = rr(9, 18);
+        if (O().open()) chu.bubble = { text: pick(O().tired >= Q().chuMet.slow && rnd() < 0.6 ? Q().lines.chuMet : Q().lines.chu), t: 2.6 };
+      }
       return;
     }
     if (!walk(chu, dt, SPEED * 0.85)) return;
@@ -423,7 +534,7 @@
       else if (g.state === 'order' || g.state === 'eat') { g.state = 'bill'; pay(g, 'close'); say(g.people[0], pick(X.lines.dong)); }
       else if (g.state === 'bill') pay(g, 'close');
     }
-    if (!open) cookQ.length = 0;
+    if (!open) { cookQ.length = 0; for (const st of Object.values(stoves)) { st.batch = []; st.T = 0; } }
     wasOpen = open;
     for (const g of groups.slice()) {
       g.age += dt;
@@ -482,6 +593,8 @@
     for (let i = cookQ.length - 1; i >= 0; i--) if (cookQ[i].g.state === 'out') cookQ.splice(i, 1);
     for (const r of ready) r.t += dt;
     if (!C.thue) updateMe(dt); else { me.jobs.length = 0; me.cur = null; walk(me, dt, ME_SPEED); }
+    updateCrew(dt);
+    updateStoves(dt);
     updateChu(dt);
     // Xe máy chạy ngang hẻm
     if ((motoT -= dt) <= 0) {
@@ -498,6 +611,8 @@
     tables = []; layoutKey = ''; sel = null;
     Object.assign(me, { x: HOME[0], y: HOME[1], path: [], jobs: [], cur: null, carry: [] });
     Object.assign(chu, { x: CHU[0], y: CHU[1], path: [], job: null, cookT: 0, carry: null, bubble: null });
+    for (const k of Object.keys(crew)) crew[k] = walker(k);
+    for (const st of Object.values(stoves)) { st.batch = []; st.T = 0; }
     wasOpen = false;
   }
 
@@ -512,7 +627,7 @@
     const t = performance.now() / 1000, setup = O().setup(), lit = DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout;
     A().neonLive(g, t, L.den || 0, setup && lit);
     A().daLive(g, t, L.da || 0, DTC.Clock.night);
-    if (setup) { A().basins(g, t, L.be || 0, basinFill(), O().usesStock ? Math.min(2, Math.ceil(O().seaOld / 8)) : 0); A().cartLive(g, t, true, cookQ.length > 0 && !chu.job, L.bep || 0); A().loLive(g, t, L.lo || 0, true); A().loaLive(g, t, L.loa || 0, O().open()); }
+    if (setup) { A().basins(g, t, L.be || 0, basinFill(), O().usesStock ? Math.min(2, Math.ceil(O().seaOld / 8)) : 0); A().cartLive(g, t, true, stoves.chu.batch.length > 0 || stoves.bep.batch.length > 0, L.bep || 0); A().loLive(g, t, L.lo || 0, true); A().loaLive(g, t, L.loa || 0, O().open()); }
     else { A().cover(g); A().stack(g, L); A().basins(g, t, L.be || 0, basinFill(), 0); }
     if (!O().cartOut()) A().xeParked(g, L.xe || 0);
     for (const [x, y, k] of ground) A().ground(g, x, y, k);
@@ -535,7 +650,7 @@
     }
     list.push({ y: 149, f: () => A().batPosts(g, L.bat || 0) });
     for (const gr of groups) for (const p of gr.people) if (!p.sat) list.push({ y: p.y, f: () => DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, gr.state === 'wait' ? 'binh' : 'vui') });
-    if (setup || chu.job) list.push({ y: chu.y, f: () => {
+    if ((setup || chu.job) && !O().chuOff) list.push({ y: chu.y, f: () => {
       DTC.Sprites.draw(g, DTC.Looks.fixed('chuHai'), chu.x, chu.y, chu.dir, chu.frame, 'vui');
       if (chu.carry) A().plate(g, chu.x + 4, chu.y - 14, O().item(chu.carry.it), 0);
     } });
@@ -544,9 +659,38 @@
       me.carry.forEach((r, i) => A().plate(g, me.x + 3 - i * 2, me.y - 14 - i * 2, O().item(r.it), 0));
       if (me.cur && me.cur.k === 'sweep') { R(g, me.x + 4, me.y - 12, 1, 12, '#8a6a3a'); R(g, me.x + 2, me.y - 1, 6, 2, '#c8a050'); }   // cây chổi
     } });
+    for (const id of Object.keys(crew)) {                // người làm: tạp dề xanh, bưng dĩa / cầm chổi / đảo chảo
+      const w = crew[id], x = OS() && OS().get(id);
+      if (!w.on || !x) continue;
+      list.push({ y: w.y, f: () => drawCrew(g, w, x, t) });
+    }
+    candSpots().forEach(({ c, x, y }) => list.push({ y, f: () => { DTC.Sprites.draw(g, c.look, x, y, 'left', 0, 'binh'); DTC.HireScene.badge(g, x - 3, y - 38 + Math.round(Math.sin(t * 4 + x)), !!c.known); } }));
     for (const m of motos) list.push({ y: m.y, f: () => A().moto(g, m.x, m.y, m.dir, m.c, m.rider) });
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
     if (setup) A().readyPlates(g, ready.map(r => O().item(r.it)), t);
+  }
+  // Người làm trong cảnh: đứng bếp thì đảo chảo / gắp trên lò (vá nhấp nhô), chạy bàn bưng dĩa, dọn rửa cầm chổi / chồng dĩa dơ
+  function drawCrew(g, w, x, t) {
+    const tired = (x.tired || 0) >= Q().staff.tired.slow, cooking = w.cook > 0 && !w.path.length;
+    const by = cooking ? Math.round(Math.sin(t * 14 + w.x) * 0.6) : w.bob > 0 ? 1 : 0;
+    DTC.Sprites.draw(g, x.look, w.x, w.y + Math.max(0, by), w.dir, w.frame, tired ? 'binh' : 'vui');
+    w.carry.forEach((r, i) => A().plate(g, w.x + 3 - i * 2, w.y - 14 - i * 2, O().item(r.it), 0));
+    if (w.cur && w.cur.k === 'sweep') {                     // chổi tre: cán nâu sẫm viền, bông chổi vàng rơm
+      R(g, w.x + 5, w.y - 13, 1, 13, '#6a4a2a'); R(g, w.x + 4, w.y - 13, 1, 12, '#a07a4a');
+      R(g, w.x + 1, w.y - 1, 8, 3, '#8a6a30'); R(g, w.x + 2, w.y - 1, 6, 2, '#d8b060'); R(g, w.x + 2, w.y - 1, 6, 1, '#f0d088');
+    }
+    if (w.cur && w.cur.k === 'clean') {                     // chồng dĩa dơ trên tay
+      R(g, w.x + 1, w.y - 15, 9, 3, '#8a8a90'); R(g, w.x + 2, w.y - 15, 7, 2, '#f4f6f8'); R(g, w.x + 3, w.y - 16, 3, 1, '#c8a070');
+    }
+    if (cooking) {                                         // vá / kẹp gắp nhấp nhô trên chảo, lò
+      const k = Math.round(Math.sin(t * 12 + w.x) * 1.5);
+      R(g, w.x + 3, w.y - 9 + k, 5, 1, '#5a5a62'); R(g, w.x + 3, w.y - 10 + k, 4, 1, '#b8bcc4'); R(g, w.x + 7, w.y - 9 + k, 2, 2, '#e8ecf0');
+    }
+  }
+  // Người xin làm quán (Hire.ocCands) đứng đợi cuối vỉa hè bên phải, sát lòng hẻm
+  function candSpots() {
+    if (!DTC.Hire || !DTC.Hire.ready || !O().hun) return [];
+    return DTC.Hire.ocCands.map((c, i) => ({ c, x: 396 - i * 13, y: 162 }));
   }
   function drawTable(g, tb, L) {
     A().table(g, tb.x, tb.y, L);
@@ -579,7 +723,7 @@
       R(g, x + 11, y - 2, 4, 2, 'rgba(240,230,200,0.85)');                                   // băng keo
       g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a'; g.fillText('HẾT ỐC', x + 13, y + 7);
     }
-    if (chu.bubble) DTC.People.drawBubble(g, chu.bubble.text, chu.x, chu.y - 30, v, placed);
+    if (chu.bubble && !O().chuOff) DTC.People.drawBubble(g, chu.bubble.text, chu.x, chu.y - 30, v, placed);
     for (const gr of groups) {
       for (const p of gr.people) if (p.bubble) DTC.People.drawBubble(g, p.bubble.text, p.x, p.y - (p.sat ? 28 : 30), v, placed);
       if (!gr.t || gr.state === 'out') continue;
@@ -636,10 +780,10 @@
     }
     g.globalAlpha = 1;
     if (!O().open()) {
-      const x = 204, y = 112, h = DTC.Clock.hour, shut = O().shut, before = h < Q().open;
+      const x = 204, y = 112, h = DTC.Clock.hour, shut = O().shut, off = !shut && O().chuClosed, before = h < Q().open;
       R(g, x - 52, y - 12, 104, 22, '#3a2a22'); R(g, x - 51, y - 11, 102, 20, '#fff4c2');
-      g.font = '8px ' + TEXT; g.fillStyle = '#b0444f'; g.fillText(shut ? 'QUÁN NGHỈ VÀI ĐÊM' : before ? 'CHƯA TỚI GIỜ BÁN' : 'HẾT GIỜ, CHÚ DỌN RỒI', x, y - 2);
-      g.font = '6px ' + TEXT; g.fillStyle = '#5a4636'; g.fillText(shut ? 'Chú Bảy nhắc mở khuya quá' : 'Mở ' + Q().open + 'h – ' + O().closeHour + 'h', x, y + 6);
+      g.font = '8px ' + TEXT; g.fillStyle = '#b0444f'; g.fillText(shut ? 'QUÁN NGHỈ VÀI ĐÊM' : off ? 'TỐI NAY CHÚ HAI NGHỈ' : before ? 'CHƯA TỚI GIỜ BÁN' : 'HẾT GIỜ, CHÚ DỌN RỒI', x, y - 2);
+      g.font = '6px ' + TEXT; g.fillStyle = '#5a4636'; g.fillText(shut ? 'Chú Bảy nhắc mở khuya quá' : off ? 'Chú mệt, chưa có phụ bếp đứng thay' : 'Mở ' + Q().open + 'h – ' + O().closeHour + 'h', x, y + 6);
     }
   }
   function nameTag(g, text, x, y, hi) {
@@ -793,6 +937,8 @@
       if (O().thue) { DTC.UI.toast('Cho chú Hai thuê chỗ: chú tự bán hết, mình chỉ đứng xem. Muốn phụ bán, chia lời thì hùn với chú (bảng Quán).', 4000); return true; }
       if (arrange) return true;                       // đang bố trí: bấm không bưng / tính / dọn
       ensure();
+      const cd = candSpots().find(o => Math.abs(o.x - x) <= 7 && y >= o.y - 30 && y <= o.y + 1);
+      if (cd) { DTC.Sound.play('click'); DTC.HireCard.open(cd.c.pid, cd.c.role); return true; }
       // Người thuê đứng chờ chỗ: bấm chọn, rồi bấm bàn
       const pg = groups.find(g => waiting(g) && Math.abs(g.people[0].x - x) <= 8 && y >= g.people[0].y - 28 && y <= g.people[0].y + 3);
       if (pg) { sel = sel === pg ? null : pg; DTC.Sound.play('click'); return true; }
@@ -828,7 +974,8 @@
     // Nút góc trái dưới (js/ui/oc-panel.js)
     get counts() {
       ensure();
-      return { ready: ready.length, bill: groups.filter(g => g.state === 'bill').length, dirty: tables.filter(t => t.dirty && !t.grp).length, ground: ground.length, wait: groups.filter(g => g.state === 'wait').length, sit: groups.filter(g => g.t && g.state !== 'out').length, pick: groups.filter(waiting).length };
+      return { ready: ready.length, bill: groups.filter(g => g.state === 'bill').length, dirty: tables.filter(t => t.dirty && !t.grp).length, ground: ground.length, wait: groups.filter(g => g.state === 'wait').length, sit: groups.filter(g => g.t && g.state !== 'out').length, pick: groups.filter(waiting).length,
+        ban: crew['o-ban'].on && !crew['o-ban'].leaving, don: crew['o-don'].on && !crew['o-don'].leaving, cands: candSpots().length };
     },
     serveAll() { const have = me.jobs.filter(j => j.k === 'serve').length + (me.cur && me.cur.k === 'serve' ? 1 : 0); for (let i = have; i < Math.ceil(ready.length / 2); i++) me.jobs.push({ k: 'serve' }); },
     payAll() { for (const g of groups) if (g.state === 'bill') addJob({ k: 'pay', g, t: g.t }); },
@@ -854,6 +1001,9 @@
     get tables() { ensure(); return tables; },
     get me() { return me; },
     get chu() { return chu; },
+    get crew() { return crew; },
+    get stoves() { return stoves; },
+    get cookQ() { return cookQ; },
     get ready() { return ready; },
     get done() { return done; },
   });

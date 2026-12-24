@@ -32,7 +32,8 @@
     out.push(...DTC.QuanStaff.parts(t));
     out.push(...DTC.Cafe.parts(t));                            // cà phê sách (Bước 6D3): nghệ sĩ treo tranh / hát, sinh viên làm thêm                       // quán theo khu (Chương 4): người thuê KCN phụ quán cơm kiếm thêm                           // Chương 3: chị Út dọn sạch (người sạch sẽ)
     out.push(...DTC.Cantin.parts(t));
-    out.push(...DTC.Oc.parts(t));                              // quán ốc chú Hai trước Trọ Xanh: giờ đóng cửa (người già than, người ca đêm thích)                          // căn tin Phố TT (Bước 7E3): người thuê ăn sáng ở căn tin sao cao
+    out.push(...DTC.Oc.parts(t));                              // quán ốc chú Hai trước Trọ Xanh: giờ đóng cửa (người già than, người ca đêm thích)
+    out.push(...DTC.OcStaff.parts(t));                         // quán ốc Bước 3: người thuê hai dãy trong hẻm làm thêm buổi tối
     out.push(...DTC.Areas.parts(t));                           // Chương 4: mùa thi ở cạnh người ồn · Phố Trung Tâm thiếu máy lạnh / nước nóng / wifi
     out.push(...DTC.Spots.parts(t));                           // cho thuê chỗ trống: biển quảng cáo, xe bánh mì, cột ăng-ten
     out.push(...DTC.BigEvents.parts(t));                       // Chương 3: mùa metro thi công, nét riêng than bụi / ồn

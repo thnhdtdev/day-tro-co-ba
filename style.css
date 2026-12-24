@@ -1524,6 +1524,13 @@ button.sd-card:hover { border-color: #b98a4f; }
 #quan .lau-btns { display: flex; flex-direction: column; gap: calc(var(--u) * 1px); flex: none; }
 
 /* Quán ốc: hình nhỏ bảng nâng cấp không tràn khung */
+#oc .hr-tired { display: inline-block; vertical-align: middle; width: calc(var(--u) * 22px); height: calc(var(--u) * 2px); margin: 0 calc(var(--u) * 1.5px); background: #e6dccb; border: 1px solid #b9a88f; }
+#oc .hr-tired span { display: block; height: 100%; background: #6aa65a; }
+#oc .hr-tired.warn span { background: #e0a03a; }
+#oc .hr-tired.bad span { background: #c9503a; }
+#oc .oc-crew { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 0.6px) calc(var(--u) * 2px); margin: calc(var(--u) * 1px) 0; }
+#oc .oc-crew span { white-space: nowrap; }
+#oc .oc-crew .off { opacity: 0.55; }
 #oc .q-rules { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1px); margin: calc(var(--u) * 1.5px) 0 calc(var(--u) * 0.5px); }
 #oc .q-rules .pill { padding: 0 calc(var(--u) * 2px); }
 #oc .q-dish { flex: none; padding: 0 calc(var(--u) * 2px); }

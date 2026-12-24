@@ -5,6 +5,7 @@
 //   Cách B như ba quán kia: giờ game giữ nguyên, khách theo dòng; ngồi, ăn, chờ tính bằng giây thật. Trong cảnh quán giờ game chậm `slow` lần.
 //   Bước 1B: nâng cấp 10 món (up, 35 cấp), hạng quán 5 bậc (rank), món mở theo cấp (menu from), bia (drink), đêm mưa (rain), tháng nóng (hot).
 //   Bước 1C: kéo bố trí (slots, place), ai ngồi cạnh ai (ngoi), hạ lời (vốn món cao hơn, away.cap).
+//   Bước 3: người làm (staff, tiền tố 'o-'), mình vắng chủ có người phụ thì bán khá hơn, chú Hai mệt (chuMet).
 //   Bước 2: thực đơn theo chỗ của Bếp (menu draw / sea, gu), nhập ốc mức Ít / Vừa / Nhiều, ốc chết (stock), mùa (seasons), đêm mưa (rainLike, rain.wetSit).
 DTC.data.oc = {
   name: 'Quán ốc chú Hai', short: 'Quán ốc', prop: 'tx',
@@ -56,8 +57,8 @@ DTC.data.oc = {
     hotVit:  { name: 'Hột vịt lộn xào me', price: 30000, cost: 18000, draw: 1, from: ['bep', 1], like: { nhau: 0.25, sv: 0.4, cap: 0.2, mot: 0.45 }, color: '#d8a050', shell: '#f4ecd8' },
     ocLen:   { name: 'Ốc len xào dừa', price: 80000, cost: 53000, draw: 2, sea: 1, from: ['be', 2], like: { nhau: 0.35, sv: 0.1, cap: 0.35, mot: 0.2 }, color: '#5a3a2a', shell: '#3a2a22' },
     cangGhe: { name: 'Càng ghẹ rang muối', price: 90000, cost: 60000, draw: 2, sea: 1, from: ['be', 2], like: { nhau: 0.35, sv: 0.05, cap: 0.3, mot: 0.15 }, color: '#e8603a', shell: '#c8443a' },
-    soDiep:  { name: 'Sò điệp nướng mỡ hành', price: 70000, cost: 45000, draw: 3, sea: 1, from: ['lo', 1], like: { nhau: 0.5, sv: 0.4, cap: 0.5, mot: 0.35 }, color: '#f0d8b0', shell: '#e8c8a0' },
-    mongTay: { name: 'Ốc móng tay xào bơ tỏi', price: 75000, cost: 49000, draw: 2, sea: 1, from: ['lo', 2], like: { nhau: 0.55, sv: 0.3, cap: 0.35, mot: 0.2 }, color: '#e0b860', shell: '#c8a070' },
+    soDiep:  { name: 'Sò điệp nướng mỡ hành', price: 70000, cost: 45000, draw: 3, sea: 1, grill: 1, from: ['lo', 1], like: { nhau: 0.5, sv: 0.4, cap: 0.5, mot: 0.35 }, color: '#f0d8b0', shell: '#e8c8a0' },
+    mongTay: { name: 'Ốc móng tay xào bơ tỏi', price: 75000, cost: 49000, draw: 2, sea: 1, grill: 1, from: ['lo', 2], like: { nhau: 0.55, sv: 0.3, cap: 0.35, mot: 0.2 }, color: '#e0b860', shell: '#c8a070' },
     lau:     { name: 'Lẩu ốc', price: 220000, cost: 145000, draw: 3, sea: 1, from: ['bep', 4], minN: 3, once: true, pot: true, like: { nhau: 0.7, sv: 0.35, cap: 0, mot: 0 }, color: '#d8603a', shell: '#8a5a3a' },
   },
   // Bia, nước ngọt (mở khi nâng Thùng đá): không cần nấu, tính lúc tính tiền theo số người × fx.drink
@@ -74,6 +75,32 @@ DTC.data.oc = {
   // Mình không đứng quán (hùn): chú Hai bán một mình. Cho thuê: chú bán, mình không có phần (chỉ tiền chỗ).
   //   cap: chú một mình tối đa bao nhiêu lượt mỗi giờ game (nấu, bưng, tính tiền một mình; Bước 3 có người làm thì nâng)
   away: { mul: 0.7, cap: 2.2 },
+  // ----- Bước 3: người làm (data/hire.js roles 'o-…', js/systems/oc-staff.js), chú Hai mệt -----
+  //   Chỉ khi hùn (cho thuê thì chú tự lo). Lương trả cuối tháng theo ngày làm, trừ vào lời trước khi chia đôi (như tiền điện).
+  //   home / spot: chỗ đứng trong cảnh. Hiệu quả = bậc tay nghề × tính cách × Tay chân lanh lẹ × mệt (như người làm quán khác).
+  //   grillSlow: món nướng (menu grill) mà không có người đứng lò thì chú nướng lâu gấp chừng này · bepCook: phụ bếp nấu một chảo lâu hơn chú chừng này
+  //   away (mình không đứng): ban / don cộng vào away.mul (0,7 → 0,85 → 0,9) theo hiệu quả · cap: chú kham thêm lượt mỗi giờ nhờ người phụ
+  //     litter: không có người dọn thì khách vãn dần trong tối (tới giờ dọn hàng mất chừng này phần) · bepMul: chú nghỉ, phụ bếp đứng bếp thay thì × chừng này
+  //   tenant: người thuê hai dãy trong hẻm xin làm thêm (oc-lam-them): kiểu types, từ ngày day, mỗi tháng ask khả năng, hài lòng từ minHappy;
+  //     lương × wageMul trừ vào tiền phòng, vui +happy mỗi tháng. Chỉ việc roles.
+  staff: {
+    roles: [
+      { id: 'o-ban', name: 'Chạy bàn', wage: 2500000, home: [100, 104], fx: ['Bưng ốc ra bàn, tính tiền bàn giơ tay', 'Mình đi vắng: quán bán ×0,85 thay vì ×0,7, chú kham thêm khách'] },
+      { id: 'o-don', name: 'Dọn rửa', wage: 2000000, home: [112, 116], fx: ['Dọn bàn còn vỏ, quét vỏ ốc dưới đất', 'Mình đi vắng: vỏ ốc không đọng, khách không vãn dần trong tối'] },
+      { id: 'o-nuong', name: 'Đứng lò', wage: 2800000, needLo: true, spot: [81, 49], fx: ['Đứng lò nướng sò điệp, móng tay riêng, chú Hai rảnh tay xào', 'Chưa có ai đứng lò thì chú nướng chậm (món nướng ra lâu gấp 1,3)'] },
+      { id: 'o-bep', name: 'Phụ bếp', wage: 3000000, spot: [62, 60], fx: ['Đứng chảo thứ hai phụ chú Hai, món ra nhanh hơn, chú đỡ mệt', 'Chú Hai nghỉ thì đứng bếp thay, quán vẫn mở'] },
+    ],
+    fast: 1.25, apron: '#2f6a8a', speed: 0.9,
+    grillSlow: 1.3, bepCook: 1.15,
+    away: { ban: 0.15, don: 0.05, cap: { ban: 0.8, don: 0.3, bep: 0.6, nuong: 0.5 }, litter: 0.15, bepMul: 0.85 },
+    tired: { day: 7, busy: 14, busyMul: 0.5, rest: 70, mood: { cham: 0.85, thuong: 1, bieng: 1.3 }, slow: 50, slowMax: 0.35, sick: 75, sickP: 0.2, quit: 90, quitP: 0.35, week: 7 },
+    tenant: { types: ['sinh-vien', 'shipper', 'cong-nhan', 'ban-online', 'nghe-si', 'streamer'], roles: ['o-ban', 'o-don'], wageMul: 0.6, happy: 2, ask: 0.4, day: 5, minHappy: 30 },
+  },
+  // Chú Hai mệt (0–100, hùn mới tính). Mỗi sáng theo tối qua: đóng 22h hồi lại (close[22] âm), 23h lên chậm, 24h lên nhanh; tối qua nghỉ thì off.
+  //   Đông hơn busyAt bàn mà ít người phụ (mình đứng, chạy bàn, dọn rửa, phụ bếp) thì lên thêm busy × min(1, (bàn − busyAt) / busyAt) × (1 − phần được phụ).
+  //   Từ slow: chú nấu chậm dần (tới × (1 + slowMax) lúc 100). Từ ask: mỗi sáng askP khả năng chú xin nghỉ tối nay (không có phụ bếp thì quán đóng).
+  //   Bảng quán có nút Cho chú nghỉ tối nay. Mệt trung bình mỗi tháng ghi lại (state.oc.tiredHist) cho tình huống chú về quê (Bước 5).
+  chuMet: { start: 20, close: { 22: -8, 23: 2, 24: 5 }, off: -30, busyAt: 10, busy: 3, help: { me: 0.6, ban: 0.35, don: 0.25, bep: 0.4 }, slow: 60, slowMax: 0.4, ask: 75, askP: 0.3 },
   // Đêm mưa (DTC.Weather.raining): chưa có bạt thì khách còn rain.keep; Bạt che fx.rain giữ lại phần mất (1 = không mất ai)
   rain: { keep: 0.5, wetSit: 0.6 },   // Bước 2: bàn không che kịp (xác suất 1 − fx.rain) thì khách ăn vội, ngồi × wetSit
   // Tháng nóng (tháng lịch): Thùng đá cấp có fx.hot thì khách × fx.hot
@@ -251,6 +278,8 @@ DTC.data.oc = {
     khoi: ['Khói quá chú ơi!', 'Cay mắt ghê…'],
     bui: ['Xe chạy bụi quá.', 'Bụi bay vô dĩa rồi.'],
     chup: ['Chụp cái hình đăng story!', 'Đèn đẹp quá, chụp đã.', 'Check-in cái nè.'],
+    chuMet: ['Hôm nay chú hơi đuối…', 'Lưng chú mỏi quá con ơi.', 'Ráng xíu nữa dọn hàng.'],
+    chuNghi: ['Tối nay chú nằm nghỉ, để đứa nhỏ đứng bếp.', 'Chú nghỉ một bữa, mai đứng tiếp.'],
     hetOc: ['Hết ốc rồi hả chú? Thôi bữa khác.', 'Còn mỗi bắp xào à…', 'Hết ốc sớm vậy trời.'],
     gu: ['Có {mon} kìa, mê nhất luôn!', 'Tối nay ăn {mon} cho đã.', '{mon} của chú Hai là số một.'],
     muaUot: ['Mưa tạt ướt hết rồi!', 'Bàn này dột quá chú ơi.'],

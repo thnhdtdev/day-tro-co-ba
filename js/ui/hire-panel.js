@@ -11,7 +11,7 @@
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const k = U.moneyShort;
   let focus = null, fireSure = null, more = {}, group = 'day';   // group: 'day' (tiệm + dãy trọ) · 'quan' (quán cơm KCN) · 'cafe' (cà phê sách Làng ĐH) · 'cantin' (căn tin Phố TT)
-  const SHOP_GROUPS = ['quan', 'cafe', 'cantin'];
+  const SHOP_GROUPS = ['quan', 'cafe', 'cantin', 'oc'];
   const hh = h => Math.floor(h) + 'g' + (h % 1 ? String(Math.round((h % 1) * 60)).padStart(2, '0') : '');
   function hours(list) {   // [[21, 24], [0, 6]] → 21g–6g
     const L = list.map(x => x.slice()), i = L.findIndex(x => x[1] === 24), j = L.findIndex(x => x[0] === 0);
@@ -28,7 +28,7 @@
     const card = $('hire-card'), Hr = H();
     card.innerHTML = '';
     const h = el('div', 'mg-head');
-    h.appendChild(el('h2', null, group === 'quan' ? 'Người làm ' + DTC.Quan.data.short.toLowerCase() : group === 'cafe' ? 'Người làm ' + DTC.Cafe.data.short.toLowerCase() : group === 'cantin' ? 'Người làm ' + DTC.Cantin.data.short.toLowerCase() : 'Người làm'));
+    h.appendChild(el('h2', null, group === 'quan' ? 'Người làm ' + DTC.Quan.data.short.toLowerCase() : group === 'cafe' ? 'Người làm ' + DTC.Cafe.data.short.toLowerCase() : group === 'cantin' ? 'Người làm ' + DTC.Cantin.data.short.toLowerCase() : group === 'oc' ? 'Người làm ' + DTC.Oc.data.short.toLowerCase() : 'Người làm'));
     h.appendChild(btn('pill btn mg-close', '✕', close));
     card.appendChild(h);
     const T = DTC.data.hire.tiers;
@@ -38,6 +38,7 @@
     if (group === 'quan') card.appendChild(el('p', 'rp-note hr-prop', '🍚 Chưa có ai thì mình tự múc, tự thu, tự dọn. Người xin việc tới đợi trong quán.'));
     else if (group === 'cafe') card.appendChild(el('p', 'rp-note hr-prop', '☕ Chưa có ai thì mình tự thu tiền, tự pha, tự mang, tự dọn. Có đủ Thu ngân + Pha chế thì mình đi vắng quán vẫn mở. Người xin việc đứng đợi trước quán.'));
     else if (group === 'cantin') card.appendChild(el('p', 'rp-note hr-prop', '🏢 Chưa có ai thì mình tự bán, tự dọn. Có đủ Thu ngân + Barista thì mình đi vắng căn tin vẫn mở. Lương cao hơn quán khác vì khách văn phòng khó tính, mà người giỏi cũng dễ tìm hơn. Thứ Bảy, Chủ nhật toà vắng: người làm nghỉ, không tính công. Người xin việc đứng đợi ngoài cửa kính.' + (DTC.CantinRoof && DTC.CantinRoof.built ? ' 🌃 Sân thượng: có Pha chế sân thượng thì mình vắng (hay đứng căn tin dưới) sân thượng vẫn mở buổi tối; người làm sân thượng làm cả cuối tuần, nghỉ thứ Hai.' : '')));
+    else if (group === 'oc') card.appendChild(el('p', 'rp-note hr-prop', '🐌 Chú Hai luôn đứng bếp. Chưa có ai thì mình tự bưng, tự thu, tự dọn; mình đi vắng thì chú bán một mình (×0,7). Có chạy bàn, dọn rửa thì vắng chủ vẫn bán khá, chú đỡ mệt. Lương trừ vào lời trước khi chia đôi với chú. Người xin việc đứng đợi trên vỉa hè quán.'));
     else if (DTC.Props.many) card.appendChild(el('p', 'rp-note hr-prop', '🏠 Người làm dãy trọ của ' + DTC.Props.title() + '. Muốn tìm người cho dãy khác thì qua dãy đó (Bản đồ) rồi mở bảng này.'));
     let lockedDay = false;
     for (const r of DTC.data.hire.roles) {
@@ -45,6 +46,8 @@
       if (!Hr.open(r.id)) {
         if (r.id === 'tiem') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Trông tiệm: mở khi tiệm tạp hoá lên cấp ' + DTC.data.shop.staff.from + '.'));
         else if (r.id === 'v-bep') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Bếp: mở khi căn tin có bếp (Nâng cấp → Bếp).'));
+        else if (r.id === 'o-nuong') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Đứng lò: mở khi quán có lò nướng (Nâng cấp → Lò nướng).'));
+        else if (Hr.groupOf(r.id) === 'oc') { if (r.id === 'o-ban') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Cho chú Hai thuê chỗ thì chú tự lo người làm. Hùn với chú mới thuê người được.')); }
         else lockedDay = true;
         continue;
       }
@@ -90,6 +93,7 @@
     if (w.lua) bits.push(DTC.Quan.lua && DTC.Quan.lua.path === 'hun' ? 'chị Lụa hùn quán: không lương, cuối tháng chia đôi lời lỗ, khách quen của chị theo qua' : 'chị Lụa về làm bếp trưởng: khách quen của chị theo qua');
     else if (w.bao) bits.push('em Bảo phụ quán: chăm, hè ở lại làm, chỉ nghỉ mùa thi');
     else if (w.tenant && QS === DTC.CafeStaff) bits.push('sinh viên dãy Làng ĐH làm thêm, nghỉ mùa thi (tháng 12, 6) và hè về quê (tháng 6–7)');
+    else if (w.tenant && QS === DTC.OcStaff) bits.push('người thuê ' + (DTC.Props.title ? DTC.Props.title(w.tenantProp) : 'trong hẻm') + ' làm thêm buổi tối, trừ vào tiền phòng');
     else if (w.tenant) bits.push('người thuê dãy KCN làm thêm, có bữa xưởng tăng ca không tới');
     bits.push(fixed || (off.length ? 'nghỉ tuần các ngày ' + off.join(', ') : 'không có ngày nghỉ, làm cả tháng'));
     if (why) bits.push('hôm nay ' + QS.awayText(id));
@@ -138,7 +142,7 @@
     const tr = Hr.trait(c.trait);
     if (tr) mid.appendChild(el('div', 'rp-note hr-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
     const left = c.leaveAt - Hr.now();
-    mid.appendChild(el('div', 'rp-note sv-warn', (c.role === 'tiem' ? 'Đứng chờ trước tiệm. ' : Hr.groupOf(c.role) === 'cafe' ? 'Đứng đợi trước quán. ' : Hr.groupOf(c.role) === 'cantin' ? 'Đứng đợi ngoài cửa kính căn tin. ' : Hr.isQ(c.role) ? 'Đợi trong quán. ' : 'Đứng chờ ở cổng. ') + (left < 1 ? 'Sắp về, gặp lẹ.' : 'Đợi thêm khoảng ' + Math.ceil(left) + ' ngày.')));
+    mid.appendChild(el('div', 'rp-note sv-warn', (c.role === 'tiem' ? 'Đứng chờ trước tiệm. ' : Hr.groupOf(c.role) === 'cafe' ? 'Đứng đợi trước quán. ' : Hr.groupOf(c.role) === 'cantin' ? 'Đứng đợi ngoài cửa kính căn tin. ' : Hr.groupOf(c.role) === 'oc' ? 'Đứng đợi trên vỉa hè quán ốc (từ 17h). ' : Hr.isQ(c.role) ? 'Đợi trong quán. ' : 'Đứng chờ ở cổng. ') + (left < 1 ? 'Sắp về, gặp lẹ.' : 'Đợi thêm khoảng ' + Math.ceil(left) + ' ngày.')));
     row.appendChild(mid);
     row.appendChild(btn('big-btn small' + (filled ? ' alt' : ''), 'Gặp', () => { DTC.Sound.play('click'); more[r.id] = false; close(); DTC.ShopPanel.close(); DTC.HireCard.open(c.pid, r.id); }));
     return row;
@@ -171,11 +175,12 @@
   DTC.module('HirePanel', {
     init() {
       $('hire').addEventListener('click', e => { if (e.target.id === 'hire') close(); });   // bấm ra ngoài: đóng
-      DTC.UI.live('hire', render, ['day:start', 'money:change', 'hire:change', 'staff:change', 'quanStaff:change', 'cafeStaff:change', 'cantinStaff:change', 'cantin:upgrade', 'shop:hire', 'shop:fire', 'chapter:start', 'shop:upgrade']);
+      DTC.UI.live('hire', render, ['day:start', 'money:change', 'hire:change', 'staff:change', 'quanStaff:change', 'cafeStaff:change', 'cantinStaff:change', 'cantin:upgrade', 'ocStaff:change', 'oc:upgrade', 'oc:start', 'shop:hire', 'shop:fire', 'chapter:start', 'shop:upgrade']);
       DTC.on('hire:arrive', ({ cand: c }) => {
         // Chương 4: người tới dãy khác chỗ mình đứng thì ghi tên dãy, gặp bằng bảng Người làm khi tới đó
         const P = DTC.Props, at = c.prop || P.home, there = P.many && at !== P.standing;
         if (H().groupOf(c.role) === 'cantin') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + (/^v-r/.test(c.role) ? '' : ' căn tin') + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi ngoài cửa kính. ' + (DTC.Cantin.inside ? 'Bấm vào để gặp.' : 'Vào căn tin để gặp.'), 5000); return; }
+        if (H().groupOf(c.role) === 'oc') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' quán ốc: ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi trên vỉa hè quán. ' + (DTC.Oc.inside ? 'Bấm vào để gặp.' : 'Vào quán ốc (từ 17h) để gặp.'), 5000); return; }
         if (H().groupOf(c.role) === 'cafe') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' ' + DTC.Cafe.data.short.toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi trước quán. ' + (DTC.Cafe.inside ? 'Bấm vào để gặp.' : 'Vào quán để gặp.'), 5000); return; }
         if (H().isQ(c.role)) { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' ' + DTC.Quan.data.short.toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đợi trong quán. ' + (DTC.Quan.inside ? 'Bấm vào để gặp.' : 'Vào quán để gặp.'), 5000); return; }
         DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng ' + (c.role === 'tiem' ? 'trước tiệm' : 'ở cổng') + (there ? ' ' + P.short(at) + '. Qua đó để gặp.' : '. Bấm vào để gặp.'), 5000);
@@ -183,7 +188,7 @@
       DTC.on('hire:leave', ({ cand: c, haggle }) => { if (!haggle) DTC.UI.toast(H().say(c, DTC.data.hire.leave), 3500); });
       DTC.on('hire:sulk', () => DTC.UI.toast('Chú Bảy hơi buồn vì mình không nhận cháu chú. (Thân chú Bảy −' + DTC.data.hire.refer.sulk + ')', 4500));
     },
-    // roleId: cuộn tới việc đó · 'quan' (hoặc mã 'q-…'): người làm quán cơm · 'cafe' (hoặc 'c-…'): người làm cà phê sách · 'cantin' (hoặc 'v-…'): căn tin
+    // roleId: cuộn tới việc đó · 'quan' (hoặc mã 'q-…'): người làm quán cơm · 'cafe' (hoặc 'c-…'): người làm cà phê sách · 'cantin' (hoặc 'v-…'): căn tin · 'oc' (hoặc 'o-…'): quán ốc
     open(roleId) {
       group = SHOP_GROUPS.includes(roleId) ? roleId : H().groupOf(roleId);
       focus = roleId && !SHOP_GROUPS.includes(roleId) ? roleId : null;
