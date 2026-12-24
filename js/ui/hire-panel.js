@@ -107,7 +107,7 @@
   function worker(r, w) {
     const Hr = H(), row = el('div', 'up-row'), mid = el('div', 'rp-mid'), m = DTC.state.time.m;
     row.appendChild(pic(Hr.lookOf(r.id)));
-    mid.appendChild(el('div', 'rp-name', cap(w.call) + (w.known ? ' (người quen)' : '') + ' · ' + Hr.stars(w.tier) + ' ' + Hr.tier(w.tier).name + ' · ' + (w.lua && !w.wage ? 'hùn 50/50' : k(w.wage) + '/tháng') + (w.tenant && !w.lua ? ' (trừ tiền phòng)' : '')));
+    mid.appendChild(el('div', 'rp-name', cap(w.call) + (w.known || w.old ? ' (người quen)' : '') + ' · ' + Hr.stars(w.tier) + ' ' + Hr.tier(w.tier).name + ' · ' + (w.lua && !w.wage ? 'hùn 50/50' : k(w.wage) + '/tháng') + (w.tenant && !w.lua ? ' (trừ tiền phòng)' : '')));
     const tr = Hr.trait(w.trait);
     const bits = [Hr.mood(w.mood).name, (m - (w.since != null ? w.since : m) > 0 ? 'làm ' + (m - w.since) + ' tháng' : 'mới vô làm'), 'tháng này ' + w.days + ' ngày (' + k(Hr.wageFor(r.id, w.days)) + ')'];
     if (w.skipDay === DTC.state.time.day) bits.push('hôm nay nghỉ ngang');
@@ -137,7 +137,7 @@
     const Hr = H(), row = el('div', 'up-row hr-cand'), mid = el('div', 'rp-mid');
     row.appendChild(pic(c.look));
     mid.appendChild(el('div', 'rp-name', cap(c.call) + ', ' + c.age + ' tuổi · ' + Hr.stars(c.tier) + ' ' + Hr.tier(c.tier).name + ' · đòi ' + k(c.wage) + '/tháng'));
-    if (c.known) mid.appendChild(el('div', 'rp-note hr-known', '★ Người quen: ' + c.note));
+    if (c.known || c.old) mid.appendChild(el('div', 'rp-note hr-known', (c.old ? '★ Người quen cũ: ' : '★ Người quen: ') + c.note));
     else mid.appendChild(el('div', 'rp-note', 'Cảm giác: ' + c.vibe.toLowerCase() + '.'));
     const tr = Hr.trait(c.trait);
     if (tr) mid.appendChild(el('div', 'rp-note hr-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
@@ -177,13 +177,14 @@
       $('hire').addEventListener('click', e => { if (e.target.id === 'hire') close(); });   // bấm ra ngoài: đóng
       DTC.UI.live('hire', render, ['day:start', 'money:change', 'hire:change', 'staff:change', 'quanStaff:change', 'cafeStaff:change', 'cantinStaff:change', 'cantin:upgrade', 'ocStaff:change', 'oc:upgrade', 'oc:start', 'shop:hire', 'shop:fire', 'chapter:start', 'shop:upgrade']);
       DTC.on('hire:arrive', ({ cand: c }) => {
+        const ask = c.old ? 'Người quen cũ tới xin làm ' : 'Có người tới xin làm ';   // bán dãy: người làm quán cũ (Hire.oldCheck)
         // Chương 4: người tới dãy khác chỗ mình đứng thì ghi tên dãy, gặp bằng bảng Người làm khi tới đó
         const P = DTC.Props, at = c.prop || P.home, there = P.many && at !== P.standing;
-        if (H().groupOf(c.role) === 'cantin') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + (/^v-r/.test(c.role) ? '' : ' căn tin') + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi ngoài cửa kính. ' + (DTC.Cantin.inside ? 'Bấm vào để gặp.' : 'Vào căn tin để gặp.'), 5000); return; }
-        if (H().groupOf(c.role) === 'oc') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' quán ốc: ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi trên vỉa hè quán. ' + (DTC.Oc.inside ? 'Bấm vào để gặp.' : 'Vào quán ốc (từ 17h) để gặp.'), 5000); return; }
-        if (H().groupOf(c.role) === 'cafe') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' ' + DTC.Cafe.data.short.toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi trước quán. ' + (DTC.Cafe.inside ? 'Bấm vào để gặp.' : 'Vào quán để gặp.'), 5000); return; }
-        if (H().isQ(c.role)) { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' ' + DTC.Quan.data.short.toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đợi trong quán. ' + (DTC.Quan.inside ? 'Bấm vào để gặp.' : 'Vào quán để gặp.'), 5000); return; }
-        DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng ' + (c.role === 'tiem' ? 'trước tiệm' : 'ở cổng') + (there ? ' ' + P.short(at) + '. Qua đó để gặp.' : '. Bấm vào để gặp.'), 5000);
+        if (H().groupOf(c.role) === 'cantin') { DTC.UI.toast(ask + H().roleName(c.role).toLowerCase() + (/^v-r/.test(c.role) ? '' : ' căn tin') + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi ngoài cửa kính. ' + (DTC.Cantin.inside ? 'Bấm vào để gặp.' : 'Vào căn tin để gặp.'), 5000); return; }
+        if (H().groupOf(c.role) === 'oc') { DTC.UI.toast(ask + H().roleName(c.role).toLowerCase() + ' quán ốc: ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi trên vỉa hè quán. ' + (DTC.Oc.inside ? 'Bấm vào để gặp.' : 'Vào quán ốc (từ 17h) để gặp.'), 5000); return; }
+        if (H().groupOf(c.role) === 'cafe') { DTC.UI.toast(ask + H().roleName(c.role).toLowerCase() + ' ' + DTC.Cafe.data.short.toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi trước quán. ' + (DTC.Cafe.inside ? 'Bấm vào để gặp.' : 'Vào quán để gặp.'), 5000); return; }
+        if (H().isQ(c.role)) { DTC.UI.toast(ask + H().roleName(c.role).toLowerCase() + ' ' + DTC.Quan.data.short.toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đợi trong quán. ' + (DTC.Quan.inside ? 'Bấm vào để gặp.' : 'Vào quán để gặp.'), 5000); return; }
+        DTC.UI.toast(ask + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng ' + (c.role === 'tiem' ? 'trước tiệm' : 'ở cổng') + (there ? ' ' + P.short(at) + '. Qua đó để gặp.' : '. Bấm vào để gặp.'), 5000);
       });
       DTC.on('hire:leave', ({ cand: c, haggle }) => { if (!haggle) DTC.UI.toast(H().say(c, DTC.data.hire.leave), 3500); });
       DTC.on('hire:sulk', () => DTC.UI.toast('Chú Bảy hơi buồn vì mình không nhận cháu chú. (Thân chú Bảy −' + DTC.data.hire.refer.sulk + ')', 4500));

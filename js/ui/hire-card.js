@@ -28,7 +28,7 @@
     info.appendChild(el('h3', null, cap(c.call)));
     info.appendChild(el('p', 'vc-sub', 'Xin làm: ' + Hr.roleName(c.role).toLowerCase() + ' · ' + c.age + ' tuổi'));
     info.appendChild(el('p', 'vc-sub iv-tier', Hr.stars(c.tier) + ' ' + Hr.tier(c.tier).name));
-    if (c.known) info.appendChild(el('p', 'vc-sub vc-special', '★ Người quen' + (c.note ? ': ' + c.note : '')));
+    if (c.known || c.old) info.appendChild(el('p', 'vc-sub vc-special', (c.old ? '★ Người quen cũ' : '★ Người quen') + (c.note ? ': ' + c.note : '')));
     head.appendChild(info);
     if (list.length > 1 && !cur.busy) {
       const i = Math.max(0, list.indexOf(list.find(x => x.pid === c.pid))), nav = el('div', 'vc-nav');

@@ -57,7 +57,40 @@
     // Bán dãy thứ hai (KICH-BAN-BAN-DAY.md): giữ đủ minMonths tháng mới bán; anh Quân mua rate × tiền đã sang lại, giao ngày 1 tháng sau.
     //   Tiền nâng cấp dãy, quán trong khu mất hết; trừ nợ chị Hằng còn lại vì sang dãy này và tiền cọc người thuê (chủ mới giữ trả họ);
     //   trả cọc thuê căn tin / sân thượng; chủ mới mua nửa sổ ghi nợ quán (tabRate)
-    sell: { rate: 0.8, minMonths: 6, tabRate: 0.5 },
+    sell: {
+      rate: 0.8, minMonths: 6, tabRate: 0.5,
+      // Bước 3: bấm Bán thì người ở lâu nhất năn nỉ (c4-ban-nan-ni). Câu theo kiểu người thuê
+      plead: {
+        'sinh-vien': 'Anh chị chủ ơi, bán thiệt hả? Chủ mới lỡ tăng giá là em hết đường ở, tiền làm thêm của em có nhiêu đâu…',
+        'cong-nhan': 'Chủ ơi, tụi em làm ca quần quật, có chủ dễ như chủ là mừng lắm rồi. Chủ mới khó là tụi em khổ…',
+        'gia-dinh': 'Chủ ơi, nhà em mới quen chỗ này, con nhỏ mới quen trường. Chủ mới lỡ đòi nhà là tội nó lắm…',
+        'huu-tri': 'Chủ à, già rồi ở đâu quen đó. Chủ bán rồi ai hỏi han tui mỗi sáng nữa…',
+        'van-phong': 'Anh chị chủ bán thiệt hả? Ở đây em yên tâm đi làm, về có người lo. Đổi chủ em ngại lắm…',
+        'nuoc-ngoai': 'You sell? Ôi… em mới quen chủ, quen hẻm. Chủ mới không nói tiếng Anh thì em sao…',
+        chung: 'Chủ ơi, chủ bán thiệt hả? Tụi em ở đây quen chủ rồi. Chủ mới không biết tính sao nữa…',
+      },
+      plus: 5,                      // "Thôi, con giữ": người năn nỉ +plus, cả dãy +2
+      // Người làm dãy được rủ theo: khả năng chịu theo theo tính cách (người bị trả giá lương thì bớt sour)
+      follow: { cham: 0.95, thuong: 0.85, bieng: 0.65, sour: 0.2 },
+      followLines: {
+        ask: '“Chủ bán dãy rồi hả? Vậy {toi} tính sao đây chủ?”',
+        yes: '{Ten}: “Dạ, chủ đi đâu {toi} theo đó!”',
+        no: '{Ten}: “Thôi {toi} ở lại làm cho chủ mới, nhà {toi} gần đây. Chủ thông cảm nghen.”',
+        stay: '{Ten} ở lại làm cho chủ mới.',
+      },
+      // Người làm quán thành người quen cũ: mở quán khu khác thì tới xin trước, giữ bậc (Hire.old), nhớ trong keep tháng
+      oldKeep: 12,
+      // Ngày giao: hàng xóm chính khu đó tiễn (c4-ban-tien), thân +close
+      tien: {
+        close: 3,
+        dh: { face: 'coHoa', who: 'Cô Hoa', say: 'Cô Hoa gói sẵn hộp cơm tấm sườn bì chả, dúi vô tay: “Ăn đi con, đi đâu thì đi, nhớ đường về đây ăn cơm. Tụi nhỏ bên dãy cô vẫn để mắt giùm cho.”', thank: 'Dạ con cảm ơn cô Hoa' },
+        kcn: { face: 'chuLam', who: 'Chú Lâm', say: 'Chú Lâm dựng xe ôm trước cổng: “Lên chú chở ra đầu đường, khỏi tiền. Mai mốt quay lại khu này nhớ kêu chú, tổ trưởng mấy xưởng chú quen hết.”', thank: 'Dạ con cảm ơn chú Lâm' },
+        tt: { face: 'chiTram', who: 'Chị Trâm', say: 'Chị Trâm ghé qua giờ nghỉ trưa, đưa tấm thiệp tự viết: “Chị quen em mới thấy làm chủ trọ mà tử tế vậy. Đi đâu cũng nhớ giữ cái tử tế đó nha.”', thank: 'Dạ em cảm ơn chị Trâm' },
+        tx: { face: 'chuHai', who: 'Chú Hai', say: 'Chú Hai đứng ở xe ốc, vẫy vẫy cái vá: “Thôi con đi đâu thì đi, nhớ ghé ăn ốc nghen. Chủ mới cũng được, mà chú quen con hơn.”', thank: 'Dạ con cảm ơn chú Hai' },
+      },
+      // Anh Quân tới hỏi (c4-quan-hoi): giữ đủ 6 tháng mà tháng trước dãy lỗ; hỏi lại cách every tháng
+      quanHoi: { every: 4 },
+    },
     // Mua lại khu đã bán (Bước 2): giá gốc × rate, làm lại từ đầu (quán cấp 0, người thuê mới, còn vài người cũ chào), không có bàn giao.
     //   Chủ mới gửi anh Quân bán lại (Trọ Xanh: chị Diễm, Ổ Mây dời đi). Người ở sẵn không có bạn giá rẻ, không có phòng nợ cũ.
     resale: {

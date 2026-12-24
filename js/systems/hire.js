@@ -8,7 +8,8 @@
 //   · nhờ người quen thì chú Bảy dắt cháu tới (tn-gioi-thieu) · người bị trả giá (sour) dễ nghỉ · nét riêng có tác dụng (fx…).
 //   Người đang làm có thêm: lvM (tháng nhận / lên bậc lần trước), hoc, poached, sourUntil, quitAt (người trông tiệm cũng vậy).
 // state.hire = { seq, hunts: { vị trí: { ch, at: [lúc tới] } }, cands: [người + { arrive, leaveAt, ch, refer }], met: { người quen: true },
-//                sub: { role, pid, kind } (người tình huống tn-… đang nói tới), refer: { vị trí: true }, abs: true }
+//                sub: { role, pid, kind } (người tình huống tn-… đang nói tới), refer: { vị trí: true }, abs: true,
+//                old: [người làm quán khu đã bán + { oldRole, from (dãy), shop (tên quán), m }] (KICH-BAN-BAN-DAY.md Bước 3) }
 //   Lúc tới / lúc về tính theo ngày liên tục cả ván (Hire.now() = tháng × 30 + ngày + phần ngày), không theo ngày trong tháng:
 //   trước bản 0.5.1 tìm người mấy ngày cuối tháng thì người hẹn "ngày 31, 32" không bao giờ tới, tin tìm người treo mãi (afterLoad sửa ván cũ).
 // Chương 4 (nhiều dãy, Bước 3B): mỗi dãy 4 vị trí riêng (state.staff nằm trong phần riêng của dãy). Tìm người cho dãy nào thì người
@@ -59,11 +60,12 @@
   }
 
   DTC.module('Hire', {
-    newGame(s) { s.hire = { seq: 1, hunts: {}, cands: [], met: {}, sub: null, refer: {}, abs: true }; },
+    newGame(s) { s.hire = { seq: 1, hunts: {}, cands: [], met: {}, sub: null, refer: {}, abs: true, old: [] }; },
     afterLoad(s) {
       if (!s.hire) this.newGame(s);
       if (!s.hire.refer) s.hire.refer = {};
       if (s.hire.sub === undefined) s.hire.sub = null;
+      if (!s.hire.old) s.hire.old = [];
       if (!s.hire.abs) this.toAbs(s);
       // Ván cũ: người đang làm là người quen thì coi như đã gặp
       const met = s.hire.met;
@@ -78,6 +80,8 @@
         if (S().cands.length !== n) DTC.emit('hire:change', {});
       });
       DTC.on('month:start', () => this.month());
+      DTC.on('day:start', () => this.oldCheck());
+      DTC.on('prop:change', () => this.oldCheck());
     },
     get ready() { return !!(DTC.state && DTC.state.hire); },
     now,
@@ -190,6 +194,7 @@
       if (!k) return false;
       const st = DTC.Shop.staff;
       if (st && st.known === k) return true;
+      if (DTC.Branch && DTC.Branch.crew.some(c => c.p.known === k)) return true;   // đang chờ theo mình qua dãy mới (bán dãy)
       const ids = Pr() && Pr().ready ? Pr().owned : [home()];
       return ids.some(id => { const part = Pr() ? Pr().of(id) : DTC.state, L = part && part.staff && part.staff.list; return !!L && Object.values(L).some(x => x.known === k); });
     },
@@ -264,6 +269,46 @@
       DTC.emit('hire:arrive', { cand: c });
       DTC.emit('hire:change', { role });
       return c;
+    },
+
+    // ----- Người quen cũ (bán dãy: người làm quán khu đó nghỉ, mở quán khác thì tới xin trước) -----
+    addOld(list, from) {
+      const st = S(), m = DTC.state.time.m;
+      for (const x of list) {
+        const p = Object.assign({}, x, { oldRole: x.role, from, shop: shopOf(x.role) ? shopOf(x.role).label : 'quán', m });
+        for (const k of ['days', 'skipDay', 'goodUntil', 'quitAt', 'tired', 'off', 'yN', 'studyM', 'lvM', 'hoc', 'poached', 'sourUntil']) delete p[k];
+        st.old = (st.old || []).filter(o => o.pid !== p.pid);
+        st.old.push(p);
+      }
+      DTC.emit('hire:change', {});
+    },
+    get old() { return this.ready ? S().old || [] : []; },
+    // Vị trí quán đang trống hợp với người quen cũ o (cùng loại việc trước, rồi loại gần)
+    oldRoleFor(o) {
+      const O = D().old, k = O.kind[o.oldRole], free = D().roles.map(r => r.id).filter(r => isQ(r) && this.open(r) && !this.worker(r) && !this.hunt(r) && !S().cands.some(c => c.role === r));
+      return free.find(r => O.kind[r] === k) || free.find(r => (O.near[k] || []).includes(O.kind[r])) || null;
+    },
+    // Mỗi ngày / đổi chỗ: người quen cũ thấy quán có chỗ trống thì tới xin (một người một vị trí), quá lâu thì thôi
+    oldCheck() {
+      if (!this.ready || !S().old || !S().old.length) return;
+      const st = S(), m = DTC.state.time.m, keep = DTC.data.props.sell.oldKeep;
+      st.old = st.old.filter(o => m - o.m <= keep);
+      for (const o of st.old.slice()) {
+        const role = this.oldRoleFor(o);
+        if (!role) continue;
+        const r = this.role(role), T = this.tier(o.tier), n = now();
+        const p = Object.assign({}, o, { pid: 'p' + st.seq++, role, wage: r50k(this.baseWage(role) * T.wage), old: true, known: null,
+          trait: o.trait && D().traits.some(t => t.id === o.trait && (t.roles === 'all' || t.roles.includes(role))) ? o.trait : null,
+          note: 'Hồi trước làm ' + this.roleName(o.oldRole).toLowerCase() + ' ' + o.shop + ' của mình', vibe: null });
+        p.intro = this.say(p, D().old.intro.replace('{viecCu}', this.roleName(o.oldRole).toLowerCase()).replace('{quanCu}', o.shop));
+        for (const k of ['oldRole', 'from', 'shop', 'm', 'tenant', 'lua']) delete p[k];
+        if (r && r.ages) p.age = o.age;
+        st.old = st.old.filter(x => x !== o);
+        const c = Object.assign(p, { arrive: n, leaveAt: n + D().old.wait, ch: 'quen', refer: null, prop: propOf(role) });
+        st.cands.push(c);
+        DTC.emit('hire:arrive', { cand: c, old: true });
+        DTC.emit('hire:change', { role });
+      }
     },
 
     // ----- Gặp: nhận / trả giá / cho về -----

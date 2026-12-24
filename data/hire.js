@@ -188,6 +188,17 @@ DTC.data.hire = {
   study: { after: 2, chance: 0.5, cost: 1000000, cut: 2 },
   poach: { minTier: 2, minMonths: 2, chance: 0.15, offer: 1.3, raise: 0.2, talkMonths: 6, talkStay: 0.8, talkStayNew: 0.3 },
   refer: { hood: 50, chance: 0.5, close: 5, sulk: 3 },
+  // Người quen cũ (KICH-BAN-BAN-DAY.md Bước 3): bán dãy thì người làm quán khu đó nghỉ, nhớ trong data/props.js sell.oldKeep tháng.
+  //   Có quán (khu nào cũng được) có vị trí cùng loại việc đang trống thì họ tự tới xin trước, giữ bậc; đợi wait ngày.
+  //   kind: loại việc từng vị trí · near: loại gần nhau (không có cùng loại thì nhận loại gần)
+  old: {
+    wait: 3,
+    kind: { 'q-muc': 'lam', 'c-pha': 'lam', 'v-bar': 'lam', 'v-rbar': 'lam', 'o-bep': 'lam', 'v-bep': 'bep', 'v-rnuong': 'bep', 'o-nuong': 'bep',
+      'q-thu': 'thu', 'c-thu': 'thu', 'v-thu': 'thu', 'c-phuc': 'phuc', 'v-rphuc': 'phuc', 'o-ban': 'phuc',
+      'q-don': 'don', 'c-don': 'don', 'v-don': 'don', 'o-don': 'don' },
+    near: { lam: ['bep'], bep: ['lam'], thu: ['phuc'], phuc: ['thu'], don: [] },
+    intro: 'Dạ {toi} là {ten}, hồi trước làm {viecCu} ở {quanCu} của mình đó. Nghe mở quán mới, {toi} xin theo làm tiếp.',
+  },
   fx: { foreign: 1.05, haggle: 0.5, hood: 3, picky: 1, electric: ['bong-den', 'quat'] },
   shop: { patienceFrom: 2, patience: 1.2 },
 };

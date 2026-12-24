@@ -1494,6 +1494,31 @@ DTC.data.situations = [
     ],
   },
 
+  // ----- Bán dãy thứ hai (KICH-BAN-BAN-DAY.md Bước 3, js/systems/branch.js { c4: … }, chữ {ban:…}). Hiện thẳng, không bốc ngẫu nhiên -----
+  {
+    id: 'c4-ban-nan-ni', title: 'Người thuê năn nỉ', who: 'any', scheduled: true, noStaff: true,
+    say: '{ai} ({phong}) nghe tin chủ tính bán dãy, chạy ra đứng chặn cửa, mắt đỏ hoe: “{ban:nanni}”',
+    choices: [
+      { label: 'Vẫn bán', effects: [{ c4: 'banVan' }], result: '{ai} cúi mặt: “Dạ… chủ tính vậy thì thôi.” Anh Quân hẹn ngày 1 tháng sau giao dãy. Trong tháng đổi ý thì mở Bản đồ bấm Huỷ bán.' },
+      { label: 'Thôi, con giữ', lazy: true, effects: [{ c4: 'banGiu' }], result: '{ai} mừng muốn khóc, chạy đi báo cả dãy. Chủ trọ nhắn anh Quân: “Thôi, em giữ.” Anh Quân thả cái sticker cười: “Dạ, em biết mà.”' },
+    ],
+  },
+  {
+    id: 'c4-ban-tien', face: 'tien', title: '{ban:tienAi} tiễn chủ trọ', who: 'none', scheduled: true,
+    say: '{ban:tienSay}',
+    choices: [
+      { label: '{ban:tienCam}', effects: [{ c4: 'tien2' }], result: 'Chủ trọ cầm món quà nhỏ, ngoái lại nhìn dãy trọ cũ một cái rồi đi. {ban:tienAi} đứng vẫy tới khuất đầu đường.' },
+    ],
+  },
+  {
+    id: 'c4-quan-hoi', face: 'anhQuan', title: 'Anh Quân có khách', who: 'none', scheduled: true,
+    say: 'Anh Quân nhắn: “Chủ trọ ơi, em thấy {ban:day} tháng rồi lỗ {ban:lo}. Bên em có khách muốn sang lại đó, trả {ban:gia}. Anh bán không? Bán rồi qua khu khác làm lại cũng được mà.”',
+    choices: [
+      { label: 'Cho em xem giá', effects: [{ c4: 'quanXem' }], result: 'Anh Quân gửi liền bảng giá chi tiết.' },
+      { label: 'Thôi, em giữ', lazy: true, effects: [{ c4: 'quanGiu' }], result: 'Anh Quân: “Dạ, có gì gọi em nha. Khách này còn chờ.”' },
+    ],
+  },
+
   // ----- Chương 4 Bước 4B: tình huống theo khu (js/systems/areas.js sitEffect). area = id dãy (chỉ bốc khi tính cho dãy đó, vắng chủ thì quản lý gọi),
   //   cal = tháng lịch, must = { months, day, unless } hẹn chắc mỗi năm (scheduled), dayFrom = bốc từ ngày đó (chuyện cuối tháng) -----
   {

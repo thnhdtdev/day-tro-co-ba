@@ -21,6 +21,10 @@
 // Mua lại khu đã bán (Bước 2, data/props.js resale): sale(id) đổi chủ bán (anh Quân; Trọ Xanh: chị Diễm), giá gốc × rate, không bàn giao,
 //   người ở sẵn có 1–oldMax người cũ (offer old → left[id]) chào chủ cũ lúc mình tới (greet). Bán Trọ Xanh: tháng sau chị Diễm mở Ổ Mây
 //   (Rival omFrom), chú Hai ở lại bán ốc cho chủ mới (Oc other); mua lại thì Ổ Mây dời đi, chú Hai hỏi hùn lại từ đầu (Oc again).
+// Bước 3: bấm Bán thì người ở lâu nhất năn nỉ (c4-ban-nan-ni, plead { id, tid, type }); hẹn xong hỏi từng người làm dãy có theo không
+//   (askFollow → sell.crew { vị trí: true/false }); ngày giao người theo chờ ở hẻm 47 (crew [{ role, p, from }]), có dãy mới là về làm liền
+//   (giữ vai, bậc). Người làm quán thành người quen cũ (Hire.addOld). Hàng xóm chính tiễn (c4-ban-tien, bye). Người đặc biệt khu đó:
+//   chuyện đang dở thì mua lại kể từ đầu, xong rồi thì thôi. Giữ đủ 6 tháng mà tháng trước dãy lỗ: anh Quân hỏi (c4-quan-hoi, quanM).
 // Sự kiện: branch:visit { id } · branch:buy { id, borrow } · branch:own { id } · branch:handover { id } · branch:farewell
 //   · branch:sellAsk { id, m } · branch:sellCancel { id } · branch:sold { id, net, q }
 (function () {
@@ -69,7 +73,7 @@
   };
 
   DTC.module('Branch', {
-    newGame(s) { s.branch = { offers: {}, seen: {}, buy: null, own: null, hand: null, full: false, since: null, borrow: 0, sell: null, sold: [], left: {}, back: [], greet: null }; },
+    newGame(s) { s.branch = { offers: {}, seen: {}, buy: null, own: null, hand: null, full: false, since: null, borrow: 0, sell: null, sold: [], left: {}, back: [], greet: null, crew: [], plead: null, bye: null, quanM: -99 }; },
     afterLoad(s) {
       if (!s.branch) this.newGame(s);
       const b = s.branch;
@@ -80,6 +84,10 @@
       if (!b.left) b.left = {};
       if (!b.back) b.back = [];
       if (b.greet === undefined) b.greet = null;
+      if (!b.crew) b.crew = [];
+      if (b.plead === undefined) b.plead = null;
+      if (b.bye === undefined) b.bye = null;
+      if (b.quanM == null) b.quanM = -99;
       if (b.sell && b.sell.id !== b.own) b.sell = null;
     },
 
@@ -237,6 +245,7 @@
         }
       }
       if (b.own && !b.full && DTC.Props.of(b.own).rooms.every(r => r.tenant)) b.full = true;
+      this.quanCheck();
       const gr = b.greet;                                  // mua lại khu cũ: người thuê hồi đó chào lúc mình tới
       if (gr && DTC.Props.cur === gr.id && DTC.Render.where === 'day') {
         b.greet = null;
@@ -277,6 +286,7 @@
       });
       if (tx) DTC.Rival.sold();                         // hết đối thủ: chú Hai thôi giành khách, thôi rủ người thuê nhảy trọ
       DTC.People.rebuild();                              // run() thêm người thuê: người trong cảnh đang đứng dựng lại cho đúng
+      this.crewIn(id);                                   // người làm dãy cũ chờ ở hẻm 47: về làm liền
       if (again) {                                       // mua lại khu cũ: không bàn giao; người cũ chào lúc mình tới
         b.hand = null;
         if (tx) { b.tien = { due: 0, sched: false, done: true }; if (DTC.state.rival) { DTC.state.rival.om = false; DTC.state.rival.omFrom = null; } if (DTC.Oc) DTC.Oc.again(); }
@@ -293,6 +303,22 @@
     // Tình huống bàn giao: { c4: 'giuRe' | 'lenDan' | 'lenLien' | 'xoaNo' | 'traGop' | 'doiDon' | 'suaNgay' | 'suaTuTu' | 'ke' }
     sitEffect(e) {
       if (!e.c4) return false;
+      if (e.c4 === 'banVan') { const pl = S().plead; S().plead = null; if (pl) this.sell(pl.id); return true; }
+      if (e.c4 === 'banGiu') {                          // người năn nỉ +plus, cả dãy +2 (chạy trên dãy đó: Situations.within)
+        const pl = S().plead, N = P().sell.plus;
+        S().plead = null;
+        for (const t of DTC.Tenants.list()) t.happy = U.clamp(t.happy + (pl && t.id === pl.tid ? N : 2), 0, 100);
+        DTC.emit('branch:keep', { id: pl && pl.id });
+        return true;
+      }
+      if (e.c4 === 'tien2') {                           // tiễn: thân hàng xóm chính khu đó (mua lại khu đó vẫn nhớ)
+        const b = S(), id = b.bye && b.bye.id, T = id && P().sell.tien[id];
+        b.bye = null;
+        if (T && DTC.Locals && DTC.Locals.is(T.face)) { const L = DTC.state.locals; L.close[T.face] = U.clamp(DTC.Locals.close(T.face) + P().sell.tien.close, 0, 100); }
+        return true;
+      }
+      if (e.c4 === 'quanXem') { const id = S().own; setTimeout(() => DTC.emit('branch:askSell', { id }), 0); return true; }
+      if (e.c4 === 'quanGiu') return true;
       if (e.c4 === 'tien') {                            // tiễn chú Hai: { c4: 'tien', all: n } người thuê hai dãy +n
         if (e.all) for (const id of DTC.Props.owned) for (const t of Object.values(DTC.Props.of(id).tenants || {})) t.happy = U.clamp(t.happy + e.all, 0, 100);
         const f = S().tien;
@@ -406,11 +432,16 @@
     // Ngày 1 tháng hẹn: giao dãy cho chủ mới
     handOver() {
       const s = DTC.state, b = S(), id = b.sell && b.sell.id;
-      b.sell = null;
-      if (!id || b.own !== id || !DTC.Props.has(id)) return false;
+      if (!id || b.own !== id || !DTC.Props.has(id)) { b.sell = null; return false; }
       const q = this.quote(id), name = DTC.Props.title(id), E = DTC.Economy;
       // Người thuê lúc bán (mua lại sau này còn vài người chào chủ cũ)
-      b.left[id] = DTC.Props.run(id, () => DTC.Tenants.list().map(t => ({ name: t.name, call: t.call, gender: t.gender, type: t.type, age: t.age, traits: (t.traits || []).slice(), look: t.look, since: t.since })));
+      b.left[id] = DTC.Props.run(id, () => DTC.Tenants.list().filter(t => !t.special && !t.specialOf).map(t => ({ name: t.name, call: t.call, gender: t.gender, type: t.type, age: t.age, traits: (t.traits || []).slice(), look: t.look, since: t.since })));
+      // Người làm dãy chịu theo: chờ ở hẻm 47 (Bước 3). Người làm quán: người quen cũ (Hire.old). Người đặc biệt khu đó
+      const crew = (b.sell && b.sell.crew) || {}, went = [];
+      DTC.Props.run(id, () => { for (const role of DTC.Staff.ids()) if (crew[role]) { const x = Object.assign({}, DTC.Staff.get(role)); for (const k of ['days', 'skipDay', 'goodUntil', 'quitAt']) delete x[k]; b.crew.push({ role, p: x, from: id }); went.push(x.call); } });
+      const olds = this.shopStaff(id);
+      if (olds.length && DTC.Hire.addOld) DTC.Hire.addOld(olds, id);
+      this.specialStop(id);
       // Đang đứng ở dãy đó (hay trong quán khu đó): về hẻm 47 trước
       if (DTC.Props.cur === id) DTC.Props.go(P().home);
       if (DTC.Render && DTC.Render.where !== 'day' && DTC.Render.where !== 'home' && DTC.Render.where !== 'trong') DTC.Render.go('day');
@@ -430,15 +461,119 @@
       this.forget(id);
       if (id === 'tx' && s.rival) { s.rival.sold = false; s.rival.leftM = s.time.m; s.rival.omFrom = s.time.m + 1; }   // Trọ Xanh về tay chị Diễm: tháng sau Ổ Mây mở (rival.js ch4Month)
       DTC.Props.remove(id);
-      Object.assign(b, { own: null, full: false, hand: null, tien: null, since: null, borrow: 0, paid: 0 });
+      Object.assign(b, { own: null, full: false, hand: null, tien: null, since: null, borrow: 0, paid: 0, sell: null, plead: null });
       delete b.offers[id];
       delete b.seen[id];
       if (!b.sold.includes(id)) b.sold.push(id);
       DTC.People.rebuild();
       if (DTC.ShopTasks && DTC.ShopTasks.sync) DTC.ShopTasks.sync();
-      DTC.emit('branch:sold', { id, net: q.net, q });
+      b.bye = { id };
+      DTC.emit('branch:sold', { id, net: q.net, q, crew: went, olds: olds.map(x => x.call) });
       return true;
     },
+    // ----- Bước 3: năn nỉ, người làm đi theo, tiễn, anh Quân hỏi -----
+    // Bấm Bán ở hộp anh Quân: người ở lâu nhất dãy đó năn nỉ trước (không còn ai thì hẹn bán luôn)
+    sellAsk(id = S().own) {
+      const c = this.canSell(id);
+      if (!c.ok) return c;
+      const t = DTC.Props.run(id, () => DTC.Tenants.list().filter(o => o.leavingAt == null && !o.specialOf).sort((a, b) => a.since - b.since)[0] || null);
+      const x = DTC.data.situations.find(z => z.id === 'c4-ban-nan-ni');
+      if (!t || !x) return this.sell(id);
+      S().plead = { id, tid: t.id, type: t.type };
+      DTC.Props.run(id, () => DTC.Situations.trigger(x, DTC.Tenants.get(t.id), null, { inst: { prop: id } }));
+      return { ok: true, plead: true };
+    },
+    // Người làm dãy id (hỏi có theo không): [{ role, call, name, tier, look, mood }]
+    staffOf(id = S().own) {
+      if (!id || !DTC.Props.has(id)) return [];
+      return DTC.Props.run(id, () => DTC.Staff.ids().map(role => { const x = DTC.Staff.get(role); return { role, call: x.call, self: x.self, roleName: DTC.Staff.info(role).name, tier: x.tier, look: x.look, mood: x.mood, known: x.known }; }));
+    },
+    // Rủ người làm vị trí role theo: true = chịu theo. Ghi vào sell.crew (Huỷ bán thì bỏ)
+    askFollow(role, want = true) {
+      const sl = S().sell;
+      if (!sl) return false;
+      const x = this.staffOf(sl.id).find(o => o.role === role);
+      if (!x) return false;
+      const F = P().sell.follow, sour = DTC.Props.run(sl.id, () => !!(DTC.Staff.get(role) || {}).sour);
+      const yes = !!want && (!!x.known || U.chance((F[x.mood] != null ? F[x.mood] : F.thuong) - (sour ? F.sour : 0)));
+      (sl.crew = sl.crew || {})[role] = yes;
+      DTC.emit('branch:follow', { role, call: x.call, yes, want });
+      return yes;
+    },
+    // Người làm đang chờ ở hẻm 47 (đã bán dãy, chưa có dãy mới)
+    get crew() { return DTC.state && DTC.state.branch ? S().crew || [] : []; },
+    // Có dãy mới: người chờ về làm (vị trí đã có người thì người chờ thay; giữ bậc, lương, tính cách)
+    crewIn(id) {
+      const b = S();
+      if (!b.crew || !b.crew.length) return;
+      const came = [];
+      DTC.Props.run(id, () => {
+        for (const c of b.crew) {
+          if (DTC.Staff.hired(c.role)) DTC.Staff.fire(c.role);
+          const r = DTC.Staff.hire(c.role, Object.assign({}, c.p, { lvM: DTC.state.time.m }));
+          if (r.ok) came.push(c.p.call);
+        }
+      });
+      b.crew = [];
+      if (came.length) DTC.emit('branch:crew', { id, came });
+    },
+    // Người làm các quán trong khu id (trừ người thuê làm thêm, chị Lụa): thành người quen cũ
+    shopStaff(id) {
+      const out = [];
+      for (const n of QUAN[id] || []) {
+        const M = DTC[n];
+        if (!M || !M.ids || !M.get || n === 'Quan' || n === 'Cafe' || n === 'Cantin' || n === 'Oc' || n === 'QuanLau' || n === 'CantinRoof') continue;
+        for (const role of M.ids()) { const x = M.get(role); if (x && !x.tenant && !x.lua) out.push(Object.assign({}, x, { role })); }
+      }
+      return out;
+    },
+    // Người đặc biệt khu id: chuyện đang dở thì dừng, mua lại kể từ đầu; xong rồi (hoặc đã ghé mà không ở) thì thôi
+    specialStop(id) {
+      const sp = DTC.state.specials, d = DTC.Specials && DTC.Specials.ofArea(id);
+      if (!sp || !d) return;
+      const t = DTC.Props.run(id, () => DTC.Tenants.list().find(o => o.special && o.special.id === d.id));
+      if (sp.seen[d.id] == null || (t && !t.special.done)) { delete sp.seen[d.id]; delete sp.told[d.id]; }
+      delete sp.areaAt[id];
+    },
+    // Ngày giao (bấm Đóng hộp Đã giao): hàng xóm chính khu đó tiễn
+    farewell() {
+      const b = S(), bye = b.bye, x = DTC.data.situations.find(z => z.id === 'c4-ban-tien');
+      if (!bye || !x || !P().sell.tien[bye.id] || (bye.id === 'tx' && !(DTC.Oc && DTC.Oc.other))) { b.bye = null; return false; }   // Trọ Xanh: chú Hai còn bán ốc mới tiễn
+      DTC.Situations.trigger(x, null, null, {});
+      return true;
+    },
+    get tienLook() { const b = S(), t = b.bye && P().sell.tien[b.bye.id]; return DTC.Looks.fixed(t ? t.face : 'anhQuan'); },
+    // Anh Quân hỏi: đủ 6 tháng, chưa hẹn bán, tháng trước dãy lỗ, cách lần hỏi trước every tháng (mỗi ngày xét, hẹn từ ngày 2)
+    lastNet(id = S().own) {
+      const h = DTC.state.history, last = h && h[h.length - 1];
+      if (!last || last.m !== DTC.state.time.m - 1 || !last.byProp || !last.byProp[id]) return null;
+      const v = last.byProp[id];
+      return Array.isArray(v) ? v[0] + v[1] : v.income != null ? v.income + v.spend : null;
+    },
+    quanCheck() {
+      const b = S(), m = DTC.state.time.m, d = DTC.state.time.day;
+      if (!b.own || b.sell || b.buy || d < 2 || m - b.quanM < P().sell.quanHoi.every || !this.canSell(b.own).ok) return;
+      if (DTC.Situations.waiting('c4-quan-hoi') || DTC.state.time.waiting) return;
+      const net = this.lastNet(b.own);
+      if (net == null || net >= 0) return;
+      b.quanM = m;
+      DTC.Situations.schedule('c4-quan-hoi', null, null, d + DTC.state.time.t + U.rand(0.1, 0.4));
+    },
+    // Chữ tình huống {ban:…}
+    text(f) {
+      const b = S(), m = U.moneyShort, T = b.bye && P().sell.tien[b.bye.id];
+      switch (f) {
+        case 'nanni': { const pl = P().sell.plead, k = b.plead && b.plead.type; return pl[k] || pl.chung; }
+        case 'tienAi': return T ? T.who : 'Hàng xóm';
+        case 'tienSay': return T ? T.say : '';
+        case 'tienCam': return T ? T.thank : 'Dạ cảm ơn';
+        case 'day': return b.own ? DTC.Props.title(b.own) : 'dãy';
+        case 'lo': { const n = b.own ? this.lastNet(b.own) : null; return n != null ? m(-n) : ''; }
+        case 'gia': return b.own ? m(this.quote(b.own).price) : '';
+      }
+      return '';
+    },
+
     // Quán khu đó về như chưa có (tiền nâng cấp mất, người làm quán nghỉ)
     resetShop(id) {
       const s = DTC.state, L = QUAN[id];
