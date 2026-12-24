@@ -2,6 +2,7 @@
 //   Hình nhỏ khu đó (chủ cũ đứng cổng, BranchScene.preview), chủ cũ (chân dung, lời thật lòng), số phòng, độ bền, người ở sẵn, giá hợp lý, khách hay tới, mùa, tiền phòng nếu kín,
 //   cọc người thuê (mình giữ luôn, sau trả lại), giá sang lại. Nút Sang lại (trả đủ) / Sang lại, vay chị Hằng / Về.
 //   Bảng không dừng game. Báo tin sang tên / có dãy / bàn giao ở đây (toast).
+//   Bán dãy (KICH-BAN-BAN-DAY.md Bước 1): askSell(id) hộp anh Quân báo giá (từ nút Bán dãy trên Bản đồ), ngày giao báo số tiền cầm về.
 (function () {
   const $ = id => document.getElementById(id);
   const U = DTC.util;
@@ -85,6 +86,41 @@
     DTC.UI.toast('Đã ký giấy sang lại ' + name + (r.borrow ? ' (vay chị Hằng ' + U.moneyShort(r.borrow) + ')' : '') + '. Sang tên mất ' + DTC.data.props.buy.days + ' ngày.', 5000);
   }
 
+  // ----- Bán dãy: hộp anh Quân báo giá -----
+  const quanFace = () => { const l = DTC.data.looks.people.anhQuan; return l ? DTC.Sprites.portrait(l, 'vui') : null; };
+  function quoteLines(q) {
+    const name = DTC.Props.title(q.id), B = DTC.Branch, paid = DTC.state.branch.paid, m = U.moneyShort;
+    const L = ['“Dãy ' + name + ' hả chủ trọ? Em có khách chịu mua liền, giá vầy nè:”'];
+    L.push('💰 Bán: ' + Math.round(DTC.data.props.sell.rate * 100) + '% tiền sang lại' + (paid ? ' (' + m(paid) + ')' : '') + ' = ' + m(q.price));
+    if (q.debt > 0) L.push('➖ Trả nốt nợ chị Hằng vay lúc sang: ' + m(q.debt));
+    if (q.deps > 0) L.push('➖ Cọc của ' + q.people + ' người thuê (chủ mới giữ, sau trả họ): ' + m(q.deps));
+    if (q.coc > 0) L.push('➕ Ban quản lý toà trả cọc: ' + m(q.coc));
+    if (q.tab > 0) L.push('➕ Chủ mới mua nửa sổ ghi nợ quán: ' + m(q.tab));
+    L.push('= Cầm về khoảng ' + m(q.net) + ' (số cuối tính lại lúc giao)');
+    const lost = ['nâng cấp dãy ' + (q.invest > 0 ? '~' + m(q.invest) : '(chưa nâng gì)')];
+    if (q.shop) lost.push(q.shop.name + ' ~' + m(q.shop.lost));
+    if (q.owed > 0) lost.push('tiền phòng người thuê còn khất ' + m(q.owed));
+    L.push('⚠️ Mất hết, chủ mới giữ: ' + lost.join(' · ') + '. Người thuê ở lại với chủ mới.');
+    L.push('Giao dãy ngày 1 tháng sau. Tháng này vẫn thu tiền như thường; đổi ý thì bấm Huỷ bán trên Bản đồ.');
+    return L;
+  }
+  function askSell(id) {
+    const B = DTC.Branch, c = B.canSell(id);
+    if (!c.ok) { DTC.UI.toast(c.why, 3500); return; }
+    DTC.UI.modal({
+      title: 'Bán ' + DTC.Props.title(id) + '?', face: quanFace(), text: quoteLines(B.quote(id)),
+      buttons: [
+        { label: 'Bán', kind: 'warn', onClick: () => {
+          const r = B.sell(id);
+          if (!r.ok) { DTC.UI.toast(r.why, 3500); return; }
+          DTC.Sound.play('coin');
+          DTC.UI.toast('Đã hẹn anh Quân. Ngày 1 tháng sau giao ' + DTC.Props.title(id) + ' cho chủ mới.', 5000);
+        } },
+        { label: 'Thôi, để con nghĩ lại', kind: 'alt', onClick: () => {} },
+      ],
+    });
+  }
+
   function open(id) { cur = id; render(); $('branch').hidden = false; }
   function close() { $('branch').hidden = true; cur = null; }
 
@@ -93,12 +129,28 @@
       $('branch').addEventListener('click', e => { if (e.target.id === 'branch') close(); });
       DTC.UI.live('branch', () => { if (cur) render(); }, ['money:change', 'day:start', 'debt:change']);
       DTC.on('branch:visit', ({ id }) => open(id));
+      DTC.on('branch:sold', ({ id, q }) => {
+        const m = U.moneyShort, name = DTC.data.props.list[id] ? DTC.data.props.list[id].name : id;
+        const parts = ['Bán ' + m(q.price)];
+        if (q.debt > 0) parts.push('trả nợ chị Hằng ' + m(q.debt));
+        if (q.deps > 0) parts.push('giao cọc người thuê ' + m(q.deps));
+        if (q.coc > 0) parts.push('nhận lại cọc toà ' + m(q.coc));
+        if (q.tab > 0) parts.push('sổ nợ quán ' + m(q.tab));
+        DTC.Sound.play('coin');
+        DTC.UI.modal({
+          title: 'Đã giao ' + name, face: quanFace(),
+          text: ['Anh Quân: “Giấy tờ xong hết rồi chủ trọ! Chủ mới nhận dãy sáng nay, người thuê ở lại hết.”',
+            parts.join(' · ') + '. Cầm về ' + m(q.net) + '.',
+            'Muốn qua khu khác thì mở Bản đồ: mấy chỗ đang bán lại vẫn chờ.'],
+          buttons: [{ label: 'Dạ', onClick: () => {} }],
+        });
+      });
       DTC.on('branch:own', ({ id }) => {
         DTC.Sound.play('levelup');
         DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' là của mình rồi. Ghé qua nhận bàn giao nha (' + (DTC.Props.alley(id) ? 'bấm vào dãy cuối hẻm hoặc ' : '') + 'Bản đồ có dấu !).', 6000);
       });
     },
-    open, close,
+    open, close, askSell,
     get isOpen() { return !$('branch').hidden; },
   });
 })();

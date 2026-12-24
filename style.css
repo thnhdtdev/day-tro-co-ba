@@ -1426,6 +1426,10 @@ button.sd-card:hover { border-color: #b98a4f; }
 #modal.call #modal-title { color: #2f7d4a; }
 @keyframes call-ring { 0%, 100% { box-shadow: 0 0 0 calc(var(--u) * 1px) #5fbf7a; } 50% { box-shadow: 0 0 0 calc(var(--u) * 2.2px) rgba(95, 191, 122, 0.35); } }
 
+/* Bán dãy thứ hai trên Bản đồ (KICH-BAN-BAN-DAY.md, js/ui/map.js sellBox) */
+.map-sell { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 2px solid #e3cfae; border-radius: 10px; background: #fbf3e4; font-size: 13px; line-height: 1.35; color: #6a5240; }
+.map-sell > span { flex: 1; }
+.map-sell.on { border-color: #e7a64a; background: #fff1d6; color: #7a4a12; font-weight: 700; }
 /* Chương 4 Bước 3C: xem nhanh dãy vắng chủ trên Bản đồ (js/ui/map.js quick) */
 .map-quick { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 2px dashed #d9c3a3; border-radius: 10px; background: #fffdf7; }
 .mq-h { margin-top: 4px; font-size: 13px; font-weight: 900; color: #3a2a22; }

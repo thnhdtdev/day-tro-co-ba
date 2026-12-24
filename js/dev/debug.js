@@ -41,6 +41,8 @@
 //   ?day2=dh             Chương 4 Bước 1: có dãy thứ hai (data/props.js), đứng ở đó · &o=hem47 đứng hẻm 47 · &nguoi2=3 dãy hai có sẵn 3 người thuê
 //   ?bando               có dãy thứ hai + mở Bản đồ (js/ui/map.js)
 //   ?chuong=4            vào Chương 4: Bản đồ có ba chỗ bán lại, ngày 3 chị Hằng mời vay (Bước 2A, js/systems/branch.js)
+//   ?banday=kcn          Bán dãy (KICH-BAN-BAN-DAY.md): Chương 4, đã có dãy thứ hai (dh / kcn / tt / tx), bàn giao xong, giữ đủ 6 tháng, đứng hẻm 47
+//                        (=kcn:moi mới giữ 2 tháng · =kcn:hen đã hẹn bán, tới đầu tháng sau giao · =kcn:vay sang lại có vay chị Hằng)
 //   ?sangten=dh          Chương 4, đã ký sang lại (dh / kcn / tt), còn 1 ngày là xong · ?bangiao=dh đã có dãy, đứng ở đó, chủ cũ bàn giao liền
 //                        =tx Trọ Xanh (chú Hai giữ chờ, 4 phòng có người; &nhay: một người thuê hẻm 47 từng nhảy qua Trọ Xanh, gặp lại)
 //                        · ?bangiao=tx&tienhai: bàn giao xong (giữ tên), tiễn chú Hai liền · ?xemtx: Chương 4, Trọ Xanh còn bán (bấm nhà cuối hẻm)
@@ -175,7 +177,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'quanoc', 'ockhach', 'ocvo', 'capoc', 'ocban', 'ocmua', 'ocnguoi', 'ococ', 'ocnhap', 'ocmenu', 'ocnguoilam', 'chumet', 'chunghi', 'oclamthem', 'ocluat', 'ocso', 'ocson', 'ocnghi', 'tinhoc', 'ocveso', 'chuve', 'viecoc'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'banday', 'quanoc', 'ockhach', 'ocvo', 'capoc', 'ocban', 'ocmua', 'ocnguoi', 'ococ', 'ocnhap', 'ocmenu', 'ocnguoilam', 'chumet', 'chunghi', 'oclamthem', 'ocluat', 'ocso', 'ocson', 'ocnghi', 'tinhoc', 'ocveso', 'chuve', 'viecoc'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -291,6 +293,7 @@
       nguoi2: num('nguoi2'),
       bando: q.has('bando'),
       sangten: q.has('sangten') ? q.get('sangten') || 'dh' : null,
+      banday: q.has('banday') ? q.get('banday') || 'dh' : null,
       nhay: q.has('nhay'), tienhai: q.has('tienhai'), xemtx: q.has('xemtx'),
       quanlygoi: q.has('quanlygoi') ? q.get('quanlygoi') || 'goi' : null,
       khu: q.get('khu'), ql: q.has('ql'), omay: q.has('omay') ? q.get('omay') || 'mo' : null, moigioi: q.has('moigioi') ? q.get('moigioi') || 'hoi' : null, cotmoc: q.has('cotmoc') ? q.get('cotmoc') || 'trum' : null, than: q.has('than') ? Number(q.get('than')) : null,
@@ -346,6 +349,7 @@
       if (p.cotmoc) { if (!p.day2) p.day2 = 'dh'; if (!p.nguoi2) p.nguoi2 = 4; if (!p.o) p.o = 'hem47'; p.chuong = 4; }
       const spArea = (p.dacbiet || []).map(id => DTC.Specials.data(id)).filter(d => d && d.area);   // Chương 4 Bước 5A: người đặc biệt theo khu
       if (spArea.length) { if (!p.day2) p.day2 = spArea[0].area; if (!p.nguoi2) p.nguoi2 = 2; }
+      if (p.banday) { const [id, v] = String(p.banday).split(':'); p.bandayId = id || 'dh'; p.bandayV = v || ''; p.chuong = 4; }
       if ((p.sangten || p.bangiao || p.xemtx || p.quanlygoi || p.khu || spArea.length || p.omay || p.moigioi) && !p.chuong) p.chuong = 4;
       if (p.tien !== null) s.money = p.tien;
       if (p.thang !== null) s.time.m = DTC.util.clamp(p.thang - 1, 0, T.months - 1);
@@ -840,7 +844,7 @@
         setTimeout(() => DTC.HomePanel.go(p.trong ? 'trong' : 'home', true), 300);
       }
       if (p.huongdan) setTimeout(() => DTC.Tutorial.start(), 600);
-      const tx = p.xemtx || p.sangten === 'tx' || p.bangiao === 'tx';
+      const tx = p.xemtx || p.sangten === 'tx' || p.bangiao === 'tx' || p.bandayId === 'tx';
       if (tx) {                                       // Chương 4 Bước 2C: chú Hai giữ Trọ Xanh chờ mình (đã bắt tay, chuỗi chuyện cũ coi như xong)
         Object.assign(s.rival, { open: true, openM: s.time.m - 20, planM: s.time.m - 20, rep: 3.6, full: 4, mode: 'hoa', rel: 3 });
         for (const c of DTC.data.rival.chain) s.rival.chain[c.sit] = s.time.m - 10;
@@ -857,6 +861,20 @@
           B.finish(); DTC.Props.go(id); DTC.People.rebuild();
           s.branch.hand.done = true; s.branch.tien = { due: s.time.m * 30 + s.time.day, sched: false, done: false }; B.tick();
         } else if (p.bangiao) { B.finish(); s.branch.hand.due = s.time.m * 30 + s.time.day; DTC.Props.go(id); DTC.People.rebuild(); B.tick(); }
+      }
+      if (p.bandayId) {                               // Bán dãy: đã có dãy thứ hai, bàn giao xong, giữ đủ 6 tháng (:moi 2 tháng · :hen đã hẹn bán · :vay có vay)
+        const id = p.bandayId, B = DTC.Branch, price = B.price(id);
+        if (s.money < price + 20000000) s.money = price + 20000000;
+        B.offer(id); s.branch.seen[id] = true;
+        B.buy(id, p.bandayV === 'vay');
+        s.branch.buy.at = s.time.m * 30 + s.time.day;
+        B.finish();
+        s.branch.hand.done = true;
+        if (id === 'tx') s.branch.tien = { due: 0, sched: false, done: true };
+        s.branch.since = s.time.m - (p.bandayV === 'moi' ? 2 : DTC.data.props.sell.minMonths);
+        if (p.bandayV === 'hen') B.sell(id);
+        if (DTC.Props.cur !== (p.o || DTC.Props.home)) DTC.Props.go(p.o || DTC.Props.home);
+        DTC.People.rebuild();
       }
       if (p.day2 || p.bando) {                        // Chương 4 Bước 1: có dãy thứ hai (data/props.js), đứng ở dãy đó (&o=hem47: đứng hẻm 47)
         const id = p.day2 || 'dh';

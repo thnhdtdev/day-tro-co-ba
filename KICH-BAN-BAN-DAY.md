@@ -118,7 +118,7 @@ Mỗi bước chơi thử được, xong chờ người dùng bảo làm bước
 
 | Bước | Việc |
 |---|---|
-| **1** | Bán dãy: điều kiện 6 tháng, hộp anh Quân báo giá, giao đầu tháng sau, Huỷ bán, dọn dãy và quán khỏi tay mình, trả cọc, thu nửa sổ nợ |
+| **1** ✅ | Bán dãy (24/12/2026): data/props.js `sell` (rate 0,8, minMonths 6, tabRate 0,5); js/systems/branch.js state.branch since (tháng sang tên xong) / borrow (vay lúc sang) / sell { id, m } / sold [], Branch.canSell / monthsOwned / invest (tiền nâng cấp dãy: cấp phòng, đồ chung, bộ nội thất, căn hộ, trừ phần có sẵn lúc nhận) / shopOf (quán khu: tiền sang / hùn + nâng cấp, cọc, sổ nợ) / quote / sell / cancelSell / handOver (month:start) / resetShop (newGame + afterLoad các mô-đun quán khu) / forget (hàng chờ tình huống, người xin việc, tin vắng chủ, quán chị Lụa, mùa khu); Props.remove ('prop:remove'); Bản đồ ô Bán dãy / Huỷ bán (map.js sellBox, CSS .map-sell); hộp anh Quân báo giá và hộp Đã giao (branch-card.js askSell, 'branch:sold'). Bán Trọ Xanh: state.rival.sold = false (lô cuối hẻm thành cho thuê, chờ Bước 2). Ván cũ không ghi tháng sang tên: coi như vừa đủ 6 tháng. Thử `?banday=kcn` (dh / tt / tx; =kcn:moi giữ 2 tháng · =kcn:hen đã hẹn · =kcn:vay), kèm quán: `?quan=ngoai&banday=kcn`, `?cantin&santoi&banday=tt`, `?banday=tx&quanoc` |
 | **2** | Mua lại: bảng sang lại hiện lại, mua lại khu cũ giá ×1,1 làm từ đầu, Trọ Xanh về tay chị Diễm (Ổ Mây), chú Hai ở lại |
 | **3** | Người làm đi theo, người quen cũ, 3 tình huống, chuyện người đặc biệt dừng / kể lại |
 | **4** | Chỉ dẫn, Sổ tay, thành tựu, mục tiêu Chương 4, bot thử đổi khu |

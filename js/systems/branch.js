@@ -12,7 +12,14 @@
 //   giá Rival.sellPrice, đi xem không mất giờ (visitHours 0), người ở sẵn = state.rival.full (có người từng nhảy trọ từ dãy mình qua:
 //   back = mã trong sổ hẻm 47, sang tên xong dựng lại đúng người đó), sao lúc nhận = sao Trọ Xanh. Sang tên xong thì hết đối thủ (Rival.sold).
 //   Bàn giao c4-ban-giao-tx (giữ tên / đổi tên "Dãy Trọ Cô Ba 2"), vài ngày sau tx-tien-chu-hai (state.branch.tien { due, sched, done }).
+// Bán dãy (KICH-BAN-BAN-DAY.md Bước 1): giữ đủ sell.minMonths tháng (since = tháng sang tên xong) thì bán được dãy thứ hai.
+//   Anh Quân mua sell.rate × tiền đã sang lại (paid), giao ngày 1 tháng sau (sell: { id, m }, Huỷ bán được tới lúc đó).
+//   Lúc giao (handOver): tiền bán vào túi, trừ nợ chị Hằng còn lại vì sang dãy này (borrow), trừ cọc người thuê (chủ mới giữ trả họ),
+//   trả cọc căn tin / sân thượng, chủ mới mua nửa sổ ghi nợ quán; tiền nâng cấp dãy (invest) và quán trong khu (QUAN) mất hết;
+//   dãy rời tay (Props.remove), quán khu đó về như chưa có, dọn hàng chờ tình huống / người xin việc / tin vắng chủ của dãy đó.
+//   sold: [mã dãy đã từng bán] (Bước 2: mua lại khu cũ).
 // Sự kiện: branch:visit { id } · branch:buy { id, borrow } · branch:own { id } · branch:handover { id } · branch:farewell
+//   · branch:sellAsk { id, m } · branch:sellCancel { id } · branch:sold { id, net, q }
 (function () {
   const U = DTC.util;
   const P = () => DTC.data.props;
@@ -20,6 +27,10 @@
   const today = () => DTC.state.time.m * 30 + DTC.state.time.day;
   const r50 = v => Math.round(v / 50000) * 50000;
   // Người từng nhảy trọ qua Trọ Xanh, giờ mình lại làm chủ
+  // Quán theo khu đi theo dãy: bán dãy thì quán về như chưa có (gọi newGame rồi afterLoad, đúng thứ tự)
+  const QUAN = { kcn: ['Quan', 'QuanLau', 'QuanStaff'], dh: ['Cafe', 'CafeStaff'], tt: ['Cantin', 'CantinStaff', 'CantinRoof'], tx: ['Oc', 'OcStaff'] };
+  // Tiền đã nâng một món quán (levels[0] là cấp gốc)
+  const upSpent = M => M && M.ups ? M.ups.reduce((a, it) => a + it.levels.slice(1, M.lv(it.id) + 1).reduce((b, l) => b + (l.price || 0), 0), 0) : 0;
   const REUNION = ['Ủa, lại là chủ trọ cũ hả? Duyên ghê!', 'Hồi đó em bỏ {room} qua đây, giờ vòng vô tay anh chị lại…', 'Chủ cũ thành chủ mới, em hết đường nhảy rồi ha!'];
 
   // Hiệu ứng tình huống bàn giao: { c4: '…' } (data/situations.js c4-ban-giao-…)
@@ -55,8 +66,16 @@
   };
 
   DTC.module('Branch', {
-    newGame(s) { s.branch = { offers: {}, seen: {}, buy: null, own: null, hand: null, full: false }; },
-    afterLoad(s) { if (!s.branch) this.newGame(s); },
+    newGame(s) { s.branch = { offers: {}, seen: {}, buy: null, own: null, hand: null, full: false, since: null, borrow: 0, sell: null, sold: [] }; },
+    afterLoad(s) {
+      if (!s.branch) this.newGame(s);
+      const b = s.branch;
+      if (b.own && b.since == null) b.since = s.time.m - P().sell.minMonths;     // ván cũ không ghi tháng sang tên: coi như vừa đủ 6 tháng
+      if (b.borrow == null) b.borrow = 0;
+      if (b.sell === undefined) b.sell = null;
+      if (!b.sold) b.sold = [];
+      if (b.sell && b.sell.id !== b.own) b.sell = null;
+    },
 
     init() {
       DTC.on('day:start', () => this.tick());
@@ -196,6 +215,8 @@
     finish() {
       const b = S(), id = b.buy.id, o = this.offer(id), m = DTC.state.time.m, tx = !!this.sale(id).needFlag;
       b.paid = b.buy.price || this.price(id);              // giá sang lại (tab Tài sản)
+      b.borrow = b.buy.borrow || 0;                        // vay chị Hằng lúc sang (bán dãy: trừ phần còn nợ)
+      b.since = DTC.state.time.m;                          // giữ đủ 6 tháng mới bán
       b.buy = null;
       const book = DTC.Props.of(P().home).book || [];
       if (!DTC.Props.add(id, tx ? { rep: Math.round(DTC.Rival.rep * 100) / 100 } : {})) return;
@@ -249,9 +270,11 @@
       return true;
     },
 
-    // Đầu tháng: lên giá dần, trả góp nợ cũ (người ở mọi dãy)
+    // Đầu tháng: tới ngày giao dãy đã bán thì giao; lên giá dần, trả góp nợ cũ (người ở mọi dãy)
     monthStart() {
       if (!DTC.Props.ready) return;
+      const sl = S().sell;
+      if (sl && DTC.state.time.m >= sl.m) this.handOver();
       for (const id of DTC.Props.owned) {
         const part = DTC.Props.of(id);
         for (const t of Object.values(part.tenants || {})) {
@@ -264,6 +287,139 @@
           }
         }
       }
+    },
+
+    // ----- Bán dãy (KICH-BAN-BAN-DAY.md Bước 1) -----
+    get selling() { return DTC.state && DTC.state.branch ? S().sell : null; },
+    // Đã giữ dãy thứ hai mấy tháng (tính từ tháng sang tên xong)
+    monthsOwned() { const b = S(); return b.own && b.since != null ? DTC.state.time.m - b.since : 0; },
+    // Bán được chưa: { ok, why, left (tháng còn phải chờ) }
+    canSell(id = S().own) {
+      const b = S(), need = P().sell.minMonths;
+      if (!id || b.own !== id) return { ok: false, why: 'Không phải dãy thứ hai của mình' };
+      if (b.sell) return { ok: false, why: 'Đã hẹn bán, giao ngày 1 tháng sau' };
+      const left = need - this.monthsOwned();
+      if (left > 0) return { ok: false, left, why: 'Còn ' + left + ' tháng nữa mới bán được (giữ đủ ' + need + ' tháng)' };
+      return { ok: true };
+    },
+    // Tiền đã nâng cấp dãy (phòng, đồ chung, bộ nội thất, gộp căn hộ), trừ phần dãy có sẵn lúc nhận: mất khi bán
+    invest(id = S().own) {
+      if (!id || !DTC.Props.has(id)) return 0;
+      const UP = DTC.data.upgrades, line = (L, k) => L.find(l => l.id === k);
+      const lvSum = (l, lv) => l ? l.levels.slice(0, lv).reduce((a, x) => a + (x.price || 0), 0) : 0;
+      const roomSum = rooms => rooms.reduce((a, r) => a + Object.entries(r.levels || {}).reduce((b, [k, lv]) => b + lvSum(line(UP.room, k), lv), 0), 0);
+      return DTC.Props.run(id, () => {
+        const s = DTC.state;
+        let v = roomSum(s.rooms) - roomSum(DTC.House.freshRooms(s.built));
+        for (const r of s.rooms) v += r.setPaid || 0;
+        for (const [k, x] of Object.entries(s.shared || {})) v += lvSum(line(UP.shared, k), (x && x.level) || 0);
+        v += DTC.Apts.list().filter(a => a.stage === 'done').length * DTC.data.apts.cost;
+        return Math.max(0, Math.round(v));
+      });
+    },
+    // Quán trong khu của dãy (nếu đang có): { name, lost (tiền đã bỏ vào: sang / hùn + nâng cấp), coc (cọc được trả), tab (sổ ghi nợ) }
+    shopOf(id = S().own) {
+      if (id === 'kcn' && DTC.Quan && DTC.Quan.own) {
+        const Q = DTC.Quan, L = DTC.QuanLau, lau = L && L.st.built ? DTC.data.quan.com.lau.price + upSpent(L) : 0;
+        return { name: Q.data.name, lost: Q.data.buy.price + Q.spent + lau, coc: 0, tab: Q.tabTotal || 0 };
+      }
+      if (id === 'dh' && DTC.Cafe && DTC.Cafe.own) { const C = DTC.Cafe; return { name: C.data.name, lost: C.data.buy.price + C.spent, coc: 0, tab: 0 }; }
+      if (id === 'tt' && DTC.Cantin && DTC.Cantin.own) {
+        const C = DTC.Cantin, R = DTC.CantinRoof, roof = R && R.rented;
+        return { name: C.data.name + (roof ? ' + sân thượng' : ''), lost: C.spent + (roof ? R.data.build + R.spent : 0), coc: C.deposit + (roof ? R.deposit : 0), tab: 0 };
+      }
+      if (id === 'tx' && DTC.Oc && DTC.Oc.own) {
+        const O = DTC.Oc;
+        return { name: O.data.name, lost: (O.hun ? O.st.paid : 0) + O.spent, coc: 0, tab: O.hun ? O.tabTotal || 0 : 0 };
+      }
+      return null;
+    },
+    // Báo giá bán (hộp anh Quân; lúc giao tính lại): { price, debt, deps, coc, tab, net, invest, shop, owed, people }
+    quote(id = S().own) {
+      const s = DTC.state, b = S(), Sl = P().sell, r = v => Math.round(v / 100000) * 100000;
+      const price = r((b.paid || this.price(id)) * Sl.rate);
+      const debt = Math.min(s.debt || 0, b.borrow || 0);
+      const T = DTC.Props.run(id, () => DTC.Tenants.list());
+      const deps = T.reduce((a, t) => a + (t.deposit || 0), 0), owed = T.reduce((a, t) => a + (t.owedAmount || 0), 0);
+      const shop = this.shopOf(id), coc = shop ? shop.coc : 0, tab = shop ? r(shop.tab * Sl.tabRate) : 0;
+      return { id, price, debt, deps, coc, tab, owed, people: T.length, invest: this.invest(id), shop, net: price - debt - deps + coc + tab };
+    },
+    // Hẹn bán: giao ngày 1 tháng sau
+    sell(id = S().own) {
+      const c = this.canSell(id);
+      if (!c.ok) return c;
+      S().sell = { id, m: DTC.state.time.m + 1, at: DTC.state.time.m };
+      DTC.emit('branch:sellAsk', { id, m: S().sell.m });
+      return { ok: true };
+    },
+    cancelSell() {
+      const sl = S().sell;
+      if (!sl) return false;
+      S().sell = null;
+      DTC.emit('branch:sellCancel', { id: sl.id });
+      return true;
+    },
+    // Ngày 1 tháng hẹn: giao dãy cho chủ mới
+    handOver() {
+      const s = DTC.state, b = S(), id = b.sell && b.sell.id;
+      b.sell = null;
+      if (!id || b.own !== id || !DTC.Props.has(id)) return false;
+      const q = this.quote(id), name = DTC.Props.title(id), E = DTC.Economy;
+      // Đang đứng ở dãy đó (hay trong quán khu đó): về hẻm 47 trước
+      if (DTC.Props.cur === id) DTC.Props.go(P().home);
+      if (DTC.Render && DTC.Render.where !== 'day' && DTC.Render.where !== 'home' && DTC.Render.where !== 'trong') DTC.Render.go('day');
+      E.add(q.price, 'Bán dãy trọ ' + name + ' cho chủ mới (anh Quân môi giới)', 'day2', false, id);
+      if (q.debt > 0) {                                     // nợ chị Hằng vì sang dãy này: trừ thẳng vào tiền bán
+        E.add(-q.debt, 'Trả nợ chị Hằng (vay lúc sang ' + DTC.Props.short(id) + ')', 'no');
+        s.debt = Math.max(0, s.debt - q.debt);
+        DTC.emit('debt:change', { paid: q.debt, debt: s.debt });
+      }
+      if (q.deps > 0) E.add(-q.deps, 'Giao tiền cọc ' + q.people + ' người thuê cho chủ mới', 'day2', false, id);
+      if (q.tab > 0) E.add(q.tab, 'Chủ mới mua lại sổ ghi nợ ' + q.shop.name.toLowerCase(), 'quan', false, id);
+      if (id === 'tt' && DTC.Cantin && DTC.Cantin.own) {    // ban quản lý toà trả cọc căn tin, sân thượng
+        if (DTC.CantinRoof) DTC.CantinRoof.release();
+        E.add(DTC.Cantin.data.rent.deposit, DTC.Cantin.data.short + ': ban quản lý toà trả lại cọc', 'quan', false, id);
+      }
+      this.resetShop(id);
+      this.forget(id);
+      if (id === 'tx' && s.rival) { s.rival.sold = false; s.rival.leftM = s.time.m; }   // Trọ Xanh không còn của mình (Bước 2: chị Diễm mở Ổ Mây)
+      DTC.Props.remove(id);
+      Object.assign(b, { own: null, full: false, hand: null, tien: null, since: null, borrow: 0, paid: 0 });
+      delete b.offers[id];
+      delete b.seen[id];
+      if (!b.sold.includes(id)) b.sold.push(id);
+      DTC.People.rebuild();
+      if (DTC.ShopTasks && DTC.ShopTasks.sync) DTC.ShopTasks.sync();
+      DTC.emit('branch:sold', { id, net: q.net, q });
+      return true;
+    },
+    // Quán khu đó về như chưa có (tiền nâng cấp mất, người làm quán nghỉ)
+    resetShop(id) {
+      const s = DTC.state, L = QUAN[id];
+      if (!L) return;
+      for (const n of L) { const M = DTC[n]; if (M && M.newGame) M.newGame(s); }
+      for (const n of L) { const M = DTC[n]; if (M && M.afterLoad) M.afterLoad(s); }
+      DTC.emit('branch:shopReset', { id });
+    },
+    // Dọn những gì còn hẹn ở dãy đó: tình huống, người xin việc, tin / cuộc gọi vắng chủ, quán chị Lụa, mùa khu
+    forget(id) {
+      const s = DTC.state;
+      if (s.sit) {
+        s.sit.queue = s.sit.queue.filter(q => q.prop !== id);
+        if (s.sit.pending) s.sit.pending = s.sit.pending.filter(q => q.prop !== id);
+      }
+      if (s.hire) {
+        for (const k of Object.keys(s.hire.hunts || {})) if ((s.hire.hunts[k].prop || '') === id || k.startsWith(id + ':')) delete s.hire.hunts[k];
+        s.hire.cands = (s.hire.cands || []).filter(c => c.prop !== id);
+      }
+      if (s.away) {
+        delete s.away.log[id];
+        s.away.wait = (s.away.wait || []).filter(w => w.prop !== id);
+        if (s.away.offer && s.away.offer.prop === id) s.away.offer = null;
+      }
+      const sp = s.specials;
+      if (sp) for (const k of ['stalls', 'fans', 'refs']) if (Array.isArray(sp[k])) sp[k] = sp[k].filter(x => !x || x.prop !== id);
+      if (s.areas) delete s.areas[id];
     },
 
     // ----- Mục tiêu Chương 4 (chapters.js) -----

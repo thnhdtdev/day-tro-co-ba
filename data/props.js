@@ -54,6 +54,10 @@
     homeMap: { x: 46, y: 34 },
     // Sang lại: vay chị Hằng tối đa loanMax, chừa keep trong túi; sang tên days ngày; đi xem mất visitHours giờ
     buy: { loanMax: 150000000, keep: 10000000, days: 3, visitHours: 2 },
+    // Bán dãy thứ hai (KICH-BAN-BAN-DAY.md): giữ đủ minMonths tháng mới bán; anh Quân mua rate × tiền đã sang lại, giao ngày 1 tháng sau.
+    //   Tiền nâng cấp dãy, quán trong khu mất hết; trừ nợ chị Hằng còn lại vì sang dãy này và tiền cọc người thuê (chủ mới giữ trả họ);
+    //   trả cọc thuê căn tin / sân thượng; chủ mới mua nửa sổ ghi nợ quán (tabRate)
+    sell: { rate: 0.8, minMonths: 6, tabRate: 0.5 },
     list: {
       hem47: { name: 'Hẻm 47', short: 'Hẻm 47', map: { x: 98, y: 70 } },
       dh: {
