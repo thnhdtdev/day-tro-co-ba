@@ -517,9 +517,7 @@
       DTC.on('cantinRoof:view', ({ on }) => {
         lastChip = '';
         if (!on) return;
-        const r = RF().st;
-        if (!r.hinted) { r.hinted = true; DTC.UI.toast('Sân thượng! Khách lên thang máy, xếp hàng trước quầy bar: bấm khách (hoặc nút Pha) để thu tiền, pha nước. Về rồi để ly lại: bấm bàn để dọn. Mình đứng đây thì căn tin dưới không ai bán.', 9000); }
-        else if (!RF().open()) DTC.UI.toast('Sân thượng mở ' + RF().text('gio') + '. Giờ này chưa có khách.', 3500);
+        if (!RF().open()) DTC.UI.toast('Sân thượng mở ' + RF().text('gio') + '. Giờ này chưa có khách.', 3500);
       });
       DTC.on('roof:build', ({ stage, days }) => {
         if (stage === 'start') setTimeout(() => DTC.UI.toast('🌃 Thuê sân thượng rồi! Thợ sửa ' + days + ' ngày: sơn sàn, lan can kính, quầy bar, dây đèn.', 5000), 400);

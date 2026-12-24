@@ -333,13 +333,13 @@ DTC.data.tasks = {
   //     days: 'điều kiện', n    n ngày bán liền đạt (ngày quán bán ít quá thì không tính, không đứt chuỗi)
   //     months: 'điều kiện', n  n tháng liền đạt (xét cuối tháng) }
   //   Chỉ số: quanN / cafeN / cantinN phần, ly, món đã bán · quanStaff / cafeStaff / cantinStaff số người làm · quanRank / cantinRank hạng quán cơm, căn tin ·
-  //           cafeGac lượt thuê phòng học nhóm · cafeUp / cantinUp số cấp đã nâng
+  //           cafeGac lượt thuê phòng học nhóm · cafeUp / cantinUp số cấp đã nâng · roofBuilt / roofN / roofUp / roofStaff sân thượng tối (sửa xong, món đã bán, cấp, người làm)
   //   Việc: quanOrder nhập hàng · quanPaid ngày lương thu sổ không ai quỵt · quanDeal ký hợp đồng suất ăn · cafeRule đổi luật quán ·
-  //         cantinGoodRv review từ 4 sao · cantinTiec nhận tiệc trà phòng họp (qv-tiec-hop)
+  //         cantinGoodRv review từ 4 sao · cantinTiec nhận tiệc trà phòng họp (qv-tiec-hop) · roofParty lo trọn tiệc công ty bao sân thượng (đủ tay)
   //   Ngày: quanNoWait bán từ 20 phần mà không ai bỏ đi vì chờ lâu
   //   Tháng: cafeShelf còn kệ sách ông Khải · cafeThiQuiet tháng mùa thi không ai bỏ về vì ồn (tháng không thi thì bỏ qua) ·
   //          cantinStar sao căn tin cả tháng không dưới 4,5 · cantinBeat cả tháng không dưới 4,2 sao (sao quán chuỗi Mây Coffee không giành được)
-  //   need: quanTab đang cho ghi sổ · cafeShelf còn kệ sách · cantinChain quán chuỗi đã về
+  //   need: quanTab đang cho ghi sổ · cafeShelf còn kệ sách · cantinChain quán chuỗi đã về · roofOffer sân thượng đã / sắp được rủ thuê · roofBuilt sân thượng sửa xong
   shops: {
     quan: [
       { id: 'qc-ban', gain: 'quanN', n: 100, reward: 1500000, text: 'Bán {n} phần cơm' },
@@ -369,8 +369,13 @@ DTC.data.tasks = {
       { id: 'ct-nguoi', now: 'cantinStaff', n: 2, reward: 2000000, text: 'Có {n} người làm ở căn tin (nút Người làm)' },
       { id: 'ct-nang', now: 'cantinUp', n: 6, reward: 2500000, text: 'Nâng cấp căn tin đủ {n} cấp' },
       { id: 'ct-hang', now: 'cantinRank', n: 3, reward: 3000000, text: 'Căn tin lên hạng {n}' },
+      { id: 'ct-roof', now: 'roofBuilt', n: 1, reward: 3000000, need: 'roofOffer', text: 'Thuê và sửa xong sân thượng toà nhà (chị Trâm rủ khi căn tin hạng 3)' },
+      { id: 'ct-roof-ban', gain: 'roofN', n: 300, reward: 2000000, need: 'roofBuilt', text: 'Bán {n} món trên sân thượng' },
+      { id: 'ct-roof-nguoi', now: 'roofStaff', n: 2, reward: 2000000, need: 'roofBuilt', text: 'Có {n} người làm sân thượng' },
+      { id: 'ct-roof-nang', now: 'roofUp', n: 8, reward: 3000000, need: 'roofBuilt', text: 'Nâng sân thượng đủ {n} cấp' },
       { id: 'ct-tiec', count: 'cantinTiec', n: 2, reward: 2500000, text: 'Nhận {n} tiệc trà phòng họp' },
       { id: 'ct-sao', months: 'cantinStar', n: 1, reward: 3000000, text: 'Giữ từ 4,5 sao trọn một tháng' },
+      { id: 'ct-roof-tiec', count: 'roofParty', n: 1, reward: 3000000, need: 'roofBuilt', text: 'Lo trọn một tiệc công ty bao sân thượng (đủ tay)' },
       { id: 'ct-chuoi', months: 'cantinBeat', n: 3, reward: 4000000, need: 'cantinChain', text: 'Không thua quán chuỗi một quý: {n} tháng liền không dưới 4,2 sao' },
     ],
   },

@@ -108,6 +108,12 @@
     'd-menu-leo': { ok: () => !!(S().cantin && S().cantin.leo && S().cantin.leo.menu === 'leo') },
     'd-khong-ban': sit('qv-chuoi-mua', 1),
     'd-nghin-mon': { val: () => (S().cantin && S().cantin.total && S().cantin.total.n) || 0 },
+    'd-san-toi': { ok: () => !!(DTC.CantinRoof && DTC.CantinRoof.built) },                    // sân thượng tối của căn tin
+    'd-tiec-12': { on: 'roof:party', match: e => !!e.full },
+    'd-cau-hon': { on: 'roof:sit', match: e => (e.k === 'rtCauHon' || e.k === 'rtCauHonNhe') && !!e.ok },
+    'd-qua-bao': { on: 'roof:storm', match: e => !e.shut && !e.hurt },
+    'd-vlog-leo': sit('rt-leo-video', 0),
+    'd-roof-max': { val: () => (DTC.CantinRoof && DTC.CantinRoof.ready ? DTC.CantinRoof.upCount : 0), need: () => DTC.CantinRoof.upMax },
     // Cột mốc (Chương 4 Bước 6)
     'd-ong-trum': { ok: () => mark() === 'trum' },
     'd-co-tam': { ok: () => mark() === 'tam' || (mark() === 'trum' && !!S().milestone.mark.both) },
@@ -165,7 +171,7 @@
     'hire:take', 'hire:up', 'shop:hire',                                                         // Tìm người làm
     'branch:own', 'prop:change', 'rival:sold', 'milestone:mark', 'milestone:broker',              // Chương 4
     'quan:buy', 'quan:day', 'quan:lua', 'quan:deal', 'quan:upgrade', 'cafe:buy', 'cafe:day', 'cafe:rule', 'cafe:season', 'cafeStaff:change',
-    'cantin:rent', 'cantin:day', 'cantin:review', 'lau:build', 'lau:change', 'lau:upgrade'];                                                 // Quán theo khu
+    'cantin:rent', 'cantin:day', 'cantin:review', 'lau:build', 'lau:change', 'lau:upgrade', 'roof:build', 'roof:upgrade'];                                                 // Quán theo khu
 
   const QUIET = 3000;
   let quietUntil = 0;          // vào ván chưa được 3 giây: ghi lặng lẽ

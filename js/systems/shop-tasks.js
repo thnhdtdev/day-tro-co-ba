@@ -26,12 +26,18 @@
     lauPeople: () => DTC.QuanLau.count,
     lauUp: () => DTC.QuanLau.upCount,
     cantinUp: () => DTC.Cantin.upCount,
+    roofBuilt: () => (DTC.CantinRoof.built ? 1 : 0),        // sân thượng tối của căn tin
+    roofN: () => DTC.state.cantin.roof ? DTC.state.cantin.roof.total.n : 0,
+    roofUp: () => DTC.CantinRoof.upCount,
+    roofStaff: () => DTC.CantinStaff.ids().filter(id => DTC.CantinStaff.isRoof(id)).length,
   };
   const NEED = {
     quanTab: () => DTC.Quan.tabRule !== 'khong',
     lauBuilt: () => DTC.QuanLau.built,
     cafeShelf: () => DTC.Cafe.shelf,
     cantinChain: () => DTC.Cantin.chainOn,
+    roofOffer: () => { const R = DTC.CantinRoof; return R.built || R.st.on || (DTC.Cantin.rank >= R.data.rank && !R.st.gone); },   // sân thượng đã / sắp được rủ thuê
+    roofBuilt: () => DTC.CantinRoof.built,
   };
   // Sự kiện → việc
   const COUNT = {
@@ -41,6 +47,7 @@
     'cafe:rule': () => 'cafeRule',
     'cantin:review': e => (e.s >= 4 ? 'cantinGoodRv' : null),
     'cantin:sit': e => (e.k === 'tiecBan' || e.k === 'tiecTam' ? 'cantinTiec' : null),
+    'roof:party': e => (e.full ? 'roofParty' : null),
   };
   // Điều kiện tháng (xét cuối tháng): true đạt · false đứt chuỗi · null tháng này không tính
   const MONTH = {
@@ -77,7 +84,7 @@
       DTC.on('month:start', () => this.monthStart());
       DTC.on('month:end', e => this.monthEnd(e));
       for (const ev of ['quan:buy', 'cafe:buy', 'cantin:rent', 'cantin:sold', 'quan:upgrade', 'cafe:upgrade', 'cantin:upgrade', 'quan:rank', 'cantin:rank',
-        'quanStaff:change', 'cafeStaff:change', 'cantinStaff:change', 'hire:change', 'money:change', 'cafe:sale', 'cantin:sale', 'quan:sale', 'lau:build', 'lau:change', 'lau:upgrade']) DTC.on(ev, () => this.sync());
+        'quanStaff:change', 'cafeStaff:change', 'cantinStaff:change', 'hire:change', 'money:change', 'cafe:sale', 'cantin:sale', 'quan:sale', 'lau:build', 'lau:change', 'lau:upgrade', 'roof:rent', 'roof:build', 'roof:upgrade', 'roof:sale']) DTC.on(ev, () => this.sync());
     },
 
     // Mở / đổi quán, bốc việc, xét xong chưa

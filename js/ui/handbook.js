@@ -64,7 +64,7 @@
     open(id) {
       if (id) cur = id;
       else if (DTC.Render && (DTC.Render.where === 'home' || DTC.Render.where === 'trong') && !/^nha-/.test(cur || '')) cur = 'nha-minh';
-      else if (DTC.Render && SHOP_BOOK[DTC.Render.where]) cur = DTC.Render.where === 'quan' && DTC.QuanLauScene && DTC.QuanLauScene.on ? 'lau-ghep' : SHOP_BOOK[DTC.Render.where];   // đang trong quán: mở mục quán đó (trên lầu ở ghép: mục lầu)
+      else if (DTC.Render && SHOP_BOOK[DTC.Render.where]) cur = DTC.Render.where === 'quan' && DTC.QuanLauScene && DTC.QuanLauScene.on ? 'lau-ghep' : DTC.Render.where === 'cantin' && DTC.CantinRoofScene && DTC.CantinRoofScene.on ? 'san-toi' : SHOP_BOOK[DTC.Render.where];   // đang trong quán: mở mục quán đó (trên lầu ở ghép: mục lầu · trên sân thượng: mục Sân thượng tối)
       render();
       $('handbook').hidden = false;
       const on = document.querySelector('#handbook .hb-tab.on');                 // lúc render chưa hiện nên chưa cuộn được: cuộn lại tới mục đang mở

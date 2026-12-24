@@ -366,7 +366,7 @@
           text = 'Tối qua không ai đứng sân thượng lo tiệc: công ty bỏ về, không trả đồng nào, còn đăng bài chê.';
         }
         this.pay(h ? pt.cost : Math.round(pt.cost / 2 / 10000) * 10000, 'vốn tiệc công ty tầng 12' + (h ? '' : ' (đồ nhắm đã chuẩn bị, bỏ phí)'));
-        DTC.emit('roof:party', { got, hands: h, text });
+        DTC.emit('roof:party', { got, hands: h, full: h >= T.hands, text });
       }
       if (p.storm && p.storm.d < d) {
         const st = p.storm;
@@ -427,7 +427,7 @@
         this.earn(L.fee, 'phí quay vlog');
         this.mod('leoNgan', { rate: L.feeMul }, L.feeDays, 1);
       } else return false;
-      DTC.emit('roof:sit', { k });
+      DTC.emit('roof:sit', { k, ok: k === 'rtCauHon' || k === 'rtCauHonNhe' ? !!p.cauHonOk : undefined });
       return true;
     },
     // Phần khách còn lên lúc mưa theo cấp mái che (để bão tính khách theo bảng rate, không nhân thêm mưa)

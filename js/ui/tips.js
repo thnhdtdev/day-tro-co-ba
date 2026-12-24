@@ -87,6 +87,11 @@
     'cantin-ban': { poll: () => !me() && DTC.Render.where === 'cantin' && S().cantin.id && S().cantin.total.n >= 5 },
     'cantin-nguoi': { poll: () => !me() && S().cantin.id && S().cantin.total.n >= 80 && !DTC.CantinStaff.ids().length },
     'cantin-chuoi': { on: 'cantin:chain' },
+    // Sân thượng tối: chị Trâm rủ (lúc hộp hiện), lần đầu lên đứng bán, mưa mà chưa có mái che, bán được kha khá mà chưa có người làm sân thượng
+    'roof-thue': { on: 'situation:show', match: e => e.sit.id === 'qv-san-thuong', over: true },
+    'roof-len': { poll: () => !me() && DTC.Render.where === 'cantin' && DTC.CantinRoofScene.on && DTC.CantinRoof.built && DTC.CantinRoof.open() },
+    'roof-mua': { on: 'roof:rain', match: e => !!e.on && DTC.CantinRoofScene.on && DTC.CantinRoof.fx.rain === 0 },
+    'roof-nguoi': { poll: () => !me() && DTC.CantinRoof.built && S().cantin.roof.total.n >= 150 && !DTC.CantinStaff.ids().some(id => DTC.CantinStaff.isRoof(id)) },
     'viec-quan': { poll: () => !me() && !!DTC.ShopTasks.view() },
     // Nhà mình (Bước 8B): chỉ nhắn khi đang ở nhà (trừ xe mới, sang tên)
     'nha-minh': { poll: () => !me() && atHome() && S().home.met },

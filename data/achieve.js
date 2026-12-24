@@ -112,6 +112,12 @@ DTC.data.achieve = {
     { id: 'd-menu-leo', group: 'day', sec: 'quan', name: 'Menu anh Leo viết', text: 'Nhờ anh Leo viết menu tiếng Anh.' },
     { id: 'd-khong-ban', group: 'day', sec: 'quan', name: 'Không bán cho chuỗi', text: 'Quán chuỗi hỏi mua căn tin mà mình không bán.' },
     { id: 'd-nghin-mon', group: 'day', sec: 'quan', name: 'Nghìn món văn phòng', text: 'Căn tin bán đủ 1.000 món.', need: 1000 },
+    { id: 'd-san-toi', group: 'day', sec: 'quan', name: 'Quán bar trên mây', text: 'Sửa xong sân thượng tối Toà nhà Sao Mai.' },
+    { id: 'd-tiec-12', group: 'day', sec: 'quan', name: 'Tiệc tầng 12', text: 'Lo trọn một tiệc công ty bao sân thượng, đủ tay, sếp khen.' },
+    { id: 'd-cau-hon', group: 'day', sec: 'quan', name: 'Em đồng ý!', text: 'Một màn cầu hôn trên sân thượng thành công.' },
+    { id: 'd-qua-bao', group: 'day', sec: 'quan', name: 'Đứng vững trong bão', text: 'Mở sân thượng tối bão mà đồ đạc không hư gì.' },
+    { id: 'd-vlog-leo', group: 'day', sec: 'quan', name: 'Hidden rooftop', text: 'Mời anh Leo quay vlog sân thượng.' },
+    { id: 'd-roof-max', group: 'day', sec: 'quan', name: 'Sân thượng đẹp nhất phố', text: 'Nâng hết mọi món trên sân thượng.' },
     // Cột mốc năm thứ tư (Chương 4 Bước 6, data/milestone.js)
     { id: 'd-ong-trum', group: 'day', sec: 'moc', name: 'Ông trùm hẻm 47', text: 'Hết Chương 4: có hai dãy, hết nợ ngân hàng trước khi Cô Ba về 2 tháng, cả hai dãy từ 4 sao.' },
     { id: 'd-co-tam', group: 'day', sec: 'moc', name: 'Chủ trọ có tâm', text: 'Hết Chương 4: hẻm 47 từ 4,5 sao, có người ở với mình từ 3 năm.' },
