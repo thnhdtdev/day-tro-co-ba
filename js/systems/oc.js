@@ -24,11 +24,15 @@
   const dayNo = () => DTC.state.time.m * DTC.CONFIG.time.daysPerMonth + DTC.state.time.day;
   const BASE_HPS = () => { const T = DTC.CONFIG.time; return (T.dayTo - T.dayFrom) / T.secPerDay; };   // ngoài cảnh quán: giờ game mỗi giây (module này nhận dt game)
   let awayAcc = 0, openedToday = false;
+  const tk = (prop, id) => prop + ':' + id;                       // người thuê hai dãy: 'hem47:tuan', 'tx:vtx3'
+  const pk = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
   DTC.module('Oc', {
     newGame(s) {
       s.oc = { mode: null, since: null, paid: 0, close: 22, farewellM: null, called: false, callM: null, comeAt: null, askM: null, asks: 0,
-        rep: D().rep.start, shutUntil: null, c24: 0, day: blankDay(), mon: blankMon(), total: { groups: 0, n: 0, rev: 0 }, last: null, hinted: false, up: {}, rankSeen: null };
+        rep: D().rep.start, shutUntil: null, c24: 0, day: blankDay(), mon: blankMon(), total: { groups: 0, n: 0, rev: 0 }, last: null, hinted: false, up: {}, rankSeen: null,
+        layout: null, rels: {}, pairM: {}, vui: {}, buddy: {} };
       awayAcc = 0; openedToday = false;
     },
     afterLoad(s) {
@@ -39,6 +43,8 @@
       if (!p.total) p.total = { groups: 0, n: 0, rev: 0 };
       if (p.rep == null) p.rep = D().rep.start;
       if (!p.up) p.up = {};
+      for (const k of ['rels', 'pairM', 'vui', 'buddy']) if (!p[k]) p[k] = {};
+      if (p.layout === undefined) p.layout = null;
       if (p.rankSeen == null && p.mode) this.rankCheck(true);
       // Ván cũ đã tiễn chú Hai trước khi có quán ốc: coi như tiễn từ đủ lâu, tháng này chú gọi
       const b = s.branch;
@@ -51,6 +57,15 @@
       DTC.on('prop:change', () => this.offerCheck());
       DTC.on('month:end', () => this.monthEnd());
       DTC.on('month:start', () => this.monthStart());
+      // Người thuê dọn đi: bỏ quan hệ quán ốc, ai hay ăn chung, vui của họ
+      DTC.on('tenant:out', ({ tenant }) => {
+        if (!this.ready || !tenant) return;
+        const me = tk(DTC.Props.cur, tenant.id), p = S();
+        for (const k of Object.keys(p.rels)) if (k.split('|').includes(me)) delete p.rels[k];
+        for (const k of Object.keys(p.pairM)) if (k.split('|').includes(me)) delete p.pairM[k];
+        delete p.vui[me]; delete p.buddy[me];
+        for (const b of Object.values(p.buddy)) delete b[me];
+      });
     },
 
     get data() { return D(); },
@@ -91,6 +106,8 @@
     // Xe đẩy đầu hẻm: từ lúc mở tới cart.back khách × (1 + fx.cart)
     cartOut(h = DTC.Clock.hour) { return this.fx.cart > 0 && this.open(h) && h < D().cart.back; },
     cartMul(h) { return this.cartOut(h) ? 1 + this.fx.cart : 1; },
+    // Mình không đứng quán: hùn thì chú bán × away.mul; một mình chú không kham quá away.cap lượt mỗi giờ (cho thuê cũng vậy)
+    awayRate(h = DTC.Clock.hour) { const A = D().away; return Math.min(A.cap, this.rate(h) * (this.hun ? A.mul : 1)); },
     // Lượt khách ước mỗi tối (trời khô) nếu đứng quán từ lúc mở tới lúc đóng
     get perNight() {
       const C = D().cart.back, cart = this.fx.cart;
@@ -143,7 +160,7 @@
     update(dt) {
       if (!this.own || this.inside || !this.open()) return;
       if (!openedToday) { openedToday = true; S().mon.days++; }
-      awayAcc += this.rate() * BASE_HPS() * dt * (this.hun ? D().away.mul : 1);
+      awayAcc += this.awayRate() * BASE_HPS() * dt;
       while (awayAcc >= 1) {
         awayAcc -= 1;
         const kind = this.pickKind(), n = this.size(kind), K = D().kinds[kind], items = [];
@@ -279,6 +296,91 @@
       if (r > p.rankSeen) { p.rankSeen = r; DTC.emit('oc:rank', { rank: r, name: this.rankInfo(r).name }); }
     },
 
+    // ----- Bố trí (Bước 1C): bàn Tn đặt ở ô nào (data/oc.js slots). state.oc.layout { T1: 'A1', … } hoặc null = mặc định
+    get slots() { return D().slots; },
+    slot(id) { return D().slots.find(x => x.id === id); },
+    slotOf(tid) {
+      const L = this.ready && S().layout, i = D().tables.findIndex(t => t.id === tid);
+      return (L && L[tid]) || (D().slots[i] || D().slots[0]).id;
+    },
+    get activeTables() { return D().tables.slice(0, this.tableCount).map(t => t.id); },
+    // Ô sid đang có bàn nào (trong số bàn đang dùng)
+    tableAt(sid) { return this.activeTables.find(tid => this.slotOf(tid) === sid) || null; },
+    // Ô có tác dụng gì: tag 'den' chỉ khi Đèn từ cấp 1 (có dây đèn kéo ra cột)
+    slotTags(sid) { const x = this.slot(sid); return x ? x.tag.filter(t => t !== 'den' || this.lv('den') >= 1) : []; },
+    // Dời bàn tid qua ô sid (ô có bàn thì đổi chỗ). Trả true nếu đổi
+    move(tid, sid) {
+      if (!this.own || !this.slot(sid)) return false;
+      const from = this.slotOf(tid);
+      if (from === sid) return false;
+      const L = {};
+      for (const t of D().tables) L[t.id] = this.slotOf(t.id);
+      const other = Object.keys(L).find(k => k !== tid && L[k] === sid);
+      if (other) L[other] = from;
+      L[tid] = sid;
+      S().layout = L;
+      DTC.emit('oc:layout', { tid, sid, swap: other || null });
+      return true;
+    },
+    resetLayout() { if (!this.ready || !S().layout) return false; S().layout = null; DTC.emit('oc:layout', { reset: true }); return true; },
+    get layoutChanged() { return !!(this.ready && S().layout && D().tables.some((t, i) => S().layout[t.id] !== D().slots[i].id)); },
+
+    // ----- Ai ngồi cạnh ai (Bước 1C). a, b: { prop, id } người thuê hai dãy trong hẻm
+    tenantOf(r) { return DTC.Props.run(r.prop, () => DTC.Tenants.get(r.id)) || null; },
+    // Quan hệ −10..+10: cùng dãy = hàng xóm (Neighbors), khác dãy = state.oc.rels (lần đầu theo độ hợp kiểu người)
+    rel(a, b) {
+      if (a.prop === b.prop) return DTC.Props.run(a.prop, () => DTC.Neighbors.rel(a.id, b.id));
+      const k = pk(tk(a.prop, a.id), tk(b.prop, b.id)), p = S();
+      if (p.rels[k] == null) {
+        const ta = this.tenantOf(a), tb = this.tenantOf(b), N = D().ngoi;
+        p.rels[k] = ta && tb ? clamp(Math.round(DTC.Neighbors.pairScore(ta, tb) * N.crossK), -N.crossMax, N.crossMax) : 0;
+      }
+      return p.rels[k];
+    },
+    // 'than' | 'binh' | 'ghet'
+    relKind(v) { const N = D().ngoi; return v >= N.love ? 'than' : v <= N.hate ? 'ghet' : 'binh'; },
+    // Đổi quan hệ (tối đa ±cap mỗi cặp mỗi tháng ở quán ốc). Trả số đã đổi thật
+    addRel(a, b, d) {
+      const N = D().ngoi, p = S(), k = pk(tk(a.prop, a.id), tk(b.prop, b.id));
+      const used = p.pairM[k] || 0, real = clamp(d, -N.cap - used, N.cap - used);
+      if (!real) return 0;
+      p.pairM[k] = used + real;
+      if (a.prop === b.prop) DTC.Props.run(a.prop, () => DTC.Neighbors.addRel(a.id, b.id, real));
+      else p.rels[k] = clamp(this.rel(a, b) + real, -10, 10);
+      return real;
+    },
+    // Ngồi chung một bàn: trả { kind 'than' | 'quen' | 'lanh' | 'hoa' | 'cai', d (quan hệ đổi), from }
+    sitWith(a, b, rnd = Math.random) {
+      const N = D().ngoi, p = S(), from = this.rel(a, b), k0 = this.relKind(from);
+      let kind, d;
+      if (k0 === 'than') { kind = 'than'; d = N.than; }
+      else if (k0 === 'ghet') { if (rnd() < N.hoaP) { kind = 'hoa'; d = N.hoa; } else { kind = 'cai'; d = N.cai; } }
+      else if (rnd() < N.quenP) { kind = 'quen'; d = N.quen; } else { kind = 'lanh'; d = 0; }
+      const real = d ? this.addRel(a, b, d) : 0;
+      const ka = tk(a.prop, a.id), kb = tk(b.prop, b.id);
+      if (kind === 'than') { p.vui[ka] = (p.vui[ka] || 0) + 1; p.vui[kb] = (p.vui[kb] || 0) + 1; }
+      if (kind !== 'cai') {
+        (p.buddy[ka] = p.buddy[ka] || {})[kb] = (p.buddy[ka][kb] || 0) + 1;
+        (p.buddy[kb] = p.buddy[kb] || {})[ka] = (p.buddy[kb][ka] || 0) + 1;
+      }
+      const out = { kind, d: real, from, to: this.rel(a, b), a, b };
+      DTC.emit('oc:sitWith', out);
+      return out;
+    },
+    // Thẻ người thuê: "Hay ăn ốc với …" (người ngồi chung nhiều nhất, còn ở)
+    buddyLine(t) {
+      if (!this.ready || !t) return '';
+      const me = tk(DTC.Props.cur, t.id), b = S().buddy[me];
+      if (!b) return '';
+      const best = Object.entries(b).sort((x, y) => y[1] - x[1]).find(([k]) => {
+        const [prop, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)];
+        return !!this.tenantOf({ prop, id });
+      });
+      if (!best) return '';
+      const [prop, id] = [best[0].slice(0, best[0].indexOf(':')), best[0].slice(best[0].indexOf(':') + 1)], o = this.tenantOf({ prop, id });
+      return 'Hay ăn ốc với ' + o.call + (prop !== DTC.Props.cur ? ' (' + DTC.Props.title(prop) + ')' : '') + (best[1] > 1 ? ' · ' + best[1] + ' lần' : '');
+    },
+
     // ----- Cuối tháng: chia lời / tiền chỗ, giờ đóng cửa → người thuê, chú Bảy -----
     get monNet() { const m = this.ready ? S().mon : blankMon(); return m.rev - m.cost - (this.hun && m.days ? this.monthly : 0); },
     get share() { return this.hun ? Math.max(0, Math.round(this.monNet / 2 / 1000) * 1000) : 0; },
@@ -305,6 +407,7 @@
         DTC.emit('oc:chuBay', { kind: 'shut', days: B.shutDays });
       } else if (p.c24 === B.warnAt) DTC.emit('oc:chuBay', { kind: 'warn' });
       p.mon = blankMon(); openedToday = false;
+      p.vui = {}; p.pairM = {};
       this.chuUpgrade();
     },
     // Cho thuê: chú Hai tự nâng một cấp (món rẻ nhất nâng được, chú trả) mỗi chuThue.every tháng
@@ -327,6 +430,8 @@
       const late = h >= 23 && (Q.lateTypes.includes(t.type) || (t.traits || []).some(x => Q.lateTraits.includes(x)));
       const v = (old ? fx.old || 0 : 0) + (fx.all || 0) + (late ? Q.late : 0);
       if (v) out.push({ v, why: v > 0 ? 'quán ốc khuya trước cửa, tiện' : 'quán ốc mở tới ' + h + 'h, ồn' });
+      const vu = Math.min(Q.ngoi.vuiMax, S().vui[tk(DTC.Props.cur, t.id)] || 0);
+      if (vu) out.push({ v: vu, why: 'ăn ốc chung với người thân' });
       const sm = DTC.Props.cur === Q.prop && this.smoke;
       if (sm) out.push({ v: Q.smoke.v, why: sm === 'lo' ? 'khói lò nướng ốc bay vô phòng' : 'khói bếp ốc bay vô phòng' });
       return out;

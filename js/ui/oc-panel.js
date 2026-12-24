@@ -245,16 +245,23 @@
       chip = el('div', 'shop-chip quan-chip'); chip.id = 'oc-chip'; chip.hidden = true;
       $('notices').appendChild(chip);
     }
-    const on = !!DTC.state && inside() && O().hun, c = on ? DTC.OcScene.counts : { ready: 0, bill: 0, dirty: 0, ground: 0 };
-    const key = on + '|' + c.ready + '|' + c.bill + '|' + c.dirty + '|' + (c.ground >= 3 ? c.ground : 0);
+    const on = !!DTC.state && inside() && O().hun, c = on ? DTC.OcScene.counts : { ready: 0, bill: 0, dirty: 0, ground: 0, pick: 0 };
+    const bo = on && DTC.OcScene.arrange, moved = bo && O().layoutChanged;
+    const key = on + '|' + c.ready + '|' + c.bill + '|' + c.dirty + '|' + (c.ground >= 3 ? c.ground : 0) + '|' + c.pick + '|' + bo + '|' + moved;
     if (key === lastChip) return;
     lastChip = key;
     chip.hidden = !on;
-    const any = c.ready || c.bill || c.dirty || c.ground >= 3;
-    chip.classList.toggle('empty', !any);
     chip.innerHTML = '';
+    if (bo) {                                       // đang bố trí: chỉ còn Xếp như cũ
+      chip.classList.toggle('empty', !moved);
+      chip.appendChild(btn('big-btn small mg-btn', 'Xếp như cũ', () => { if (O().resetLayout()) DTC.Sound.play('click'); lastChip = ''; }));
+      return;
+    }
+    const any = c.ready || c.bill || c.dirty || c.ground >= 3 || c.pick;
+    chip.classList.toggle('empty', !any);
     if (!any) { chip.appendChild(btn('big-btn small mg-btn green', 'Bưng ốc', () => {})); chip.setAttribute('aria-hidden', 'true'); return; }
     chip.removeAttribute('aria-hidden');
+    if (c.pick) chip.appendChild(btn('big-btn small mg-btn q-seat', 'Xếp chỗ · ' + c.pick, () => { const n = DTC.OcScene.pickNext(); if (n) DTC.UI.toast('Xếp chỗ cho ' + n + ': bấm bàn trống hoặc bàn có người thuê (♥ thân · ✖ ghét).', 3000); lastChip = ''; }));
     if (c.ready) chip.appendChild(btn('big-btn small mg-btn green', 'Bưng ốc · ' + c.ready, () => { DTC.OcScene.serveAll(); lastChip = ''; }));
     if (c.bill) chip.appendChild(btn('big-btn small mg-btn q-pay', 'Tính tiền · ' + c.bill, () => { DTC.OcScene.payAll(); lastChip = ''; }));
     if (c.dirty) chip.appendChild(btn('big-btn small mg-btn q-clean', 'Dọn bàn · ' + c.dirty, () => { DTC.OcScene.cleanAll(); lastChip = ''; }));
@@ -303,6 +310,19 @@
       $('oc').addEventListener('click', e => { if (e.target.id === 'oc') close(); });
       $('btn-oc-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-oc-quan').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('oc').hidden) close(); else open(); });
+      $('btn-oc-bo').addEventListener('click', () => {
+        DTC.Sound.play('click');
+        if (!O().hun) { DTC.UI.toast('Cho chú Hai thuê chỗ thì chú tự kê bàn. Hùn với chú mới bố trí được.', 3500); return; }
+        DTC.OcScene.arrange = !DTC.OcScene.arrange;
+      });
+      DTC.on('oc:arrange', ({ on }) => {
+        const b = $('btn-oc-bo');
+        b.classList.toggle('on', on);
+        b.querySelector('.nav-label').textContent = on ? 'Xong' : 'Bố trí';
+        lastChip = '';
+        if (on) { close(); DTC.UI.toast('Kéo bàn qua ô khác (ô có bàn thì đổi chỗ). BẾP: món ra nhanh, bếp chưa hút khói thì khách bị khói · HẺM: mùa nóng thoáng, xe chạy ngang bụi · ĐÈN: khách chụp hình khoe. Chừa lối vô cổng.', 7000); }
+      });
+      DTC.on('oc:layout', () => { lastChip = ''; });
       DTC.on('oc:call', ({ text }) => DTC.UI.toast('📞 Chú Hai gọi từ quê: “' + text + '” Mấy hôm nữa chú lên chơi.', 7000));
       DTC.on('oc:start', ({ mode, was }) => setTimeout(() => DTC.UI.toast(mode === 'hun'
         ? (was ? '🤝 Hùn với chú Hai rồi! Giờ mình chọn giờ dọn hàng, ra phụ bưng được (bấm quán ốc trước Trọ Xanh).' : '🐌 Quán ốc chú Hai mở từ tối nay, 17h bàn ghế ra vỉa hè trước Trọ Xanh. Bấm quán để vào phụ bán; không vào thì chú bán một mình.')
