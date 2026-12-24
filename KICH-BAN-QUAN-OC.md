@@ -1,12 +1,17 @@
-# Dãy Trọ Cô Ba — Kịch bản Quán ốc đêm chú Hai (bản nháp)
+# Dãy Trọ Cô Ba — Kịch bản Quán ốc đêm chú Hai
 
-Cập nhật: 23/12/2026 · Ý của người dùng: ba quán theo khu ([KICH-BAN-QUAN.md](KICH-BAN-QUAN.md)) chỉ mở được khi có dãy ở khu đó, nên người chỉ sang lại **Trọ Xanh** cũng cần có gì đó cho mình. Nối tiếp [KICH-BAN-CHUONG-4.md](KICH-BAN-CHUONG-4.md).
+Cập nhật: 24/12/2026 · Ý của người dùng: ba quán theo khu ([KICH-BAN-QUAN.md](KICH-BAN-QUAN.md)) chỉ mở được khi có dãy ở khu đó, nên người chỉ sang lại **Trọ Xanh** cũng cần có gì đó cho mình. Nối tiếp [KICH-BAN-CHUONG-4.md](KICH-BAN-CHUONG-4.md).
 
-- **Bản gọn:** quán vỉa hè, thấy ngay ngoài hẻm, **không có cảnh vào trong quán**, không bấm từng khách.
+- **Bản đủ, ngang ba quán kia** (người dùng chọn 24/12/2026, bỏ bản gọn):
+  - Có cảnh vỉa hè để vào đứng bán, giờ game chậm như trong quán.
+  - Nâng cấp nhiều món, có hạng quán, kéo bố trí.
+  - Có người làm, vắng chủ vẫn bán, có luật quán, có mùa.
+  - Có tình huống, việc Cô Ba giao, chỉ dẫn, Sổ tay, thành tựu.
+- **Điểm riêng của quán ốc: ai ngồi cạnh ai.** Người thuê hai dãy gặp nhau ở bàn ốc. Ngồi chung thì thân lên hoặc ghét thêm. Đây là chất của cả game (xếp ai ở cạnh ai), đem ra ngoài vỉa hè.
 - **Ra sau ba quán theo khu**, thành một bản cập nhật riêng.
 - Chưa viết code. Mọi con số là **ước lượng**, chạy bot chỉnh sau.
 
-Còn chờ chốt: xem [mục cuối](#cần-chốt).
+Đã chốt: xem [mục cuối](#đã-chốt). Còn chờ chốt: [Cần chốt](#cần-chốt).
 
 ## 1. Mở đầu
 
@@ -18,25 +23,62 @@ Ba ngày sau, chú đứng trước Trọ Xanh, một tay xách giỏ, một tay
 
 | Chọn | Kết quả |
 |---|---|
-| **Hùn với chú** (15tr) | Chú đứng bếp, không lấy lương, lời chia đôi |
-| **Cho chú thuê chỗ** | Khỏi bỏ vốn, thu 2tr/tháng, chú tự quyết giờ giấc |
+| **Hùn với chú** (15tr) | Chú đứng bếp, không lấy lương, lời chia đôi. Mình được vào đứng bán, nâng cấp, thuê người |
+| **Cho chú thuê chỗ** | Khỏi bỏ vốn, thu 2tr/tháng, chú tự quyết giờ giấc, thực đơn. Mình chỉ vào ngồi xem, không bán, không nâng cấp |
 | **Để con tính** | Chú ở nhờ nhà cô Tư, tháng sau hỏi lại |
 
-Lúc tiễn chú mà từng tặng quà hoặc đãi cơm thì phần hùn còn 10tr: *"Hồi đó con tiễn chú đàng hoàng, chú nhớ."*
+- Lúc tiễn chú mà từng **tặng quà hoặc đãi cơm** thì phần hùn còn 10tr: *"Hồi đó con tiễn chú đàng hoàng, chú nhớ."*
+  - Cần thêm dấu riêng: hiện cả ba lựa chọn ở `tx-tien-chu-hai` chỉ ghi chung `{ c4: 'tien' }`. Ván cũ không biết đã chọn gì thì tính 15tr.
+- Đang cho thuê chỗ mà muốn đổi qua hùn: mở bảng quán, bấm **Rủ chú hùn** (15tr). Chú đồng ý nếu quán không bị phạt dẹp tháng này.
 
-## 2. Trên màn hình
+## 2. Ngoài hẻm (cảnh dãy trọ)
 
 - 17h: chú Hai kéo bàn ghế nhựa ra trước Trọ Xanh, bật đèn dây, khói bếp bay lên.
-- Người thuê **cả hai dãy** ra ngồi ăn. Ai thân thì ngồi chung bàn, ai ghét nhau thì ngồi hai đầu.
-- Đông nhất 19h–21h. Trời mưa thì khách chạy vô mái hiên.
+- Người thuê **cả hai dãy** đi ngang thì ghé vào. Thấy được cả ở cảnh hẻm 47 lẫn cảnh Trọ Xanh.
+- Đông nhất 19h–21h. Trời mưa mà chưa có bạt thì khách chạy vô mái hiên.
 - Tới giờ đóng cửa: chú xếp ghế, quét vỏ ốc, tắt đèn.
-- Quán tự bán, không phải bấm từng khách. Đứng dãy khác quán vẫn chạy.
+- **Bấm vào quán thì vào cảnh vỉa hè.** Mình đi dãy khác thì quán vẫn chạy (mục 9).
 
-## 3. Quyết định chính: đóng cửa mấy giờ
+## 3. Cảnh vỉa hè (vào đứng bán)
 
-Một ngày trong game chỉ 20 giây, buổi tối chừng 6 giây, nên giờ đóng cửa **chọn một lần rồi để đó**, muốn đổi thì mở bảng quán.
+Nhìn từ trên xuống như ba quán kia. Bên trái là bếp chú Hai, giữa là bàn trên vỉa hè. Phía sau là mặt tiền Trọ Xanh, phía trước là lòng hẻm có xe máy chạy ngang.
 
-| Giờ đóng | Phần lời của mình (hùn với chú) | Đổi lại |
+- **Giờ chậm:** đứng trong cảnh thì giờ game chậm 2 lần (`CONFIG.time.shopSlow`), như ba quán kia. Mở 17h–22h là khoảng 11 giây thật ngoài hẻm, khoảng 22 giây trong cảnh.
+- **Khách đi theo nhóm** 1–6 người, ngồi lâu, hay gọi thêm (như cà phê sách). Có hai loại:
+  - Người thuê hai dãy: có tên, mặc đúng đồ, nói câu riêng.
+  - Khách ngoài: shipper, công nhân, dân văn phòng, nhóm sinh viên.
+- **Chú Hai nấu.** Mình làm 4 việc, mỗi việc là một chip như ba quán kia:
+  - **Bưng ốc:** dĩa ra bàn. Để lâu thì khách bực.
+  - **Tính tiền:** khách vẫy tay gọi tính tiền.
+  - **Dọn bàn:** vỏ ốc chất trên bàn. Chưa dọn thì nhóm sau không ngồi.
+  - **Quét vỏ:** vỏ rơi xuống đất (như rác ở quán cơm). Nhiều quá thì khách chê dơ, trơn té.
+- **Hết bàn:** khách đứng chờ bên lề. Chờ lâu thì bỏ đi. Có luật lấn hẻm (mục 8) thì kê thêm ghế ra lòng hẻm.
+- **Mưa:** hạt mưa rơi trên cảnh. Bàn ngoài bạt thì khách bưng dĩa chạy vô.
+- **Chú Hai nói chuyện:** lúc rảnh chú kể chuyện xưa, hát vài câu cải lương, nhắc chuyện Trọ Xanh hồi trước.
+
+## 4. Ai ngồi cạnh ai
+
+Đây là phần không quán nào có.
+
+- Người thuê tới quán thì **tự tìm bàn có người mình thân**. Không có thì ngồi bàn trống.
+- **Mình được xếp chỗ.** Bấm người thuê đang đứng chờ, rồi bấm một bàn:
+  - Ngồi chung với người **thân**: hai người +1 vui, quan hệ +1.
+  - Ngồi chung với người **bình thường**: 50% quen thêm (quan hệ +1), 50% không có gì.
+  - Ngồi chung với người **ghét**: 30% làm hoà (quan hệ +3), 70% cãi nhau (quan hệ −2, bàn bên cạnh bực).
+- **Quan hệ khác dãy:**
+  - Game hiện lưu quan hệ từng dãy riêng (`state.rels` đổi chỗ theo dãy, Props.KEYS).
+  - Người hẻm 47 với người Trọ Xanh cần chỗ lưu mới: `state.oc.rels`, cùng thang −10..+10.
+  - Lúc đầu tính theo độ hợp kiểu người (data/compat.js).
+  - Chỉ dùng ở quán ốc và chuyện ở quán ốc. Không vào phần "hàng xóm" của hài lòng.
+- **Cùng dãy:** dùng thẳng `Neighbors.rel` / `shift`, nên ăn chung ốc cũng làm đổi chuyện hàng xóm trong dãy.
+- Một tháng **mỗi cặp đổi tối đa ±3** ở quán ốc, khỏi bị xếp hoài để ép làm hoà.
+- **Thẻ người thuê** có dòng nhỏ: "Hay ăn ốc với …".
+
+## 5. Giờ đóng cửa
+
+Một tối ngắn, nên giờ đóng cửa **chọn một lần rồi để đó**. Muốn đổi thì mở bảng quán.
+
+| Giờ đóng | Phần lời của mình (hùn, chưa nâng cấp, vắng chủ) | Đổi lại |
 |---|---|---|
 | **22h** | ~3tr/tháng | Không ai than |
 | **23h** | ~4,5tr/tháng | Người già, nhà có con nhỏ −2 vui |
@@ -44,31 +86,145 @@ Một ngày trong game chỉ 20 giây, buổi tối chừng 6 giây, nên giờ 
 
 - Hợp với quán khuya: shipper, streamer, công nhân ca đêm **+2 vui**.
 - Mở tới 24h liền 2 tháng thì chú Bảy sang nhắc. Lì thêm tháng nữa thì quán phải nghỉ 5 đêm.
+- Mở tới 24h làm **chú Hai mệt** (mục 9).
 
 Ăn nhau ở chỗ **ai đang ở trong dãy**: toàn người trẻ thì mở khuya, có bác Sáu thì đóng sớm.
 
-## 4. Thực đơn: chọn 3 món mỗi tháng
+## 6. Thực đơn và nhập ốc
 
-| Món | Được gì |
-|---|---|
-| Ốc hút xào dừa | Lúc nào cũng bán đều |
-| Sò huyết rang me | Lời nhiều, giá nhập lên xuống |
-| Nghêu hấp sả | Đêm mưa bán chạy |
-| Ốc len, càng ghẹ | Đắt, cần nhiều dân văn phòng, người nước ngoài |
-| Bắp xào, trứng cút | Rẻ, sinh viên mê |
-| Hột vịt lộn | Kéo khách sau 22h |
+### Thực đơn
 
-Không chọn gì thì giữ thực đơn tháng trước. Món nào trúng gu người thuê thì tối đó họ khen ngay trên đầu.
+- Bàn có **3 chỗ món** lúc đầu. Nâng **Bếp** thì thêm chỗ: 3 → 4 → 5 → 6.
+- Chọn món trong bảng quán. Không chọn gì thì giữ thực đơn cũ.
+- Món nào trúng gu người thuê thì tối đó họ khen ngay trên đầu.
+- Món có dấu ★ là món mở theo nâng cấp.
 
-## 5. Nâng cấp: 3 món, mỗi món 3 cấp
+| Món | Mở khi | Được gì |
+|---|---|---|
+| Ốc hút xào dừa | có sẵn | Lúc nào cũng bán đều |
+| Bắp xào, trứng cút | có sẵn | Rẻ, sinh viên mê |
+| Nghêu hấp sả | có sẵn | Đêm mưa bán chạy |
+| Sò huyết rang me | Bếp cấp 1 | Lời nhiều, giá nhập lên xuống |
+| Hột vịt lộn | Bếp cấp 1 | Kéo khách sau 22h |
+| Ốc len, càng ghẹ | Bể ốc cấp 2 | Đắt, cần dân văn phòng, người nước ngoài |
+| ★ Sò điệp nướng mỡ hành | Lò nướng cấp 1 | Bán chạy nhất khi có lò |
+| ★ Ốc móng tay xào bơ tỏi | Lò nướng cấp 2 | Nhóm đông gọi nhiều |
+| ★ Lẩu ốc | Bếp cấp 4 | Nhóm 4–6 người gọi, ngồi lâu, đêm mưa ×2 |
+| ★ Bia, nước ngọt | Thùng đá cấp 1 | Vốn rẻ, ai cũng gọi thêm. Tiệm tạp hoá mình bán sỉ thì tiệm lời thêm |
 
-- **Bạt che** (3 / 6 / 10tr): đêm mưa đỡ mất khách. Chưa có bạt thì mất nửa khách.
-- **Bàn ghế** (3 / 7 / 12tr): thêm bàn, từ ghế nhựa lên bàn inox.
-- **Bếp** (5 / 10 / 18tr): ra món nhanh. Cấp 3 có hút khói, tầng trên hết than hôi.
+### Nhập ốc
 
-Nâng hết thì lời khoảng **1,6 lần** bảng ở mục 3.
+- **Nhẹ, không cầm từng ký.**
+- 4 giờ sáng chú Hai chạy chợ đầu mối. Mình chỉ chọn **mức nhập: ít / vừa / nhiều**. Chọn một lần, ngày nào cũng vậy.
+- Ốc sống để trong thau. Qua 2 ngày chưa bán thì chết một phần, bỏ đi. **Bể sục khí** giữ lâu hơn.
+- Hết ốc giữa tối thì món đó tắt, khách hỏi rồi bỏ về.
+- Giá chợ lên xuống:
+  - Gió chướng tháng 12–1: ốc đắt +25%.
+  - Tết: chợ nghỉ 3 ngày.
+  - Mùa mưa: nghêu rẻ.
+- Bảng quán có gợi ý: *"Tối qua hết ốc lúc 20h, mai nhập nhiều?"*
 
-## 6. Tám tình huống
+## 7. Nâng cấp
+
+Ý người dùng: chi càng nhiều nâng cấp càng tốt. **10 món, 35 cấp, tổng chừng 300tr.** Giá dưới đây là ước lượng.
+
+| Món | Các cấp | Tác dụng |
+|---|---|---|
+| **Bàn ghế** | ghế nhựa đỏ 4 bàn → thêm bàn 6 → bàn inox 8 → bàn inox có ô dù 10 → bàn gỗ dài + ghế đôn 12 | Thêm chỗ, ngồi êm thì gọi thêm |
+| **Bạt che** | tấm bạt xanh → bạt kéo → mái hiên kéo tay → nhà bạt khung sắt → mái tôn sáng có máng xối | Đêm mưa: chưa có thì mất nửa khách, cấp cuối không mất ai |
+| **Bếp** | bếp than → bếp ga đôi → bếp ga ba + kệ inox → hút khói → bếp công nghiệp | Ra món nhanh, thêm chỗ món. Có hút khói thì tầng trên hết than hôi |
+| **Bể ốc** | thau nhựa → thau có vòi nước → bể kính → bể sục khí → dãy bể có đèn, khách chỉ con nào lấy con đó | Ốc chết ít, mở món đắt, khách thích nhìn |
+| **Đèn** | bóng tròn treo dây → dây đèn vàng → đèn lồng → bảng neon "ỐC CHÚ HAI" | Kéo khách từ xa, đèn neon tăng hạng |
+| **Thùng đá** | thùng xốp → thùng đá inox → tủ bia đứng | Mở bia, nước ngọt. Mùa nóng khách ×1,2 |
+| **Lò nướng** | lò than nhỏ → lò nướng đôi → lò nướng có hút khói | Mở món nướng. Cần người đứng lò khi đông |
+| **Chén chấm** | muối tiêu chanh → muối ớt xanh → nước chấm "bí truyền" chú Hai | Khen nhiều hơn, khách quen quay lại |
+| **Loa** | radio cũ → loa bolero → loa kéo (mở luật karaoke) | Vui hơn, nhưng ồn hơn (mục 8) |
+| **Xe đẩy** | không → xe đẩy bán đầu hẻm 17–19h | Bán thêm trước giờ đông, kéo khách vào hẻm |
+
+- Món tốn tiền tháng: tủ bia (điện), bể sục khí (điện), loa kéo (điện).
+- Món xịn cần **hạng quán** (mục 8). Ví dụ: bếp công nghiệp cần hạng 4, dãy bể có đèn cần hạng 4, mái tôn sáng cần hạng 3.
+- Bấm vào món trên cảnh lúc rảnh thì mở bảng nâng cấp món đó (như ba quán kia).
+- **Ai trả tiền nâng cấp:** đề xuất **mình trả hết** (cần chốt). Lời chia đôi tính sau khi trừ nguyên liệu, lương người làm, tiền điện. Không trừ tiền nâng cấp, như chị Lụa ở quán cơm.
+
+## 8. Hạng quán, kéo bố trí, luật quán
+
+### Hạng quán (5 hạng)
+
+Cần **tổng cấp nâng cấp + số dĩa đã bán**. Đã lên hạng thì giữ.
+
+| Hạng | Tên | Gợi ý điều kiện |
+|---|---|---|
+| 1 | Quán cóc | lúc mở |
+| 2 | Quán quen trong hẻm | 6 cấp, 400 dĩa |
+| 3 | Ốc ngon xóm này | 14 cấp, 1.500 dĩa |
+| 4 | Có tên trên nhóm ăn uống | 22 cấp, 4.000 dĩa |
+| 5 | Ốc chú Hai lên báo | 30 cấp, 8.000 dĩa |
+
+Lên hạng: khách ngoài tới đông hơn, mở món nâng cấp xịn, có bài cô Tư kể *"Nghe nói quán ốc trước Trọ Xanh lên báo kìa."*
+
+### Kéo bố trí
+
+- Nút **Bố trí** như ba quán kia. Kéo bàn trên vỉa hè, có ô chừa lối đi vào Trọ Xanh.
+- Bàn sát bếp: món ra nhanh, nhưng khói (chưa có hút khói thì khách −).
+- Bàn sát lòng hẻm: thoáng, nhưng xe máy chạy ngang, bụi.
+- Bàn dưới đèn: khách mê chụp hình.
+- Kéo bàn ra lòng hẻm: chỉ được khi luật **Lấn hẻm** bật.
+
+### Luật quán
+
+| Luật | Lựa chọn | Đổi lại |
+|---|---|---|
+| **Lấn hẻm** | gọn trong vỉa hè · kê ra lòng hẻm | Thêm 2–4 bàn. Xe máy than, phường dễ tới dẹp (tình huống `oc-dep-via-he`). Cổng hẻm đã hẹp vì mở đường thì nặng gấp đôi |
+| **Ghi sổ** | không · người thuê được ghi · ai cũng ghi | Người thuê ghi sổ trả lúc gõ cửa cuối tháng (như tạp hoá). Khách ngoài ghi thì có người quỵt |
+| **Nhạc** | tắt · bolero nhỏ · karaoke | Karaoke mở sau tình huống `oc-karaoke`. Càng to càng đông, càng nhiều người than |
+
+## 9. Người làm, vắng chủ, chú Hai mệt
+
+### Người làm
+
+Dùng chung bảng Tìm người làm (bậc Tập sự → Cao thủ, nét riêng), tiền tố `o-`. Mỗi việc mình làm đều giao được cho người làm.
+
+| Vị trí | Lương | Làm gì |
+|---|---|---|
+| Chạy bàn `o-ban` | 2,5tr | Bưng ốc, tính tiền |
+| Dọn rửa `o-don` | 2tr | Dọn bàn, quét vỏ, rửa dĩa |
+| Đứng lò `o-nuong` | 2,8tr | Cần lò nướng. Thiếu thì món nướng ra chậm |
+| Phụ bếp `o-bep` | 3tr | Chỉ cần khi chú Hai về quê (tình huống 8) hoặc nghỉ mệt |
+
+- Người thuê hai dãy xin **làm thêm** chạy bàn, trừ vào tiền phòng (như quán cơm, cà phê sách).
+- **Bé bán vé số** (tình huống 7) lớn lên thì xin vào phụ dọn. Lương thấp, chăm, cả hẻm thương.
+
+### Vắng chủ
+
+- Chú Hai luôn nấu. Mình không đứng thì quán bán ×0,7.
+- Có chạy bàn: ×0,85. Đủ chạy bàn + dọn rửa: ×0,9.
+- Thiếu người dọn thì vỏ ốc đọng, khách giảm dần trong tối.
+- Mức nhập ốc chú tự làm theo lựa chọn sẵn.
+
+### Chú Hai mệt
+
+- Chú có **thanh mệt**:
+  - Đóng 22h: hồi lại.
+  - 23h: lên chậm.
+  - 24h: lên nhanh.
+  - Đông khách mà thiếu người phụ: lên thêm.
+- **Mệt cao:** chú nấu chậm, có đêm xin nghỉ. Nghỉ mà không có phụ bếp thì quán đóng đêm đó.
+- Bảng quán có nút **Cho chú nghỉ một đêm**.
+- Thanh mệt dùng cho tình huống 8: chú mệt mấy tháng gần đây thì khó giữ chú ở lại.
+
+## 10. Mùa
+
+| Mùa | Tháng | Ảnh hưởng |
+|---|---|---|
+| Mùa mưa | 5–10 | Nghêu hấp, lẩu ốc ×1,5. Chưa có bạt thì mất khách |
+| Mùa nóng | 3–5 | Bia, nước ngọt ×1,5. Có thùng đá thì khách ×1,2 |
+| Gió chướng | 12–1 | Ốc đắt +25% |
+| Tết | 1 | Chợ nghỉ 3 ngày. Chú Hai muốn về quê ăn Tết: cho về thì quán nghỉ một tuần hoặc giao phụ bếp |
+| Hè | 6–7 | Sinh viên về quê, khách hẻm thưa, khách ngoài đông |
+
+## 11. Tình huống
+
+### Tám tình huống cũ
 
 **1. Bác Sáu mất ngủ** (`oc-mat-ngu`)
 Bác mặc đồ ngủ ra tận bàn ốc: *"Tui đếm được 214 tiếng hút ốc rồi đó!"* (Bác Sáu đã dọn đi thì chọn một người hưu trí khác.)
@@ -91,51 +247,125 @@ Bàn 6 muốn hát.
 - Cho hát tới 21h30: +500k, dãy −1
 - Cho hát thả ga: +1,2tr, dãy −4, chú Bảy sang
 - Không: *"Quán này chỉ có ốc được kêu thôi."*
+- Chọn cho hát (một trong hai) thì luật **Nhạc** có thêm "karaoke".
 
 **5. Reviewer ghé quán** (`oc-review`)
 *"Ốc ngon xỉu ngang xỉu dọc, mà chủ quán nhìn như sắp đòi tiền nhà."*
 - Đãi 300k: khách +30% nửa tháng
-- Tính tiền bình thường: tuỳ bếp cấp mấy mà khen hay chê
+- Tính tiền bình thường: tuỳ bếp cấp mấy, vỏ ốc dưới đất nhiều hay ít mà khen hay chê
 
 **6. Khách đau bụng** (`oc-dau-bung`)
+Dễ xảy ra hơn khi ốc để quá ngày mà chưa có bể sục khí.
 - Xin lỗi, trả tiền thuốc 500k: giữ khách
 - Cãi: 40% bị bóc phốt, khách −30% một tháng
 - Đóng một đêm rửa bếp: mất tiền đêm đó, sau đó khách yên tâm
 
 **7. Khuya có đứa nhỏ bán vé số** (`oc-ve-so`)
 Bé ngồi góc quán làm bài tập nhờ ánh đèn.
-- Để chú Hai nấu cho dĩa cơm mỗi tối: 300k/tháng, cả hẻm quý, uy tín +4. Vài tháng sau bé khoe giấy khen, chú Hai quay mặt đi lau chảo hoài không xong
+- Để chú Hai nấu cho dĩa cơm mỗi tối: 300k/tháng, cả hẻm quý, uy tín +4. Vài tháng sau bé khoe giấy khen, chú Hai quay mặt đi lau chảo hoài không xong. Lớn thêm thì bé xin vào phụ quán (mục 9)
 - Mua hết vé số một bữa
 
 **8. Con gái chú Hai lên đón** (`oc-con-gai`, một lần, sau khi mở quán 6 tháng)
 *"Ba già rồi, về đi ba."* Chú nhìn quán, nhìn mình.
-- **Xin cho chú ở lại:** cần quán đang lời và chú không mệt (không mở tới 24h mấy tháng gần đây). Con gái ăn thử dĩa ốc rồi gật đầu
-- **Để chú về, mình giữ quán:** nhận hết phần lời, phải thuê người nấu 3tr/tháng, khách −15%
+- **Xin cho chú ở lại:** cần quán đang lời và chú không mệt (thanh mệt mấy tháng gần đây thấp). Con gái ăn thử dĩa ốc rồi gật đầu
+- **Để chú về, mình giữ quán:** nhận hết phần lời, phải có phụ bếp `o-bep` 3tr/tháng, khách −15%
 - **Đóng quán:** chú để lại cái chảo, treo trước Trọ Xanh
 
-## 7. Nối vào phần đang có
+### Bốn tình huống mới
 
-- **Tạp hoá:** quán ốc mở thì nước ngọt, trà đá ở tiệm mình bán thêm 10%.
+**9. Phường dẹp vỉa hè** (`oc-dep-via-he`)
+Chỉ khi luật Lấn hẻm đang bật. Anh dân phòng cầm biên bản: *"Bàn ra tới giữa hẻm rồi nha anh."*
+- Dẹp vô liền, tắt luật Lấn hẻm: không sao
+- Xin khất, hứa mai dẹp: 50% bỏ qua, 50% phạt 1,5tr
+- Nhờ chú Bảy nói giùm (uy tín khu phố từ 50): bỏ qua lần này, chú Bảy −2 thân
+
+**10. Xe ốc dạo giành khách** (`oc-xe-dao`)
+Một xe ốc đẩy đậu ngay đầu hẻm, bán rẻ hơn 20%.
+- Kệ: khách ngoài −20% hai tuần, rồi xe tự đi
+- Hạ giá theo: giữ khách, lời mỏng hai tuần
+- Mời anh bán xe vào làm chạy bàn: mất xe đối thủ, có thêm người (bậc Tập sự)
+
+**11. Đêm bóng đá** (`oc-bong-da`)
+Cả hẻm rủ coi chung trận chung kết.
+- Mượn TV nhà cô Tư bày ra quán: khách ×2 đêm đó, ồn tới khuya, dãy −1
+- Không: quán vắng, mọi người tụ qua nhà anh Sơn
+
+**12. Mất điện cả hẻm** (`oc-mat-dien`)
+- Thắp nến ăn ốc: ai đang ngồi ở lại, khách khen "lãng mạn", 20% có cặp đôi thành
+- Đóng sớm: mất tiền tối đó
+- Có bể sục khí thì ốc chết một phần nếu mất điện lâu
+
+## 12. Nối vào phần đang có
+
+- **Tạp hoá:** quán ốc mở thì nước ngọt, trà đá ở tiệm mình bán thêm 10%. Có thùng đá thì quán lấy bia, nước ngọt từ tiệm mình, tiệm có thêm khách sỉ.
 - **Anh Sơn:** tối quán cà phê vắng bớt, thân anh tụt 1 mỗi tháng. Có một lần chọn bán chung: ốc bên này, nước bên kia.
 - **Tìm khách:** quán đông thì người trẻ tới xem phòng cả hai dãy nhiều hơn, người già ít hơn.
+- **Người thuê:** ăn tối ở quán thì +vui theo món trúng gu. Người hay ăn ốc mà quán đóng lâu thì nhắc.
 - **Cuộc gọi hỏi thăm của chú Hai** (`rival:call`): chú đã lên lại thì hết gọi từ quê.
+- **Tài sản / Thu chi:**
+  - Dòng Quán ốc trong sổ 'quan' với prop 'tx'.
+  - Tài sản tính nửa tiền nâng cấp (như ba quán kia) và sổ ghi nợ ốc.
 
-## 8. Thành tựu
+## 13. Việc Cô Ba giao (7 việc, chuỗi riêng như ba quán kia)
+
+1. Mở quán ốc với chú Hai (hùn)
+2. Bán 300 dĩa
+3. Nâng 8 cấp
+4. Lên hạng 3
+5. Một tháng không ai than ồn
+6. Xếp hai người ghét nhau ngồi chung mà làm hoà
+7. Thuê đủ chạy bàn + dọn rửa
+
+## 14. Chỉ dẫn, Sổ tay
+
+- **Chỉ dẫn:**
+  - `oc-mo`: lần đầu có quán, bấm vào quán để đứng bán.
+  - `oc-gio`: nhắc chọn giờ đóng cửa.
+  - `oc-vo`: vỏ ốc dưới đất nhiều.
+  - `oc-ngoi`: lần đầu có người thuê đứng chờ chỗ, chỉ cách xếp ngồi chung.
+  - `oc-het`: hết ốc giữa tối.
+  - `oc-nguoi`: bán 150 dĩa mà chưa có người làm.
+- **Sổ tay:** mục riêng **Quán ốc chú Hai**. Đứng trong cảnh quán ốc bấm ? thì mở mục này.
+
+## 15. Thành tựu (10 cái)
 
 - **Ốc đảo:** mở quán ốc
 - **Không ai mất ngủ:** 3 tháng liền có lời mà không ai than ồn
 - **Cái chảo chưa bán:** giữ được chú Hai ở lại
 - **Hoà giải viên:** hai người ghét nhau làm hoà ở bàn ốc
+- **Lên báo:** quán ốc hạng 5
+- **Núi vỏ ốc:** bán 5.000 dĩa
+- **Bể ốc phát sáng:** nâng hết mọi món
+- **Ăn ốc dưới nến:** chọn thắp nến khi mất điện
+- **Giấy khen của bé:** nuôi cơm bé vé số tới lúc bé khoe giấy khen
+- **Bàn ốc hai dãy:** một tối có người hẻm 47 và người Trọ Xanh ngồi chung 3 bàn
 
-## 9. Các bước
+## 16. Các bước
 
-1. Chú Hai quay lại, bàn ghế ra hẻm, giờ đóng cửa, chia lời
-2. Thực đơn, nâng cấp, đêm mưa
-3. Tám tình huống
-4. Chỉ dẫn, Sổ tay, thành tựu, bot cân tiền
+Mỗi bước chơi thử được, xong chờ người dùng bảo làm bước tiếp.
+
+| Bước | Làm gì |
+|---|---|
+| **1A** | Chú Hai quay lại, hùn / cho thuê, quán ngoài hẻm (bàn ghế, đèn, khói), cảnh vỉa hè, đứng bán: bưng ốc, tính tiền, dọn bàn, quét vỏ. Giờ đóng cửa, chia lời, sổ tiền |
+| **1B** | Nâng cấp 10 món + hình từng cấp, hạng quán |
+| **1C** | Kéo bố trí, ai ngồi cạnh ai, quan hệ khác dãy |
+| **2** | Thực đơn, nhập ốc, ốc chết, mùa, đêm mưa |
+| **3** | Người làm, vắng chủ, chú Hai mệt |
+| **4** | Luật quán (lấn hẻm, ghi sổ, nhạc), nối người thuê, tạp hoá, anh Sơn, tìm khách |
+| **5** | 12 tình huống |
+| **6** | Việc Cô Ba giao, chỉ dẫn, Sổ tay, thành tựu, bot cân tiền |
+
+## Đã chốt
+
+24/12/2026:
+
+1. Hùn với chú Hai thì **chia đôi lời**, chú không lấy lương.
+2. **Giữ** cách **cho chú thuê chỗ** (2tr/tháng, chú tự quyết giờ giấc) cho người chơi muốn nhàn.
+3. Tình huống 8: **người chơi chọn** cho chú ở lại hay về quê thật. Chú về thì không quay lại nữa.
+4. **Làm đủ như ba quán kia**: có cảnh vỉa hè đứng bán, nâng cấp nhiều, người làm, luật, mùa, phần phụ. Bỏ bản gọn.
 
 ## Cần chốt
 
-1. Lời **chia đôi** với chú Hai, hay chú chỉ lấy lương? *(đề xuất: chia đôi)*
-2. Có giữ kiểu **cho chú thuê chỗ** cho người chơi lười không? *(đề xuất: giữ)*
-3. Tình huống 8 cho chú **về quê thật** được không, hay luôn ở lại? *(đề xuất: cho người chơi chọn)*
+1. **Tiền nâng cấp ai trả?** *(Đề xuất: mình trả hết. Lời chia đôi không trừ tiền nâng cấp, giống quán chị Lụa.)*
+2. **Cho thuê chỗ thì được vào cảnh không?** *(Đề xuất: vào ngồi xem, không bán, không nâng cấp. Chú tự nâng dần một món mỗi 3 tháng.)*
+3. **Ngồi chung ở quán ốc có đổi quan hệ trong dãy không?** *(Đề xuất: có, tối đa ±3 mỗi cặp mỗi tháng. Quan hệ khác dãy chỉ dùng ở quán ốc.)*
