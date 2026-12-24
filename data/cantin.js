@@ -218,7 +218,12 @@ DTC.data.cantin = {
       { id: 'v-bar', name: 'Barista', wage: 3600000, gap: 0.5, spot: [30, 47], fx: ['Đứng máy pha, làm món cho khách đã trả tiền', 'Tay nghề cao thì khách nhận món nhanh, hay khen'] },
       { id: 'v-bep', name: 'Bếp', wage: 3600000, gap: 0.5, spot: [71, 47], needBep: 1, fx: ['Đứng bếp làm cơm, mì cùng barista: đơn có đồ ăn ra nhanh hơn', 'Mình đi vắng vẫn bán được mì Ý'] },
       { id: 'v-don', name: 'Dọn + đóng gói', wage: 2300000, clean: 0.9, spot: [160, 72], fx: ['Đi dọn hộp, ly dơ trên bàn cho khách mới ngồi'] },
+      // Sân thượng tối (Bước C, roof: true): làm buổi tối, nghỉ một ngày trong tuần (roofOff), mở khi sân thượng sửa xong. spot theo cảnh sân thượng.
+      { id: 'v-rbar', name: 'Pha chế sân thượng', wage: 4000000, gap: 0.6, spot: [62, 58], roof: true, fx: ['Đứng quầy bar sân thượng: thu tiền, pha nước cho khách xếp hàng', 'Mình đi vắng (hay đứng căn tin dưới) thì bán giùm buổi tối'] },
+      { id: 'v-rphuc', name: 'Phục vụ sân thượng', wage: 2600000, clean: 0.9, spot: [118, 66], roof: true, fx: ['Đi dọn ly, dĩa trên bàn, gờ lan can cho khách mới ngồi', 'Mình đi vắng mà không có người dọn thì bàn dơ bỏ trống, khách ít lên'] },
+      { id: 'v-rnuong', name: 'Đứng bếp nướng', wage: 3200000, spot: [62, 99], needNuong: 1, roof: true, fx: ['Đứng bếp nướng: khói thơm, nhóm gọi xiên, lẩu nhiều hơn', 'Mình đi vắng vẫn bán được xiên nướng, lẩu'] },
     ],
+    roofOff: 1,                        // người làm sân thượng nghỉ thứ Hai (ngày % 7)
     fast: 1.25,
     apron: '#2f4a6a',                  // tạp dề xanh đậm của căn tin
     // Kênh tìm người cho căn tin: dời bấy nhiêu điểm Tập sự sang Giỏi (60%) và Cao thủ (40%)
@@ -314,6 +319,11 @@ DTC.data.cantin = {
     weekendDays: [6, 0], weekend: 1.5,
     flow: [[17, 18, 0.7], [18, 20, 1.5], [20, 22, 1.2], [22, 23, 0.5]],
     queueMax: 5, waitQueue: 10,
+    // ----- Vắng chủ (Bước C): Pha chế sân thượng đi làm thì bán giùm (không vẽ cảnh, tính theo lượt như căn tin) -----
+    //   mul: khách so với lúc mình đứng · bar: phần khách theo tay nghề pha chế · noPhuc: không có phục vụ thì khách × (bàn dơ, ngại lên)
+    //   seat: phần ghế dùng được (có / không phục vụ) · sit: khách ngồi lâu hơn chừng này (người làm phục vụ chậm hơn mình, ghế xoay vòng chậm) · more: gọi thêm × phần này · nuongSnack: đứng bếp nướng thì món chung + (× hiệu quả)
+    //   Không có người đứng bếp nướng: lúc vắng chủ không bán xiên, lẩu (món need nuong).
+    away: { mul: 0.6, bar: 0.4, noPhuc: 0.85, seat: { phuc: 1, none: 0.6 }, sit: 1.35, more: 0.8, nuongSnack: 0.08 },
     kinds: {
       doi:  { name: 'Cặp đôi hẹn hò', n: [2, 2], sit: [5, 8], want: ['view', 'doi', 'ban'], share: 0.4, snackP: 0.3, looks: ['cap-doi'] },
       nhom: { name: 'Nhóm tan ca', n: [3, 4], sit: [5, 8], want: ['ban'], share: 0.35, snackP: 0.6, looks: ['van-phong', 'van-phong', 'cap-doi'] },

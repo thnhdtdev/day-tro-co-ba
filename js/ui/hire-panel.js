@@ -37,7 +37,7 @@
     // Chương 4: mỗi dãy người làm riêng, tìm người thì người ta tới dãy đang đứng (trông tiệm: tiệm ở hẻm 47)
     if (group === 'quan') card.appendChild(el('p', 'rp-note hr-prop', '🍚 Chưa có ai thì mình tự múc, tự thu, tự dọn. Người xin việc tới đợi trong quán.'));
     else if (group === 'cafe') card.appendChild(el('p', 'rp-note hr-prop', '☕ Chưa có ai thì mình tự thu tiền, tự pha, tự mang, tự dọn. Có đủ Thu ngân + Pha chế thì mình đi vắng quán vẫn mở. Người xin việc đứng đợi trước quán.'));
-    else if (group === 'cantin') card.appendChild(el('p', 'rp-note hr-prop', '🏢 Chưa có ai thì mình tự bán, tự dọn. Có đủ Thu ngân + Barista thì mình đi vắng căn tin vẫn mở. Lương cao hơn quán khác vì khách văn phòng khó tính, mà người giỏi cũng dễ tìm hơn. Thứ Bảy, Chủ nhật toà vắng: người làm nghỉ, không tính công. Người xin việc đứng đợi ngoài cửa kính.'));
+    else if (group === 'cantin') card.appendChild(el('p', 'rp-note hr-prop', '🏢 Chưa có ai thì mình tự bán, tự dọn. Có đủ Thu ngân + Barista thì mình đi vắng căn tin vẫn mở. Lương cao hơn quán khác vì khách văn phòng khó tính, mà người giỏi cũng dễ tìm hơn. Thứ Bảy, Chủ nhật toà vắng: người làm nghỉ, không tính công. Người xin việc đứng đợi ngoài cửa kính.' + (DTC.CantinRoof && DTC.CantinRoof.built ? ' 🌃 Sân thượng: có Pha chế sân thượng thì mình vắng (hay đứng căn tin dưới) sân thượng vẫn mở buổi tối; người làm sân thượng làm cả cuối tuần, nghỉ thứ Hai.' : '')));
     else if (DTC.Props.many) card.appendChild(el('p', 'rp-note hr-prop', '🏠 Người làm dãy trọ của ' + DTC.Props.title() + '. Muốn tìm người cho dãy khác thì qua dãy đó (Bản đồ) rồi mở bảng này.'));
     let lockedDay = false;
     for (const r of DTC.data.hire.roles) {
@@ -86,7 +86,7 @@
     line.appendChild(bar);
     line.appendChild(el('span', null, t >= T.sick ? 'mệt lả, làm chậm hẳn, dễ xin nghỉ' + (t >= T.quit ? ', cuối tháng có khi nghỉ luôn' : '') : t >= T.slow ? 'hơi đuối, làm chậm lại' : 'còn khoẻ'));
     mid.appendChild(line);
-    const off = QS.offDays(id), bits = [], fixed = QS.fixedOff;
+    const off = QS.offDays(id), bits = [], fixed = QS.fixedOffFor ? QS.fixedOffFor(id) : QS.fixedOff;
     if (w.lua) bits.push(DTC.Quan.lua && DTC.Quan.lua.path === 'hun' ? 'chị Lụa hùn quán: không lương, cuối tháng chia đôi lời lỗ, khách quen của chị theo qua' : 'chị Lụa về làm bếp trưởng: khách quen của chị theo qua');
     else if (w.bao) bits.push('em Bảo phụ quán: chăm, hè ở lại làm, chỉ nghỉ mùa thi');
     else if (w.tenant && QS === DTC.CafeStaff) bits.push('sinh viên dãy Làng ĐH làm thêm, nghỉ mùa thi (tháng 12, 6) và hè về quê (tháng 6–7)');
@@ -175,7 +175,7 @@
       DTC.on('hire:arrive', ({ cand: c }) => {
         // Chương 4: người tới dãy khác chỗ mình đứng thì ghi tên dãy, gặp bằng bảng Người làm khi tới đó
         const P = DTC.Props, at = c.prop || P.home, there = P.many && at !== P.standing;
-        if (H().groupOf(c.role) === 'cantin') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' căn tin: ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi ngoài cửa kính. ' + (DTC.Cantin.inside ? 'Bấm vào để gặp.' : 'Vào căn tin để gặp.'), 5000); return; }
+        if (H().groupOf(c.role) === 'cantin') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + (/^v-r/.test(c.role) ? '' : ' căn tin') + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi ngoài cửa kính. ' + (DTC.Cantin.inside ? 'Bấm vào để gặp.' : 'Vào căn tin để gặp.'), 5000); return; }
         if (H().groupOf(c.role) === 'cafe') { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' ' + DTC.Cafe.data.short.toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng đợi trước quán. ' + (DTC.Cafe.inside ? 'Bấm vào để gặp.' : 'Vào quán để gặp.'), 5000); return; }
         if (H().isQ(c.role)) { DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ' ' + DTC.Quan.data.short.toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đợi trong quán. ' + (DTC.Quan.inside ? 'Bấm vào để gặp.' : 'Vào quán để gặp.'), 5000); return; }
         DTC.UI.toast('Có người tới xin làm ' + H().roleName(c.role).toLowerCase() + ': ' + c.call + ' ' + H().stars(c.tier) + ', đang đứng ' + (c.role === 'tiem' ? 'trước tiệm' : 'ở cổng') + (there ? ' ' + P.short(at) + '. Qua đó để gặp.' : '. Bấm vào để gặp.'), 5000);
