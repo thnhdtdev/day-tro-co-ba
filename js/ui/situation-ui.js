@@ -48,7 +48,7 @@
       buttons.push({ label: 'Để sau (còn ' + Math.max(0, left) + ' ngày)', kind: 'alt later', onClick: checked => { keep(checked, -1); DTC.Situations.later(inst); renderChips(); laterHint(x, who, info.other); } });
     }
     DTC.UI.modal({ face, title, text, buttons, cls: call ? 'call' : null, auto: { sec: DTC.CONFIG.situations.autoSec, index: autoIndex(x, inst) },
-      check: x.once || x.fixed || /^(sp|tx|ev|ks|ct|hui)-/.test(x.id) ? null : { label: 'Không hỏi lại (lần chơi này tự chọn như vậy)' } });   // chuyện chỉ xảy ra một lần: khỏi hỏi
+      check: x.once || x.fixed || /^(sp|tx|ev|ks|ct|hui|oc)-/.test(x.id) ? null : { label: 'Không hỏi lại (lần chơi này tự chọn như vậy)' } });   // chuyện chỉ xảy ra một lần: khỏi hỏi
   }
 
   // Đã chọn "không hỏi lại": không hiện hộp, chọn luôn như lần trước (-1 = để sau: vào danh sách việc chờ)

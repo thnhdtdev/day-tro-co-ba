@@ -84,6 +84,7 @@
         if (DTC.CantinRoof && DTC.CantinRoof.rented) put(have, 'roofCoc', 'Cọc thuê sân thượng', DTC.CantinRoof.deposit, 'Ban quản lý toà trả lại khi thôi thuê' + (DTC.CantinRoof.building ? ' · đang sửa' : ''));
         if (DTC.CantinRoof && DTC.CantinRoof.rented && DTC.CantinRoof.spent) put(have, 'roofDo', 'Đồ trên sân thượng', Math.round(DTC.CantinRoof.spent / 2), 'Nửa tiền nâng cấp (' + DTC.CantinRoof.upCount + '/' + DTC.CantinRoof.upMax + ' cấp)');
       }
+      if (DTC.Oc && DTC.Oc.hun && DTC.Oc.st.paid) put(have, 'oc', 'Phần hùn quán ốc chú Hai', DTC.Oc.st.paid, 'Tiền hùn lúc đầu (chú Hai giữ xe đẩy, chảo; mình góp bàn ghế, ốc)');
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
         put(have, 'hang', 'Hàng trong tiệm tạp hoá', stock, 'Tính theo giá nhập');

@@ -63,6 +63,9 @@
 //                        &santoi: sân thượng tối đã sửa xong, đứng trên sân thượng 18h (=hoi chị Trâm hỏi thuê liền · =xay đang sửa · =duoi đứng trong căn tin); &cantinkhach=n khách lên liền
 //                        &tinhroof=tiec | cauhon | on | bao | leo: tình huống sân thượng hiện liền (Bước D) · =tiecdem / baodem / cauhondem: tối nay đang có tiệc / bão / cầu hôn
 //                        &roofnguoi=bar,phuc,nuong | 1 | gioi | tap | xin: người làm sân thượng (Bước C; &roofmet=80 mệt sẵn) · &caproof=max | 2 | ban:3,mai:2: cấp đồ sân thượng (Bước B) · &roofmua=18.3: tối nay mưa từ giờ đó · &roofbong: tối nay có trận bóng
+//   ?quanoc              Quán ốc chú Hai (KICH-BAN-QUAN-OC.md Bước 1A): Chương 4, đã sang lại Trọ Xanh, hùn với chú, đứng trong cảnh vỉa hè 18h30
+//                        (=hoi chú Hai về hỏi liền · =thue cho chú thuê chỗ, đứng trong cảnh xem · =ngoai đứng hẻm 47 lúc 19h · =tx đứng ở Trọ Xanh 19h · =khuya bán tới 24h, 22h30)
+//                        &ockhach=5: khách tới liền chừng đó nhóm · &ocvo=10: vỏ ốc dưới đất sẵn
 //                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
@@ -163,7 +166,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'quanoc', 'ockhach', 'ocvo'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -242,6 +245,7 @@
       tinhcantin: q.get('tinhcantin'),
       santoi: q.has('santoi') ? q.get('santoi') || 'co' : null,
       tinhroof: q.get('tinhroof'),
+      quanoc: q.has('quanoc') ? q.get('quanoc') || 'co' : null, ockhach: num('ockhach'), ocvo: num('ocvo'),
       caproof: q.has('caproof') ? q.get('caproof') || 'max' : null,
       roofmua: q.has('roofmua') ? q.get('roofmua') || '18.3' : null,
       roofbong: q.has('roofbong'),
@@ -315,6 +319,11 @@
         if (p.gio === null) p.gio = p.cantin === 'moi' || p.cantin === 'chuathan' ? 9 : p.santoi && p.santoi !== 'hoi' && p.santoi !== 'xay' ? 18 : 11.4;
         if (p.chuoi === 'km') { if (p.thang === null) p.thang = 9; if (p.ngay === null) p.ngay = 3; }   // tháng 9 của ván = tháng 4 lịch
         if (p.ngay === null) p.ngay = p.cantin === 'moi' || p.cantin === 'chuathan' ? 5 : 8;
+      }
+      if (p.quanoc) {                                 // quán ốc chú Hai: có Trọ Xanh (cùng hẻm), đứng hẻm 47 (=tx đứng Trọ Xanh)
+        p.day2 = 'tx'; if (!p.nguoi2) p.nguoi2 = 4; p.chuong = 4; if (!p.o && p.quanoc !== 'tx') p.o = 'hem47';
+        if (p.gio === null) p.gio = p.quanoc === 'hoi' ? 9 : p.quanoc === 'khuya' ? 22.5 : p.quanoc === 'co' || p.quanoc === 'thue' ? 18.5 : 19;
+        if (p.ngay === null) p.ngay = 6;
       }
       if (p.cafe) {                                   // cà phê sách (Bước 6A): có dãy Làng ĐH, đứng ở Làng ĐH
         p.day2 = 'dh'; if (!p.nguoi2) p.nguoi2 = 5; p.chuong = 4;
@@ -851,6 +860,22 @@
         if (p.o && p.o !== id) DTC.Props.go(p.o);
         DTC.People.rebuild();
         if (p.bando) setTimeout(() => DTC.Map.open(), 600);
+      }
+      if (p.quanoc) {                                 // ?quanoc (=hoi / thue / ngoai / tx / khuya): đã sang lại Trọ Xanh, tiễn chú Hai
+        const x = s.oc, v = p.quanoc;
+        s.flags.troXanh = 'giu';
+        if (!DTC.Rival.mine) DTC.Rival.sold();
+        if (!s.branch.tien) s.branch.tien = {};
+        s.branch.tien.done = true;
+        x.farewellM = s.time.m - 1;
+        if (s.money < 40000000) s.money = 40000000;
+        if (v === 'hoi') { x.called = true; x.callM = s.time.m - 1; setTimeout(() => DTC.Oc.offerCheck(), 500); }
+        else {
+          DTC.Oc.start(v === 'thue' ? 'thue' : 'hun');
+          x.hinted = true;
+          if (v === 'khuya') x.close = 24;
+          if (v === 'co' || v === 'thue' || v === 'khuya') setTimeout(() => { DTC.OcPanel.go('oc', true); if (p.ockhach) DTC.OcScene.rush(p.ockhach); if (p.ocvo) DTC.OcScene.litter(p.ocvo); }, 300);
+        }
       }
       if (p.cantin) {                                 // =moi chị Trâm hỏi thuê liền · =chuathan chị nhắn chưa đủ thân · =co đã thuê, đứng trong quán · =ngoai đứng ngoài
         const C = DTC.Cantin, x = s.cantin;

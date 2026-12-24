@@ -11,7 +11,7 @@ Cập nhật: 24/12/2026 · Ý của người dùng: ba quán theo khu ([KICH-BA
 - **Ra sau ba quán theo khu**, thành một bản cập nhật riêng.
 - Chưa viết code. Mọi con số là **ước lượng**, chạy bot chỉnh sau.
 
-Đã chốt: xem [mục cuối](#đã-chốt). Còn chờ chốt: [Cần chốt](#cần-chốt).
+Người dùng đã chốt hết: xem [mục cuối](#đã-chốt).
 
 ## 1. Mở đầu
 
@@ -43,7 +43,7 @@ Ba ngày sau, chú đứng trước Trọ Xanh, một tay xách giỏ, một tay
 
 Nhìn từ trên xuống như ba quán kia. Bên trái là bếp chú Hai, giữa là bàn trên vỉa hè. Phía sau là mặt tiền Trọ Xanh, phía trước là lòng hẻm có xe máy chạy ngang.
 
-- **Giờ chậm:** đứng trong cảnh thì giờ game chậm 2 lần (`CONFIG.time.shopSlow`), như ba quán kia. Mở 17h–22h là khoảng 11 giây thật ngoài hẻm, khoảng 22 giây trong cảnh.
+- **Giờ chậm:** đứng trong cảnh lúc quán mở thì giờ game chậm 8 lần (`data/oc.js slow`; ba quán kia chậm 2 lần vì mở cả ngày, quán ốc chỉ mở buổi tối). Mở 17h–22h là khoảng 11 giây thật ngoài hẻm, khoảng 44 giây trong cảnh. Dọn hàng xong thì giờ chạy như thường.
 - **Khách đi theo nhóm** 1–6 người, ngồi lâu, hay gọi thêm (như cà phê sách). Có hai loại:
   - Người thuê hai dãy: có tên, mặc đúng đồ, nói câu riêng.
   - Khách ngoài: shipper, công nhân, dân văn phòng, nhóm sinh viên.
@@ -144,7 +144,7 @@ Một tối ngắn, nên giờ đóng cửa **chọn một lần rồi để đ�
 - Món tốn tiền tháng: tủ bia (điện), bể sục khí (điện), loa kéo (điện).
 - Món xịn cần **hạng quán** (mục 8). Ví dụ: bếp công nghiệp cần hạng 4, dãy bể có đèn cần hạng 4, mái tôn sáng cần hạng 3.
 - Bấm vào món trên cảnh lúc rảnh thì mở bảng nâng cấp món đó (như ba quán kia).
-- **Ai trả tiền nâng cấp:** đề xuất **mình trả hết** (cần chốt). Lời chia đôi tính sau khi trừ nguyên liệu, lương người làm, tiền điện. Không trừ tiền nâng cấp, như chị Lụa ở quán cơm.
+- **Ai trả tiền nâng cấp:** **mình trả hết** (đã chốt). Lời chia đôi tính sau khi trừ nguyên liệu, lương người làm, tiền điện. Không trừ tiền nâng cấp, như chị Lụa ở quán cơm.
 
 ## 8. Hạng quán, kéo bố trí, luật quán
 
@@ -346,7 +346,7 @@ Mỗi bước chơi thử được, xong chờ người dùng bảo làm bước
 
 | Bước | Làm gì |
 |---|---|
-| **1A** | Chú Hai quay lại, hùn / cho thuê, quán ngoài hẻm (bàn ghế, đèn, khói), cảnh vỉa hè, đứng bán: bưng ốc, tính tiền, dọn bàn, quét vỏ. Giờ đóng cửa, chia lời, sổ tiền |
+| **1A** ✅ | Chú Hai quay lại, hùn / cho thuê, quán ngoài hẻm (bàn ghế, đèn, khói), cảnh vỉa hè, đứng bán: bưng ốc, tính tiền, dọn bàn, quét vỏ. Giờ đóng cửa, chia lời, sổ tiền |
 | **1B** | Nâng cấp 10 món + hình từng cấp, hạng quán |
 | **1C** | Kéo bố trí, ai ngồi cạnh ai, quan hệ khác dãy |
 | **2** | Thực đơn, nhập ốc, ốc chết, mùa, đêm mưa |
@@ -363,9 +363,6 @@ Mỗi bước chơi thử được, xong chờ người dùng bảo làm bước
 2. **Giữ** cách **cho chú thuê chỗ** (2tr/tháng, chú tự quyết giờ giấc) cho người chơi muốn nhàn.
 3. Tình huống 8: **người chơi chọn** cho chú ở lại hay về quê thật. Chú về thì không quay lại nữa.
 4. **Làm đủ như ba quán kia**: có cảnh vỉa hè đứng bán, nâng cấp nhiều, người làm, luật, mùa, phần phụ. Bỏ bản gọn.
-
-## Cần chốt
-
-1. **Tiền nâng cấp ai trả?** *(Đề xuất: mình trả hết. Lời chia đôi không trừ tiền nâng cấp, giống quán chị Lụa.)*
-2. **Cho thuê chỗ thì được vào cảnh không?** *(Đề xuất: vào ngồi xem, không bán, không nâng cấp. Chú tự nâng dần một món mỗi 3 tháng.)*
-3. **Ngồi chung ở quán ốc có đổi quan hệ trong dãy không?** *(Đề xuất: có, tối đa ±3 mỗi cặp mỗi tháng. Quan hệ khác dãy chỉ dùng ở quán ốc.)*
+5. **Mình trả hết tiền nâng cấp.** Lời chia đôi không trừ tiền nâng cấp, giống quán chị Lụa.
+6. **Cho chú thuê chỗ** thì mình vào cảnh ngồi xem, không bán, không nâng cấp. Chú tự nâng dần một món mỗi 3 tháng.
+7. **Ngồi chung ở quán ốc có đổi quan hệ trong dãy**, tối đa ±3 mỗi cặp mỗi tháng. Quan hệ khác dãy chỉ dùng ở quán ốc.

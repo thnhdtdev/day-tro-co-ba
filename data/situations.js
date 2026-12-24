@@ -775,9 +775,19 @@ DTC.data.situations = [
     id: 'tx-tien-chu-hai', face: 'chuHai', title: 'Tiễn chú Hai về quê', who: 'none', scheduled: true,
     say: 'Sáng nay chú Hai xách giỏ đồ ra đầu hẻm đón xe về quê. Cô Tư, chú Bảy, anh Sơn ra đứng tiễn. Chú Hai nhìn qua mình: “Hồi đó giành khách với con, giờ nghĩ lại thấy vui. Ráng làm ăn nha con.”',
     choices: [
-      { label: 'Tặng chú món quà', cost: 2000000, effects: [{ money: -2000000 }, { hood: 3 }, { c4: 'tien' }], result: 'Chú Hai cầm hộp quà, mắt đỏ hoe: “Bày đặt quá con.” Cả hẻm khen chủ trọ biết điều.' },
-      { label: 'Đãi bữa cơm chia tay', cost: 5000000, effects: [{ money: -5000000 }, { hood: 5 }, { c4: 'tien', all: 3 }], result: 'Tối đó cả hẻm ngồi kín vỉa hè, người thuê hai dãy góp thêm món. Chú Hai hát một bài cải lương, ai cũng vỗ tay.' },
+      { label: 'Tặng chú món quà', cost: 2000000, effects: [{ money: -2000000 }, { hood: 3 }, { c4: 'tien' }, { flag: 'haiTien', value: 'qua' }], result: 'Chú Hai cầm hộp quà, mắt đỏ hoe: “Bày đặt quá con.” Cả hẻm khen chủ trọ biết điều.' },
+      { label: 'Đãi bữa cơm chia tay', cost: 5000000, effects: [{ money: -5000000 }, { hood: 5 }, { c4: 'tien', all: 3 }, { flag: 'haiTien', value: 'com' }], result: 'Tối đó cả hẻm ngồi kín vỉa hè, người thuê hai dãy góp thêm món. Chú Hai hát một bài cải lương, ai cũng vỗ tay.' },
       { label: 'Bắt tay chào chú', lazy: true, effects: [{ c4: 'tien' }], result: 'Chú Hai nắm chặt tay: “Có dịp về quê chú chơi nha.” Xe chạy, đầu hẻm vắng hẳn.' },
+    ],
+  },
+  // Quán ốc chú Hai (KICH-BAN-QUAN-OC.md, js/systems/oc.js): tiễn chú về quê được một tháng, chú quay lại hẻm rủ mở quán ốc trước Trọ Xanh
+  {
+    id: 'oc-chu-hai-ve', face: 'chuHai', title: 'Chú Hai về lại hẻm', who: 'none', scheduled: true, still: 'Oc',
+    say: 'Chú Hai xách cái chảo gang to tướng đứng trước cổng Trọ Xanh, cười hề hề: “Ở quê 8 giờ tối cả xóm ngủ, chú chịu hổng nổi. Trọ chú bán cho con rồi, chứ cái chảo chú chưa bán. Tối tối chú bày bàn ra vỉa hè bán ốc, con hùn với chú hông? Lời chia đôi, rảnh thì con ra phụ bưng.”{oc:hunNho}',
+    choices: [
+      { label: 'Hùn với chú ({oc:hun})', effects: [{ oc: 'hun' }], result: 'Chú Hai vỗ đùi: “Chốt! Chiều nay chú đi chợ mối lấy ốc.” Từ 17h, bàn ghế nhựa ra vỉa hè trước Trọ Xanh. Bấm quán ốc trên hẻm để vào phụ bán.' },
+      { label: 'Cho chú thuê chỗ (2tr/tháng)', effects: [{ oc: 'thue' }], result: 'Chú Hai gật gù: “Vậy cũng được, chú tự lo hết, cuối tháng chú gửi tiền chỗ.” Chú tự bán tới 23h, mình ghé ngồi xem.' },
+      { label: 'Để con tính đã', lazy: true, effects: [{ oc: 'cho' }], result: 'Chú Hai cười: “Ừ, con tính đi. Chú ở nhờ nhà cô Tư, tháng sau chú hỏi lại.”' },
     ],
   },
   // ----- Chương 4 Bước 3B: người quen lên quản lý dãy thứ hai (js/systems/away.js offerCheck) -----

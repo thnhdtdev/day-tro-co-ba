@@ -28,7 +28,7 @@
   const SRC = {
     phong: 'Tiền phòng', diennuoc: 'Điện nước', tiem: 'Tiệm tạp hoá', matbang: 'Mặt bằng ki-ốt', chothue: 'Cho thuê chỗ',
     hui: 'Hụi cô Tư', coc: 'Tiền cọc', coba: 'Cô Ba thưởng, gửi', tinhhuong: 'Tình huống', sua: 'Sửa chữa',
-    nangcap: 'Nâng cấp', day2: 'Sang lại dãy thứ hai', nguoiLam: 'Người làm dãy trọ', quangCao: 'Tìm khách (quảng cáo)', get quan() { return DTC.Cafe && DTC.Cafe.own ? 'Cà phê sách' : DTC.Cantin && DTC.Cantin.own ? 'Căn tin' : 'Quán cơm'; }, nha: 'Nhà mình', no: 'Trả nợ ngân hàng', khac: 'Khác',
+    nangcap: 'Nâng cấp', day2: 'Sang lại dãy thứ hai', nguoiLam: 'Người làm dãy trọ', quangCao: 'Tìm khách (quảng cáo)', get quan() { const n = [DTC.Quan && DTC.Quan.own && 'Quán cơm', DTC.Cafe && DTC.Cafe.own && 'Cà phê sách', DTC.Cantin && DTC.Cantin.own && 'Căn tin', DTC.Oc && DTC.Oc.hun && 'Quán ốc'].filter(Boolean); return n.length > 1 ? 'Quán' : n[0] || 'Quán cơm'; }, nha: 'Nhà mình', no: 'Trả nợ ngân hàng', khac: 'Khác',
   };
   // Nhóm nhỏ của tiền Nhà mình (Economy.add cat 'nha.xxx')
   const NHA_SUB = { xay: 'Xây sửa nhà, đất', do: 'Sắm đồ, bán đồ cũ', xe: 'Xe cộ', thu: 'Thú cưng', nguoi: 'Người làm', song: 'Điện nước, chăm vườn', vui: 'Tiệc, Cô Ba, chuyện nhà', khac: 'Khác' };
