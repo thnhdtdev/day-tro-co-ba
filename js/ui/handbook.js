@@ -8,7 +8,7 @@
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const icon = name => { const s = el('span', 'px-icon ' + name); s.setAttribute('aria-hidden', 'true'); return s; };
   let cur = null;
-  const SHOP_BOOK = { quan: 'quan-com', cafe: 'cafe-sach', cantin: 'can-tin' };   // cảnh trong quán (Render.where) → mục Sổ tay
+  const SHOP_BOOK = { quan: 'quan-com', cafe: 'cafe-sach', cantin: 'can-tin', oc: 'quan-oc' };   // cảnh trong quán (Render.where) → mục Sổ tay
 
   const homeMet = () => !!(DTC.state && DTC.state.home && DTC.state.home.met);
   // lockProp: mục của quán theo khu (Chương 4) khoá tới khi có dãy ở khu đó (lockWhy: lời khi khoá)

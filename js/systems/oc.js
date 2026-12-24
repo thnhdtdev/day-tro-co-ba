@@ -33,7 +33,7 @@
   const U = DTC.util;
   const D = () => DTC.data.oc;
   const S = () => DTC.state.oc;
-  const blankDay = () => ({ groups: 0, n: 0, rev: 0, cost: 0, lost: 0, help: 0, away: 0, sea: 0, het: 0, outAt: null, dead: 0, bought: 0, openH: 0, inH: 0, si: 0 });
+  const blankDay = () => ({ groups: 0, n: 0, rev: 0, cost: 0, lost: 0, help: 0, away: 0, sea: 0, het: 0, outAt: null, dead: 0, bought: 0, openH: 0, inH: 0, si: 0, cross: 0 });   // cross (Bước 6): lượt bàn người hai dãy ngồi chung
   const blankRules = () => { const R = D().rules, o = {}; for (const k of Object.keys(R)) o[k] = R[k].start; return o; };
   const blankMon = () => ({ days: 0, groups: 0, n: 0, rev: 0, cost: 0, lan: 0, kara: 0, bolero: 0, si: 0, tabN: 0, tabBad: 0 });
   const dayNo = () => DTC.state.time.m * DTC.CONFIG.time.daysPerMonth + DTC.state.time.day;
@@ -617,6 +617,7 @@
       else if (rnd() < N.quenP) { kind = 'quen'; d = N.quen; } else { kind = 'lanh'; d = 0; }
       const real = d ? this.addRel(a, b, d) : 0;
       const ka = tk(a.prop, a.id), kb = tk(b.prop, b.id);
+      if (a.prop !== b.prop) p.day.cross = (p.day.cross || 0) + 1;            // Bước 6: người hẻm 47 với người Trọ Xanh chung bàn
       if (kind === 'than') { p.vui[ka] = (p.vui[ka] || 0) + 1; p.vui[kb] = (p.vui[kb] || 0) + 1; }
       if (kind !== 'cai') {
         (p.buddy[ka] = p.buddy[ka] || {})[kb] = (p.buddy[ka][kb] || 0) + 1;
@@ -1166,7 +1167,8 @@
       if (days > 0 && fx && fx.hood && DTC.Hood) DTC.Hood.shift(fx.hood, 'quán ốc mở tới khuya');
       p.c24 = days > 0 && this.closeHour >= 24 ? p.c24 + 1 : 0;
       this.rulesMonth();
-      p.last = { net, share, rent, days, n: p.mon.n, close: this.closeHour, elec, wage, tabPaid: tabs.paid, tabBad: tabs.bad, si: p.mon.si };
+      const quiet = this.hun && days >= Q.quietDays && !this.noisy().length;   // Bước 6: tháng mở quán mà không ai than ồn (việc Cô Ba, thành tựu)
+      p.last = { net, share, rent, days, n: p.mon.n, close: this.closeHour, elec, wage, tabPaid: tabs.paid, tabBad: tabs.bad, si: p.mon.si, quiet };
       DTC.emit('oc:month', p.last);
     },
     monthStart() {
@@ -1211,6 +1213,11 @@
       const sm = DTC.Props.cur === Q.prop && this.smoke;
       if (sm) out.push({ v: Q.smoke.v, why: sm === 'lo' ? 'khói lò nướng ốc bay vô phòng' : 'khói bếp ốc bay vô phòng' });
       return out.concat(this.ruleParts(t));
+    },
+    // Bước 6: người thuê hai dãy trong hẻm đang than ồn vì quán ốc tháng này (giờ dọn hàng, karaoke): [{ prop, id, call }]
+    noisy() {
+      if (!this.hun) return [];
+      return this.alleyTenants().filter(r => DTC.Props.run(r.prop, () => this.parts(r.t)).some(x => x.v < 0 && /ồn/.test(x.why))).map(r => ({ prop: r.prop, id: r.id, call: r.t.call }));
     },
     // Khói bay vô phòng Trọ Xanh: 'bep' (bếp chưa có chụp hút) · 'lo' (lò nướng chưa có hút khói) · null
     get smoke() { const fx = this.fx; return !fx.hood ? 'bep' : this.lv('lo') > 0 && !fx.grill ? 'lo' : null; },

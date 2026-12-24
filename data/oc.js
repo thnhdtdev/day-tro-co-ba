@@ -20,7 +20,7 @@ DTC.data.oc = {
   // Mở đầu: đã sang lại Trọ Xanh + tiễn chú Hai (tx-tien-chu-hai) được afterMonths tháng → ngày callDay chú gọi, comeDays ngày sau chú tới hỏi (oc-chu-hai-ve)
   //   "Để con tính": tháng sau hỏi lại. Lúc tiễn có tặng quà / đãi cơm (flags.haiTien) thì phần hùn còn hunNho.
   offer: { afterMonths: 1, callDay: 3, comeDays: 3 },
-  hun: 15000000, hunNho: 10000000,
+  hun: 15000000, hunNho: 10000000, quietDays: 5,   // quietDays (Bước 6): tháng mở từ chừng đó tối mới tính "không ai than ồn"
   rent: 2000000,                     // cho chú thuê chỗ: chú trả mỗi tháng (cuối tháng), chú tự quyết giờ giấc
   rentClose: 23,                     // cho thuê: chú tự mở tới 23h
   open: 17,                          // chú dọn bàn ghế ra lúc 17h

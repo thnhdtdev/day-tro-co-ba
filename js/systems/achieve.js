@@ -114,6 +114,17 @@
     'd-qua-bao': { on: 'roof:storm', match: e => !e.shut && !e.hurt },
     'd-vlog-leo': sit('rt-leo-video', 0),
     'd-roof-max': { val: () => (DTC.CantinRoof && DTC.CantinRoof.ready ? DTC.CantinRoof.upCount : 0), need: () => DTC.CantinRoof.upMax },
+    // Quán ốc chú Hai (KICH-BAN-QUAN-OC.md Bước 6)
+    'd-oc-dao': { ok: () => !!(DTC.Oc && DTC.Oc.own) || !!(S().oc && S().oc.ended) },
+    'd-oc-em': { val: () => N('ocEm') },
+    'd-oc-chao': { on: 'oc:conGai', match: e => e.v === 'o' },
+    'd-oc-hoa': { on: 'oc:hoa' },                                                      // tình huống oc-chung-ban; xếp ngồi chung thì xem bump dưới
+    'd-oc-bao': { ok: () => !!(DTC.Oc && DTC.Oc.own && DTC.Oc.rank >= 5) },
+    'd-oc-vo': { val: () => (S().oc && S().oc.total ? S().oc.total.n : 0) },
+    'd-oc-max': { val: () => (DTC.Oc && DTC.Oc.ready ? DTC.Oc.upCount : 0), need: () => DTC.Oc.upMax },
+    'd-oc-nen': { on: 'oc:nen' },
+    'd-oc-be': { ok: () => !!(S().oc && S().oc.veSo && S().oc.veSo.khen) },
+    'd-oc-hai-day': { on: 'oc:sitWith', match: e => !!(e.a && e.b && e.a.prop !== e.b.prop && S().oc.day.cross >= 3) },
     // Cột mốc (Chương 4 Bước 6)
     'd-ong-trum': { ok: () => mark() === 'trum' },
     'd-co-tam': { ok: () => mark() === 'tam' || (mark() === 'trum' && !!S().milestone.mark.both) },
@@ -171,7 +182,8 @@
     'hire:take', 'hire:up', 'shop:hire',                                                         // Tìm người làm
     'branch:own', 'prop:change', 'rival:sold', 'milestone:mark', 'milestone:broker',              // Chương 4
     'quan:buy', 'quan:day', 'quan:lua', 'quan:deal', 'quan:upgrade', 'cafe:buy', 'cafe:day', 'cafe:rule', 'cafe:season', 'cafeStaff:change',
-    'cantin:rent', 'cantin:day', 'cantin:review', 'lau:build', 'lau:change', 'lau:upgrade', 'roof:build', 'roof:upgrade'];                                                 // Quán theo khu
+    'cantin:rent', 'cantin:day', 'cantin:review', 'lau:build', 'lau:change', 'lau:upgrade', 'roof:build', 'roof:upgrade',
+    'oc:start', 'oc:upgrade', 'oc:rank', 'oc:sale', 'oc:month', 'oc:veSo'];                    // Quán ốc chú Hai                                                 // Quán theo khu
 
   const QUIET = 3000;
   let quietUntil = 0;          // vào ván chưa được 3 giây: ghi lặng lẽ
@@ -196,7 +208,9 @@
       // Bộ đếm (đăng ký trước CHECK để xét lại thấy số mới): đám cưới; số tháng liền không ai nợ tiền phòng (xét đầu tháng, sau khi thu tiền)
       const bump = (k, v) => { if (this.ready) { const n = DTC.state.ach.n || (DTC.state.ach.n = {}); n[k] = v == null ? (n[k] || 0) + 1 : v; } };
       DTC.on('life:change', e => { if (e.change && e.change.id === 'cuoi') bump('cuoi'); });
-      DTC.on('prop:travel', () => bump('trip'));                                // Chương 4: số chuyến đi qua lại giữa các dãy
+      DTC.on('prop:travel', () => bump('trip'));
+      DTC.on('oc:month', e => { if (e) bump('ocEm', e.quiet && e.net > 0 ? N('ocEm') + 1 : 0); });   // quán ốc: tháng liền có lời mà không ai than ồn
+      DTC.on('oc:sitWith', e => { if (this.ready && e && e.kind === 'hoa') this.grant('d-oc-hoa'); });          // xếp hai người ghét nhau ngồi chung mà làm hoà                                // Chương 4: số chuyến đi qua lại giữa các dãy
       DTC.on('month:start', () => { const L = ten(); if (this.ready) bump('sach', L.length && L.every(t => !t.owedMonths) ? N('sach') + 1 : 0); });
       for (const ev of CHECK) DTC.on(ev, () => this.check());
       // Vừa vào ván: ghi lặng lẽ những gì đã đạt sẵn (ván cũ, tham số thử). Xét lại sau 1,5 giây (tham số thử đã dựng xong).

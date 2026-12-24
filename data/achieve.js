@@ -12,6 +12,7 @@ DTC.data.achieve = {
       { id: 'ga', name: 'Metro về hẻm' },
       { id: 'hai', name: 'Hai dãy' },
       { id: 'quan', name: 'Quán theo khu' },
+      { id: 'oc', name: 'Quán ốc chú Hai' },
       { id: 'moc', name: 'Cột mốc' },
     ] },
     { id: 'nha', name: 'Nhà mình', secs: [
@@ -118,6 +119,17 @@ DTC.data.achieve = {
     { id: 'd-qua-bao', group: 'day', sec: 'quan', name: 'Đứng vững trong bão', text: 'Mở sân thượng tối bão mà đồ đạc không hư gì.' },
     { id: 'd-vlog-leo', group: 'day', sec: 'quan', name: 'Hidden rooftop', text: 'Mời anh Leo quay vlog sân thượng.' },
     { id: 'd-roof-max', group: 'day', sec: 'quan', name: 'Sân thượng đẹp nhất phố', text: 'Nâng hết mọi món trên sân thượng.' },
+    // Quán ốc chú Hai (KICH-BAN-QUAN-OC.md Bước 6)
+    { id: 'd-oc-dao', group: 'day', sec: 'oc', name: 'Ốc đảo', text: 'Mở quán ốc với chú Hai trước Trọ Xanh.' },
+    { id: 'd-oc-em', group: 'day', sec: 'oc', name: 'Không ai mất ngủ', text: '3 tháng liền quán ốc có lời mà không ai than ồn.', need: 3 },
+    { id: 'd-oc-chao', group: 'day', sec: 'oc', name: 'Cái chảo chưa bán', text: 'Giữ được chú Hai ở lại khi con gái lên đón.', secret: true },
+    { id: 'd-oc-hoa', group: 'day', sec: 'oc', name: 'Hoà giải viên', text: 'Hai người đang ghét nhau làm hoà ở bàn ốc.' },
+    { id: 'd-oc-bao', group: 'day', sec: 'oc', name: 'Lên báo', text: 'Quán ốc lên hạng 5.' },
+    { id: 'd-oc-vo', group: 'day', sec: 'oc', name: 'Núi vỏ ốc', text: 'Quán ốc bán 5.000 dĩa.', need: 5000 },
+    { id: 'd-oc-max', group: 'day', sec: 'oc', name: 'Bể ốc phát sáng', text: 'Nâng hết mọi món của quán ốc.' },
+    { id: 'd-oc-nen', group: 'day', sec: 'oc', name: 'Ăn ốc dưới nến', text: 'Cúp điện mà vẫn thắp nến bán.', secret: true },
+    { id: 'd-oc-be', group: 'day', sec: 'oc', name: 'Giấy khen của bé', text: 'Nuôi cơm bé vé số tới ngày bé khoe giấy khen.', secret: true },
+    { id: 'd-oc-hai-day', group: 'day', sec: 'oc', name: 'Bàn ốc hai dãy', text: 'Một tối có 3 bàn người hẻm 47 ngồi chung với người Trọ Xanh.' },
     // Cột mốc năm thứ tư (Chương 4 Bước 6, data/milestone.js)
     { id: 'd-ong-trum', group: 'day', sec: 'moc', name: 'Ông trùm hẻm 47', text: 'Hết Chương 4: có hai dãy, hết nợ ngân hàng trước khi Cô Ba về 2 tháng, cả hai dãy từ 4 sao.' },
     { id: 'd-co-tam', group: 'day', sec: 'moc', name: 'Chủ trọ có tâm', text: 'Hết Chương 4: hẻm 47 từ 4,5 sao, có người ở với mình từ 3 năm.' },

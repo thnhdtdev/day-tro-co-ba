@@ -378,5 +378,17 @@ DTC.data.tasks = {
       { id: 'ct-roof-tiec', count: 'roofParty', n: 1, reward: 3000000, need: 'roofBuilt', text: 'Lo trọn một tiệc công ty bao sân thượng (đủ tay)' },
       { id: 'ct-chuoi', months: 'cantinBeat', n: 3, reward: 4000000, need: 'cantinChain', text: 'Không thua quán chuỗi một quý: {n} tháng liền không dưới 4,2 sao' },
     ],
+    // Quán ốc chú Hai (KICH-BAN-QUAN-OC.md Bước 6): chuỗi thứ hai, chạy song song với quán theo khu (js/systems/shop-tasks.js lane 'oc')
+    //   ocHun đã hùn · ocN dĩa đã bán · ocCrew có Chạy bàn + Dọn rửa · ocUp số cấp đã nâng · ocRank hạng quán ·
+    //   việc ocHoa hai người ghét nhau ngồi chung mà làm hoà · tháng ocQuiet mở từ 5 tối mà không ai than ồn (oc:month quiet) · need ocHun
+    oc: [
+      { id: 'oc-hun', now: 'ocHun', n: 1, reward: 1500000, text: 'Hùn với chú Hai mở quán ốc (bấm quán ốc → Hùn)' },
+      { id: 'oc-ban', gain: 'ocN', n: 300, reward: 2000000, need: 'ocHun', text: 'Bán {n} dĩa ốc' },
+      { id: 'oc-nguoi', now: 'ocCrew', n: 1, reward: 2000000, need: 'ocHun', text: 'Có Chạy bàn và Dọn rửa ở quán ốc (nút Người làm)' },
+      { id: 'oc-nang', now: 'ocUp', n: 8, reward: 2500000, need: 'ocHun', text: 'Nâng quán ốc đủ {n} cấp' },
+      { id: 'oc-hoa', count: 'ocHoa', n: 1, reward: 3000000, need: 'ocHun', text: 'Xếp hai người đang ghét nhau ngồi chung bàn ốc mà làm hoà' },
+      { id: 'oc-em', months: 'ocQuiet', n: 1, reward: 2500000, need: 'ocHun', text: 'Trọn một tháng quán ốc mở mà không ai than ồn' },
+      { id: 'oc-hang', now: 'ocRank', n: 3, reward: 3000000, need: 'ocHun', text: 'Quán ốc lên hạng {n}' },
+    ],
   },
 };

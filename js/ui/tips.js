@@ -92,7 +92,14 @@
     'roof-len': { poll: () => !me() && DTC.Render.where === 'cantin' && DTC.CantinRoofScene.on && DTC.CantinRoof.built && DTC.CantinRoof.open() },
     'roof-mua': { on: 'roof:rain', match: e => !!e.on && DTC.CantinRoofScene.on && DTC.CantinRoof.fx.rain === 0 },
     'roof-nguoi': { poll: () => !me() && DTC.CantinRoof.built && S().cantin.roof.total.n >= 150 && !DTC.CantinStaff.ids().some(id => DTC.CantinStaff.isRoof(id)) },
-    'viec-quan': { poll: () => !me() && !!DTC.ShopTasks.view() },
+    'viec-quan': { poll: () => !me() && (!!DTC.ShopTasks.view() || !!DTC.ShopTasks.view('oc')) },
+    // Quán ốc chú Hai (KICH-BAN-QUAN-OC.md Bước 6)
+    'oc-mo': { poll: () => !me() && DTC.Oc.own && DTC.Props.alley(DTC.Props.cur) && DTC.Render.where !== 'oc' && DTC.Oc.open() },
+    'oc-gio': { poll: () => !me() && DTC.Render.where === 'oc' && DTC.Oc.hun && S().oc.total.n >= 20 },
+    'oc-vo': { poll: () => !me() && DTC.Render.where === 'oc' && DTC.OcScene.counts.ground >= DTC.data.oc.dirtyAt },
+    'oc-ngoi': { poll: () => !me() && DTC.Render.where === 'oc' && DTC.Oc.hun && DTC.OcScene.counts.pick > 0 },
+    'oc-het': { on: 'oc:het', match: () => DTC.Oc.hun },
+    'oc-nguoi': { poll: () => !me() && DTC.Oc.hun && S().oc.total.n >= 150 && !(DTC.OcStaff && DTC.OcStaff.ids().length) },
     // Nhà mình (Bước 8B): chỉ nhắn khi đang ở nhà (trừ xe mới, sang tên)
     'nha-minh': { poll: () => !me() && atHome() && S().home.met },
     'nha-trong': { poll: () => !me() && DTC.Render.where === 'trong' },

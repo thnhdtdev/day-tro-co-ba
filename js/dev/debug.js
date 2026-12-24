@@ -74,6 +74,7 @@
 //                        · &ocson anh Sơn qua rủ bán chung (oc-anh-son) · &ocnghi=3 quán nghỉ 3 tối liền (sáng mai người thuê nhắc)
 //                        Bước 5: &tinhoc=matngu | chungban | totinh | karaoke | review | daubung | veso | velon | congai (=congaimet chú mệt, quán lỗ) | dep | xedao | bongda | matdien
 //                        tình huống quán ốc hiện liền (tự dựng hoàn cảnh: người già, hai người ghét nhau, hai người độc thân…) · &ocveso có bé vé số ăn cơm sẵn (=khen có giấy khen) · &chuve chú Hai đã về quê
+//                        &viecoc=oc-hoa | 5: Bước 6, bỏ qua các việc quán ốc (Cô Ba giao) đứng trước việc đó
 //                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
@@ -174,7 +175,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'quanoc', 'ockhach', 'ocvo', 'capoc', 'ocban', 'ocmua', 'ocnguoi', 'ococ', 'ocnhap', 'ocmenu', 'ocnguoilam', 'chumet', 'chunghi', 'oclamthem', 'ocluat', 'ocso', 'ocson', 'ocnghi', 'tinhoc', 'ocveso', 'chuve'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'quanoc', 'ockhach', 'ocvo', 'capoc', 'ocban', 'ocmua', 'ocnguoi', 'ococ', 'ocnhap', 'ocmenu', 'ocnguoilam', 'chumet', 'chunghi', 'oclamthem', 'ocluat', 'ocso', 'ocson', 'ocnghi', 'tinhoc', 'ocveso', 'chuve', 'viecoc'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -255,7 +256,7 @@
       tinhroof: q.get('tinhroof'),
       quanoc: q.has('quanoc') ? q.get('quanoc') || 'co' : null, ockhach: num('ockhach'), ocvo: num('ocvo'), capoc: q.has('capoc') ? q.get('capoc') || 'max' : null, ocban: num('ocban'), ocmua: q.has('ocmua'), ocnguoi: num('ocnguoi'), ococ: q.get('ococ'), ocnhap: q.get('ocnhap'), ocmenu: q.get('ocmenu'),
       ocnguoilam: q.has('ocnguoilam') ? q.get('ocnguoilam') || '1' : null, chumet: q.has('chumet') ? +(q.get('chumet') || 80) : null, chunghi: q.has('chunghi'), oclamthem: q.has('oclamthem'),
-      ocluat: q.get('ocluat'), ocso: num('ocso'), ocson: q.has('ocson'), ocnghi: num('ocnghi'), tinhoc: q.get('tinhoc'), ocveso: q.has('ocveso') ? q.get('ocveso') || '1' : null, chuve: q.has('chuve'),
+      ocluat: q.get('ocluat'), ocso: num('ocso'), ocson: q.has('ocson'), ocnghi: num('ocnghi'), tinhoc: q.get('tinhoc'), viecoc: q.get('viecoc'), ocveso: q.has('ocveso') ? q.get('ocveso') || '1' : null, chuve: q.has('chuve'),
       caproof: q.has('caproof') ? q.get('caproof') || 'max' : null,
       roofmua: q.has('roofmua') ? q.get('roofmua') || '18.3' : null,
       roofbong: q.has('roofbong'),
@@ -1067,6 +1068,14 @@
         const ST = DTC.ShopTasks, st = s.shopTasks;
         ST.sync();
         const L = ST.list, i = /^\d+$/.test(p.viecquan) ? +p.viecquan - 1 : L.findIndex(x => x.id === p.viecquan);
+        if (i < 0) return;
+        st.done = L.slice(0, i).map(x => x.id); st.k = i; st.cur = null;
+        ST.sync();
+      }, 1200);
+      if (p.viecoc) setTimeout(() => {               // &viecoc=oc-hoa (mã việc) | 5 (việc thứ mấy): bỏ qua các việc quán ốc trước đó (quán ốc Bước 6)
+        const ST = DTC.ShopTasks, st = s.shopTasks.oc;
+        ST.sync();
+        const L = ST.listOf('oc'), i = /^\d+$/.test(p.viecoc) ? +p.viecoc - 1 : L.findIndex(x => x.id === p.viecoc);
         if (i < 0) return;
         st.done = L.slice(0, i).map(x => x.id); st.k = i; st.cur = null;
         ST.sync();

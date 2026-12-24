@@ -601,9 +601,11 @@
     }
 
     // Việc ở quán (Quán theo khu Bước 8A)
-    const STk = DTC.ShopTasks, shv = STk.view(), shL = STk.all();
-    if (shL.length) {
-      const q = box('Việc ở ' + STk.name, shL.filter(x => x.state === 'done').length + '/' + shL.length + ' việc');
+    const STk = DTC.ShopTasks;
+    for (const lane of [undefined, 'oc']) {                // quán theo khu, quán ốc chú Hai
+      const shv = STk.view(lane), shL = STk.all(lane);
+      if (!shL.length) continue;
+      const q = box('Việc ở ' + STk.nameOf(lane), shL.filter(x => x.state === 'done').length + '/' + shL.length + ' việc');
       for (const x of shL) {
         const now = x.state === 'now';
         const sub = x.state === 'done' ? 'Đã nhận' : now ? (shv && shv.ready ? 'Xong, bấm Nhận ở trên' : 'Đang làm' + (shv && shv.show ? ' · ' + shv.show : '')) : x.need ? 'Chưa làm được lúc này, để sau' : '';
