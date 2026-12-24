@@ -450,6 +450,7 @@
     pay(n, label) { if (n > 0) DTC.Economy.add(-n, D().short + ': ' + label, 'quan', false, D().prop); },
     sitOk(sit) {
       const p = S();
+      if (sit.rooftop) return !!(this.own && DTC.CantinRoof && DTC.CantinRoof.sitOk(sit));   // tình huống sân thượng tối
       if (!this.own || DTC.state.time.m - (p.since || 0) < (sit.cantinMonths || 0)) return false;
       if (sit.may && this.lv('may') < sit.may) return false;
       if (sit.noDeal && p.deal) return false;

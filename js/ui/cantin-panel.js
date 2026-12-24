@@ -189,7 +189,20 @@
     const rn = F.rainTonight, M = Q.match, tonight = [];
     if (rn) tonight.push(el('div', 'hd-perk' + (fx.rain >= 0.6 ? ' on' : ' sv-warn'), '🌧 Tối nay mưa khoảng ' + hh(rn.from) + '–' + hh(rn.to) + ': ' + (fx.rain >= 0.9 ? 'mái kính che hết, khách vẫn lên.' : fx.rain > 0 ? 'mái che giữ được khoảng ' + Math.round((Q.rain.keep + (1 - Q.rain.keep) * fx.rain) * 100) + '% khách.' : 'chưa có mái che, khách gần như không lên, người đang ngồi chạy về.')));
     if (F.matchNight) tonight.push(el('div', 'hd-perk' + (fx.match ? ' on' : ''), '⚽ Tối nay có trận bóng ' + M.from + 'h–' + M.to + 'h' + (fx.match ? ': chiếu lên màn, khách đông thêm ' + Math.round(fx.match * 100) + '%, nhóm kéo lên nhiều.' : '. Có Máy chiếu thì nhóm kéo lên xem đông.')));
-    if (fx.live && F.weekend()) tonight.push(el('div', 'hd-perk on', '🎤 Tối nay ca sĩ hát ' + hh(Q.live.from) + '–' + hh(Q.live.to) + ': khách đông thêm ' + Math.round(fx.live * 100) + '%.'));
+    if (fx.live && F.weekend()) tonight.push(el('div', 'hd-perk on', '🎤 Tối nay ca sĩ hát ' + hh(Q.live.from) + '–' + hh(Q.live.to) + (r.quiet ? ' (tới 22h)' : '') + ': khách đông thêm ' + Math.round(fx.live * 100) + '%.'));
+    // Bước D: tiệc, bão, cầu hôn, đang có chuyện
+    const X = Q.sits, dn = F.dayNo;
+    if (r.party) {
+      const hands = F.partyHands(r.party, true), need = X.tiec.hands, ton = r.party.d === dn;
+      tonight.push(el('div', 'hd-perk' + (ton && hands < need ? ' sv-warn' : ' on'), '🎉 ' + (ton ? 'Tối nay' : 'Tối mai') + ' công ty tầng 12 bao trọn sân thượng (' + k(r.party.pay) + ', vốn ~' + k(r.party.cost) + '). Cần ' + need + ' tay: mình đứng sân thượng tối đó, hoặc pha chế + phục vụ' + (r.party.temp ? ' (đã gọi ' + r.party.temp + ' người phụ tạm)' : '') + '.' + (ton ? ' Đang có: ' + hands + ' tay.' : '')));
+    }
+    if (r.storm) tonight.push(el('div', 'hd-perk sv-warn', '🌀 ' + (r.storm.d === dn ? 'Tối nay' : 'Tối mai') + ' bão: ' + (r.storm.shut ? 'sân thượng nghỉ, đồ đã cất.' : 'vẫn mở, mưa cả tối, khách còn khoảng ' + Math.round(X.bao.rate[F.lv('mai')] * 100) + '%; sáng ra mới biết đồ có hư không (có ràng đồ, mái kính thì ít hư).')));
+    if (r.cauHon === dn) tonight.push(el('div', 'hd-perk on', '💍 Tối nay có người cầu hôn ở bàn góc: cổng hoa, nến đã dựng.'));
+    if (r.quiet) tonight.push(el('div', 'hd-perk', '🔇 Đã hứa tắt loa sau ' + X.on.quietFrom + 'h: sau giờ đó khách ít hơn (' + Math.round((1 - X.on.quietMul) * 100) + '%), không ca sĩ.'));
+    if (r.wall) tonight.push(el('div', 'hd-perk on', '🔇 Có vách kính cách âm phía chung cư: mở loa thoải mái.'));
+    const mods = F.mods.filter(x => x.id !== 'tiec' && x.id !== 'bao'), soon = F.modsSoon.filter(x => x.id !== 'tiec' && x.id !== 'bao');
+    if (mods.length) tonight.push(el('div', 'hd-perk', '📌 Đang có chuyện: ' + mods.map(x => x.name + (x.shut ? ' (nghỉ)' : x.rate ? ' (khách ' + (x.rate >= 1 ? '+' : '−') + Math.round(Math.abs(x.rate - 1) * 100) + '%)' : '') + ', còn ' + Math.max(1, x.until - dn + 1) + ' ngày').join(' · ') + '.'));
+    if (soon.length) tonight.push(el('div', 'hd-perk', '⏳ Sắp tới: ' + soon.map(x => x.name + (x.rate ? ' (khách ' + (x.rate >= 1 ? '+' : '−') + Math.round(Math.abs(x.rate - 1) * 100) + '%)' : '')).join(' · ') + '.'));
     for (const x of tonight) top.appendChild(x);
     if (inside() && !here) top.appendChild(btn('big-btn small mg-btn green', 'Lên sân thượng', () => { DTC.Sound.play('click'); close(); DTC.CantinRoofScene.setOn(true); }));
     const ex = F.upMonthly;
@@ -488,7 +501,7 @@
     },
     init() {
       DTC.Render.layer('cantin-cua', 50.5, doorHint, 'xa');
-      DTC.UI.live('cantin', render, ['day:start', 'money:change', 'cantin:sale', 'cantin:lost', 'cantin:review', 'place:change', 'cantin:upgrade', 'cantin:layout', 'cantinStaff:change', 'hire:change', 'cantin:mod', 'cantin:deal', 'cantin:sit', 'cantin:chain', 'cantin:promo', 'tenant:in', 'tenant:out', 'cantin:rank', 'roof:sale', 'roof:lost', 'roof:build', 'roof:rent', 'cantinRoof:view', 'roof:upgrade', 'roof:layout', 'roof:rain', 'roof:day']);
+      DTC.UI.live('cantin', render, ['day:start', 'money:change', 'cantin:sale', 'cantin:lost', 'cantin:review', 'place:change', 'cantin:upgrade', 'cantin:layout', 'cantinStaff:change', 'hire:change', 'cantin:mod', 'cantin:deal', 'cantin:sit', 'cantin:chain', 'cantin:promo', 'tenant:in', 'tenant:out', 'cantin:rank', 'roof:sale', 'roof:lost', 'roof:build', 'roof:rent', 'cantinRoof:view', 'roof:upgrade', 'roof:layout', 'roof:rain', 'roof:day', 'roof:mod', 'roof:sit', 'roof:party', 'roof:storm']);
       $('btn-cantin-nguoi').addEventListener('click', () => { DTC.Sound.play('click'); close(); DTC.HirePanel.open('cantin'); });
       const nm = id => { const x = DTC.CantinStaff.get(id); return x ? x.call.charAt(0).toUpperCase() + x.call.slice(1) + ' (' + DTC.CantinStaff.info(id).name.toLowerCase() + ' căn tin)' : ''; };
       DTC.on('cantinStaff:sick', ({ id }) => { if (near()) DTC.UI.toast('🤒 ' + nm(id) + ' mệt quá, xin nghỉ hôm nay.' + (id === 'v-thu' || id === 'v-bar' ? ' Mình không đứng quán thì căn tin đóng.' : id === 'v-rbar' ? ' Mình không đứng quầy bar thì sân thượng đóng tối nay.' : ''), 4500); });
@@ -512,6 +525,8 @@
         if (stage === 'start') setTimeout(() => DTC.UI.toast('🌃 Thuê sân thượng rồi! Thợ sửa ' + days + ' ngày: sơn sàn, lan can kính, quầy bar, dây đèn.', 5000), 400);
         else DTC.UI.toast('🌃 Sân thượng Toà nhà Sao Mai sửa xong! Vào căn tin, bấm Sân thượng ở thanh dưới để đi thang máy lên. Bán buổi tối ' + RF().text('gio') + '.', 7000);
       });
+      DTC.on('roof:party', ({ text, got }) => { if (got) DTC.Sound.play('coin'); DTC.UI.toast('🎉 ' + text, 7000); });
+      DTC.on('roof:storm', ({ hurt, shut }) => DTC.UI.toast(shut ? '🌀 Bão qua rồi. Sân thượng đóng tối qua nên đồ đạc nguyên vẹn, tối nay mở lại.' : hurt ? '🌀 Bão tối qua giật bay dù, đổ chậu cây, gãy dây đèn: sửa hết ' + k(hurt) + '.' : '🌀 Bão qua rồi, đồ đạc trên sân thượng không sao.', 6000));
       DTC.on('roof:monthly', ({ cost, extra }) => DTC.UI.toast('🌃 Sân thượng: trả tiền thuê ' + k(cost) + (extra ? ' + ca sĩ, gói truyền hình ' + k(extra) : '') + '.', 3500));
       DTC.on('cantin:arrange', ({ on }) => {
         const b = $('btn-cantin-bo');

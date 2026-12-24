@@ -824,6 +824,53 @@ DTC.data.situations = [
       { label: 'Để em tính thêm', lazy: true, effects: [{ cantin: 'roofCho' }], result: 'Chị Trâm nhún vai: “Ừ, tháng sau chị hỏi lại. Mà có quán bar cũng hỏi đó nha.”' },
     ],
   },
+  // ----- Sân thượng tối Bước D (js/systems/cantin-roof.js sitOk / sitOwn, số ở data/cantin.js roof.sits): roof: loại chuyện. Rơi vào ngày nào cũng được (cả cuối tuần).
+  //   Vắng chủ thì quản lý dãy Phố TT gọi. rt-leo-video do CantinRoof.leoCheck hẹn (anh Leo ở dãy Phố TT).
+  {
+    id: 'rt-bao-tiec', area: 'tt', cantin: true, rooftop: 'tiec', weight: 2, cooldown: 3, title: 'Công ty bao trọn sân thượng', who: 'none',
+    say: 'Anh trưởng phòng nhân sự tầng 12 ghé quầy: “Tối mai công ty anh liên hoan quý, muốn bao trọn sân thượng của em, {roof:cho} chỗ ngồi kín hết, nước với đồ nhắm cứ lên đều. Anh trả trọn gói {roof:tiecTien}. Có điều sếp anh khó tính lắm, phục vụ chậm là ổng nhớ dai.” {roof:tay}',
+    choices: [
+      { label: 'Nhận bao trọn ({roof:tiecTien})', effects: [{ cantin: 'rtTiec' }], result: 'Anh trưởng phòng bắt tay: “Vậy tối mai 6 giờ tụi anh lên nha.” Tối mai khách lẻ lên sẽ thấy bảng “Đã có tiệc”.' },
+      { label: 'Nhận, gọi thêm hai người phụ tạm', cost: 800000, effects: [{ cantin: 'rtTiecTam' }], result: 'Mình gọi hai đứa em quen làm quán nhậu tới phụ một tối. Tối mai 6 giờ công ty lên.' },
+      { label: 'Thôi anh, tối mai em giữ chỗ cho khách quen', lazy: true, effects: [], result: 'Anh trưởng phòng gật đầu: “Ừ, để anh đặt nhà hàng.” Tối mai sân thượng vẫn bán như thường.' },
+    ],
+  },
+  {
+    id: 'rt-cau-hon', area: 'tt', cantin: true, rooftop: 'cauHon', weight: 2, cooldown: 4, title: 'Mượn sân thượng cầu hôn', who: 'none',
+    say: 'Một anh mặc sơ mi trắng, tay run run cầm hộp nhẫn, kéo mình ra góc: “Tối nay em muốn cầu hôn bạn gái trên sân thượng của anh. Cô ấy mê đèn thành phố lắm. Anh trang trí giùm em được không? Em gửi {roof:cauHonGia}. Không trang trí thì cho em mượn cái góc thôi cũng được, em gửi {roof:cauHonNhe}.” (Hoa, nến tốn 1,2tr. Đèn dây, cây xanh càng đẹp thì càng dễ thành, dễ được quay clip.)',
+    choices: [
+      { label: 'Trang trí nến, hoa, cổng hoa', cost: 1200000, effects: [{ cantin: 'rtCauHon' }], result: '' },
+      { label: 'Cho mượn góc, không trang trí', effects: [{ cantin: 'rtCauHonNhe' }], result: '' },
+      { label: 'Tối nay đông, em xin lỗi', lazy: true, effects: [], result: 'Anh kia cười gượng: “Dạ, để em tìm chỗ khác.” Mình thấy hơi tiếc.' },
+    ],
+  },
+  {
+    id: 'rt-on', area: 'tt', cantin: true, rooftop: 'on', weight: 2, cooldown: 3, title: 'Chung cư bên cạnh phàn nàn ồn', who: 'none', deadline: 2,
+    say: 'Ban quản lý chuyển lời: cư dân chung cư bên cạnh gửi đơn, nói tối nào sân thượng cũng mở loa, hát hò tới khuya, con nít không ngủ được. “Em tính sao đi, chứ họ đòi gửi lên phường đó.”',
+    choices: [
+      { label: 'Hứa tắt loa sau 22 giờ', effects: [{ cantin: 'rtYen' }], result: 'Mình ký giấy cam kết. Từ giờ 22 giờ là tắt loa, ca sĩ hát nhỏ lại. Khách ngồi khuya thấy hơi buồn, mà hàng xóm hết than.' },
+      { label: 'Lắp vách kính cách âm phía chung cư', cost: 8000000, effects: [{ cantin: 'rtVach' }], result: 'Thợ dựng vách kính cường lực dọc lan can phía chung cư. Tiếng nhạc dội lại vào trong, bên kia gần như không nghe. Khỏi lo bị phàn nàn nữa.' },
+      { label: 'Kệ, quán bar nào chẳng có nhạc', lazy: true, effects: [{ cantin: 'rtOnKe' }], result: '' },
+    ],
+  },
+  {
+    id: 'rt-bao', area: 'tt', cantin: true, rooftop: 'bao', weight: 2, cooldown: 4, title: 'Tin bão tối mai', who: 'none',
+    say: 'Điện thoại báo tin: áp thấp nhiệt đới vào gần, tối mai thành phố mưa to gió giật mạnh. Ban quản lý toà nhắn nhóm: “Các đơn vị trên sân thượng chú ý ràng chặt đồ đạc, dù, bảng hiệu.” {roof:maiChe}',
+    choices: [
+      { label: 'Đóng tối mai, dọn đồ cất hết', effects: [{ cantin: 'rtBaoDong' }], result: 'Mình với người làm khuân bàn ghế, dù, loa vào tum thang. Tối mai sân thượng nghỉ một bữa, đồ đạc nguyên vẹn.' },
+      { label: 'Ràng chặt đồ, vẫn mở', cost: 400000, effects: [{ cantin: 'rtBaoMo' }], result: 'Mua dây dù, bao cát ràng chặt dù, bảng, chậu cây. Tối mai vẫn mở, chắc khách lên ít.' },
+      { label: 'Kệ, chắc không sao đâu', lazy: true, effects: [{ cantin: 'rtBaoKe' }], result: 'Mình nghĩ bão hay đổi hướng. Tối mai tính tiếp.' },
+    ],
+  },
+  {
+    id: 'rt-leo-video', title: '{ai} muốn quay vlog sân thượng', who: 'any', scheduled: true, deadline: 3,
+    say: '{ai} giơ cái máy quay nhỏ: “Kênh của tôi đang làm loạt ‘Hidden rooftops of Saigon’. Sân thượng của bạn view đẹp lắm. Tối nay tôi quay được không? Khách nước ngoài xem kênh tôi nhiều đó.” {roof:leoUp}',
+    choices: [
+      { label: 'Mời anh quay, đãi nước cả tối', cost: 300000, effects: [{ cantin: 'rtLeoQuay' }, { happy: 4 }], result: '' },
+      { label: 'Quay được, gửi em phí mặt bằng 1tr', effects: [{ cantin: 'rtLeoPhi' }, { happy: -4 }], result: '{ai} hơi khựng lại, rồi cũng chuyển khoản: “Okay… business is business.” Clip quay vội, đăng ngắn ngủn.' },
+      { label: 'Thôi anh, khách ngồi ngại máy quay', lazy: true, effects: [{ happy: -2 }], result: '{ai} nhún vai cất máy: “No problem.” Tối đó anh ngồi uống một mình, nhìn tàu metro chạy ngang.' },
+    ],
+  },
   // Cà phê sách Bước 6A: ông Khải sang tiệm sách cũ ở Làng ĐH (js/systems/cafe.js offerCheck, mỗi tháng một lần khi mình đứng ở Làng ĐH)
   {
     id: 'qs-ong-khai', face: 'ongKhai', title: 'Ông Khải muốn sang tiệm sách', who: 'none', scheduled: true, fixed: true,

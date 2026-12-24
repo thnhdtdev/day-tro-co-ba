@@ -248,7 +248,7 @@
         let day;
         const lo = Math.min(27, Math.max(from, pick.dayFrom || 0));   // dayFrom: chuyện cuối tháng (kcn-khat)
         for (let k = 0; k < 10; k++) { day = U.int(lo, 27); if (!days.some(d => Math.abs(d - day) < 3)) break; }
-        if (pick.cantin && DTC.Cantin) while (DTC.Cantin.weekend(day)) day = day >= 26 ? day - 1 : day + 1;   // căn tin: cuối tuần toà vắng, dời qua ngày thường
+        if (pick.cantin && !pick.rooftop && DTC.Cantin) while (DTC.Cantin.weekend(day)) day = day >= 26 ? day - 1 : day + 1;   // căn tin: cuối tuần toà vắng, dời qua ngày thường
         days.push(day);
         sit.queue.push(tag({ key: newKey(), id: pick.id, at: day + U.rand(0.15, 0.6) }, prop));
       }

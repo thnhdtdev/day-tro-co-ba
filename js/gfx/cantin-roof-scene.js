@@ -71,6 +71,9 @@
   // ----- Khách -----
   const people = [], floats = [], coins = [];
   let acc = 0, serveQ = 0, serveT = 0, ownerT = 0, liftOpen = 0, wasRain = false, singer = null;
+  // Bước D: tiệc công ty (khách vào thẳng chỗ, không trả tiền tại quầy), cầu hôn (đôi ngồi bàn góc, tim bay), bão (chớp)
+  let partyAcc = 0, coupleDay = null, couple = null, flash = 0, flashT = 4, boltX = 0;
+  const hearts = [];
   const queued = () => people.filter(p => p.state === 'queue').sort((a, b) => a.slot - b.slot);
   const inline = () => people.filter(p => p.state === 'queue' || p.state === 'in').length;
   const members = p => p.grp || [p];
@@ -122,6 +125,58 @@
     }
     if (line) say(p, line);
     reslot();
+  }
+  // ----- Bước D -----
+  // Tiệc công ty: khách công ty vào thẳng ghế trống tới khi gần kín, ngồi tới đóng cửa (tiền trọn gói tính sáng mai)
+  function partySpawn() {
+    ensure();
+    const fr = seats.filter(s => !s.who && !s.dirty && !(couple && couple.seats.includes(s)));
+    if (fr.length <= Math.floor(seats.length * 0.12)) return;
+    const s = fr[Math.floor(rnd() * fr.length)], p = newPerson('nhom'), r = route(s);
+    p.look = DTC.Looks.random('van-phong', rnd);
+    Object.assign(p, { party: true, more: true, item: RF().pickDrink('nhom', rnd), seat: s, state: 'toSeat', sit: 999, sat: 0, saidT: rr(1, 4) });
+    s.who = p; p.back = r.slice(1).reverse(); p.path = [OUT, CORR, ...r];
+    people.push(p);
+  }
+  // Tối cầu hôn: bàn gần ô góc (D) có 2 ghế trống thì giữ cho đôi đó
+  function coupleSeats() {
+    ensure();
+    const g0 = D().slots.find(o => o.goc) || { x: 136, y: 166 };
+    const ts = tables.filter(t => !t.rail && seats.filter(s => s.t === t && !s.who).length >= 2).sort((a, b) => Math.hypot(a.x - g0.x, a.y - g0.y) - Math.hypot(b.x - g0.x, b.y - g0.y));
+    return ts.length ? seats.filter(s => s.t === ts[0] && !s.who).slice(0, 2) : null;
+  }
+  function coupleUpdate(dt) {
+    const p = RF().st, d = RF().dayNo, h = hour();
+    if (p.cauHon !== d || !RF().open() || h < 17.8) return;
+    if (coupleDay !== d) {
+      const sp = coupleSeats();
+      if (!sp) return;
+      coupleDay = d;
+      const a = newPerson('doi'), b = newPerson('doi');
+      a.look = DTC.Looks.random('van-phong', rnd); b.look = DTC.Looks.random('cap-doi', rnd);
+      couple = { a, b, seats: sp, stage: 0, t: 0, ok: !!p.cauHonOk };
+      [a, b].forEach((m, i) => {
+        const s = sp[i], r = route(s);
+        s.who = m; s.dirty = false;
+        Object.assign(m, { couple: true, more: true, item: i ? 'mocktail' : 'bia', seat: s, state: 'toSeat', sit: 999, sat: 0, saidT: 99 });
+        m.back = r.slice(1).reverse(); m.path = [OUT, CORR, ...r];
+        people.push(m);
+      });
+      a.grp = b.grp = [a, b]; b.lead = false;
+    }
+    if (!couple || couple.a.state !== 'sit') return;
+    couple.t += dt;
+    if (couple.stage === 0 && couple.t >= 0.6) { couple.stage = 1; say(couple.a, 'Em làm vợ anh nha?', 3); }
+    else if (couple.stage === 1 && couple.t >= 2) {
+      couple.stage = 2;
+      say(couple.b, couple.ok ? 'Em đồng ý!' : 'Cho em suy nghĩ thêm…', 3);
+      if (couple.ok) {
+        const cx = (couple.a.x + couple.b.x) / 2;
+        for (let i = 0; i < 12; i++) hearts.push({ x: cx + rr(-16, 16), y: couple.b.y - rr(30, 42), vy: rr(-20, -8), t: rr(1.8, 3.2), ph: rnd() * 6 });
+        for (const q of people) if (q.state === 'sit' && !q.couple && rnd() < 0.5) say(q, pick(['Vỗ tay!', 'Hôn đi! Hôn đi!', 'Chúc mừng hai bạn!', 'Trời ơi dễ thương ghê!']), 2.2);
+        DTC.Sound.play('coin');
+      }
+    }
   }
   // Mình bấm: người đầu hàng gọi món cho cả nhóm (+ món chung), trả tiền, pha xong tìm chỗ (hết chỗ thì xuống)
   function serve(who) {
@@ -273,7 +328,14 @@
     lastDay = dayNow;
     updateTrains(dt);
     updateCrew(dt);
-    const open = RF().open(), Q = D();
+    const open = RF().open(), Q = D(), party = RF().partyTonight && open;
+    if (party) { partyAcc += dt * 1.6; while (partyAcc >= 1) { partyAcc -= 1; partySpawn(); } }
+    coupleUpdate(dt);
+    if (RF().stormTonight && RF().raining()) {                                                   // bão: chớp lóe
+      if ((flashT -= dt) <= 0) { flashT = rr(2.5, 6); flash = 0.35; boltX = rr(20, A().W - 20); DTC.Sound.play('click'); }
+    }
+    if (flash > 0) flash = Math.max(0, flash - dt);
+    for (const h of hearts.slice()) { h.t -= dt; h.y += h.vy * dt; h.x += Math.sin(now() * 3 + h.ph) * 6 * dt; if (h.t <= 0) hearts.splice(hearts.indexOf(h), 1); }
     acc += RF().rate() * HPS() * dt;
     while (acc >= 1) { acc -= 1; spawn(); }
     if (serveQ > 0) { serveT -= dt; if (serveT <= 0) { serveQ--; serveT = 0.25; if (!serve()) serveQ = 0; } }
@@ -309,8 +371,11 @@
         p.sat += dt;
         if ((p.saidT -= dt) <= 0) {
           p.saidT = rr(4, 7);
-          const t = p.seat && p.seat.t;
-          if (match && p.kind === 'nhom' && rnd() < 0.6) say(p, pick(Q.lines.bong), 2);
+          const t = p.seat && p.seat.t, pt = RF().st.party;
+          if (p.couple) p.saidT = 99;
+          else if (p.party) say(p, pt && hour() > 18.6 && RF().partyHands(pt, true) < Q.sits.tiec.hands && rnd() < 0.5 ? pick(Q.lines.tiecCham) : pick(Q.lines.tiec), 2.2);
+          else if (RF().stormTonight && rnd() < 0.5) say(p, pick(Q.lines.bao), 2.2);
+          else if (match && p.kind === 'nhom' && rnd() < 0.6) say(p, pick(Q.lines.bong), 2);
           else if (live && rnd() < 0.4) say(p, pick(Q.lines.hat), 2.2);
           else if (t && t.gan && p.kind === 'doi' && RF().lv('loa') >= 2 && rnd() < 0.5) say(p, pick(Q.lines.gan), 2.2);
           else if (rnd() < 0.35) say(p, pick(Q.lines.ngoi), 2.4);
@@ -322,7 +387,7 @@
     for (const f of floats.slice()) { f.t -= dt; f.y -= 12 * dt; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
     for (const k of coins.slice()) { k.t -= dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vy += 160 * dt; if (k.t <= 0) coins.splice(coins.indexOf(k), 1); }
   }
-  function reset() { crew['v-rphuc'].on = false; people.length = 0; floats.length = 0; coins.length = 0; trains.length = 0; acc = 0; serveQ = 0; for (const s of seats) s.who = null; wasRain = RF() && DTC.state ? RF().raining() : false; }
+  function reset() { crew['v-rphuc'].on = false; couple = null; coupleDay = null; hearts.length = 0; flash = 0; people.length = 0; floats.length = 0; coins.length = 0; trains.length = 0; acc = 0; serveQ = 0; for (const s of seats) s.who = null; wasRain = RF() && DTC.state ? RF().raining() : false; }
 
   // ----- Vẽ -----
   let roomCv = null, roomKey = '';
@@ -353,6 +418,12 @@
     A().screen(g, RF().lv('chieu'), screenMode(), now());
     A().lift(g, liftOpen);
     if (RF().lv('nuong') && RF().open()) A().smoke(g, now(), RF().lv('nuong'));
+    if (RF().st.cauHon === RF().dayNo) { const [ax, ay] = archAt(); A().arch(g, ax, ay, now(), lit(), 'floor'); }
+  }
+  // Chỗ dựng cổng hoa cầu hôn: sau bàn đôi đó ngồi (chưa ngồi thì sau ô góc)
+  function archAt() {
+    const t = couple && couple.seats[0].t, g0 = D().slots.find(o => o.goc) || { x: 136, y: 166 };
+    return t ? [t.x + (t.type === 'sofa' ? 0 : 4), t.y - 9] : [g0.x, g0.y - 9];
   }
   function seatSpot(s) {
     const t = s.t;
@@ -407,7 +478,7 @@
     list.push({ y: OWNER.y, f: () => DTC.Sprites.draw(g, DTC.Profile.look, OWNER.x, OWNER.y + (ownerT > 0 ? 1 : 0), 'down', 0, queued().length > 3 ? 'binh' : 'vui') });
     if (CS() && CS().ready) {
       for (const id of STAND) if (onDuty(id)) {
-        const x = CS().get(id), [sx, sy] = spotOf(id), o = stand[id], busy = id === 'v-rbar' ? queued().length > 0 : RF().lv('nuong') > 0;
+        const x = CS().get(id), [sx, sy] = spotOf(id), o = stand[id], busy = id === 'v-rbar' ? queued().length > 0 || RF().partyTonight : RF().lv('nuong') > 0;
         list.push({ y: sy, f: () => {
           DTC.Sprites.draw(g, x.look, sx, sy + (o.bob > 0 ? 1 : 0), 'down', 0, CS().get(id).tired >= CS().tiredData.slow ? 'binh' : 'vui');
           if (id === 'v-rbar' && busy) { const sh = Math.floor(now() * 6) % 2; R(g, sx + 5, sy - 14 - sh, 2, 4, '#c8ccd0'); R(g, sx + 5, sy - 15 - sh, 2, 1, '#8a8e96'); }   // lắc bình
@@ -457,6 +528,12 @@
       for (let x = 30; x < 290; x += 52) glow(g, x, 196, 22, 6, '255, 150, 90', 0.05 * k);            // ánh phố hắt lên gờ
     }
     if (k > 0 && screenMode() !== 'off') A().screen(g, lv('chieu'), screenMode(), t);           // màn sáng: vẽ lại trên lớp tối
+    if (RF().partyTonight) A().partyBanner(g, 158, 19, t);
+    if (RF().st.cauHon === RF().dayNo) {                                                         // cổng hoa cầu hôn: sau lớp tối cho rõ, nến hắt sáng
+      const [ax, ay] = archAt();
+      if (k > 0) glow(g, ax, ay - 16, 34, 22, '255, 150, 150', 0.07 * k);
+      A().arch(g, ax, ay, t, L);
+    }                                       // băng rôn dựng trên lan can (vẽ sau lớp tối cho rõ)
     A().bulbs(g, t, L);
     if (lv('den') >= 1) A().strings(g, t, L, lv('den'));
     if (lv('den') >= 3) A().neon(g, t, L && RF().open());
@@ -467,11 +544,20 @@
     if (mai === 1 && rainy) for (const tb of tables) if (!tb.rail && tb.type !== 'luoi') A().umbrellaOpen(g, tb.x, tb.y + 2);
     if (mai === 2 && rainy) A().awning(g);
     if (mai >= 3) A().glassRoof(g, rainy, t);
-    if (rainy && mai < 3) A().rain(g, t, 1, (x, y) => !covered(x, y, tables.find(tb => !tb.rail && Math.abs(tb.x - x) < 20 && Math.abs(tb.y - y) < 14)));
+    const storm = rainy && RF().stormTonight, cov = (x, y) => !covered(x, y, tables.find(tb => !tb.rail && Math.abs(tb.x - x) < 20 && Math.abs(tb.y - y) < 14));
+    if (storm && mai < 3) A().storm(g, t, cov);
+    else if (rainy && mai < 3) A().rain(g, t, 1, cov);
+    if (RF().partyTonight) for (const [x0, y0] of A().STRINGS.flatMap(s => s)) A().balloons(g, x0, y0 - 2, t + x0);
+    if (flash > 0) {
+      if (flash > 0.22) A().bolt(g, boltX);
+      g.fillStyle = 'rgba(230, 240, 255, ' + (flash * 1.2).toFixed(3) + ')'; g.fillRect(-400, -200, A().W + 800, 600);
+    }
   }
   function drawTop(g, v) {
     if (!on) return;
     const placed = [], zz = now();
+    for (const h of hearts) { g.globalAlpha = Math.min(1, h.t * 1.5); A().heart(g, Math.round(h.x) - 3, Math.round(h.y)); }   // tim bay (dưới bong bóng thoại)
+    g.globalAlpha = 1;
     for (const p of people) {
       if (p.state === 'queue') {
         const k = Math.max(0, 1 - p.w / RF().waitQueue), bx = Math.round(p.x) - 4, by = Math.round(p.y) - 28;
@@ -501,8 +587,9 @@
     if (!RF().open() && !arrange) {
       const o = RF().hours, x = A().W / 2, y = 120;
       R(g, x - 44, y - 12, 88, 22, '#3a2a22'); R(g, x - 43, y - 11, 86, 20, '#fff4c2');
-      g.font = '8px ' + TEXT; g.fillStyle = '#b0444f'; g.fillText('CHƯA MỞ CỬA', x, y - 2);
-      g.font = '6px ' + TEXT; g.fillStyle = '#5a4636'; g.fillText('Sân thượng mở ' + o[0] + 'h – ' + o[1] + 'h', x, y + 6);
+      const shut = RF().shut && hour() >= o[0] && hour() < o[1];
+      g.font = '8px ' + TEXT; g.fillStyle = '#b0444f'; g.fillText(shut ? 'NGHỈ TRÁNH BÃO' : 'CHƯA MỞ CỬA', x, y - 2);
+      g.font = '6px ' + TEXT; g.fillStyle = '#5a4636'; g.fillText(shut ? 'Đồ đạc đã cất vào tum thang' : 'Sân thượng mở ' + o[0] + 'h – ' + o[1] + 'h', x, y + 6);
     }
     // bảng ▼ XUỐNG trên tum thang
     R(g, 8, 108, 26, 8, '#3a2a22'); R(g, 9, 109, 24, 6, '#ffd166');
@@ -662,6 +749,7 @@
     rush(n) { for (let i = 0; i < n; i++) spawn(); },
     get people() { return people; },
     get debug() { ensure(); return { people: people.map(p => p.kind + ':' + p.state + (p.path.length ? '*' : '') + ' w' + p.w.toFixed(1)), seats: seats.map(s => s.t.id + (s.who ? 'x' : s.dirty ? 'd' : '.')).join(' ') }; },
+    get couple() { return couple; },
     dirtyAll() { ensure(); for (const s of seats) if (!s.who) s.dirty = true; },
   });
 })();

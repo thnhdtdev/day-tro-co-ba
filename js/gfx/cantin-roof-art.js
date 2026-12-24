@@ -610,6 +610,89 @@
     return cv;
   }
 
+  // ---------- Bước D: tình huống ----------
+  // Băng rôn tiệc công ty treo trên lan can (cx giữa): vải đỏ hai lớp mép vàng, chữ vàng, dây buộc hai đầu, đuôi tua rủ, phấp phới nhẹ
+  function partyBanner(g, cx, y, t) {
+    const w = 84, x = Math.round(cx - w / 2), wv = i => Math.round(Math.sin(t * 2.4 + i * 0.35) * 0.6);
+    for (const px of [x - 5, x + w + 3]) { R(g, px, y - 3, 2, 37 - y + 3, '#6a4a2a'); R(g, px, y - 3, 1, 37 - y + 3, '#8a6a42'); R(g, px - 1, y - 4, 4, 1, '#e8b040'); }   // hai cây sào buộc vào lan can
+    for (let i = 0; i < w; i += 2) {
+      const d = wv(i);
+      R(g, x + i, y + d, 2, 12, '#b8282e'); R(g, x + i, y + d, 2, 1, '#e8b040'); R(g, x + i, y + 11 + d, 2, 1, '#e8b040');
+      R(g, x + i, y + 1 + d, 2, 1, '#d84048'); R(g, x + i, y + 10 + d, 2, 1, '#8a1a22');
+    }
+    for (const [ex, sgn] of [[x - 3, -1], [x + w + 1, 1]]) { R(g, ex, y + 1, 3, 10, '#a0222a'); R(g, ex + (sgn < 0 ? 0 : 2), y + 11, 1, 3, '#e8b040'); R(g, ex + 1, y + 11, 1, 4, '#e8b040'); }
+    g.save(); g.font = '8px "VT323", monospace'; g.textAlign = 'center';
+    g.fillStyle = '#6a1016'; g.fillText('TIỆC CÔNG TY', cx + 1, y + 9);
+    g.fillStyle = '#ffd166'; g.fillText('TIỆC CÔNG TY', cx, y + 8); g.restore();
+  }
+  // Chùm bóng bay buộc ở cột dây đèn (x, y gốc dây): 3 quả đỏ / vàng / trắng, đung đưa
+  function balloons(g, x, y, t) {
+    const C = [['#e5484f', '#ff8a8e', '#a8242a'], ['#f2c14a', '#fff0a8', '#b8862a'], ['#f4f0ea', '#ffffff', '#b8b0a6']];
+    [[-5, -20], [0, -25], [5, -19]].forEach(([dx, dy], i) => {
+      const sw = Math.round(Math.sin(t * 1.6 + i * 1.3) * 1.2), bx = x + dx + sw, by = y + dy, c = C[i];
+      for (let k = 0; k < -dy - 6; k++) R(g, x + Math.round((dx + sw) * k / (-dy - 6)), y - k, 1, 1, 'rgba(240, 240, 240, 0.55)');   // dây
+      R(g, bx - 2, by - 3, 5, 7, c[0]); R(g, bx - 3, by - 2, 7, 5, c[0]); R(g, bx - 2, by - 2, 2, 2, c[1]); R(g, bx + 2, by + 2, 1, 2, c[2]); R(g, bx - 1, by + 3, 3, 1, c[2]); R(g, bx, by + 4, 1, 1, c[2]);
+    });
+  }
+  // Tim pixel 7×6 (x, y góc trên trái)
+  function heart(g, x, y, c = '#e5484f', hi = '#ff9aa0') {
+    R(g, x + 1, y, 2, 1, c); R(g, x + 4, y, 2, 1, c); R(g, x, y + 1, 7, 2, c); R(g, x + 1, y + 3, 5, 1, c); R(g, x + 2, y + 4, 3, 1, c); R(g, x + 3, y + 5, 1, 1, c);
+    R(g, x + 1, y + 1, 1, 1, hi);
+  }
+  // Cổng hoa cầu hôn (cx giữa, y chân): khung vòm sắt trắng quấn hoa hồng trắng đỏ + lá, tim giữa vòm, nến dưới chân, cánh hồng rải trên sàn
+  //   part 'floor': chỉ cánh hồng trên sàn (vẽ dưới người) · không có: khung, hoa, tim, nến
+  function arch(g, cx, y, t, lit, part) {
+    if (part === 'floor') { for (let i = 0; i < 26; i++) { const px = cx - 26 + hash(i * 3.1) * 52, py = y - 4 + hash(i * 5.7) * 22; R(g, px, py, 2, 1, i % 4 ? '#d8364a' : '#f4ece6'); } return; }
+    const r = 21, top = y - 42;
+    R(g, cx - r - 1, top + 10, 2, 42 - 10, '#e8e4dc'); R(g, cx + r - 1, top + 10, 2, 42 - 10, '#e8e4dc');      // hai cột
+    R(g, cx - r - 2, y - 1, 4, 2, '#9a9490'); R(g, cx + r - 2, y - 1, 4, 2, '#9a9490');             // chân đế
+    for (let a = 0; a <= 40; a++) {                                                               // vòm cung
+      const an = Math.PI * a / 40, px = cx - Math.cos(an) * r, py = top + 10 - Math.sin(an) * 10;
+      R(g, px - 1, py, 2, 2, '#e8e4dc');
+    }
+    const flowers = [];
+    for (let a = 0; a <= 14; a++) { const an = Math.PI * a / 14; flowers.push([cx - Math.cos(an) * r, top + 10 - Math.sin(an) * 10]); }
+    for (let yy = top + 15; yy < y - 4; yy += 5) { flowers.push([cx - r, yy]); flowers.push([cx + r, yy]); }
+    flowers.forEach(([fx, fy], i) => {
+      R(g, fx - 2, fy + 1, 2, 1, '#4f8a3a'); R(g, fx + 1, fy - 1, 2, 1, '#6aa84a');             // lá
+      const c = i % 3 === 1 ? ['#f4ece6', '#ffffff', '#c8b8b0'] : ['#d8364a', '#ff7a88', '#8a1a2a'];
+      R(g, fx - 1, fy - 1, 3, 3, c[0]); R(g, fx - 1, fy - 1, 1, 1, c[1]); R(g, fx + 1, fy + 1, 1, 1, c[2]);
+    });
+    const b = Math.round(Math.sin(t * 2) * 0.8);
+    heart(g, cx - 3, top + 2 + b, '#ff5a6a', '#ffc0c8');                                         // tim treo giữa vòm
+    R(g, cx, top - 1, 1, 3 + b, 'rgba(240, 240, 240, 0.7)');
+    for (const dx of [-27, -25, 25, 27]) {                                                        // nến ly thuỷ tinh hai bên chân cổng
+      const fl = Math.floor(t * 8 + dx) % 3;
+      const cy = y - (dx % 2 ? 0 : 3);
+      R(g, cx + dx - 1, cy - 4, 3, 5, 'rgba(220, 235, 245, 0.45)'); R(g, cx + dx, cy - 3, 1, 4, '#f4ece0');
+      if (lit) { R(g, cx + dx, cy - 6 - (fl === 1 ? 1 : 0), 1, 2, '#ffd166'); R(g, cx + dx, cy - 5, 1, 1, '#ff8a3a'); }
+    }
+  }
+  // Bão: mưa xối xiên mạnh theo gió, lá cây với khăn giấy bay ngang
+  function storm(g, t, splashOk) {
+    g.fillStyle = 'rgba(190, 215, 245, 0.55)';
+    for (let i = 0; i < 170; i++) {
+      const sx = hash(i * 2.3 + 7) * (W + 160) - 20, sp = 230 + hash(i * 8.7) * 90, y = ((hash(i * 4.1) * 270 + t * sp) % 270) - 60, x = sx - (y + 60) * 0.7;
+      g.fillRect(Math.round(x), Math.round(y), 1, 1); g.fillRect(Math.round(x) - 1, Math.round(y) + 1, 1, 2); g.fillRect(Math.round(x) - 2, Math.round(y) + 3, 1, 2);
+    }
+    for (let i = 0; i < 30; i++) {
+      const ph = (t * 2.2 + hash(i * 2.9)) % 1, x = 30 + hash(i * 11.3) * 270, y = 50 + hash(i * 6.1) * 134;
+      if (splashOk && !splashOk(x, y)) continue;
+      g.globalAlpha = 1 - ph; R(g, x - ph * 3, y, 1 + Math.round(ph * 5), 1, '#c8e4ff'); g.globalAlpha = 1;
+    }
+    for (let i = 0; i < 6; i++) {                                                                 // lá, khăn giấy bay
+      const sp = 90 + hash(i * 3.3) * 70, x = W + 20 - ((t * sp + hash(i) * 400) % (W + 60)), y = 50 + hash(i * 7.7) * 120 + Math.sin(t * 6 + i) * 6;
+      if (i % 3) { R(g, x, y, 3, 1, '#6aa84a'); R(g, x + 1, y + 1, 2, 1, '#4f8a3a'); } else { R(g, x, y, 3, 2, '#f4f0ea'); R(g, x + 2, y + 1, 1, 1, '#c8c0b8'); }
+    }
+  }
+  // Tia chớp trên trời phố (x gốc trên)
+  function bolt(g, x) {
+    let px = x, py = -OY - 30;
+    g.fillStyle = '#f4f8ff';
+    while (py < 26) { const nx = px + Math.round((hash(px * 3 + py) - 0.5) * 8), ny = py + 4; for (let k = 0; k < 4; k++) g.fillRect(Math.round(px + (nx - px) * k / 4), py + k, 1, 1); px = nx; py = ny; }
+  }
+
   DTC.CantinRoofArt = { W, H, OY, FLOOR_Y, BOT, room, sky, train, lift, bulbs, lamp, ledge, stool, table, chair, chairBack, drink, dirty,
-    strings, lantern, neon, screen, beam, notes, smoke, umbrellaShut, umbrellaOpen, awning, glassRoof, rain, preview, DECK_LIGHTS, SCREEN, STRINGS };
+    strings, lantern, neon, screen, beam, notes, smoke, umbrellaShut, umbrellaOpen, awning, glassRoof, rain, preview, DECK_LIGHTS, SCREEN, STRINGS,
+    partyBanner, balloons, heart, arch, storm, bolt };
 })();

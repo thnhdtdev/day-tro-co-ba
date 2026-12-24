@@ -447,6 +447,32 @@ DTC.data.cantin = {
       bong: ['Vào! Vàooo!', 'Sút đi!', 'Trọng tài mù hả trời!'],
       hat: ['Ca sĩ hát hay quá.', 'Bài này hay nè.'],
       gan: ['Ồn quá, nói chuyện không nghe.'],
+      tiec: ['Cụng ly nào!', 'Sếp mời, uống tới bến!', 'Chúc mừng công ty!', 'Năm nay thưởng Tết to nha!'],
+      tiecCham: ['Nước đâu em ơi?', 'Gọi nãy giờ chưa thấy lên!', 'Sếp khát rồi kìa…', 'Ly đâu? Cụng bằng tay hả?'],
+      bao: ['Gió mạnh quá trời!', 'Bão thật rồi, về thôi.', 'Bay cái khăn giấy rồi!'],
+    },
+    // ----- Tình huống sân thượng (Bước D, data/situations.js rt-…, js/systems/cantin-roof.js sitOwn). Cần sân thượng sửa xong ít nhất months tháng. -----
+    //   Hiệu ứng tạm (CantinRoof.mod, state.cantin.roof.mods): rate × khách, shut đóng tối đó, party bao trọn, storm bão; names = tên hiện ở bảng.
+    sits: {
+      months: 1,
+      names: { tiec: 'Công ty bao trọn sân thượng', tiecQuen: 'Công ty khen, rủ nhau lên', cauHon: 'Clip cầu hôn trên mạng', cauHonNhe: 'Có người kể chuyện cầu hôn',
+        yenLang: 'Tắt loa sau 22h', phat: 'Ban quản lý dán thông báo ồn', baoDong: 'Đóng cửa tránh bão', bao: 'Bão: mưa to gió lớn', leoVideo: 'Video của anh Leo', leoNgan: 'Clip ngắn của anh Leo' },
+      // rt-bao-tiec: công ty bao trọn tối mai. Tiền = seat × số chỗ ngồi (ít nhất min), vốn costK phần. Đủ tay (hands): mình đứng sân thượng tối đó = 2,
+      //   mỗi người làm sân thượng đi làm = 1, thuê người phụ tạm temp (+tempHands). Thiếu tay: 1 tay trả fail[1], 0 tay fail[0] (công ty huỷ, chê).
+      //   Êm thì khen, quen: khách × quen quenDays ngày. Khách lẻ tối đó không lên được.
+      tiec: { meT: 2.5, seat: 380000, min: 6000000, costK: 0.32, temp: 800000, tempHands: 2, hands: 2, fail: [0, 0.7], quen: 1.15, quenDays: 10 },
+      // rt-cau-hon: mượn góc sân thượng cầu hôn tối nay. Trang trí (deco tốn, thu decoPay): thành p = base + perDen × cấp đèn + perCay × cấp cây (tối đa max);
+      //   thành thì clip lan trên mạng: khách × viral viralDays ngày (từ mai), khen. Không trang trí (plain, thu plainPay): p = plainP, khách × plainViral.
+      cauHon: { deco: 1200000, decoPay: 3500000, base: 0.55, perDen: 0.1, perCay: 0.05, max: 0.95, viral: 1.25, viralDays: 10, plainPay: 500000, plainP: 0.5, plainViral: 1.08, plainDays: 5 },
+      // rt-on: chung cư bên cạnh phàn nàn ồn (cần loa cột / máy chiếu, chưa cách âm, chưa hứa yên lặng). Tắt loa sau quietFrom: khách sau giờ đó × quietMul (mãi mãi).
+      //   Vách kính cách âm wall (hết bị phàn nàn). Kệ: fineP bị phạt fine + buộc tắt loa, khách × fineRate fineDays ngày.
+      on: { quietFrom: 22, quietMul: 0.85, wall: 8000000, fineP: 0.5, fine: 3000000, fineRate: 0.85, fineDays: 7 },
+      // rt-bao: tin bão tối mai (tháng months). Đóng: nghỉ tối đó. Ràng đồ (rope tốn): vẫn mở, khách × rate[cấp mái che], hư đồ hurtP[0] sửa hurt[0].
+      //   Kệ: khách như trên, hư hurtP[1] sửa hurt[1]. Mái kính (mái che cấp 3) chắc chắn: hư × glassHurt.
+      bao: { months: [6, 7, 8, 9, 10], rope: 400000, rate: [0.25, 0.3, 0.45, 0.75], hurtP: [0.2, 0.6], hurt: [4000000, 8000000], glassHurt: 0.2 },
+      // rt-leo-video: anh Leo (người thuê dãy Phố TT) quay vlog sân thượng (cần nâng ít nhất minUp cấp). Quay: đãi treat, khách × (base + up × phần cấp đã nâng) days ngày,
+      //   Leo vui +happy. Thu phí fee: khách × feeMul feeDays ngày, Leo −. Mỗi tháng hỏi một lần, cách every tháng.
+      leo: { minUp: 4, treat: 300000, base: 1.1, up: 0.35, days: 14, fee: 1000000, feeMul: 1.06, feeDays: 7, every: 6 },
     },
   },
 };

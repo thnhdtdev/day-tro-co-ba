@@ -61,6 +61,7 @@
 //                        &chuoi: Mây Coffee đã là quán chuỗi (Bước 7E2; =km đang tuần mua 1 tặng 1) · &tinhcantin=barista (tự có barista Giỏi) | mua (sao 4,2) | leo (anh Leo ở dãy, hỏi menu) | leocham (chấm điểm) ·
 //                        &viecquan=qc-so | 4: việc ở quán (Bước 8A) bắt đầu từ việc đó (các việc trước coi như đã nhận) ·
 //                        &santoi: sân thượng tối đã sửa xong, đứng trên sân thượng 18h (=hoi chị Trâm hỏi thuê liền · =xay đang sửa · =duoi đứng trong căn tin); &cantinkhach=n khách lên liền
+//                        &tinhroof=tiec | cauhon | on | bao | leo: tình huống sân thượng hiện liền (Bước D) · =tiecdem / baodem / cauhondem: tối nay đang có tiệc / bão / cầu hôn
 //                        &roofnguoi=bar,phuc,nuong | 1 | gioi | tap | xin: người làm sân thượng (Bước C; &roofmet=80 mệt sẵn) · &caproof=max | 2 | ban:3,mai:2: cấp đồ sân thượng (Bước B) · &roofmua=18.3: tối nay mưa từ giờ đó · &roofbong: tối nay có trận bóng
 //                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
@@ -162,7 +163,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -240,6 +241,7 @@
       cantinmet: q.has('cantinmet') ? +(q.get('cantinmet') || 80) : null,
       tinhcantin: q.get('tinhcantin'),
       santoi: q.has('santoi') ? q.get('santoi') || 'co' : null,
+      tinhroof: q.get('tinhroof'),
       caproof: q.has('caproof') ? q.get('caproof') || 'max' : null,
       roofmua: q.has('roofmua') ? q.get('roofmua') || '18.3' : null,
       roofbong: q.has('roofbong'),
@@ -933,6 +935,26 @@
               if (s.time.day % 7 === C.data.staff.roofOff) s.time.day++;                       // khỏi rơi vào thứ Hai người làm nghỉ
               for (const id of ids) { const c = H.debugAdd('v-r' + id, v === 'gioi' ? 3 : v === 'tap' ? 0 : 1); if (c && v !== 'xin') H.take(c.pid); }
               if (p.roofmet != null) for (const w of Object.values(x.staff.list)) if (w.roof) w.tired = p.roofmet;
+            }
+            if (p.tinhroof && r.built) {              // &tinhroof=tiec | cauhon | on | bao | leo (Bước D) · =tiecdem / baodem / cauhondem: tối nay đang có chuyện
+              const v = p.tinhroof, d0 = RF.dayNo;
+              r.since = Math.min(r.since, s.time.m - 2);
+              if (v === 'on' && RF.lv('loa') < 2 && !RF.lv('chieu')) r.up.loa = 2;
+              if (v === 'tiecdem') { r.party = { d: d0, pay: RF.partyPay, cost: Math.round(RF.partyPay * 0.32 / 10000) * 10000, temp: 0 }; r.mods = [{ id: 'tiec', name: 'Công ty bao trọn', from: d0, until: d0, party: true, rate: 0 }]; }
+              else if (v === 'baodem') { r.storm = { d: d0, p: 0.6, hurt: 8000000 }; r.mods = [{ id: 'bao', name: 'Bão', from: d0, until: d0, storm: true, rate: 0.25 / RF.rainMulFor(RF.lv('mai')) }]; RF.rollRain(); }
+              else if (v === 'cauhondem') r.cauHon = d0;
+              else if (v === 'leo') setTimeout(() => {
+                let t = DTC.Tenants.list().find(o => o.special && o.special.id === 'leo');
+                if (!t) { const vv = DTC.Viewing.addSpecial(DTC.Specials.data('leo')); if (vv) { DTC.Viewing.accept(vv, vv.room, DTC.House.fairPrice(vv.room), true); t = DTC.Tenants.list().find(o => o.special && o.special.id === 'leo'); } }
+                if (t) t.since = s.time.m - 2;
+                for (const it of RF.data.up) if (RF.upCount < RF.data.sits.leo.minUp) r.up[it.id] = Math.max(r.up[it.id] || 0, 1);
+                r.leoM = null;
+                RF.leoCheck();
+              }, 700);
+              else {
+                const id = { tiec: 'rt-bao-tiec', cauhon: 'rt-cau-hon', on: 'rt-on', bao: 'rt-bao' }[v] || v;
+                setTimeout(() => DTC.Situations.schedule(id, null, null, s.time.day + s.time.t + 0.03), 900);
+              }
             }
           }
           if (p.cantin !== 'ngoai') setTimeout(() => {
