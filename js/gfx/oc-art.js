@@ -8,6 +8,9 @@
 //   cover(g) · stack(g, L): lúc dọn hàng · xeParked(g, lv): xe đẩy phụ đậu cạnh nhà bên · batPosts(g, lv): cột khung bạt sát bó vỉa
 //   table(g, x, y, L) · umbrella(g, x, y, i) · stool(g, x, y, P, L) · sit(...) · plate(g, x, y, it, k) · cans(g, x, y, n) · shells · ground
 //   readyPlates(g, list, t) · poles(g, lv) · bulbs(g, t, lit, lv) · night(g, d, lit, t, L) · rain(g, t, lv) · moto(...)
+//   Bước 5 (tình huống): candle (nến trong lon bia cắt đôi) · tv (TV cô Tư trên ghế nhựa, trận bóng nhấp nháy) · xeDao (xe ốc dạo bán rẻ, dù cam, bảng 25K)
+//     · loaKeo (loa kẹo kéo khách mang, đèn viền đổi màu) · homework (tập vở + dĩa cơm của bé vé số) · hungPan (cái chảo gang treo trước Trọ Xanh khi đóng quán)
+//     · night(…, candles): mất điện thắp nến thì tối hơn, mỗi bàn một quầng sáng chập chờn
 //   preview(id, lv) : hình nhỏ cho bảng nâng cấp · outside(g, x, gy, w, o) : quán nhỏ trên cảnh hẻm 47 / Trọ Xanh (o.L cấp)
 // Đồ vẽ bằng bộ vẽ chung có viền của js/gfx/cafe-art.js (DTC.CafeArt.kit).
 (function () {
@@ -764,34 +767,38 @@
       R(g, x - 3, y - 1, 7, 2, '#5a4a3a');
     }
   }
-  function bulbs(g, t, lit, lv = 1) {
-    const P = bulbPts(lv);
+  //   dim (Bước 5): cúp điện ban đêm, bóng tắt chìm vào bóng tối (0..1)
+  //   hide [x0, y0, x1, y1]: chỗ dây đi sau lưng đồ đặt thêm (TV bóng đá), không vẽ dây / bóng trong khung đó
+  function bulbs(g, t, lit, lv = 1, dim = 0, hide = null) {
+    const P = bulbPts(lv), dk = dim > 0.3, hid = (x, y) => hide && x >= hide[0] - 4 && x <= hide[2] + 4 && y >= hide[1] - 9 && y <= hide[3] + 2;
     g.fillStyle = '#2b2b33';
     for (const s of strOf(lv)) {
       const len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]), n = Math.ceil(len / 2);
-      for (let i = 0; i <= n; i++) { const k = i / n; g.fillRect(Math.round(s.a[0] + (s.b[0] - s.a[0]) * k), Math.round(s.a[1] + (s.b[1] - s.a[1]) * k + Math.sin(k * Math.PI) * s.sag), 1, 1); }
+      for (let i = 0; i <= n; i++) { const k = i / n, px = Math.round(s.a[0] + (s.b[0] - s.a[0]) * k), py = Math.round(s.a[1] + (s.b[1] - s.a[1]) * k + Math.sin(k * Math.PI) * s.sag); if (!(hide && px >= hide[0] && px <= hide[2] && py >= hide[1] && py <= hide[3])) g.fillRect(px, py, 1, 1); }
     }
     P.forEach(([x, y], i) => {
+      if (hid(x, y)) return;
       const on = lit && !(Math.floor(t * 3 + i * 7) % 23 === 0);
       if (lv >= 2 && i % 3 === 1) {                                          // đèn lồng đỏ: chóp vàng, thân đỏ có gân, tua
         x = Math.round(x); y = Math.round(y);
         R(g, x - 1, y - 2, 3, 1, '#c8a040');
-        R(g, x - 3, y - 1, 7, 6, '#5a1a14'); R(g, x - 2, y - 1, 5, 6, on ? '#f0503a' : '#b8302a'); R(g, x - 3, y, 1, 4, on ? '#d8402a' : '#8a2a20');
-        R(g, x - 1, y, 1, 4, on ? '#ffb08a' : '#d85a4a'); R(g, x + 1, y - 1, 1, 6, on ? '#c8302a' : '#8a2020');
+        R(g, x - 3, y - 1, 7, 6, dk ? '#2a0e0c' : '#5a1a14'); R(g, x - 2, y - 1, 5, 6, on ? '#f0503a' : dk ? '#5a1e1a' : '#b8302a'); R(g, x - 3, y, 1, 4, on ? '#d8402a' : dk ? '#4a1814' : '#8a2a20');
+        R(g, x - 1, y, 1, 4, on ? '#ffb08a' : dk ? '#6a2a22' : '#d85a4a'); R(g, x + 1, y - 1, 1, 6, on ? '#c8302a' : dk ? '#3a1210' : '#8a2020');
         R(g, x - 2, y + 5, 5, 1, '#c8a040'); R(g, x, y + 6, 1, 2, '#e8c04a');
         return;
       }
       R(g, x - 1, y - 2, 3, 1, '#3a3a40');
       const warm = lv === 0;
-      R(g, x - 1, y - 1, 3, 3, on ? (warm ? '#ffd58a' : '#ffe9a0') : '#d8d4c4'); R(g, x, y - 1, 1, 1, on ? '#ffffff' : '#f0ece0');
+      R(g, x - 1, y - 1, 3, 3, on ? (warm ? '#ffd58a' : '#ffe9a0') : dk ? '#4e4c4a' : '#d8d4c4'); R(g, x, y - 1, 1, 1, on ? '#ffffff' : dk ? '#6a6862' : '#f0ece0');
     });
   }
   // Phủ tối buổi tối: chừa vùng sáng quanh bóng đèn, bếp, lò, tủ bia, bể có đèn, neon
   let maskCv = null, maskKey = '';
   //   extra: [[x, y]] chỗ sáng thêm (Bước 4: đèn sạc trên bàn dưới lòng hẻm)
-  function night(g, d, lit, t, L, extra = []) {
+  function night(g, d, lit, t, L, extra = [], candles = null) {
     if (d <= 0.02) return;
     const dl = lvOf(L, 'den'), P = bulbPts(dl);
+    if (candles) { nightCandles(g, d, t, candles); return; }   // Bước 5: mất điện, chỉ còn nến
     const key = Math.round(d * 20) + '|' + lit + '|' + KEYS.concat(['be']).map(k => lvOf(L, k)).join('') + '|' + extra.map(e => e.join(',')).join(';');
     if (!maskCv || maskKey !== key) {
       maskKey = key;
@@ -1021,6 +1028,138 @@
     g.globalAlpha = 1;
   }
 
+  // ---------- Bước 5: đồ theo tình huống ----------
+  // Mất điện: tối hơn đêm thường (0,74), mỗi nến một quầng ấm, lửa bếp gas vẫn sáng. Mặt nạ vẽ lại theo vị trí nến (không theo thời gian), ánh lửa chập chờn vẽ mỗi khung
+  let candleCv = null, candleKey = '';
+  function nightCandles(g, d, t, pts) {
+    const key = Math.round(d * 20) + '|' + pts.map(e => e.join(',')).join(';');
+    if (!candleCv || candleKey !== key) {
+      candleKey = key;
+      candleCv = candleCv || document.createElement('canvas'); candleCv.width = W; candleCv.height = BOT - TOP;
+      const m = candleCv.getContext('2d');
+      m.clearRect(0, 0, W, BOT - TOP);
+      m.fillStyle = 'rgba(8, 10, 30, ' + Math.min(0.84, 0.9 * d).toFixed(3) + ')'; m.fillRect(0, 0, W, BOT - TOP);
+      m.globalCompositeOperation = 'destination-out';
+      const hole = (x, y, r, a, sy = 1) => { m.fillStyle = 'rgba(0,0,0,' + a + ')'; for (let yy = -r; yy <= r; yy++) { const w = Math.round(Math.sqrt(r * r - yy * yy)); if (w) m.fillRect(Math.round(x - w), Math.round(y - TOP + yy * sy), w * 2, Math.max(1, Math.round(sy))); } };
+      for (const [x, y] of pts) { hole(x, y, 20, 0.14, 0.65); hole(x, y - 2, 11, 0.24, 0.7); hole(x, y - 5, 4, 0.32); }
+      hole(CART.x + 46, CART.y + 2, 14, 0.2, 0.7);                       // lửa bếp gas
+      m.globalCompositeOperation = 'source-over';
+    }
+    g.drawImage(candleCv, 0, TOP);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const [x, y] of pts) {
+      const f = 0.3 + 0.08 * Math.sin(t * 9 + x * 0.7) + 0.05 * Math.sin(t * 23 + y);
+      g.fillStyle = 'rgba(96, 52, 12, ' + (f * d).toFixed(3) + ')'; g.fillRect(Math.round(x) - 5, Math.round(y) - 9, 11, 9);
+      g.fillStyle = 'rgba(60, 30, 6, ' + (f * 0.7 * d).toFixed(3) + ')'; g.fillRect(Math.round(x) - 9, Math.round(y) - 6, 19, 8);
+    }
+    g.restore();
+  }
+  // Nến cắm trong lon bia cắt đôi: lon nhôm (viền xám sẫm, sáng trái, tối phải, vạch đỏ nhãn), sáp trắng ngà chảy, lửa vàng cam nhảy
+  function candle(g, x, y, t) {
+    x = Math.round(x); y = Math.round(y);
+    R(g, x - 3, y - 4, 6, 5, '#4a5058'); R(g, x - 2, y - 4, 4, 4, '#aeb7c0'); R(g, x - 2, y - 4, 1, 4, '#e8eef2'); R(g, x + 1, y - 4, 1, 4, '#7d8792');
+    R(g, x - 2, y - 2, 4, 1, '#c8443a'); R(g, x - 3, y - 5, 6, 1, '#d6dde3');
+    R(g, x - 1, y - 9, 2, 5, '#f4ecd8'); R(g, x - 1, y - 9, 1, 5, '#ffffff'); R(g, x + 1, y - 6, 1, 2, '#e8dcc0');   // sáp, giọt chảy
+    R(g, x, y - 10, 1, 1, '#3a2a22');                                                                             // tim nến
+    const k = Math.sin(t * 11 + x) > 0.3 ? 1 : 0;
+    R(g, x - 1 + k, y - 13, 2, 3, '#f08a2a'); R(g, x + k, y - 14, 1, 2, '#ffd166'); R(g, x, y - 12, 1, 1, '#fff6d0');
+  }
+  // TV 50 inch nhà cô Tư đặt trên bàn nhựa đỏ, dây điện kéo về phía nhà: viền đen bóng, màn hình sân cỏ xanh, cầu thủ chấm nhỏ chạy, logo tỉ số góc trên
+  function tv(g, x, y, t) {
+    x = Math.round(x); y = Math.round(y);
+    const k = K();
+    k.slab(g, x - 12, y - 4, 24, 5, 3, RED, { legs: 3 });                    // bàn nhựa đỏ thấp
+    R(g, x - 2, y - 8, 4, 4, BLK[1]); R(g, x - 6, y - 5, 12, 1, BLK[2]);     // chân đế
+    R(g, x - 17, y - 29, 34, 22, BLK[0]); R(g, x - 16, y - 28, 32, 20, BLK[2]); R(g, x - 16, y - 28, 32, 1, BLK[4]);
+    const sx = x - 15, sy = y - 27, sw = 30, sh = 17;
+    R(g, sx, sy, sw, sh, '#2f8a3e');
+    for (let i = 0; i < 3; i++) R(g, sx, sy + 3 + i * 6, sw, 2, '#37a04a');      // sọc cỏ
+    R(g, sx, sy + 8, sw, 1, '#d8f0dc'); R(g, sx + 14, sy, 1, sh, '#d8f0dc');       // vạch giữa sân
+    R(g, sx + 12, sy + 6, 5, 1, '#d8f0dc'); R(g, sx + 12, sy + 10, 5, 1, '#d8f0dc'); R(g, sx + 11, sy + 7, 1, 3, '#d8f0dc'); R(g, sx + 17, sy + 7, 1, 3, '#d8f0dc');
+    for (let i = 0; i < 6; i++) {                                                // cầu thủ hai đội chạy
+      const px = sx + 2 + ((hash(i * 3.7) * 26 + Math.sin(t * (1.1 + i * 0.2) + i) * 6 + 30) % 26), py = sy + 2 + hash(i * 5.3) * 12 + Math.cos(t * 1.4 + i) * 1.5;
+      R(g, px, py, 1, 2, i % 2 ? '#e5534b' : '#f4f1ea');
+    }
+    const bx = sx + 15 + Math.sin(t * 2.3) * 11, by = sy + 8 + Math.sin(t * 3.1) * 5; R(g, bx, by, 1, 1, '#ffffff');
+    R(g, sx + 1, sy + 1, 9, 3, '#14141a'); R(g, sx + 2, sy + 2, 3, 1, '#e5534b'); R(g, sx + 6, sy + 2, 3, 1, '#ffd166');   // bảng tỉ số
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgba(30, 70, 40, ' + (0.22 + 0.05 * Math.sin(t * 7)).toFixed(3) + ')'; g.fillRect(x - 24, y - 34, 48, 34);
+    g.restore();
+    R(g, x + 12, y - 1, 1, 1, '#2b2b33'); R(g, x + 13, y - 2, 8, 1, '#2b2b33'); R(g, x + 21, y - 12, 1, 10, '#2b2b33');   // dây điện về phía tường
+  }
+  // Xe ốc dạo bán rẻ: thùng inox nhỏ hai bánh, dù cam sọc trắng, thau ốc, bảng vàng "ỐC 25K" chữ đỏ, loa rao nhỏ
+  function xeDao(g, x, y, t) {
+    x = Math.round(x); y = Math.round(y);
+    const k = K();
+    k.shadow(g, x - 2, y + 16, 34);
+    for (const wx of [x, x + 22]) { R(g, wx, y + 11, 6, 6, BLK[0]); R(g, wx + 1, y + 12, 4, 4, BLK[2]); R(g, wx + 2, y + 13, 2, 2, '#8a8a96'); }
+    k.slab(g, x - 1, y + 1, 30, 7, 5, INOX, { legs: 0, shadow: false });
+    R(g, x + 2, y - 1, 10, 3, '#8aa8b8'); R(g, x + 3, y - 1, 8, 1, '#b8d4e0'); R(g, x + 4, y, 2, 1, '#c8743a'); R(g, x + 8, y, 2, 1, '#e8d8b8');   // thau ốc
+    R(g, x + 14, y - 2, 12, 4, BLK[1]); R(g, x + 15, y - 3, 10, 1, BLK[3]);                                       // bếp than nhỏ
+    if (Math.floor(t * 8) % 2) R(g, x + 18, y - 1, 3, 1, '#f08a2a');
+    for (let i = 0; i < 2; i++) { const p = (t * 0.5 + i * 0.5) % 1; g.globalAlpha = (1 - p) * 0.45; R(g, x + 19 + Math.sin(t + i) * 2, y - 6 - p * 14, 3, 2, '#e8e8e4'); g.globalAlpha = 1; }
+    R(g, x + 28, y + 2, 1, 14, '#8a9098');                                                                         // cán dù
+    for (let j = -14; j <= 14; j++) { const c = (j + 14) % 6 < 3 ? '#e8742a' : '#f6efe6'; R(g, x + 28 + j, y - 13 + Math.round(Math.abs(j) / 4), 1, 2, c); }
+    R(g, x + 14, y - 12, 1, 1, '#7a2e10'); R(g, x + 42, y - 12, 1, 1, '#7a2e10');
+    R(g, x + 3, y + 8, 22, 7, '#8a2f2a'); R(g, x + 4, y + 9, 20, 5, '#ffd166'); R(g, x + 4, y + 9, 20, 1, '#fff0b0');
+    g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8302a'; g.fillText('ỐC 25K', x + 14, y + 13.5);
+    R(g, x - 3, y - 5, 4, 3, '#d8dde3'); R(g, x - 4, y - 4, 1, 1, '#9aa3ad'); R(g, x - 1, y - 2, 1, 3, INOX[1]);   // loa rao
+  }
+  // Loa kẹo kéo khách mang theo: thùng đen có tay kéo, hai loa tròn, viền đèn LED đổi màu theo nhịp
+  function loaKeo(g, x, y, t) {
+    x = Math.round(x); y = Math.round(y);
+    const k = K();
+    k.shadow(g, x - 6, y, 13);
+    R(g, x - 6, y - 20, 13, 20, BLK[0]); R(g, x - 5, y - 19, 11, 18, BLK[2]); R(g, x - 5, y - 19, 11, 1, BLK[4]); R(g, x + 5, y - 18, 1, 17, BLK[1]);
+    R(g, x - 3, y - 25, 1, 5, '#8a9098'); R(g, x + 3, y - 25, 1, 5, '#8a9098'); R(g, x - 3, y - 26, 7, 1, '#d6dde3');   // tay kéo
+    const pulse = 0.5 + 0.5 * Math.sin(t * 8), C = ['#ff5ab0', '#5ad0ff', '#ffd166', '#7aff8a'][Math.floor(t * 2) % 4];
+    for (const cy of [y - 15, y - 7]) {
+      R(g, x - 3, cy - 2, 7, 5, BLK[0]); R(g, x - 2, cy - 1, 5, 3, BLK[1]); R(g, x, cy, 1, 1, BLK[4]);
+      R(g, x - 4, cy - 3, 9, 1, C); R(g, x - 4, cy + 3, 9, 1, C);
+    }
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(60, 30, 70, ' + (0.2 + 0.15 * pulse).toFixed(3) + ')'; g.fillRect(x - 10, y - 24, 21, 26); g.restore();
+    R(g, x - 5, y, 2, 2, BLK[0]); R(g, x + 4, y, 2, 2, BLK[0]);                                                       // bánh xe
+  }
+  // Bé vé số ngồi bệt sát tường: ghế đẩu nhỏ làm bàn, tập vở mở (dòng kẻ xanh, chữ), cây bút, dĩa cơm trứng (nếu có), xấp vé số xanh đỏ bên cạnh
+  function homework(g, x, y, rice, giayKhen) {
+    x = Math.round(x); y = Math.round(y);
+    const k = K();
+    k.slab(g, x - 7, y - 3, 14, 5, 3, BLUE, { legs: 2 });                         // ghế đẩu xanh làm bàn
+    R(g, x - 6, y - 5, 12, 5, '#c8c0b0'); R(g, x - 5, y - 5, 5, 4, '#fbf8f0'); R(g, x + 1, y - 5, 4, 4, '#f4efe2'); R(g, x, y - 5, 1, 4, '#a8a090');
+    for (let i = 0; i < 3; i++) { R(g, x - 4, y - 4 + i, 3, 1, i === 1 ? '#5a7ab8' : '#8aa8d8'); R(g, x + 2, y - 4 + i, 2, 1, '#8aa8d8'); }
+    R(g, x + 4, y - 7, 1, 3, '#3a6ac8'); R(g, x + 4, y - 7, 1, 1, '#e8c04a');           // cây bút
+    if (rice) {                                                                          // dĩa cơm trứng bên cạnh
+      R(g, x + 9, y - 2, 9, 4, '#9aa0a8'); R(g, x + 10, y - 2, 7, 3, '#f4f6f8'); R(g, x + 11, y - 3, 4, 2, '#fbf8f0'); R(g, x + 12, y - 3, 2, 1, '#ffd166'); R(g, x + 15, y - 2, 1, 1, '#4f9a4a');
+    }
+    R(g, x - 15, y - 3, 6, 4, '#2f6a3a'); R(g, x - 14, y - 3, 4, 1, '#c8443a'); R(g, x - 14, y - 2, 4, 1, '#f4f1ea');   // xấp vé số
+    if (giayKhen) {                                                                      // giấy khen dán tường phía sau
+      R(g, x - 6, y - 36, 13, 9, '#b8862a'); R(g, x - 5, y - 35, 11, 7, '#fff6e0'); R(g, x - 4, y - 34, 9, 1, '#c8302a'); R(g, x - 3, y - 32, 7, 1, '#a89878'); R(g, x - 3, y - 30, 5, 1, '#a89878');
+      R(g, x + 3, y - 31, 2, 2, '#e8c04a');
+    }
+  }
+  // Đóng quán: cái chảo gang to treo trên móc tường trước Trọ Xanh (ngoài hẻm). gy: mặt đất chỗ quán
+  // Chảo gang chú Hai treo trên tường (quán đã đóng): móc sắt, cán dài chĩa lên, lòng chảo tròn có vành,
+  //   sáng trên trái, tối dưới phải, bóng đổ lên tường; tờ giấy dán dưới ghi "ỐC CHÚ HAI" (nét đỏ)
+  function hungPan(g, x, gy) {
+    x = Math.round(x) + 16; const y = Math.round(gy) - 34, cx = x + 5, cy = y + 15, r = 7;
+    const disc = (ox, oy, rr, col) => { for (let yy = -rr; yy <= rr; yy++) { const w = Math.round(Math.sqrt(rr * rr - yy * yy + rr * 0.6)); if (w > 0) R(g, ox - w, oy + yy, w * 2 + 1, 1, col); } };
+    g.save(); g.globalAlpha = 0.28; disc(cx + 2, cy + 2, r, '#1a1418'); R(g, cx + 1, y + 1, 2, 8, '#1a1418'); g.restore();   // bóng đổ
+    R(g, cx - 1, y - 3, 3, 1, '#4a4a52'); R(g, cx, y - 4, 1, 1, '#9a9aa2'); R(g, cx, y - 2, 1, 2, '#6a6a72');             // đinh + móc
+    R(g, cx - 1, y, 3, 9, '#241c20'); R(g, cx, y + 1, 1, 7, '#5a4a52'); R(g, cx - 1, y, 3, 1, '#3a3036');               // cán, lỗ treo
+    R(g, cx, y + 1, 1, 1, '#120c10');
+    disc(cx, cy, r, '#1a1418');                       // viền
+    disc(cx, cy, r - 1, '#3e3438');                   // vành
+    disc(cx, cy, r - 2, '#2a2226');                   // lòng chảo
+    disc(cx + 1, cy + 1, r - 4, '#221a1e');           // đáy tối dưới phải
+    R(g, cx - 4, cy - 4, 3, 1, '#7a6a72'); R(g, cx - 5, cy - 3, 1, 3, '#6a5a62'); R(g, cx - 3, cy - 2, 1, 1, '#8a7a82');   // ánh sáng trên trái
+    R(g, cx + 4, cy + 3, 1, 2, '#120c10'); R(g, cx + 2, cy + 5, 2, 1, '#120c10');
+    const py = cy + r + 3;                            // tờ giấy dán
+    R(g, cx - 6, py, 13, 6, '#c8bca0'); R(g, cx - 6, py, 13, 5, '#f4ecd8'); R(g, cx - 6, py, 1, 5, '#fffaf0');
+    R(g, cx - 4, py + 1, 9, 1, '#a8322a'); R(g, cx - 3, py + 3, 7, 1, '#c8564a');
+    R(g, cx - 6, py, 2, 1, '#d8b04a'); R(g, cx + 5, py, 2, 1, '#d8b04a');   // băng keo vàng
+  }
+
+
   DTC.OcArt = { W, TOP, BOT, WALL_Y, CURB_Y, ROAD_Y, CART, LO, DA, NEON, POSTS, room, labels, cartLive, basins, cover, table, umbrella, stool, sit, plate, cans, shells, ground,
-    readyPlates, stack, poles, bulbs, night, rain, moto, cone, lantern, book, note, loLive, loaLive, daLive, neonLive, xeParked, batPosts, preview, outside, tableStyle, RED, BLUE };
+    readyPlates, stack, poles, bulbs, night, rain, moto, cone, lantern, book, note, candle, tv, xeDao, loaKeo, homework, hungPan, loLive, loaLive, daLive, neonLive, xeParked, batPosts, preview, outside, tableStyle, RED, BLUE };
 })();

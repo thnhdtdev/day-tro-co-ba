@@ -42,6 +42,27 @@ DTC.data.looks = {
 
   // Nhân vật cố định
   people: {
+    // Quán ốc Bước 5 (tình huống oc-…): con gái chú Hai, bé bán vé số, anh xe ốc dạo, anh dân phòng, reviewer
+    conGaiHai: {
+      skin: '#e2ad84', hair: 'buoc', hairColor: '#3a2a26', top: 'so-mi', topColor: '#d98fa8',
+      bottom: 'dai', bottomColor: '#3d4a66', shoes: '#f0efe9', gear: ['dien-thoai'],
+    },
+    beVeSo: {
+      skin: '#cf9668', hair: 'buoc', hairColor: '#2e2630', top: 'thun', topColor: '#f4f1ea',
+      bottom: 'short', bottomColor: '#3d6fa8', shoes: '#d94c3d', gear: ['ba-lo'], acc: '#e8833a',
+    },
+    anhXeDao: {
+      skin: '#b57a52', hair: 'ngan', hairColor: '#2e2630', top: 'thun', topColor: '#e8833a',
+      bottom: 'dai', bottomColor: '#6b5a4a', shoes: '#3a2a22', gear: ['mu-bao-hiem'], acc: '#f2b705',
+    },
+    danPhong: {
+      skin: '#c48a5e', hair: 'ngan', hairColor: '#1f1a22', top: 'dong-phuc', topColor: '#5f7a3e',
+      bottom: 'dai', bottomColor: '#3a4a2a', shoes: '#1f1a22', gear: ['cap-tap'],
+    },
+    reviewer: {
+      skin: '#f6d5b8', hair: 'xu', hairColor: '#ef7fb8', top: 'khoac', topColor: '#2b2b33',
+      bottom: 'short', bottomColor: '#f4f1ea', shoes: '#f0efe9', gear: ['dien-thoai'],
+    },
     coBa: {
       skin: '#efc39f', hair: 'bui', hairColor: '#d6d3dc', top: 'len', topColor: '#b0444f',
       bottom: 'dai', bottomColor: '#4a3f4f', shoes: '#3a2a22', gear: [],

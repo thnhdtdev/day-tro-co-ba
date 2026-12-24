@@ -14,6 +14,8 @@
 //   Bước 4: lấn hẻm (Oc.roadTables) kê thêm bàn dưới lòng hẻm (row 2: phục vụ từ mép vỉa hè LANE2), có nón cam + đèn câu, xe máy dồn xuống sát mép dưới,
 //   chạy chậm, có chiếc bóp kèn than (tiếng quán tụt chút). Ghi sổ (Oc.tabAsk) lúc tính tiền: không có tiền bay, nổi "Ghi sổ". Karaoke: khách hát, nốt nhạc bay.
 // Lớp vẽ (place 'oc'): 10 vỉa hè vẽ sẵn · 20 bàn, ghế, người, xe máy (xếp theo y) · 40 phủ tối · 45 dây đèn · 47 mưa · 50 bong bóng, tiền bay, bảng
+// Bước 5 (tình huống): mất điện thắp nến (mỗi bàn một cây nến, dây đèn tắt), đêm bóng đá có TV cô Tư + khách la, xe ốc dạo đầu hẻm có anh bán rao,
+//   loa kẹo kéo khi karaoke mà chưa có Loa cấp 3, bé vé số ngồi làm bài sát tường (nuôi cơm), chú Hai về quê thì không vẽ chú (Oc.chuOff).
 (function () {
   const PLACE = 'oc';
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -639,12 +641,13 @@
       if (m.x < -30 || m.x > A().W + 30) motos.splice(motos.indexOf(m), 1);
     }
     // Karaoke: khách trong quán thay nhau hát, nốt nhạc bay ra từ loa
-    if (open && C.rule('nhac') === 'karaoke' && (karaT -= dt) <= 0) {
+    if (open && (C.rule('nhac') === 'karaoke' || C.modOn('kara')) && (karaT -= dt) <= 0) {   // Bước 5: bàn sinh nhật mang loa tối nay
       karaT = rr(3, 6);
       const sat = groups.filter(g => g.t && (g.state === 'eat' || g.state === 'order'));
       if (sat.length) { const g = pick(sat); if (!g.people.some(p => p.bubble)) say(pick(g.people), pick(Q().lines.karaoke), 2.4); }
       for (let i = 0; i < 2; i++) notes.push({ x: 196 + rr(-8, 14), y: 46 + rr(-4, 4), vx: rr(-6, 6), t: 1.8 + i * 0.4, c: pick(['#ffd166', '#ff8ab0', '#8ad8ff']) });
     }
+    sitTick(dt);
     for (const n of notes.slice()) { n.t -= dt; n.y -= 10 * dt; n.x += n.vx * dt; if (n.t <= 0) notes.splice(notes.indexOf(n), 1); }
     for (const b of books.slice()) { b.t -= dt; b.y -= 8 * dt; if (b.t <= 0) books.splice(books.indexOf(b), 1); }
     for (const f of floats.slice()) { f.t -= dt; f.y -= 12 * dt; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
@@ -668,7 +671,7 @@
     const L = LV();
     g.drawImage(A().room(title(), L), 0, A().TOP);
     A().labels(g, title());
-    const t = performance.now() / 1000, setup = O().setup(), lit = DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout;
+    const t = performance.now() / 1000, setup = O().setup(), lit = DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout && !O().modOn('nen');
     A().neonLive(g, t, L.den || 0, setup && lit);
     A().daLive(g, t, L.da || 0, DTC.Clock.night);
     if (setup) { A().basins(g, t, L.be || 0, basinFill(), O().usesStock ? Math.min(2, Math.ceil(O().seaOld / 8)) : 0); A().cartLive(g, t, true, stoves.chu.batch.length > 0 || stoves.bep.batch.length > 0, L.bep || 0); A().loLive(g, t, L.lo || 0, true); A().loaLive(g, t, L.loa || 0, O().open()); }
@@ -710,6 +713,8 @@
     }
     candSpots().forEach(({ c, x, y }) => list.push({ y, f: () => { DTC.Sprites.draw(g, c.look, x, y, 'left', 0, 'binh'); DTC.HireScene.badge(g, x - 3, y - 38 + Math.round(Math.sin(t * 4 + x)), !!c.known); } }));
     for (const m of motos) list.push({ y: m.y, f: () => A().moto(g, m.x, m.y, m.dir, m.c, m.rider) });
+    // Bước 5: đồ theo tình huống
+    if (setup) for (const f of sitProps(t)) list.push(f(g));
     const road = tables.filter(x => x.row === 2);              // lấn hẻm: nón giao thông hai đầu dãy bàn dưới hẻm
     if (setup && road.length) {
       const xs = road.map(x => x.x);
@@ -741,8 +746,49 @@
     if (!DTC.Hire || !DTC.Hire.ready || !O().hun) return [];
     return DTC.Hire.ocCands.map((c, i) => ({ c, x: 396 - i * 13, y: 162 }));
   }
+  // ----- Bước 5: đồ theo tình huống (TV, loa kẹo kéo, xe ốc dạo, bé vé số) → mục { y, f } để xếp theo chiều sâu -----
+  const TV = [196, 64], LOA_KEO = [244, 62], XE_DAO = [296, 166], XE_MAN = [334, 184], BE = [292, 58];
+  const beHere = () => { const v = O().st.veSo; return !!v && v.lon !== 'lam' && DTC.Clock.hour >= 18; };
+  const extraCandles = () => [[CHU[0] + 6, CHU[1] - 10]].concat(beHere() ? [[BE[0], BE[1] + 6]] : []);
+  function sitProps(t) {
+    const out = [], C = O(), p = C.st, L = LV();
+    if (C.modOn('tv')) out.push(g => ({ y: TV[1], f: () => A().tv(g, TV[0], TV[1], t) }));
+    if ((C.rule('nhac') === 'karaoke' && (L.loa || 0) < Q().nhac.karaokeLv) || C.modOn('kara')) out.push(g => ({ y: LOA_KEO[1], f: () => A().loaKeo(g, LOA_KEO[0], LOA_KEO[1], t) }));
+    if (C.modOn('xe') && C.open()) {
+      out.push(g => ({ y: XE_DAO[1] + 16, f: () => A().xeDao(g, XE_DAO[0], XE_DAO[1], t) }));
+      out.push(g => ({ y: XE_MAN[1], f: () => { DTC.Sprites.draw(g, DTC.Looks.fixed('anhXeDao'), XE_MAN[0], XE_MAN[1], 'left', 0, 'vui') } }));
+    }
+    if (beHere()) {
+      out.push(g => ({ y: BE[1], f: () => A().sit(g, DTC.Looks.fixed('beVeSo'), BE[0], BE[1], 'down', 'binh') }));
+      out.push(g => ({ y: BE[1] + 9, f: () => A().homework(g, BE[0], BE[1] + 9, true, !!p.veSo.khen) }));
+    }
+    return out;
+  }
+  const xeMan = { bubble: null, t: 2 };
+  let tvT = 2, nenT = 4;
+  function sitTick(dt) {
+    const C = O(), X = Q(), open = C.open();
+    const sat = () => groups.filter(g => g.t && (g.state === 'eat' || g.state === 'order') && !g.people.some(p => p.bubble));
+    if (open && C.modOn('tv') && (tvT -= dt) <= 0) {           // đêm bóng đá: cả quán la theo trận
+      tvT = rr(1.6, 3.5);
+      const L = sat(); if (L.length) say(pick(pick(L).people), pick(X.lines.tv), 2.2);
+    }
+    if (open && C.modOn('nen') && (nenT -= dt) <= 0) {         // ăn ốc dưới nến
+      nenT = rr(5, 9);
+      const L = sat(); if (L.length) say(pick(pick(L).people), pick(X.lines.nen), 2.6);
+    }
+    if (C.modOn('xe') && open) {                                 // anh xe ốc dạo rao, khách đi ngang chép miệng
+      if (xeMan.bubble && (xeMan.bubble.t -= dt) <= 0) xeMan.bubble = null;
+      if ((xeMan.t -= dt) <= 0) {
+        xeMan.t = rr(4, 8);
+        if (rnd() < 0.6) xeMan.bubble = { text: pick(['Ốc hút 25 ngàn nè!', 'Rẻ nè bà con ơi!', 'Sò điệp nướng mỡ hành nè!']), t: 2.4 };
+        else { const L = sat(); if (L.length) say(pick(pick(L).people), pick(X.lines.xeDao), 2.2); }
+      }
+    }
+  }
   function drawTable(g, tb, L) {
     A().table(g, tb.x, tb.y, L);
+    if (O().modOn('nen')) A().candle(g, tb.x + 2, tb.y - 1, performance.now() / 1000);
     if (tb.row === 2) A().lantern(g, tb.x - 8, tb.y - 2, DTC.Clock.night > 0.25, performance.now() / 1000);   // bàn dưới hẻm: đèn sạc
     if (tb.grp && tb.grp.drinks && tb.grp.state !== 'toSeat') A().cans(g, tb.x + 4, tb.y + 1, tb.grp.drinks);
     tb.plates.slice(-5).forEach((pl, i) => A().plate(g, tb.x - 5 + (i % 2) * 10 + (i >= 4 ? 5 : 0), tb.y - 2 + (i >= 2 ? 4 : 0) - (i >= 4 ? 2 : 0), pl.it, pl.k));
@@ -753,11 +799,13 @@
   function drawNight(g) {
     if (!DTC.state || !O().own) return;
     const d = DTC.Clock.night, lit = O().setup() && !DTC.BigEvents.blackout;
-    A().night(g, d, lit, performance.now() / 1000, LV(), tables.filter(t => t.row === 2).map(t => [t.x, t.y]));
+    const nen = O().setup() && O().modOn('nen') ? tables.map(t => [t.x + 2, t.y - 4]).concat(extraCandles()) : null;   // Bước 5: mất điện, chỉ còn nến
+    A().night(g, d, lit, performance.now() / 1000, LV(), tables.filter(t => t.row === 2).map(t => [t.x, t.y]).concat(O().modOn('tv') ? [[TV[0], TV[1] - 12]] : []), nen);   // TV bóng đá sáng màn
   }
   function drawBulbs(g) {
     if (!DTC.state || !O().own || !O().setup()) return;
-    A().bulbs(g, performance.now() / 1000, DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout, LV().den || 0);
+    const off = DTC.BigEvents.blackout || O().modOn('nen');
+    A().bulbs(g, performance.now() / 1000, DTC.Clock.night > 0.25 && !off, LV().den || 0, off ? DTC.Clock.night : 0, O().modOn('tv') ? [TV[0] - 17, TV[1] - 29, TV[0] + 17, TV[1] - 7] : null);
   }
   function drawRain(g) {
     if (!DTC.state || !O().own || !O().raining) return;
@@ -775,6 +823,7 @@
     }
     if (chu.bubble && !O().chuOff) DTC.People.drawBubble(g, chu.bubble.text, chu.x, chu.y - 30, v, placed);
     for (const m of motos) if (m.bubble) DTC.People.drawBubble(g, m.bubble.text, m.x, m.y - 26, v, placed);
+    if (xeMan.bubble && O().modOn('xe') && O().open()) DTC.People.drawBubble(g, xeMan.bubble.text, XE_MAN[0], XE_MAN[1] - 30, v, placed);
     for (const n of notes) A().note(g, n.x, n.y, n.c, Math.min(1, n.t * 1.5));
     for (const b of books) A().book(g, b.x, b.y, Math.min(1, b.t * 2));
     for (const gr of groups) {

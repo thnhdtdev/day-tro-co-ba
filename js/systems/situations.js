@@ -60,7 +60,8 @@
     if (sit.quan && !(DTC.Quan && DTC.Quan.sitOk(sit))) return false;
     if (sit.lau && !(DTC.QuanLau && DTC.QuanLau.sitOk(sit))) return false;   // lầu ở ghép trên quán cơm KCN (Bước 4)
     if (sit.cafe && !(DTC.Cafe && DTC.Cafe.sitOk(sit))) return false;
-    if (sit.cantin && !(DTC.Cantin && DTC.Cantin.sitOk(sit))) return false;   // căn tin Phố TT (Bước 7E1): đã thuê, máy pha, chưa có hợp đồng…   // cà phê sách Làng ĐH (Bước 6D2): đã sang quán, mùa thi, còn giữ kệ…   // quán theo khu (KICH-BAN-QUAN.md): đã sang quán đủ quanMonths tháng, chuyện chị Lụa…
+    if (sit.cantin && !(DTC.Cantin && DTC.Cantin.sitOk(sit))) return false;
+    if (sit.oc && !(DTC.Oc && DTC.Oc.sitOk(sit))) return false;     // quán ốc chú Hai (Bước 5): đang hùn, đứng hẻm 47 / Trọ Xanh, có người dính chuyện…   // căn tin Phố TT (Bước 7E1): đã thuê, máy pha, chưa có hợp đồng…   // cà phê sách Làng ĐH (Bước 6D2): đã sang quán, mùa thi, còn giữ kệ…   // quán theo khu (KICH-BAN-QUAN.md): đã sang quán đủ quanMonths tháng, chuyện chị Lụa…
     if (sit.skipIfGuard && DTC.Upkeep.guards(sit.skipIfGuard)) return false;
     if (sit.unlock && !DTC.Chapters.has(sit.unlock)) return false;
     if (sit.hoodBelow != null && !(DTC.Hood.on && DTC.Hood.rep < sit.hoodBelow)) return false;
@@ -242,7 +243,7 @@
     pick(pool, n, from, prop) {
       const sit = S(), days = sit.queue.filter(q => q.prop === prop).map(q => Math.floor(q.at));
       while (n-- > 0 && pool.length) {
-        const w = pool.map(x => (typeof x.weight === 'function' ? x.weight() : x.weight) || 1);   // weight hàm: tuỳ lúc (lầu: khoá cửa thì ít mất đồ)
+        const w = pool.map(x => x.oc && DTC.Oc ? DTC.Oc.weight(x) : (typeof x.weight === 'function' ? x.weight() : x.weight) || 1);   // quán ốc: Oc.weight   // weight hàm: tuỳ lúc (lầu: khoá cửa thì ít mất đồ)
         let r = U.random() * w.reduce((a, b) => a + b, 0), i = 0;
         for (; i < pool.length; i++) { r -= w[i]; if (r <= 0) break; }
         const pick = pool.splice(Math.min(i, pool.length - 1), 1)[0];
@@ -251,7 +252,8 @@
         for (let k = 0; k < 10; k++) { day = U.int(lo, 27); if (!days.some(d => Math.abs(d - day) < 3)) break; }
         if (pick.cantin && !pick.rooftop && DTC.Cantin) while (DTC.Cantin.weekend(day)) day = day >= 26 ? day - 1 : day + 1;   // căn tin: cuối tuần toà vắng, dời qua ngày thường
         days.push(day);
-        sit.queue.push(tag({ key: newKey(), id: pick.id, at: day + U.rand(0.15, 0.6) }, prop));
+        const at = pick.dayAt || [0.15, 0.6];                         // dayAt: phần ngày xảy ra (quán ốc: lúc vừa dọn hàng 17h–18h30)
+        sit.queue.push(tag({ key: newKey(), id: pick.id, at: day + U.rand(at[0], at[1]) }, prop));
       }
     },
 

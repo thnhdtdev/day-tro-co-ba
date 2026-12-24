@@ -809,6 +809,120 @@ DTC.data.situations = [
       { label: 'Để em tính đã', lazy: true, effects: [{ oc: 'sonCho' }], result: 'Anh Sơn: “Ừ, tính đi, tháng sau anh hỏi lại.”' },
     ],
   },
+  // ----- Quán ốc Bước 5: 12 tình huống (KICH-BAN-QUAN-OC.md mục 11). `oc: khoá` → js/systems/oc.js sitOk (chỉ khi hùn, đứng hẻm 47 / Trọ Xanh) và chọn người dính chuyện
+  //   lúc xảy ra (still); chữ {oc:nguAi} {oc:banA} {oc:banB} {oc:tinhA} {oc:tinhB} {oc:bungAi}; face 'oc' = chân dung người dính chuyện. Hệ quả { oc: … } ở Oc.sitOwn, số ở data/oc.js sits.
+  //   dayAt: xảy ra lúc quán vừa dọn (17h–18h30). Tối nay quán nghỉ thì thôi.
+  {
+    id: 'oc-mat-ngu', oc: 'matNgu', face: 'oc', still: 'Oc', cooldown: 3, dayAt: [0.61, 0.69], title: 'Bác mất ngủ vì quán ốc', who: 'none', deadline: 2,
+    say: '{oc:nguAi} mặc bộ đồ ngủ sọc, cầm cây quạt nan ra tận bàn ốc: “Tối qua tui nằm đếm được 214 tiếng hút ốc rồi đó! Còn tiếng xe, tiếng cụng ly. Già rồi, ngủ không được là bệnh liền.”',
+    choices: [
+      { label: 'Đóng cửa 22h một tuần', effects: [{ oc: 'nguSom' }], result: 'Chú Hai gãi đầu: “Ờ, tuần này dọn sớm cho bác ngủ.” {oc:nguAi} gật gù đi vô: “Vậy mới là hàng xóm.”' },
+      { label: 'Tặng bác nút bịt tai', cost: 100000, effects: [{ oc: 'nguNut' }], result: '' },
+      { label: 'Mời bác dĩa nghêu', lazy: true, effects: [{ oc: 'nguNgheu' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-chung-ban', oc: 'chungBan', face: 'oc', still: 'Oc', cooldown: 3, dayAt: [0.64, 0.72], title: 'Còn đúng một bàn', who: 'none', deadline: 1,
+    say: 'Quán kín bàn. {oc:banA} với {oc:banB} cùng tới một lúc, mà hai người đang không nhìn mặt nhau. Còn đúng một bàn trống. Hai người đứng hai bên, liếc nhau, chờ coi chủ trọ xếp sao.',
+    choices: [
+      { label: 'Cho ngồi chung luôn', effects: [{ oc: 'banChung' }], result: '' },
+      { label: 'Kê thêm cái bàn nhựa', lazy: true, effects: [{ oc: 'banKe' }], result: 'Chú Hai lôi thêm cái bàn nhựa trong nhà ra, kê sát cột điện. Mỗi người một bàn, quay lưng vô nhau mà ăn. Êm chuyện.' },
+      { label: 'Để chú Hai xử', effects: [{ oc: 'banThi' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-to-tinh', oc: 'toTinh', face: 'oc', still: 'Oc', cooldown: 4, dayAt: [0.61, 0.68], title: 'Tỏ tình bằng dĩa ốc', who: 'none', deadline: 2,
+    say: '{oc:tinhA} lén kéo chú Hai ra sau xe đẩy, mặt đỏ lựng: “Tối nay con rủ {oc:tinhB} ra ăn ốc. Chú xếp vỏ ốc thành trái tim giùm con nha.” Chú Hai gãi đầu: “Chú xếp ra hình cái chảo, mà thôi, tấm lòng là chính.”',
+    choices: [
+      { label: 'Phụ một tay: bông, nến, nhạc', cost: 200000, effects: [{ oc: 'tinhGiup' }], result: '' },
+      { label: 'Kệ tụi nhỏ', lazy: true, effects: [{ oc: 'tinhKe' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-karaoke', oc: 'karaoke', still: 'Oc', cooldown: 3, dayAt: [0.64, 0.72], title: 'Dàn karaoke kẹo kéo', who: 'none', deadline: 1,
+    say: 'Bàn 6 là nhóm bạn mừng sinh nhật, xách theo cái loa kẹo kéo với hai cây mic: “Chú Hai ơi, cho tụi con hát vài bài nha! Tụi con gọi thêm ốc, thêm bia liền.”',
+    choices: [
+      { label: 'Cho hát tới 21h30', effects: [{ oc: 'karaSom' }], result: '' },
+      { label: 'Cho hát thả ga', effects: [{ oc: 'karaTha' }], result: '' },
+      { label: 'Không, quán chỉ có ốc được kêu thôi', lazy: true, effects: [{ oc: 'karaKhong' }], result: 'Chú Hai cười: “Quán này chỉ có ốc được kêu thôi con.” Nhóm bạn tiu nghỉu cất loa, mà vẫn gọi thêm dĩa sò.' },
+    ],
+  },
+  {
+    id: 'oc-review', oc: 'review', face: 'reviewer', still: 'Oc', cooldown: 6, dayAt: [0.62, 0.7], title: 'Reviewer ghé quán', who: 'none', deadline: 1,
+    say: 'Một bạn tóc hồng dựng điện thoại lên giá, nói vô camera: “Hôm nay mình review quán ốc vỉa hè trước một dãy trọ nè cả nhà!” Chú Hai lén hỏi: “Đứa nhỏ này nổi lắm hả con?” Coi bộ nhiều người theo dõi thiệt.',
+    choices: [
+      { label: 'Đãi bạn một bữa', cost: 300000, effects: [{ oc: 'reviewDai' }], result: '' },
+      { label: 'Tính tiền bình thường', lazy: true, effects: [{ oc: 'reviewThuong' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-dau-bung', oc: 'dauBung', face: 'oc', still: 'Oc', cooldown: 4, dayAt: [0.6, 0.66], title: 'Khách kêu đau bụng', who: 'none', deadline: 1,
+    say: '{oc:bungAi} ôm bụng ra tận xe đẩy: “Tối qua ăn dĩa sò xong về nằm muốn xỉu luôn chú ơi. Chắc ốc không tươi rồi.” Mấy bàn kế bên nghe thấy, ngưng đũa.',
+    choices: [
+      { label: 'Xin lỗi, trả tiền thuốc', cost: 500000, lazy: true, effects: [{ oc: 'bungXinLoi' }], result: '' },
+      { label: 'Cãi: “Ốc quán tui tươi mà!”', effects: [{ oc: 'bungCai' }], result: '' },
+      { label: 'Nghỉ tối nay, rửa bếp, đổi mối ốc', effects: [{ oc: 'bungRua' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-ve-so', oc: 'veSo', face: 'beVeSo', still: 'Oc', once: true, dayAt: [0.66, 0.74], title: 'Đứa nhỏ bán vé số', who: 'none', deadline: 2,
+    say: 'Tối nào cũng có một bé gái ôm xấp vé số ghé quán. Bán xong, bé ngồi bệt ở góc vỉa hè, mở tập ra làm bài nhờ ánh đèn quán. Chú Hai nhìn hoài, rồi quay qua hỏi nhỏ: “Hay mình nuôi nó bữa cơm tối hen con?”',
+    choices: [
+      { label: 'Nấu cho bé dĩa cơm mỗi tối', effects: [{ oc: 'veNuoi' }], result: 'Chú Hai đơm dĩa cơm có miếng trứng, để cạnh cuốn tập: “Ăn đi rồi học, con.” Bé ngước lên, cười. Cả hẻm biết chuyện, ai cũng quý quán.' },
+      { label: 'Mua hết xấp vé số', lazy: true, effects: [{ oc: 'veMua' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-ve-so-lon', oc: 'veLon', face: 'beVeSo', still: 'Oc', scheduled: true, title: 'Bé {oc:be} xin phụ quán', who: 'none', deadline: 3,
+    say: 'Bé {oc:be} giờ cao hơn chiếc xe đẩy, cột tóc gọn, đứng xoắn vạt áo: “Con lên lớp 11 rồi. Tối con phụ quán dọn bàn được không chú? Con học xong mới ra, không bỏ bài đâu.” Chú Hai quay đi, lau cái chảo hoài không xong.',
+    choices: [
+      { label: 'Nhận bé phụ dọn rửa', effects: [{ oc: 'veNhan' }], result: 'Bé {oc:be} đeo tạp dề xanh, dọn bàn nhanh như sóc. Khách quen ai cũng hỏi thăm: “Bé vé số hồi đó đó hả? Lớn dữ!”' },
+      { label: 'Để bé lo học', lazy: true, effects: [{ oc: 'veHoc' }], result: 'Chú Hai xoa đầu bé: “Học đi con, quán có chú lo.” Bé vẫn ghé ăn cơm tối, kể chuyện trường lớp.' },
+    ],
+  },
+  {
+    id: 'oc-con-gai', oc: 'conGai', face: 'conGaiHai', still: 'Oc', scheduled: true, title: 'Con gái chú Hai lên đón', who: 'none', deadline: 3,
+    say: 'Một chị mặc áo sơ mi hồng xách vali đứng trước quán: “Ba già rồi, về đi ba. Ở quê con xây cái nhà rồi, có phòng cho ba.” Chú Hai đứng im, nhìn cái chảo, nhìn bàn ghế, rồi nhìn qua mình.{oc:conGaiNote}',
+    choices: [
+      { label: 'Xin cho chú ở lại {oc:conGaiCan}', effects: [{ oc: 'giuChu' }], result: '' },
+      { label: 'Để chú về, con giữ quán', effects: [{ oc: 'chuVe' }], result: '' },
+      { label: 'Đóng quán, chú về quê', effects: [{ oc: 'dongQuan' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-dep-via-he', oc: 'dep', face: 'danPhong', still: 'Oc', cooldown: 2, dayAt: [0.62, 0.7], title: 'Phường dẹp vỉa hè', who: 'none', deadline: 1,
+    say: 'Anh dân phòng dựng xe đầu hẻm, cầm cuốn biên bản đi vô: “Bàn ra tới giữa hẻm rồi nha anh. Bà con phản ánh xe cứu thương vô không lọt. Dẹp vô cho gọn giùm.”',
+    choices: [
+      { label: 'Dẹp vô liền, thôi lấn hẻm', effects: [{ oc: 'depVo' }], result: 'Chú Hai với mình khiêng bàn vô lề. Anh dân phòng gật đầu: “Vậy là được rồi.” Hẻm thông, xe chạy lại bình thường.' },
+      { label: 'Xin khất, hứa mai dẹp', lazy: true, effects: [{ oc: 'depKhat' }], result: '' },
+      { label: 'Nhờ chú Bảy nói giùm (uy tín từ 50)', effects: [{ oc: 'depBay' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-xe-dao', oc: 'xeDao', face: 'anhXeDao', still: 'Oc', cooldown: 5, dayAt: [0.6, 0.68], title: 'Xe ốc dạo giành khách', who: 'none', deadline: 2,
+    say: 'Một chiếc xe đẩy ốc đậu ngay đầu hẻm, loa rao “Ốc hút 25 ngàn, 25 ngàn nè!”, rẻ hơn quán mình cả chục ngàn. Khách ngoài đi ngang, ghé đó hết. Anh bán xe trẻ, chạy tới chạy lui một mình.',
+    choices: [
+      { label: 'Kệ, chừng nửa tháng xe đi', lazy: true, effects: [{ oc: 'xeKe' }], result: 'Hai tuần quán vắng khách ngoài, chỉ còn người trong hẻm. Rồi một bữa xe đẩy không tới nữa.' },
+      { label: 'Hạ giá theo nửa tháng', effects: [{ oc: 'xeHa' }], result: 'Chú Hai viết lại bảng giá, gạch số cũ. Khách vẫn ghé quán mình, mà hai tuần lời mỏng dính.' },
+      { label: 'Mời anh vào phụ quán', effects: [{ oc: 'xeMoi' }], result: '' },
+    ],
+  },
+  {
+    id: 'oc-bong-da', oc: 'bongDa', still: 'Oc', cal: [6, 7, 12], cooldown: 5, dayAt: [0.6, 0.67], title: 'Đêm chung kết', who: 'none', deadline: 1,
+    say: 'Tối nay đá chung kết. Cả hẻm nhắn nhau rủ coi chung. Cô Tư ló đầu ra: “Nhà cô có cái TV 50 inch, khiêng ra quán ốc coi cho vui nè!” Anh Sơn bên kia cũng đang kéo máy chiếu ra trước quán cà phê.',
+    choices: [
+      { label: 'Mượn TV cô Tư bày ra quán', effects: [{ oc: 'bongTv' }], result: 'Bàn ghế kín tới giữa hẻm, mỗi lần bóng tới khung thành cả hẻm la. Quán bán tới nửa đêm, mấy phòng muốn ngủ sớm thì than.' },
+      { label: 'Thôi, tối nay bán bình thường', lazy: true, effects: [{ oc: 'bongKhong' }], result: 'Cả hẻm kéo qua trước quán anh Sơn coi máy chiếu. Quán ốc vắng hoe, chú Hai ngồi nghe tiếng la bên kia, cười hề hề.' },
+    ],
+  },
+  {
+    id: 'oc-mat-dien', oc: 'matDien', still: 'Oc', cal: [4, 5, 6, 7, 8, 9], cooldown: 4, dayAt: [0.62, 0.7], title: 'Mất điện cả hẻm', who: 'none', deadline: 1,
+    say: 'Phụt một cái, cả hẻm tối thui. Điện lực nhắn: “Sự cố trạm biến áp, chừng 3 tiếng có điện lại.” Khách đang ngồi bật đèn điện thoại, ngó qua chú Hai.{oc:beNote}',
+    choices: [
+      { label: 'Thắp nến ăn ốc', effects: [{ oc: 'dienNen' }], result: '' },
+      { label: 'Nghỉ sớm tối nay', lazy: true, effects: [{ oc: 'dienDong' }], result: '' },
+    ],
+  },
   // ----- Chương 4 Bước 3B: người quen lên quản lý dãy thứ hai (js/systems/away.js offerCheck) -----
   {
     id: 'c4-ngan-quan-ly', face: 'ql', title: 'Bé Ngân xin lên quản lý', who: 'none', scheduled: true,

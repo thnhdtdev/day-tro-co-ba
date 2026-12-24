@@ -8,6 +8,7 @@
 //   Bước 3: người làm (staff, tiền tố 'o-'), mình vắng chủ có người phụ thì bán khá hơn, chú Hai mệt (chuMet).
 //   Bước 2: thực đơn theo chỗ của Bếp (menu draw / sea, gu), nhập ốc mức Ít / Vừa / Nhiều, ốc chết (stock), mùa (seasons), đêm mưa (rainLike, rain.wetSit).
 //   Bước 4: luật quán (rules: lấn hẻm lan, ghi sổ so, nhạc nhac), nối tạp hoá (tiem), anh Sơn (son), tìm khách (view), người thuê nhắc (remind).
+//   Bước 5: 12 tình huống 'oc-…' (sits; data/situations.js `oc: 'khoá'`, chỉ khi hùn, đứng trong hẻm 47 / Trọ Xanh, chuyện xảy ra lúc quán vừa mở `dayAt`).
 DTC.data.oc = {
   name: 'Quán ốc chú Hai', short: 'Quán ốc', prop: 'tx',
   // Cảnh vỉa hè (js/gfx/oc-scene.js). Toạ độ cảnh, đơn vị điểm game. Mặt tiền Trọ Xanh trên cùng, vỉa hè giữa, lòng hẻm dưới.
@@ -293,6 +294,47 @@ DTC.data.oc = {
   // Quán nghỉ liền closedDays đêm (chú nghỉ, chú Bảy bắt nghỉ) thì người thuê hay ăn nhắc
   remind: { closedDays: 3 },
 
+  // ----- Bước 5: tình huống quán (data/situations.js 'oc-…', js/systems/oc.js sitOk / sitOwn). Hiệu ứng tạm state.oc.mods (names hiện ở bảng quán) -----
+  //   Mỗi tình huống bốc như chuyện thường trong hẻm (đứng hẻm 47 / Trọ Xanh), chỉ khi hùn, xảy ra lúc quán vừa dọn (dayAt), quán nghỉ tối đó thì thôi.
+  sits: {
+    names: { som: 'Đóng sớm cho bác ngủ', kara: 'Bàn sinh nhật hát karaoke', clip: 'Clip cãi nhau ở quán', review: 'Clip reviewer khen', reviewChe: 'Reviewer chê', phot: 'Bị bóc phốt đau bụng',
+      ruaBep: 'Nghỉ một đêm rửa bếp', yenTam: 'Khách yên tâm quay lại', xeDao: 'Xe ốc dạo đầu hẻm', haGia: 'Hạ giá theo xe ốc dạo', bongDa: 'Đêm bóng đá',
+      vang: 'Cả hẻm qua nhà anh Sơn coi bóng', nen: 'Mất điện, ăn ốc dưới nến', cupDien: 'Mất điện, nghỉ sớm' },
+    weight: 0.8,                       // mỗi chuyện quán ốc nặng bao nhiêu khi bốc chung với chuyện trong hẻm
+    // 1. Bác Sáu mất ngủ: quán mở từ 23h hoặc hát karaoke, có người lớn tuổi hai dãy. Đóng sớm 22h `days` đêm (bác +happy) · nút bịt tai (nutOk bác +nut, không thì nutBad)
+    //    · mời dĩa nghêu (bác +ngheu, quenP thành khách quen: hết bị trừ vui vì giờ đóng cửa, karaoke)
+    matNgu: { days: 7, happy: 4, nutCost: 100000, nutOk: 0.5, nut: 3, nutBad: -3, ngheu: 2, quenP: 0.6, dia: 2 },
+    // 2. Hai người ghét nhau (quan hệ ≤ ngoi.hate) còn một bàn: chung (hoaP làm hoà quan hệ +hoa, vui +hoaVui · không thì cãi quan hệ cai, tiếng quán caiRep, clip khách × clip clipDays ngày)
+    //    · kê thêm bàn (êm) · chú Hai bắt thi hút ốc (thiP vui vẻ quan hệ +thiRel, bán thêm thiDia dĩa · không thì người thua −thiBuc vui)
+    chungBan: { hoaP: 0.5, hoa: 3, hoaVui: 2, cai: -2, caiRep: -3, clip: 1.1, clipDays: 3, thiP: 0.7, thiRel: 2, thiDia: 6, thiBuc: -1 },
+    // 3. Tỏ tình bằng dĩa ốc: hai người độc thân khác giới, quan hệ từ minRel. Phụ một tay (cost, thành okHelp) · kệ (okSelf). Thành: quan hệ +rel, vui +happy · hụt: quan hệ no, người tỏ tình sad
+    toTinh: { minRel: 2, cost: 200000, okHelp: 0.8, okSelf: 0.5, rel: 4, happy: 4, no: -1, sad: -2 },
+    // 4. Bàn 6 mang loa kẹo kéo muốn hát (chưa mở karaoke): tới 21h30 (+som, người thuê hai dãy somHappy) · thả ga (+tha, thaHappy, uy tín thaHood, chú Bảy sang) · không.
+    //    Cho hát thì luật Nhạc mở karaoke dù Loa chưa tới cấp 3 (loa kẹo kéo khách mang).
+    karaoke: { minRank: 2, som: 500000, somHappy: -1, tha: 1200000, thaHappy: -4, thaHood: -2 },
+    // 5. Reviewer ghé: đãi (cost, khách × rate days ngày) · tính tiền thường: khen với xác suất base + rep / 200 + bep × cấp Bếp + cham × cấp Nước chấm (tối đa max)
+    //    → khen × goodRate goodDays ngày, tiếng quán +rep · chê × badRate badDays ngày, tiếng quán −rep
+    review: { minMonths: 1, cost: 300000, rate: 1.3, days: 15, base: 0.2, bep: 0.08, cham: 0.05, max: 0.85, goodRate: 1.2, goodDays: 10, badRate: 0.85, badDays: 10, rep: 5 },
+    // 6. Khách đau bụng (ốc để lâu mà chưa có bể sục khí thì dễ xảy ra hơn: weight × old): xin lỗi trả thuoc, tiếng quán rep · cãi (photP bóc phốt: khách × phot photDays ngày, tiếng quán photRep)
+    //    · nghỉ một đêm rửa bếp (rồi khách × yenTam yenDays ngày, tiếng quán +ruaRep)
+    dauBung: { old: 3, thuoc: 500000, rep: -2, photP: 0.4, phot: 0.7, photDays: 30, photRep: -10, yenTam: 1.1, yenDays: 7, ruaRep: 3 },
+    // 7. Bé bán vé số: nuôi cơm (month mỗi tháng trừ vào lời, uy tín +hood) → sau khenAfter tháng bé khoe giấy khen, sau lonAfter tháng bé xin phụ dọn (oc-ve-so-lon, lương × wageMul)
+    //    · mua hết vé số (ve, trungP trúng trung)
+    veSo: { month: 300000, hood: 4, khenAfter: 4, lonAfter: 8, ve: 200000, trungP: 0.06, trung: 2000000, wageMul: 0.7, name: 'Na', age: 16 },
+    // 8. Con gái chú Hai lên đón (hùn đủ after tháng, một lần): xin ở lại được khi tháng trước có lời và chú mệt trung bình dưới tiredMax (không được thì tháng sau con gái lên coi lại)
+    //    · để chú về: mình giữ quán, hết chia lời, phải có phụ bếp, khách × goneRate · đóng quán: chú treo cái chảo trước Trọ Xanh
+    conGai: { after: 6, day: 8, tiredMax: 50, goneRate: 0.85 },
+    // 9. Phường dẹp vỉa hè (đang lấn hẻm từ lanDays đêm tháng này hoặc tháng trước): dẹp vô liền · xin khất (khatP bỏ qua, không thì phạt) · nhờ chú Bảy (uy tín từ bayRep, chú Bảy thân bayClose)
+    dep: { lanDays: 5, phat: 1500000, khatP: 0.5, bayRep: 50, bayClose: -2 },
+    // 10. Xe ốc dạo bán rẻ đầu hẻm days ngày: kệ (khách × rate) · hạ giá theo (giá món × price) · mời anh bán xe vào làm (chạy bàn, không thì dọn rửa, bậc Tập sự)
+    xeDao: { days: 14, rate: 0.8, price: 0.85, name: 'Tú' },
+    // 11. Đêm bóng đá (tháng cal): mượn TV cô Tư (đêm đó khách × rate, chú kham × cap, mở tới 24h, người thuê hai dãy happy, thân cô Tư coTu) · không (khách × vang, thân anh Sơn son)
+    bongDa: { rate: 2, cap: 1.6, happy: -1, coTu: 2, vang: 0.5, son: 2 },
+    // 12. Mất điện cả hẻm: thắp nến (khách × nenRate, ngồi lâu × nenSit, coupleP hai người độc thân thành đôi: quan hệ +rel, vui +happy) · nghỉ sớm.
+    //    Bể sục khí (Bể từ cấp beLv) mà mất điện thì ốc trong bể chết die phần
+    matDien: { nenRate: 0.7, nenSit: 1.3, coupleP: 0.2, rel: 3, happy: 3, beLv: 3, die: 0.3 },
+  },
+
   lines: {
     vao: ['Chú Hai ơi, hai dĩa ốc hút!', 'Còn bàn hông chú?', 'Ốc ngon nghe nói lâu rồi nè.', 'Bữa nay ăn ốc thôi!', 'Cho con dĩa nghêu nha chú.'],
     doi: ['Chú ơi ốc đâu rồi?', 'Đói run tay luôn á.', 'Lâu ghê vậy ta…', 'Bên kia có rồi mà bàn này chưa…'],
@@ -324,6 +366,9 @@ DTC.data.oc = {
     xeChat: ['Lấn hẻm vậy ai chạy!', 'Tránh ra cho xe qua với!', 'Bàn ra tới giữa hẻm luôn…', 'Bin bin!'],
     karaoke: ['Tới lượt tui hát!', 'Mic đâu mic đâu?', 'Hát bài nữa đi!', 'Bài này tui thuộc nè!', 'Vỗ tay cái coi!'],
     ghiSo: ['Ghi sổ nha, cuối tháng trả.', 'Bữa nay cho ghi sổ nha.', 'Lãnh lương trả liền á.', 'Ghi giùm, tháng này kẹt xíu.'],
+    tv: ['Vô! Vô!', 'Trời ơi sút!', 'Việt Nam vô địch!', 'Trọng tài mù hả!', 'Cụng ly cái coi!'],
+    nen: ['Ăn ốc dưới nến, lãng mạn ghê.', 'Tối thui mà vui ghê.', 'Ốc trong bóng tối, hút trúng là hên.'],
+    xeDao: ['Ốc xe đẩy rẻ hơn kìa…', 'Bên đầu hẻm bán rẻ hơn á.'],
     nhoOc: ['Quán ốc nghỉ mấy bữa rồi, thèm ốc quá…', 'Chừng nào quán ốc mở lại vậy?', 'Tối nào cũng ra ngó, quán vẫn đóng.'],
   },
 };
