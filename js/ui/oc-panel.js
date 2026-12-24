@@ -22,7 +22,7 @@
 
   // Vùng quán ngoài hẻm: { x, w, gy } theo dãy đang đứng (null: không thấy quán)
   function spot() {
-    if (!DTC.state || !(O().own || (O().ready && O().st.ended)) || DTC.Render.where !== 'day' || !DTC.Props) return null;
+    if (!DTC.state || !(O().own || O().other || (O().ready && O().st.ended)) || DTC.Render.where !== 'day' || !DTC.Props) return null;
     const S = O().data.outside;
     if (DTC.Props.atHome) return { x: S.hem.x, w: S.hem.w, gy: 174 };
     if (DTC.Props.cur === 'tx') return { x: S.tx.x, w: S.tx.w, gy: 194 };   // cảnh Trọ Xanh: bày dưới mặt hẻm, khỏi che phòng X1
@@ -508,6 +508,13 @@
   let busyLv = 0;
   function outsideLayer(g) {
     const s = spot(); if (!s) return;
+    if (O().other) {                                // Bán dãy Bước 2: chú Hai bán cho chủ mới Trọ Xanh (cấp 0, mình hết phần)
+      const on = O().otherSetup();
+      busyLv += ((on ? 0.45 : 0) - busyLv) * 0.01;
+      const people = PEOPLE || (PEOPLE = ['sinh-vien', 'van-phong', 'cong-nhan', 'shipper', 'cap-doi', 'sinh-vien', 'van-phong'].map((t, i) => DTC.Looks.random(t, mul(i + 3))));
+      DTC.OcArt.outside(g, s.x, s.gy, s.w, { setup: on, lit: DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout, t: performance.now() / 1000, busy: busyLv, chu: DTC.Looks.fixed('chuHai'), people, seed: SEED, L: {} });
+      return;
+    }
     if (!O().own) { DTC.OcArt.hungPan(g, s.x, s.gy); return; }   // Bước 5: đóng quán, chú treo cái chảo trước Trọ Xanh
     const h = DTC.Clock.hour, Q = O().data;
     const f = Q.flow.find(x => h >= x[0] && h < x[1]), want = O().open() ? Math.min(1, (f ? f[2] : 0) / 1.5 * (O().hun ? 0.9 : 0.8)) : 0;
@@ -530,9 +537,10 @@
   DTC.module('OcPanel', {
     // Bấm quán ngoài hẻm (place 'day', hẻm 47 hoặc Trọ Xanh)
     tap(x, y) {
-      const s = spot(); if (!s || !O().own) return false;
+      const s = spot(); if (!s || !(O().own || O().other)) return false;
       if (x < s.x - 2 || x > s.x + s.w + 2 || y < s.gy - 28 || y > s.gy + 6) return false;
       DTC.Sound.play('click');
+      if (O().other) { DTC.UI.toast('Chú Hai: “Quán giờ chú bán với chủ mới bên kia. Con ghé ăn dĩa ốc thì chú đãi, chứ phần hùn hết rồi nghen!”', 4500); return true; }
       go('oc');
       return true;
     },

@@ -42,6 +42,8 @@
     const types = Object.entries(f.types).map(([t, n]) => n + ' ' + typeName(t)).join(', ');
     row(list, 'Đang ở sẵn', f.live + ' người' + (types ? ' (' + types + ')' : '') + (f.poor ? ' · ' + f.poor + ' bạn ở giá rẻ' : '') + (f.owe ? ' · phòng ' + f.owe.room + ' đang nợ 2 tháng' : ''));
     if (f.back) row(list, 'Người quen', f.back + ' người từng ở dãy mình rồi nhảy qua đây');
+    if (f.old) row(list, 'Người quen', f.old + ' người thuê hồi mình làm chủ vẫn còn ở');
+    if (f.sale.resold) row(list, 'Mua lại', 'Khu mình từng bán: giá cao hơn ' + Math.round((DTC.data.props.resale.rate - 1) * 100) + '%, nâng cấp, quán làm lại từ đầu');
     if (f.sale.needFlag) row(list, 'Danh tiếng', f.rep.toFixed(1).replace('.', ',') + ' sao (giữ nguyên khi sang lại)');
     row(list, 'Giá hợp lý', '~' + U.moneyShort(f.fair) + ' một phòng · kín phòng ~' + U.moneyShort(f.full) + '/tháng');
     row(list, 'Khách hay tới', f.sale.guests);
@@ -145,8 +147,9 @@
           buttons: [{ label: 'Dạ', onClick: () => {} }],
         });
       });
-      DTC.on('branch:own', ({ id }) => {
+      DTC.on('branch:own', ({ id, again }) => {
         DTC.Sound.play('levelup');
+        if (again) { DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' lại là của mình. Ghé qua chào người thuê nha' + (DTC.Props.alley(id) ? '.' : ' (Bản đồ).'), 6000); return; }
         DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' là của mình rồi. Ghé qua nhận bàn giao nha (' + (DTC.Props.alley(id) ? 'bấm vào dãy cuối hẻm hoặc ' : '') + 'Bản đồ có dấu !).', 6000);
       });
     },

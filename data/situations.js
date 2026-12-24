@@ -790,6 +790,16 @@ DTC.data.situations = [
       { label: 'Để con tính đã', lazy: true, effects: [{ oc: 'cho' }], result: 'Chú Hai cười: “Ừ, con tính đi. Chú ở nhờ nhà cô Tư, tháng sau chú hỏi lại.”' },
     ],
   },
+  // Bán dãy Bước 2 (KICH-BAN-BAN-DAY.md): mua lại Trọ Xanh, chú Hai (vẫn bán ốc trong hẻm cho chủ cũ) hỏi hùn lại từ đầu
+  {
+    id: 'oc-chu-hai-lai', face: 'chuHai', title: 'Chú Hai hỏi hùn lại', who: 'none', scheduled: true, still: 'Oc',
+    say: 'Chú Hai khiêng cái chảo gang qua, cười hề hề: “Con mua lại Trọ Xanh hả? Chú bán cho chủ kia mấy tháng, khách quen hỏi con hoài. Giờ con về rồi, mình hùn lại từ đầu hông? Bàn ghế chú dẹp bớt, mình sắm lại từ từ. Lời chia đôi như hồi đó.”',
+    choices: [
+      { label: 'Hùn lại với chú ({oc:hun})', effects: [{ oc: 'hun' }], result: 'Chú Hai vỗ đùi: “Vậy mới là con chớ!” Từ 17h, bàn ghế nhựa lại ra vỉa hè trước Trọ Xanh. Bấm quán ốc trên hẻm để vào phụ bán.' },
+      { label: 'Cho chú thuê chỗ (2tr/tháng)', effects: [{ oc: 'thue' }], result: 'Chú Hai gật gù: “Ừ, chú tự lo, cuối tháng chú gửi tiền chỗ.”' },
+      { label: 'Để con tính đã', lazy: true, effects: [{ oc: 'cho' }], result: 'Chú Hai cười: “Ừ, con tính đi. Chú vẫn bày trước cửa, tháng sau chú hỏi lại.”' },
+    ],
+  },
   // Quán ốc Bước 3: người thuê hẻm 47 / Trọ Xanh xin làm thêm buổi tối (js/systems/oc-staff.js askCheck, { oc: 'lamThem' | 'khongLamThem' })
   {
     id: 'oc-lam-them', title: 'Xin làm thêm ở quán ốc', who: 'none', scheduled: true, deadline: 3,

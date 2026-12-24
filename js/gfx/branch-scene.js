@@ -1151,9 +1151,9 @@
     R(g, 5, D.ceilY + 8, 24, 15, '#f4f1ea'); R(g, 5, D.ceilY + 8, 24, 1, '#c8443a'); R(g, 5, D.ceilY + 22, 24, 1, '#d9d4c8');
     g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a'; g.fillText('SANG', 17, D.ceilY + 14); g.fillText('LẠI', 17, D.ceilY + 21);
     // Hàng xóm chính (nếu đứng bên này) + chủ cũ ở cổng
-    const n = P.scene.neighbor;
-    if (n && n.lot === 1 && n.id !== P.sale.owner && isOpen(n.open)) DTC.Sprites.draw(g, DTC.Looks.fixed(n.id), n.x, KEEP_Y, 'right', 0, 'binh');
-    DTC.Sprites.draw(g, DTC.Looks.fixed(P.sale.owner), 17, D.floorY + 12, 'down', 0, 'vui');
+    const n = P.scene.neighbor, owner = ((DTC.Branch && DTC.Branch.sale(id)) || P.sale).owner;   // mua lại khu đã bán: anh Quân / chị Diễm đứng cổng
+    if (n && n.lot === 1 && n.id !== owner && isOpen(n.open)) DTC.Sprites.draw(g, DTC.Looks.fixed(n.id), n.x, KEEP_Y, 'right', 0, 'binh');
+    DTC.Sprites.draw(g, DTC.Looks.fixed(owner), 17, D.floorY + 12, 'down', 0, 'vui');
     if (P.scene.back === 'dh') bike(g, 88, D.floorY + 7, '#3d6fa8');
     if (P.scene.back === 'kcn') moto(g, -44, D.floorY + 8, '#3f6b9b');
     if (d > 0.5) { g.fillStyle = 'rgba(16,20,48,' + (DTC.Clock.darkness() * 0.7).toFixed(2) + ')'; g.fillRect(PV.x, PV.y, PV.w, PV.h); }

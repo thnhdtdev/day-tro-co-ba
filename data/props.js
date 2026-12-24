@@ -58,6 +58,16 @@
     //   Tiền nâng cấp dãy, quán trong khu mất hết; trừ nợ chị Hằng còn lại vì sang dãy này và tiền cọc người thuê (chủ mới giữ trả họ);
     //   trả cọc thuê căn tin / sân thượng; chủ mới mua nửa sổ ghi nợ quán (tabRate)
     sell: { rate: 0.8, minMonths: 6, tabRate: 0.5 },
+    // Mua lại khu đã bán (Bước 2): giá gốc × rate, làm lại từ đầu (quán cấp 0, người thuê mới, còn vài người cũ chào), không có bàn giao.
+    //   Chủ mới gửi anh Quân bán lại (Trọ Xanh: chị Diễm, Ổ Mây dời đi). Người ở sẵn không có bạn giá rẻ, không có phòng nợ cũ.
+    resale: {
+      rate: 1.1, oldMax: 2,
+      owner: 'anhQuan', ownerName: 'Anh Quân', why: 'chủ mới gửi bán lại',
+      line: 'Chủ mới làm không quen, nhờ em bán lại. Giá có nhích chút xíu, mà chủ trọ rành khu này rồi, khỏi lo.',
+      greet: ['Ủa, chủ cũ về rồi hả!', 'Chủ cũ quay lại kìa mọi người ơi!', 'Biết ngay chủ trọ nhớ tụi em mà!'],
+      tx: { owner: 'chiDiem', ownerName: 'Chị Diễm', why: 'Ổ Mây dời qua cơ sở gần ga',
+        line: 'Bên em mở cơ sở mới sát ga metro, dãy này em để lại. Anh chị mua lại thì em giữ giá này, giấy tờ sạch hết.' },
+    },
     list: {
       hem47: { name: 'Hẻm 47', short: 'Hẻm 47', map: { x: 98, y: 70 } },
       dh: {

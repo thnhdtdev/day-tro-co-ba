@@ -136,6 +136,16 @@
     get closedToday() { return this.shut || this.chuClosed || this.modShut; },
     open(h = DTC.Clock.hour) { return this.own && h >= D().open && h < this.closeHour && !this.closedToday; },
     // Giờ chú bày bàn ghế ra (sớm nửa tiếng) tới lúc dọn xong (trễ nửa tiếng): để vẽ ngoài hẻm
+    // Bán dãy (KICH-BAN-BAN-DAY.md Bước 2): mình bán Trọ Xanh mà quán đang bán thì chú Hai ở lại bán cho chủ mới (state.oc.other = tháng bán).
+    //   Quán vẫn bày ngoài hẻm, mình hết phần, bấm vào chỉ hỏi thăm. Mua lại Trọ Xanh thì again(): chú hỏi hùn lại từ đầu (oc-chu-hai-lai).
+    get other() { return this.ready && !this.own && S().other != null && !S().ended; },
+    otherSetup(h = DTC.Clock.hour) { return this.other && h >= D().open - 0.5 && h < 22.4; },
+    again() {
+      const p = S(), m = DTC.state.time.m;
+      p.other = null;
+      if (p.ended) return;
+      Object.assign(p, { again: true, called: true, callM: m - 1, farewellM: m - D().offer.afterMonths, askM: null });
+    },
     setup(h = DTC.Clock.hour) { return this.own && !this.closedToday && h >= D().open - 0.5 && h < Math.min(24, this.closeHour + 0.4); },
     setClose(h) {
       if (!this.hun || !D().closes.includes(h) || S().close === h) return false;
@@ -435,9 +445,10 @@
         return;
       }
       if (p.callM === m && s.time.day < p.comeAt) return;
-      if (!DTC.Props.inAlley || DTC.Render.where !== 'day' || DTC.Situations.waiting('oc-chu-hai-ve')) return;   // chú tới khi mình đứng trong hẻm
+      const sit = p.again ? 'oc-chu-hai-lai' : 'oc-chu-hai-ve';   // mua lại Trọ Xanh: chú vẫn ở hẻm, hỏi hùn lại
+      if (!DTC.Props.inAlley || DTC.Render.where !== 'day' || DTC.Situations.waiting(sit)) return;   // chú tới khi mình đứng trong hẻm
       p.askM = m;
-      DTC.Situations.schedule('oc-chu-hai-ve', null, null, s.time.day + s.time.t + 0.05);
+      DTC.Situations.schedule(sit, null, null, s.time.day + s.time.t + 0.05);
     },
     // Tiễn chú có quà / đãi cơm thì phần hùn rẻ hơn
     get hunPrice() { const f = DTC.state.flags && DTC.state.flags.haiTien; return f === 'qua' || f === 'com' ? D().hunNho : D().hun; },
@@ -451,6 +462,7 @@
         p.paid = price;
       }
       const was = p.mode;
+      p.again = false; p.other = null;
       p.mode = mode; if (p.since == null) p.since = DTC.state.time.m;
       if (!was) p.rep = Q.rep.start;
       if (mode === 'hun' && !this.seaLeft) this.restock(true);
@@ -460,7 +472,7 @@
     // Hộp hẹn trước còn đúng không: quán đã mở (hùn / thuê) thì thôi hỏi
     still(sit) {
       if (sit.oc) return this.sitFire(sit);               // Bước 5: còn đúng hoàn cảnh không, chọn người dính chuyện
-      return sit.id !== 'oc-chu-hai-ve' || !S().mode;
+      return (sit.id !== 'oc-chu-hai-ve' && sit.id !== 'oc-chu-hai-lai') || !S().mode;
     },
     sitEffect(e, who, ctx) {
       if (!e.oc) return false;
