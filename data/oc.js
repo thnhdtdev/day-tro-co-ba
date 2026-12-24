@@ -5,6 +5,7 @@
 //   Cách B như ba quán kia: giờ game giữ nguyên, khách theo dòng; ngồi, ăn, chờ tính bằng giây thật. Trong cảnh quán giờ game chậm `slow` lần.
 //   Bước 1B: nâng cấp 10 món (up, 35 cấp), hạng quán 5 bậc (rank), món mở theo cấp (menu from), bia (drink), đêm mưa (rain), tháng nóng (hot).
 //   Bước 1C: kéo bố trí (slots, place), ai ngồi cạnh ai (ngoi), hạ lời (vốn món cao hơn, away.cap).
+//   Bước 2: thực đơn theo chỗ của Bếp (menu draw / sea, gu), nhập ốc mức Ít / Vừa / Nhiều, ốc chết (stock), mùa (seasons), đêm mưa (rainLike, rain.wetSit).
 DTC.data.oc = {
   name: 'Quán ốc chú Hai', short: 'Quán ốc', prop: 'tx',
   // Cảnh vỉa hè (js/gfx/oc-scene.js). Toạ độ cảnh, đơn vị điểm game. Mặt tiền Trọ Xanh trên cùng, vỉa hè giữa, lòng hẻm dưới.
@@ -48,16 +49,16 @@ DTC.data.oc = {
   //   color vẽ dĩa, minN nhóm ít nhất mấy người mới gọi (lẩu), once mỗi bàn một nồi, pot vẽ nồi lẩu thay dĩa.
   //   Bước 2 mới chọn món lên thực đơn, nhập ốc, mùa.
   menu: {
-    ocHut:   { name: 'Ốc hút xào dừa', price: 50000, cost: 32000, like: { nhau: 0.4, sv: 0.3, cap: 0.3, mot: 0.4 }, color: '#c8743a', shell: '#8a5a3a' },
-    bap:     { name: 'Bắp xào', price: 25000, cost: 13000, like: { nhau: 0.15, sv: 0.45, cap: 0.3, mot: 0.2 }, color: '#f2c84a', shell: '#e8d8a0' },
-    ngheu:   { name: 'Nghêu hấp sả', price: 55000, cost: 35000, like: { nhau: 0.45, sv: 0.25, cap: 0.4, mot: 0.4 }, color: '#e8dcc0', shell: '#d8c8a8' },
-    soHuyet: { name: 'Sò huyết rang me', price: 60000, cost: 39000, from: ['bep', 1], like: { nhau: 0.45, sv: 0.2, cap: 0.35, mot: 0.25 }, color: '#a8302a', shell: '#6a5a4a' },
-    hotVit:  { name: 'Hột vịt lộn xào me', price: 30000, cost: 18000, from: ['bep', 1], like: { nhau: 0.25, sv: 0.4, cap: 0.2, mot: 0.45 }, color: '#d8a050', shell: '#f4ecd8' },
-    ocLen:   { name: 'Ốc len xào dừa', price: 80000, cost: 53000, from: ['be', 2], like: { nhau: 0.35, sv: 0.1, cap: 0.35, mot: 0.2 }, color: '#5a3a2a', shell: '#3a2a22' },
-    cangGhe: { name: 'Càng ghẹ rang muối', price: 90000, cost: 60000, from: ['be', 2], like: { nhau: 0.35, sv: 0.05, cap: 0.3, mot: 0.15 }, color: '#e8603a', shell: '#c8443a' },
-    soDiep:  { name: 'Sò điệp nướng mỡ hành', price: 70000, cost: 45000, from: ['lo', 1], like: { nhau: 0.5, sv: 0.4, cap: 0.5, mot: 0.35 }, color: '#f0d8b0', shell: '#e8c8a0' },
-    mongTay: { name: 'Ốc móng tay xào bơ tỏi', price: 75000, cost: 49000, from: ['lo', 2], like: { nhau: 0.55, sv: 0.3, cap: 0.35, mot: 0.2 }, color: '#e0b860', shell: '#c8a070' },
-    lau:     { name: 'Lẩu ốc', price: 220000, cost: 145000, from: ['bep', 4], minN: 3, once: true, pot: true, like: { nhau: 0.7, sv: 0.35, cap: 0, mot: 0 }, color: '#d8603a', shell: '#8a5a3a' },
+    ocHut:   { name: 'Ốc hút xào dừa', price: 50000, cost: 32000, draw: 1, sea: 1, like: { nhau: 0.4, sv: 0.3, cap: 0.3, mot: 0.4 }, color: '#c8743a', shell: '#8a5a3a' },
+    bap:     { name: 'Bắp xào', price: 25000, cost: 13000, draw: 1, like: { nhau: 0.15, sv: 0.45, cap: 0.3, mot: 0.2 }, color: '#f2c84a', shell: '#e8d8a0' },
+    ngheu:   { name: 'Nghêu hấp sả', price: 55000, cost: 35000, draw: 1, sea: 1, like: { nhau: 0.45, sv: 0.25, cap: 0.4, mot: 0.4 }, color: '#e8dcc0', shell: '#d8c8a8' },
+    soHuyet: { name: 'Sò huyết rang me', price: 60000, cost: 39000, draw: 2, sea: 1, from: ['bep', 1], like: { nhau: 0.45, sv: 0.2, cap: 0.35, mot: 0.25 }, color: '#a8302a', shell: '#6a5a4a' },
+    hotVit:  { name: 'Hột vịt lộn xào me', price: 30000, cost: 18000, draw: 1, from: ['bep', 1], like: { nhau: 0.25, sv: 0.4, cap: 0.2, mot: 0.45 }, color: '#d8a050', shell: '#f4ecd8' },
+    ocLen:   { name: 'Ốc len xào dừa', price: 80000, cost: 53000, draw: 2, sea: 1, from: ['be', 2], like: { nhau: 0.35, sv: 0.1, cap: 0.35, mot: 0.2 }, color: '#5a3a2a', shell: '#3a2a22' },
+    cangGhe: { name: 'Càng ghẹ rang muối', price: 90000, cost: 60000, draw: 2, sea: 1, from: ['be', 2], like: { nhau: 0.35, sv: 0.05, cap: 0.3, mot: 0.15 }, color: '#e8603a', shell: '#c8443a' },
+    soDiep:  { name: 'Sò điệp nướng mỡ hành', price: 70000, cost: 45000, draw: 3, sea: 1, from: ['lo', 1], like: { nhau: 0.5, sv: 0.4, cap: 0.5, mot: 0.35 }, color: '#f0d8b0', shell: '#e8c8a0' },
+    mongTay: { name: 'Ốc móng tay xào bơ tỏi', price: 75000, cost: 49000, draw: 2, sea: 1, from: ['lo', 2], like: { nhau: 0.55, sv: 0.3, cap: 0.35, mot: 0.2 }, color: '#e0b860', shell: '#c8a070' },
+    lau:     { name: 'Lẩu ốc', price: 220000, cost: 145000, draw: 3, sea: 1, from: ['bep', 4], minN: 3, once: true, pot: true, like: { nhau: 0.7, sv: 0.35, cap: 0, mot: 0 }, color: '#d8603a', shell: '#8a5a3a' },
   },
   // Bia, nước ngọt (mở khi nâng Thùng đá): không cần nấu, tính lúc tính tiền theo số người × fx.drink
   drink: { name: 'Bia, nước ngọt', price: 20000, cost: 14000 },
@@ -74,9 +75,9 @@ DTC.data.oc = {
   //   cap: chú một mình tối đa bao nhiêu lượt mỗi giờ game (nấu, bưng, tính tiền một mình; Bước 3 có người làm thì nâng)
   away: { mul: 0.7, cap: 2.2 },
   // Đêm mưa (DTC.Weather.raining): chưa có bạt thì khách còn rain.keep; Bạt che fx.rain giữ lại phần mất (1 = không mất ai)
-  rain: { keep: 0.5 },
+  rain: { keep: 0.5, wetSit: 0.6 },   // Bước 2: bàn không che kịp (xác suất 1 − fx.rain) thì khách ăn vội, ngồi × wetSit
   // Tháng nóng (tháng lịch): Thùng đá cấp có fx.hot thì khách × fx.hot
-  hot: [4, 5, 6, 7],
+  hot: [3, 4, 5],
   // Xe đẩy bán đầu hẻm (Xe đẩy fx.cart): từ 17h tới cart.back, khách tới quán × (1 + fx.cart)
   cart: { back: 19 },
   // Khói bếp: Bếp chưa có hút khói (fx.hood) hoặc Lò nướng chưa có hút khói thì người thuê Trọ Xanh (prop) than mỗi tháng có mở quán
@@ -88,6 +89,33 @@ DTC.data.oc = {
     { id: 'T9', x: 314, y: 84 }, { id: 'T10', x: 339, y: 134 }, { id: 'T11', x: 364, y: 84 }, { id: 'T12', x: 389, y: 134 },
   ],
   seats: [[-15, 3, 'right'], [15, 3, 'left'], [-5, -9, 'down'], [6, 13, 'up']],
+  // ----- Bước 2: thực đơn, nhập ốc, mùa (KICH-BAN-QUAN-OC.md mục 6, 10)
+  //   Thực đơn: chọn tối đa fx.menu món (Bếp 3 → 6) trong bảng quán, state.oc.menu (null = tự lấy món mở trước). Bia không chiếm chỗ.
+  //     Món: draw % kéo thêm khách khi có trên thực đơn (6 món xịn cộng ~14%) · sea cần ốc sống trong thau (bắp, hột vịt thì không)
+  //     lateDraw: hột vịt lộn có trên thực đơn thì sau 22h khách × (1 + lateDraw / 100) · rainLike: đêm mưa món đó được gọi gấp mấy lần
+  //     gu: kiểu người thuê mê món nào; ngồi xuống thấy món đó thì khen, tháng đó vui +1 (một lần)
+  lateDraw: 10,
+  rainLike: { ngheu: 2, lau: 2 },
+  gu: {
+    'sinh-vien': ['bap', 'hotVit'], 'cap-doi': ['soDiep', 'mongTay'], 'shipper': ['ocHut', 'ngheu'], 'ban-online': ['mongTay', 'bap'],
+    'huu-tri': ['ngheu', 'soHuyet'], 'streamer': ['lau', 'soDiep'], 'van-phong': ['soDiep', 'ocLen'], 'cong-nhan': ['ocHut', 'hotVit'],
+    'gia-dinh': ['bap', 'ngheu'], 'nuoc-ngoai': ['cangGhe', 'soDiep'], 'nghe-si': ['ocLen', 'mongTay'],
+  },
+  //   Nhập ốc: 4h sáng chú Hai chạy chợ đầu mối, mình chỉ chọn mức (state.oc.buy) một lần, ngày nào cũng vậy: nhập cho thau đủ per[mức] × số bàn dĩa ốc sống (tối đa max).
+//     Vốn ốc tính vào giá vốn từng dĩa lúc bán (cost), ốc chết thì mất thêm deadCost mỗi dĩa.
+  //     Ốc dư qua đêm mỗi sáng chết fx.night phần; lô để quá fx.alive ngày thì chết fx.die phần (Bể ốc nâng thì ít chết, sống lâu hơn). Mỗi dĩa chết mất deadCost.
+//     Chú bán lô cũ trước.
+  //     Hết ốc: món cần ốc tắt; nhóm khách mà chỉ còn bắp / hột vịt thì noFood phần bỏ về. Không nhập gì thì keep: món ốc không bán.
+  stock: { per: { it: 3, vua: 5, nhieu: 7 }, names: { it: 'Ít', vua: 'Vừa', nhieu: 'Nhiều' }, start: 'vua', alive: 2, night: 0.1, die: 0.4, deadCost: 26000, noFood: 0.6, max: 160 },
+  //   Mùa (tháng lịch): drink bia × · like món × · cost vốn món × · seaCost vốn mọi món ốc × · tenant người thuê ra ăn × · rate khách ngoài × · marketOff ngày chợ nghỉ
+  seasons: [
+    { id: 'nong', name: 'Mùa nóng', icon: '☀️', months: [3, 4, 5], drink: 1.5, note: 'Bia, nước ngọt bán chạy gấp rưỡi; có tủ bia thì khách đông hơn.' },
+    { id: 'mua', name: 'Mùa mưa', icon: '🌧️', months: [5, 6, 7, 8, 9, 10], like: { ngheu: 1.5, lau: 1.5 }, cost: { ngheu: 0.85 }, note: 'Nghêu hấp, lẩu ốc ăn chạy, nghêu rẻ. Chưa có bạt thì đêm mưa mất khách.' },
+    { id: 'he', name: 'Hè', icon: '🎒', months: [6, 7], tenant: 0.5, rate: 1.08, note: 'Sinh viên về quê, người thuê ít ra ăn; khách ngoài đông hơn.' },
+    { id: 'gio', name: 'Gió chướng', icon: '🌬️', months: [12, 1], seaCost: 1.25, note: 'Biển động, ốc chợ đắt thêm 25%.' },
+    { id: 'tet', name: 'Tết', icon: '🧧', months: [1], marketOff: [1, 2, 3], note: 'Chợ đầu mối nghỉ ngày 1–3: không nhập được ốc, cuối tháng Chạp nhập nhiều.' },
+  ],
+
   // ----- Bước 1C: bố trí. 12 ô trên vỉa hè (hai hàng hai bên lối giữa); bàn Tn mặc định ở ô thứ n. Trước cổng Trọ Xanh (gate) chừa lối, không có ô.
   //   Bấm Bố trí rồi kéo bàn qua ô khác (ô có bàn thì đổi chỗ). Bàn đang có khách không dời được.
   //   tag: bep gần bếp (dĩa ra nhanh, khách chờ được lâu hơn; bếp chưa hút khói thì khói) · duong sát lòng hẻm (mùa nóng thoáng, ngồi lâu gọi thêm; xe chạy ngang bụi)
@@ -142,18 +170,18 @@ DTC.data.oc = {
       { name: 'Mái tôn sáng có máng xối', price: 26000000, rank: 3, fx: { rain: 1, fame: 5 } },
     ] },
     { id: 'bep', name: 'Bếp', icon: '🔥', desc: 'Ra món nhanh, mở món mới. Có hút khói thì người thuê Trọ Xanh hết than khói.', levels: [
-      { name: 'Lò than tổ ong', fx: { cook: 1.8, batch: 3 } },
-      { name: 'Bếp ga đôi', price: 3500000, fx: { cook: 1.6, batch: 3 } },
-      { name: 'Bếp ga ba lò, kệ inox', price: 8000000, fx: { cook: 1.45, batch: 4 } },
-      { name: 'Chụp hút khói inox', price: 14000000, rank: 2, fx: { cook: 1.35, batch: 4, hood: 1 } },
-      { name: 'Bếp khè công nghiệp', price: 24000000, rank: 4, fx: { cook: 1.15, batch: 5, hood: 1 } },
+      { name: 'Lò than tổ ong', fx: { cook: 1.8, batch: 3, menu: 3 } },
+      { name: 'Bếp ga đôi', price: 3500000, fx: { cook: 1.6, batch: 3, menu: 4 } },
+      { name: 'Bếp ga ba lò, kệ inox', price: 8000000, fx: { cook: 1.45, batch: 4, menu: 5 } },
+      { name: 'Chụp hút khói inox', price: 14000000, rank: 2, fx: { cook: 1.35, batch: 4, hood: 1, menu: 5 } },
+      { name: 'Bếp khè công nghiệp', price: 24000000, rank: 4, fx: { cook: 1.15, batch: 5, hood: 1, menu: 6 } },
     ] },
-    { id: 'be', name: 'Bể ốc', icon: '🐚', desc: 'Ốc tươi, khách thích đứng nhìn, mở món đắt.', levels: [
+    { id: 'be', name: 'Bể ốc', icon: '🐚', desc: 'Ốc sống lâu hơn (ít chết), khách thích đứng nhìn, mở món đắt.', levels: [
       { name: 'Ba thau nhựa', fx: {} },
-      { name: 'Thau có vòi nước chảy', price: 2000000, fx: { fame: 2 } },
-      { name: 'Bể kính', price: 7000000, fx: { fame: 5 } },
-      { name: 'Bể kính sục khí', price: 12000000, rank: 2, monthly: 200000, fx: { fame: 8 } },
-      { name: 'Dãy bể có đèn, chỉ con nào lấy con đó', price: 22000000, rank: 4, monthly: 350000, fx: { fame: 12 } },
+      { name: 'Thau có vòi nước chảy', price: 2000000, fx: { fame: 2, night: 0.08, die: 0.32 } },
+      { name: 'Bể kính', price: 7000000, fx: { fame: 5, night: 0.06, die: 0.25 } },
+      { name: 'Bể kính sục khí', price: 12000000, rank: 2, monthly: 200000, fx: { fame: 8, alive: 3, night: 0.04, die: 0.2 } },
+      { name: 'Dãy bể có đèn, chỉ con nào lấy con đó', price: 22000000, rank: 4, monthly: 350000, fx: { fame: 12, alive: 4, night: 0.02, die: 0.15 } },
     ] },
     { id: 'den', name: 'Đèn', icon: '💡', desc: 'Sáng đẹp thì khách từ xa thấy, ghé đông hơn.', levels: [
       { name: 'Mấy bóng tròn treo dây', fx: {} },
@@ -223,6 +251,9 @@ DTC.data.oc = {
     khoi: ['Khói quá chú ơi!', 'Cay mắt ghê…'],
     bui: ['Xe chạy bụi quá.', 'Bụi bay vô dĩa rồi.'],
     chup: ['Chụp cái hình đăng story!', 'Đèn đẹp quá, chụp đã.', 'Check-in cái nè.'],
+    hetOc: ['Hết ốc rồi hả chú? Thôi bữa khác.', 'Còn mỗi bắp xào à…', 'Hết ốc sớm vậy trời.'],
+    gu: ['Có {mon} kìa, mê nhất luôn!', 'Tối nay ăn {mon} cho đã.', '{mon} của chú Hai là số một.'],
+    muaUot: ['Mưa tạt ướt hết rồi!', 'Bàn này dột quá chú ơi.'],
     chuPhu: ['Để chú bưng cho, con lo bàn kia.', 'Chú tính tiền giùm rồi nha.', 'Bàn này chú dọn rồi.'],
   },
 };

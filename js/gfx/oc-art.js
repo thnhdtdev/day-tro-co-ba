@@ -4,7 +4,7 @@
 //   Cảnh rộng W: 0–288 trước Trọ Xanh, 288–408 trước nhà bên cạnh.
 //   L = cấp từng món { banghe, bat, bep, be, den, da, lo, cham, loa, xe } (Bước 1B, data/oc.js up). Thiếu món nào coi như cấp 0.
 //   room(title, L)       : canvas vẽ sẵn (mặt tiền, vỉa hè, lòng hẻm, bạt che, xe đẩy + bếp theo cấp, lò nướng, thùng đá, loa, bảng neon tắt)
-//   cartLive(g, t, on, cooking, lv) : lửa, chảo, khói · basins(g, t, lv): thau / bể ốc · loLive / loaLive / daLive / neonLive: phần động theo cấp
+//   cartLive(g, t, on, cooking, lv) : lửa, chảo, khói · basins(g, t, lv, fill, old): thau / bể ốc (đầy vơi theo ốc còn, con yếu nổi mặt nước) · loLive / loaLive / daLive / neonLive: phần động theo cấp
 //   cover(g) · stack(g, L): lúc dọn hàng · xeParked(g, lv): xe đẩy phụ đậu cạnh nhà bên · batPosts(g, lv): cột khung bạt sát bó vỉa
 //   table(g, x, y, L) · umbrella(g, x, y, i) · stool(g, x, y, P, L) · sit(...) · plate(g, x, y, it, k) · cans(g, x, y, n) · shells · ground
 //   readyPlates(g, list, t) · poles(g, lv) · bulbs(g, t, lit, lv) · night(g, d, lit, t, L) · rain(g, t, lv) · moto(...)
@@ -539,13 +539,18 @@
     R(g, x, y, w, 4, WATER[3]); R(g, x, y, w, 1, WATER[4]);                                                       // mặt nước
     R(g, x, y + 4, w, h - 4, o.light ? '#4aa0c8' : '#6a9ab0'); R(g, x, y + 4, w, 1, '#a8d8ec');
     R(g, x, y + h - 3, w, 3, '#c8b890'); R(g, x, y + h - 3, w, 1, '#e0d4b0');                                      // cát đáy
-    for (let i = 0; i < Math.floor(w / 3); i++) { const [a, b] = shells[i % shells.length]; R(g, x + 1 + i * 3, y + h - 4 - (i % 2), 2, 2, i % 2 ? a : b); }
+    const f = o.fill == null ? 1 : o.fill, nS = Math.floor(w / 3), shown = Math.round(nS * 2 * f);   // đầy: hai lớp ốc dưới đáy
+    for (let i = 0; i < Math.min(nS, shown); i++) { const [a, b] = shells[i % shells.length]; R(g, x + 1 + i * 3, y + h - 4 - (i % 2), 2, 2, i % 2 ? a : b); }
+    for (let i = 0; i < shown - nS; i++) { const [a, b] = shells[(i + 1) % shells.length]; R(g, x + 2 + i * 3, y + h - 6 - (i % 2), 2, 2, i % 2 ? b : a); R(g, x + 2 + i * 3, y + h - 6 - (i % 2), 1, 1, '#f4e8d0'); }
+    if (o.old) for (let i = 0; i < o.old; i++) { const bx = x + 3 + ((i * 7 + 2) % (w - 6)); R(g, bx, y + 1, 3, 1, '#d8d0c0'); R(g, bx + 1, y, 1, 1, '#a89c88'); }   // ốc yếu nổi lên mặt nước
     R(g, x + 1, y + 5, 1, h - 8, 'rgba(255,255,255,0.55)'); R(g, x + 3, y + 5, 1, 3, 'rgba(255,255,255,0.4)');   // vệt kính
     R(g, x + w - 1, y + 4, 1, h - 4, '#2e4a56');
     if (o.bubbles) for (let i = 0; i < 3; i++) { const p = (t * 1.4 + i * 0.33) % 1; R(g, x + w - 4 - (i % 2) * 2, y + h - 4 - Math.round(p * (h - 6)), 1, 1, '#ffffff'); }
     if (o.tag) { R(g, x + 2, y + h + 1, 7, 3, '#fff4c2'); R(g, x + 3, y + h + 2, 4, 1, '#c8443a'); }
   }
-  function basins(g, t, lv = 0) {
+  //   fill 0–1: ốc còn trong thau (Bước 2 nhập ốc) · old: số con nổi lên mặt (ốc sắp chết)
+  function basins(g, t, lv = 0, fill = 1, old = 0) {
+    const o = (x) => Object.assign({ fill, old: old ? Math.min(2, old) : 0 }, x);
     if (lv <= 1) {
       const L = [[22, 108, RED, 0], [44, 112, BLUE, 1], [66, 107, ['#1f4f2a', '#2f7a3c', '#4f9e4a', '#7cc06a', '#b0e09a'], 2]];
       for (const [x, y, P, si] of L) {
@@ -553,7 +558,9 @@
         tub(g, x, y, 10, 5, P);
         tub(g, x, y, 7, 3, WATER);
         const [a, b] = SHELL[si];
-        for (let j = 0; j < 9; j++) { const dx = -5 + (j % 5) * 2.5 + (j > 4 ? 1 : 0), dy = -1 + Math.floor(j / 5) * 2; R(g, x + dx, y + dy, 2, 1, j % 2 ? a : b); }
+        const nj = Math.round(9 * fill);
+        for (let j = 0; j < nj; j++) { const dx = -5 + (j % 5) * 2.5 + (j > 4 ? 1 : 0), dy = -1 + Math.floor(j / 5) * 2; R(g, x + dx, y + dy, 2, 1, j % 2 ? a : b); }
+        if (old && si < old) { R(g, x + 2, y - 2, 3, 1, '#d8d0c0'); R(g, x + 3, y - 3, 1, 1, '#a89c88'); }
         const ph = (t * 0.9 + x * 0.07) % 1;                                    // gợn nước
         g.globalAlpha = 0.5 * (1 - ph); R(g, x - 2 - Math.round(ph * 3), y - 1, 4 + Math.round(ph * 6), 1, '#d8f0fa'); g.globalAlpha = 1;
       }
@@ -564,18 +571,18 @@
       }
       return;
     }
-    if (lv === 2) { tank(g, 6, 100, 44, 16, [SHELL[0], SHELL[3], SHELL[4]], t); tub(g, 66, 110, 10, 5, BLUE); tub(g, 66, 110, 7, 3, WATER); for (let j = 0; j < 7; j++) R(g, 61 + j * 1.6, 109 + (j % 2), 2, 1, j % 2 ? SHELL[1][0] : SHELL[1][1]); return; }
+    if (lv === 2) { tank(g, 6, 100, 44, 16, [SHELL[0], SHELL[3], SHELL[4]], t, o({})); tub(g, 66, 110, 10, 5, BLUE); tub(g, 66, 110, 7, 3, WATER); for (let j = 0; j < Math.round(7 * fill); j++) R(g, 61 + j * 1.6, 109 + (j % 2), 2, 1, j % 2 ? SHELL[1][0] : SHELL[1][1]); return; }
     if (lv === 3) {
-      tank(g, 4, 100, 36, 16, [SHELL[0], SHELL[3], SHELL[4]], t, { bubbles: true });
-      tank(g, 44, 102, 32, 14, [SHELL[1], SHELL[2]], t, { bubbles: true });
+      tank(g, 4, 100, 36, 16, [SHELL[0], SHELL[3], SHELL[4]], t, o({ bubbles: true }));
+      tank(g, 44, 102, 32, 14, [SHELL[1], SHELL[2]], t, o({ bubbles: true, old: 0 }));
       R(g, 78, 110, 5, 5, '#3a3a44'); R(g, 79, 111, 3, 1, '#7fd08f'); R(g, 80, 104, 1, 6, '#2b2b33');           // máy sục khí
       return;
     }
     // dãy bể có đèn: ba bể trên kệ, đèn xanh trên nắp, thẻ giá
     R(g, 2, 96, 80, 2, IRON[1]); R(g, 2, 96, 80, 1, IRON[3]);
-    tank(g, 3, 99, 24, 15, [SHELL[0], SHELL[4]], t, { bubbles: true, light: true, tag: true });
-    tank(g, 30, 99, 24, 15, [SHELL[3], SHELL[2]], t, { bubbles: true, light: true, tag: true });
-    tank(g, 57, 99, 24, 15, [SHELL[1], SHELL[0]], t, { bubbles: true, light: true, tag: true });
+    tank(g, 3, 99, 24, 15, [SHELL[0], SHELL[4]], t, o({ bubbles: true, light: true, tag: true }));
+    tank(g, 30, 99, 24, 15, [SHELL[3], SHELL[2]], t, o({ bubbles: true, light: true, tag: true, old: 0 }));
+    tank(g, 57, 99, 24, 15, [SHELL[1], SHELL[0]], t, o({ bubbles: true, light: true, tag: true }));
     for (const x of [3, 30, 57]) { R(g, x, 97, 24, 2, '#2a3a44'); R(g, x + 2, 98, 20, 1, '#8ad8f0'); }
   }
 

@@ -63,6 +63,8 @@
   let ground = [];        // vỏ dưới đất [x, y, kiểu]
   let acc = 0, motoT = 3, chuSayT = 6;
   function person(look, x, y) { return { look, x, y, path: [], dir: 'up', frame: 0, walkT: 0, bubble: null, seat: null, sat: false }; }
+  // Thau ốc đầy vơi: theo ốc còn / mức nhập (cho thuê: luôn đầy)
+  const basinFill = () => !O().usesStock ? 1 : Math.min(1, O().seaLeft / Math.max(1, O().buyTarget()));
   function say(p, text, t = 2.4) { if (p) p.bubble = { text, t }; }
   function float(text, x, y, money, bad) { floats.push({ text, x, y, t: 1.4, money, bad }); }
   function walk(p, dt, sp = SPEED) {
@@ -91,7 +93,7 @@
   const isTenantSolo = g => g.tenants && g.tenants.length === 1 && g.n === 1 && !g.t;
   function spawn() {
     ensure();
-    const C = O(), N = Q().ngoi, tn = rnd() < N.p ? tenantLook() : null;
+    const C = O(), N = Q().ngoi, tn = rnd() < N.p * C.seasonMul('tenant') ? tenantLook() : null;   // hè: người thuê ít ra ăn
     const kind = tn ? 'mot' : C.pickKind(), K = Q().kinds[kind], n = tn ? 1 : C.size(kind), ex = pick(ENTRY), from = ex < 160 ? -14 : A().W + 14;
     const g = { kind, n, people: [], t: null, state: 'in', items: [], got: [], served: 0, want: 0, foodT: 0, firstT: 0, eatT: 0, eat: 0, billT: 0, slowSaid: false, more: false, tenant: null, waitT: 0, age: 0, tl: { kind, n } };
     for (let i = 0; i < n; i++) {
@@ -154,7 +156,7 @@
     groups.splice(groups.indexOf(g), 1);
     if (sel === g) sel = null;
     if (host.state !== 'toSeat') {
-      order(host, O().dishes('mot', 1, rnd));
+      guOrder(host, me, O().dishes('mot', 1, rnd));
       host.drinks = (host.drinks || 0) + O().drinks(1, rnd);
       if (host.state === 'eat') host.eat += 3;
     }
@@ -200,14 +202,44 @@
       O().repShift(P.den.photoRep); O().note('photo'); line = L.chup;
       float('Chụp hình khoe', t.x, t.y - 34, false, false);
     }
+    // Đêm mưa: bàn không che kịp (1 − Bạt che) thì ăn vội về sớm
+    if (O().raining && rnd() >= O().fx.rain) { g.sitMul *= Q().rain.wetSit; O().note('wet'); line = L.muaUot; }
     if (line && !g.people.some(p => p.bubble)) say(pick(g.people), pick(line));
   }
 
   // Gọi món: thêm vào hàng nấu của chú Hai
   const cookQ = [];       // { g, it }
   const ready = [];       // { g, it, t (giây đã chờ bưng) }
-  function order(g, m) {
-    for (let i = 0; i < m; i++) { const it = O().pickItem(g.kind, rnd, g.n, g.items); g.items.push(it); g.want++; cookQ.push({ g, it }); }
+  //   force: món gọi trước (người thuê gặp món mê). Hết món (hết ốc) thì gọi ít hơn; trả số dĩa gọi được
+  function order(g, m, force) {
+    let k = 0;
+    for (let i = 0; i < m; i++) {
+      let it = i === 0 && force && O().available(force) ? force : null;
+      if (it) O().take(it); else it = O().pickItem(g.kind, rnd, g.n, g.items, true);
+      if (!it) break;
+      g.items.push(it); g.want++; k++; cookQ.push({ g, it });
+    }
+    return k;
+  }
+  // Người thuê ngồi xuống thấy món mê trên thực đơn: gọi món đó, khen (vui +1 một lần mỗi tháng)
+  function guOrder(g, r, m) {
+    const gu = O().guDish(r);
+    if (!gu) return order(g, m);
+    const k = order(g, m, gu);
+    if (O().guHit(r)) {
+      const p = g.people.find(q => q.call === O().tenantOf(r).call) || g.people[0];
+      say(p, pick(Q().lines.gu).replace('{mon}', O().item(gu).name.toLowerCase()), 3);
+      if (g.t) float('♥ Món ruột', g.t.x, g.t.y - 40, false, false);
+      O().note('gu');
+    }
+    return k;
+  }
+  // Hết ốc: nhóm vừa ngồi bỏ về
+  function hetOc(g) {
+    O().note('het');
+    O().repShift(Q().rep.lost / 2);
+    if (g.t) float('Hết ốc', g.t.x, g.t.y - 32, false, true);
+    leave(g, pick(Q().lines.hetOc));
   }
   // Bưng dĩa ra bàn (mình hoặc chú Hai)
   function drop(r, who) {
@@ -416,7 +448,13 @@
       } else if (g.state === 'toSeat') {
         let at = true;
         for (const p of g.people) { if (walk(p, dt)) { if (!p.sat) { p.sat = true; p.dir = p.seat.dir; } } else at = false; }
-        if (at) { g.state = 'order'; order(g, C.dishes(g.kind, g.n, rnd)); g.drinks = C.drinks(g.n, rnd); g.foodT = 0; g.firstT = 0; g.tl.seat = g.age; placeFx(g); }
+        if (at) {
+          g.state = 'order'; g.tl.seat = g.age;
+          if (C.noFood(rnd)) { hetOc(g); continue; }
+          const m = C.dishes(g.kind, g.n, rnd), got = g.tenants && g.tenants.length ? guOrder(g, g.tenants[0], m) : order(g, m);
+          if (!got) { hetOc(g); continue; }
+          g.drinks = C.drinks(g.n, rnd); g.foodT = 0; g.firstT = 0; placeFx(g);
+        }
       } else if (g.state === 'order' || g.state === 'eat') {
         for (const p of g.people) if (p.seat && !p.sat && walk(p, dt)) { p.sat = true; p.dir = p.seat.dir; }   // người thuê mới ngồi chung đang đi tới ghế
         if (g.want > 0) { g.foodT += dt; if (g.state === 'order') g.firstT += dt; } else g.foodT = 0;
@@ -425,7 +463,7 @@
           g.eatT += dt;
           for (const pl of g.t.plates) pl.k = Math.min(1, Math.max(0, (g.eatT - (pl.t0 || 0)) / (g.eat * 0.7)));
           if (rnd() < X.shellDrop * dt * g.n / 3 && ground.length < X.shellMax) { const s = pick(g.t.seats); ground.push([s.x + rr(-5, 5), s.y + rr(2, 7), Math.floor(rnd() * 4)]); }
-          if (!g.more && g.eatT > g.eat * 0.5) { g.more = true; if (rnd() < X.kinds[g.kind].more + C.fx.more + (g.moreBonus || 0)) { order(g, 1); say(pick(g.people), pick(X.lines.them)); } }
+          if (!g.more && g.eatT > g.eat * 0.5) { g.more = true; if (rnd() < X.kinds[g.kind].more + C.fx.more + (g.moreBonus || 0)) { if (order(g, 1)) say(pick(g.people), pick(X.lines.them)); } }
           if (g.eatT >= g.eat && g.want === 0) { g.state = 'bill'; g.billT = 0; g.tl.bill = g.age; say(g.people[0], pick(X.lines.tinh)); }
         }
       } else if (g.state === 'bill') {
@@ -474,8 +512,8 @@
     const t = performance.now() / 1000, setup = O().setup(), lit = DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout;
     A().neonLive(g, t, L.den || 0, setup && lit);
     A().daLive(g, t, L.da || 0, DTC.Clock.night);
-    if (setup) { A().basins(g, t, L.be || 0); A().cartLive(g, t, true, cookQ.length > 0 && !chu.job, L.bep || 0); A().loLive(g, t, L.lo || 0, true); A().loaLive(g, t, L.loa || 0, O().open()); }
-    else { A().cover(g); A().stack(g, L); A().basins(g, t, L.be || 0); }
+    if (setup) { A().basins(g, t, L.be || 0, basinFill(), O().usesStock ? Math.min(2, Math.ceil(O().seaOld / 8)) : 0); A().cartLive(g, t, true, cookQ.length > 0 && !chu.job, L.bep || 0); A().loLive(g, t, L.lo || 0, true); A().loaLive(g, t, L.loa || 0, O().open()); }
+    else { A().cover(g); A().stack(g, L); A().basins(g, t, L.be || 0, basinFill(), 0); }
     if (!O().cartOut()) A().xeParked(g, L.xe || 0);
     for (const [x, y, k] of ground) A().ground(g, x, y, k);
   }
@@ -534,6 +572,13 @@
   function drawTop(g, v) {
     if (!DTC.state || !O().own) return;
     const placed = [], zz = performance.now() / 1000;
+    if (O().usesStock && O().open() && O().seaLeft < 1) {      // hết ốc: tờ giấy dán trước thau, hơi lắc
+      const x = 30, y = 88 + Math.round(Math.sin(zz * 2) * 0.6);
+      g.fillStyle = "rgba(20,10,30,0.25)"; g.fillRect(x + 1, y + 10, 26, 1);
+      R(g, x - 1, y - 1, 28, 11, '#8a7a5a'); R(g, x, y, 26, 9, '#fff4d8'); R(g, x, y, 26, 1, '#fffbe8'); R(g, x, y + 8, 26, 1, '#e8d8b0');
+      R(g, x + 11, y - 2, 4, 2, 'rgba(240,230,200,0.85)');                                   // băng keo
+      g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a'; g.fillText('HẾT ỐC', x + 13, y + 7);
+    }
     if (chu.bubble) DTC.People.drawBubble(g, chu.bubble.text, chu.x, chu.y - 30, v, placed);
     for (const gr of groups) {
       for (const p of gr.people) if (p.bubble) DTC.People.drawBubble(g, p.bubble.text, p.x, p.y - (p.sat ? 28 : 30), v, placed);
