@@ -3,11 +3,12 @@
 //   bàn ghế ra vỉa hè từ 17h, giờ đóng cửa 22 / 23 / 24h (khuya thì lời mà người thuê hai dãy than), cảnh vỉa hè (place 'oc'):
 //   chú Hai nấu, mình bưng ốc, tính tiền, dọn bàn, quét vỏ. Mình không đứng thì chú bán một mình (× away.mul).
 //   Cách B như ba quán kia: giờ game giữ nguyên, khách theo dòng; ngồi, ăn, chờ tính bằng giây thật. Trong cảnh quán giờ game chậm `slow` lần.
+//   Bước 1B: nâng cấp 10 món (up, 35 cấp), hạng quán 5 bậc (rank), món mở theo cấp (menu from), bia (drink), đêm mưa (rain), tháng nóng (hot).
 DTC.data.oc = {
   name: 'Quán ốc chú Hai', short: 'Quán ốc', prop: 'tx',
   // Cảnh vỉa hè (js/gfx/oc-scene.js). Toạ độ cảnh, đơn vị điểm game. Mặt tiền Trọ Xanh trên cùng, vỉa hè giữa, lòng hẻm dưới.
-  bounds: { x0: 0, x1: 288, top: -16, bottom: 214 },
-  center: 144, narrow: 236, focus: 120,
+  bounds: { x0: 0, x1: 408, top: -16, bottom: 214 },   // 0–288 trước Trọ Xanh, 288–408 trước nhà bên cạnh (bàn thêm khi nâng Bàn ghế)
+  center: 204, narrow: 236, focus: 120,
   narrowTall: 176, focusTall: 108,
   slow: 8,                           // trong cảnh lúc quán mở: giờ game chậm 8 lần (17h–22h ≈ 44 giây thật, giờ cao điểm kín bàn; ba quán kia chậm 2)
 
@@ -42,12 +43,23 @@ DTC.data.oc = {
   },
   lateShare: { nhau: 0.5, sv: 0.2, cap: 0.1, mot: 0.2 },   // sau 22h: nhóm nhậu, người ca đêm
   tenantP: 0.25,                     // nhóm một người: phần là người thuê hai dãy ra ăn
-  // Thực đơn Bước 1A: 3 món có sẵn (Bước 2 thêm món, chọn món mỗi tháng). price giá dĩa, cost vốn ốc + gia vị + gas, like theo kiểu khách, color vẽ dĩa
+  // Thực đơn: 3 món có sẵn, món khác mở theo cấp nâng (from [món nâng, cấp]). price giá dĩa, cost vốn ốc + gia vị + gas, like theo kiểu khách,
+  //   color vẽ dĩa, minN nhóm ít nhất mấy người mới gọi (lẩu), once mỗi bàn một nồi, pot vẽ nồi lẩu thay dĩa.
+  //   Bước 2 mới chọn món lên thực đơn, nhập ốc, mùa.
   menu: {
-    ocHut: { name: 'Ốc hút xào dừa', price: 50000, cost: 22000, like: { nhau: 0.4, sv: 0.3, cap: 0.3, mot: 0.4 }, color: '#c8743a', shell: '#8a5a3a' },
-    bap:   { name: 'Bắp xào', price: 25000, cost: 8000, like: { nhau: 0.15, sv: 0.45, cap: 0.3, mot: 0.2 }, color: '#f2c84a', shell: '#e8d8a0' },
-    ngheu: { name: 'Nghêu hấp sả', price: 55000, cost: 24000, like: { nhau: 0.45, sv: 0.25, cap: 0.4, mot: 0.4 }, color: '#e8dcc0', shell: '#d8c8a8' },
+    ocHut:   { name: 'Ốc hút xào dừa', price: 50000, cost: 22000, like: { nhau: 0.4, sv: 0.3, cap: 0.3, mot: 0.4 }, color: '#c8743a', shell: '#8a5a3a' },
+    bap:     { name: 'Bắp xào', price: 25000, cost: 8000, like: { nhau: 0.15, sv: 0.45, cap: 0.3, mot: 0.2 }, color: '#f2c84a', shell: '#e8d8a0' },
+    ngheu:   { name: 'Nghêu hấp sả', price: 55000, cost: 24000, like: { nhau: 0.45, sv: 0.25, cap: 0.4, mot: 0.4 }, color: '#e8dcc0', shell: '#d8c8a8' },
+    soHuyet: { name: 'Sò huyết rang me', price: 60000, cost: 27000, from: ['bep', 1], like: { nhau: 0.45, sv: 0.2, cap: 0.35, mot: 0.25 }, color: '#a8302a', shell: '#6a5a4a' },
+    hotVit:  { name: 'Hột vịt lộn xào me', price: 30000, cost: 12000, from: ['bep', 1], like: { nhau: 0.25, sv: 0.4, cap: 0.2, mot: 0.45 }, color: '#d8a050', shell: '#f4ecd8' },
+    ocLen:   { name: 'Ốc len xào dừa', price: 80000, cost: 37000, from: ['be', 2], like: { nhau: 0.35, sv: 0.1, cap: 0.35, mot: 0.2 }, color: '#5a3a2a', shell: '#3a2a22' },
+    cangGhe: { name: 'Càng ghẹ rang muối', price: 90000, cost: 42000, from: ['be', 2], like: { nhau: 0.35, sv: 0.05, cap: 0.3, mot: 0.15 }, color: '#e8603a', shell: '#c8443a' },
+    soDiep:  { name: 'Sò điệp nướng mỡ hành', price: 70000, cost: 30000, from: ['lo', 1], like: { nhau: 0.5, sv: 0.4, cap: 0.5, mot: 0.35 }, color: '#f0d8b0', shell: '#e8c8a0' },
+    mongTay: { name: 'Ốc móng tay xào bơ tỏi', price: 75000, cost: 33000, from: ['lo', 2], like: { nhau: 0.55, sv: 0.3, cap: 0.35, mot: 0.2 }, color: '#e0b860', shell: '#c8a070' },
+    lau:     { name: 'Lẩu ốc', price: 220000, cost: 100000, from: ['bep', 4], minN: 3, once: true, pot: true, like: { nhau: 0.7, sv: 0.35, cap: 0, mot: 0 }, color: '#d8603a', shell: '#8a5a3a' },
   },
+  // Bia, nước ngọt (mở khi nâng Thùng đá): không cần nấu, tính lúc tính tiền theo số người × fx.drink
+  drink: { name: 'Bia, nước ngọt', price: 20000, cost: 11000 },
   // Chú Hai nấu: cook giây mỗi chảo (một chảo được batch dĩa cùng món). Dĩa nấu xong để trên xe đẩy chờ bưng.
   cook: 1.8, batch: 3,
   // Chờ (giây thật): ngồi chờ món quá foodSlow thì bực; quá foodHelp chú Hai bỏ bếp đi bưng giùm. Giơ tay tính tiền quá billHelp chú tính giùm.
@@ -59,16 +71,107 @@ DTC.data.oc = {
   rep: { start: 50, fast: 0.6, slow: -1.2, dirty: -0.8, help: -0.6, lost: -0.6, rateLo: 0.8, rateHi: 1.2 },
   // Mình không đứng quán (hùn): chú Hai bán một mình. Cho thuê: chú bán, mình không có phần (chỉ tiền chỗ).
   away: { mul: 0.7 },
-  // Bàn ghế nhựa trên vỉa hè (Bước 1C mới kéo bố trí). Mỗi bàn 4 ghế đẩu: trái, phải, sau (ngồi quay mặt xuống), trước (quay lưng)
+  // Đêm mưa (DTC.Weather.raining): chưa có bạt thì khách còn rain.keep; Bạt che fx.rain giữ lại phần mất (1 = không mất ai)
+  rain: { keep: 0.5 },
+  // Tháng nóng (tháng lịch): Thùng đá cấp có fx.hot thì khách × fx.hot
+  hot: [4, 5, 6, 7],
+  // Xe đẩy bán đầu hẻm (Xe đẩy fx.cart): từ 17h tới cart.back, khách tới quán × (1 + fx.cart)
+  cart: { back: 19 },
+  // Khói bếp: Bếp chưa có hút khói (fx.hood) hoặc Lò nướng chưa có hút khói thì người thuê Trọ Xanh (prop) than mỗi tháng có mở quán
+  smoke: { v: -1 },
+  // Bàn trên vỉa hè (Bước 1C mới kéo bố trí), theo thứ tự mở: Bàn ghế fx.tables bàn đầu. Mỗi bàn 4 ghế đẩu: trái, phải, sau (ngồi quay mặt xuống), trước (quay lưng)
   tables: [
-    { id: 'T1', x: 118, y: 84 }, { id: 'T2', x: 176, y: 84 }, { id: 'T3', x: 234, y: 84 },
-    { id: 'T4', x: 146, y: 134 }, { id: 'T5', x: 206, y: 134 },
+    { id: 'T1', x: 114, y: 84 }, { id: 'T2', x: 139, y: 134 }, { id: 'T3', x: 164, y: 84 }, { id: 'T4', x: 189, y: 134 },
+    { id: 'T5', x: 214, y: 84 }, { id: 'T6', x: 239, y: 134 }, { id: 'T7', x: 264, y: 84 }, { id: 'T8', x: 289, y: 134 },
+    { id: 'T9', x: 314, y: 84 }, { id: 'T10', x: 339, y: 134 }, { id: 'T11', x: 364, y: 84 }, { id: 'T12', x: 389, y: 134 },
   ],
   seats: [[-15, 3, 'right'], [15, 3, 'left'], [-5, -9, 'down'], [6, 13, 'up']],
   // Chỗ trong cảnh
-  spot: { bep: [44, 84], chu: [40, 72], ready: [62, 88], me: [76, 100], wait: [[22, 160], [34, 166], [258, 160], [270, 166]], laneY: 112, laneY2: 160, enterL: -12, enterR: 300, roadY: 186 },
+  spot: { bep: [44, 84], chu: [40, 72], ready: [62, 88], me: [76, 100], wait: [[22, 160], [34, 166], [96, 160], [400, 160], [388, 166]], laneY: 112, laneY2: 160, enterL: -12, enterR: 300, roadY: 186 },
   // Ngoài hẻm (cảnh dãy trọ): hẻm 47 trước lô Trọ Xanh (house lot 3) · cảnh Trọ Xanh: trên mặt hẻm cạnh cổng
   outside: { hem: { x: 482, w: 106 }, tx: { x: 40, w: 120 } },
+
+  // ----- Nâng cấp (Bước 1B): 10 món, 35 cấp. Mình trả hết tiền nâng (chia đôi lời không trừ). Cho thuê: chú Hai tự nâng một cấp mỗi chuThue.every tháng.
+  //   levels[0] là đồ có sẵn. price tiền nâng, rank cần hạng quán, monthly tiền điện mỗi tháng (trừ vào lời trước khi chia), fx tác dụng:
+  //   tables số bàn · more cộng tỉ lệ gọi thêm · sit × giây ngồi · rain giữ khách đêm mưa (0–1) · fame % khách · cook giây mỗi chảo · batch dĩa mỗi chảo
+  //   hood bếp có hút khói · grill lò có hút khói · drink ly bia mỗi người · hot × khách tháng nóng · fast cộng tiếng quán khi ra món nhanh · cart xe đẩy đầu hẻm
+  //   Món ăn mở theo cấp: menu[...].from.
+  chuThue: { every: 3 },
+  up: [
+    { id: 'banghe', name: 'Bàn ghế', icon: '🪑', desc: 'Thêm bàn, ngồi êm thì gọi thêm.', levels: [
+      { name: 'Bàn nhựa xanh, ghế đỏ (4 bàn)', fx: { tables: 4 } },
+      { name: 'Thêm bàn nhựa (6 bàn)', price: 3000000, fx: { tables: 6 } },
+      { name: 'Bàn inox mặt sáng (8 bàn)', price: 7000000, fx: { tables: 8, more: 0.04 } },
+      { name: 'Bàn inox có ô dù (10 bàn)', price: 13000000, rank: 2, fx: { tables: 10, more: 0.07, rain: 0.15 } },
+      { name: 'Bàn gỗ dài, ghế đôn (12 bàn)', price: 22000000, rank: 3, fx: { tables: 12, more: 0.12, fame: 4 } },
+    ] },
+    { id: 'bat', name: 'Bạt che', icon: '⛺', desc: 'Đêm mưa giữ khách. Chưa có gì che thì mưa mất nửa khách.', levels: [
+      { name: 'Không có gì che', fx: { rain: 0 } },
+      { name: 'Tấm bạt xanh che xe đẩy', price: 1500000, fx: { rain: 0.2 } },
+      { name: 'Bạt kéo sọc xanh trắng', price: 4000000, fx: { rain: 0.4, fame: 1 } },
+      { name: 'Mái hiên kéo tay sọc đỏ', price: 8000000, fx: { rain: 0.6, fame: 2 } },
+      { name: 'Nhà bạt khung sắt', price: 15000000, rank: 2, fx: { rain: 0.85, fame: 3 } },
+      { name: 'Mái tôn sáng có máng xối', price: 26000000, rank: 3, fx: { rain: 1, fame: 5 } },
+    ] },
+    { id: 'bep', name: 'Bếp', icon: '🔥', desc: 'Ra món nhanh, mở món mới. Có hút khói thì người thuê Trọ Xanh hết than khói.', levels: [
+      { name: 'Lò than tổ ong', fx: { cook: 1.8, batch: 3 } },
+      { name: 'Bếp ga đôi', price: 3500000, fx: { cook: 1.6, batch: 3 } },
+      { name: 'Bếp ga ba lò, kệ inox', price: 8000000, fx: { cook: 1.45, batch: 4 } },
+      { name: 'Chụp hút khói inox', price: 14000000, rank: 2, fx: { cook: 1.35, batch: 4, hood: 1 } },
+      { name: 'Bếp khè công nghiệp', price: 24000000, rank: 4, fx: { cook: 1.15, batch: 5, hood: 1 } },
+    ] },
+    { id: 'be', name: 'Bể ốc', icon: '🐚', desc: 'Ốc tươi, khách thích đứng nhìn, mở món đắt.', levels: [
+      { name: 'Ba thau nhựa', fx: {} },
+      { name: 'Thau có vòi nước chảy', price: 2000000, fx: { fame: 2 } },
+      { name: 'Bể kính', price: 7000000, fx: { fame: 5 } },
+      { name: 'Bể kính sục khí', price: 12000000, rank: 2, monthly: 200000, fx: { fame: 8 } },
+      { name: 'Dãy bể có đèn, chỉ con nào lấy con đó', price: 22000000, rank: 4, monthly: 350000, fx: { fame: 12 } },
+    ] },
+    { id: 'den', name: 'Đèn', icon: '💡', desc: 'Sáng đẹp thì khách từ xa thấy, ghé đông hơn.', levels: [
+      { name: 'Mấy bóng tròn treo dây', fx: {} },
+      { name: 'Dây đèn vàng giăng ngang', price: 1500000, fx: { fame: 4 } },
+      { name: 'Đèn lồng đỏ', price: 4500000, fx: { fame: 7 } },
+      { name: 'Bảng neon "ỐC CHÚ HAI"', price: 10000000, rank: 2, monthly: 150000, fx: { fame: 11 } },
+      { name: 'Viền neon chạy chữ', price: 18000000, rank: 4, monthly: 250000, fx: { fame: 15 } },
+    ] },
+    { id: 'da', name: 'Thùng đá', icon: '🧊', desc: 'Bán bia, nước ngọt. Tủ mát thì tháng nóng đông khách.', levels: [
+      { name: 'Thùng xốp trà đá', fx: {} },
+      { name: 'Thùng đá inox, có bia', price: 3000000, fx: { drink: 0.45 } },
+      { name: 'Tủ bia đứng', price: 8000000, monthly: 300000, fx: { drink: 0.65, hot: 1.15 } },
+      { name: 'Tủ bia + máy làm đá viên', price: 14000000, rank: 3, monthly: 450000, fx: { drink: 0.85, hot: 1.25 } },
+    ] },
+    { id: 'lo', name: 'Lò nướng', icon: '🍢', desc: 'Mở món nướng. Lò chưa có hút khói thì khói bay vô phòng Trọ Xanh.', levels: [
+      { name: 'Chưa có lò', fx: {} },
+      { name: 'Lò than nhỏ', price: 4000000, fx: { fame: 2 } },
+      { name: 'Lò nướng đôi', price: 9000000, fx: { fame: 4 } },
+      { name: 'Lò nướng có hút khói', price: 16000000, rank: 3, fx: { fame: 6, grill: 1 } },
+    ] },
+    { id: 'cham', name: 'Chén chấm', icon: '🥣', desc: 'Nước chấm ngon thì khách khen nhiều, quay lại.', levels: [
+      { name: 'Muối tiêu chanh', fx: {} },
+      { name: 'Muối ớt xanh', price: 1000000, fx: { fast: 0.2, fame: 2 } },
+      { name: 'Nước chấm "bí truyền" chú Hai', price: 3500000, fx: { fast: 0.4, fame: 4 } },
+      { name: 'Bộ chén chấm riêng từng món', price: 7000000, rank: 3, fx: { fast: 0.6, fame: 7 } },
+    ] },
+    { id: 'loa', name: 'Loa', icon: '🔊', desc: 'Có nhạc thì khách ngồi lâu, gọi thêm.', levels: [
+      { name: 'Radio cũ của chú Hai', fx: {} },
+      { name: 'Loa bolero treo tường', price: 1500000, fx: { more: 0.06, sit: 1.05 } },
+      { name: 'Loa kéo', price: 5000000, monthly: 100000, fx: { more: 0.12, sit: 1.1 } },
+      { name: 'Loa kéo + tivi karaoke', price: 12000000, rank: 3, monthly: 200000, fx: { more: 0.18, sit: 1.15, fame: 3 } },
+    ] },
+    { id: 'xe', name: 'Xe đẩy', icon: '🛒', desc: 'Đẩy ra đầu hẻm bán 17h – 19h, kéo khách vào hẻm.', levels: [
+      { name: 'Chưa có', fx: {} },
+      { name: 'Xe đẩy nhỏ đầu hẻm', price: 6000000, fx: { cart: 0.4, fame: 2 } },
+      { name: 'Xe ba gác có loa rao', price: 14000000, rank: 3, fx: { cart: 0.7, fame: 4 } },
+    ] },
+  ],
+  // Hạng quán: cần tổng cấp đã nâng (up) + số dĩa đã bán (n). Khách × mul. Lên hạng mở cấp nâng có rank.
+  rank: [
+    { name: 'Quán cóc', up: 0, n: 0, mul: 1 },
+    { name: 'Quán quen trong hẻm', up: 6, n: 400, mul: 1.06 },
+    { name: 'Ốc ngon xóm này', up: 14, n: 1500, mul: 1.12 },
+    { name: 'Có tên trên nhóm ăn uống', up: 22, n: 4000, mul: 1.2 },
+    { name: 'Ốc chú Hai lên báo', up: 30, n: 8000, mul: 1.3 },
+  ],
 
   lines: {
     vao: ['Chú Hai ơi, hai dĩa ốc hút!', 'Còn bàn hông chú?', 'Ốc ngon nghe nói lâu rồi nè.', 'Bữa nay ăn ốc thôi!', 'Cho con dĩa nghêu nha chú.'],

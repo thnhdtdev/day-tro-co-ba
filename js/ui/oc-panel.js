@@ -3,7 +3,8 @@
 //   từ 16h30 bày bàn ghế, tối sáng dây đèn, khói bốc. Bấm vào → tối dần rồi vào cảnh vỉa hè (place 'oc', #stage.at-oc).
 //   Hùn, quán đang mở mà mình chưa vào: bảng "VÀO PHỤ" nhấp nhô.
 //   Trong cảnh: thanh dưới #oc-bar (Ra ngoài · Quán); nút nhỏ góc trái dưới (#oc-chip): Bưng ốc · Tính tiền · Dọn bàn · Quét vỏ.
-//   Bảng #oc: hùn hay cho thuê, giờ đóng cửa (22 / 23 / 24h, xem trước ai vui ai than), hôm nay, tháng này, phần chú Hai, tiếng quán, chú Bảy.
+//   Bảng #oc: hai tab Quán (hùn hay cho thuê, giờ đóng cửa (22 / 23 / 24h, xem trước ai vui ai than), hôm nay, tháng này, phần chú Hai, tiếng quán, chú Bảy)
+//   · Nâng cấp (Bước 1B: 10 món, hạng quán; bấm đồ trong quán lúc rảnh cũng mở ra đây: 'oc:itemTap'; cho thuê thì chỉ xem, chú tự nâng).
 //   Không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván, đổi dãy: tự ra ngoài.
 (function () {
   const $ = id => document.getElementById(id);
@@ -14,7 +15,8 @@
   const k = n => (Math.abs(n) < 100000 && n % 1000 ? (n / 1000).toFixed(1).replace('.', ',') + 'k' : U.moneyShort(n));
   const inside = () => DTC.Render.where === 'oc';
   const near = () => !!DTC.Props && DTC.Props.inAlley;
-  let busy = false, note = null;
+  let busy = false, note = null, tab = 'quan', focus = null, scrollTo = false;
+  const pct = v => Math.round(v * 100) + '%';
 
   // Vùng quán ngoài hẻm: { x, w, gy } theo dãy đang đứng (null: không thấy quán)
   function spot() {
@@ -66,7 +68,21 @@
     h.appendChild(el('h2', null, Q.name));
     h.appendChild(btn('pill btn mg-close', '✕', close));
     card.appendChild(h);
-    const p = O().st, d = p.day, m = p.mon, hun = O().hun;
+    const tabs = el('div', 'mg-tabs');
+    for (const [id, name] of [['quan', 'Quán'], ['up', 'Nâng cấp · ' + O().upCount + '/' + O().upMax]]) {
+      tabs.appendChild(btn('mg-tab' + (tab === id ? ' on' : ''), name, () => { if (tab === id) return; DTC.Sound.play('click'); tab = id; note = null; focus = null; render(); $('oc-card').scrollTop = 0; }));
+    }
+    card.appendChild(tabs);
+    if (tab === 'up') renderUp(card); else renderQuan(card);
+    if (note) card.appendChild(el('p', 'ks-note ' + (note.kind || ''), note.text));
+    const foot = el('div', 'me-foot sh-foot');
+    if (!inside() && spot()) foot.appendChild(btn('big-btn small green', 'Ra quán', () => { DTC.Sound.play('click'); go('oc'); }));
+    foot.appendChild(btn('big-btn small', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
+    card.appendChild(foot);
+    card.scrollTop = keep;
+  }
+  function renderQuan(card) {
+    const Q = O().data, p = O().st, d = p.day, m = p.mon, hun = O().hun;
     const top = el('div', 'build-box sh-top');
     const st = el('div', 'sh-status');
     const opened = O().open();
@@ -80,12 +96,19 @@
     if (d.lost) why.push(d.lost + ' khách hết bàn bỏ về');
     if (d.help) why.push('chú Hai làm giùm ' + d.help + ' lần');
     if (d.dirty) why.push(d.dirty + ' lần bị chê dơ');
-    top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.groups + ' bàn · ' + d.n + ' dĩa · thu ' + k(d.rev) + ' · vốn ' + k(d.cost) + (d.away ? ' (' + d.away + ' bàn chú bán một mình)' : '') + (why.length ? ' · ' + why.join(', ') : '') + '.'));
-    const net = m.rev - m.cost;
-    top.appendChild(el('div', 'rp-note', 'Tháng này: ' + m.days + ' tối bán · ' + m.groups + ' bàn · thu ' + k(m.rev) + ' · lời ' + k(net)
+    top.appendChild(el('div', 'rp-note', 'Hôm nay: ' + d.groups + ' bàn · ' + d.n + ' dĩa' + (d.drinks ? ' · ' + d.drinks + ' lon bia, nước' : '') + ' · thu ' + k(d.rev) + ' · vốn ' + k(d.cost) + (d.away ? ' (' + d.away + ' bàn chú bán một mình)' : '') + (why.length ? ' · ' + why.join(', ') : '') + '.'));
+    const net = O().monNet, elec = hun && m.days ? O().monthly : 0;
+    top.appendChild(el('div', 'rp-note', 'Tháng này: ' + m.days + ' tối bán · ' + m.groups + ' bàn · thu ' + k(m.rev) + (elec ? ' · tiền điện ' + k(elec) : '') + ' · lời ' + k(net)
       + (hun ? ' · phần chú Hai cuối tháng ' + k(O().share) + ', phần mình ' + k(net - O().share) : ' (tiền của chú, mình nhận tiền chỗ ' + k(Q.rent) + ')') + '.'));
+    const ex = [];
+    if (O().raining) ex.push('🌧️ Trời mưa: ' + (O().rainMul >= 1 ? 'có mái che, khách vẫn đông' : 'khách còn ' + pct(O().rainMul) + ' (nâng Bạt che giữ khách)'));
+    if (O().hotMonth && O().fx.hot) ex.push('☀️ Tháng nóng, có tủ bia: khách ×' + String(O().fx.hot).replace('.', ','));
+    if (O().fx.cart) ex.push('🛒 Xe đẩy bán đầu hẻm ' + Q.open + 'h – ' + Q.cart.back + 'h' + (O().cartOut() ? ' (đang ở đầu hẻm)' : ''));
+    if (O().smoke && O().own) ex.push('💨 Khói ' + (O().smoke === 'lo' ? 'lò nướng' : 'bếp') + ' bay vô phòng Trọ Xanh: người thuê Trọ Xanh ' + Q.smoke.v + ' mỗi tháng (nâng ' + (O().smoke === 'lo' ? 'Lò nướng có hút khói' : 'Bếp lên Chụp hút khói') + ')');
+    for (const t of ex) top.appendChild(el('div', 'rp-note', t));
     if (p.last) top.appendChild(el('div', 'rp-note', 'Tháng trước: ' + p.last.days + ' tối · ' + p.last.n + ' dĩa' + (p.last.share ? ' · chia chú Hai ' + k(p.last.share) : '') + (p.last.rent ? ' · chú trả tiền chỗ ' + k(p.last.rent) : '') + '.'));
-    top.appendChild(el('div', 'rp-note', 'Mỗi tối khoảng ' + Math.round(O().perNight) + ' bàn nếu mình đứng phụ từ lúc mở tới lúc dọn. Đông nhất 19h – 21h.'));
+    top.appendChild(el('div', 'rp-note', 'Mỗi tối khoảng ' + Math.round(O().perNight) + ' bàn nếu mình đứng phụ từ lúc mở tới lúc dọn (' + O().tableCount + ' bàn). Đông nhất 19h – 21h.'));
+    top.appendChild(rankBox());
     card.appendChild(top);
 
     // Giờ đóng cửa (hùn: mình chọn)
@@ -124,14 +147,95 @@
       }));
       card.appendChild(b2);
     }
-    if (note) card.appendChild(el('p', 'ks-note ' + (note.kind || ''), note.text));
-    const foot = el('div', 'me-foot sh-foot');
-    if (!inside() && spot()) foot.appendChild(btn('big-btn small green', 'Ra quán', () => { DTC.Sound.play('click'); go('oc'); }));
-    foot.appendChild(btn('big-btn small', 'Đóng', () => { DTC.Sound.play('click'); close(); }));
-    card.appendChild(foot);
-    card.scrollTop = keep;
   }
-  function open() { note = null; render(); $('oc').hidden = false; }
+  // ----- Tab Nâng cấp -----
+  function dots(n, max) { const w = el('span', 'qu-dots'); for (let i = 1; i <= max; i++) w.appendChild(el('i', i <= n ? 'on' : '')); return w; }
+  // Lên cấp kế được gì
+  function fxText(it, n) {
+    const a = (it.levels[n] || {}).fx || {}, b = (it.levels[n + 1] || {}).fx || {}, nx = it.levels[n + 1] || {}, out = [], Q = O().data;
+    const d = key => (b[key] || 0) - (a[key] || 0);
+    if (d('tables') > 0) out.push(b.tables + ' bàn');
+    if (d('fame') > 0) out.push('+' + d('fame') + '% khách');
+    if (d('rain') > 0) out.push(b.rain >= 1 ? 'đêm mưa không mất khách' : 'đêm mưa giữ thêm ' + pct(d('rain') * (1 - Q.rain.keep)) + ' khách');
+    if (b.cook && a.cook && b.cook < a.cook) out.push('ra món nhanh hơn ' + pct(1 - b.cook / a.cook));
+    if (d('batch') > 0) out.push('một chảo ' + b.batch + ' dĩa');
+    if (d('hood') > 0) out.push('hết khói bay vô phòng Trọ Xanh');
+    if (d('grill') > 0) out.push('lò hết khói');
+    if (d('drink') > 0) out.push(a.drink ? 'bán bia nhiều hơn' : 'bán bia, nước ngọt (' + k(Q.drink.price) + '/lon)');
+    if (d('hot') > 0) out.push('tháng nóng khách ×' + String(b.hot).replace('.', ','));
+    if (d('more') > 0) out.push('gọi thêm +' + pct(d('more')));
+    if (b.sit && b.sit > (a.sit || 1)) out.push('ngồi lâu hơn');
+    if (d('fast') > 0) out.push('khách khen nhiều hơn');
+    if (d('cart') > 0) out.push(a.cart ? 'đầu hẻm kéo khách mạnh hơn' : 'khách ' + Q.open + 'h – ' + Q.cart.back + 'h +' + pct(b.cart));
+    const unlock = Object.values(Q.menu).filter(x => x.from && x.from[0] === it.id && x.from[1] === n + 1).map(x => x.name.toLowerCase());
+    if (unlock.length) out.push('mở món ' + unlock.join(', '));
+    const cm = (it.levels[n] || {}).monthly || 0;
+    if (nx.monthly) out.push(cm ? 'tiền điện ' + k(nx.monthly) + '/tháng' : 'tốn ' + k(nx.monthly) + '/tháng tiền điện');
+    return out.join(', ');
+  }
+  function rankBox() {
+    const r = O().rank, R = O().data.rank, nx = R[r], up = O().upCount, n = O().st.total.n;
+    const box = el('div', 'hd-perk on q-rank');
+    box.appendChild(el('b', null, 'Hạng ' + r + ' ' + '★'.repeat(r) + '☆'.repeat(R.length - r) + ' · ' + R[r - 1].name + (R[r - 1].mul > 1 ? ' (khách +' + pct(R[r - 1].mul - 1) + ')' : '')));
+    if (nx) {
+      const opens = O().ups.filter(x => x.levels.some(l => l.rank === r + 1)).map(x => x.levels.find(l => l.rank === r + 1).name.replace(/ \(.*\)$/, '').toLowerCase());
+      box.appendChild(el('span', null, ' · Lên hạng ' + (r + 1) + ' (' + nx.name + '): nâng đủ ' + nx.up + ' cấp (đang ' + up + ')' + (n < nx.n ? ', bán đủ ' + nx.n + ' dĩa (đang ' + n + ')' : '') + '.' + (opens.length ? ' Mở: ' + opens.join(', ') + '.' : '')));
+    } else box.appendChild(el('span', null, ' · Hạng cao nhất rồi.'));
+    return box;
+  }
+  function renderUp(card) {
+    const fx = O().fx, money = DTC.state.money, Q = O().data;
+    const top = el('div', 'build-box sh-top');
+    const st = el('div', 'sh-status');
+    st.appendChild(el('b', 'good', 'Đèn, bể, bảng: +' + fx.fame + '% khách'));
+    st.appendChild(el('span', null, 'Đã bán ' + O().st.total.n + ' dĩa'));
+    top.appendChild(st);
+    top.appendChild(el('div', 'rp-note', O().tableCount + ' bàn · ' + O().menuIds.length + ' món' + (fx.drink ? ' + bia' : '') + ' · một chảo ' + fx.batch + ' dĩa' + (O().monthly ? ' · tiền điện ' + k(O().monthly) + '/tháng (trừ vào lời trước khi chia)' : '') + '.'));
+    top.appendChild(el('div', 'rp-note', O().thue
+      ? 'Đang cho chú Hai thuê chỗ: chú tự nâng một món mỗi ' + Q.chuThue.every + ' tháng, mình chỉ xem. Hùn với chú (tab Quán) thì mình nâng được.'
+      : 'Mình trả hết tiền nâng, lời vẫn chia đôi như cũ. Nâng nhiều, bán nhiều thì quán lên hạng, mở đồ xịn hơn. Bấm xe đẩy, thau ốc, lò, tủ bia, loa, bàn trống trong quán cũng mở ra đây.'));
+    top.appendChild(rankBox());
+    card.appendChild(top);
+    const list = el('div', 'sh-items qu-list');
+    let focusRow = null;
+    for (const it of O().ups) {
+      const n = O().lv(it.id), max = it.levels.length - 1, cur = it.levels[n], next = it.levels[n + 1], c = O().canUp(it.id);
+      const row = el('div', 'sh-item qu-item' + (focus === it.id ? ' on' : '') + (next ? '' : ' max'));
+      if (focus === it.id) focusRow = row;
+      const pic = el('div', 'qu-pic'), src = DTC.OcArt.preview(it.id, next && c.ok ? n + 1 : n);
+      pic.appendChild(DTC.UI.pixelImage(src, Math.min(26 / src.width, 20 / src.height)));
+      row.appendChild(pic);
+      const info = el('div', 'sh-info');
+      const nm = el('b', null, it.name + ' ');
+      nm.appendChild(dots(n, max));
+      info.appendChild(nm);
+      info.appendChild(el('div', 'sh-sub', 'Đang có: ' + cur.name + '.'));
+      if (next) {
+        const fxs = fxText(it, n);
+        info.appendChild(el('div', 'sh-sub qu-next', 'Lên: ' + next.name + (fxs ? ' (' + fxs + ')' : '') + '.'));
+        if (c.why === 'rank') info.appendChild(el('div', 'sh-sub warn', 'Quán lên hạng ' + c.rank + ' (' + O().rankInfo(c.rank).name + ') mới mở.'));
+      } else info.appendChild(el('div', 'sh-sub qu-next', 'Đã nâng hết. ' + it.desc));
+      row.appendChild(info);
+      if (next && !O().thue) {
+        const b = btn('big-btn small mg-btn' + (c.ok ? ' green' : ''), c.why === 'rank' ? '🔒 ' + k(next.price) : 'Nâng · ' + k(next.price), () => {
+          if (!O().upgrade(it.id)) return;
+          DTC.Sound.play('buy');
+          focus = it.id;
+          const fxs = fxText(it, n);
+          note = { text: it.name + ': ' + next.name.toLowerCase() + '.' + (fxs ? ' ' + fxs.charAt(0).toUpperCase() + fxs.slice(1) + '.' : ''), kind: 'good' };
+          render();
+        });
+        b.disabled = !c.ok;
+        b.title = c.why === 'money' ? 'Đang có ' + k(money) + ', thiếu ' + k(next.price - money) : '';
+        row.appendChild(b);
+      } else if (!next) row.appendChild(el('span', 'qu-max', 'Tối đa'));
+      list.appendChild(row);
+    }
+    card.appendChild(list);
+    if (focusRow && scrollTo) { const r = focusRow; scrollTo = false; requestAnimationFrame(() => r.scrollIntoView({ block: 'center' })); }
+  }
+  function open(t) { note = null; if (t) tab = t; render(); $('oc').hidden = false; }
+  function openUp(id) { note = null; tab = 'up'; focus = id || null; scrollTo = !!id; render(); $('oc').hidden = false; }
   function close() { $('oc').hidden = true; }
 
   // ----- Nút nhỏ góc trái dưới -----
@@ -166,7 +270,7 @@
     const f = Q.flow.find(x => h >= x[0] && h < x[1]), want = O().open() ? Math.min(1, (f ? f[2] : 0) / 1.5 * (O().hun ? 0.9 : 0.8)) : 0;
     busyLv += (want - busyLv) * 0.01;
     const people = PEOPLE || (PEOPLE = ['sinh-vien', 'van-phong', 'cong-nhan', 'shipper', 'cap-doi', 'sinh-vien', 'van-phong'].map((t, i) => DTC.Looks.random(t, mul(i + 3))));
-    DTC.OcArt.outside(g, s.x, s.gy, s.w, { setup: O().setup(), lit: DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout, t: performance.now() / 1000, busy: busyLv, chu: DTC.Looks.fixed('chuHai'), people, seed: SEED });
+    DTC.OcArt.outside(g, s.x, s.gy, s.w, { setup: O().setup(), lit: DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout, t: performance.now() / 1000, busy: busyLv, chu: DTC.Looks.fixed('chuHai'), people, seed: SEED, L: O().st.up });
   }
   let PEOPLE = null;
   function mul(seed) { let x = seed * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
@@ -192,7 +296,10 @@
     init() {
       DTC.Render.layer('oc-ngoai', 18.5, outsideLayer, 'ngo');
       DTC.Render.layer('oc-vao', 50.6, doorHint, 'ngo');
-      DTC.UI.live('oc', render, ['day:start', 'money:change', 'oc:sale', 'oc:close', 'oc:start', 'oc:month', 'oc:rep', 'oc:chuBay', 'place:change', 'tenant:in', 'tenant:out']);
+      DTC.UI.live('oc', render, ['day:start', 'money:change', 'oc:sale', 'oc:close', 'oc:start', 'oc:month', 'oc:rep', 'oc:chuBay', 'oc:upgrade', 'oc:rank', 'place:change', 'tenant:in', 'tenant:out']);
+      DTC.on('oc:itemTap', ({ id }) => { DTC.Sound.play('click'); openUp(id); });
+      DTC.on('oc:rank', ({ rank, name }) => setTimeout(() => DTC.UI.toast('🐌 Quán ốc lên hạng ' + rank + ': ' + name + '!' + (rank >= 5 ? ' Cô Tư chạy qua: “Nghe nói quán ốc trước Trọ Xanh lên báo kìa!”' : ' Khách ngoài tới đông hơn, mở thêm đồ nâng cấp.'), 6000), 300));
+      DTC.on('oc:upgrade', ({ by, name }) => { if (by === 'chu') DTC.UI.toast('🐌 Chú Hai tự sắm: ' + name.toLowerCase() + '. “Quán chú thuê chỗ thì chú tự lo, con khỏi tốn.”', 5500); });
       $('oc').addEventListener('click', e => { if (e.target.id === 'oc') close(); });
       $('btn-oc-out').addEventListener('click', () => { DTC.Sound.play('click'); go('day'); });
       $('btn-oc-quan').addEventListener('click', () => { DTC.Sound.play('click'); if (!$('oc').hidden) close(); else open(); });
@@ -215,6 +322,7 @@
     },
     frame() { renderChip(); },
     open,
+    openUp,
     go,
   });
 })();

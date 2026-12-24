@@ -6,7 +6,9 @@
 //   Mình là người đi lại thật (hàng việc: bấm nhiều thì làm lần lượt). Chú Hai nấu; dĩa / bàn / tính tiền chờ quá lâu thì chú bỏ bếp đi làm giùm (tiếng quán tụt).
 //   Cho chú thuê chỗ: chú làm hết, mình chỉ đứng xem.
 //   Tiếng quán (Oc.repShift): món ra nhanh lên, chờ lâu / dơ / chú phải làm giùm / khách về vì hết bàn xuống.
-// Lớp vẽ (place 'oc'): 10 vỉa hè vẽ sẵn · 20 bàn, ghế, người, xe máy (xếp theo y) · 40 phủ tối · 45 dây đèn · 50 bong bóng, tiền bay, bảng
+//   Bước 1B: số bàn theo Bàn ghế (Oc.tableCount, thêm bàn giữ nguyên khách đang ngồi), món theo cấp (Oc.pickItem), bia lúc tính tiền (Oc.drinks),
+//   bếp nhanh theo Bếp (fx.cook / batch), gọi thêm (fx.more), ngồi lâu (fx.sit), khen (fx.fast), mưa (Weather.raining). Lúc rảnh bấm đồ trong quán → 'oc:itemTap' { id }.
+// Lớp vẽ (place 'oc'): 10 vỉa hè vẽ sẵn · 20 bàn, ghế, người, xe máy (xếp theo y) · 40 phủ tối · 45 dây đèn · 47 mưa · 50 bong bóng, tiền bay, bảng
 (function () {
   const PLACE = 'oc';
   const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
@@ -20,17 +22,21 @@
   const SPEED = 56, ME_SPEED = 68;
   const WM = () => DTC.CONFIG.people.walkMul || 1;
   const HPS = () => DTC.Clock.hps;
-  const LANE = 112, ENTRY = [108, 176, 248], ROAD = 186;
+  const LANE = 112, ENTRY = [100, 176, 252, 328, 380], ROAD = 186;
   const READY = [82, 98];                         // đứng lấy dĩa ở kệ xe đẩy
   const HOME = [82, 104];                         // mình đứng chờ cạnh xe đẩy
   const CHU = [40, 60];                           // chú Hai đứng sau xe đẩy
 
   // ----- Bàn, ghế -----
   let tables = [];
+  const LV = () => { const p = DTC.state.oc; return (p && p.up) || {}; };
+  // Bàn theo cấp Bàn ghế: thêm bàn mới, bàn cũ giữ khách đang ngồi
   function ensure() {
-    if (tables.length) return;
-    tables = Q().tables.map(t => ({ id: t.id, x: t.x, y: t.y, row: t.y < LANE ? 0 : 1, grp: null, dirty: 0, plates: [],
-      seats: Q().seats.map(([dx, dy, dir], i) => ({ i, x: t.x + dx, y: t.y + dy, dir, who: null })) }));
+    const n = O().tableCount;
+    if (tables.length === n) return;
+    if (tables.length > n) { tables = tables.slice(0, n); return; }
+    for (const t of Q().tables.slice(tables.length, n)) tables.push({ id: t.id, x: t.x, y: t.y, row: t.y < LANE ? 0 : 1, grp: null, dirty: 0, plates: [],
+      seats: Q().seats.map(([dx, dy, dir], i) => ({ i, x: t.x + dx, y: t.y + dy, dir, who: null })) });
   }
   const freeTable = n => tables.filter(t => !t.grp && !t.dirty && t.seats.length >= n);
   const stand = t => (t.row === 0 ? [t.x - 6, LANE - 6] : [t.x + 6, LANE + 6]);   // chỗ đứng phục vụ bàn (trên lối đi giữa)
@@ -73,7 +79,7 @@
   }
   function spawn() {
     ensure();
-    const C = O(), kind = C.pickKind(), K = Q().kinds[kind], n = C.size(kind), ex = pick(ENTRY), from = ex < 144 ? -14 : 302;
+    const C = O(), kind = C.pickKind(), K = Q().kinds[kind], n = C.size(kind), ex = pick(ENTRY), from = ex < 160 ? -14 : A().W + 14;
     const g = { kind, n, people: [], t: null, state: 'in', items: [], got: [], served: 0, want: 0, foodT: 0, firstT: 0, eatT: 0, eat: 0, billT: 0, slowSaid: false, more: false, tenant: null, waitT: 0, age: 0, tl: { kind, n } };
     for (let i = 0; i < n; i++) {
       const p = person(DTC.Looks.random(pick(K.looks), rnd), from + (from < 0 ? -i * 9 : i * 9), ROAD + rr(-3, 4));
@@ -110,7 +116,7 @@
       p.sat = false;
       const ex = pick(ENTRY), back = p.seat && g.t ? route(g.t, p.seat).slice(0, -1).reverse() : [];
       p.seat = null;
-      p.path = [...back, [ex, LANE], [ex, 152], [ex, ROAD], [rnd() < 0.5 ? -16 : 304, ROAD + rr(-3, 3)]];
+      p.path = [...back, [ex, LANE], [ex, 152], [ex, ROAD], [rnd() < 0.5 ? -16 : A().W + 16, ROAD + rr(-3, 3)]];
     }
     if (line) say(g.people[0], line);
   }
@@ -118,7 +124,7 @@
   const cookQ = [];       // { g, it }
   const ready = [];       // { g, it, t (giây đã chờ bưng) }
   function order(g, m) {
-    for (let i = 0; i < m; i++) { const it = O().pickItem(g.kind, rnd); g.items.push(it); g.want++; cookQ.push({ g, it }); }
+    for (let i = 0; i < m; i++) { const it = O().pickItem(g.kind, rnd, g.n, g.items); g.items.push(it); g.want++; cookQ.push({ g, it }); }
   }
   // Bưng dĩa ra bàn (mình hoặc chú Hai)
   function drop(r, who) {
@@ -128,8 +134,8 @@
     const t = g.t;
     t.plates.push({ it: O().item(r.it), k: 0, i: t.plates.length, t0: g.state === 'eat' ? g.eatT : 0 });
     if (g.state === 'order') {                       // có dĩa đầu là ăn liền, dĩa sau ra tiếp
-      g.state = 'eat'; g.eatT = 0; g.eat = rr(...Q().kinds[g.kind].sit); g.tl.food = g.age;
-      if (g.firstT < 4) { O().repShift(Q().rep.fast); if (rnd() < 0.35) say(pick(g.people), pick(Q().lines.ngon)); }
+      g.state = 'eat'; g.eatT = 0; g.eat = rr(...Q().kinds[g.kind].sit) * O().fx.sit * (g.items.includes('lau') ? 1.3 : 1); g.tl.food = g.age;
+      if (g.firstT < 4) { O().repShift(Q().rep.fast + O().fx.fast); if (rnd() < 0.35 + O().fx.fast * 0.4) say(pick(g.people), pick(Q().lines.ngon)); }
     } else if (g.state === 'eat' && g.eatT > g.eat * 0.6) g.eat += 2;   // gọi thêm ra trễ: ngồi thêm chút
     if (who === 'chu') { O().note('help'); O().repShift(Q().rep.help); }
   }
@@ -137,7 +143,7 @@
   function pay(g, who) {
     if (!g || g.state !== 'bill') return false;
     if (!g.got.length) { leave(g); return true; }
-    const rev = O().bill(g.got, g.n, false);
+    const rev = O().bill(g.got, g.n, false, g.drinks || 0);
     if (O().hun) {
       float('+' + DTC.util.money(rev), g.t.x, g.t.y - 30, true, false);
       DTC.Sound.play('coin');
@@ -264,10 +270,10 @@
       if (cookQ.length && !home) { walk(chu, dt, SPEED); if (!chu.path.length) chuGo(CHU[0], CHU[1]); return; }
       if (cookQ.length) {
         chu.dir = 'down';
-        if ((chu.cookT += dt) >= Q().cook) {
+        if ((chu.cookT += dt) >= O().fx.cook) {
           chu.cookT = 0;
           const it = cookQ[0].it;
-          for (let n = 0; n < Q().batch; n++) {           // một chảo xào được mấy dĩa cùng món (lấy cả dĩa cùng món của bàn sau)
+          for (let n = 0; n < O().fx.batch; n++) {           // một chảo xào được mấy dĩa cùng món (lấy cả dĩa cùng món của bàn sau)
             const i = cookQ.findIndex(c => c.it === it); if (i < 0) break;
             const c = cookQ.splice(i, 1)[0]; if (c.g.state !== 'out') ready.push({ g: c.g, it: c.it, t: 0 });
           }
@@ -319,7 +325,7 @@
       } else if (g.state === 'toSeat') {
         let at = true;
         for (const p of g.people) { if (walk(p, dt)) { if (!p.sat) { p.sat = true; p.dir = p.seat.dir; } } else at = false; }
-        if (at) { g.state = 'order'; order(g, C.dishes(g.kind, g.n, rnd)); g.foodT = 0; g.firstT = 0; g.tl.seat = g.age; }
+        if (at) { g.state = 'order'; order(g, C.dishes(g.kind, g.n, rnd)); g.drinks = C.drinks(g.n, rnd); g.foodT = 0; g.firstT = 0; g.tl.seat = g.age; }
       } else if (g.state === 'order' || g.state === 'eat') {
         if (g.want > 0) { g.foodT += dt; if (g.state === 'order') g.firstT += dt; } else g.foodT = 0;
         if (g.want > 0 && g.foodT > X.foodSlow && !g.slowSaid) { g.slowSaid = true; say(pick(g.people), pick(X.lines.doi)); C.repShift(X.rep.slow); }
@@ -327,7 +333,7 @@
           g.eatT += dt;
           for (const pl of g.t.plates) pl.k = Math.min(1, Math.max(0, (g.eatT - (pl.t0 || 0)) / (g.eat * 0.7)));
           if (rnd() < X.shellDrop * dt * g.n / 3 && ground.length < X.shellMax) { const s = pick(g.t.seats); ground.push([s.x + rr(-5, 5), s.y + rr(2, 7), Math.floor(rnd() * 4)]); }
-          if (!g.more && g.eatT > g.eat * 0.5) { g.more = true; if (rnd() < X.kinds[g.kind].more) { order(g, 1); say(pick(g.people), pick(X.lines.them)); } }
+          if (!g.more && g.eatT > g.eat * 0.5) { g.more = true; if (rnd() < X.kinds[g.kind].more + C.fx.more) { order(g, 1); say(pick(g.people), pick(X.lines.them)); } }
           if (g.eatT >= g.eat && g.want === 0) { g.state = 'bill'; g.billT = 0; g.tl.bill = g.age; say(g.people[0], pick(X.lines.tinh)); }
         }
       } else if (g.state === 'bill') {
@@ -349,9 +355,9 @@
     if ((motoT -= dt) <= 0) {
       motoT = rr(3, 8);
       const right = rnd() < 0.5;
-      motos.push({ x: right ? -20 : 308, y: rr(180, 204), dir: right ? 'right' : 'left', c: pick(['#c8443a', '#3d6fa8', '#2b2b33', '#e8e4dc', '#4f9a6a']), rider: DTC.Looks.random(pick(['shipper', 'van-phong', 'sinh-vien', 'cong-nhan']), rnd), v: rr(70, 110) });
+      motos.push({ x: right ? -20 : A().W + 20, y: rr(180, 204), dir: right ? 'right' : 'left', c: pick(['#c8443a', '#3d6fa8', '#2b2b33', '#e8e4dc', '#4f9a6a']), rider: DTC.Looks.random(pick(['shipper', 'van-phong', 'sinh-vien', 'cong-nhan']), rnd), v: rr(70, 110) });
     }
-    for (const m of motos.slice()) { m.x += (m.dir === 'right' ? 1 : -1) * m.v * dt; if (m.x < -30 || m.x > 320) motos.splice(motos.indexOf(m), 1); }
+    for (const m of motos.slice()) { m.x += (m.dir === 'right' ? 1 : -1) * m.v * dt; if (m.x < -30 || m.x > A().W + 30) motos.splice(motos.indexOf(m), 1); }
     for (const f of floats.slice()) { f.t -= dt; f.y -= 12 * dt; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
     for (const k of coins.slice()) { k.t -= dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vy += 160 * dt; if (k.t <= 0) coins.splice(coins.indexOf(k), 1); }
   }
@@ -368,27 +374,34 @@
   function drawBase(g) {
     R(g, -400, -200, 1100, 700, '#2a2e34');
     if (!DTC.state || !O().own) return;
-    g.drawImage(A().room(title()), 0, A().TOP);
+    const L = LV();
+    g.drawImage(A().room(title(), L), 0, A().TOP);
     A().labels(g, title());
-    const t = performance.now() / 1000, setup = O().setup();
-    if (setup) { A().basins(g, t); A().cartLive(g, t, true, cookQ.length > 0 && !chu.job); }
-    else { A().cover(g); A().stack(g); }
+    const t = performance.now() / 1000, setup = O().setup(), lit = DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout;
+    A().neonLive(g, t, L.den || 0, setup && lit);
+    A().daLive(g, t, L.da || 0, DTC.Clock.night);
+    if (setup) { A().basins(g, t, L.be || 0); A().cartLive(g, t, true, cookQ.length > 0 && !chu.job, L.bep || 0); A().loLive(g, t, L.lo || 0, true); A().loaLive(g, t, L.loa || 0, O().open()); }
+    else { A().cover(g); A().stack(g, L); A().basins(g, t, L.be || 0); }
+    if (!O().cartOut()) A().xeParked(g, L.xe || 0);
     for (const [x, y, k] of ground) A().ground(g, x, y, k);
   }
   function drawMid(g) {
     if (!DTC.state || !O().own) return;
     ensure();
-    const list = [], setup = O().setup(), t = performance.now() / 1000;
+    const list = [], setup = O().setup(), t = performance.now() / 1000, L = LV();
     if (setup) {
       for (const tb of tables) {
-        list.push({ y: tb.y + 8, f: () => drawTable(g, tb) });
+        const ti = tables.indexOf(tb);
+        list.push({ y: tb.y + 8, f: () => drawTable(g, tb, L) });
+        if ((L.banghe || 0) === 3) list.push({ y: tb.y + 14, f: () => A().umbrella(g, tb.x, tb.y, ti) });
         for (const s of tb.seats) {
-          list.push({ y: s.y - 0.5, f: () => A().stool(g, s.x, s.y + 2, (tables.indexOf(tb) * 3 + s.i) % 7 === 2 ? A().BLUE : A().RED) });
+          list.push({ y: s.y - 0.5, f: () => A().stool(g, s.x, s.y + 2, (ti * 3 + s.i) % 7 === 2 ? A().BLUE : A().RED, L) });
           if (s.who && s.who.sat) list.push({ y: s.y + 0.5, f: () => A().sit(g, s.who.look, s.who.x, s.who.y, s.who.dir, s.who.bubble && /lâu|Lâu|Đói|đâu/.test(s.who.bubble.text) ? 'gian' : 'vui') });
         }
       }
-      list.push({ y: 148, f: () => A().poles(g) });
+      list.push({ y: 148, f: () => A().poles(g, L.den || 0) });
     }
+    list.push({ y: 149, f: () => A().batPosts(g, L.bat || 0) });
     for (const gr of groups) for (const p of gr.people) if (!p.sat) list.push({ y: p.y, f: () => DTC.Sprites.draw(g, p.look, p.x, p.y, p.dir, p.frame, gr.state === 'wait' ? 'binh' : 'vui') });
     if (setup || chu.job) list.push({ y: chu.y, f: () => {
       DTC.Sprites.draw(g, DTC.Looks.fixed('chuHai'), chu.x, chu.y, chu.dir, chu.frame, 'vui');
@@ -403,21 +416,26 @@
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
     if (setup) A().readyPlates(g, ready.map(r => O().item(r.it)), t);
   }
-  function drawTable(g, tb) {
-    A().table(g, tb.x, tb.y);
+  function drawTable(g, tb, L) {
+    A().table(g, tb.x, tb.y, L);
+    if (tb.grp && tb.grp.drinks && tb.grp.state !== 'toSeat') A().cans(g, tb.x + 4, tb.y + 1, tb.grp.drinks);
     tb.plates.slice(-5).forEach((pl, i) => A().plate(g, tb.x - 5 + (i % 2) * 10 + (i >= 4 ? 5 : 0), tb.y - 2 + (i >= 2 ? 4 : 0) - (i >= 4 ? 2 : 0), pl.it, pl.k));
     if (tb.dirty) A().shells(g, tb.x + 4, tb.y + 1, tb.dirty);
     // ly trà đá
-    if (tb.grp && tb.grp.state !== 'toSeat') for (let i = 0; i < Math.min(4, tb.grp.n); i++) { R(g, tb.x - 10 + i * 6, tb.y + 2, 2, 3, '#d8b06a'); R(g, tb.x - 10 + i * 6, tb.y + 2, 2, 1, '#f4f1ea'); }
+    if (tb.grp && tb.grp.state !== 'toSeat') for (let i = 0; i < Math.min(4, tb.grp.n); i++) { R(g, tb.x - 11 + i * 4, tb.y + 2, 2, 3, '#d8b06a'); R(g, tb.x - 11 + i * 4, tb.y + 2, 2, 1, '#f4f1ea'); }
   }
   function drawNight(g) {
     if (!DTC.state || !O().own) return;
     const d = DTC.Clock.night, lit = O().setup() && !DTC.BigEvents.blackout;
-    A().night(g, d, lit, performance.now() / 1000);
+    A().night(g, d, lit, performance.now() / 1000, LV());
   }
   function drawBulbs(g) {
     if (!DTC.state || !O().own || !O().setup()) return;
-    A().bulbs(g, performance.now() / 1000, DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout);
+    A().bulbs(g, performance.now() / 1000, DTC.Clock.night > 0.25 && !DTC.BigEvents.blackout, LV().den || 0);
+  }
+  function drawRain(g) {
+    if (!DTC.state || !O().own || !O().raining) return;
+    A().rain(g, performance.now() / 1000, LV().bat || 0);
   }
   function drawTop(g, v) {
     if (!DTC.state || !O().own) return;
@@ -462,7 +480,7 @@
     }
     g.globalAlpha = 1;
     if (!O().open()) {
-      const x = 176, y = 112, h = DTC.Clock.hour, shut = O().shut, before = h < Q().open;
+      const x = 204, y = 112, h = DTC.Clock.hour, shut = O().shut, before = h < Q().open;
       R(g, x - 52, y - 12, 104, 22, '#3a2a22'); R(g, x - 51, y - 11, 102, 20, '#fff4c2');
       g.font = '8px ' + TEXT; g.fillStyle = '#b0444f'; g.fillText(shut ? 'QUÁN NGHỈ VÀI ĐÊM' : before ? 'CHƯA TỚI GIỜ BÁN' : 'HẾT GIỜ, CHÚ DỌN RỒI', x, y - 2);
       g.font = '6px ' + TEXT; g.fillStyle = '#5a4636'; g.fillText(shut ? 'Chú Bảy nhắc mở khuya quá' : 'Mở ' + Q().open + 'h – ' + O().closeHour + 'h', x, y + 6);
@@ -473,6 +491,20 @@
     R(g, x - 5, y, 10, 2, '#3a2a22'); R(g, x - 4, y + 0.5, Math.max(1, Math.round(8 * k)), 1, k > 0.5 ? '#7fd08f' : k > 0 ? '#ffd166' : '#e5534b');
   }
 
+  // Bấm đồ trong quán lúc rảnh → bảng nâng cấp món đó
+  function item(id) { DTC.emit('oc:itemTap', { id }); return true; }
+  const lvl = k => LV()[k] || 0;
+  const HITS = [
+    { id: 'be', r: [0, 94, 86, 30], ok: () => true },
+    { id: 'lo', r: [84, 24, 38, 46], ok: () => lvl('lo') > 0 },
+    { id: 'da', r: [262, 24, 46, 42], ok: () => true },
+    { id: 'loa', r: [174, -14, 56, 84], ok: () => lvl('loa') > 0 },
+    { id: 'xe', r: [318, 30, 50, 42], ok: () => lvl('xe') > 0 && !O().cartOut() },
+    { id: 'den', r: [296, -16, 80, 30], ok: () => lvl('den') >= 3 },
+    { id: 'bat', r: [0, 16, 408, 30], ok: () => lvl('bat') > 0 },
+    { id: 'den', r: [0, 30, 408, 14], ok: () => true },
+  ];
+
   DTC.module('OcScene', {
     realtime: true,                 // nhận giây thật: trong quán giờ game chậm mà khách vẫn đi, ăn như cũ (Clock.slow)
     place: PLACE,
@@ -481,6 +513,7 @@
       DTC.Render.layer('oc-nguoi', 20, drawMid, PLACE);
       DTC.Render.layer('oc-toi', 40, drawNight, PLACE);
       DTC.Render.layer('oc-den', 45, drawBulbs, PLACE);
+      DTC.Render.layer('oc-mua', 47, drawRain, PLACE);
       DTC.Render.layer('oc-tren', 50, drawTop, PLACE);
       DTC.on('place:change', ({ place }) => { if (place !== PLACE) reset(); });
       for (const ev of ['game:new', 'game:loaded']) DTC.on(ev, reset);
@@ -494,16 +527,19 @@
       const C = A().CART;
       if (x >= C.x - 4 && x <= C.x + C.w + 14 && y >= C.y - 14 && y <= C.y + C.h + C.side + 4) {
         if (ready.length) { addJob({ k: 'serve' }); DTC.Sound.play('click'); return true; }
-        return false;
+        return item('bep');
       }
       const tb = tables.find(t => Math.abs(t.x - x) <= 22 && y >= t.y - 34 && y <= t.y + 18);
       if (tb) {
         if (tb.grp && tb.grp.state === 'bill') { addJob({ k: 'pay', g: tb.grp, t: tb }); DTC.Sound.play('click'); return true; }
         if (tb.dirty && !tb.grp) { addJob({ k: 'clean', t: tb }); DTC.Sound.play('click'); return true; }
         if (tb.grp && tb.grp.want > 0 && ready.some(r => r.g === tb.grp)) { addJob({ k: 'serve' }); DTC.Sound.play('click'); return true; }
+        if (!tb.grp) return item(Math.abs(x - (tb.x + 7)) < 5 && Math.abs(y - (tb.y - 3)) < 4 ? 'cham' : 'banghe');
         return true;
       }
       if (ground.some(([gx, gy]) => Math.hypot(gx - x, gy - y) < 14)) { addJob({ k: 'sweep' }); DTC.Sound.play('click'); return true; }
+      const hit = HITS.find(h => h.ok() && x >= h.r[0] && x <= h.r[0] + h.r[2] && y >= h.r[1] && y <= h.r[1] + h.r[3]);
+      if (hit) return item(hit.id);
       return false;
     },
     // Nút góc trái dưới (js/ui/oc-panel.js)
@@ -517,7 +553,7 @@
     sweepAll() { addJob({ k: 'sweep' }); },
     // Thử nhanh
     rush(n) { for (let i = 0; i < n; i++) spawn(); },
-    litter(n) { ensure(); for (let i = 0; i < n; i++) ground.push([rr(100, 260), rr(70, 146), Math.floor(rnd() * 4)]); },
+    litter(n) { ensure(); for (let i = 0; i < n; i++) ground.push([rr(100, 400), rr(70, 146), Math.floor(rnd() * 4)]); },
     get groups() { return groups; },
     get tables() { ensure(); return tables; },
     get me() { return me; },

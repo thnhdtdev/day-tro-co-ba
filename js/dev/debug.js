@@ -66,6 +66,7 @@
 //   ?quanoc              Quán ốc chú Hai (KICH-BAN-QUAN-OC.md Bước 1A): Chương 4, đã sang lại Trọ Xanh, hùn với chú, đứng trong cảnh vỉa hè 18h30
 //                        (=hoi chú Hai về hỏi liền · =thue cho chú thuê chỗ, đứng trong cảnh xem · =ngoai đứng hẻm 47 lúc 19h · =tx đứng ở Trọ Xanh 19h · =khuya bán tới 24h, 22h30)
 //                        &ockhach=5: khách tới liền chừng đó nhóm · &ocvo=10: vỏ ốc dưới đất sẵn
+//                        &capoc=max | 2 | bat:3,bep:2: cấp nâng quán ốc (Bước 1B) · &ocban=4000: số dĩa đã bán (hạng quán) · &ocmua: tối nay mưa
 //                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
@@ -166,7 +167,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'quanoc', 'ockhach', 'ocvo'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'quanoc', 'ockhach', 'ocvo', 'capoc', 'ocban', 'ocmua'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -245,7 +246,7 @@
       tinhcantin: q.get('tinhcantin'),
       santoi: q.has('santoi') ? q.get('santoi') || 'co' : null,
       tinhroof: q.get('tinhroof'),
-      quanoc: q.has('quanoc') ? q.get('quanoc') || 'co' : null, ockhach: num('ockhach'), ocvo: num('ocvo'),
+      quanoc: q.has('quanoc') ? q.get('quanoc') || 'co' : null, ockhach: num('ockhach'), ocvo: num('ocvo'), capoc: q.has('capoc') ? q.get('capoc') || 'max' : null, ocban: num('ocban'), ocmua: q.has('ocmua'),
       caproof: q.has('caproof') ? q.get('caproof') || 'max' : null,
       roofmua: q.has('roofmua') ? q.get('roofmua') || '18.3' : null,
       roofbong: q.has('roofbong'),
@@ -874,6 +875,19 @@
           DTC.Oc.start(v === 'thue' ? 'thue' : 'hun');
           x.hinted = true;
           if (v === 'khuya') x.close = 24;
+          if (p.capoc) {                              // &capoc=max | 2 | bat:3,bep:2 · cấp nâng quán ốc
+            const U = {}; DTC.data.oc.up.forEach(it => { U[it.id] = it; });
+            Object.keys(U).forEach(id => {
+              const top = U[id].levels.length - 1;
+              if (p.capoc === 'max') x.up[id] = top;
+              else if (/^\d+$/.test(p.capoc)) x.up[id] = Math.min(top, +p.capoc);
+            });
+            if (!/^(max|\d+)$/.test(p.capoc)) p.capoc.split(',').forEach(kv => { const [k, n] = kv.split(':'); if (U[k]) x.up[k] = Math.min(U[k].levels.length - 1, +n || 0); });
+            if (p.ocban === null) x.total.n = Math.max(x.total.n || 0, p.capoc === 'max' ? 9000 : 2000);
+          }
+          if (p.ocban !== null) x.total.n = p.ocban;
+          if (p.ocmua) { s.weather.rain = true; }
+          DTC.Oc.rankCheck(true);
           if (v === 'co' || v === 'thue' || v === 'khuya') setTimeout(() => { DTC.OcPanel.go('oc', true); if (p.ockhach) DTC.OcScene.rush(p.ockhach); if (p.ocvo) DTC.OcScene.litter(p.ocvo); }, 300);
         }
       }

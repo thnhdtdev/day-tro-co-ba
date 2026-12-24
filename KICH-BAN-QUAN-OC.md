@@ -347,7 +347,7 @@ Mỗi bước chơi thử được, xong chờ người dùng bảo làm bước
 | Bước | Làm gì |
 |---|---|
 | **1A** ✅ | Chú Hai quay lại, hùn / cho thuê, quán ngoài hẻm (bàn ghế, đèn, khói), cảnh vỉa hè, đứng bán: bưng ốc, tính tiền, dọn bàn, quét vỏ. Giờ đóng cửa, chia lời, sổ tiền |
-| **1B** | Nâng cấp 10 món + hình từng cấp, hạng quán |
+| **1B** ✅ | Nâng cấp 10 món, 35 cấp, tổng 330tr, hình từng cấp; hạng quán 5 bậc (tổng cấp + dĩa đã bán: 6 / 400 · 14 / 1500 · 22 / 4000 · 30 / 8000, khách ×1,06 / 1,12 / 1,2 / 1,3). Làm sớm một phần Bước 2 vì gắn với món nâng: bếp / bể / lò mở 7 món mới (lẩu chỉ nhóm từ 3 người, mỗi bàn một nồi), thùng đá mở bia nước ngọt, đêm mưa chưa có bạt mất nửa khách, tháng nóng có tủ bia khách ×1,15–1,25, xe đẩy đầu hẻm 17–19h. Tiền điện mỗi tháng trừ vào lời trước khi chia. Bếp chưa có chụp hút (hoặc có lò mà chưa hút khói lò) thì người thuê Trọ Xanh −1. Cho thuê: chú tự nâng món rẻ nhất mỗi 3 tháng. Ước trên giấy (đứng bán cả tối, 25 tối): cấp 0 lời ~16tr/tháng trước khi chia, cấp 2 ~41tr, nâng hết ~72tr; chú bán một mình ×0,7. Số này cao, để Bước 6 chạy bot chỉnh |
 | **1C** | Kéo bố trí, ai ngồi cạnh ai, quan hệ khác dãy |
 | **2** | Thực đơn, nhập ốc, ốc chết, mùa, đêm mưa |
 | **3** | Người làm, vắng chủ, chú Hai mệt |

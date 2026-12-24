@@ -1520,3 +1520,6 @@ button.sd-card:hover { border-color: #b98a4f; }
 #quan .lau-h { margin: calc(var(--u) * 3px) 0 calc(var(--u) * 1px); font-size: calc(var(--u) * 4.4px); }
 #quan .lau-pic { width: calc(var(--u) * 13px); height: calc(var(--u) * 13px); overflow: hidden; }
 #quan .lau-btns { display: flex; flex-direction: column; gap: calc(var(--u) * 1px); flex: none; }
+
+/* Quán ốc: hình nhỏ bảng nâng cấp không tràn khung */
+#oc .qu-pic canvas { max-width: 100%; max-height: calc(var(--u) * 22px); object-fit: contain; }
