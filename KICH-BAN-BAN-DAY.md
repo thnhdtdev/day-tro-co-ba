@@ -23,6 +23,7 @@
    - Trừ phần còn nợ chị Hằng vì sang dãy này.
    - Cộng tiền cọc được trả lại: căn tin 30tr, sân thượng 20tr.
    - Cộng nửa sổ ghi nợ của quán (chủ mới mua lại sổ).
+   - Cộng 80% tiền sang quán (quán cơm 60tr → 48tr, cà phê sách 45tr → 36tr, tiền hùn quán ốc 15tr → 12tr). Người dùng chốt 24/12/2026. Căn tin thuê nên không có tiền sang, chỉ trả cọc.
    - Dòng đỏ ghi những gì sẽ mất: "Tiền nâng cấp dãy …tr · quán …tr".
    - Dòng cuối ghi số tiền thật sự cầm về.
 3. Hai nút: **Bán** · **Thôi, để con nghĩ lại**.
@@ -46,7 +47,7 @@ Ví dụ giá bán:
 
 **Mất hết (chủ mới giữ):**
 - Nâng cấp dãy: phòng, bộ nội thất, đồ chung.
-- Quán trong khu cùng mọi cấp nâng: quán cơm + lầu ở ghép, cà phê sách, căn tin + sân thượng.
+- Tiền nâng cấp quán trong khu: quán cơm + lầu ở ghép, cà phê sách, căn tin + sân thượng (tiền sang quán thì chủ mới trả lại 80%).
 - Hợp đồng suất ăn trả nốt tháng cuối rồi hết.
 
 **Ở lại với chủ mới:**
@@ -66,7 +67,7 @@ Ví dụ giá bán:
 
 - **Chị Diễm mua Trọ Xanh**, tháng sau mở Ổ Mây Co-living (như khi không sang Trọ Xanh: data/rival.js `om`). Ổ Mây cạnh tranh lại với hẻm 47. Đây là cái giá của việc bỏ Trọ Xanh.
 - Chú Hai ở lại bán ốc trong hẻm. Phần hùn của mình hết, không còn chia lời.
-- Tiền nâng cấp quán ốc mất. Sổ ghi nợ ốc thu một nửa như quán khác.
+- Tiền nâng cấp quán ốc mất, tiền hùn thu lại 80%. Sổ ghi nợ ốc thu một nửa như quán khác.
 - Lúc bán, chú gọi: "Thôi con đi đâu thì đi, nhớ ghé ăn ốc nghen".
 - Mua lại Trọ Xanh sau này: mua từ chị Diễm, Ổ Mây đóng. Chú Hai hỏi hùn lại từ đầu, quán cấp 0.
 

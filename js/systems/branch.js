@@ -15,7 +15,7 @@
 // Bán dãy (KICH-BAN-BAN-DAY.md Bước 1): giữ đủ sell.minMonths tháng (since = tháng sang tên xong) thì bán được dãy thứ hai.
 //   Anh Quân mua sell.rate × tiền đã sang lại (paid), giao ngày 1 tháng sau (sell: { id, m }, Huỷ bán được tới lúc đó).
 //   Lúc giao (handOver): tiền bán vào túi, trừ nợ chị Hằng còn lại vì sang dãy này (borrow), trừ cọc người thuê (chủ mới giữ trả họ),
-//   trả cọc căn tin / sân thượng, chủ mới mua nửa sổ ghi nợ quán; tiền nâng cấp dãy (invest) và quán trong khu (QUAN) mất hết;
+//   trả cọc căn tin / sân thượng, chủ mới mua nửa sổ ghi nợ quán và sell.shopRate (80%) tiền sang quán / hùn; tiền nâng cấp dãy (invest) và nâng cấp quán trong khu (QUAN) mất hết;
 //   dãy rời tay (Props.remove), quán khu đó về như chưa có, dọn hàng chờ tình huống / người xin việc / tin vắng chủ của dãy đó.
 //   sold: [mã dãy đã từng bán], left: { id: [người thuê lúc bán] } (Bước 2: mua lại khu cũ).
 // Mua lại khu đã bán (Bước 2, data/props.js resale): sale(id) đổi chủ bán (anh Quân; Trọ Xanh: chị Diễm), giá gốc × rate, không bàn giao,
@@ -387,24 +387,24 @@
         return Math.max(0, Math.round(v));
       });
     },
-    // Quán trong khu của dãy (nếu đang có): { name, lost (tiền đã bỏ vào: sang / hùn + nâng cấp), coc (cọc được trả), tab (sổ ghi nợ) }
+    // Quán trong khu của dãy (nếu đang có): { name, lost (tiền đã bỏ vào: sang / hùn + nâng cấp), buy (tiền sang quán / hùn: chủ mới mua lại shopRate), coc (cọc được trả), tab (sổ ghi nợ) }
     shopOf(id = S().own) {
       if (id === 'kcn' && DTC.Quan && DTC.Quan.own) {
         const Q = DTC.Quan, L = DTC.QuanLau, lau = L && L.st.built ? DTC.data.quan.com.lau.price + upSpent(L) : 0;
-        return { name: Q.data.name, lost: Q.data.buy.price + Q.spent + lau, coc: 0, tab: Q.tabTotal || 0 };
+        return { name: Q.data.name, lost: Q.data.buy.price + Q.spent + lau, buy: Q.data.buy.price, coc: 0, tab: Q.tabTotal || 0 };
       }
-      if (id === 'dh' && DTC.Cafe && DTC.Cafe.own) { const C = DTC.Cafe; return { name: C.data.name, lost: C.data.buy.price + C.spent, coc: 0, tab: 0 }; }
+      if (id === 'dh' && DTC.Cafe && DTC.Cafe.own) { const C = DTC.Cafe; return { name: C.data.name, lost: C.data.buy.price + C.spent, buy: C.data.buy.price, coc: 0, tab: 0 }; }
       if (id === 'tt' && DTC.Cantin && DTC.Cantin.own) {
         const C = DTC.Cantin, R = DTC.CantinRoof, roof = R && R.rented;
-        return { name: C.data.name + (roof ? ' + sân thượng' : ''), lost: C.spent + (roof ? R.data.build + R.spent : 0), coc: C.deposit + (roof ? R.deposit : 0), tab: 0 };
+        return { name: C.data.name + (roof ? ' + sân thượng' : ''), lost: C.spent + (roof ? R.data.build + R.spent : 0), buy: 0, coc: C.deposit + (roof ? R.deposit : 0), tab: 0 };
       }
       if (id === 'tx' && DTC.Oc && DTC.Oc.own) {
         const O = DTC.Oc;
-        return { name: O.data.name, lost: (O.hun ? O.st.paid : 0) + O.spent, coc: 0, tab: O.hun ? O.tabTotal || 0 : 0 };
+        return { name: O.data.name, lost: (O.hun ? O.st.paid : 0) + O.spent, buy: O.hun ? O.st.paid || 0 : 0, coc: 0, tab: O.hun ? O.tabTotal || 0 : 0 };
       }
       return null;
     },
-    // Báo giá bán (hộp anh Quân; lúc giao tính lại): { price, debt, deps, coc, tab, net, invest, shop, owed, people }
+    // Báo giá bán (hộp anh Quân; lúc giao tính lại): { price, debt, deps, coc, tab, shopBack (chủ mới mua lại quán), net, invest, shop (lost đã trừ shopBack), owed, people }
     quote(id = S().own) {
       const s = DTC.state, b = S(), Sl = P().sell, r = v => Math.round(v / 100000) * 100000;
       const price = r((b.paid || this.price(id)) * Sl.rate);
@@ -412,7 +412,9 @@
       const T = DTC.Props.run(id, () => DTC.Tenants.list());
       const deps = T.reduce((a, t) => a + (t.deposit || 0), 0), owed = T.reduce((a, t) => a + (t.owedAmount || 0), 0);
       const shop = this.shopOf(id), coc = shop ? shop.coc : 0, tab = shop ? r(shop.tab * Sl.tabRate) : 0;
-      return { id, price, debt, deps, coc, tab, owed, people: T.length, invest: this.invest(id), shop, net: price - debt - deps + coc + tab };
+      const shopBack = shop && shop.buy ? r(shop.buy * Sl.shopRate) : 0;
+      if (shop) shop.lost = Math.max(0, shop.lost - shopBack);
+      return { id, price, debt, deps, coc, tab, shopBack, owed, people: T.length, invest: this.invest(id), shop, net: price - debt - deps + coc + tab + shopBack };
     },
     // Hẹn bán: giao ngày 1 tháng sau
     sell(id = S().own) {
@@ -452,6 +454,7 @@
         DTC.emit('debt:change', { paid: q.debt, debt: s.debt });
       }
       if (q.deps > 0) E.add(-q.deps, 'Giao tiền cọc ' + q.people + ' người thuê cho chủ mới', 'day2', false, id);
+      if (q.shopBack > 0) E.add(q.shopBack, 'Chủ mới mua lại ' + q.shop.name.toLowerCase() + ' (' + Math.round(P().sell.shopRate * 100) + '% tiền sang quán)', 'quan', false, id);
       if (q.tab > 0) E.add(q.tab, 'Chủ mới mua lại sổ ghi nợ ' + q.shop.name.toLowerCase(), 'quan', false, id);
       if (id === 'tt' && DTC.Cantin && DTC.Cantin.own) {    // ban quản lý toà trả cọc căn tin, sân thượng
         if (DTC.CantinRoof) DTC.CantinRoof.release();

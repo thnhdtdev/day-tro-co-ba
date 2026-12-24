@@ -98,10 +98,11 @@
     if (q.debt > 0) L.push('➖ Trả nốt nợ chị Hằng vay lúc sang: ' + m(q.debt));
     if (q.deps > 0) L.push('➖ Cọc của ' + q.people + ' người thuê (chủ mới giữ, sau trả họ): ' + m(q.deps));
     if (q.coc > 0) L.push('➕ Ban quản lý toà trả cọc: ' + m(q.coc));
+    if (q.shopBack > 0) L.push('➕ Chủ mới mua lại ' + q.shop.name + ': ' + Math.round(DTC.data.props.sell.shopRate * 100) + '% tiền sang quán (' + m(q.shop.buy) + ') = ' + m(q.shopBack));
     if (q.tab > 0) L.push('➕ Chủ mới mua nửa sổ ghi nợ quán: ' + m(q.tab));
     L.push('= Cầm về khoảng ' + m(q.net) + ' (số cuối tính lại lúc giao)');
     const lost = ['nâng cấp dãy ' + (q.invest > 0 ? '~' + m(q.invest) : '(chưa nâng gì)')];
-    if (q.shop) lost.push(q.shop.name + ' ~' + m(q.shop.lost));
+    if (q.shop && q.shop.lost > 0) lost.push((q.shopBack > 0 ? 'nâng cấp ' + q.shop.name.charAt(0).toLowerCase() + q.shop.name.slice(1) + ' + phần còn lại tiền sang' : q.shop.name) + ' ~' + m(q.shop.lost));
     if (q.owed > 0) lost.push('tiền phòng người thuê còn khất ' + m(q.owed));
     L.push('⚠️ Mất hết, chủ mới giữ: ' + lost.join(' · ') + '. Người thuê ở lại với chủ mới.');
     L.push('Giao dãy ngày 1 tháng sau. Tháng này vẫn thu tiền như thường; đổi ý thì bấm Huỷ bán trên Bản đồ.');
@@ -152,6 +153,7 @@
         if (q.debt > 0) parts.push('trả nợ chị Hằng ' + m(q.debt));
         if (q.deps > 0) parts.push('giao cọc người thuê ' + m(q.deps));
         if (q.coc > 0) parts.push('nhận lại cọc toà ' + m(q.coc));
+        if (q.shopBack > 0) parts.push('chủ mới mua lại quán ' + m(q.shopBack));
         if (q.tab > 0) parts.push('sổ nợ quán ' + m(q.tab));
         DTC.Sound.play('coin');
         DTC.UI.modal({

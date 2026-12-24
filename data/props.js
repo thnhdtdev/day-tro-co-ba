@@ -59,6 +59,7 @@
     //   trả cọc thuê căn tin / sân thượng; chủ mới mua nửa sổ ghi nợ quán (tabRate)
     sell: {
       rate: 0.8, minMonths: 6, tabRate: 0.5,
+      shopRate: 0.8,                // quán trong khu: chủ mới mua lại 80% tiền sang quán / tiền hùn (tiền nâng cấp quán vẫn mất)
       // Bước 3: bấm Bán thì người ở lâu nhất năn nỉ (c4-ban-nan-ni). Câu theo kiểu người thuê
       plead: {
         'sinh-vien': 'Anh chị chủ ơi, bán thiệt hả? Chủ mới lỡ tăng giá là em hết đường ở, tiền làm thêm của em có nhiêu đâu…',
