@@ -93,6 +93,11 @@ DTC.data.tips = {
       text: 'Dãy kia đang không ai trông đó con! Phòng trống lâu có người, cho thuê rẻ, người hay khất trả thiếu, ai cũng buồn dần. Qua dãy đó → Nâng cấp → Người làm, tìm một người quản lý.' },
     'quan-ly-goi': { ch: 4, book: 'vang-chu',
       text: 'Quản lý gọi về hỏi ý con nè! Chọn như bình thường, quản lý làm theo. Mỗi dãy mỗi tháng gọi 2 lần thôi, chuyện nhỏ còn lại quản lý tự lo. Chuyện lớn thì chờ con tới.' },
+    // Bán dãy, đổi khu (KICH-BAN-BAN-DAY.md Bước 4)
+    'ban-day': { ch: 4, book: 'ban-day',
+      text: 'Dãy này con giữ đủ 6 tháng rồi đó. Muốn thử khu khác thì mở Bản đồ, bấm dãy này → Bán dãy, anh Quân mua lại 80% giá. Mà tiền nâng cấp dãy với quán mất hết nghen con, qua khu mới làm lại từ đầu.' },
+    'doi-khu': { ch: 4, book: 'ban-day',
+      text: 'Giao dãy xong rồi. Giờ mở Bản đồ chọn khu mới nha con: mấy chỗ đang bán lại vẫn chờ, khu cũ cũng mua lại được (giá cao hơn 10%). Người làm chịu theo đang chờ ở hẻm 47, có dãy mới là về làm liền.' },
     'khu': { ch: 4, book: 'khu',
       text: 'Mỗi khu một kiểu khách, một kiểu luật: gần trường đại học thì theo mùa học, gần khu công nghiệp thì theo ngày lương, trên phố thì khách khó tính. Làm thân với hàng xóm chính ở đây, họ giúp nhiều lắm.' },
     // ----- Quán theo khu (KICH-BAN-QUAN.md Bước 8B) -----
@@ -433,6 +438,15 @@ DTC.data.tips = {
       'Phố Trung Tâm: văn phòng, người nước ngoài, cặp đôi, một phòng bằng hai phòng nơi khác. Thiếu máy lạnh, nước nóng, wifi là buồn mỗi tháng; review lên xuống mạnh; sửa đồ đắt hơn. Hàng xóm: chị Trâm toà văn phòng.',
       'Bấm hàng xóm chính để ghé chơi, giúp việc họ nhờ. Thân từ 50 có ưu đãi: mách người sắp chán, dẫn khách tới, vắng chủ thì phòng trống mau có người. Thân tụt dần mỗi tháng, ghé thường mới giữ được.',
       'Mỗi khu có một người đặc biệt sẽ tới hỏi phòng, có chuyện riêng kéo dài (Bảo ở Làng ĐH, chị Lụa ở KCN, anh Leo ở Phố TT).',
+    ] },
+    { id: 'ban-day', title: 'Bán dãy, đổi khu', icon: 'coin', lock: 'day2', lines: [
+      'Giữ dãy thứ hai đủ 6 tháng (tính từ lúc sang tên xong) thì bán được: Bản đồ → bấm dãy đó → Bán dãy. Hẻm 47 không bán được.',
+      'Anh Quân mua 80% tiền đã sang lại. Trừ phần còn nợ chị Hằng vì sang dãy này, trừ cọc người thuê (chủ mới giữ trả họ); trả lại cọc căn tin, sân thượng; chủ mới mua nửa sổ ghi nợ quán.',
+      'Mất hết: tiền nâng cấp dãy (phòng, đồ chung, bộ nội thất, căn hộ) và quán trong khu đó. Người thuê ở lại với chủ mới.',
+      'Bấm Bán thì người ở lâu nhất ra năn nỉ. Vẫn bán thì anh Quân giao dãy ngày 1 tháng sau; trong tháng đổi ý bấm Huỷ bán trên Bản đồ, không mất gì.',
+      'Người làm dãy: rủ theo thì đa số chịu, chờ ở hẻm 47 (không tốn lương), có dãy mới là về làm liền, giữ bậc. Người làm quán nghỉ, mà mở quán khu khác thì họ tới xin trước.',
+      'Giao xong, Bản đồ hiện lại các chỗ bán lại. Mua lại khu cũ giá cao hơn 10%, làm lại từ đầu, vài người thuê cũ còn ở sẽ chào. Bán Trọ Xanh thì chị Diễm mở Ổ Mây, chú Hai ở lại bán ốc (hết phần hùn).',
+      'Thân với hàng xóm khu cũ vẫn giữ. Chuyện người đặc biệt đang dở thì mua lại khu đó kể từ đầu. Dãy lỗ thì thỉnh thoảng anh Quân hỏi có bán không.',
     ] },
     { id: 'nam-thu-4', title: 'Năm thứ tư', icon: 'star', lock: 'day2', lines: [
       'Giữa năm anh Quân môi giới hỏi mua dãy hẻm 47 giá cao. Dãy của Cô Ba giao, giữ hay không là chuyện của con, mà cả hẻm đều đang nhìn.',

@@ -69,6 +69,9 @@
       && !!S().branch && !!S().branch.hand && S().branch.hand.done },
     'quan-ly-goi': { on: 'situation:show', match: e => !!(e.inst && e.inst.prop && e.inst.prop !== DTC.Props.standing), over: true },
     'khu': { on: 'prop:change', match: e => !!e.to && !DTC.Props.alley(e.to) },
+    // Bán dãy (KICH-BAN-BAN-DAY.md Bước 4): lần đầu giữ đủ 6 tháng · giao xong chưa có dãy mới
+    'ban-day': { poll: () => !me() && !!S().branch && !!S().branch.own && !S().branch.sell && DTC.Branch.canSell().ok },
+    'doi-khu': { poll: () => !me() && !!S().branch && !S().branch.own && !S().branch.buy && (S().branch.sold || []).length > 0 && !S().branch.bye && !DTC.UI.modalOpen },
     // Quán theo khu (KICH-BAN-QUAN.md Bước 8B): hỏi sang / thuê (lúc hộp hiện), bán được vài phần (đang trong quán), lâu chưa có người làm, chuyện riêng từng quán
     'quan-sang': { on: 'situation:show', match: e => e.sit.id === 'q-di-nam', over: true },
     'quan-ban': { poll: () => !me() && DTC.Render.where === 'quan' && S().quan.id && S().quan.total.n >= 5 },

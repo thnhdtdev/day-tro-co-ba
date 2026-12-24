@@ -48,17 +48,26 @@
   function ch4Policy(opts) {
     const C = opts.ch4, s = S(), b = s.branch, B = DTC.Branch, P = DTC.Props, home = P.home;
     if (!C || DTC.Chapters.n !== 4 || !b) return;
-    if (C.buy && !b.own && !b.buy) {
-      const st = B.status(C.buy);
+    // C.swap: giữ đủ 6 tháng thì bán (rủ hết người làm theo), giao xong sang lại khu C.swap (KICH-BAN-BAN-DAY.md Bước 4)
+    const target = C.swap && (b.sold || []).length ? C.swap : C.buy;
+    if (target && !b.own && !b.buy) {
+      const st = B.status(target);
       if (st === 'sale') {
-        if (!b.seen[C.buy]) { B.visit(C.buy); BOT.log.push('T' + s.time.m + ' đi xem ' + C.buy); }
-        const price = B.price(C.buy), loan = s.money < price + 20e6, r = B.buy(C.buy, loan);
-        if (r.ok) BOT.log.push('T' + s.time.m + ' sang lại ' + C.buy + ' ' + (price / 1e6) + 'tr' + (r.borrow ? ' (vay ' + (r.borrow / 1e6) + 'tr)' : ''));
-      } else if (!BOT.noBuy) { BOT.noBuy = true; BOT.log.push('T' + s.time.m + ' không mua được ' + C.buy + ' (' + st + ')'); }
+        if (!b.seen[target]) { B.visit(target); BOT.log.push('T' + s.time.m + ' đi xem ' + target); }
+        const price = B.price(target), loan = s.money < price + 20e6, r = B.buy(target, loan);
+        if (r.ok) BOT.log.push('T' + s.time.m + ' sang lại ' + target + ' ' + (price / 1e6) + 'tr' + (r.borrow ? ' (vay ' + (r.borrow / 1e6) + 'tr)' : ''));
+      } else if (BOT.noBuy !== target) { BOT.noBuy = target; BOT.log.push('T' + s.time.m + ' không mua được ' + target + ' (' + st + ')'); }
       return;
     }
     const own = b.own;
     if (!own) return;
+    if (C.swap && !(b.sold || []).length && !b.sell && B.canSell(own).ok) {
+      const q = B.quote(own);
+      if (B.sell(own).ok) {
+        for (const x of B.staffOf(own)) B.askFollow(x.role, true);
+        BOT.log.push('T' + s.time.m + ' hẹn bán ' + own + ' cầm về ~' + Math.round(q.net / 1e6) + 'tr, mất nâng cấp ~' + Math.round(q.invest / 1e6) + 'tr, theo: ' + Object.entries(b.sell.crew || {}).filter(e => e[1]).map(e => e[0]).join(','));
+      }
+    }
     const go = to => { if (P.cur !== to && P.canTravel(to)) P.travel(to); };
     if (b.hand && !b.hand.done) { go(own); BOT.back = dayAbs() + 2; return; }       // tới nhận bàn giao
     if (C.mgr && DTC.Staff.on && !P.run(own, () => DTC.Staff.hired('quanly')) && s.money >= 10e6 && P.run(own, () => DTC.Staff.hire('quanly').ok)) BOT.log.push('T' + s.time.m + ' thuê quản lý ' + own);

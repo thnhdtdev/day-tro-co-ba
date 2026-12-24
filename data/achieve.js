@@ -92,6 +92,10 @@ DTC.data.achieve = {
     { id: 'd-quan-ly', group: 'day', sec: 'hai', name: 'Quản lý tin cậy', text: 'Quản lý ở dãy thứ hai làm đủ 6 tháng.', need: 6 },
     { id: 'd-di-ve', group: 'day', sec: 'hai', name: 'Đi đi về về', text: 'Chạy qua lại giữa các dãy 30 chuyến.', need: 30 },
     { id: 'd-chuong-4', group: 'day', sec: 'hai', name: 'Chương 4 trọn vẹn', text: 'Đạt hết mục tiêu Chương 4.' },
+    // Bán dãy, đổi khu (KICH-BAN-BAN-DAY.md Bước 4)
+    { id: 'd-ban-dau', group: 'day', sec: 'hai', name: 'Bán dãy đầu tiên', text: 'Bán dãy thứ hai cho chủ mới.' },
+    { id: 'd-cho-cu', group: 'day', sec: 'hai', name: 'Về chốn cũ', text: 'Mua lại khu mình từng bán.' },
+    { id: 'd-khap-sg', group: 'day', sec: 'hai', name: 'Đi khắp Sài Gòn', text: 'Từng làm chủ đủ bốn khu: Làng Đại Học, Khu Công Nghiệp, Phố Trung Tâm, Trọ Xanh.', need: 4 },
     // Quán theo khu (KICH-BAN-QUAN.md Bước 8C): mỗi ván chỉ có một dãy thứ hai nên chỉ mở được quán của khu đó
     { id: 'd-di-nam', group: 'day', sec: 'quan', name: 'Nối nghiệp dì Năm', text: 'Sang lại quán cơm của dì Năm ở KCN.' },
     { id: 'd-nghin-suat', group: 'day', sec: 'quan', name: 'Nghìn suất cơm', text: 'Quán cơm bán đủ 1.000 phần.', need: 1000 },

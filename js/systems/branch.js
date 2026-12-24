@@ -621,14 +621,15 @@
       const rep = DTC.Props.of(id).rep;
       return { ok: rep >= at, text: label + ' ' + f(rep) + '/' + f(at) + ' sao' };
     },
-    // Tháng lời nhiều nhất trong chương (đã khép sổ): thu − chi, không tính tiền Nhà mình
+    // Tháng lời nhiều nhất trong chương (đã khép sổ): thu − chi, không tính tiền Nhà mình, tiền bán dãy
     bestProfit() {
       const s = DTC.state, from = s.chapter.startM;
       let best = null;
       for (const h of s.history) {
         if (h.m < from) continue;
         const nha = h.by && h.by.nha ? h.by.nha[0] + h.by.nha[1] : 0;
-        const net = h.income + h.spend - nha;
+        const sale = h.by && h.by.day2 ? h.by.day2[0] : 0;            // tiền bán dãy (KICH-BAN-BAN-DAY.md) không tính là lời
+        const net = h.income + h.spend - nha - sale;
         if (best == null || net > best) best = net;
       }
       return best;

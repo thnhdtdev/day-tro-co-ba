@@ -87,6 +87,9 @@
     'd-quan-ly': { val: () => { const id = own2(); if (!id) return 0; const q = DTC.Props.run(id, () => DTC.Staff.get('quanly')); return q ? S().time.m - q.since : 0; } },
     'd-di-ve': { val: () => N('trip') },
     'd-chuong-4': { ok: () => !!(S().chapter && S().chapter.done[4] && S().chapter.done[4].ok) },
+    'd-ban-dau': { ok: () => !!(S().branch && S().branch.sold && S().branch.sold.length) },
+    'd-cho-cu': { ok: () => !!(S().branch && S().branch.back && S().branch.back.length) },
+    'd-khap-sg': { val: () => { const b = S().branch; if (!b) return 0; const ids = new Set(b.sold || []); if (b.own) ids.add(b.own); return ids.size; } },
     // Quán theo khu (KICH-BAN-QUAN.md Bước 8C)
     'd-di-nam': { ok: () => !!(S().quan && S().quan.id) },
     'd-nghin-suat': { val: () => (S().quan && S().quan.total && S().quan.total.n) || 0 },
@@ -180,7 +183,7 @@
     'xe:change', 'xe:car', 'helper:change', 'situation:result', 'story:title',
     'staff:change', 'furnish:change', 'apt:ready', 'shared:upgrade', 'metro:stage',             // Chương 3
     'hire:take', 'hire:up', 'shop:hire',                                                         // Tìm người làm
-    'branch:own', 'prop:change', 'rival:sold', 'milestone:mark', 'milestone:broker',              // Chương 4
+    'branch:own', 'branch:sold', 'prop:change', 'rival:sold', 'milestone:mark', 'milestone:broker',              // Chương 4
     'quan:buy', 'quan:day', 'quan:lua', 'quan:deal', 'quan:upgrade', 'cafe:buy', 'cafe:day', 'cafe:rule', 'cafe:season', 'cafeStaff:change',
     'cantin:rent', 'cantin:day', 'cantin:review', 'lau:build', 'lau:change', 'lau:upgrade', 'roof:build', 'roof:upgrade',
     'oc:start', 'oc:upgrade', 'oc:rank', 'oc:sale', 'oc:month', 'oc:veSo'];                    // Quán ốc chú Hai                                                 // Quán theo khu
