@@ -799,6 +799,16 @@ DTC.data.situations = [
       { label: 'Thôi, em nghỉ ngơi đi', lazy: true, effects: [{ oc: 'khongLamThem' }], result: '{ai} gãi đầu: “Dạ, vậy thôi.” Hơi buồn chút.' },
     ],
   },
+  // Quán ốc Bước 4: anh Sơn (cà phê đầu hẻm) thấy tối quán vắng vì quán ốc, rủ bán chung (js/systems/oc.js sonCheck, { oc: 'sonChung' | 'sonKhong' | 'sonCho' })
+  {
+    id: 'oc-anh-son', face: 'anhSon', title: 'Anh Sơn qua nói chuyện', who: 'none', scheduled: true, deadline: 3,
+    say: 'Anh Sơn xách ly cà phê đá qua, ngồi xuống bậc thềm: “Quán ốc bên em đông thiệt. Mà từ hồi đó tối cà phê anh vắng hoe, khách ra ăn ốc hết. Hay vầy: khách ăn ốc muốn uống nước thì kêu bên anh, anh chạy qua tận bàn; khách cà phê đói thì anh chỉ qua ăn ốc. Hai bên cùng có lời, chịu hông?”',
+    choices: [
+      { label: 'Bán chung với anh', effects: [{ oc: 'sonChung' }], result: 'Anh Sơn cười tít mắt: “Vậy mới là hàng xóm!” Khách cà phê qua ăn ốc thêm, khách ốc gọi nước bên anh (quán ốc bán bia, nước ít đi chút). Thân anh Sơn {oc:sonThan}, hết tụt mỗi tháng.' },
+      { label: 'Thôi anh, mạnh ai nấy bán', effects: [{ oc: 'sonKhong' }], result: 'Anh Sơn gật gù, hơi buồn: “Ờ, vậy thôi.” Tháng nào quán ốc mở nhiều, anh vẫn thấy tối vắng khách.' },
+      { label: 'Để em tính đã', lazy: true, effects: [{ oc: 'sonCho' }], result: 'Anh Sơn: “Ừ, tính đi, tháng sau anh hỏi lại.”' },
+    ],
+  },
   // ----- Chương 4 Bước 3B: người quen lên quản lý dãy thứ hai (js/systems/away.js offerCheck) -----
   {
     id: 'c4-ngan-quan-ly', face: 'ql', title: 'Bé Ngân xin lên quản lý', who: 'none', scheduled: true,

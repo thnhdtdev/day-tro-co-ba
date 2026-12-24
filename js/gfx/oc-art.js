@@ -788,10 +788,11 @@
   }
   // Phủ tối buổi tối: chừa vùng sáng quanh bóng đèn, bếp, lò, tủ bia, bể có đèn, neon
   let maskCv = null, maskKey = '';
-  function night(g, d, lit, t, L) {
+  //   extra: [[x, y]] chỗ sáng thêm (Bước 4: đèn sạc trên bàn dưới lòng hẻm)
+  function night(g, d, lit, t, L, extra = []) {
     if (d <= 0.02) return;
     const dl = lvOf(L, 'den'), P = bulbPts(dl);
-    const key = Math.round(d * 20) + '|' + lit + '|' + KEYS.concat(['be']).map(k => lvOf(L, k)).join('');
+    const key = Math.round(d * 20) + '|' + lit + '|' + KEYS.concat(['be']).map(k => lvOf(L, k)).join('') + '|' + extra.map(e => e.join(',')).join(';');
     if (!maskCv || maskKey !== key) {
       maskKey = key;
       maskCv = maskCv || document.createElement('canvas'); maskCv.width = W; maskCv.height = BOT - TOP;
@@ -810,6 +811,7 @@
         if (lvOf(L, 'be') >= 4) { hole(42, 108, 34, 0.18, 0.5); hole(42, 106, 22, 0.2, 0.5); }
         if (dl >= 3) { hole(NEON.x + NEON.w / 2, NEON.y + 8, 34, 0.18, 0.6); hole(NEON.x + NEON.w / 2, WALL_Y + 10, 30, 0.12, 0.5); }
         if (lvOf(L, 'loa') >= 3) hole(213, -3, 16, 0.2, 0.7);
+        for (const [x, y] of extra) { hole(x, y + 2, 24, 0.14, 0.6); hole(x - 4, y - 2, 12, 0.22, 0.7); hole(x - 8, y - 5, 4, 0.3); }
         m.globalCompositeOperation = 'source-over';
       }
     }
@@ -973,6 +975,52 @@
     }
   }
 
+  // ---------- Bước 4: lấn hẻm (nón giao thông, đèn sạc trên bàn dưới hẻm), cuốn sổ ghi nợ, nốt nhạc karaoke ----------
+  // Nón giao thông cam: viền cam sẫm, sáng bên trái, tối bên phải, sọc phản quang trắng giữa thân, đế cao su đen. x giữa, y chân đế.
+  const CONE = ['#7a2e10', '#b0481a', '#e8742a', '#ffa64a'];
+  function cone(g, x, y) {
+    x = Math.round(x); y = Math.round(y);
+    K().shadow(g, x - 6, y, 13);
+    R(g, x - 6, y - 3, 13, 3, '#1e1e24'); R(g, x - 5, y - 3, 11, 1, '#4a4a52'); R(g, x - 5, y - 2, 11, 1, '#2b2b33');
+    const HW = [0, 1, 1, 1, 2, 2, 2, 3, 3, 3];
+    for (let i = 0; i < HW.length; i++) {
+      const yy = y - 3 - HW.length + i, hw = HW[i], band = i === 5 || i === 6;
+      if (!i) { R(g, x, yy, 1, 1, CONE[0]); continue; }
+      R(g, x - hw - 1, yy, 1, 1, CONE[0]); R(g, x + hw + 1, yy, 1, 1, CONE[0]);
+      R(g, x - hw, yy, hw * 2 + 1, 1, band ? '#f4f1ea' : CONE[2]);
+      R(g, x - hw, yy, 1, 1, band ? '#ffffff' : CONE[3]);
+      R(g, x + hw, yy, 1, 1, band ? '#c8c4bc' : CONE[1]);
+    }
+  }
+  // Đèn sạc nhỏ đặt góc bàn (bàn dưới hẻm, tối mới sáng): vỏ nhựa trắng ngà, quai xách, kính đèn vàng
+  function lantern(g, x, y, lit, t = 0) {
+    x = Math.round(x); y = Math.round(y);
+    R(g, x - 1, y - 8, 3, 1, '#6a6458'); R(g, x - 2, y - 7, 1, 1, '#6a6458'); R(g, x + 2, y - 7, 1, 1, '#6a6458');   // quai
+    R(g, x - 2, y - 6, 5, 7, '#6a6458'); R(g, x - 1, y - 6, 3, 1, '#f4f1ea'); R(g, x - 1, y, 3, 1, '#a8a294');
+    R(g, x - 1, y - 5, 3, 5, lit ? '#ffe08a' : '#d8d4c8'); R(g, x - 1, y - 5, 1, 5, lit ? '#fff4c2' : '#eeeae0');
+    if (lit) {
+      R(g, x, y - 4, 1, 2, '#ffffff');
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(80, 56, 14, ' + (0.32 + 0.04 * Math.sin(t * 5 + x)).toFixed(3) + ')';
+      g.fillRect(x - 5, y - 9, 11, 11); g.restore();
+    }
+  }
+  // Cuốn sổ ghi nợ bìa đỏ (nổi lên lúc khách ghi sổ): viền đỏ sẫm, gáy tối, mép giấy ngà bên phải, nhãn trắng
+  function book(g, x, y, a = 1) {
+    x = Math.round(x) - 5; y = Math.round(y) - 4;
+    g.globalAlpha = a;
+    R(g, x, y, 10, 8, '#5a1a1a'); R(g, x + 1, y + 1, 8, 6, '#c8302a'); R(g, x + 1, y + 1, 8, 1, '#e8604a'); R(g, x + 1, y + 1, 1, 6, '#8a2020');
+    R(g, x + 8, y + 2, 1, 5, '#f4ecd8'); R(g, x + 3, y + 3, 4, 2, '#f4f1ea'); R(g, x + 3, y + 4, 4, 1, '#c8c0b0');
+    g.globalAlpha = 1;
+  }
+  // Nốt nhạc (karaoke): đầu nốt + thân + cờ, viền nâu sẫm cho rõ trên nền tối
+  function note(g, x, y, c, a = 1) {
+    x = Math.round(x); y = Math.round(y);
+    g.globalAlpha = a;
+    R(g, x - 1, y + 3, 4, 3, '#3a2a22'); R(g, x + 2, y - 4, 2, 9, '#3a2a22'); R(g, x + 3, y - 4, 3, 3, '#3a2a22');
+    R(g, x, y + 4, 2, 1, c); R(g, x, y + 4, 1, 1, '#ffffff'); R(g, x + 2, y - 3, 1, 8, c); R(g, x + 3, y - 3, 2, 1, c);
+    g.globalAlpha = 1;
+  }
+
   DTC.OcArt = { W, TOP, BOT, WALL_Y, CURB_Y, ROAD_Y, CART, LO, DA, NEON, POSTS, room, labels, cartLive, basins, cover, table, umbrella, stool, sit, plate, cans, shells, ground,
-    readyPlates, stack, poles, bulbs, night, rain, moto, loLive, loaLive, daLive, neonLive, xeParked, batPosts, preview, outside, tableStyle, RED, BLUE };
+    readyPlates, stack, poles, bulbs, night, rain, moto, cone, lantern, book, note, loLive, loaLive, daLive, neonLive, xeParked, batPosts, preview, outside, tableStyle, RED, BLUE };
 })();

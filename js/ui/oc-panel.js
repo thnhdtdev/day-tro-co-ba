@@ -5,6 +5,7 @@
 //   Trong cảnh: thanh dưới #oc-bar (Ra ngoài · Quán · Bố trí · Người làm (Bước 3, chấm đỏ = người xin việc đang đợi)); nút nhỏ góc trái dưới (#oc-chip): Bưng ốc · Tính tiền · Dọn bàn · Quét vỏ.
 //   Bảng #oc: ba tab Quán (hùn hay cho thuê, giờ đóng cửa (22 / 23 / 24h, xem trước ai vui ai than), hôm nay, tháng này, phần chú Hai, tiếng quán, chú Bảy)
 //   · Thực đơn (Bước 2: chọn món theo chỗ của Bếp, mức nhập ốc, thau còn bao nhiêu, hết ốc / ốc chết, mùa) · Nâng cấp (Bước 1B: 10 món, hạng quán; bấm đồ trong quán lúc rảnh cũng mở ra đây: 'oc:itemTap'; cho thuê thì chỉ xem, chú tự nâng).
+//   Bước 4: tab Quán có ô Luật quán (lấn hẻm, ghi sổ, nhạc; sổ ghi nợ đang có, tiệm tạp hoá, anh Sơn). Toast: người thuê nhắc quán nghỉ lâu ('oc:nhac'), thu sổ ('oc:settle').
 //   Không dừng game (DTC.UI.live). Cuối tháng, ván mới, tải ván, đổi dãy: tự ra ngoài.
 (function () {
   const $ = id => document.getElementById(id);
@@ -143,6 +144,7 @@
     if (fx.hood) box.appendChild(el('div', 'rp-note', 'Uy tín khu phố ' + fx.hood + ' mỗi tháng có mở quán.'));
     if (p.c24 >= Q.chuBay.warnAt - 1 && H >= 24) box.appendChild(el('div', 'hd-perk sv-warn', '👮 Đã ' + p.c24 + ' tháng liền mở tới 24h. Tới ' + Q.chuBay.shutAt + ' tháng là chú Bảy bắt quán nghỉ ' + Q.chuBay.shutDays + ' đêm.'));
     card.appendChild(box);
+    card.appendChild(rulesBox());
 
     // Cho thuê → rủ hùn
     if (O().thue) {
@@ -156,6 +158,67 @@
       }));
       card.appendChild(b2);
     }
+  }
+  // ----- Luật quán (Bước 4): lấn hẻm, ghi sổ, nhạc · sổ ghi nợ · tạp hoá · anh Sơn -----
+  const RULES = [['lan', 'Bàn ghế'], ['so', 'Ghi sổ'], ['nhac', 'Nhạc']];
+  const sg = v => (v < 0 ? '−' + -v : '+' + v);
+  function rulesBox() {
+    const Q = O().data, R = Q.rules, p = O().st, m = p.mon, hun = O().hun;
+    const box = el('div', 'build-box');
+    box.appendChild(el('b', null, '📜 Luật quán'));
+    const q = el('div', 'hd-perk q-tab');
+    if (!hun) q.appendChild(el('span', 'q-rule-note', 'Cho thuê: chú Hai tự lo (bàn gọn trên vỉa hè, không ghi sổ, mở bolero nhỏ). Hùn thì mình đặt luật.'));
+    for (const [key, name] of RULES) {
+      const cur = O().rule(key), row = el('div', 'q-rules');
+      row.appendChild(el('span', 'q-rule-name', name));
+      for (const v of R[key].opts) {
+        const why = O().ruleOk(key, v);
+        const b = btn('pill btn' + (cur === v ? ' on' : ''), R[key].names[v], () => {
+          if (cur === v) return;
+          if (why) {
+            DTC.Sound.play('angry');
+            DTC.UI.toast(why === 'loa' ? 'Karaoke cần Loa cấp ' + Q.nhac.karaokeLv + ' (' + O().upItem('loa').levels[Q.nhac.karaokeLv].name.toLowerCase() + '). Tab Nâng cấp.' : why === 'thue' ? 'Cho chú thuê chỗ thì chú tự lo. Hùn với chú mới đặt luật được.' : 'Chưa chọn được.', 3500);
+            return;
+          }
+          DTC.Sound.play('click'); O().setRule(key, v); render();
+        });
+        if (why) b.classList.add('off');
+        row.appendChild(b);
+      }
+      q.appendChild(row);
+      q.appendChild(el('span', 'q-rule-note', R[key].note[cur] + extraNote(key)));
+    }
+    box.appendChild(q);
+    // Sổ ghi nợ đang có
+    if (O().tabTotal || (p.last && (p.last.tabPaid || p.last.tabBad))) {
+      const L = O().tabList(), names = L.slice(0, 4).map(x => x.call + ' ' + k(x.v)).join(', ') + (L.length > 4 ? '…' : '');
+      if (O().tabTotal) box.appendChild(el('div', 'rp-note', '📒 Sổ đang ghi ' + k(O().tabTotal) + (L.length ? ': ' + names : '') + (p.tabOut ? (L.length ? ' · ' : ': ') + 'khách quen ngoài ' + k(p.tabOut) : '') + '. Thu cuối tháng.'));
+      if (p.last && (p.last.tabPaid || p.last.tabBad)) box.appendChild(el('div', 'rp-note', 'Tháng trước thu sổ ' + k(p.last.tabPaid || 0) + (p.last.tabBad ? ', bị quỵt ' + k(p.last.tabBad) : '') + '.'));
+    }
+    if (m.tabBad) box.appendChild(el('div', 'hd-perk sv-warn', '😤 Tháng này bị quỵt ' + k(m.tabBad) + ' (người dọn đi không trả sổ), trừ vào lời.'));
+    // Tạp hoá của mình, anh Sơn
+    if (DTC.Shop && DTC.Shop.opened) {
+      const T = Q.tiem;
+      box.appendChild(el('div', 'rp-note', '🏪 Tiệm tạp hoá: quán ốc mở thì nước suối, nước ngọt ở tiệm bán chạy hơn ' + Math.round((T.boost.ngot - 1) * 100) + '%.'
+        + (O().siOn ? ' Quán lấy bia, nước sỉ ở tiệm: tháng này ' + m.si + ' lon, tiệm lời ' + k(m.si * T.siLai) + '.' : hun ? ' Nâng Thùng đá có bia thì quán lấy sỉ ở tiệm, tiệm lời thêm.' : '')));
+    }
+    if (hun && DTC.Hood && DTC.Hood.on) {
+      const Z = Q.son;
+      box.appendChild(el('div', 'rp-note', p.son === 'chung' ? '☕ Bán chung với anh Sơn: khách cà phê qua ăn ốc (khách ×' + String(Z.rate).replace('.', ',') + '), khách ốc gọi nước bên anh (bia, nước của quán ×' + String(Z.drink).replace('.', ',') + ').'
+        : '☕ Anh Sơn (thân ' + DTC.Hood.close('anhSon') + '): tháng nào quán ốc mở từ ' + Z.minDays + ' tối thì cà phê tối vắng, thân ' + sg(Z.close) + '.' + (p.son === 'khong' ? ' Mình đã từ chối bán chung.' : '')));
+    }
+    return box;
+  }
+  function extraNote(key) {
+    const Q = O().data, p = O().st;
+    if (key === 'lan' && O().lanOn) {
+      const k2 = O().gateCut ? Q.lan.gateK : 1;
+      return ' Đang kê ' + O().roadCount + ' bàn dưới hẻm (Bàn ghế cấp cao kê được nhiều, tối đa ' + Q.lan.road.length + '). Người thuê hai dãy ' + sg(Q.lan.tenant * k2) + ', uy tín khu phố ' + sg(Q.lan.hood * k2) + ' mỗi tháng' + (O().gateCut ? ' (cổng hẻm đã hẹp, than gấp đôi)' : '') + '.' + (p.lanRun ? ' Đã lấn hẻm ' + p.lanRun + ' tháng liền.' : '');
+    }
+    if (key === 'so' && O().rule('so') !== 'khong') return ' Ai ghi sổ trong tháng vui +' + Q.so.happy + '.';
+    if (key === 'nhac' && O().rule('nhac') === 'karaoke') return ' Khách ×' + String(Q.nhac.rate).replace('.', ',') + '. Người thuê ' + sg(Q.nhac.tenant) + ' (người già ' + sg(Q.nhac.old) + ', người trẻ không sao), uy tín khu phố ' + sg(Q.nhac.hood) + ' mỗi tháng.';
+    if (key === 'nhac' && O().rule('nhac') === 'bolero' && O().hun) return ' Người già, nhà có con nhỏ +' + Q.nhac.bolero + '.';
+    return '';
   }
   // ----- Người làm + chú Hai mệt (Bước 3) -----
   function crewBox() {
@@ -461,7 +524,7 @@
     init() {
       DTC.Render.layer('oc-ngoai', 18.5, outsideLayer, 'ngo');
       DTC.Render.layer('oc-vao', 50.6, doorHint, 'ngo');
-      DTC.UI.live('oc', render, ['day:start', 'money:change', 'oc:sale', 'oc:close', 'oc:start', 'oc:month', 'oc:rep', 'oc:chuBay', 'oc:upgrade', 'oc:rank', 'oc:menu', 'oc:buy', 'oc:het', 'oc:dead', 'oc:chuNghi', 'oc:tired', 'ocStaff:change', 'hire:change', 'place:change', 'tenant:in', 'tenant:out']);
+      DTC.UI.live('oc', render, ['day:start', 'money:change', 'oc:sale', 'oc:close', 'oc:start', 'oc:month', 'oc:rep', 'oc:chuBay', 'oc:upgrade', 'oc:rank', 'oc:menu', 'oc:buy', 'oc:het', 'oc:dead', 'oc:chuNghi', 'oc:tired', 'ocStaff:change', 'hire:change', 'place:change', 'tenant:in', 'tenant:out', 'oc:rule', 'oc:tab', 'oc:settle', 'oc:son']);
       DTC.on('oc:itemTap', ({ id }) => { DTC.Sound.play('click'); openUp(id); });
       DTC.on('oc:rank', ({ rank, name }) => setTimeout(() => DTC.UI.toast('🐌 Quán ốc lên hạng ' + rank + ': ' + name + '!' + (rank >= 5 ? ' Cô Tư chạy qua: “Nghe nói quán ốc trước Trọ Xanh lên báo kìa!”' : ' Khách ngoài tới đông hơn, mở thêm đồ nâng cấp.'), 6000), 300));
       DTC.on('oc:upgrade', ({ by, name }) => { if (by === 'chu') DTC.UI.toast('🐌 Chú Hai tự sắm: ' + name.toLowerCase() + '. “Quán chú thuê chỗ thì chú tự lo, con khỏi tốn.”', 5500); });
@@ -510,6 +573,11 @@
         if (kind === 'warn') DTC.UI.toast('👮 Chú Bảy ghé: “Quán ốc bán tới nửa đêm hai tháng rồi, hàng xóm than quá. Tháng sau còn vậy là chú phải cho nghỉ vài bữa đó nghen.”', 7500);
         else if (kind === 'shut') DTC.UI.toast('👮 Chú Bảy cho quán ốc nghỉ ' + days + ' đêm vì ba tháng liền bán tới nửa đêm. Dời giờ dọn hàng sớm lại nha.', 7500);
         else if (kind === 'reopen') DTC.UI.toast('🐌 Quán ốc bán lại từ tối nay.', 3500);
+      });
+      DTC.on('oc:nhac', ({ call, line, days }) => DTC.UI.toast('🐌 ' + call + ': “' + line + '” (quán ốc nghỉ ' + days + ' tối rồi)', 5500));
+      DTC.on('oc:settle', ({ paid, bad, who }) => {
+        if (who) DTC.UI.toast(bad ? '😤 ' + who + ' dọn đi, quỵt sổ quán ốc ' + k(bad) + '.' : '📒 ' + who + ' dọn đi, trả sổ quán ốc ' + k(paid) + '.', 4500);
+        else DTC.UI.toast('📒 Thu sổ ghi nợ quán ốc: ' + k(paid) + (bad ? ', bị quỵt ' + k(bad) + ' (trừ vào lời)' : '') + '.', 5000);
       });
       DTC.on('month:end', () => { if (inside()) go('day', true); });
       for (const ev of ['game:new', 'game:loaded', 'prop:change']) DTC.on(ev, () => { if (inside()) go('day', true); });

@@ -7,6 +7,7 @@
 //   Bước 1C: kéo bố trí (slots, place), ai ngồi cạnh ai (ngoi), hạ lời (vốn món cao hơn, away.cap).
 //   Bước 3: người làm (staff, tiền tố 'o-'), mình vắng chủ có người phụ thì bán khá hơn, chú Hai mệt (chuMet).
 //   Bước 2: thực đơn theo chỗ của Bếp (menu draw / sea, gu), nhập ốc mức Ít / Vừa / Nhiều, ốc chết (stock), mùa (seasons), đêm mưa (rainLike, rain.wetSit).
+//   Bước 4: luật quán (rules: lấn hẻm lan, ghi sổ so, nhạc nhac), nối tạp hoá (tiem), anh Sơn (son), tìm khách (view), người thuê nhắc (remind).
 DTC.data.oc = {
   name: 'Quán ốc chú Hai', short: 'Quán ốc', prop: 'tx',
   // Cảnh vỉa hè (js/gfx/oc-scene.js). Toạ độ cảnh, đơn vị điểm game. Mặt tiền Trọ Xanh trên cùng, vỉa hè giữa, lòng hẻm dưới.
@@ -256,6 +257,42 @@ DTC.data.oc = {
     { name: 'Ốc chú Hai lên báo', up: 30, n: 8000, mul: 1.18 },
   ],
 
+  // ----- Bước 4: luật quán (KICH-BAN-QUAN-OC.md mục 8, 12). Chỉ khi hùn; cho thuê thì chú Hai tự lo (gọn · không ghi sổ · bolero).
+  //   lan (lấn hẻm): gon gọn trên vỉa hè · ra kê thêm bàn xuống lòng hẻm (road, theo cấp Bàn ghế), khách thấy đông ghé thêm rate,
+  //     xe máy phải lách (tiếng quán honkRep mỗi lần bóp kèn), người thuê hai dãy than xe ra vào khó (tenant, cổng hẹp gateK lần), uy tín khu phố hood mỗi tháng.
+  //     Vắng chủ: khách × (1 + away × số bàn thêm), chú kham thêm cap lượt mỗi bàn. Đếm tháng lấn hẻm (state.oc.lanRun) cho phường dẹp (Bước 5).
+  //   so (ghi sổ): khong · thue người thuê hai dãy ghi sổ được · ai khách quen ngoài cũng ghi.
+  //     Người thuê ra ăn nhiều hơn (tenantP ×), mỗi bàn người thuê tenant phần xin ghi; cuối tháng ai còn ở trả đủ, dọn đi giữa chừng thì quỵt outP.
+  //     Khách ngoài (ai): outside phần bàn ghi sổ, cuối tháng thu được outPay, còn lại quỵt. Ghi được thì khách quen ghé thêm rate.
+  //     Người thuê có ghi sổ trong tháng thì vui happy. Vắng chủ: awayTenant phần bàn là người thuê ghi sổ.
+  //   nhac: tat (radio tắt: loa không có tác dụng) · bolero (mặc định, loa như cấp đang có, người già vui old)
+  //     · karaoke (cần Loa cấp karaokeLv: khách × rate, gọi thêm more; người thuê than tenant, người già old, người trẻ youngV (kiểu young); uy tín khu phố hood mỗi tháng)
+  //   Tháng có mở quán từ minDays đêm mới tính hài lòng / uy tín.
+  rules: {
+    lan: { opts: ['gon', 'ra'], start: 'gon', names: { gon: 'Gọn trên vỉa hè', ra: 'Kê ra lòng hẻm' },
+      note: { gon: 'Xe máy chạy thoải mái, hàng xóm không ai than.', ra: 'Thêm bàn dưới lòng hẻm, khách thấy đông ghé thêm. Xe máy phải lách, người thuê than xe ra vào khó, khu phố để ý.' } },
+    so: { opts: ['khong', 'thue', 'ai'], start: 'khong', names: { khong: 'Không ghi sổ', thue: 'Người thuê ghi sổ', ai: 'Ai cũng ghi' },
+      note: { khong: 'Ăn xong trả liền.', thue: 'Người thuê hai dãy ăn trước, cuối tháng trả. Ra ăn nhiều hơn, vui hơn. Ai dọn đi giữa tháng có khi quỵt.', ai: 'Khách quen ngoài hẻm cũng ghi được, khách ghé thêm. Cuối tháng có người quỵt.' } },
+    nhac: { opts: ['tat', 'bolero', 'karaoke'], start: 'bolero', names: { tat: 'Tắt nhạc', bolero: 'Bolero nhỏ', karaoke: 'Karaoke' },
+      note: { tat: 'Yên tĩnh, loa không có tác dụng.', bolero: 'Loa mở nhỏ, người lớn tuổi trong dãy nghe ké thích.', karaoke: 'Khách hát hò đông vui, gọi thêm. Người thuê than ồn, người già khó ngủ, khu phố để ý.' } },
+  },
+  lan: { road: [{ id: 'L1', x: 164, y: 174 }, { id: 'L2', x: 214, y: 174 }, { id: 'L3', x: 264, y: 174 }, { id: 'L4', x: 314, y: 174 }],
+    base: 2, perLv: 0.5, rate: 1.04, away: 0.03, cap: 0.25, hood: -1, tenant: -1, gateK: 2, honkP: 0.35, honkRep: -0.15, roadY: 203, motoY: [199, 210], entry: [100, 189, 239, 289, 340, 384] },
+  so: { tenant: 0.4, tenantP: 1.25, outside: 0.12, outPay: 0.85, outP: 0.3, rate: 1.08, happy: 1, awayTenant: 0.08 },
+  nhac: { karaokeLv: 3, rate: 1.12, more: 0.05, tenant: -2, old: -3, youngV: 0, bolero: 1, hood: -2, minDays: 5,
+    young: ['sinh-vien', 'streamer', 'shipper', 'nghe-si', 'cong-nhan'] },
+  // Tạp hoá của mình (hẻm 47): quán mở thì nước suối, nước ngọt bán chạy hơn (boost); Thùng đá có bia thì quán lấy bia, nước sỉ ở tiệm, tiệm lời siLai mỗi lon
+  tiem: { boost: { nuoc: 1.1, ngot: 1.1 }, siLai: 2000 },
+  // Anh Sơn (cà phê đầu hẻm): quán ốc mở từ minDays đêm trong tháng thì cà phê tối vắng, thân −close mỗi tháng.
+  //   Sau afterMonths tháng hùn anh hỏi bán chung (oc-anh-son): chung → thân +than, khách cà phê qua ăn ốc (rate), khách ốc gọi nước bên anh (drink ×); khong → thân −2, vẫn tụt.
+  son: { minDays: 10, close: -1, afterMonths: 2, day: 6, than: 6, rate: 1.05, drink: 0.85 },
+  // Tìm khách (viewing.js): tháng này quán có mở từ minDays đêm thì người xem phòng hai dãy trong hẻm: người trẻ × (1 + per × hạng quán), người lớn tuổi × (1 − oldPer × hạng)
+  //   karaoke: người lớn tuổi × karaokeOld thêm
+  view: { minDays: 3, per: 0.04, oldPer: 0.025, karaokeOld: 0.85,
+    young: ['sinh-vien', 'shipper', 'streamer', 'cong-nhan', 'van-phong', 'cap-doi', 'nghe-si'], old: ['huu-tri', 'gia-dinh'] },
+  // Quán nghỉ liền closedDays đêm (chú nghỉ, chú Bảy bắt nghỉ) thì người thuê hay ăn nhắc
+  remind: { closedDays: 3 },
+
   lines: {
     vao: ['Chú Hai ơi, hai dĩa ốc hút!', 'Còn bàn hông chú?', 'Ốc ngon nghe nói lâu rồi nè.', 'Bữa nay ăn ốc thôi!', 'Cho con dĩa nghêu nha chú.'],
     doi: ['Chú ơi ốc đâu rồi?', 'Đói run tay luôn á.', 'Lâu ghê vậy ta…', 'Bên kia có rồi mà bàn này chưa…'],
@@ -284,5 +321,9 @@ DTC.data.oc = {
     gu: ['Có {mon} kìa, mê nhất luôn!', 'Tối nay ăn {mon} cho đã.', '{mon} của chú Hai là số một.'],
     muaUot: ['Mưa tạt ướt hết rồi!', 'Bàn này dột quá chú ơi.'],
     chuPhu: ['Để chú bưng cho, con lo bàn kia.', 'Chú tính tiền giùm rồi nha.', 'Bàn này chú dọn rồi.'],
+    xeChat: ['Lấn hẻm vậy ai chạy!', 'Tránh ra cho xe qua với!', 'Bàn ra tới giữa hẻm luôn…', 'Bin bin!'],
+    karaoke: ['Tới lượt tui hát!', 'Mic đâu mic đâu?', 'Hát bài nữa đi!', 'Bài này tui thuộc nè!', 'Vỗ tay cái coi!'],
+    ghiSo: ['Ghi sổ nha, cuối tháng trả.', 'Bữa nay cho ghi sổ nha.', 'Lãnh lương trả liền á.', 'Ghi giùm, tháng này kẹt xíu.'],
+    nhoOc: ['Quán ốc nghỉ mấy bữa rồi, thèm ốc quá…', 'Chừng nào quán ốc mở lại vậy?', 'Tối nào cũng ra ngó, quán vẫn đóng.'],
   },
 };

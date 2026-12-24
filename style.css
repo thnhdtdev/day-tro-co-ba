@@ -1533,6 +1533,10 @@ button.sd-card:hover { border-color: #b98a4f; }
 #oc .oc-crew .off { opacity: 0.55; }
 #oc .q-rules { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u) * 1px); margin: calc(var(--u) * 1.5px) 0 calc(var(--u) * 0.5px); }
 #oc .q-rules .pill { padding: 0 calc(var(--u) * 2px); }
+#oc .q-tab { margin-top: calc(var(--u) * 1.5px); padding: calc(var(--u) * 1.5px) calc(var(--u) * 2px); background: #fbf1dc; border: 1px dashed #d8c3a0; border-radius: calc(var(--u) * 1.5px); display: block; }
+#oc .q-rules .pill.off { opacity: 0.5; }
+#oc .q-rule-name { min-width: calc(var(--u) * 16px); font-weight: bold; color: #5a4636; }
+#oc .q-rule-note { display: block; font-size: calc(var(--u) * 3px); color: #8a6d55; }
 #oc .q-dish { flex: none; padding: 0 calc(var(--u) * 2px); }
 #oc .q-dish.off { opacity: 0.5; }
 #oc .qu-pic canvas { max-width: 100%; max-height: calc(var(--u) * 22px); object-fit: contain; }

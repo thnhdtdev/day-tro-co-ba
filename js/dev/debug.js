@@ -70,6 +70,8 @@
 //                        Bước 2: &ocnhap=it|vua|nhieu · &ococ=5 (=12:cu ốc để lâu) · &ocmenu=bap,ngheu · &thang=n mùa (tháng ván, xem Clock.month)
 //                        Bước 3: &ocnguoilam=ban,don,nuong,bep (=1 cả bốn · =gioi Cao thủ · =tap Tập sự · =xin bốn người xin việc đợi trên vỉa hè; đứng lò cần &capoc có lò)
 //                        · &chumet=80 chú Hai mệt sẵn · &chunghi tối nay chú nghỉ · &oclamthem người thuê hẻm 47 xin làm thêm (oc-lam-them)
+//                        Bước 4: &ocluat=lan:ra,so:ai,nhac:karaoke luật quán · &ocso=n mỗi người thuê hai dãy ghi sổ n đồng (+ khách quen n)
+//                        · &ocson anh Sơn qua rủ bán chung (oc-anh-son) · &ocnghi=3 quán nghỉ 3 tối liền (sáng mai người thuê nhắc)
 //                        &tinhcantin=tiec | hopdong | review | mui | latte | matdien: tình huống căn tin hiện liền (Bước 7E1; latte tự có máy pha) · =hd: đang có hợp đồng cơm trưa
 //   ?cafe                Cà phê sách (Bước 6A): có dãy Làng ĐH, đã sang quán (giữ kệ sách), đứng trong quán chiều (=moi ông Khải hỏi sang · =ngoai đứng ngoài · =dep đã dẹp kệ)
 //                        &cafekhach=8: khách tới liền chừng đó lượt · &ngoilau: có sẵn khách ngồi lâu (dấu đồng hồ), một khách gọi thêm, một bàn dơ, nhóm ồn cạnh bàn học
@@ -170,7 +172,7 @@
   const all = new URLSearchParams(DEV ? location.search : '');
   // Chỉ giữ tham số thử nghiệm của game (tham số lạ như fbclid, utm_… không tính là đang thử)
   const KEYS = ['moi', 'seed', 'tien', 'thang', 'ngay', 'gio', 'nhanh', 'xaytang', 'tang2', 'chuong', 'doi', 'dacbiet', 'khupho', 'full', 'doithu',
-    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'quanoc', 'ockhach', 'ocvo', 'capoc', 'ocban', 'ocmua', 'ocnguoi', 'ococ', 'ocnhap', 'ocmenu', 'ocnguoilam', 'chumet', 'chunghi', 'oclamthem'];
+    'sukien', 'kiot', 'huongdan', 'chidan', 'hui', 'tiem', 'ct', 'ks', 'ksbiz', 'nha', 'thu', 'xe', 'suanha', 'trong', 'vuon', 'nhapho', 'nguoilam', 'chuyen', 'bietthu', 'sieuvip', 'xe7c', 'thanhtuu', 'metro', 'tang3', 'santhuong', 'canho', 'nguoilamday', 'bonoithat', 'timkhach', 'chuhai', 'tuyen', 'day2', 'o', 'nguoi2', 'bando', 'sangten', 'bangiao', 'nhay', 'tienhai', 'xemtx', 'quanlygoi', 'khu', 'ql', 'than', 'omay', 'moigioi', 'cotmoc', 'guinuoi', 'sothu', 'dothu', 'connho', 'quan', 'capquan', 'rac', 'quannguoi', 'quanmet', 'lamthem', 'quanso', 'catgiam', 'ghiso', 'baocom', 'quantuan', 'chuyenquan', 'tinhquan', 'chilua', 'oghep', 'caplau', 'laurac', 'lauhu', 'lauluat', 'truonglau', 'tinhlau', 'daban', 'hopdong', 'cafe', 'cafekhach', 'ngoilau', 'capcafe', 'hangcafe', 'gacxep', 'lau', 'phong', 'cafenguoi', 'cafemet', 'cafeluat', 'tinhcafe', 'cafethue', 'cantin', 'cantinkhach', 'cantinsao', 'bandoi', 'capcantin', 'hangcantin', 'cantinnguoi', 'tinhcantin', 'chuoi', 'cantinmet', 'viecquan', 'santoi', 'caproof', 'roofmua', 'roofbong', 'roofnguoi', 'roofmet', 'tinhroof', 'quanoc', 'ockhach', 'ocvo', 'capoc', 'ocban', 'ocmua', 'ocnguoi', 'ococ', 'ocnhap', 'ocmenu', 'ocnguoilam', 'chumet', 'chunghi', 'oclamthem', 'ocluat', 'ocso', 'ocson', 'ocnghi'];
   const q = new URLSearchParams();
   for (const [k, v] of all) if (KEYS.includes(k)) q.append(k, v);
   const num = k => (q.has(k) && q.get(k) !== '' ? Number(q.get(k)) : null);
@@ -251,6 +253,7 @@
       tinhroof: q.get('tinhroof'),
       quanoc: q.has('quanoc') ? q.get('quanoc') || 'co' : null, ockhach: num('ockhach'), ocvo: num('ocvo'), capoc: q.has('capoc') ? q.get('capoc') || 'max' : null, ocban: num('ocban'), ocmua: q.has('ocmua'), ocnguoi: num('ocnguoi'), ococ: q.get('ococ'), ocnhap: q.get('ocnhap'), ocmenu: q.get('ocmenu'),
       ocnguoilam: q.has('ocnguoilam') ? q.get('ocnguoilam') || '1' : null, chumet: q.has('chumet') ? +(q.get('chumet') || 80) : null, chunghi: q.has('chunghi'), oclamthem: q.has('oclamthem'),
+      ocluat: q.get('ocluat'), ocso: num('ocso'), ocson: q.has('ocson'), ocnghi: num('ocnghi'),
       caproof: q.has('caproof') ? q.get('caproof') || 'max' : null,
       roofmua: q.has('roofmua') ? q.get('roofmua') || '18.3' : null,
       roofbong: q.has('roofbong'),
@@ -902,6 +905,10 @@
             for (const id of ids) { if (!DTC.OcStaff.roleOpen('o-' + id)) continue; const c = H.debugAdd('o-' + id, w === 'gioi' ? 3 : w === 'tap' ? 0 : 1); if (w !== 'xin') H.take(c.pid); }
           }
           if (p.chumet != null) x.tired = p.chumet;
+          if (p.ocluat) p.ocluat.split(',').forEach(kv => { const [k, v] = kv.split(':'); if (x.rules[k] != null) x.rules[k] = v; });   // Bước 4
+          if (p.ocso) { for (const r of DTC.Oc.alleyTenants()) x.tab[r.prop + ':' + r.id] = p.ocso; x.tabOut = p.ocso; }
+          if (p.ocnghi) { x.closedRun = p.ocnghi - 1; x.reminded = false; x.chuOff = s.time.m * DTC.CONFIG.time.daysPerMonth + s.time.day; }
+          if (p.ocson) { x.since = s.time.m - 3; setTimeout(() => { x.sonAskM = null; DTC.Situations.schedule('oc-anh-son', null, null, s.time.day + s.time.t + 0.02); }, 400); }
           if (p.chunghi) x.chuOff = s.time.m * DTC.CONFIG.time.daysPerMonth + s.time.day;
           if (p.oclamthem) setTimeout(() => {
             const W = DTC.data.oc.staff.tenant, t = DTC.Tenants.list().find(t => W.types.includes(t.type)) || DTC.Tenants.list()[0];

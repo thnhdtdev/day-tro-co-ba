@@ -11,6 +11,8 @@
 //   Bước 3: người làm (js/systems/oc-staff.js) đi lại thật: chạy bàn tự bưng / tính tiền, dọn rửa tự dọn bàn / quét vỏ (mình vẫn làm được, ai tới trước làm),
 //   đứng lò nướng món nướng (chú khỏi nướng chậm), phụ bếp đứng chảo thứ hai; chú Hai nghỉ thì phụ bếp đứng chỗ chú. Mỗi bếp nhận một mẻ (stoves) rồi nấu.
 //   Chú Hai mệt (Oc.chuCookMul) nấu chậm, than. Người xin việc (Hire.ocCands) đứng đợi cuối vỉa hè bên phải, bấm vào là phỏng vấn.
+//   Bước 4: lấn hẻm (Oc.roadTables) kê thêm bàn dưới lòng hẻm (row 2: phục vụ từ mép vỉa hè LANE2), có nón cam + đèn câu, xe máy dồn xuống sát mép dưới,
+//   chạy chậm, có chiếc bóp kèn than (tiếng quán tụt chút). Ghi sổ (Oc.tabAsk) lúc tính tiền: không có tiền bay, nổi "Ghi sổ". Karaoke: khách hát, nốt nhạc bay.
 // Lớp vẽ (place 'oc'): 10 vỉa hè vẽ sẵn · 20 bàn, ghế, người, xe máy (xếp theo y) · 40 phủ tối · 45 dây đèn · 47 mưa · 50 bong bóng, tiền bay, bảng
 (function () {
   const PLACE = 'oc';
@@ -25,7 +27,9 @@
   const SPEED = 56, ME_SPEED = 68;
   const WM = () => DTC.CONFIG.people.walkMul || 1;
   const HPS = () => DTC.Clock.hps;
-  const LANE = 112, ENTRY = [100, 176, 252, 328, 380], ROAD = 186;
+  const LANE = 112, ENTRY = [100, 176, 252, 328, 380], ROAD = 186, LANE2 = 159;
+  const roadY = () => (O().lanOn ? Q().lan.roadY : ROAD);        // lấn hẻm: người đi bộ, xe máy dồn xuống mép dưới
+  const entries = () => (O().lanOn ? Q().lan.entry : ENTRY);
   const READY = [82, 98];                         // đứng lấy dĩa ở kệ xe đẩy
   const HOME = [82, 104];                         // mình đứng chờ cạnh xe đẩy
   const CHU = [40, 60];                           // chú Hai đứng sau xe đẩy
@@ -36,35 +40,46 @@
   // Bàn theo cấp Bàn ghế + ô bố trí (Oc.slotOf): thêm bàn mới, bàn cũ giữ khách đang ngồi; bàn đang có khách chưa dời (dời khi trống)
   let layoutKey = '';
   function placeAt(t, sl) {
-    t.x = sl.x; t.y = sl.y; t.slot = sl.id; t.row = sl.y < LANE ? 0 : 1;
+    t.x = sl.x; t.y = sl.y; t.slot = sl.id; t.row = sl.y < LANE ? 0 : sl.y > LANE2 ? 2 : 1;
     t.seats = Q().seats.map(([dx, dy, dir], i) => ({ i, x: sl.x + dx, y: sl.y + dy, dir, who: null }));
   }
+  //   Bước 4: bàn dưới lòng hẻm (Oc.roadTables, row 2) thêm sau; tắt lấn hẻm thì bàn đang có khách ở lại tới khi khách về (gone)
   function ensure() {
-    const C = O(), n = C.tableCount, ids = Q().tables.slice(0, n).map(t => t.id);
-    const key = n + '|' + ids.map(id => C.slotOf(id)).join(',');
+    const C = O(), n = C.tableCount, ids = Q().tables.slice(0, n).map(t => t.id), road = C.roadTables;
+    const key = n + '|' + ids.map(id => C.slotOf(id)).join(',') + '|' + road.map(r => r.id).join(',');
     if (key === layoutKey) return;
     layoutKey = key;
-    if (tables.length > n) tables = tables.slice(0, n);
+    const next = [];
     for (const id of ids) {
       const sl = C.slot(C.slotOf(id));
       let t = tables.find(x => x.id === id);
-      if (!t) { t = { id, grp: null, dirty: 0, plates: [] }; placeAt(t, sl); tables.push(t); }
-      else if (t.slot !== sl.id) { if (t.grp) { layoutKey = ''; continue; } placeAt(t, sl); }
+      if (!t) { t = { id, grp: null, dirty: 0, plates: [] }; placeAt(t, sl); }
+      else if (t.slot !== sl.id) { if (t.grp) layoutKey = ''; else placeAt(t, sl); }
+      t.gone = false; next.push(t);
     }
+    for (const r of road) {
+      let t = tables.find(x => x.id === r.id);
+      if (!t) { t = { id: r.id, grp: null, dirty: 0, plates: [], road: true }; placeAt(t, r); }
+      t.gone = false; next.push(t);
+    }
+    for (const t of tables) if (!next.includes(t) && t.grp) { t.gone = true; next.push(t); layoutKey = ''; }
+    tables = next;
   }
-  const freeTable = n => tables.filter(t => !t.grp && !t.dirty && t.seats.length >= n);
-  const stand = t => (t.row === 0 ? [t.x - 6, LANE - 6] : [t.x + 6, LANE + 6]);   // chỗ đứng phục vụ bàn (trên lối đi giữa)
-  // Đường tới ghế: ra lối giữa, ghế phía xa thì vòng hông bàn
+  const freeTable = n => tables.filter(t => !t.grp && !t.dirty && !t.gone && t.seats.length >= n);
+  // Chỗ đứng phục vụ bàn: hàng trên / dưới đứng trên lối đi giữa · bàn dưới lòng hẻm đứng mép vỉa hè (khe giữa hai bàn hàng dưới)
+  const stand = t => (t.row === 0 ? [t.x - 6, LANE - 6] : t.row === 2 ? [t.x + 8, LANE2] : [t.x + 6, LANE + 6]);
+  // Đường tới ghế: ra lối giữa (bàn dưới hẻm: mép vỉa hè), ghế phía xa thì vòng hông bàn
   function route(t, s) {
+    const ln = t.row === 2 ? LANE2 : LANE;
     const far = t.row === 0 ? s.y < t.y - 4 : s.y > t.y + 8, side = t.x + (s.x < t.x ? -22 : 22);
-    return far ? [[side, LANE], [side, s.y], [s.x, s.y]] : [[s.x, LANE], [s.x, s.y]];
+    return far ? [[side, ln], [side, s.y], [s.x, s.y]] : [[s.x, ln], [s.x, s.y]];
   }
 
   // ----- Người -----
   const groups = [];      // { kind, n, people, t (bàn), state, items (đã gọi), served, want (chờ nấu / chờ bưng), foodT, firstT, eatT, eat, billT, slowSaid, more, tenant }
-  const floats = [], coins = [], motos = [], done = [];   // done: dòng thời gian các nhóm đã về (thử nhanh)
+  const floats = [], coins = [], motos = [], done = [], books = [], notes = [];   // books: cuốn sổ đỏ nổi lên lúc ghi sổ   // done: dòng thời gian các nhóm đã về (thử nhanh)
   let ground = [];        // vỏ dưới đất [x, y, kiểu]
-  let acc = 0, motoT = 3, chuSayT = 6;
+  let acc = 0, motoT = 3, chuSayT = 6, karaT = 3;
   function person(look, x, y) { return { look, x, y, path: [], dir: 'up', frame: 0, walkT: 0, bubble: null, seat: null, sat: false }; }
   // Thau ốc đầy vơi: theo ốc còn / mức nhập (cho thuê: luôn đầy)
   const basinFill = () => !O().usesStock ? 1 : Math.min(1, O().seaLeft / Math.max(1, O().buyTarget()));
@@ -96,11 +111,11 @@
   const isTenantSolo = g => g.tenants && g.tenants.length === 1 && g.n === 1 && !g.t;
   function spawn() {
     ensure();
-    const C = O(), N = Q().ngoi, tn = rnd() < N.p * C.seasonMul('tenant') ? tenantLook() : null;   // hè: người thuê ít ra ăn
-    const kind = tn ? 'mot' : C.pickKind(), K = Q().kinds[kind], n = tn ? 1 : C.size(kind), ex = pick(ENTRY), from = ex < 160 ? -14 : A().W + 14;
+    const C = O(), N = Q().ngoi, tn = rnd() < N.p * C.seasonMul('tenant') * C.tenantComeMul ? tenantLook() : null;   // hè: người thuê ít ra ăn · ghi sổ được: ra nhiều hơn
+    const kind = tn ? 'mot' : C.pickKind(), K = Q().kinds[kind], n = tn ? 1 : C.size(kind), ex = pick(entries()), from = ex < 160 ? -14 : A().W + 14;
     const g = { kind, n, people: [], t: null, state: 'in', items: [], got: [], served: 0, want: 0, foodT: 0, firstT: 0, eatT: 0, eat: 0, billT: 0, slowSaid: false, more: false, tenant: null, waitT: 0, age: 0, tl: { kind, n } };
     for (let i = 0; i < n; i++) {
-      const p = person(DTC.Looks.random(pick(K.looks), rnd), from + (from < 0 ? -i * 9 : i * 9), ROAD + rr(-3, 4));
+      const p = person(DTC.Looks.random(pick(K.looks), rnd), from + (from < 0 ? -i * 9 : i * 9), roadY() + rr(-3, 4));
       p.path = [[ex + (i - n / 2) * 7, 158], [ex + (i - n / 2) * 7, 150 - (i % 2) * 3]];
       g.people.push(p);
     }
@@ -115,7 +130,7 @@
     g.people.forEach((p, i) => {
       const s = t.seats[i % t.seats.length];
       s.who = p; p.seat = s;
-      p.path = [[p.x, LANE], ...route(t, s)];
+      p.path = [[p.x, t.row === 2 ? LANE2 : LANE], ...route(t, s)];
     });
     if (g.tenant && rnd() < 0.5) say(g.people[0], pick(Q().lines.nguoiThue));
     else if (rnd() < 0.4) say(g.people[0], pick(Q().lines.vao));
@@ -131,9 +146,10 @@
     g.state = 'out'; g.tl.out = g.age; done.push(g.tl); if (done.length > 40) done.shift();
     for (const p of g.people) {
       p.sat = false;
-      const ex = pick(ENTRY), back = p.seat && g.t ? route(g.t, p.seat).slice(0, -1).reverse() : [];
+      const ex = pick(entries()), back = p.seat && g.t ? route(g.t, p.seat).slice(0, -1).reverse() : [], ry = roadY();
+      const down = g.t && g.t.row === 2;
       p.seat = null;
-      p.path = [...back, [ex, LANE], [ex, 152], [ex, ROAD], [rnd() < 0.5 ? -16 : A().W + 16, ROAD + rr(-3, 3)]];
+      p.path = [...back, ...(down ? [[ex, LANE2]] : [[ex, LANE], [ex, 152]]), [ex, ry], [rnd() < 0.5 ? -16 : A().W + 16, ry + rr(-3, 3)]];
     }
     if (line) say(g.people[0], line);
   }
@@ -154,7 +170,7 @@
     const t = host.t, s = t && t.seats.find(x => !x.who);
     if (!s) return false;
     const p = g.people[0], before = host.tenants.slice(), me = g.tenants[0];
-    s.who = p; p.seat = s; p.sat = false; p.path = [[p.x, LANE], ...route(t, s)];
+    s.who = p; p.seat = s; p.sat = false; p.path = [[p.x, t.row === 2 ? LANE2 : LANE], ...route(t, s)];
     host.people.push(p); host.n++; host.tenants.push(me); host.tl.n = host.n;
     groups.splice(groups.indexOf(g), 1);
     if (sel === g) sel = null;
@@ -261,7 +277,16 @@
   function pay(g, who) {
     if (!g || g.state !== 'bill') return false;
     if (!g.got.length) { leave(g); return true; }
-    const rev = O().bill(g.got, g.n, false, g.drinks || 0);
+    const tab = who === 'close' ? null : O().tabAsk(g.tenants, rnd);          // Bước 4: xin ghi sổ
+    const rev = O().bill(g.got, g.n, false, g.drinks || 0, tab);
+    if (tab) {
+      float('Ghi sổ ' + DTC.util.moneyShort(rev), g.t.x, g.t.y - 30, false, false);
+      say(g.people[0], pick(Q().lines.ghiSo), 2.6);
+      books.push({ x: g.t.x, y: g.t.y - 24, t: 1.1 });
+      DTC.Sound.play('click');
+      leave(g);
+      return true;
+    }
     if (O().hun) {
       float('+' + DTC.util.money(rev), g.t.x, g.t.y - 30, true, false);
       DTC.Sound.play('coin');
@@ -406,12 +431,12 @@
   // Tới ca: đi từ hẻm lên chỗ đứng; hết ca: dọn nốt rồi về
   function crewShift(id, w, dt) {
     const on = onDuty(id), home = homeOf(id);
-    if (on && !w.on) { w.on = true; w.leaving = false; w.x = home[0] + 4; w.y = ROAD; w.path = [[home[0] + 4, LANE]]; w.jobs = []; w.cur = null; w.carry = []; w.think = 0.6; w.cook = 0; }
+    if (on && !w.on) { w.on = true; w.leaving = false; w.x = home[0] + 4; w.y = roadY(); w.path = [[home[0] + 4, LANE]]; w.jobs = []; w.cur = null; w.carry = []; w.think = 0.6; w.cook = 0; }
     if (!w.on) return false;
     if (!on) {
       if (w.carry.length) for (const r of w.carry) if (r.g.state !== 'out') ready.unshift(r);
       w.cur = null; w.carry = []; w.jobs = [];
-      if (!w.leaving) { w.leaving = true; w.path = [[w.x, LANE], [w.x, ROAD], [A().W + 16, ROAD]]; }
+      if (!w.leaving) { w.leaving = true; w.path = [[w.x, LANE], [w.x, roadY()], [A().W + 16, roadY()]]; }
       if (walk(w, dt, SPEED)) { w.on = false; w.leaving = false; }
       return false;
     }
@@ -597,17 +622,36 @@
     updateStoves(dt);
     updateChu(dt);
     // Xe máy chạy ngang hẻm
+    //   Lấn hẻm: xe dồn xuống mép dưới, chạy chậm (lách); có chiếc bóp kèn than khi ngang bàn dưới hẻm đang có khách
+    const lan = C.lanOn, LN = Q().lan;
     if ((motoT -= dt) <= 0) {
       motoT = rr(3, 8);
-      const right = rnd() < 0.5;
-      motos.push({ x: right ? -20 : A().W + 20, y: rr(180, 204), dir: right ? 'right' : 'left', c: pick(['#c8443a', '#3d6fa8', '#2b2b33', '#e8e4dc', '#4f9a6a']), rider: DTC.Looks.random(pick(['shipper', 'van-phong', 'sinh-vien', 'cong-nhan']), rnd), v: rr(70, 110) });
+      const right = rnd() < 0.5, [y0, y1] = lan ? LN.motoY : [180, 204];
+      motos.push({ x: right ? -20 : A().W + 20, y: rr(y0, y1), dir: right ? 'right' : 'left', c: pick(['#c8443a', '#3d6fa8', '#2b2b33', '#e8e4dc', '#4f9a6a']), rider: DTC.Looks.random(pick(['shipper', 'van-phong', 'sinh-vien', 'cong-nhan']), rnd), v: rr(70, 110) * (lan ? 0.65 : 1), honk: lan && rnd() < LN.honkP });
     }
-    for (const m of motos.slice()) { m.x += (m.dir === 'right' ? 1 : -1) * m.v * dt; if (m.x < -30 || m.x > A().W + 30) motos.splice(motos.indexOf(m), 1); }
+    for (const m of motos.slice()) {
+      m.x += (m.dir === 'right' ? 1 : -1) * m.v * dt;
+      if (m.honk && open) {
+        const t = tables.find(x => x.row === 2 && x.grp && Math.abs(x.x - m.x) < 14);
+        if (t) { m.honk = false; m.bubble = { text: pick(Q().lines.xeChat), t: 1.8 }; C.repShift(LN.honkRep); C.note('honk'); }
+      }
+      if (m.bubble && (m.bubble.t -= dt) <= 0) m.bubble = null;
+      if (m.x < -30 || m.x > A().W + 30) motos.splice(motos.indexOf(m), 1);
+    }
+    // Karaoke: khách trong quán thay nhau hát, nốt nhạc bay ra từ loa
+    if (open && C.rule('nhac') === 'karaoke' && (karaT -= dt) <= 0) {
+      karaT = rr(3, 6);
+      const sat = groups.filter(g => g.t && (g.state === 'eat' || g.state === 'order'));
+      if (sat.length) { const g = pick(sat); if (!g.people.some(p => p.bubble)) say(pick(g.people), pick(Q().lines.karaoke), 2.4); }
+      for (let i = 0; i < 2; i++) notes.push({ x: 196 + rr(-8, 14), y: 46 + rr(-4, 4), vx: rr(-6, 6), t: 1.8 + i * 0.4, c: pick(['#ffd166', '#ff8ab0', '#8ad8ff']) });
+    }
+    for (const n of notes.slice()) { n.t -= dt; n.y -= 10 * dt; n.x += n.vx * dt; if (n.t <= 0) notes.splice(notes.indexOf(n), 1); }
+    for (const b of books.slice()) { b.t -= dt; b.y -= 8 * dt; if (b.t <= 0) books.splice(books.indexOf(b), 1); }
     for (const f of floats.slice()) { f.t -= dt; f.y -= 12 * dt; if (f.t <= 0) floats.splice(floats.indexOf(f), 1); }
     for (const k of coins.slice()) { k.t -= dt; k.x += k.vx * dt; k.y += k.vy * dt; k.vy += 160 * dt; if (k.t <= 0) coins.splice(coins.indexOf(k), 1); }
   }
   function reset() {
-    groups.length = 0; cookQ.length = 0; ready.length = 0; floats.length = 0; coins.length = 0; motos.length = 0; ground = []; acc = 0;
+    groups.length = 0; cookQ.length = 0; ready.length = 0; floats.length = 0; coins.length = 0; motos.length = 0; books.length = 0; notes.length = 0; ground = []; acc = 0;
     tables = []; layoutKey = ''; sel = null;
     Object.assign(me, { x: HOME[0], y: HOME[1], path: [], jobs: [], cur: null, carry: [] });
     Object.assign(chu, { x: CHU[0], y: CHU[1], path: [], job: null, cookT: 0, carry: null, bubble: null });
@@ -666,6 +710,11 @@
     }
     candSpots().forEach(({ c, x, y }) => list.push({ y, f: () => { DTC.Sprites.draw(g, c.look, x, y, 'left', 0, 'binh'); DTC.HireScene.badge(g, x - 3, y - 38 + Math.round(Math.sin(t * 4 + x)), !!c.known); } }));
     for (const m of motos) list.push({ y: m.y, f: () => A().moto(g, m.x, m.y, m.dir, m.c, m.rider) });
+    const road = tables.filter(x => x.row === 2);              // lấn hẻm: nón giao thông hai đầu dãy bàn dưới hẻm
+    if (setup && road.length) {
+      const xs = road.map(x => x.x);
+      for (const cx of [Math.min(...xs) - 24, Math.max(...xs) + 24]) list.push({ y: 192, f: () => A().cone(g, cx, 192) });
+    }
     list.sort((a, b) => a.y - b.y).forEach(o => o.f());
     if (setup) A().readyPlates(g, ready.map(r => O().item(r.it)), t);
   }
@@ -694,6 +743,7 @@
   }
   function drawTable(g, tb, L) {
     A().table(g, tb.x, tb.y, L);
+    if (tb.row === 2) A().lantern(g, tb.x - 8, tb.y - 2, DTC.Clock.night > 0.25, performance.now() / 1000);   // bàn dưới hẻm: đèn sạc
     if (tb.grp && tb.grp.drinks && tb.grp.state !== 'toSeat') A().cans(g, tb.x + 4, tb.y + 1, tb.grp.drinks);
     tb.plates.slice(-5).forEach((pl, i) => A().plate(g, tb.x - 5 + (i % 2) * 10 + (i >= 4 ? 5 : 0), tb.y - 2 + (i >= 2 ? 4 : 0) - (i >= 4 ? 2 : 0), pl.it, pl.k));
     if (tb.dirty) A().shells(g, tb.x + 4, tb.y + 1, tb.dirty);
@@ -703,7 +753,7 @@
   function drawNight(g) {
     if (!DTC.state || !O().own) return;
     const d = DTC.Clock.night, lit = O().setup() && !DTC.BigEvents.blackout;
-    A().night(g, d, lit, performance.now() / 1000, LV());
+    A().night(g, d, lit, performance.now() / 1000, LV(), tables.filter(t => t.row === 2).map(t => [t.x, t.y]));
   }
   function drawBulbs(g) {
     if (!DTC.state || !O().own || !O().setup()) return;
@@ -724,6 +774,9 @@
       g.font = '6px ' + TEXT; g.textAlign = 'center'; g.fillStyle = '#c8443a'; g.fillText('HẾT ỐC', x + 13, y + 7);
     }
     if (chu.bubble && !O().chuOff) DTC.People.drawBubble(g, chu.bubble.text, chu.x, chu.y - 30, v, placed);
+    for (const m of motos) if (m.bubble) DTC.People.drawBubble(g, m.bubble.text, m.x, m.y - 26, v, placed);
+    for (const n of notes) A().note(g, n.x, n.y, n.c, Math.min(1, n.t * 1.5));
+    for (const b of books) A().book(g, b.x, b.y, Math.min(1, b.t * 2));
     for (const gr of groups) {
       for (const p of gr.people) if (p.bubble) DTC.People.drawBubble(g, p.bubble.text, p.x, p.y - (p.sat ? 28 : 30), v, placed);
       if (!gr.t || gr.state === 'out') continue;
@@ -750,7 +803,7 @@
       }
       const msg = 'Xếp chỗ cho ' + sel.call + ': bấm một bàn', cx = v ? v.left + v.W / 2 : A().W / 2;
       g.font = '7px ' + TEXT; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#3a2a22';
-      g.strokeText(msg, cx, 174); g.fillStyle = '#fff4d8'; g.fillText(msg, cx, 174);
+      const my = O().lanOn ? 211 : 174; g.strokeText(msg, cx, my); g.fillStyle = '#fff4d8'; g.fillText(msg, cx, my);
     }
     if (!arrange) for (const gr of groups) if (waiting(gr)) {
       const p = gr.people[0], y = p.y - 34 + Math.round(Math.sin(zz * 5 + p.x) * 1.2);
@@ -865,7 +918,7 @@
     }
     const msg = 'Kéo bàn qua ô khác', cx = v ? v.left + v.W / 2 : A().W / 2;
     g.font = '7px ' + TEXT; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 2; g.strokeStyle = '#3a2a22';
-    g.strokeText(msg, cx, 174); g.fillStyle = '#fff4d8'; g.fillText(msg, cx, 174);
+    const my = O().lanOn ? 211 : 174; g.strokeText(msg, cx, my); g.fillStyle = '#fff4d8'; g.fillText(msg, cx, my);
   }
   const WHY = { busy: 'Bàn đó đang có khách, chờ khách ăn xong rồi dời.', gate: 'Chừa lối vô cổng Trọ Xanh.' };
   function pointer(canvas) {
@@ -877,6 +930,7 @@
       const w = world(e), t = tables.find(x => Math.abs(x.x - w.x) <= 20 && w.y >= x.y - 14 && w.y <= x.y + 18);
       if (!t) return;
       e.stopImmediatePropagation(); e.preventDefault();
+      if (t.row === 2) { DTC.UI.toast('Bàn dưới lòng hẻm kê theo luật Bàn ghế (bảng Quán), không dời được.', 3000); return; }
       if (t.grp) { DTC.UI.toast(WHY.busy, 2500); return; }
       drag = { tid: t.id, gx: w.x - t.x, gy: w.y - t.y, sx: e.clientX, sy: e.clientY, moved: false, x: t.x, y: t.y, to: null, why: '' };
       try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* bỏ qua */ }

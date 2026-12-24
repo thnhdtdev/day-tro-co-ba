@@ -17,7 +17,7 @@
 
   function pickType(apt) {
     const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open).filter(t => !apt || DTC.Apts.viewerTypes().includes(t.id));   // căn hộ: chỉ vài kiểu người
-    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id) * DTC.Branch.typeMul(t.id) * DTC.Specials.typeMul(t.id) * DTC.Rival.typeMul(t.id));   // Chương 4 Bước 5B: Ổ Mây hút văn phòng, nước ngoài, streamer   // Chương 3: mùa metro · Chương 4: khu nào kiểu người nấy
+    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id) * DTC.Branch.typeMul(t.id) * DTC.Specials.typeMul(t.id) * DTC.Rival.typeMul(t.id) * (DTC.Oc ? DTC.Oc.typeMul(t.id) : 1));   // Chương 4 Bước 5B: Ổ Mây hút văn phòng, nước ngoài, streamer   // Chương 3: mùa metro · Chương 4: khu nào kiểu người nấy
     let r = U.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < types.length; i++) { r -= w[i]; if (r <= 0) return types[i]; }
     return types[0];
