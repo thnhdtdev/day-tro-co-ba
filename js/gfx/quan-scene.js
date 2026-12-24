@@ -30,7 +30,7 @@
   const A = () => DTC.QuanArt;
   const SPEED = 36;
   const WM = () => DTC.CONFIG.people.walkMul || 1;
-  const HPS = () => { const T = DTC.CONFIG.time; return (T.dayTo - T.dayFrom) / T.secPerDay; };   // giờ game mỗi giây
+  const HPS = () => DTC.Clock.hps;   // giờ game mỗi giây thật (trong quán chậm hơn ngoài hẻm)   // giờ game mỗi giây
 
   // ----- Chỗ trong quán -----
   const W = 408, BOT = 186;
@@ -717,6 +717,7 @@
   }
 
   DTC.module('QuanScene', {
+    realtime: true,                 // nhận giây thật: trong quán giờ game chậm mà khách vẫn đi, ăn như cũ (Clock.slow)
     place: PLACE,
     init() {
       DTC.Render.layer('quan-phong', 10, drawBase, PLACE);

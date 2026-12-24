@@ -483,6 +483,7 @@
   }
 
   DTC.module('QuanLauScene', {
+    realtime: true,                 // nhận giây thật: trong quán giờ game chậm mà khách vẫn đi, ăn như cũ (Clock.slow)
     place: PLACE,
     init() {
       DTC.Render.layer('lau-phong', 10.5, drawBase, PLACE);

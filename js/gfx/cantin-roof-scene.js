@@ -20,7 +20,7 @@
   const RF = () => DTC.CantinRoof;
   const SPEED = 52;
   const WM = () => DTC.CONFIG.people.walkMul || 1;
-  const HPS = () => { const T = DTC.CONFIG.time; return (T.dayTo - T.dayFrom) / T.secPerDay; };
+  const HPS = () => DTC.Clock.hps;   // giờ game mỗi giây thật (trong quán chậm hơn ngoài hẻm)
   const hour = () => DTC.Clock.hour;
   const now = () => performance.now() / 1000;
 
@@ -698,6 +698,7 @@
   }
 
   DTC.module('CantinRoofScene', {
+    realtime: true,                 // nhận giây thật: trong quán giờ game chậm mà khách vẫn đi, ăn như cũ (Clock.slow)
     place: PLACE,
     init() {
       DTC.Render.layer('roof-troi', 10.55, drawSky, PLACE);

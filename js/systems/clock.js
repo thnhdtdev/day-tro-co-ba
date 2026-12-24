@@ -49,6 +49,12 @@
     // Thông tin tháng trong data/months.js
     get monthData() { return DTC.data.months[DTC.state.time.m % DTC.data.months.length]; },
 
+    // Đứng trong quán thì giờ game chậm lại (CONFIG.time.shopSlow). main.js chia dt cho số này,
+    // trừ mô-đun cảnh quán (realtime: true) vẫn nhận giây thật và đổi ra giờ game bằng hps.
+    get slow() { const w = DTC.Render && DTC.Render.where; return (w === 'quan' || w === 'cafe' || w === 'cantin') ? (C.shopSlow || 1) : 1; },
+    // Giờ game trôi mỗi giây thật lúc này (ngoài quán 0,9; trong quán 0,45)
+    get hps() { return (C.dayTo - C.dayFrom) / C.secPerDay / this.slow; },
+
     // Giờ trong ngày (số thực, 6.0 → 24.0)
     get hour() { return C.dayFrom + DTC.state.time.t * (C.dayTo - C.dayFrom); },
     get clockText() {

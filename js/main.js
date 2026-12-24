@@ -118,8 +118,8 @@
     let dt = Math.min(T.maxDt, (now - last) / 1000) * DTC.Game.speed;
     last = now;
     while (dt > 0 && DTC.Game.running) {
-      const h = Math.min(T.step, dt);
-      DTC.call('update', h);
+      const h = Math.min(T.step, dt), g = h / DTC.Clock.slow;   // trong quán: giờ game chậm, cảnh quán vẫn giây thật
+      for (const m of DTC.modules) if (typeof m.update === 'function') m.update(m.realtime ? h : g);
       dt -= h;
     }
     R.draw(ctx);

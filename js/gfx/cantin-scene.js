@@ -352,7 +352,7 @@
     return DTC.Hire.cantinCands.map((c, i) => ({ c, x: 186 + i * 13, y: 206 }));
   }
 
-  const HPS = () => { const T = DTC.CONFIG.time; return (T.dayTo - T.dayFrom) / T.secPerDay; };
+  const HPS = () => DTC.Clock.hps;   // giờ game mỗi giây thật (trong quán chậm hơn ngoài hẻm)
   function update(dt) {
     if (!DTC.state || !DTC.Cantin.inside) { if (people.length) reset(); return; }
     ensure();
@@ -591,6 +591,7 @@
   }
 
   DTC.module('CantinScene', {
+    realtime: true,                 // nhận giây thật: trong quán giờ game chậm mà khách vẫn đi, ăn như cũ (Clock.slow)
     place: PLACE,
     init() {
       DTC.Render.layer('cantin-phong', 10, drawBase, PLACE);
