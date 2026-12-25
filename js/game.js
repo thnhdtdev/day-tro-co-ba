@@ -102,7 +102,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.8.2', versionNote: 'Chương 1–4 · Quán theo khu',
+  version: '0.8.3', versionNote: 'Chương 1–4 · Quán theo khu',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -6951,6 +6951,9 @@ DTC.data.hire = {
     'v-bar': '“Dạ {toi} vô máy pha liền. Khách trả tiền rồi {toi} làm món.”',
     'v-bep': '“Dạ {toi} vô bếp. Đơn có cơm, mì cứ để {toi}.”',
     'v-don': '“Bàn dơ, đóng gói mang đi cứ để {toi} lo.”',
+    'v-rbar': '“Dạ {toi} lên quầy bar sân thượng liền. Tối khách tới cứ để {toi} pha.”',
+    'v-rphuc': '“Ly, dĩa trên bàn với lan can cứ để {toi} dọn.”',
+    'v-rnuong': '“Dạ {toi} đứng bếp nướng. Xiên que cứ để {toi} canh lửa.”',
     'o-ban': '“Dạ {toi} chạy bàn liền. Dĩa ra là {toi} bưng, bàn nào kêu tính tiền {toi} tính.”',
     'o-don': '“Bàn dơ, vỏ ốc dưới đất cứ để {toi} lo.”',
     'o-nuong': '“Dạ {toi} đứng lò. Sò điệp, móng tay cứ để {toi} nướng.”',
@@ -6973,6 +6976,9 @@ DTC.data.hire = {
     'v-bar': '“Công thức pha {toi} dán trên máy. Cảm ơn anh chủ.”',
     'v-bep': '“Nhớ chùi bếp thường xuyên nha anh chủ.”',
     'v-don': '“Nhớ dọn bàn thường xuyên, khách văn phòng khó lắm.”',
+    'v-rbar': '“Công thức pha {toi} ghi trong sổ ở quầy bar. Cảm ơn anh chủ.”',
+    'v-rphuc': '“Cảm ơn anh chủ. Bữa nào {toi} lên sân thượng ngồi chơi.”',
+    'v-rnuong': '“Nhớ chùi vỉ nướng thường xuyên nha anh chủ.”',
     'o-ban': '“Cảm ơn anh chủ. Bữa nào {toi} ghé ăn ốc.”',
     'o-don': '“Nhớ quét vỏ ốc thường xuyên nha anh chủ.”',
     'o-nuong': '“Nhớ canh than đừng để tắt nha anh chủ.”',
@@ -25601,7 +25607,7 @@ DTC.State = {
     stars(n) { return '★'.repeat(this.tier(n).star); },
     trait(id) { return D().traits.find(t => t.id === id) || null; },
     mood(id) { return DTC.data.staff.moods.find(m => m.id === id) || DTC.data.staff.moods[1]; },
-    say(p, text) { return text.replace(/\{toi\}/g, p.self).replace(/\{Toi\}/g, cap(p.self)).replace(/\{Ten\}/g, cap(p.call)).replace(/\{ten\}/g, p.call); },
+    say(p, text) { return String(text || '').replace(/\{toi\}/g, p.self).replace(/\{Toi\}/g, cap(p.self)).replace(/\{Ten\}/g, cap(p.call)).replace(/\{ten\}/g, p.call); },
 
     // ----- Sinh người -----
     // Người quen ★ của vị trí (bậc Lành nghề, tính cách bốc ngẫu nhiên)
@@ -58518,9 +58524,10 @@ DTC.State = {
       if (!Hr.open(r.id)) {
         if (r.id === 'tiem') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Trông tiệm: mở khi tiệm tạp hoá lên cấp ' + DTC.data.shop.staff.from + '.'));
         else if (r.id === 'v-bep') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Bếp: mở khi căn tin có bếp (Nâng cấp → Bếp).'));
+        else if (r.id === 'v-rnuong') { if (DTC.CantinRoof && DTC.CantinRoof.built) card.appendChild(el('div', 'rp-note hr-lock', '🔒 Đứng bếp nướng sân thượng: mở khi sân thượng có bếp nướng (Sân thượng → Nâng cấp → Bếp nướng).')); }
         else if (r.id === 'o-nuong') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Đứng lò: mở khi quán có lò nướng (Nâng cấp → Lò nướng).'));
         else if (Hr.groupOf(r.id) === 'oc') { if (r.id === 'o-ban') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Cho chú Hai thuê chỗ thì chú tự lo người làm. Hùn với chú mới thuê người được.')); }
-        else lockedDay = true;
+        else if (group === 'day') lockedDay = true;   // việc quán khác chưa mở (sân thượng chưa thuê…): bỏ qua, đừng báo nhầm "mở ở Chương 3"
         continue;
       }
       card.appendChild(role(r));
@@ -58598,7 +58605,7 @@ DTC.State = {
     row.appendChild(btn('big-btn small alt', sure ? 'Bấm lần nữa để cho nghỉ' : 'Cho nghỉ', () => {
       if (!sure) { fireSure = r.id; DTC.Sound.play('click'); render(); return; }
       fireSure = null;
-      const text = w.nam ? 'Ông Năm: “Ừ, có gì hư cứ kêu tui.”' : cap(w.call) + ': ' + Hr.say(w, DTC.data.hire.fire[r.id]);
+      const text = w.nam ? 'Ông Năm: “Ừ, có gì hư cứ kêu tui.”' : cap(w.call) + ': ' + Hr.say(w, DTC.data.hire.fire[r.id] || DTC.data.hire.fire.tiem);
       const ok = Hr.fireWorker(r.id);
       if (ok) { DTC.Sound.play('click'); if (r.id !== 'tiem') DTC.UI.toast(text, 4500); render(); }
     }));
@@ -58755,7 +58762,7 @@ DTC.State = {
     const Hr = H();
     if (res.result === 'leave') { DTC.Sound.play('click'); done(c, 'Lương vậy thấp quá anh chủ ơi. Thôi ' + c.self + ' kiếm chỗ khác.', 'buon', 1400); return; }
     DTC.Sound.play('party');
-    const p = res.person, quote = (p.nam ? DTC.data.staff.nam.intro : Hr.say(p, DTC.data.hire.hire[c.role])).replace(/[“”]/g, '');
+    const p = res.person, quote = (p.nam ? DTC.data.staff.nam.intro : Hr.say(p, DTC.data.hire.hire[c.role] || '“Dạ, {toi} vô làm liền.”')).replace(/[“”]/g, '');
     const pre = res.result === 'yes' ? 'Dạ, ' + k(res.wage) + ' cũng được. ' : res.result === 'sour' ? 'Thôi… ' + k(res.wage) + ' thì ' + p.self + ' cũng làm. ' : '';
     DTC.UI.toast(cap(p.call) + ' nhận làm ' + Hr.roleName(c.role).toLowerCase() + '. Làm rồi mới biết: ' + Hr.mood(p.mood).name.toLowerCase() + '.', 4500);
     done(c, pre + quote, res.result === 'sour' ? 'binh' : 'vui', 1600);
