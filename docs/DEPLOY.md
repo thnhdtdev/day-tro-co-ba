@@ -47,6 +47,7 @@ git push origin v2
 ## Đăng nhập Google (Firebase, project `day-6efc9`)
 
 - Cấu hình ở `js/core/config.js` → `firebase` (công khai được). Thư viện Firebase nạp từ gstatic, bản ở `CONFIG.cloud.sdk`.
+- Trang đăng nhập đặt ngay trên tên miền game: thư mục `__/auth/` (handler.html, handler.js, experiments.js, iframe.html, iframe.js chép từ `https://day-6efc9.firebaseapp.com/__/auth/…`), file `.nojekyll` ở gốc (không có thì GitHub Pages bỏ qua thư mục bắt đầu bằng `_`), `authDomain: 'daytro.io.vn'` trong config.js. Để `firebaseapp.com` thì Cốc Cốc / Chrome trên iPhone, trình duyệt trong app báo "missing initial state". Google Cloud Console → project day-6efc9 → APIs & Services → Credentials → Web client (auto created by Google Service) → Authorized redirect URIs phải có `https://daytro.io.vn/__/auth/handler` và `https://www.daytro.io.vn/__/auth/handler`.
 - Authentication → Sign-in method: **Google** bật. Authorized domains: `daytro.io.vn`, `www.daytro.io.vn`, `localhost`, `127.0.0.1` (thử trên máy).
 - Firestore Database (Singapore `asia-southeast1`) → **Rules**: dán nội dung file `firestore.rules` → Publish.
 - Đăng nhập chỉ chạy trên https (web) hoặc localhost; mở `file://` thì nút đăng nhập không hiện.
