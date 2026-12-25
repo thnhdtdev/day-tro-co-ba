@@ -395,6 +395,27 @@
       p.askedM = s.time.m;
       DTC.Situations.schedule('qv-chi-tram', null, null, s.time.day + s.time.t + 0.05);
     },
+    // Bấm mặt tiền căn tin khi chưa thuê: đủ điều kiện thì chị Trâm qua hỏi liền (trả ''), chưa thì trả câu giải thích (toast)
+    frontTap() {
+      const p = S(), Q = D(), s = DTC.state, m = s.time.m, gia = ' (Cọc ' + U.moneyShort(Q.rent.deposit) + ', thuê ' + U.moneyShort(Q.rent.monthly) + '/tháng.)';
+      if (this.own) return null;
+      if (p.sold != null) return 'Căn tin sảnh mình đã bán lại cho chuỗi cà phê rồi.';
+      if (p.gone) return 'Căn tin sảnh giờ ban quản lý cho chuỗi bánh mì thuê rồi.';
+      if (!DTC.Chapters.has('day2') || !DTC.Props.has(Q.prop)) return 'Căn tin sảnh toà nhà đang trống. Có dãy trọ ở khu này, quen chị Trâm thì chị giới thiệu cho thuê.';
+      if (DTC.Situations.waiting('qv-chi-tram')) return 'Chị Trâm đang qua nói chuyện căn tin với mình đó.';
+      const close = Math.round(DTC.Locals.close('chiTram') || 0), need = Q.rent.close;
+      const than = close < need ? ' Thân chị Trâm mới ' + close + '/' + need + ': bấm chị Trâm trước toà nhà để ghé hỏi chuyện, giúp việc chị nhờ cho thân hơn.' : '';
+      if (!this.offerReady()) {
+        const at = p.seenSince[Q.prop] + Q.rent.afterMonths, n = at - m;
+        return 'Căn tin sảnh đang trống. ' + (n <= 1 ? 'Tháng sau' : n + ' tháng nữa') + ', từ ngày ' + Q.rent.day + ' mình có mặt ở Phố TT thì chị Trâm hỏi ban quản lý cho mình thuê.' + than + gia;
+      }
+      if (close < need) return 'Chị Trâm: “Ban quản lý chỉ cho người quen thuê thôi em.”' + than + gia;
+      if (s.time.day < Q.rent.day) return 'Chị Trâm: “Ngày ' + Q.rent.day + ' chị hỏi ban quản lý xong, em có mặt ở đây thì chị qua nói chuyện.”' + gia;
+      if (DTC.Render.where !== 'day') return null;
+      p.askedM = m;
+      DTC.Situations.schedule('qv-chi-tram', null, null, s.time.day + s.time.t + 0.05);
+      return '';
+    },
     rentStart() {
       const p = S(), Q = D();
       if (p.id || DTC.state.money < Q.rent.deposit) return false;
@@ -410,11 +431,11 @@
       const p = S(), Q = D();
       if (e.cantin === 'thue') {
         if (!this.rentStart()) {
-          p.asks++;
+          if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }   // bấm căn tin hỏi lại trong tháng: không tính thêm lần
           if (ctx) ctx.result = 'Chị Trâm cười: “Chưa xoay đủ tiền cọc hả em? Chị giữ chỗ thêm một tháng.” (Cần ' + U.moneyShort(Q.rent.deposit) + ' tiền cọc.)';
         }
       } else if (e.cantin === 'cho') {
-        p.asks++;
+        if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }
         if (p.asks > Q.rent.maxAsk) {
           p.gone = true;
           if (ctx) ctx.result = 'Chị Trâm thở dài: “Ban quản lý cho chuỗi bánh mì thuê rồi em. Tiếc ghê.” Căn tin sảnh giờ của người khác.';

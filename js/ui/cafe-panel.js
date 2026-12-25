@@ -432,11 +432,19 @@
   DTC.module('CafePanel', {
     // Bấm mặt tiền quán trên cảnh khu (place 'day', đứng ở Làng ĐH)
     tap(x, y) {
-      if (!DTC.state || !Cf().own) return false;
+      if (!DTC.state || !DTC.state.cafe) return false;
       const L = lot();
       if (!L) return false;
       const fy = DTC.data.house.floorY;
       if (x < L.x || x > L.x + L.w || y < fy - 44 || y > fy + 2) return false;
+      if (!Cf().own) {                                   // chưa có quán: nói rõ khi nào chủ quán hỏi sang (người chơi đổi khu hay tưởng không mua được)
+        if (DTC.BranchScene.keeperHit && DTC.BranchScene.keeperHit(x, y)) return false;
+        const t = Cf().frontTap();
+        if (t == null) return false;
+        DTC.Sound.play('click');
+        if (t) DTC.UI.toast(t, 7000);
+        return true;
+      }
       DTC.Sound.play('click');
       go('cafe');
       return true;

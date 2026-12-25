@@ -490,11 +490,19 @@
   DTC.module('CantinPanel', {
     // Bấm bảng CĂN TIN ở sảnh trái toà nhà (place 'day', đứng ở Phố TT)
     tap(x, y) {
-      if (!DTC.state || !Ct().own) return false;
+      if (!DTC.state || !DTC.state.cantin) return false;
       const L = lot();
       if (!L) return false;
       const F = Ct().data.front, fy = DTC.data.house.floorY;
       if (x < L.x + F.x - 2 || x > L.x + F.x + F.w + 2 || y < fy - 34 || y > fy + 2) return false;
+      if (!Ct().own) {                                   // chưa có quán: nói rõ khi nào chủ quán hỏi sang (người chơi đổi khu hay tưởng không mua được)
+        if (DTC.BranchScene.keeperHit && DTC.BranchScene.keeperHit(x, y)) return false;
+        const t = Ct().frontTap();
+        if (t == null) return false;
+        DTC.Sound.play('click');
+        if (t) DTC.UI.toast(t, 7000);
+        return true;
+      }
       DTC.Sound.play('click');
       go('cantin');
       return true;

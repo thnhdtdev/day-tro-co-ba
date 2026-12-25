@@ -753,6 +753,23 @@
       p.askedM = s.time.m;
       DTC.Situations.schedule('qs-ong-khai', null, null, s.time.day + s.time.t + 0.05);
     },
+    // Bấm mặt tiền tiệm sách khi chưa có: đủ điều kiện thì ông Khải qua hỏi liền (trả ''), chưa thì trả câu giải thích (toast)
+    frontTap() {
+      const p = S(), Q = D(), s = DTC.state, m = s.time.m, gia = ' (Sang tiệm ' + U.moneyShort(Q.buy.price) + '.)';
+      if (this.own) return null;
+      if (p.gone) return 'Tiệm sách cũ giờ của người khác rồi: ông Khải đã sang cho cậu bán điện thoại.';
+      if (!DTC.Chapters.has('day2') || !DTC.Props.has(Q.prop)) return 'Tiệm sách cũ của ông Khải. Có dãy trọ ở khu này thì ông mới tính chuyện sang tiệm.';
+      if (DTC.Situations.waiting('qs-ong-khai')) return 'Ông Khải đang qua nói chuyện sang tiệm với mình đó.';
+      if (!this.offerReady()) {
+        const at = p.seenSince[Q.prop] + Q.buy.afterMonths, n = at - m;
+        return 'Ông Khải: “Con mới về, ở cho quen xóm đã. ' + (n <= 1 ? 'Tháng sau' : n + ' tháng nữa') + ', từ ngày ' + Q.buy.day + ' con có mặt ở Làng Đại Học thì ông qua nói chuyện sang tiệm làm cà phê sách.”' + gia;
+      }
+      if (s.time.day < Q.buy.day) return 'Ông Khải: “Ngày ' + Q.buy.day + ' ông dọn sách xong, con có mặt ở đây thì ông qua nói chuyện.”' + gia;
+      if (DTC.Render.where !== 'day') return null;
+      p.askedM = m;
+      DTC.Situations.schedule('qs-ong-khai', null, null, s.time.day + s.time.t + 0.05);
+      return '';
+    },
     buy(shelf) {
       const p = S(), Q = D();
       if (p.id || DTC.state.money < Q.buy.price) return false;
@@ -769,11 +786,11 @@
       const p = S(), Q = D();
       if (e.cafe === 'giu' || e.cafe === 'dep') {
         if (!this.buy(e.cafe === 'giu')) {
-          p.asks++;
+          if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }   // bấm tiệm hỏi lại trong tháng: không tính thêm lần
           if (ctx) ctx.result = 'Ông Khải đẩy gọng kính: “Chưa xoay đủ hả con? Không sao, ông chờ thêm một tháng.” (Cần ' + U.moneyShort(Q.buy.price) + '.)';
         }
       } else if (e.cafe === 'cho') {
-        p.asks++;
+        if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }
         if (p.asks > Q.buy.maxAsk) {
           p.gone = true;
           if (ctx) ctx.result = 'Ông Khải gật đầu chậm rãi: “Thôi, ông sang cho cậu bán điện thoại bên kia. Sách thì ông bán ve chai.” Tiệm sách giờ của người khác.';
