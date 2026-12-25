@@ -1171,6 +1171,12 @@
     walkers,
 
     // Bấm hàng xóm chính: mở bảng ghé (js/ui/locals-panel.js), chú Hai thì nói một câu
+    // Bấm trúng hàng xóm chính đang đứng (quán chưa có thì bảng quán nhường cú bấm cho hàng xóm)
+    keeperHit(x, y) {
+      if (!away()) return false;
+      const n = nb();
+      return !!n && isOpen(n.open) && Math.abs(x - n.x) <= 7 && y >= KEEP_Y - 27 && y <= KEEP_Y + 2;
+    },
     tap(x, y) {
       if (!away()) return false;
       if (hitBack(x, y)) {                                                      // Trọ Xanh: biển HẺM 47 → về dãy chính (đi bộ, không mất giờ)

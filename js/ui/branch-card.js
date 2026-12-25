@@ -142,6 +142,14 @@
   function open(id) { cur = id; render(); $('branch').hidden = false; }
   function close() { $('branch').hidden = true; cur = null; }
 
+  // Khu mới có quán sang lại: nói trước khi nào chủ quán hỏi (người chơi đổi khu hay tưởng không mua được)
+  const SHOPS = { kcn: ['Quan', 'Quán cơm dì Năm', 'dì Năm'], dh: ['Cafe', 'Tiệm sách ông Khải', 'ông Khải'], tt: ['Cantin', 'Căn tin sảnh toà nhà', 'chị Trâm'] };
+  function shopNote(id) {
+    const x = SHOPS[id], M = x && DTC[x[0]];
+    if (!M || M.own || (DTC.state[x[0].toLowerCase()] || {}).gone) return '';
+    return ' ' + x[1] + ' cũng muốn sang lại: tháng sau, từ ngày 4 con có mặt ở khu đó thì ' + x[2] + ' qua hỏi' + (id === 'tt' ? ' (cần thân chị Trâm từ 40)' : '') + '. Bấm vào quán để xem còn bao lâu.';
+  }
+
   DTC.module('BranchCard', {
     init() {
       $('branch').addEventListener('click', e => { if (e.target.id === 'branch') close(); });
@@ -179,8 +187,9 @@
       DTC.on('branch:askSell', ({ id }) => { if (id) askSell(id); });
       DTC.on('branch:own', ({ id, again }) => {
         DTC.Sound.play('levelup');
-        if (again) { DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' lại là của mình. Ghé qua chào người thuê nha' + (DTC.Props.alley(id) ? '.' : ' (Bản đồ).'), 6000); return; }
-        DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' là của mình rồi. Ghé qua nhận bàn giao nha (' + (DTC.Props.alley(id) ? 'bấm vào dãy cuối hẻm hoặc ' : '') + 'Bản đồ có dấu !).', 6000);
+        const shop = shopNote(id);
+        if (again) { DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' lại là của mình. Ghé qua chào người thuê nha' + (DTC.Props.alley(id) ? '.' : ' (Bản đồ).') + shop, shop ? 9000 : 6000); return; }
+        DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' là của mình rồi. Ghé qua nhận bàn giao nha (' + (DTC.Props.alley(id) ? 'bấm vào dãy cuối hẻm hoặc ' : '') + 'Bản đồ có dấu !).' + shop, shop ? 9000 : 6000);
       });
     },
     open, close, askSell,

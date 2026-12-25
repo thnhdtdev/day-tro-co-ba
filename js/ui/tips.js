@@ -69,6 +69,7 @@
       && !!S().branch && !!S().branch.hand && S().branch.hand.done },
     'quan-ly-goi': { on: 'situation:show', match: e => !!(e.inst && e.inst.prop && e.inst.prop !== DTC.Props.standing), over: true },
     'khu': { on: 'prop:change', match: e => !!e.to && !DTC.Props.alley(e.to) },
+    'quan-khu': { on: 'prop:change', match: e => { const M = DTC[{ kcn: 'Quan', dh: 'Cafe', tt: 'Cantin' }[e.to]]; return !!M && !M.own && !(S()[{ Quan: 'quan', Cafe: 'cafe', Cantin: 'cantin' }[M.name]] || {}).gone; } },
     // Bán dãy (KICH-BAN-BAN-DAY.md Bước 4): lần đầu giữ đủ 6 tháng · giao xong chưa có dãy mới
     'ban-day': { poll: () => !me() && !!S().branch && !!S().branch.own && !S().branch.sell && DTC.Branch.canSell().ok },
     'doi-khu': { poll: () => !me() && !!S().branch && !S().branch.own && !S().branch.buy && (S().branch.sold || []).length > 0 && !S().branch.bye && !DTC.UI.modalOpen },

@@ -102,7 +102,7 @@ window.DTC = (function () {
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.8.1', versionNote: 'Chương 1–4 · Quán theo khu',
+  version: '0.8.2', versionNote: 'Chương 1–4 · Quán theo khu',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -5754,9 +5754,11 @@ DTC.data.tips = {
     'ban-day': { ch: 4, book: 'ban-day',
       text: 'Dãy này con giữ đủ 6 tháng rồi đó. Muốn thử khu khác thì mở Bản đồ, bấm dãy này → Bán dãy, anh Quân mua lại 80% giá. Mà tiền nâng cấp dãy với quán mất hết nghen con (quán thì chủ mới trả lại 80% tiền sang), qua khu mới làm lại từ đầu.' },
     'doi-khu': { ch: 4, book: 'ban-day',
-      text: 'Giao dãy xong rồi. Giờ mở Bản đồ chọn khu mới nha con: mấy chỗ đang bán lại vẫn chờ, khu cũ cũng mua lại được (giá cao hơn 10%). Người làm chịu theo đang chờ ở hẻm 47, có dãy mới là về làm liền.' },
+      text: 'Giao dãy xong rồi. Giờ mở Bản đồ chọn khu mới nha con: mấy chỗ đang bán lại vẫn chờ, khu cũ cũng mua lại được (giá cao hơn 10%). Người làm chịu theo đang chờ ở hẻm 47, có dãy mới là về làm liền. Quán ở khu mới thì phải chờ: có dãy đủ một tháng, chủ quán mới qua hỏi sang.' },
     'khu': { ch: 4, book: 'khu',
       text: 'Mỗi khu một kiểu khách, một kiểu luật: gần trường đại học thì theo mùa học, gần khu công nghiệp thì theo ngày lương, trên phố thì khách khó tính. Làm thân với hàng xóm chính ở đây, họ giúp nhiều lắm.' },
+    'quan-khu': { ch: 4, book: 'khu',
+      text: 'Khu này có quán chờ sang lại đó con: quán cơm dì Năm ở KCN, tiệm sách ông Khải ở Làng Đại Học, căn tin sảnh ở Phố TT. Có dãy đủ một tháng, từ ngày 4 tháng sau con có mặt ở khu đó thì chủ quán tự qua hỏi (căn tin thì phải thân chị Trâm từ 40). Bấm vào quán để xem còn bao lâu.' },
     // ----- Quán theo khu (KICH-BAN-QUAN.md Bước 8B) -----
     'quan-sang': { ch: 4, book: 'quan-com',
       text: 'Dì Năm muốn sang quán cơm đó con. Công nhân ăn trưa đông lắm, có tiền mỗi ngày. Mà mới đầu chưa có người làm thì con phải đứng quán, tự nhập nguyên liệu, ra ngoài là quán đóng cửa.' },
@@ -6095,10 +6097,13 @@ DTC.data.tips = {
       'Phố Trung Tâm: văn phòng, người nước ngoài, cặp đôi, một phòng bằng hai phòng nơi khác. Thiếu máy lạnh, nước nóng, wifi là buồn mỗi tháng; review lên xuống mạnh; sửa đồ đắt hơn. Hàng xóm: chị Trâm toà văn phòng.',
       'Bấm hàng xóm chính để ghé chơi, giúp việc họ nhờ. Thân từ 50 có ưu đãi: mách người sắp chán, dẫn khách tới, vắng chủ thì phòng trống mau có người. Thân tụt dần mỗi tháng, ghé thường mới giữ được.',
       'Mỗi khu có một người đặc biệt sẽ tới hỏi phòng, có chuyện riêng kéo dài (Bảo ở Làng ĐH, chị Lụa ở KCN, anh Leo ở Phố TT).',
+      'Mỗi khu có một quán chờ sang lại: quán cơm dì Năm (KCN), tiệm sách ông Khải làm cà phê sách (Làng ĐH), căn tin sảnh toà nhà (Phố TT). Không mua liền được: có dãy ở khu đó đủ một tháng, từ ngày 4 tháng sau mình có mặt ở khu đó thì chủ quán tự qua hỏi. Căn tin còn cần thân chị Trâm từ 40. Bấm vào quán chưa có để xem còn bao lâu, đủ điều kiện thì chủ quán qua hỏi liền.',
+      'Chủ quán hỏi mà “Để suy nghĩ thêm” ba tháng liền thì quán sang cho người khác, không mua được nữa.',
     ] },
     { id: 'ban-day', title: 'Bán dãy, đổi khu', icon: 'coin', lock: 'day2', lines: [
       'Giữ dãy thứ hai đủ 6 tháng (tính từ lúc sang tên xong) thì bán được: Bản đồ → bấm dãy đó → Bán dãy. Hẻm 47 không bán được.',
       'Anh Quân mua 80% tiền đã sang lại. Trừ phần còn nợ chị Hằng vì sang dãy này, trừ cọc người thuê (chủ mới giữ trả họ); trả lại cọc căn tin, sân thượng; chủ mới mua nửa sổ ghi nợ quán.',
+      'Qua khu mới: quán khu đó cũng phải chờ như lần đầu, có dãy đủ một tháng thì chủ quán mới hỏi sang (xem mục Ba khu).',
       'Quán trong khu đó: chủ mới mua lại 80% tiền sang quán (tiền hùn quán ốc cũng vậy). Mất hết: tiền nâng cấp dãy (phòng, đồ chung, bộ nội thất, căn hộ) và tiền nâng cấp quán. Người thuê ở lại với chủ mới.',
       'Bấm Bán thì người ở lâu nhất ra năn nỉ. Vẫn bán thì anh Quân giao dãy ngày 1 tháng sau; trong tháng đổi ý bấm Huỷ bán trên Bản đồ, không mất gì.',
       'Người làm dãy: rủ theo thì đa số chịu, chờ ở hẻm 47 (không tốn lương), có dãy mới là về làm liền, giữ bậc. Người làm quán nghỉ, mà mở quán khu khác thì họ tới xin trước.',
@@ -14007,6 +14012,23 @@ DTC.State = {
       p.askedM = s.time.m;
       DTC.Situations.schedule('q-di-nam', null, null, s.time.day + s.time.t + 0.05);
     },
+    // Bấm mặt tiền quán khi chưa có: đủ điều kiện thì dì Năm qua hỏi liền (trả ''), chưa thì trả câu giải thích (toast)
+    frontTap() {
+      const p = S(), Q = D().com, s = DTC.state, m = s.time.m, gia = ' (Sang quán ' + U.moneyShort(Q.buy.price) + '.)';
+      if (this.own) return null;
+      if (p.gone) return 'Quán cơm giờ của người khác rồi: dì Năm đã sang cho người ta, con trai dì đón dì về quê.';
+      if (!DTC.Chapters.has('day2') || !DTC.Props.has(Q.prop)) return 'Quán cơm dì Năm. Có dãy trọ ở khu này thì dì mới tính chuyện sang quán.';
+      if (DTC.Situations.waiting('q-di-nam')) return 'Dì Năm đang qua nói chuyện sang quán với mình đó.';
+      if (!this.offerReady()) {
+        const at = p.seenSince[Q.prop] + Q.buy.afterMonths, n = at - m;
+        return 'Dì Năm: “Con mới về đây, ở cho quen khu đã. ' + (n <= 1 ? 'Tháng sau' : n + ' tháng nữa') + ', từ ngày ' + Q.buy.day + ' con có mặt ở dãy KCN thì dì qua nói chuyện sang quán.”' + gia;
+      }
+      if (s.time.day < Q.buy.day) return 'Dì Năm: “Ngày ' + Q.buy.day + ' dì tính sổ xong, con có mặt ở đây thì dì qua nói chuyện sang quán nha.”' + gia;
+      if (DTC.Render.where !== 'day') return null;
+      p.askedM = m;
+      DTC.Situations.schedule('q-di-nam', null, null, s.time.day + s.time.t + 0.05);
+      return '';
+    },
     buy() {
       const p = S(), Q = D().com;
       if (p.id || DTC.state.money < Q.buy.price) return false;
@@ -14039,11 +14061,11 @@ DTC.State = {
       const p = S(), Q = D().com;
       if (e.quan === 'sang') {
         if (!this.buy()) {
-          p.asks++;
+          if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }   // bấm quán hỏi lại trong tháng: không tính thêm lần
           if (ctx) ctx.result = 'Dì Năm cười hiền: “Chưa đủ tiền hả con? Dì chờ thêm một tháng nữa, tháng sau dì hỏi lại nha.” (Cần ' + U.moneyShort(Q.buy.price) + '.)';
         }
       } else if (e.quan === 'cho') {
-        p.asks++;
+        if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }
         if (p.asks > Q.buy.maxAsk) {
           p.gone = true;
           if (ctx) ctx.result = 'Dì Năm gật đầu: “Thôi để dì sang cho người khác nha con, con trai dì giục về quê rồi.” Quán cơm giờ của người khác.';
@@ -15739,6 +15761,23 @@ DTC.State = {
       p.askedM = s.time.m;
       DTC.Situations.schedule('qs-ong-khai', null, null, s.time.day + s.time.t + 0.05);
     },
+    // Bấm mặt tiền tiệm sách khi chưa có: đủ điều kiện thì ông Khải qua hỏi liền (trả ''), chưa thì trả câu giải thích (toast)
+    frontTap() {
+      const p = S(), Q = D(), s = DTC.state, m = s.time.m, gia = ' (Sang tiệm ' + U.moneyShort(Q.buy.price) + '.)';
+      if (this.own) return null;
+      if (p.gone) return 'Tiệm sách cũ giờ của người khác rồi: ông Khải đã sang cho cậu bán điện thoại.';
+      if (!DTC.Chapters.has('day2') || !DTC.Props.has(Q.prop)) return 'Tiệm sách cũ của ông Khải. Có dãy trọ ở khu này thì ông mới tính chuyện sang tiệm.';
+      if (DTC.Situations.waiting('qs-ong-khai')) return 'Ông Khải đang qua nói chuyện sang tiệm với mình đó.';
+      if (!this.offerReady()) {
+        const at = p.seenSince[Q.prop] + Q.buy.afterMonths, n = at - m;
+        return 'Ông Khải: “Con mới về, ở cho quen xóm đã. ' + (n <= 1 ? 'Tháng sau' : n + ' tháng nữa') + ', từ ngày ' + Q.buy.day + ' con có mặt ở Làng Đại Học thì ông qua nói chuyện sang tiệm làm cà phê sách.”' + gia;
+      }
+      if (s.time.day < Q.buy.day) return 'Ông Khải: “Ngày ' + Q.buy.day + ' ông dọn sách xong, con có mặt ở đây thì ông qua nói chuyện.”' + gia;
+      if (DTC.Render.where !== 'day') return null;
+      p.askedM = m;
+      DTC.Situations.schedule('qs-ong-khai', null, null, s.time.day + s.time.t + 0.05);
+      return '';
+    },
     buy(shelf) {
       const p = S(), Q = D();
       if (p.id || DTC.state.money < Q.buy.price) return false;
@@ -15755,11 +15794,11 @@ DTC.State = {
       const p = S(), Q = D();
       if (e.cafe === 'giu' || e.cafe === 'dep') {
         if (!this.buy(e.cafe === 'giu')) {
-          p.asks++;
+          if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }   // bấm tiệm hỏi lại trong tháng: không tính thêm lần
           if (ctx) ctx.result = 'Ông Khải đẩy gọng kính: “Chưa xoay đủ hả con? Không sao, ông chờ thêm một tháng.” (Cần ' + U.moneyShort(Q.buy.price) + '.)';
         }
       } else if (e.cafe === 'cho') {
-        p.asks++;
+        if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }
         if (p.asks > Q.buy.maxAsk) {
           p.gone = true;
           if (ctx) ctx.result = 'Ông Khải gật đầu chậm rãi: “Thôi, ông sang cho cậu bán điện thoại bên kia. Sách thì ông bán ve chai.” Tiệm sách giờ của người khác.';
@@ -16425,6 +16464,27 @@ DTC.State = {
       p.askedM = s.time.m;
       DTC.Situations.schedule('qv-chi-tram', null, null, s.time.day + s.time.t + 0.05);
     },
+    // Bấm mặt tiền căn tin khi chưa thuê: đủ điều kiện thì chị Trâm qua hỏi liền (trả ''), chưa thì trả câu giải thích (toast)
+    frontTap() {
+      const p = S(), Q = D(), s = DTC.state, m = s.time.m, gia = ' (Cọc ' + U.moneyShort(Q.rent.deposit) + ', thuê ' + U.moneyShort(Q.rent.monthly) + '/tháng.)';
+      if (this.own) return null;
+      if (p.sold != null) return 'Căn tin sảnh mình đã bán lại cho chuỗi cà phê rồi.';
+      if (p.gone) return 'Căn tin sảnh giờ ban quản lý cho chuỗi bánh mì thuê rồi.';
+      if (!DTC.Chapters.has('day2') || !DTC.Props.has(Q.prop)) return 'Căn tin sảnh toà nhà đang trống. Có dãy trọ ở khu này, quen chị Trâm thì chị giới thiệu cho thuê.';
+      if (DTC.Situations.waiting('qv-chi-tram')) return 'Chị Trâm đang qua nói chuyện căn tin với mình đó.';
+      const close = Math.round(DTC.Locals.close('chiTram') || 0), need = Q.rent.close;
+      const than = close < need ? ' Thân chị Trâm mới ' + close + '/' + need + ': bấm chị Trâm trước toà nhà để ghé hỏi chuyện, giúp việc chị nhờ cho thân hơn.' : '';
+      if (!this.offerReady()) {
+        const at = p.seenSince[Q.prop] + Q.rent.afterMonths, n = at - m;
+        return 'Căn tin sảnh đang trống. ' + (n <= 1 ? 'Tháng sau' : n + ' tháng nữa') + ', từ ngày ' + Q.rent.day + ' mình có mặt ở Phố TT thì chị Trâm hỏi ban quản lý cho mình thuê.' + than + gia;
+      }
+      if (close < need) return 'Chị Trâm: “Ban quản lý chỉ cho người quen thuê thôi em.”' + than + gia;
+      if (s.time.day < Q.rent.day) return 'Chị Trâm: “Ngày ' + Q.rent.day + ' chị hỏi ban quản lý xong, em có mặt ở đây thì chị qua nói chuyện.”' + gia;
+      if (DTC.Render.where !== 'day') return null;
+      p.askedM = m;
+      DTC.Situations.schedule('qv-chi-tram', null, null, s.time.day + s.time.t + 0.05);
+      return '';
+    },
     rentStart() {
       const p = S(), Q = D();
       if (p.id || DTC.state.money < Q.rent.deposit) return false;
@@ -16440,11 +16500,11 @@ DTC.State = {
       const p = S(), Q = D();
       if (e.cantin === 'thue') {
         if (!this.rentStart()) {
-          p.asks++;
+          if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }   // bấm căn tin hỏi lại trong tháng: không tính thêm lần
           if (ctx) ctx.result = 'Chị Trâm cười: “Chưa xoay đủ tiền cọc hả em? Chị giữ chỗ thêm một tháng.” (Cần ' + U.moneyShort(Q.rent.deposit) + ' tiền cọc.)';
         }
       } else if (e.cantin === 'cho') {
-        p.asks++;
+        if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }
         if (p.asks > Q.rent.maxAsk) {
           p.gone = true;
           if (ctx) ctx.result = 'Chị Trâm thở dài: “Ban quản lý cho chuỗi bánh mì thuê rồi em. Tiếc ghê.” Căn tin sảnh giờ của người khác.';
@@ -31588,6 +31648,12 @@ DTC.State = {
     walkers,
 
     // Bấm hàng xóm chính: mở bảng ghé (js/ui/locals-panel.js), chú Hai thì nói một câu
+    // Bấm trúng hàng xóm chính đang đứng (quán chưa có thì bảng quán nhường cú bấm cho hàng xóm)
+    keeperHit(x, y) {
+      if (!away()) return false;
+      const n = nb();
+      return !!n && isOpen(n.open) && Math.abs(x - n.x) <= 7 && y >= KEEP_Y - 27 && y <= KEEP_Y + 2;
+    },
     tap(x, y) {
       if (!away()) return false;
       if (hitBack(x, y)) {                                                      // Trọ Xanh: biển HẺM 47 → về dãy chính (đi bộ, không mất giờ)
@@ -55359,11 +55425,19 @@ DTC.State = {
   DTC.module('QuanPanel', {
     // Bấm mặt tiền quán trên cảnh khu (place 'day', đứng ở KCN)
     tap(x, y) {
-      if (!DTC.state || !Qn().own) return false;
+      if (!DTC.state || !DTC.state.quan) return false;
       const L = lot();
       if (!L) return false;
       const fy = DTC.data.house.floorY;
       if (x < L.x || x > L.x + L.w || y < fy - 44 || y > fy + 2) return false;
+      if (!Qn().own) {                                   // chưa có quán: nói rõ khi nào chủ quán hỏi sang (người chơi đổi khu hay tưởng không mua được)
+        if (DTC.BranchScene.keeperHit && DTC.BranchScene.keeperHit(x, y)) return false;
+        const t = Qn().frontTap();
+        if (t == null) return false;
+        DTC.Sound.play('click');
+        if (t) DTC.UI.toast(t, 7000);
+        return true;
+      }
       DTC.Sound.play('click');
       go('quan');
       return true;
@@ -55892,11 +55966,19 @@ DTC.State = {
   DTC.module('CafePanel', {
     // Bấm mặt tiền quán trên cảnh khu (place 'day', đứng ở Làng ĐH)
     tap(x, y) {
-      if (!DTC.state || !Cf().own) return false;
+      if (!DTC.state || !DTC.state.cafe) return false;
       const L = lot();
       if (!L) return false;
       const fy = DTC.data.house.floorY;
       if (x < L.x || x > L.x + L.w || y < fy - 44 || y > fy + 2) return false;
+      if (!Cf().own) {                                   // chưa có quán: nói rõ khi nào chủ quán hỏi sang (người chơi đổi khu hay tưởng không mua được)
+        if (DTC.BranchScene.keeperHit && DTC.BranchScene.keeperHit(x, y)) return false;
+        const t = Cf().frontTap();
+        if (t == null) return false;
+        DTC.Sound.play('click');
+        if (t) DTC.UI.toast(t, 7000);
+        return true;
+      }
       DTC.Sound.play('click');
       go('cafe');
       return true;
@@ -56444,11 +56526,19 @@ DTC.State = {
   DTC.module('CantinPanel', {
     // Bấm bảng CĂN TIN ở sảnh trái toà nhà (place 'day', đứng ở Phố TT)
     tap(x, y) {
-      if (!DTC.state || !Ct().own) return false;
+      if (!DTC.state || !DTC.state.cantin) return false;
       const L = lot();
       if (!L) return false;
       const F = Ct().data.front, fy = DTC.data.house.floorY;
       if (x < L.x + F.x - 2 || x > L.x + F.x + F.w + 2 || y < fy - 34 || y > fy + 2) return false;
+      if (!Ct().own) {                                   // chưa có quán: nói rõ khi nào chủ quán hỏi sang (người chơi đổi khu hay tưởng không mua được)
+        if (DTC.BranchScene.keeperHit && DTC.BranchScene.keeperHit(x, y)) return false;
+        const t = Ct().frontTap();
+        if (t == null) return false;
+        DTC.Sound.play('click');
+        if (t) DTC.UI.toast(t, 7000);
+        return true;
+      }
       DTC.Sound.play('click');
       go('cantin');
       return true;
@@ -57716,6 +57806,14 @@ DTC.State = {
   function open(id) { cur = id; render(); $('branch').hidden = false; }
   function close() { $('branch').hidden = true; cur = null; }
 
+  // Khu mới có quán sang lại: nói trước khi nào chủ quán hỏi (người chơi đổi khu hay tưởng không mua được)
+  const SHOPS = { kcn: ['Quan', 'Quán cơm dì Năm', 'dì Năm'], dh: ['Cafe', 'Tiệm sách ông Khải', 'ông Khải'], tt: ['Cantin', 'Căn tin sảnh toà nhà', 'chị Trâm'] };
+  function shopNote(id) {
+    const x = SHOPS[id], M = x && DTC[x[0]];
+    if (!M || M.own || (DTC.state[x[0].toLowerCase()] || {}).gone) return '';
+    return ' ' + x[1] + ' cũng muốn sang lại: tháng sau, từ ngày 4 con có mặt ở khu đó thì ' + x[2] + ' qua hỏi' + (id === 'tt' ? ' (cần thân chị Trâm từ 40)' : '') + '. Bấm vào quán để xem còn bao lâu.';
+  }
+
   DTC.module('BranchCard', {
     init() {
       $('branch').addEventListener('click', e => { if (e.target.id === 'branch') close(); });
@@ -57753,8 +57851,9 @@ DTC.State = {
       DTC.on('branch:askSell', ({ id }) => { if (id) askSell(id); });
       DTC.on('branch:own', ({ id, again }) => {
         DTC.Sound.play('levelup');
-        if (again) { DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' lại là của mình. Ghé qua chào người thuê nha' + (DTC.Props.alley(id) ? '.' : ' (Bản đồ).'), 6000); return; }
-        DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' là của mình rồi. Ghé qua nhận bàn giao nha (' + (DTC.Props.alley(id) ? 'bấm vào dãy cuối hẻm hoặc ' : '') + 'Bản đồ có dấu !).', 6000);
+        const shop = shopNote(id);
+        if (again) { DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' lại là của mình. Ghé qua chào người thuê nha' + (DTC.Props.alley(id) ? '.' : ' (Bản đồ).') + shop, shop ? 9000 : 6000); return; }
+        DTC.UI.toast('Sang tên xong! ' + DTC.Props.title(id) + ' là của mình rồi. Ghé qua nhận bàn giao nha (' + (DTC.Props.alley(id) ? 'bấm vào dãy cuối hẻm hoặc ' : '') + 'Bản đồ có dấu !).' + shop, shop ? 9000 : 6000);
       });
     },
     open, close, askSell,
@@ -62009,6 +62108,7 @@ DTC.State = {
       && !!S().branch && !!S().branch.hand && S().branch.hand.done },
     'quan-ly-goi': { on: 'situation:show', match: e => !!(e.inst && e.inst.prop && e.inst.prop !== DTC.Props.standing), over: true },
     'khu': { on: 'prop:change', match: e => !!e.to && !DTC.Props.alley(e.to) },
+    'quan-khu': { on: 'prop:change', match: e => { const M = DTC[{ kcn: 'Quan', dh: 'Cafe', tt: 'Cantin' }[e.to]]; return !!M && !M.own && !(S()[{ Quan: 'quan', Cafe: 'cafe', Cantin: 'cantin' }[M.name]] || {}).gone; } },
     // Bán dãy (KICH-BAN-BAN-DAY.md Bước 4): lần đầu giữ đủ 6 tháng · giao xong chưa có dãy mới
     'ban-day': { poll: () => !me() && !!S().branch && !!S().branch.own && !S().branch.sell && DTC.Branch.canSell().ok },
     'doi-khu': { poll: () => !me() && !!S().branch && !S().branch.own && !S().branch.buy && (S().branch.sold || []).length > 0 && !S().branch.bye && !DTC.UI.modalOpen },

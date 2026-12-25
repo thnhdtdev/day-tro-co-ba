@@ -920,6 +920,23 @@
       p.askedM = s.time.m;
       DTC.Situations.schedule('q-di-nam', null, null, s.time.day + s.time.t + 0.05);
     },
+    // Bấm mặt tiền quán khi chưa có: đủ điều kiện thì dì Năm qua hỏi liền (trả ''), chưa thì trả câu giải thích (toast)
+    frontTap() {
+      const p = S(), Q = D().com, s = DTC.state, m = s.time.m, gia = ' (Sang quán ' + U.moneyShort(Q.buy.price) + '.)';
+      if (this.own) return null;
+      if (p.gone) return 'Quán cơm giờ của người khác rồi: dì Năm đã sang cho người ta, con trai dì đón dì về quê.';
+      if (!DTC.Chapters.has('day2') || !DTC.Props.has(Q.prop)) return 'Quán cơm dì Năm. Có dãy trọ ở khu này thì dì mới tính chuyện sang quán.';
+      if (DTC.Situations.waiting('q-di-nam')) return 'Dì Năm đang qua nói chuyện sang quán với mình đó.';
+      if (!this.offerReady()) {
+        const at = p.seenSince[Q.prop] + Q.buy.afterMonths, n = at - m;
+        return 'Dì Năm: “Con mới về đây, ở cho quen khu đã. ' + (n <= 1 ? 'Tháng sau' : n + ' tháng nữa') + ', từ ngày ' + Q.buy.day + ' con có mặt ở dãy KCN thì dì qua nói chuyện sang quán.”' + gia;
+      }
+      if (s.time.day < Q.buy.day) return 'Dì Năm: “Ngày ' + Q.buy.day + ' dì tính sổ xong, con có mặt ở đây thì dì qua nói chuyện sang quán nha.”' + gia;
+      if (DTC.Render.where !== 'day') return null;
+      p.askedM = m;
+      DTC.Situations.schedule('q-di-nam', null, null, s.time.day + s.time.t + 0.05);
+      return '';
+    },
     buy() {
       const p = S(), Q = D().com;
       if (p.id || DTC.state.money < Q.buy.price) return false;
@@ -952,11 +969,11 @@
       const p = S(), Q = D().com;
       if (e.quan === 'sang') {
         if (!this.buy()) {
-          p.asks++;
+          if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }   // bấm quán hỏi lại trong tháng: không tính thêm lần
           if (ctx) ctx.result = 'Dì Năm cười hiền: “Chưa đủ tiền hả con? Dì chờ thêm một tháng nữa, tháng sau dì hỏi lại nha.” (Cần ' + U.moneyShort(Q.buy.price) + '.)';
         }
       } else if (e.quan === 'cho') {
-        p.asks++;
+        if (p.choM !== DTC.state.time.m) { p.asks++; p.choM = DTC.state.time.m; }
         if (p.asks > Q.buy.maxAsk) {
           p.gone = true;
           if (ctx) ctx.result = 'Dì Năm gật đầu: “Thôi để dì sang cho người khác nha con, con trai dì giục về quê rồi.” Quán cơm giờ của người khác.';

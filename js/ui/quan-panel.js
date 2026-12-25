@@ -674,11 +674,19 @@
   DTC.module('QuanPanel', {
     // Bấm mặt tiền quán trên cảnh khu (place 'day', đứng ở KCN)
     tap(x, y) {
-      if (!DTC.state || !Qn().own) return false;
+      if (!DTC.state || !DTC.state.quan) return false;
       const L = lot();
       if (!L) return false;
       const fy = DTC.data.house.floorY;
       if (x < L.x || x > L.x + L.w || y < fy - 44 || y > fy + 2) return false;
+      if (!Qn().own) {                                   // chưa có quán: nói rõ khi nào chủ quán hỏi sang (người chơi đổi khu hay tưởng không mua được)
+        if (DTC.BranchScene.keeperHit && DTC.BranchScene.keeperHit(x, y)) return false;
+        const t = Qn().frontTap();
+        if (t == null) return false;
+        DTC.Sound.play('click');
+        if (t) DTC.UI.toast(t, 7000);
+        return true;
+      }
       DTC.Sound.play('click');
       go('quan');
       return true;
