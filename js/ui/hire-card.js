@@ -82,7 +82,7 @@
     const Hr = H();
     if (res.result === 'leave') { DTC.Sound.play('click'); done(c, 'Lương vậy thấp quá anh chủ ơi. Thôi ' + c.self + ' kiếm chỗ khác.', 'buon', 1400); return; }
     DTC.Sound.play('party');
-    const p = res.person, quote = (p.nam ? DTC.data.staff.nam.intro : Hr.say(p, DTC.data.hire.hire[c.role])).replace(/[“”]/g, '');
+    const p = res.person, quote = (p.nam ? DTC.data.staff.nam.intro : Hr.say(p, DTC.data.hire.hire[c.role] || '“Dạ, {toi} vô làm liền.”')).replace(/[“”]/g, '');
     const pre = res.result === 'yes' ? 'Dạ, ' + k(res.wage) + ' cũng được. ' : res.result === 'sour' ? 'Thôi… ' + k(res.wage) + ' thì ' + p.self + ' cũng làm. ' : '';
     DTC.UI.toast(cap(p.call) + ' nhận làm ' + Hr.roleName(c.role).toLowerCase() + '. Làm rồi mới biết: ' + Hr.mood(p.mood).name.toLowerCase() + '.', 4500);
     done(c, pre + quote, res.result === 'sour' ? 'binh' : 'vui', 1600);

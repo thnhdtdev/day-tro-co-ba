@@ -46,9 +46,10 @@
       if (!Hr.open(r.id)) {
         if (r.id === 'tiem') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Trông tiệm: mở khi tiệm tạp hoá lên cấp ' + DTC.data.shop.staff.from + '.'));
         else if (r.id === 'v-bep') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Bếp: mở khi căn tin có bếp (Nâng cấp → Bếp).'));
+        else if (r.id === 'v-rnuong') { if (DTC.CantinRoof && DTC.CantinRoof.built) card.appendChild(el('div', 'rp-note hr-lock', '🔒 Đứng bếp nướng sân thượng: mở khi sân thượng có bếp nướng (Sân thượng → Nâng cấp → Bếp nướng).')); }
         else if (r.id === 'o-nuong') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Đứng lò: mở khi quán có lò nướng (Nâng cấp → Lò nướng).'));
         else if (Hr.groupOf(r.id) === 'oc') { if (r.id === 'o-ban') card.appendChild(el('div', 'rp-note hr-lock', '🔒 Cho chú Hai thuê chỗ thì chú tự lo người làm. Hùn với chú mới thuê người được.')); }
-        else lockedDay = true;
+        else if (group === 'day') lockedDay = true;   // việc quán khác chưa mở (sân thượng chưa thuê…): bỏ qua, đừng báo nhầm "mở ở Chương 3"
         continue;
       }
       card.appendChild(role(r));
@@ -126,7 +127,7 @@
     row.appendChild(btn('big-btn small alt', sure ? 'Bấm lần nữa để cho nghỉ' : 'Cho nghỉ', () => {
       if (!sure) { fireSure = r.id; DTC.Sound.play('click'); render(); return; }
       fireSure = null;
-      const text = w.nam ? 'Ông Năm: “Ừ, có gì hư cứ kêu tui.”' : cap(w.call) + ': ' + Hr.say(w, DTC.data.hire.fire[r.id]);
+      const text = w.nam ? 'Ông Năm: “Ừ, có gì hư cứ kêu tui.”' : cap(w.call) + ': ' + Hr.say(w, DTC.data.hire.fire[r.id] || DTC.data.hire.fire.tiem);
       const ok = Hr.fireWorker(r.id);
       if (ok) { DTC.Sound.play('click'); if (r.id !== 'tiem') DTC.UI.toast(text, 4500); render(); }
     }));

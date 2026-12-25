@@ -125,7 +125,7 @@
     stars(n) { return '★'.repeat(this.tier(n).star); },
     trait(id) { return D().traits.find(t => t.id === id) || null; },
     mood(id) { return DTC.data.staff.moods.find(m => m.id === id) || DTC.data.staff.moods[1]; },
-    say(p, text) { return text.replace(/\{toi\}/g, p.self).replace(/\{Toi\}/g, cap(p.self)).replace(/\{Ten\}/g, cap(p.call)).replace(/\{ten\}/g, p.call); },
+    say(p, text) { return String(text || '').replace(/\{toi\}/g, p.self).replace(/\{Toi\}/g, cap(p.self)).replace(/\{Ten\}/g, cap(p.call)).replace(/\{ten\}/g, p.call); },
 
     // ----- Sinh người -----
     // Người quen ★ của vị trí (bậc Lành nghề, tính cách bốc ngẫu nhiên)
