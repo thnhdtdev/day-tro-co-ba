@@ -2,12 +2,15 @@
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.7.7', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.7.8', versionNote: 'Chương 1–4 · Nhà mình',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
     apiKey: 'AIzaSyA3WuyXffvzVG6BNsPwQnz7OVMhJ1iWiGM',
-    authDomain: 'day-6efc9.firebaseapp.com',
+    // Trang đăng nhập đặt ngay trên tên miền game (thư mục __/auth/, chép từ day-6efc9.firebaseapp.com/__/auth/):
+    // để firebaseapp.com thì trình duyệt chặn giấy nhớ của tên miền lạ (Cốc Cốc / Chrome iPhone, trình duyệt trong app)
+    // → "missing initial state". Google Cloud → Credentials → Web client phải có redirect URI https://daytro.io.vn/__/auth/handler.
+    authDomain: 'daytro.io.vn',
     projectId: 'day-6efc9',
     storageBucket: 'day-6efc9.firebasestorage.app',
     messagingSenderId: '526415160445',
