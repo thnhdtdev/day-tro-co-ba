@@ -17,7 +17,7 @@
 
   function pickType(apt) {
     const md = DTC.Clock.monthData, types = DTC.data.tenantTypes.filter(open).filter(t => !apt || DTC.Apts.viewerTypes().includes(t.id));   // căn hộ: chỉ vài kiểu người
-    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id) * DTC.Branch.typeMul(t.id) * DTC.Specials.typeMul(t.id) * DTC.Rival.typeMul(t.id));   // Chương 4 Bước 5B: Ổ Mây hút văn phòng, nước ngoài, streamer   // Chương 3: mùa metro · Chương 4: khu nào kiểu người nấy
+    const w = types.map(t => (md.crowd && md.crowd[t.id] != null ? md.crowd[t.id] : 1) * DTC.BigEvents.typeMul(t.id) * DTC.Branch.typeMul(t.id) * DTC.Specials.typeMul(t.id) * DTC.Rival.typeMul(t.id) * (DTC.Oc ? DTC.Oc.typeMul(t.id) : 1));   // Chương 4 Bước 5B: Ổ Mây hút văn phòng, nước ngoài, streamer   // Chương 3: mùa metro · Chương 4: khu nào kiểu người nấy
     let r = U.random() * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < types.length; i++) { r -= w[i]; if (r <= 0) return types[i]; }
     return types[0];
@@ -128,7 +128,7 @@
         n = Math.max(1, n - DTC.BigEvents.viewerCut);      // Chương 3: đường đào tùm lum, ít người kiếm tới
         if (U.chance(DTC.Home.viewMul - 1) && !DTC.Apts.isApt(room)) n += 1;        // Nhà mình: máy tính đăng tin cho thuê online
         n = Math.round(n * DTC.Ads.batchMul(room));        // Chương 3: giảm giá tháng đầu, người xem ×2
-        n = Math.max(1, Math.round(n * DTC.Areas.viewMul()));   // Chương 4: mùa của khu (nhập học ×3, Tết vắng…)
+        n = Math.max(1, Math.round(n * DTC.Areas.viewMul() * DTC.Quan.viewMul * DTC.Cafe.viewMul * DTC.Cantin.viewMul));   // quán cơm đông thì dãy KCN đông người hỏi   // Chương 4: mùa của khu (nhập học ×3, Tết vắng…)
         let at = start + U.rand(0.08, 0.4);
         for (let k = 0; k < n && added < CV.maxWaiting; k++, added++) {
           s.viewing.list.push(makeViewer(room, at));
@@ -208,7 +208,7 @@
       const s = DTC.state;
       for (const room of this.emptyRooms()) {
         if (s.viewing.list.some(v => v.room === room)) continue;
-        const mul = (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul * DTC.BigEvents.trickleMul * DTC.Ads.trickleMul(room) * DTC.Areas.viewMul();   // Ads: bảng "Còn phòng", giảm giá tháng đầu · Chương 4: mùa của khu (js/systems/areas.js)
+        const mul = (DTC.Specials.viral ? 2 : 1) * DTC.Rival.trickleMul * DTC.Home.viewMul * DTC.BigEvents.trickleMul * DTC.Ads.trickleMul(room) * DTC.Areas.viewMul() * DTC.Quan.viewMul * DTC.Cafe.viewMul * DTC.Cantin.viewMul;   // Ads: bảng "Còn phòng", giảm giá tháng đầu · Chương 4: mùa của khu (js/systems/areas.js)
         if (U.chance(CV.dailyChance * s.rep / 3 * mul)) s.viewing.list.push(makeViewer(room, now() + U.rand(0.1, 0.5)));
       }
     },

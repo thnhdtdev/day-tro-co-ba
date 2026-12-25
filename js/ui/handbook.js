@@ -1,6 +1,6 @@
 // Sổ tay chủ trọ (nút ? trên thanh trên): các mục ngắn về cách chơi, lời ở data/tips.js (book).
 //   Máy tính: danh sách mục bên trái, nội dung bên phải. Điện thoại: hàng mục ở trên (cuộn ngang), nội dung dưới.
-//   Mục của tính năng chưa mở (Chương 2, Trọ Xanh, Nhà mình chưa về lần nào) thì khoá. Đang ở Nhà mình thì mở Sổ tay vào mục Nhà mình. Nút xem lại hướng dẫn tháng đầu.
+//   Mục của tính năng chưa mở (Chương 2, Trọ Xanh, Nhà mình chưa về lần nào, quán khu chưa có dãy ở đó) thì khoá. Đang ở Nhà mình thì mở Sổ tay vào mục Nhà mình, đang trong quán thì mục quán đó. Nút xem lại hướng dẫn tháng đầu.
 //   Mở từ chỉ dẫn (tips.js) thì mở đúng mục. Đang mở thì thời gian đứng yên (lý do 'handbook').
 (function () {
   const $ = id => document.getElementById(id);
@@ -8,11 +8,15 @@
   const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const icon = name => { const s = el('span', 'px-icon ' + name); s.setAttribute('aria-hidden', 'true'); return s; };
   let cur = null;
+  const SHOP_BOOK = { quan: 'quan-com', cafe: 'cafe-sach', cantin: 'can-tin', oc: 'quan-oc' };   // cảnh trong quán (Render.where) → mục Sổ tay
 
   const homeMet = () => !!(DTC.state && DTC.state.home && DTC.state.home.met);
-  const locked = x => (x.lock && !DTC.Chapters.has(x.lock)) || (x.lockRival && !(DTC.Rival && DTC.Rival.open) && !(DTC.state && DTC.state.rival && DTC.state.rival.sold) && DTC.Chapters.n < 3) || (x.lockHome && !homeMet());
+  // lockProp: mục của quán theo khu (Chương 4) khoá tới khi có dãy ở khu đó (lockWhy: lời khi khoá)
+  const ownsProp = id => !!(DTC.Props && DTC.Props.has(id));
+  const locked = x => (x.lock && !DTC.Chapters.has(x.lock)) || (x.lockRival && !(DTC.Rival && DTC.Rival.open) && !(DTC.state && DTC.state.rival && DTC.state.rival.sold) && DTC.Chapters.n < 3) || (x.lockHome && !homeMet())
+    || (x.lockProp && !ownsProp(x.lockProp));
   const lockCh = x => { const c = DTC.data.chapters.find(c => (c.unlocks || []).includes(x.lock)); return c ? c.n : 2; };   // chương mở tính năng
-  const lockText = x => (x.lockRival ? 'Mở khi Trọ Xanh khai trương (giữa Chương 2).' : x.lockHome ? 'Mở khi về Nhà mình lần đầu (nút Nhà mình ở thanh dưới).' : 'Mở ở Chương ' + lockCh(x) + '.');
+  const lockText = x => (x.lockProp && (!x.lock || DTC.Chapters.has(x.lock)) ? x.lockWhy : x.lockRival ? 'Mở khi Trọ Xanh khai trương (giữa Chương 2).' : x.lockHome ? 'Mở khi về Nhà mình lần đầu (nút Nhà mình ở thanh dưới).' : 'Mở ở Chương ' + lockCh(x) + '.');
 
   function render() {
     const card = $('handbook-card'), list = DTC.data.tips.book;
@@ -60,6 +64,7 @@
     open(id) {
       if (id) cur = id;
       else if (DTC.Render && (DTC.Render.where === 'home' || DTC.Render.where === 'trong') && !/^nha-/.test(cur || '')) cur = 'nha-minh';
+      else if (DTC.Render && SHOP_BOOK[DTC.Render.where]) cur = DTC.Render.where === 'quan' && DTC.QuanLauScene && DTC.QuanLauScene.on ? 'lau-ghep' : DTC.Render.where === 'cantin' && DTC.CantinRoofScene && DTC.CantinRoofScene.on ? 'san-toi' : SHOP_BOOK[DTC.Render.where];   // đang trong quán: mở mục quán đó (trên lầu ở ghép: mục lầu · trên sân thượng: mục Sân thượng tối)
       render();
       $('handbook').hidden = false;
       const on = document.querySelector('#handbook .hb-tab.on');                 // lúc render chưa hiện nên chưa cuộn được: cuộn lại tới mục đang mở

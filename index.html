@@ -33,8 +33,8 @@
   <link rel="icon" type="image/png" href="assets/icons/icon-64.png">
   <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/fonts/fonts.css?v=0.7.8">
-  <link rel="stylesheet" href="style.css?v=0.7.8">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=0.8.0">
+  <link rel="stylesheet" href="style.css?v=0.8.0">
 </head>
 <body>
   <!-- Màn "Đang tải" che khung giao diện lúc script chưa nạp xong (js/main.js gỡ sau khung vẽ đầu tiên) -->
@@ -84,6 +84,40 @@
         <button id="btn-hood" class="nav-btn" type="button" hidden><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Khu phố</span><span id="hood-dot" class="dot" hidden>0</span></button>
         <button id="btn-map" class="nav-btn" type="button" hidden><span class="px-icon map" aria-hidden="true"></span><span class="nav-label">Bản đồ</span><span id="map-dot" class="dot" hidden>0</span></button>
         <button id="btn-home" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Nhà mình</span></button>
+      </nav>
+      <!-- Thanh dưới khi đang trong quán theo khu (js/ui/quan-panel.js) -->
+      <nav id="quan-bar">
+        <button id="btn-quan-out" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Ra ngoài</span></button>
+        <button id="btn-quan-lau" class="nav-btn" type="button" hidden><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Lên lầu</span><span id="quan-lau-dot" class="dot" hidden>0</span></button>
+        <button id="btn-quan-kho" class="nav-btn" type="button"><span class="px-icon coin" aria-hidden="true"></span><span class="nav-label">Nhập hàng</span><span id="quan-dot" class="dot" hidden>0</span></button>
+        <button id="btn-quan-up" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span></button>
+        <button id="btn-quan-bo" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Bố trí</span></button>
+        <button id="btn-quan-nguoi" class="nav-btn" type="button"><span class="px-icon lam" aria-hidden="true"></span><span class="nav-label">Người làm</span><span id="quan-nguoi-dot" class="dot" hidden>0</span></button>
+      </nav>
+      <!-- Thanh dưới khi đang ở quán ốc chú Hai trước Trọ Xanh (js/ui/oc-panel.js) -->
+      <nav id="oc-bar">
+        <button id="btn-oc-out" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Ra ngoài</span></button>
+        <button id="btn-oc-quan" class="nav-btn" type="button"><span class="px-icon coin" aria-hidden="true"></span><span class="nav-label">Quán</span></button>
+        <button id="btn-oc-bo" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Bố trí</span></button>
+        <button id="btn-oc-nguoi" class="nav-btn" type="button"><span class="px-icon lam" aria-hidden="true"></span><span class="nav-label">Người làm</span><span id="oc-nguoi-dot" class="dot" hidden>0</span></button>
+      </nav>
+      <!-- Thanh dưới khi đang trong căn tin văn phòng (js/ui/cantin-panel.js) -->
+      <nav id="cantin-bar">
+        <button id="btn-cantin-out" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Ra ngoài</span></button>
+        <button id="btn-cantin-quan" class="nav-btn" type="button"><span class="px-icon coin" aria-hidden="true"></span><span class="nav-label">Quán</span></button>
+        <button id="btn-cantin-up" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span></button>
+        <button id="btn-cantin-bo" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Bố trí</span></button>
+        <button id="btn-cantin-nguoi" class="nav-btn" type="button"><span class="px-icon lam" aria-hidden="true"></span><span class="nav-label">Người làm</span><span id="cantin-nguoi-dot" class="dot" hidden>0</span></button>
+        <button id="btn-cantin-roof" class="nav-btn" type="button" hidden><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Sân thượng</span><span id="cantin-roof-dot" class="dot" hidden>0</span></button>
+      </nav>
+      <!-- Thanh dưới khi đang trong quán cà phê sách (js/ui/cafe-panel.js) -->
+      <nav id="cafe-bar">
+        <button id="btn-cafe-out" class="nav-btn" type="button"><span class="px-icon hood" aria-hidden="true"></span><span class="nav-label">Ra ngoài</span></button>
+        <button id="btn-cafe-quan" class="nav-btn" type="button"><span class="px-icon coin" aria-hidden="true"></span><span class="nav-label">Quán</span></button>
+        <button id="btn-cafe-lau" class="nav-btn" type="button" hidden><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Lên lầu</span></button>
+        <button id="btn-cafe-up" class="nav-btn" type="button"><span class="px-icon hammer" aria-hidden="true"></span><span class="nav-label">Nâng cấp</span></button>
+        <button id="btn-cafe-bo" class="nav-btn" type="button"><span class="px-icon house" aria-hidden="true"></span><span class="nav-label">Bố trí</span></button>
+        <button id="btn-cafe-nguoi" class="nav-btn" type="button"><span class="px-icon lam" aria-hidden="true"></span><span class="nav-label">Người làm</span><span id="cafe-nguoi-dot" class="dot" hidden>0</span></button>
       </nav>
       <!-- Thanh dưới khi đang ở Nhà mình (js/ui/home-panel.js) -->
       <nav id="home-bar">
@@ -157,6 +191,26 @@
       <!-- Chương 4 Bước 4C: ghé hàng xóm chính ở khu mới (js/ui/locals-panel.js) -->
       <section id="locals" class="modal" hidden>
         <div id="locals-card" class="modal-card me-card mg-card hd-card"></div>
+      </section>
+
+      <!-- Quán theo khu: kho nguyên liệu, nhập hàng (js/ui/quan-panel.js) -->
+      <section id="quan" class="modal" hidden>
+        <div id="quan-card" class="modal-card me-card mg-card sh-card"></div>
+      </section>
+
+      <!-- Quán ốc chú Hai: hùn / thuê, giờ đóng cửa, hôm nay, tháng này (js/ui/oc-panel.js) -->
+      <section id="oc" class="modal" hidden>
+        <div id="oc-card" class="modal-card me-card mg-card sh-card"></div>
+      </section>
+
+      <!-- Căn tin văn phòng: sao, review, hôm nay, thực đơn theo buổi (js/ui/cantin-panel.js) -->
+      <section id="cantin" class="modal" hidden>
+        <div id="cantin-card" class="modal-card me-card mg-card sh-card"></div>
+      </section>
+
+      <!-- Quán cà phê sách: hôm nay, thực đơn, chỗ ngồi (js/ui/cafe-panel.js) -->
+      <section id="cafe" class="modal" hidden>
+        <div id="cafe-card" class="modal-card me-card mg-card sh-card"></div>
       </section>
 
       <!-- Ki-ốt mặt bằng P1: cải tạo, người hỏi thuê, tiệm đang thuê (js/ui/kiosk-panel.js) -->
@@ -250,7 +304,7 @@
        vẫn hỏng thì ghi DTC_BOOT.missing để js/core/dtc.js báo "tải thiếu file". -->
   <script>
   (function () {
-    var V = '0.7.8';                                     // tools/version.py đổi
+    var V = '0.8.0';                                     // tools/version.py đổi
     var FILES = [
       // 1. Lõi: phải nạp trước
       'js/core/dtc.js',
@@ -261,6 +315,10 @@
       'data/house.js',
       'data/props.js',
       'data/locals.js',
+      'data/quan.js',
+      'data/cafe.js',
+      'data/cantin.js',
+      'data/oc.js',
       'data/milestone.js',
       'data/chapters.js',
       'data/story.js',
@@ -318,6 +376,16 @@
       'js/systems/away.js',
       'js/systems/areas.js',
       'js/systems/locals.js',
+      'js/systems/quan.js',
+      'js/systems/quan-staff.js',
+      'js/systems/quan-lau.js',
+      'js/systems/cafe.js',
+      'js/systems/cafe-staff.js',
+      'js/systems/cantin.js',
+      'js/systems/cantin-staff.js',
+      'js/systems/cantin-roof.js',
+      'js/systems/oc.js',
+      'js/systems/oc-staff.js',
       'js/systems/milestone.js',
       'js/systems/contracts.js',
       'js/systems/tenants.js',
@@ -335,6 +403,7 @@
       'js/systems/life.js',
       'js/systems/specials.js',
       'js/systems/tasks.js',
+      'js/systems/shop-tasks.js',
       'js/systems/hood.js',
       'js/systems/rival.js',
       'js/systems/events.js',
@@ -366,6 +435,20 @@
       'js/gfx/scene.js',
       'js/gfx/hood-scene.js',
       'js/gfx/branch-scene.js',
+      'js/gfx/quan-art.js',
+      'js/gfx/quan-scene.js',
+      'js/gfx/quan-lau-art.js',
+      'js/gfx/quan-lau-scene.js',
+      'js/gfx/plant-art.js',
+      'js/gfx/cafe-art.js',
+      'js/gfx/cafe-lau-art.js',
+      'js/gfx/cafe-scene.js',
+      'js/gfx/cantin-art.js',
+      'js/gfx/cantin-scene.js',
+      'js/gfx/cantin-roof-art.js',
+      'js/gfx/cantin-roof-scene.js',
+      'js/gfx/oc-art.js',
+      'js/gfx/oc-scene.js',
       'js/gfx/kiosk-scene.js',
       'js/gfx/staff-scene.js',
       'js/gfx/hire-scene.js',
@@ -408,6 +491,10 @@
       'js/ui/manage.js',
       'js/ui/hood-panel.js',
       'js/ui/locals-panel.js',
+      'js/ui/quan-panel.js',
+      'js/ui/cafe-panel.js',
+      'js/ui/cantin-panel.js',
+      'js/ui/oc-panel.js',
       'js/ui/map.js',
       'js/ui/branch-card.js',
       'js/ui/kiosk-panel.js',

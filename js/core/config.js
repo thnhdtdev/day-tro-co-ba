@@ -2,7 +2,7 @@
 // Số lấy từ KICH-BAN-V1.md. Nội dung (phòng, kiểu người, nâng cấp, thoại...) nằm ở data/.
 DTC.CONFIG = {
   // Phiên bản hiện ở màn hình đầu. Đổi bằng: python3 tools/version.py 0.2.1 "Chương 1–2" (đổi luôn ?v= trong index.html để trình duyệt tải file mới)
-  version: '0.7.8', versionNote: 'Chương 1–4 · Nhà mình',
+  version: '0.8.0', versionNote: 'Chương 1–4 · Quán theo khu',
 
   // Đăng nhập Google + lưu ván lên mạng (Firebase, js/ui/cloud.js). Đoạn này công khai được (không phải mật khẩu).
   firebase: {
@@ -41,6 +41,7 @@ DTC.CONFIG = {
     months: 12,             // một ván V1
     startMonth: 8,          // bắt đầu tháng 8, kết thúc tháng 7 năm sau
     dayFrom: 6, dayTo: 24,  // một "ngày" trên màn hình chạy từ 6:00 tới 24:00
+    shopSlow: 2,            // đứng trong quán (cơm + lầu, cà phê sách, căn tin + sân thượng): giờ game chậm lại 2 lần (1 ngày = 40 giây); khách, người làm vẫn đi, ăn, pha như cũ
     nightDark: 0.38,        // đêm tối tối đa bao nhiêu (0 = không tối, 1 = đen hẳn); để dịu cho đỡ mỏi mắt
   },
 

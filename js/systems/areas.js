@@ -10,7 +10,7 @@
 //   Bước 4B: 15 tình huống khu (data/situations.js, id dh- / kcn- / tt-, trường area = id dãy, cal = tháng lịch, must = hẹn chắc
 //   ngày đó mỗi năm). Hệ quả { area: '…' } ở sitEffect; dấu vết từng dãy ở state.areas[id] (không đổi chỗ theo Props, khoá theo id):
 //     quiet (tháng treo nội quy giờ yên lặng) · ktx (ký túc xá mở tới tháng) · gate / keys (tăng ca gõ cổng / làm chìa khoá) ·
-//     veQue { m, p } (Tết về quê, tháng m ai không lên lại thì dọn) · pccc (đã lắp) · again { id: m } (hẹn lại) · park / parkGrief (tới tháng) ·
+//     veQue { m, p } (Tết về quê, tháng m ai không lên lại thì dọn) · pccc (đã lắp) · again { id: m } (hẹn lại) · park / parkGrief (tới tháng) · cutM (tháng xưởng cắt giảm) ·
 //     done { id: m } (tình huống must đã hẹn tháng nào)
 //   Trên người thuê: areaDue { until, mul } (giữ phòng nửa giá, giảm giá khi mất việc: Rent.due) · crowd (ở ghép 3 người: hao ×2, hàng xóm −1)
 // Sự kiện: area:season { id, season } · area:payday { id, n, amount }
@@ -78,10 +78,15 @@
       const out = [], r = R(), a = A(), m = M();
       const thi = this.seasons().find(s => s.quiet);
       if (thi && !(a.quiet >= m - 1) && !this.noisy(t) && DTC.Tenants.list().some(o => o.id !== t.id && this.noisy(o) && DTC.Neighbors.adjacent(t.room, o.room)))
-        out.push({ v: thi.quiet, why: thi.name.toLowerCase() + ', hàng xóm ồn' });
+        out.push(DTC.Cafe && DTC.Cafe.studyHere(t)   // Cà phê sách (Bước 6D3): ra quán học thì bớt buồn một nửa
+          ? { v: Math.round(thi.quiet * DTC.data.cafe.tenant.study.quiet), why: thi.name.toLowerCase() + ', hàng xóm ồn (ra quán cà phê sách học đỡ)' }
+          : { v: thi.quiet, why: thi.name.toLowerCase() + ', hàng xóm ồn' });
       if (r.needs) {
         const miss = r.needs.filter(n => (n.shared ? DTC.Upkeep.sharedLevel(n.shared) : DTC.Upkeep.level(t.room, n.line)) < n.lv).map(n => n.why);
-        if (miss.length) out.push({ v: -r.needGrief, why: 'phố sang mà thiếu ' + miss.join(', ') });
+        if (miss.length) {
+          const soft = DTC.Cantin && DTC.Cantin.breakfast(t);   // căn tin Phố TT (Bước 7E3): sáng xuống căn tin ăn thì đỡ than
+          out.push({ v: -Math.round(r.needGrief * (soft ? DTC.data.cantin.tenant.breakfast.soft : 1)), why: 'phố sang mà thiếu ' + miss.join(', ') + (soft ? ' (sáng ăn ở căn tin sảnh nên đỡ than)' : '') });
+        }
       }
       // Tình huống khu (Bước 4B)
       if (!t.crowd && DTC.Tenants.list().some(o => o.crowd && DTC.Neighbors.adjacent(t.room, o.room))) out.push({ v: -1, why: 'phòng bên ở ghép đông người' });
@@ -200,6 +205,7 @@
           break;
         }
         case 'catGiam': case 'catKhat': case 'catDi': {   // 3 người mất việc: người đó + tối đa 2 công nhân khác
+          a.cutM = m;                                     // xưởng cắt giảm tháng này: ngày lương quán cơm hỏi chuyện sổ nợ (js/systems/quan.js q-so-no)
           const L = [who].concat(pickN(T.filter(t => t !== who && t.type === 'cong-nhan'), 2)).filter(Boolean);
           for (const t of L) {
             if (e.area === 'catGiam') { t.areaDue = { until: m + 1, mul: 1 - D.catCut }; happy(t, 6); }

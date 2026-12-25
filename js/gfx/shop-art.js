@@ -377,6 +377,39 @@
       mini: ['GLG', 'GGG', '.Y.'],
       mpal: { G: '#6cc08b', L: '#c9f0d4', Y: '#d9a441' },
     },
+    // Quán cơm (data/quan.js stock): miếng thịt ba rọi trên lá chuối, con cá nục
+    thit: {
+      big: [
+        '............',
+        '..KKKKKKKK..',
+        '.KWWWWWWWWK.',
+        '.KPPPPPPPPK.',
+        '.KWWWWWWWWK.',
+        '.KRRRRRRRRK.',
+        '.KRLRRRRRRK.',
+        '.KKKKKKKKKK.',
+        'GGGGGGGGGGGG',
+        '.GDGDGDGDGD.',
+      ],
+      pal: { K: '#7a2f2a', W: '#f6e2d0', P: '#e89a8a', R: '#c8574a', L: '#f2b0a0', G: '#4f9a50', D: '#2f6e3f' },
+      mini: ['WWW', 'RRR'],
+      mpal: { W: '#f6e2d0', R: '#c8574a' },
+    },
+    ca: {
+      big: [
+        '.............',
+        '...KKKKKK..K.',
+        '..KBBBBBBK.KK',
+        '.KBWBBBBBBKBK',
+        'KBBBBBBBBBBBK',
+        '.KSSSSSSSSKBK',
+        '..KSSSSSSK.KK',
+        '...KKKKKK..K.',
+      ],
+      pal: { K: '#2f4a63', B: '#6f93b5', W: '#f4f1ea', S: '#c9d6e0' },
+      mini: ['BBB', 'SSS'],
+      mpal: { B: '#6f93b5', S: '#c9d6e0' },
+    },
     trungta: {
       big: [
         '...KK..KK..KK...',

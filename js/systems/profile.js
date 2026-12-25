@@ -67,6 +67,26 @@
         put(have, first ? 'nha' : 'nha-' + x.id, label, x.value, x.rooms + ' phòng' + (x.apts ? ' (có ' + x.apts + ' căn hộ)' : '') + bought + years + (first ? paper + quan : ''));
       }
       put(have, 'kiot', 'Ki-ốt mặt bằng', this.kioskValue(), 'Ước bằng ' + Math.round(C().roomMonths / 12) + ' năm tiền mặt bằng hợp lý');
+      if (DTC.Quan && DTC.Quan.own) {                 // quán theo khu (KICH-BAN-QUAN.md): giá sang 80% + nửa tiền nâng cấp
+        const Qn = DTC.Quan, val = Math.round(Qn.data.buy.price * 0.8 + Qn.spent * 0.5);
+        put(have, 'quan', Qn.data.name, val, 'Sang lại 80% giá mua' + (Qn.spent ? ' + nửa tiền nâng cấp (' + Qn.upCount + '/' + Qn.upMax + ' cấp)' : ''));
+        put(have, 'soQuan', 'Sổ nợ quán cơm', Qn.tabTotal, 'Công nhân trả ngày ' + Qn.data.tab.payday + ' lương về (có người quỵt)' + (Qn.tab.n ? ' · ' + Qn.tab.n + ' phần' : ''));
+        put(have, 'xuongNo', 'Xưởng còn nợ tiền suất ăn', Qn.dealOwed, 'Xưởng chuyển khoản cuối tháng' + (Qn.deals.length ? ' · ' + Qn.deals.map(d => Qn.firm(d.firm).name).join(', ') : ''));
+      }
+      if (DTC.Cafe && DTC.Cafe.own) {                 // cà phê sách Làng ĐH (Bước 6A, nâng cấp 6B)
+        const C = DTC.Cafe;
+        put(have, 'cafe', C.data.name, Math.round(C.data.buy.price * 0.8 + C.spent / 2), 'Sang lại 80% giá mua' + (C.spent ? ' + nửa tiền nâng cấp (' + C.upCount + '/' + C.upMax + ' cấp)' : ''));
+      }
+      if (DTC.Cantin && DTC.Cantin.own) {             // căn tin Phố TT (Bước 7A thuê, 7B nâng cấp: đồ của mình, bán lại nửa giá)
+        const Ct = DTC.Cantin;
+        put(have, 'cantinCoc', 'Cọc thuê căn tin sảnh', Ct.deposit, 'Ban quản lý toà trả lại khi thôi thuê');
+        put(have, 'cantin', 'Đồ trong căn tin', Math.round(Ct.spent / 2), 'Nửa tiền nâng cấp (' + Ct.upCount + '/' + Ct.upMax + ' cấp)');
+        if (DTC.CantinRoof && DTC.CantinRoof.rented) put(have, 'roofCoc', 'Cọc thuê sân thượng', DTC.CantinRoof.deposit, 'Ban quản lý toà trả lại khi thôi thuê' + (DTC.CantinRoof.building ? ' · đang sửa' : ''));
+        if (DTC.CantinRoof && DTC.CantinRoof.rented && DTC.CantinRoof.spent) put(have, 'roofDo', 'Đồ trên sân thượng', Math.round(DTC.CantinRoof.spent / 2), 'Nửa tiền nâng cấp (' + DTC.CantinRoof.upCount + '/' + DTC.CantinRoof.upMax + ' cấp)');
+      }
+      if (DTC.Oc && DTC.Oc.hun && DTC.Oc.st.paid) put(have, 'oc', 'Phần hùn quán ốc chú Hai', DTC.Oc.st.paid, 'Tiền hùn lúc đầu (chú Hai giữ xe đẩy, chảo; mình góp bàn ghế, ốc)');
+      if (DTC.Oc && DTC.Oc.hun && DTC.Oc.tabTotal) put(have, 'soOc', 'Sổ nợ quán ốc', DTC.Oc.tabTotal, 'Thu cuối tháng (người thuê ' + DTC.util.moneyShort(DTC.Oc.tabTenants) + ', khách quen ' + DTC.util.moneyShort(DTC.Oc.st.tabOut) + '; có người quỵt)');
+      if (DTC.Oc && DTC.Oc.hun && DTC.Oc.spent) put(have, 'ocDo', 'Đồ nâng cấp quán ốc', Math.round(DTC.Oc.spent * 0.5), 'Nửa số tiền đã nâng bàn ghế, bạt, bếp, bể, đèn… (đồ cũ bán lại)');
       if (DTC.Shop.opened) {
         const sh = s.shop, stock = Object.entries(sh.stock).reduce((a, [id, n]) => { const x = DTC.Shop.item(id); return a + (x ? n * x.buy : 0); }, 0);
         put(have, 'hang', 'Hàng trong tiệm tạp hoá', stock, 'Tính theo giá nhập');
@@ -94,6 +114,10 @@
       if (k) put(owe, 'cocmb', 'Tiền cọc mặt bằng', k.deposit, 'Trả ' + k.call + ' khi hết hợp đồng');
       put(owe, 'luong', 'Lương người làm tháng này', DTC.Helpers.owed, 'Trả cuối tháng theo ngày làm');
       put(owe, 'luongDay', 'Lương người làm dãy trọ', sumOf('staff'), 'Trả cuối tháng theo ngày làm' + (many ? ' · cả ' + ids.length + ' dãy' : ''));
+      if (DTC.QuanStaff && DTC.QuanStaff.ready && DTC.QuanStaff.ids().length) put(owe, 'luongQuan', 'Lương người làm ' + DTC.Quan.data.short.toLowerCase(), DTC.QuanStaff.owed, 'Trả cuối tháng theo ngày làm');
+      if (DTC.CafeStaff && DTC.CafeStaff.ready && DTC.CafeStaff.ids().length) put(owe, 'luongCafe', 'Lương người làm ' + DTC.Cafe.data.short.toLowerCase(), DTC.CafeStaff.owed, 'Trả cuối tháng theo ngày làm');
+      if (DTC.CantinStaff && DTC.CantinStaff.ready && DTC.CantinStaff.ids().length) put(owe, 'luongCantin', 'Lương người làm ' + DTC.Cantin.data.short.toLowerCase(), DTC.CantinStaff.owed, 'Trả cuối tháng theo ngày làm');
+      if (DTC.OcStaff && DTC.OcStaff.ready && DTC.OcStaff.ids().length) put(owe, 'luongOc', 'Lương người làm ' + DTC.Oc.data.short.toLowerCase(), DTC.OcStaff.owed, 'Trả cuối tháng, trừ vào lời trước khi chia đôi với chú Hai');
       if (l && l.took != null) put(owe, 'huino', 'Hụi đã hốt, còn phải góp', (parts - l.paid) * l.size, 'Còn ' + (parts - l.paid) + ' tháng × ' + U.moneyShort(l.size));
 
       const sum = L => L.reduce((a, x) => a + x.value, 0);

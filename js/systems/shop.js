@@ -165,6 +165,7 @@
     pop(x) {
       let p = x.pop * (x.cold && this.tier.cold ? this.tier.cold : 1);
       for (const id of this.seasonsOn) { const b = this.season(id).boost; if (b && b[x.id]) p *= b[x.id]; }   // trong mùa: món thường bán chạy hơn
+      if (DTC.Oc) p *= DTC.Oc.shopBoost(x.id);                                                              // quán ốc đang mở: nước bán chạy hơn
       if (x.season && this.seasonLate(x.season)) p *= D().seasonRule.late;                                    // qua ngày lễ: ế
       return p;
     },

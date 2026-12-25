@@ -268,6 +268,7 @@
       }
     }
     card.appendChild(info);
+    if (!going && pick === DTC.Branch.own && placeOf(pick).kind !== 'sale') card.appendChild(sellBox(pick));     // Bán dãy (KICH-BAN-BAN-DAY.md)
     // Bước 3C: xem nhanh dãy mình không đứng (dãy đang đứng thì nhìn ngay trên cảnh)
     if (!going && pick !== HOME && pick !== here && pick !== P.cur && placeOf(pick).kind !== 'sale' && P.has(pick)) card.appendChild(quick(pick));
     if (!going && pick !== here && pick !== HOME && pick !== P.cur && placeOf(pick).kind !== 'sale' && !P.canTravel(pick)) card.appendChild(el('p', 'map-note', 'Xong việc đang chờ (hộp thoại, thu tiền cuối tháng) rồi mới đi được.'));
@@ -278,6 +279,27 @@
     foot.appendChild(shut);
     card.appendChild(foot);
     draw(performance.now());
+  }
+
+  // ----- Bán dãy thứ hai: giữ đủ 6 tháng mới bán; đã hẹn thì Huỷ bán (KICH-BAN-BAN-DAY.md Bước 1) -----
+  function sellBox(id) {
+    const B = DTC.Branch, sl = B.selling, box = el('div', 'map-sell');
+    if (sl && sl.id === id) {
+      box.classList.add('on');
+      box.appendChild(el('span', null, '🤝 Đã hẹn anh Quân bán. Ngày 1 tháng sau giao cho chủ mới (tháng này vẫn thu tiền như thường).'));
+      box.appendChild(btn('big-btn small alt', 'Huỷ bán', () => {
+        DTC.Sound.play('click');
+        if (B.cancelSell()) DTC.UI.toast('Anh Quân cười: “Dạ, em biết mà. Chủ trọ thương dãy này lắm.”', 3500);
+        render();
+      }));
+      return box;
+    }
+    const c = B.canSell(id);
+    box.appendChild(el('span', null, c.ok ? 'Muốn thử khu khác? Bán dãy này cho chủ mới (tiền nâng cấp mất hết).' : '🔒 ' + c.why + '.'));
+    const b = btn('big-btn small alt', 'Bán dãy', () => { DTC.Sound.play('click'); close(); DTC.BranchCard.askSell(id); });
+    b.disabled = !c.ok;
+    box.appendChild(b);
+    return box;
   }
 
   // ----- Xem nhanh một dãy (js/systems/away.js quick): phòng, tiền, quản lý, chuyện chờ, tin, đồ hư (sửa từ xa), người báo đi (giữ chân từ xa) -----
@@ -377,7 +399,7 @@
     init() {
       $('btn-map').addEventListener('click', () => { DTC.Sound.play('click'); open(); });
       $('map').addEventListener('click', e => { if (e.target.id === 'map' && !going) close(); });
-      DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start', 'branch:buy', 'branch:own', 'branch:handover', 'away:wait', 'away:news', 'away:rent', 'away:fix', 'away:keep']);
+      DTC.UI.live('map', () => { if (!going) render(); }, ['day:start', 'prop:change', 'prop:add', 'month:start', 'branch:buy', 'branch:own', 'branch:handover', 'branch:sellAsk', 'branch:sellCancel', 'branch:sold', 'prop:remove', 'away:wait', 'away:news', 'away:rent', 'away:fix', 'away:keep']);
       // Bước 4A: mùa mới của khu, ngày lương Khu Công Nghiệp
       DTC.on('area:season', ({ id, season }) => DTC.UI.toast('📅 ' + DTC.Props.title(id) + ': ' + season.name.toLowerCase() + ', ' + season.note + '.', 5000));
       DTC.on('area:news', ({ id, kind, n }) => { if (kind === 'veQue') DTC.UI.toast('🧳 ' + DTC.Props.short(id) + ': ra Giêng ' + n + ' người không lên lại, mất cọc.', 5000); });

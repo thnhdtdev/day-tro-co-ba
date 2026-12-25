@@ -6,7 +6,7 @@
 // state.props = { cur: 'hem47', list: { [id]: { rooms, tenants, … } }, owned: ['hem47', …], travel: null, names: { id: tên đổi } }
 // Trọ Xanh (Bước 2C) cùng hẻm 47 (data/props.js sameAlley): đi bộ là tới, chạy ngầm thu đủ khi mình đứng trong hẻm, cầu metro vẫn thấy.
 // Bước 1: dãy thử, Bản đồ đơn giản (js/ui/map.js), đi lại mất giờ. Chạy ngầm dãy vắng chủ: js/systems/away.js (Bước 3A).
-// Sự kiện: prop:change { from, to } · prop:travel { to, hours } · prop:add { id } · prop:rename { id, name }
+// Sự kiện: prop:change { from, to } · prop:travel { to, hours } · prop:add { id } · prop:remove { id } · prop:rename { id, name }
 (function () {
   const U = DTC.util;
   const P = () => DTC.data.props;
@@ -67,6 +67,18 @@
       S().list[id] = part;
       S().owned.push(id);
       DTC.emit('prop:add', { id });
+      return true;
+    },
+
+    // Bỏ một dãy (bán dãy thứ hai, KICH-BAN-BAN-DAY.md): đang đứng ở đó thì về hẻm 47 trước. Hẻm 47 không bỏ được
+    remove(id) {
+      const st = S();
+      if (id === P().home || !this.has(id)) return false;
+      if (st.cur === id) this.go(P().home);
+      delete st.list[id];
+      st.owned = st.owned.filter(x => x !== id);
+      if (st.names) delete st.names[id];
+      DTC.emit('prop:remove', { id });
       return true;
     },
 

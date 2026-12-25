@@ -453,6 +453,9 @@
 
   DTC.module('ShopScene', {
     front,
+    // Hình dùng lại (quán cơm Chương 4, js/gfx/quan-scene.js): bong bóng đồng xu, đồng xu nhỏ văng ra
+    get coinBubble() { return bubbles().coin; },
+    get coinSmall() { return coinS || (coinS = grid(COIN_S, COIN_PAL)); },
     get waiting() { return waiting().length; },
     get asking() { return waiting().filter(c => c.ask).length; },          // khách cần hỏi ý (ghi sổ, mặc cả)
     // Hỏi ý khách đầu tiên đang chờ (nút trong khung góc trái dưới)

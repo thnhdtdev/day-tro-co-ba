@@ -86,6 +86,9 @@
       box.appendChild(list);
     }
 
+    const ocLine = DTC.Oc && DTC.Oc.buddyLine(t);                // quán ốc chú Hai: hay ngồi chung với ai
+    if (ocLine) box.appendChild(el('p', 'tcard-oc', '🐌 ' + ocLine));
+
     const where = DTC.People.sleeping(openId) ? 'Đang ngủ' : DTC.People.isOut(openId) ? 'Đang ra ngoài' : '';
     box.appendChild(el('p', 'tcard-say', line ? '“' + line + '”' : where || '…'));
 

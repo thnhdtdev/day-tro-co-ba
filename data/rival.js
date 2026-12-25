@@ -85,6 +85,7 @@ DTC.data.rival = {
     news: {
       giu: 'Cô Tư kể: “Chú Hai chờ con hoài không thấy, sang Trọ Xanh cho chuỗi Ổ Mây rồi. Tuần sau ổng về quê.”',
       ban: 'Cô Tư kể: “Người mua Trọ Xanh là chuỗi Ổ Mây đó con. Sơn trắng hết trơn, khoá cửa bằng vân tay!”',
+      lai: 'Cô Tư kể: “Chị Diễm chuỗi Ổ Mây mua lại Trọ Xanh của con đó. Sơn trắng hết trơn, khoá cửa bằng vân tay! Chú Hai vẫn bán ốc trước cửa.”',
       open: 'Ổ Mây Co-living khai trương ở cuối hẻm: phòng trắng, khoá vân tay, quản lý livestream tour phòng.',
       refer: 'Chị Diễm gửi khách qua: “Bên em không hợp gu, chị qua dãy bên kia coi nha.”',
     },

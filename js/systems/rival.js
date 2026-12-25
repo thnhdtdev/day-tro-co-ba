@@ -160,6 +160,10 @@
     // ----- Chương 4 Bước 5B -----
     ch4Month() {
       const r = S(), s = DTC.state, m = s.time.m, O = D().om;
+      if (r.omFrom != null) {                                   // Bán dãy Bước 2: mình bán Trọ Xanh → tháng sau chị Diễm mở Ổ Mây
+        if (m >= r.omFrom) this.omOpen('lai');
+        return;
+      }
       if (r.sold) {                                             // đã sang lại Trọ Xanh: chú Hai thỉnh thoảng gọi hỏi thăm
         if (r.callM !== m && m > (r.soldM ?? m - 1) && U.chance(O.haiCall.chance)) { r.callM = m; DTC.emit('rival:call', { text: U.pick(O.haiCall.lines) }); }
         return;
@@ -168,11 +172,11 @@
       if (!r.om && !buying && m - s.chapter.startM >= O.openAt) this.omOpen();
     },
     // Ổ Mây mở ở Trọ Xanh (chú Hai đã sang cho chuỗi đó)
-    omOpen() {
+    omOpen(why) {
       const r = S(), s = DTC.state, m = s.time.m, O = D().om, was = s.flags.troXanh;
-      Object.assign(r, { om: true, open: true, openM: m, planM: m, rep: O.rep, rel: 0, mode: 'chua', full: 3, chain: {}, ch3: {}, poached: 0, chatDay: -9 });
+      Object.assign(r, { om: true, open: true, openM: m, planM: m, rep: O.rep, rel: 0, mode: 'chua', full: 3, chain: {}, ch3: {}, poached: 0, chatDay: -9, omFrom: null });
       s.flags.troXanh = 'om';                                   // hết chờ mình sang lại (data/props.js tx sale.needFlag 'giu')
-      DTC.emit('rival:news', { text: was === 'giu' ? O.news.giu : O.news.ban });
+      DTC.emit('rival:news', { text: why === 'lai' ? O.news.lai : was === 'giu' ? O.news.giu : O.news.ban });
       DTC.emit('rival:news', { text: O.news.open });
       this.scheduleChain();
     },

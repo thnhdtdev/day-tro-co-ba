@@ -28,7 +28,7 @@
     info.appendChild(el('h3', null, cap(c.call)));
     info.appendChild(el('p', 'vc-sub', 'Xin làm: ' + Hr.roleName(c.role).toLowerCase() + ' · ' + c.age + ' tuổi'));
     info.appendChild(el('p', 'vc-sub iv-tier', Hr.stars(c.tier) + ' ' + Hr.tier(c.tier).name));
-    if (c.known) info.appendChild(el('p', 'vc-sub vc-special', '★ Người quen' + (c.note ? ': ' + c.note : '')));
+    if (c.known || c.old) info.appendChild(el('p', 'vc-sub vc-special', (c.old ? '★ Người quen cũ' : '★ Người quen') + (c.note ? ': ' + c.note : '')));
     head.appendChild(info);
     if (list.length > 1 && !cur.busy) {
       const i = Math.max(0, list.indexOf(list.find(x => x.pid === c.pid))), nav = el('div', 'vc-nav');
@@ -47,7 +47,7 @@
     if (tr) box.appendChild(el('p', 'vc-trait iv-trait', '✦ ' + tr.name + ': ' + tr.text.toLowerCase() + '.'));
     const T = Hr.tier(c.tier);
     box.appendChild(el('p', 'vc-hint', 'Làm được ' + (T.eff === 1 ? 'như người thường' : T.eff < 1 ? 'ít hơn người thường (×' + String(T.eff).replace('.', ',') + ')' : 'nhiều hơn người thường (×' + String(T.eff).replace('.', ',') + ')')
-      + '. ' + (c.role === 'tiem' ? 'Tự tính tiền cho khách, ghi sổ / mặc cả theo lời dặn.' : DTC.Staff.info(c.role).fx[0] + '.')));
+      + '. ' + Hr.fxLines(c.role)[0] + '.'));
 
     box.appendChild(el('div', 'vc-label', 'Lương đòi'));
     const pr = el('div', 'vc-price');

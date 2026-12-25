@@ -228,7 +228,7 @@ Không phải sửa `main.js`.
 | `init()` | 1 lần lúc mở game, sau khi nạp mọi file |
 | `newGame(state)` | ván mới, theo thứ tự file trong `FILES` (index.html) |
 | `afterLoad(state)` | vừa tải bản lưu |
-| `update(dt)` | mỗi bước 1/60 giây, chỉ khi game đang chạy |
+| `update(dt)` | mỗi bước 1/60 giây, chỉ khi game đang chạy. Đứng trong quán thì dt đã chia cho `Clock.slow` (giờ game chậm); mô-đun cảnh quán khai `realtime: true` thì nhận giây thật, đổi ra giờ game bằng `DTC.Clock.hps` |
 | `frame()` | mỗi khung hình, kể cả lúc dừng (cập nhật HTML) |
 | `tap(x, y)` | người chơi bấm vào cảnh; trả `true` nếu đã nhận. Mô-đun nạp sau được hỏi trước |
 

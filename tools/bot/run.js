@@ -10,7 +10,8 @@
 //         ch3re (như ch3tuyen mà nhận người lương thấp nhất) · ch3tuyen (như ch3dautu mà tìm người qua đăng nhóm, nhận người bậc cao nhất, cho lên bậc) · ch3trungtam (qua trung tâm)
 //         Chương 4 (Bước 7D, chạy tới hết Chương 4, ~50 tháng; nền như ch3): ch4luoi (không mua dãy hai) · ch4dh / ch4kcn / ch4tt / ch4tx
 //         (sang lại khu đó, thiếu thì vay, thuê quản lý người quen, ghé dãy hai ngày 8 và 20 mỗi tháng) · ch4trum (như ch4dh mà trả thêm nợ ở bảng
-//         cuối tháng, chừa 30tr: đi đường Ông trùm) · ch4bo (như ch4dh mà không thuê quản lý, không ghé, không nâng cấp: dãy hai bỏ bê).
+//         cuối tháng, chừa 30tr: đi đường Ông trùm) · ch4bo (như ch4dh mà không thuê quản lý, không ghé, không nâng cấp: dãy hai bỏ bê)
+//         · ch4doi (như ch4dh, giữ đủ 6 tháng thì bán, rủ người làm theo, sang lại KCN) · ch4ve (KCN bán rồi mua lại KCN).
 //         Các kiểu mua dãy (trừ ch4bo) nâng cấp phòng dãy hai khi dưới 4,3 sao (ch4.up), tối đa 4 món mỗi tháng. Kết quả: KICH-BAN-CHUONG-4.md Bước 7 (7D)
 //   In tiền mỗi quý, tháng lên từng hạng nhà / cấp nhà, số tháng âm tiền. Bot chơi trong trang: tools/bot/bot-core.js, chi tiêu nhà: pol-home.js.
 const { chromium } = require('playwright-core');
@@ -42,6 +43,8 @@ const { chromium } = require('playwright-core');
     ch4tx: c4({ buy: 'tx', mgr: true, visit: [8, 20], up: true }),
     ch4trum: c4({ buy: 'dh', mgr: true, visit: [8, 20], up: true, pay: 30e6 }),
     ch4bo: c4({ buy: 'dh' }),
+    ch4doi: c4({ buy: 'dh', swap: 'kcn', mgr: true, visit: [8, 20], up: true }),       // bán dãy (KICH-BAN-BAN-DAY.md Bước 4): Làng ĐH 6 tháng → KCN
+    ch4ve: c4({ buy: 'kcn', swap: 'kcn', mgr: true, visit: [8, 20], up: true }),       // bán KCN rồi mua lại (giá ×1,1)
   });
   const KIND = KINDS[kind];
   if (!KIND) { console.log('Kiểu không có: ' + kind); process.exit(1); }
