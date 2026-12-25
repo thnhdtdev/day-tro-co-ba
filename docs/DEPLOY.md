@@ -2,6 +2,8 @@
 
 Game chạy trên GitHub Pages từ nhánh `main`. Làm game trên nhánh `v2`, xong một đợt thì kiểm tra rồi gộp vào `main`.
 
+**Từ 25/12/2026 web chạy trên Cloudflare Pages** (project `day-tro-co-ba`, tên miền daytro.io.vn đã chuyển DNS sang Cloudflare), lấy code từ `main`. Cài đặt build: Build command `bash tools/web.sh`, Build output directory `dist`. `tools/web.sh` chỉ chép file game cần vào `dist/` (bỏ kịch bản `*.md`, `docs/`, `tools/`, `firestore.rules`…) để người chơi không mở được kịch bản. Thêm file mới mà web cần thì nhớ nó không nằm trong mấy chỗ bị bỏ. Thử trên máy: `bash tools/web.sh` rồi `cd dist && python3 -m http.server 8742`. Cloudflare báo "disconnected from your Git account" thì merge xong web không tự cập nhật: gọi deploy hook (Settings → Build → Deploy hooks) để build bản mới nhất của `main`.
+
 ## 1. Kiểm tra trước khi đưa lên
 
 Chạy máy chủ thử: `python3 tools/serve.py`, mở http://127.0.0.1:8731 **không có `?`** (chơi như người chơi thật, có lưu).
