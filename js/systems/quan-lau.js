@@ -501,7 +501,7 @@
       s.people = s.people.filter(p => !p.cty);
       s.sits.cty = null;
       DTC.emit('lau:cty', { firm: c.firm, why: end ? 'het' : mine.length ? 'cat' : 'bo', n: mine.length });   // bo: mình mời hết người công ty đi
-      return mine.map(p => ({ call: p.call, why: end ? 'hetHD' : 'ctyCat' }));
+      return mine.map(p => ({ p, why: end ? 'hetHD' : 'ctyCat' }));
     },
     sitEffect(e, who, ctx) {
       if (!e.lau) return false;

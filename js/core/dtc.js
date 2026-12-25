@@ -84,7 +84,12 @@ window.DTC = (function () {
     },
     emit(evt, payload) {
       for (const fn of (listeners[evt] || []).slice()) {
-        try { fn(payload); } catch (e) { console.error('Lỗi khi xử lý sự kiện', evt, e); }
+        try { fn(payload); } catch (e) {
+          console.error('Lỗi khi xử lý sự kiện', evt, e);
+          // ghi vào DTC.errors (không hiện hộp lỗi): báo lỗi gửi kèm, bài thử thấy được lỗi bị nuốt ở đây
+          DTC.errors.push({ msg: ('[' + evt + '] ' + (e && e.message || e)).slice(0, 300), where: String((e && e.stack || '').split('\n')[1] || '').slice(0, 200), at: Date.now() });
+          if (DTC.errors.length > 5) DTC.errors.shift();
+        }
       }
     },
   };

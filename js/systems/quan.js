@@ -985,14 +985,14 @@
       if (f === 'giaMoi') return U.moneyShort(this.data.price + this.data.sits.thit.up);
       if (f === 'tangCa') return this.data.sits.tangCa.full;
       if (f === 'luaLuong') return U.moneyShort(this.luaWage);
-      const fa = DTC.state.quan.dealAsk && this.firm(DTC.state.quan.dealAsk.firm), D = this.data.deal;
+      const fa = DTC.state.quan.dealAsk && this.firm(DTC.state.quan.dealAsk.firm), DL = this.data.deal;
       if (f === 'xuong') return fa ? fa.name : 'Xưởng';
       if (f === 'quanDoc') return fa ? fa.boss : 'quản đốc';
       if (f === 'dealN') return fa ? fa.n : '';
       if (f === 'xung') return fa ? fa.xung : 'chị';
-      if (f === 'dealGia') return U.moneyShort(D.price);
-      if (f === 'dealMacCa') return U.moneyShort(D.haggle);
-      if (f === 'dealThang') return D.months;
+      if (f === 'dealGia') return U.moneyShort(DL.price);
+      if (f === 'dealMacCa') return U.moneyShort(DL.haggle);
+      if (f === 'dealThang') return DL.months;
       if (f === 'dealSuc') {                        // bếp đủ sức không
         const other = this.deals.reduce((a, d) => a + d.n, 0), n = fa ? fa.n : 0, avg = Math.round(this.avgDay);
         return 'Bếp nấu tối đa ' + this.cookCap + ' phần một ngày' + (other ? ', đang giao ' + other + ' suất cho xưởng khác' : '') + '' + (avg ? ', tuần qua bán trung bình ' + avg + ' phần' : '') + '. Nhận thêm ' + n + ' suất thì còn chừng ' + Math.max(0, this.cookCap - other - n) + ' phần cho khách ăn tại quán.';
